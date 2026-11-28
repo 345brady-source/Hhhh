@@ -1,5 +1,7 @@
 # Requirements: Deal Flow Prospecting Engine
 
+> **Superseded 2026-11-28:** the scope was reset to a lean build with no compliance gates. What was built is described in `.planning/ROADMAP.md`, `.planning/STATE.md` and `prospector/README.md`. This list is kept for reference (especially for source ideas).
+
 **Defined:** 2026-11-28
 **Core Value:** Find real, reachable opportunities in public data and turn them into human replies, without burning the sending domains or breaking broker-dealer rules. The loop runs unattended: signal → verified contact → approved email from the right domain → reply detected → warm lead.
 
