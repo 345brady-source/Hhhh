@@ -1,0 +1,4 @@
+# Reverse proxy with automatic HTTPS. Replace the hostname.
+prospector.yourdomain.com {
+	reverse_proxy 127.0.0.1:8080
+}

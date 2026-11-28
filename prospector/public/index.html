@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prospector</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">Prospector</div>
+  <nav id="nav">
+    <a data-view="dashboard">Dashboard</a>
+    <a data-view="leads">Leads</a>
+    <a data-view="warm">Warm leads</a>
+    <a data-view="campaigns">Emails</a>
+    <a data-view="sources">Sources</a>
+    <a data-view="desks">Desks &amp; inboxes</a>
+    <a data-view="sent">Sent &amp; queue</a>
+    <a data-view="settings">Settings</a>
+  </nav>
+  <button id="claudeToggle" class="claude-btn">Claude</button>
+</header>
+<div class="layout">
+  <main id="main"></main>
+  <aside id="claude" class="claude hidden">
+    <div class="claude-head">
+      <select id="convSelect"><option value="">New conversation</option></select>
+      <button id="claudeClose" class="ghost" aria-label="Close">×</button>
+    </div>
+    <div id="chatLog" class="chat-log">
+      <div class="hint">Ask me to change anything: “pause the IB desk”, “add an inbox for the HNW desk”, “why did bounces go up?”, “write a new MCA consolidation email”, or “add a connector for Florida UCC filings”.</div>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <textarea id="chatInput" rows="3" placeholder="Message Claude…"></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-box"><button class="ghost modal-x" data-close>×</button><div id="modalBody"></div></div></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

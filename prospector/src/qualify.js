@@ -1,0 +1,92 @@
+// Is this lead a real opportunity? Scores 0-100 with a visible breakdown, plus hard disqualifiers.
+// Base scores can be overridden in Settings (scoring_overrides: {"mca_stack": 80, ...}).
+import { setting, json } from './db.js';
+
+const US = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY'.split(' '));
+const HIGH_EARNING = /orthop|neurosurg|plastic|cardio|dermatol|ophthalm|gastro|radiol|anesthes|urolog|oral (and|&) maxillofacial|orthodont|periodont|endodont|oncol|otolaryng|vascular|spine|pain/i;
+const BUSINESS_WORDS = /\b(llc|inc|corp|co|company|ltd|lp|llp|pllc|pc|group|holdings|services|enterprises|associates|partners|restaurant|construction|auto|trucking|transport|logistics|medical|dental|salon|market|store|shop|farm|realty|properties|contracting|plumbing|electric|roofing|landscap|cleaning|motors|cafe|pizza|grill|bar|deli|supply|industries|manufacturing|solutions|systems|technologies|design|studio|clinic|center|pharmacy)\b/i;
+
+const days = (d) => d ? (Date.now() - new Date(d)) / 86400000 : 999;
+
+export const BASE = {
+  mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
+  formd_raise: 40, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
+  formd_executive: 45, formd_fund_principal: 50, form144_sale: 52, registry_record: 40, list_record: 40,
+};
+
+export function scoreLead(c) {
+  const f = c.facts || {}; const e = c.evidence || {};
+  const overrides = json(setting('scoring_overrides', '{}'), {});
+  const parts = [];
+  const add = (pts, why) => { if (pts) parts.push([pts, why]); };
+  add(overrides[c.signal_type] ?? BASE[c.signal_type] ?? 40, `base for ${c.signal_type}`);
+  const state = (c.company?.state || '').toUpperCase();
+
+  // Hard disqualifiers: not a real opportunity.
+  if (state && !US.has(state)) return { score: 0, parts: [[0, `outside the U.S. (${state})`]], disqualify: `non-U.S. location (${state})` };
+  if (!c.company?.name) return { score: 0, parts, disqualify: 'no company name' };
+
+  switch (c.signal_type) {
+    case 'mca_stack':
+      add(Math.min(15, (f.recentMca - 2) * 5), `${f.recentMca} recent MCA positions`);
+      if (days(f.latest) <= 30) add(10, 'newest position under 30 days old');
+      if (f.representativeOnly) add(-12, 'funders hidden behind registered agents');
+      if (f.hasTax) add(5, 'also has a tax lien');
+      break;
+    case 'mca_position':
+      if (days(f.latest) <= 30) add(10, 'filed in the last 30 days');
+      if (f.representativeOnly) add(-10, 'funder hidden behind a registered agent');
+      if (f.hasTax) add(5, 'also has a tax lien');
+      break;
+    case 'tax_lien':
+      if (f.mcaCount) add(10, 'also carries MCA debt');
+      if (days(f.latest) <= 45) add(8, 'recent lien');
+      if (!BUSINESS_WORDS.test(c.company.name)) add(-10, 'debtor may be an individual');
+      break;
+    case 'sba_loan':
+      if (days(f.latest) <= 90) add(12, 'SBA lien filed in the last 90 days');
+      if (f.mcaCount) add(10, 'also carries MCA debt (refinance into term debt)');
+      break;
+    case 'gov_contract':
+      if (f.amount >= 1e6) add(12, 'award of $1M+');
+      if (f.amount >= 5e6) add(10, 'award of $5M+');
+      break;
+    case 'practice_owner':
+      if (HIGH_EARNING.test(f.specialty || '')) add(15, `high-earning specialty (${f.specialty})`);
+      if (f.since && days(f.since) > 3650) add(5, 'practice open 10+ years');
+      break;
+    case 'formd_raise':
+      if (f.pooled) return { score: 0, parts, disqualify: 'pooled investment fund, not an operating company' };
+      if (!f.indefinite && f.offering < Number(setting('ib_min_raise', '1000000'))) return { score: 0, parts, disqualify: `raise too small ($${Math.round(f.offering).toLocaleString()})` };
+      if (/real estate|residential|commercial|reits/i.test(f.industry || '')) add(-15, 'real-estate vehicle');
+      if (f.noAgent) add(20, 'no placement agent on the raise');
+      if (f.offering >= 5e6) add(10, 'raise of $5M+');
+      if (f.offering >= 20e6) add(10, 'raise of $20M+');
+      if (f.indefinite) add(-10, 'open-ended amount');
+      if (f.offering && f.sold < f.offering) add(5, 'still raising');
+      if (/\$1 - \$5|\$5 - \$25|\$25 - \$100|over \$100/i.test(f.revenue || '')) add(8, `revenue ${f.revenue}`);
+      if (/decline|not disclose/i.test(f.revenue || '')) add(0, 'revenue not disclosed');
+      break;
+    case 'formd_executive':
+      if (!f.indefinite && f.offering < 1e6) return { score: 0, parts, disqualify: 'company raise too small to signal wealth' };
+      if (f.offering >= 10e6) add(15, 'company raising $10M+');
+      if (f.sold >= 5e6) add(10, '$5M+ already sold');
+      if (/Executive Officer/i.test(f.relationship || '')) add(5, 'executive officer');
+      break;
+    case 'formd_fund_principal':
+      if (f.offering >= 50e6) add(12, 'fund raising $50M+');
+      break;
+    case 'form144_sale':
+      if (f.value >= 5e6) add(15, 'sale of $5M+');
+      if (f.value >= 20e6) add(10, 'sale of $20M+');
+      if (/officer|director|ceo|president|founder/i.test(f.relationship || '')) add(10, `relationship: ${f.relationship}`);
+      break;
+    case 'special_situation': case 'going_concern': case 'strategic_alternatives':
+      if (/large accelerated/i.test(f.category || '')) return { score: 0, parts, disqualify: 'large-cap company (large accelerated filer), outside the target market' };
+      if (/smaller reporting|non-accelerated/i.test(f.category || '')) add(8, 'small-cap / smaller reporting company');
+      if (f.public) add(5, 'public company');
+      break;
+  }
+  const score = Math.max(0, Math.min(100, Math.round(parts.reduce((a, [p]) => a + p, 0))));
+  return { score, parts };
+}

@@ -1,0 +1,25 @@
+{
+  "name": "prospector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prospecting engine: finds alt-finance, HNW and investment-banking opportunities in public data, finds and verifies contacts, emails them from each desk's domain and flags replies as warm leads.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/cli.js all",
+    "ui": "node --no-warnings src/cli.js ui",
+    "desk": "node --no-warnings src/cli.js desk",
+    "test": "node --no-warnings --test --test-timeout=30000 test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "@anthropic-ai/sdk": "^1.14.0",
+    "cheerio": "^1.2.0",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.0",
+    "nodemailer": "^10.6.1",
+    "zod": "^4.6.7"
+  }
+}

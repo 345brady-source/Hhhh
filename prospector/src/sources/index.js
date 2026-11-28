@@ -1,0 +1,42 @@
+// Source registry: each type is an async generator of lead candidates.
+import { get, run, json, now, log } from '../db.js';
+import { ingest } from '../pipeline.js';
+import { formD, form144, fullText } from './sec.js';
+import { ucc, dataset } from './socrata.js';
+import { nppes, usaspending, csv } from './public.js';
+
+export const SOURCE_TYPES = {
+  formd: { run: formD, label: 'SEC Form D (private raises)', params: '{ days, mode: "operating" | "people", states: "CA,TX", include_funds }' },
+  form144: { run: form144, label: 'SEC Form 144 (insider stock sales)', params: '{ days, min_value }' },
+  fulltext: { run: fullText, label: 'SEC full-text search', params: '{ query, forms: "10-K,8-K", days, signal, label }' },
+  ucc: { run: ucc, label: 'State UCC liens (MCA / tax / SBA)', params: '{ state: "ct" | "or", days, categories: ["mca","mca_representative","tax","sba","equipment"] }' },
+  socrata: { run: dataset, label: 'Any state open-data dataset (Socrata)', params: '{ domain, dataset, where, date_field, signal, summary, map: { name, address, city, state, zip, phone, website, first_name, last_name, title, email } }' },
+  nppes: { run: nppes, label: 'NPPES NPI (medical/dental practice owners)', params: '{ taxonomies: [...], states: [...], cities: [...], signal }' },
+  usaspending: { run: usaspending, label: 'USAspending federal contracts', params: '{ days, min_amount, max_amount, states, signal }' },
+  csv: { run: csv, label: 'CSV file (URL or upload)', params: '{ url | file, map: {...}, filters: { col: "regex" }, min: { col: n }, signal, summary }' },
+};
+
+export async function runSource(source) {
+  const type = SOURCE_TYPES[source.type];
+  if (!type) throw new Error(`Unknown source type ${source.type}`);
+  const ctx = { cursor: json(source.cursor, {}) };
+  const params = json(source.params, {});
+  let found = 0, created = 0, qualified = 0;
+  run("UPDATE sources SET last_status = 'running', run_now = 0 WHERE id = ?", source.id);
+  try {
+    for await (const c of type.run(params, ctx)) {
+      found++;
+      const r = ingest(source.desk_id, source.id, c);
+      if (r.created) { created++; if (r.status !== 'disqualified') qualified++; }
+      if (found % 50 === 0) run('UPDATE sources SET last_status = ? WHERE id = ?', `running: ${found} records, ${created} new`, source.id);
+      const live = get('SELECT enabled FROM sources WHERE id = ?', source.id);
+      if (!live?.enabled) break;
+    }
+    run('UPDATE sources SET last_run_at = ?, last_status = ?, last_count = ?, cursor = ? WHERE id = ?', now(), `ok: ${found} records, ${created} new leads (${qualified} qualified)`, created, JSON.stringify(ctx.cursor), source.id);
+    log(source.desk_id, 'source', `${source.name}: ${found} records, ${created} new leads`);
+  } catch (e) {
+    run('UPDATE sources SET last_run_at = ?, last_status = ?, cursor = ? WHERE id = ?', now(), `error: ${e.message}`.slice(0, 500), JSON.stringify(ctx.cursor), source.id);
+    log(source.desk_id, 'source_error', `${source.name}: ${e.message}`, 'error');
+  }
+  return { found, created, qualified };
+}

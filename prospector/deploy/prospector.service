@@ -1,0 +1,16 @@
+[Unit]
+Description=Prospector (UI + alt finance, HNW and IB desk engines)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=prospector
+WorkingDirectory=/opt/prospector/prospector
+ExecStart=/usr/bin/node --no-warnings src/cli.js all
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
