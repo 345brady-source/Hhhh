@@ -291,7 +291,7 @@ views.settings = async () => {
       ${field('sec_user_agent', 'SEC User-Agent', 'required by the SEC: "Firm Name you@firm.com"')}
       ${field('crawler_user_agent', 'Website crawler User-Agent')}
       ${field('hubspot_token', 'HubSpot private app token / service key', '', 'password')}
-      ${field('anthropic_api_key', 'Anthropic API key', 'personal lines, page reading, Claude panel', 'password')}
+      ${field('anthropic_api_key', 'Anthropic API key (optional)', 'leave empty to use your Claude account login on this PC', 'password')}
       ${field('claude_fast_model', 'Model for emails and extraction', 'default claude-haiku-5-5')}
       ${field('claude_operator_model', 'Model for the Claude panel', 'default claude-opus-5-5')}
       ${field('verify_from', 'Mailbox-check sender address', 'e.g. verify@yourdomain.com')}

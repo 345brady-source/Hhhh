@@ -41,7 +41,7 @@ export function overview() {
     };
   });
   const events = all('SELECT * FROM events ORDER BY id DESC LIMIT 60');
-  return { desks, events, hubspot: !!setting('hubspot_token', ''), claude: !!setting('anthropic_api_key', process.env.ANTHROPIC_API_KEY || '') };
+  return { desks, events, hubspot: !!setting('hubspot_token', ''), claude: true, claude_auth: setting('anthropic_api_key', process.env.ANTHROPIC_API_KEY || '') ? 'api_key' : 'claude_login' };
 }
 
 // ---------- desks ----------
@@ -201,7 +201,7 @@ export function addSuppression(email, reason = 'added by operator') { suppress(e
 export function removeSuppression(email) { run('DELETE FROM suppressions WHERE email = ?', email.toLowerCase()); return { ok: true }; }
 
 // ---------- settings ----------
-const SETTING_KEYS = ['sec_user_agent', 'crawler_user_agent', 'verify_from', 'verify_helo', 'verify_smtp', 'hubspot_token', 'anthropic_api_key', 'claude_fast_model', 'claude_operator_model', 'brave_api_key', 'socrata_app_token', 'millionverifier_api_key', 'ib_min_raise', 'mca_funders', 'scoring_overrides'];
+const SETTING_KEYS = ['sec_user_agent', 'crawler_user_agent', 'verify_from', 'verify_helo', 'verify_smtp', 'hubspot_token', 'anthropic_api_key', 'claude_use_login', 'claude_fast_model', 'claude_operator_model', 'brave_api_key', 'socrata_app_token', 'millionverifier_api_key', 'ib_min_raise', 'mca_funders', 'scoring_overrides'];
 export const getSettings = () => Object.fromEntries(SETTING_KEYS.map((k) => { const v = setting(k, ''); return [k, SECRET.test(k) && v ? '••••••' : v]; }));
 export function updateSettings(data) {
   for (const [k, v] of Object.entries(data || {})) if (SETTING_KEYS.includes(k) && v !== '••••••') setSetting(k, typeof v === 'object' ? JSON.stringify(v) : v);

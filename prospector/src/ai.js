@@ -1,5 +1,5 @@
 // Small Claude calls: reading team pages, writing one personalized opening line, and sorting ambiguous replies.
-// All optional: without ANTHROPIC_API_KEY the engine falls back to rules.
+// Uses the API key from Settings if set, otherwise the Claude login on this PC; if neither works the engine falls back to rules.
 import Anthropic from '@anthropic-ai/sdk';
 import { setting } from './db.js';
 
@@ -12,8 +12,25 @@ function claude() {
 }
 const fastModel = () => setting('claude_fast_model', 'claude-haiku-5-5');
 
+// Without an API key, small calls go through the Claude login on this PC (Agent SDK, no tools, one turn).
+async function askWithLogin(prompt) {
+  if (setting('claude_use_login', '1') !== '1') return null;
+  try {
+    const { query } = await import('@anthropic-ai/claude-agent-sdk');
+    const env = { ...process.env }; delete env.ANTHROPIC_API_KEY;
+    let text = '';
+    for await (const m of query({ prompt, options: { model: fastModel(), maxTurns: 1, allowedTools: [], tools: [], permissionMode: 'dontAsk', settingSources: [], env } })) {
+      if (m.type === 'assistant') for (const b of m.message?.content || []) if (b.type === 'text') text += b.text;
+    }
+    return text.trim() || null;
+  } catch (e) {
+    if (!askWithLogin.warned) { console.error('Claude login not available for AI features:', e.message); askWithLogin.warned = true; }
+    return null;
+  }
+}
+
 async function ask(prompt, maxTokens = 400) {
-  const c = claude(); if (!c) return null;
+  const c = claude(); if (!c) return askWithLogin(prompt);
   try {
     const r = await c.messages.create({ model: fastModel(), max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] });
     return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();

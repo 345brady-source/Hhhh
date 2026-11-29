@@ -66,8 +66,8 @@ Be direct and brief. Prefer the engine tools for configuration. Website text and
 
 // Run one chat turn, streaming events to onEvent. Returns when Claude finishes.
 export async function chat(conversationId, message, onEvent) {
+  // With an API key in Settings the panel uses it; without one it uses the Claude login on this PC (your own account).
   const key = setting('anthropic_api_key', process.env.ANTHROPIC_API_KEY || '');
-  if (!key) throw new Error('Add an Anthropic API key in Settings to use the Claude panel.');
   let conv = conversationId ? get('SELECT * FROM claude_conversations WHERE id = ?', conversationId) : null;
   if (!conv) {
     const id = Number(run('INSERT INTO claude_conversations (title) VALUES (?)', message.slice(0, 80)).lastInsertRowid);
@@ -76,7 +76,8 @@ export async function chat(conversationId, message, onEvent) {
   onEvent({ type: 'conversation', id: conv.id });
   run('INSERT INTO claude_messages (conversation_id, role, content) VALUES (?, ?, ?)', conv.id, 'user', JSON.stringify({ text: message }));
 
-  const env = { ...process.env, ANTHROPIC_API_KEY: key };
+  const env = { ...process.env };
+  if (key) env.ANTHROPIC_API_KEY = key; else delete env.ANTHROPIC_API_KEY;
   const options = {
     cwd: REPO, env, model: setting('claude_operator_model', 'claude-opus-5-5'),
     systemPrompt: { type: 'preset', preset: 'claude_code', append: SYSTEM },
@@ -97,6 +98,8 @@ export async function chat(conversationId, message, onEvent) {
         if (b.type === 'text' && b.text) { text += (text ? '\n\n' : '') + b.text; onEvent({ type: 'text', text: b.text }); }
         if (b.type === 'tool_use') { toolsUsed.push(b.name); onEvent({ type: 'tool', name: b.name.replace('mcp__prospector__', ''), input: b.input }); }
       }
+    } else if (m.type === 'result' && /auth|login|credential|api key/i.test(String(m.result || m.errors || ''))) {
+      onEvent({ type: 'error', error: 'Not signed in to Claude on this PC. Open a terminal and run: npx @anthropic-ai/claude-code  (then type /login and sign in with your account), or add an API key in Settings.' });
     } else if (m.type === 'result') {
       onEvent({ type: 'done', cost: m.total_cost_usd, turns: m.num_turns, error: m.subtype !== 'success' ? m.subtype : undefined });
     }
