@@ -41,3 +41,10 @@ test('existing install migrates without duplicating default sources', () => {
 });
 
 test('parseStates', () => assert.deepEqual(parseStates('tx, ny,XX,,ct,TX'), ['TX', 'NY', 'CT']));
+
+test('renamed default sources are matched by their old name (no duplicate)', () => {
+  run('DELETE FROM migrations'); run("UPDATE sources SET seed_key = ''"); run("DELETE FROM settings WHERE key = 'seeded_source_keys'");
+  run("UPDATE sources SET name = 'Form D: operating companies raising capital (growth / M&A)' WHERE type = 'formd' AND desk_id = 'ib'");
+  seed();
+  assert.equal(get("SELECT count(*) n FROM sources WHERE desk_id = 'ib' AND type = 'formd'").n, 1);
+});

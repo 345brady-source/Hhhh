@@ -38,7 +38,7 @@ export const DEFAULT_SOURCES = [
   { key: 'ib.ppp.mm', desk: 'ib', type: 'ppp', name: 'Middle-market companies from PPP loans ($2.5M-$500M est. revenue)', params: { bands: ['lmm', 'mm'], min_loan: 150000, max: 2000 }, interval: 12, enabled: 1 },
   { key: 'ib.f5500.mm', desk: 'ib', type: 'f5500', name: 'Middle-market companies from Form 5500 plan filings', params: { min_participants: 20, bands: ['lmm', 'mm'], max: 2000 }, interval: 168, enabled: 1 },
   { key: 'ib.osm.companies', desk: 'ib', type: 'osm', name: 'Companies online (OpenStreetMap: industrial and professional firms)', params: { groups: ['ib_industrial', 'ib_services'], batch: 2, signal: 'mm_company' }, interval: 2, enabled: 1 },
-  { key: 'ib.formd.operating', desk: 'ib', type: 'formd', name: 'Form D: operating companies raising capital (secondary)', params: { days: 7, mode: 'operating' }, interval: 12, enabled: 1 },
+  { key: 'ib.formd.operating', desk: 'ib', type: 'formd', name: 'Form D: operating companies raising capital (secondary)', legacy_names: ['Form D: operating companies raising capital (growth / M&A)'], params: { days: 7, mode: 'operating' }, interval: 12, enabled: 1 },
   { key: 'ib.fulltext.going_concern', desk: 'ib', type: 'fulltext', name: '10-K/10-Q going-concern doubt (special situations)', params: { query: '"substantial doubt" "going concern"', forms: '10-K,10-Q', days: 30, signal: 'going_concern', label: 'going-concern doubt disclosed' }, interval: 24, enabled: 1 },
   { key: 'ib.fulltext.strategic', desk: 'ib', type: 'fulltext', name: '8-K "strategic alternatives" (sale / recap process)', params: { query: '"strategic alternatives"', forms: '8-K', days: 30, signal: 'strategic_alternatives', label: 'review of strategic alternatives announced' }, interval: 24, enabled: 1 },
 ];
@@ -91,8 +91,10 @@ export const MIGRATIONS = [
   ['p2-backfill-seed-keys', () => {
     const seeded = new Set(json(setting('seeded_source_keys', '[]'), []));
     for (const d of DEFAULT_SOURCES) {
-      const r = get("SELECT id FROM sources WHERE desk_id = ? AND type = ? AND name = ? AND (seed_key IS NULL OR seed_key = '')", d.desk, d.type, d.name);
-      if (r) { run('UPDATE sources SET seed_key = ? WHERE id = ?', d.key, r.id); seeded.add(d.key); }
+      for (const name of [d.name, ...(d.legacy_names || [])]) {
+        const r = get("SELECT id FROM sources WHERE desk_id = ? AND type = ? AND name = ? AND (seed_key IS NULL OR seed_key = '')", d.desk, d.type, name);
+        if (r) { run('UPDATE sources SET seed_key = ?, name = ? WHERE id = ?', d.key, d.name, r.id); seeded.add(d.key); break; }
+      }
     }
     setSetting('seeded_source_keys', JSON.stringify([...seeded]));
   }],

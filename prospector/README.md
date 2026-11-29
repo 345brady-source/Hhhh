@@ -12,11 +12,17 @@ Each desk is its own process (`node src/cli.js desk <id>`) with its own sources,
 
 | Desk | Default sources | Signals |
 |---|---|---|
-| **Alternative Finance** | Connecticut UCC (daily, all filings), Oregon UCC (monthly list), USAspending contract winners, NPPES practices (off) | `mca_stack` (2+ MCA funders in about 6 months), `mca_position`, `tax_lien`, `sba_loan`, `gov_contract` |
-| **HNW Investors** | SEC Form 144 ($1M+ insider sales), Form D executives and promoters, NPPES high-earning specialties (all states) | `form144_sale`, `formd_executive`, `formd_fund_principal`, `practice_owner` |
-| **Investment Banking** | Form D operating companies (raises of $1M+, flags "no placement agent"), 10-K/10-Q going-concern searches, 8-K "strategic alternatives" | `formd_raise`, `going_concern`, `strategic_alternatives` |
+| **Alternative Finance** (Texas excluded) | **UCC liens**: Connecticut, Colorado (open data, daily), Kentucky (every new filing read by ID), Oregon (monthly list). **Small-business crawler**: OpenStreetMap, state by state, for trades, food, auto/trucking, salons, medical and retail; Brave Search (free key). USAspending contract winners | `mca_stack`, `mca_position`, `tax_lien`, `sba_loan`, `small_business`, `gov_contract` |
+| **HNW Investors** | **Professionals**: NPI physicians/surgeons (high-earning specialties) and dentists/orthodontists in all states, NY attorneys, CT physicians/dentists/CPAs/engineers. **Retirees**: owners who just sold a company (FTC early-termination notices, PR Newswire/GlobeNewswire M&A feeds; no Bloomberg), senior attorneys (admitted 35+ years), CT retired licensees, private-foundation trustees (IRS, $1M+), former officers selling stock (Form 144). Form 144 insiders and Form D executives (secondary) | `professional`, `retiree_*`, `form144_sale`, `formd_executive` |
+| **Investment Banking** | **Middle-market companies**: PPP loan data ($150K+ loans → revenue band; $2.5M–$50M first, then $50M–$500M), DOL Form 5500 (plan participants → headcount), OpenStreetMap industrial/professional firms. Website size signals (founded, employees, locations, family/PE ownership) adjust the score after the crawl. Secondary: Form D raises, going-concern and strategic-alternatives filings | `mm_company`, `formd_raise`, `going_concern`, `strategic_alternatives` |
 
 More connector types are built in and can be added in **Sources**: any Socrata state dataset (business registries, licenses, other UCC states), CSV files by URL or upload (SBA 7(a)/504 and PPP FOIA files), and SEC full-text search on any phrase and form. `.planning/research/SOURCES-*.md` catalogues about 200 more public sources by desk; ask Claude in the UI to build any of them.
+
+**UCC coverage (all 50 states + DC)** is on the Sources screen: each state shows whether it's automated, not covered (and why: bot protection, paid-only access, account required) or excluded. Free automated access exists for CT, CO, KY and OR; `node src/cli.js ucc-probe` re-checks the other state portals from your server.
+
+**Excluded states** are set per desk (Desks & inboxes). Alt finance excludes TX by default; leads located there are disqualified from every source.
+
+Dry-run any source without storing leads: `node src/cli.js try <type> '<json params>' [n] [desk]`, e.g. `try ucc_co '{"days":7}' 5`.
 
 ## Is it a real opportunity?
 
@@ -83,6 +89,18 @@ Other commands: `node src/cli.js desk hnw` (one desk), `node src/cli.js ui`, `no
 ```sh
 sudo cp deploy/prospector.service /etc/systemd/system/ && sudo systemctl enable --now prospector
 ```
+
+## First run on the server (sources not testable from the build container)
+
+These were built and tested against sample data, but their hosts were unreachable from the build environment. Check them once on the server with `try`:
+
+- [ ] `try osm '{"states":["CT"],"groups":["trades"],"batch":1}' 5 alt_finance` (OpenStreetMap Overpass)
+- [ ] `try f5500 '{"max":5}' 5 ib` (DOL Form 5500; needs `apt-get install -y unzip`; fails loudly if the column layout changed)
+- [ ] `try acq_news '{}' 5 hnw` (PR Newswire / GlobeNewswire feed URLs; add a Business Wire M&A feed URL in the source params)
+- [ ] `try brave '{"queries":["hvac contractor"],"cities":["Hartford CT"],"max_queries":1}' 5` (after adding a Brave key in Settings)
+- [ ] `node src/cli.js ucc-probe` (state UCC portals: NY's new system, FL, NM and others; results show in the coverage table)
+- [ ] Oregon UCC portal sweep is off by default: the state's firewall blocks automated requests from the build container. Try `try ucc_or_portal '{"days":7,"max_liens":3}' 3` from the server before enabling it.
+- Not built yet: IRS 990-PF officer lists (blocked here), California DCA and Florida DBPR license files (use the CSV source with an uploaded file).
 
 ## Deliverability notes
 
