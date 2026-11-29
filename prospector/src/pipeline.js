@@ -129,6 +129,11 @@ export function rescoreLead(leadId) {
   const lead = get('SELECT * FROM leads WHERE id = ?', leadId);
   const company = get('SELECT * FROM companies WHERE id = ?', lead.company_id) || {};
   const facts = { ...json(lead.facts, {}), siteSignals: json(company.size_signals, {}) };
+  if (lead.person_id) {
+    const p = get('SELECT * FROM people WHERE id = ?', lead.person_id);
+    const onSite = p && get("SELECT title FROM people WHERE company_id = ? AND lower(last_name) = lower(?) AND source NOT IN ('signal') AND title != '' ORDER BY id LIMIT 1", lead.company_id, p.last_name);
+    if (onSite) facts.siteTitle = onSite.title;
+  }
   facts.alsoLien = !!get("SELECT 1 FROM leads WHERE company_id = ? AND id != ? AND signal_type IN ('mca_stack','mca_position','tax_lien','sba_loan')", lead.company_id, leadId);
   if (!facts.size && company.size) facts.size = json(company.size, null);
   const { score, parts, disqualify } = scoreLead({ signal_type: lead.signal_type, company, facts, evidence: json(lead.evidence, {}) });
@@ -152,7 +157,7 @@ export async function enrichLead(lead, desk) {
   if (signalPerson) order.push(signalPerson);
   for (const p of people.filter((p) => p.id !== signalPerson?.id).sort((a, b) => rankTitle(a.title) - rankTitle(b.title))) if (rankTitle(p.title) < 99) order.push(p);
   // HNW leads are about one person: don't substitute a colleague.
-  const personal = ['form144_sale', 'formd_executive', 'formd_fund_principal'].includes(lead.signal_type);
+  const personal = ['form144_sale', 'formd_executive', 'formd_fund_principal', 'professional'].includes(lead.signal_type) || lead.signal_type.startsWith('retiree_');
   const needsNamed = lead.signal_type === 'small_business'; // D-12: own website + named owner/manager with a verified email
   const pool = personal ? order.slice(0, 1) : order.slice(0, 4);
 

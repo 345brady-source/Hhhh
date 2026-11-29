@@ -15,7 +15,7 @@ export function parseStates(value) {
 const days = (d) => d ? (Date.now() - new Date(d)) / 86400000 : 999;
 
 export const BASE = {
-  small_business: 45, mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
+  small_business: 45, professional: 40, mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
   formd_raise: 30, mm_company: 50, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
   formd_executive: 35, formd_fund_principal: 40, form144_sale: 52, registry_record: 40, list_record: 40,
 };
@@ -49,6 +49,16 @@ export function scoreLead(c) {
       else if (size.band === 'mm') add(15, 'est. revenue $50M-$500M');
       if (/new business|2 years or less/i.test(f.businessAge || '')) add(-10, 'young business');
       if (sig.locations >= 3) add(5, `${sig.locations} locations`);
+      break;
+    }
+    case 'professional': {
+      const earn = { physician: 15, dentist: 15, attorney: 10, cpa: 8, engineer: 5, architect: 5 }[f.profession] || 0;
+      if (earn) add(earn, `profession: ${f.profession}`);
+      if (HIGH_EARNING.test(f.specialty || '')) add(10, `high-earning specialty (${f.specialty})`);
+      const yrs = f.since ? new Date().getFullYear() - f.since : 0;
+      if (yrs >= 20) add(10, `licensed/admitted ${yrs} years`); else if (yrs >= 10) add(5, `licensed/admitted ${yrs} years`);
+      if (/owner|founder|founding|principal|managing|partner|president|ceo|proprietor|shareholder/i.test(f.siteTitle || '')) add(15, `${f.siteTitle} (firm website)`);
+      if (f.soleProprietor) add(10, 'sole proprietor (owns the practice)');
       break;
     }
     case 'small_business':
