@@ -37,6 +37,9 @@ Sending, verification, replies, HubSpot and the UI framework already exist (Phas
 - **D-11:** Discovery: OpenStreetMap (Overpass API) plus Brave Search's free tier (operator adds a free key). City business-license open data where available.
 - **D-12:** Worth emailing only with a **real website of its own plus a named owner/manager with a verified email**. No other gate was selected; still score by signals.
 
+### Excluded states (operator, 2026-11-29)
+- **D-16:** **No Texas businesses** for the small-business crawler or for any alt-finance opportunity. Skip TX in the crawler's state rotation, and disqualify alt-finance leads located in TX at ingest, whatever the source (UCC, USAspending, small business). TX UCC portal work is not needed. Implement as a per-desk "excluded states" setting (alt_finance default: TX) so it can be changed in the UI. IB and HNW are unaffected.
+
 ### HNW: licensed professionals
 - **D-13:** Professions: physicians and surgeons, dentists and orthodontists, attorneys, CPAs, professional engineers.
 - **D-14:** Include **all active licensees**; scoring sorts by profession earnings, seniority (license/admission year) and owner/partner status found on the firm site.
