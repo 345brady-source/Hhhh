@@ -111,6 +111,8 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_desk ON events (desk_id, id);
 
+CREATE TABLE IF NOT EXISTS migrations (id TEXT PRIMARY KEY, applied_at TEXT DEFAULT CURRENT_TIMESTAMP);
+
 CREATE TABLE IF NOT EXISTS claude_conversations (
   id INTEGER PRIMARY KEY, sdk_session_id TEXT DEFAULT '', title TEXT DEFAULT '', created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -122,12 +124,29 @@ CREATE TABLE IF NOT EXISTS claude_messages (
 
 let db;
 
+// Columns added after Phase 1; applied to existing databases with ALTER TABLE (names come only from this list).
+export const EXTRA_COLUMNS = [
+  ['desks', 'excluded_states', "TEXT DEFAULT ''"],
+  ['sources', 'seed_key', "TEXT DEFAULT ''"],
+];
+export function ensureColumn(table, column, ddl) {
+  const cols = open().prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+  if (!cols.includes(column)) open().exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+}
+export function ensureColumns() { for (const [t, c, d] of EXTRA_COLUMNS) ensureColumn(t, c, d); }
+export function migrateOnce(id, fn) {
+  if (get('SELECT 1 FROM migrations WHERE id = ?', id)) return false;
+  tx(() => { fn(); run('INSERT INTO migrations (id) VALUES (?)', id); });
+  return true;
+}
+
 export function open(file = process.env.PROSPECTOR_DB || path.join(DATA_DIR, 'prospector.db')) {
   if (db) return db;
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 10000; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  ensureColumns();
   return db;
 }
 

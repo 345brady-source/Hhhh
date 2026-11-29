@@ -36,7 +36,16 @@ Scope reset on 2026-11-28 to a lean build: find leads, make sure each one is a r
 3. The HNW desk's default sources produce named professionals (doctor, dentist, attorney, CPA, engineer) with profession and seniority in the score breakdown, and the pipeline finds their email through their practice/firm website.
 4. A small-business discovery source finds businesses in a chosen area and category, and the crawler returns their owners and contacts.
 5. All existing tests still pass, and each new connector has a test against fixtures plus at least one live run where the host is reachable.
-**Plans:** 0 plans
+**Plans:** 9 plans (waves 1-9, sequential: shared files)
+- [ ] 02-01-PLAN.md — Per-desk excluded states (alt finance: TX), migration framework for new default sources, `try` dry-run CLI
+- [ ] 02-02-PLAN.md — Shared UCC core, Colorado UCC open data, 51-state registry and coverage table
+- [ ] 02-03-PLAN.md — Kentucky filing feed, Oregon portal secured-party sweep, session client, portal probe
+- [ ] 02-04-PLAN.md — IB: PPP middle-market companies with size band + reason; Form D demoted (IB); mm campaign
+- [ ] 02-05-PLAN.md — IB: Form 5500 sponsors, website size signals, re-score after crawl
+- [ ] 02-06-PLAN.md — Small-business crawler (OSM + Brave + city licenses), D-12 contact gate, IB map discovery
+- [ ] 02-07-PLAN.md — HNW professionals: NPPES individuals, NY attorneys, CT licenses, CA/FL uploads; Form D demoted (HNW)
+- [ ] 02-08-PLAN.md — HNW retirees: senior/emeritus, CT retired, Form 144 former officers, FTC + PR-wire M&A feeds
+- [ ] 02-09-PLAN.md — HNW foundation trustees (IRS BMF + 990-PF), phase regression and server live-run checklist
 
 ### Phase 3: Tuning from results
 **Goal:** Use reply data to tune scoring weights, templates and sources per desk (source yield).
