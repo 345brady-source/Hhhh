@@ -92,8 +92,8 @@ export const LICENSE_PRESETS = {
   },
   ct_licenses: {
     domain: 'data.ct.gov', dataset: 'ngch-56tr', order: 'credentialid',
-    where: (p) => `credential in (${(p.credentials || ['Physician/Surgeon', 'Dentist', 'CERTIFIED PUBLIC ACCOUNTANT LICENSE', 'PROFESSIONAL ENGINEER']).map((c) => `'${c}'`).join(',')}) AND status in (${(p.statuses || ['ACTIVE', 'ACTIVE IN RENEWAL']).map((c) => `'${c}'`).join(',')})${p.issued_before ? ` AND issuedate <= '${p.issued_before}'` : ''}`,
-    map: (r) => { const parts = String(r.name || '').trim().split(/\s+/); const prof = { 'Physician/Surgeon': 'physician', Dentist: 'dentist', 'CERTIFIED PUBLIC ACCOUNTANT LICENSE': 'cpa', 'PROFESSIONAL ENGINEER': 'engineer', ARCHITECT: 'architect' }[r.credential] || 'professional';
+    where: (p) => `credential in (${(p.credentials || ['Physician/Surgeon', 'Dentist', 'CERTIFIED PUBLIC ACCOUNTANT LICENSE', 'PROFESSIONAL ENGINEER']).map((c) => `'${c}'`).join(',')}) AND ${p.retired ? "(status = 'RETIRED' OR (status = 'INACTIVE' AND statusreason in ('VOLUNTARY NON-RENEWAL','CHANGED TO RETIREE STATUS')))" : `status in (${(p.statuses || ['ACTIVE', 'ACTIVE IN RENEWAL']).map((c) => `'${c}'`).join(',')})`}${p.issued_before ? ` AND issuedate <= '${p.issued_before}'` : ''}`,
+    map: (r) => { const parts = String(r.name || '').trim().replace(/[,.]/g, ' ').split(/\s+/).filter((x) => x && !/^(jr|sr|ii|iii|iv|md|do|pe|cpa|dds|dmd|esq)$/i.test(x)); const prof = { 'Physician/Surgeon': 'physician', Dentist: 'dentist', 'CERTIFIED PUBLIC ACCOUNTANT LICENSE': 'cpa', 'PROFESSIONAL ENGINEER': 'engineer', ARCHITECT: 'architect' }[r.credential] || 'professional';
       return { id: r.credentialid, first: parts[0], last: parts.at(-1), firm: r.businessname || r.dba || '', address: r.address, city: r.city, state: r.state, zip: r.zip, phone: '', since: r.issuedate ? Number(String(r.issuedate).slice(0, 4)) : null, profession: prof, title: titleCase(r.credential), status: r.status, statusReason: r.statusreason }; },
   },
 };

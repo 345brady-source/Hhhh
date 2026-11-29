@@ -15,7 +15,7 @@ export function parseStates(value) {
 const days = (d) => d ? (Date.now() - new Date(d)) / 86400000 : 999;
 
 export const BASE = {
-  small_business: 45, professional: 40, mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
+  small_business: 45, professional: 40, retiree_company_sold: 60, retiree_former_officer: 50, retiree_licensee: 45, retiree_senior_professional: 50, retiree_foundation_trustee: 50, mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
   formd_raise: 30, mm_company: 50, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
   formd_executive: 35, formd_fund_principal: 40, form144_sale: 52, registry_record: 40, list_record: 40,
 };
@@ -61,6 +61,20 @@ export function scoreLead(c) {
       if (f.soleProprietor) add(10, 'sole proprietor (owns the practice)');
       break;
     }
+    case 'retiree_senior_professional': case 'retiree_licensee': {
+      const earn = { physician: 15, dentist: 15, attorney: 10, cpa: 8, engineer: 5, architect: 5 }[f.profession] || 0;
+      if (earn) add(earn, `profession: ${f.profession}`);
+      const yrs = f.since ? new Date().getFullYear() - f.since : 0;
+      if (yrs >= 35) add(10, `licensed/admitted ${yrs} years (retirement age)`);
+      if (/emeritus|of counsel|senior counsel|retired|founding|founder|senior partner|name partner/i.test(f.siteTitle || '')) add(15, `${f.siteTitle} (firm website)`);
+      break;
+    }
+    case 'retiree_former_officer':
+      if (f.value >= 5e6) add(15, 'sale of $5M+'); if (f.value >= 20e6) add(10, 'sale of $20M+');
+      break;
+    case 'retiree_foundation_trustee':
+      if (f.assets >= 5e6) add(10, 'foundation assets $5M+'); if (f.assets >= 25e6) add(10, 'foundation assets $25M+');
+      break;
     case 'small_business':
       if (f.alsoLien) add(15, 'also has an MCA, tax or SBA lien on file');
       if (sig.founded && sig.founded <= new Date().getFullYear() - 2) add(10, `in business since ${sig.founded}`);

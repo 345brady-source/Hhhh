@@ -165,7 +165,7 @@ export async function* form144(params, ctx) {
     const { first, last } = conformed && !ENTITY.test(conformed) ? splitPersonName(conformed.includes(',') ? conformed : conformed.replace(/^(\S+)\s+/, '$1, ')) : splitPersonName(seller);
     if (!first || !last) continue;
     yield {
-      external_key: `f144:${adsh}`, signal_type: 'form144_sale',
+      external_key: `f144:${adsh}`, signal_type: /former (officer|director)/i.test(rel) ? 'retiree_former_officer' : 'form144_sale',
       signal_summary: `${first} ${last} (${rel || 'insider'} of ${issuer}) filed to sell about ${money(value)} of stock around ${xmlTag(x, 'approxSaleDate')}`,
       evidence: { filing: url, filed: src.file_date, issuer, relationship: rel, value, sale_date: xmlTag(x, 'approxSaleDate'), broker: xmlTag(xmlBlocks(x, 'brokerOrMarketmakerDetails')[0] || '', 'name') },
       company: { name: issuer, address: info.address || '', city: info.city || '', state: info.state || '', zip: info.zip || '', phone: info.phone || xmlTag(x, 'issuerContactPhone'), website: info.website || '', cik: String(Number(issuerCik || 0)) },

@@ -8,6 +8,7 @@ import { uccColorado } from './ucc-co.js';
 import { ppp, f5500 } from './bulk.js';
 import { osm, brave } from './discover.js';
 import { npiIndividuals, licenses } from './people.js';
+import { ftcNotices, acquisitionNews, irsFoundations } from './retiree.js';
 import { uccKentucky } from './ucc-ky.js';
 import { uccOregonPortal } from './ucc-or-portal.js';
 
@@ -25,6 +26,9 @@ export const SOURCE_TYPES = {
   brave: { run: brave, label: 'Brave Search business discovery (needs free API key)', params: '{ queries: ["hvac contractor"], cities: ["Hartford CT"], max_queries, signal }' },
   npi1: { run: npiIndividuals, label: 'NPPES individual doctors and dentists (nationwide)', params: '{ professions: ["orthopaedic","dentist",...], states, batch }' },
   licenses: { run: licenses, label: 'State license lists (NY attorneys, CT licenses)', params: '{ preset: "ny_attorneys"|"ct_licenses", credentials, statuses, admitted_before, issued_before, page_size }' },
+  ftc: { run: ftcNotices, label: 'FTC early-termination notices (companies just sold)', params: '{ pages }' },
+  acq_news: { run: acquisitionNews, label: 'M&A news feeds: PR Newswire, GlobeNewswire, Business Wire (no Bloomberg)', params: '{ feeds: ["https://...rss"] }' },
+  irs_bmf: { run: irsFoundations, label: 'IRS private foundations $1M+ (trustees)', params: '{ states, min_assets, codes }' },
   socrata: { run: dataset, label: 'Any state open-data dataset (Socrata)', params: '{ domain, dataset, where, date_field, signal, summary, map: { name, address, city, state, zip, phone, website, first_name, last_name, title, email } }' },
   nppes: { run: nppes, label: 'NPPES NPI (medical/dental practice owners)', params: '{ taxonomies: [...], states: [...], cities: [...], signal }' },
   usaspending: { run: usaspending, label: 'USAspending federal contracts', params: '{ days, min_amount, max_amount, states, signal }' },
