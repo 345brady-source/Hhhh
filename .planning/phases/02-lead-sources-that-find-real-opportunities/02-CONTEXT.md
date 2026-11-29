@@ -45,6 +45,14 @@ Sending, verification, replies, HubSpot and the UI framework already exist (Phas
 - **D-14:** Include **all active licensees**; scoring sorts by profession earnings, seniority (license/admission year) and owner/partner status found on the firm site.
 - **D-15:** Sources: NPPES individual providers nationally (split queries past the 1,200-result API cap), NY attorney registrations (data.ny.gov `eqw2-r5nb`: name, firm, address, phone, year admitted), CT state licenses (data.ct.gov `ngch-56tr`: PROFESSIONAL ENGINEER, CERTIFIED PUBLIC ACCOUNTANT LICENSE/CERTIFICATE, Physician/Surgeon, Dentist, ARCHITECT, with issue date), California DCA and Florida DBPR license files where reachable. Email comes from the practice/firm website (crawl attorney/team/provider bio pages).
 
+### HNW: retirees (operator, 2026-11-29)
+- **D-17:** Add HNW retiree sources (signal family `retiree_*`):
+  - **Senior/emeritus professionals:** titles on firm websites such as "of counsel", "emeritus", "retired partner", "senior/founding partner", plus seniority from license data (licensed or admitted 35+ years ago; NY attorneys `year_admitted`; CT `issuedate`).
+  - **Owners who sold their company:** FTC early-termination notices (acquired party), acquisition press releases (RSS), and Form 144 sales by former officers. The owner/founder of the acquired company is the lead.
+  - **Foundation trustees:** IRS EO BMF + 990-PF (private foundations with assets of $1M+; trustees/officers named).
+  - **Retired-status licensees:** e.g. CT `status = RETIRED` and `VOLUNTARY NON-RENEWAL` for physicians, dentists, CPAs and engineers. Low email reachability: only emailed when a verified email is found (e.g. via a foundation/firm site); never guess personal emails.
+- **D-18:** Retiring-executive 8-K announcements were NOT selected; leave them out.
+
 ### Claude's Discretion
 - Connector internals, table shapes, scoring weights, UI layout of the coverage table.
 - Order of portal adapters, which can be built and verified live.
