@@ -38,8 +38,8 @@ export async function* csvFile(file, { zipMember } = {}) {
   if (zipMember !== undefined) {
     // Linux/macOS: unzip -p. Windows 10+: the built-in tar (bsdtar) reads zip files too.
     child = process.platform === 'win32'
-      ? spawn('tar', ['-xOf', file, ...(zipMember ? [zipMember] : [])])
-      : spawn('unzip', ['-p', file, ...(zipMember ? [zipMember] : [])]);
+      ? spawn('tar', ['-xOf', file, ...(zipMember ? [zipMember] : [])], { windowsHide: true })
+      : spawn('unzip', ['-p', file, ...(zipMember ? [zipMember] : [])], { windowsHide: true });
     child.on('error', (e) => { throw new Error(`cannot unzip (${e.message}); on Linux install it with: apt-get install -y unzip`); });
     input = child.stdout;
   } else input = fs.createReadStream(file);

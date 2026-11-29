@@ -292,6 +292,7 @@ views.settings = async () => {
       ${field('crawler_user_agent', 'Website crawler User-Agent')}
       ${field('hubspot_token', 'HubSpot private app token / service key', '', 'password')}
       ${field('anthropic_api_key', 'Anthropic API key (optional)', 'leave empty to use your Claude account login on this PC', 'password')}
+      <label>Background email features on your Claude login<select name="claude_login_background"><option value="0" ${s.claude_login_background !== '1' ? 'selected' : ''}>Off (recommended without an API key)</option><option value="1" ${s.claude_login_background === '1' ? 'selected' : ''}>On (slower; uses your plan's limits)</option></select></label>
       ${field('claude_fast_model', 'Model for emails and extraction', 'default claude-haiku-5-5')}
       ${field('claude_operator_model', 'Model for the Claude panel', 'default claude-opus-5-5')}
       ${field('verify_from', 'Mailbox-check sender address', 'e.g. verify@yourdomain.com')}

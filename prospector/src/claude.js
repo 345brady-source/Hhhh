@@ -8,6 +8,7 @@ import { z } from 'zod';
 import * as api from './api.js';
 import { get, all, run, setting } from './db.js';
 import { ROOT, DATA_DIR } from './config.js';
+import { spawnClaudeHidden } from './hidden-spawn.js';
 
 const REPO = fs.existsSync(path.join(ROOT, '..', '.git')) ? path.resolve(ROOT, '..') : ROOT;
 const ok = (data) => ({ content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data, null, 1).slice(0, 60000) }] });
@@ -86,6 +87,7 @@ export async function chat(conversationId, message, onEvent) {
     permissionMode: 'dontAsk', // headless: anything not listed above is refused
     settingSources: process.env.CLAUDE_LOAD_PROJECT_SETTINGS === '1' ? ['project'] : [],
     maxTurns: 60,
+    spawnClaudeCodeProcess: spawnClaudeHidden, // no console window on Windows
   };
   if (conv.sdk_session_id) options.resume = conv.sdk_session_id;
 

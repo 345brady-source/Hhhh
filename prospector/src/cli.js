@@ -48,14 +48,18 @@ if (cmd === 'ui') {
   const self = fileURLToPath(import.meta.url);
   const procs = new Map();
   const start = (name, args) => {
-    const child = spawn(process.execPath, ['--no-warnings', self, ...args], { stdio: 'inherit', env: process.env });
-    procs.set(name, { child, args, started: Date.now() });
+    const prev = procs.get(name);
+    const child = spawn(process.execPath, ['--no-warnings', self, ...args], { stdio: 'inherit', env: process.env, windowsHide: true });
+    procs.set(name, { child, args, started: Date.now(), crashes: prev?.crashes || 0 });
     child.on('exit', (code) => {
       const p = procs.get(name);
       if (p?.stopping) return start(name, args);
-      const quick = Date.now() - (p?.started || 0) < 10000;
-      console.log(`[supervisor] ${name} exited (${code}); restarting${quick ? ' in 10s' : ''}`);
-      setTimeout(() => start(name, args), quick ? 10000 : 1000);
+      // Back off when a process keeps crashing (10s, 30s, 1m, 2m, then every 5m) so it can't loop.
+      const quick = Date.now() - (p?.started || 0) < 60000;
+      if (p) p.crashes = quick ? p.crashes + 1 : 0;
+      const delay = !quick ? 1000 : [10, 30, 60, 120, 300][Math.min((p?.crashes || 1) - 1, 4)] * 1000;
+      console.log(`[supervisor] ${name} exited (${code}); restarting in ${delay / 1000}s`);
+      setTimeout(() => start(name, args), delay);
     });
   };
   const restart = (name) => { const p = procs.get(name); if (p) { p.stopping = true; p.child.kill('SIGTERM'); } };

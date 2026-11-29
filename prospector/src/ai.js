@@ -2,6 +2,7 @@
 // Uses the API key from Settings if set, otherwise the Claude login on this PC; if neither works the engine falls back to rules.
 import Anthropic from '@anthropic-ai/sdk';
 import { setting } from './db.js';
+import { spawnClaudeHidden } from './hidden-spawn.js';
 
 let client;
 function claude() {
@@ -12,14 +13,19 @@ function claude() {
 }
 const fastModel = () => setting('claude_fast_model', 'claude-haiku-5-5');
 
-// Without an API key, small calls go through the Claude login on this PC (Agent SDK, no tools, one turn).
+// Without an API key, small calls can go through the Claude login on this PC (Agent SDK, no tools, one turn).
+// Off by default: each call starts a Claude process, which is heavy for per-lead background work.
+let lastLoginCall = 0;
 async function askWithLogin(prompt) {
-  if (setting('claude_use_login', '1') !== '1') return null;
+  if (setting('claude_login_background', '0') !== '1' || process.env.CLAUDE_USE_LOGIN === '0') return null;
+  const wait = lastLoginCall + 20000 - Date.now(); // at most one background call every 20 seconds
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastLoginCall = Date.now();
   try {
     const { query } = await import('@anthropic-ai/claude-agent-sdk');
     const env = { ...process.env }; delete env.ANTHROPIC_API_KEY;
     let text = '';
-    for await (const m of query({ prompt, options: { model: fastModel(), maxTurns: 1, allowedTools: [], tools: [], permissionMode: 'dontAsk', settingSources: [], env } })) {
+    for await (const m of query({ prompt, options: { model: fastModel(), maxTurns: 1, allowedTools: [], tools: [], permissionMode: 'dontAsk', settingSources: [], env, spawnClaudeCodeProcess: spawnClaudeHidden } })) {
       if (m.type === 'assistant') for (const b of m.message?.content || []) if (b.type === 'text') text += b.text;
     }
     return text.trim() || null;
