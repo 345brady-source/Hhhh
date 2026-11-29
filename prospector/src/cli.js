@@ -54,10 +54,11 @@ if (cmd === 'ui') {
     child.on('exit', (code) => {
       const p = procs.get(name);
       if (p?.stopping) return start(name, args);
-      // Back off when a process keeps crashing (10s, 30s, 1m, 2m, then every 5m) so it can't loop.
+      // A process that keeps crashing is restarted a few times with growing delays, then left stopped (never an endless loop).
       const quick = Date.now() - (p?.started || 0) < 60000;
       if (p) p.crashes = quick ? p.crashes + 1 : 0;
-      const delay = !quick ? 1000 : [10, 30, 60, 120, 300][Math.min((p?.crashes || 1) - 1, 4)] * 1000;
+      if ((p?.crashes || 0) >= 5) { console.error(`[supervisor] ${name} crashed 5 times in a row; not restarting it. See the error above.`); return; }
+      const delay = !quick ? 1000 : [10, 30, 60, 120][Math.min((p?.crashes || 1) - 1, 3)] * 1000;
       console.log(`[supervisor] ${name} exited (${code}); restarting in ${delay / 1000}s`);
       setTimeout(() => start(name, args), delay);
     });

@@ -72,9 +72,9 @@ Set-Content -Path (Join-Path $desktop 'Prospector.url') -Value "[InternetShortcu
 
 # 6. Optional: start automatically at logon, hidden, logging to data\prospector.log
 $runner = Join-Path $App 'deploy\windows\run-hidden.ps1'
-$answer = Read-Host "`nStart Prospector automatically (hidden) every time you log in to Windows? [Y/n]"
+$answer = Read-Host "`nStart Prospector automatically (hidden) every time you log in to Windows? Type YES to enable, or press Enter to skip"
 $autoOk = $false
-if ($answer -notmatch '^[Nn]') {
+if ($answer -ceq 'YES') {
   try {
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runner`""
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
