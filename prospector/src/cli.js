@@ -32,7 +32,7 @@ if (cmd === 'ui') {
   const { excludedStates } = await import('./pipeline.js');
   const t = SOURCE_TYPES[arg];
   if (!t) { console.error(`Unknown source type ${arg}. Types: ${Object.keys(SOURCE_TYPES).join(', ')}`); process.exit(1); }
-  const [, , , json = '{}', n = '5', desk = 'alt_finance'] = process.argv;
+  const [, , , , json = '{}', n = '5', desk = 'alt_finance'] = process.argv;
   let i = 0;
   for await (const c of t.run(JSON.parse(json), { cursor: {}, deskId: desk, excludedStates: excludedStates(desk) })) {
     console.log(JSON.stringify({ external_key: c.external_key, signal_type: c.signal_type, signal_summary: c.signal_summary, company: c.company, person: c.person, facts: c.facts, score: scoreLead(c) }, null, 1));

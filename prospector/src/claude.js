@@ -32,6 +32,7 @@ const tools = [
   tool('add_source', 'Add a lead source: { desk_id, type, name, params, interval_hours, enabled }.', { source: obj }, wrap(({ source }) => api.addSource(source))),
   tool('update_source', 'Change a source: name, params, interval_hours, enabled, reset_cursor: true.', { id: z.number(), changes: obj }, wrap(({ id, changes }) => api.updateSource(id, changes))),
   tool('run_source', 'Run a source now.', { id: z.number() }, wrap(({ id }) => api.runSourceNow(id))),
+  tool('ucc_coverage', 'UCC lien coverage for all 50 states + DC: mode, automated / not covered / excluded and why.', {}, wrap(() => api.uccCoverageView())),
   tool('list_campaigns', 'Campaigns with their email steps (templates).', { desk_id: desk.optional() }, wrap(({ desk_id }) => api.listCampaigns(desk_id))),
   tool('add_campaign', 'Add a campaign: { desk_id, name, signal_types: [], min_score, templates: [{ step, delay_days, subject, body }] }. Merge fields: {{first_name|fallback}}, {{company}}, {{city}}, {{state}}, {{signal}}, {{ai_line}}, {{sender_name}}, {{sender_first}}, {{firm}}.', { campaign: obj }, wrap(({ campaign }) => api.addCampaign(campaign))),
   tool('update_campaign', 'Change a campaign: name, signal_types, min_score, enabled.', { id: z.number(), changes: obj }, wrap(({ id, changes }) => api.updateCampaign(id, changes))),

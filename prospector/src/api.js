@@ -209,5 +209,10 @@ export function updateSettings(data) {
   return getSettings();
 }
 
+export async function uccCoverageView() {
+  const { uccCoverage } = await import('./ucc-states.js');
+  return uccCoverage(listSources(), json(setting('ucc_probe', '{}'), {}));
+}
+
 export const checkEmail = (email) => verifyEmail(email, { useCache: false });
 export const events = ({ desk, limit = 100 } = {}) => all(`SELECT * FROM events ${desk ? 'WHERE desk_id = ?' : ''} ORDER BY id DESC LIMIT ?`, ...(desk ? [desk] : []), Number(limit));

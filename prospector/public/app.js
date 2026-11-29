@@ -172,8 +172,15 @@ views.sources = async () => {
       <label>Type<select name="type">${Object.entries(types).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></label>
       <label>Name<input name="name" required></label><label>Run every (hours)<input name="interval_hours" type="number" value="24"></label>
       <label class="full">Params (JSON) <span id="ph" class="muted"></span><textarea name="params" rows="4">{}</textarea></label><button>Add source</button></form>
+    <div id="uccCov"></div>
     <p class="small muted">The research catalogues in <code>.planning/research/SOURCES-*.md</code> list many more public sources. Ask Claude to build a connector for any of them.</p>`;
   const m = $('#main');
+  api('/ucc-coverage').then((cov) => {
+    const cls = { automated: 'good', excluded: 'bad', blocked: 'bad' };
+    $('#uccCov').innerHTML = `<h2>UCC coverage (50 states + DC)</h2><p class="small">${cov.counts.automated} automated · ${cov.counts.not_covered} not covered · ${cov.counts.excluded} excluded</p>
+      <table><thead><tr><th>State</th><th>Mode</th><th>Coverage</th><th>Why</th></tr></thead><tbody>${cov.rows.map((r) => `<tr><td><b>${r.code}</b> <span class="small muted">${esc(r.name)}</span></td><td class="small">${esc(r.mode.replace('_', ' '))}</td>
+      <td><span class="pill ${cls[r.status] || (r.status.startsWith('enabled') ? '' : 'warn')}">${esc(r.status)}</span></td><td class="small">${esc(r.why)}${r.terms ? `<div class="muted">Terms: ${esc(r.terms)}</div>` : ''}${r.override ? `<div class="muted">${esc(r.override)}</div>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  }).catch(() => {});
   const ph = () => { $('#ph').textContent = types[$('#addSrc [name=type]').value]?.params || ''; };
   $('#addSrc [name=type]').addEventListener('change', ph); ph();
   $('#addSrc').addEventListener('submit', act(async () => { const f = formData($('#addSrc')); await api('/sources', { method: 'POST', body: { ...f, params: JSON.parse(f.params || '{}'), interval_hours: Number(f.interval_hours) } }); views.sources(); }));

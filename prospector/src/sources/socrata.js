@@ -2,19 +2,15 @@
 // MCA positions and stacking, SBA (EIDL) liens, tax liens, equipment financing.
 import { fetchJson } from '../http.js';
 import { setting } from '../db.js';
-import { classifySecuredParty } from '../mca.js';
-import { nameTokens } from '../crawl.js';
+import { uccCore, isoDay, daysAgo } from './ucc-core.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function soql(domain, dataset, params) {
+export function soql(domain, dataset, params) {
   const qs = new URLSearchParams(params);
   const token = setting('socrata_app_token', '');
   return fetchJson(`https://${domain}/resource/${dataset}.json?${qs}`, { headers: token ? { 'X-App-Token': token } : {}, gap: token ? 200 : 1200 });
 }
-const isoDay = (d) => d.toISOString().slice(0, 10);
-const daysAgo = (n) => new Date(Date.now() - n * 86400000);
-const esc = (s) => String(s).replace(/'/g, "''");
-const normDebtor = (s) => nameTokens(s).join('') || String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export const esc = (s) => String(s).replace(/'/g, "''");
 
 // Layouts: one row per filing (CT) or one row per party (OR).
 export const UCC_LAYOUTS = {
@@ -45,58 +41,19 @@ export const UCC_LAYOUTS = {
   },
 };
 
-const PRIORITY = ['mca_stack', 'mca_position', 'tax_lien', 'sba_loan', 'equipment_finance'];
-const SIGNAL_FOR = { mca: 'mca_position', mca_representative: 'mca_position', tax: 'tax_lien', sba: 'sba_loan', equipment: 'equipment_finance' };
-const LABEL = { mca_stack: 'stacked merchant cash advances', mca_position: 'a merchant cash advance', tax_lien: 'a tax lien', sba_loan: 'an SBA loan (UCC lien by the SBA)', equipment_finance: 'equipment financing' };
-
-// UCC connector. params: { state: 'ct'|'or', days, categories: [...], max_debtors }
+// UCC connector for CT / OR open data. params: { state: 'ct'|'or', days, categories: [...], max_debtors }
 export async function* ucc(params, ctx) {
-  const L = UCC_LAYOUTS[params.state || 'ct'];
-  if (!L) throw new Error(`No UCC layout for ${params.state}`);
-  const wanted = new Set(params.categories || ['mca', 'mca_representative', 'tax', 'sba']);
+  const st = params.state || 'ct';
+  const L = UCC_LAYOUTS[st];
+  if (!L) throw new Error(`No UCC layout for ${st}`);
   const since = ctx.cursor.last_date || isoDay(daysAgo(Number(params.days || 30)));
   const rows = L.rows(await soql(L.domain, L.dataset, L.newFilings(since)));
-  let newest = ctx.cursor.last_date || '';
-  const debtors = new Map();
-  for (const r of rows) {
-    if (r.date > newest) newest = r.date;
-    if (r.date <= since && params.state !== 'or') continue;
-    const cat = classifySecuredParty(r.secured);
-    if (!wanted.has(cat)) continue;
-    const key = normDebtor(r.debtor) + ':' + r.zip;
-    const d = debtors.get(key) || { ...r, filings: [] };
-    d.filings.push({ filing: r.filing, date: r.date, secured: r.secured, category: cat, lien: r.lien });
-    debtors.set(key, d);
-  }
-  let n = 0;
-  for (const d of debtors.values()) {
-    if (++n > Number(params.max_debtors || 400)) break;
-    // Look back ~13 months for other positions on the same debtor (stacking).
-    let history = d.filings;
-    if (L.history) {
-      try {
-        const h = L.rows(await soql(L.domain, L.dataset, L.history(d.debtor)));
-        history = h.filter((x) => !/release|termin/i.test(x.type || '')).map((x) => ({ filing: x.filing, date: x.date, secured: x.secured, category: classifySecuredParty(x.secured), lien: x.lien }));
-      } catch { /* keep new filings only */ }
-    }
-    const mca = history.filter((f) => f.category === 'mca' || f.category === 'mca_representative');
-    const funders = new Set(mca.map((f) => f.secured.toLowerCase().replace(/[^a-z]/g, '').slice(0, 18)));
-    const recentMca = mca.filter((f) => f.date >= isoDay(daysAgo(200)));
-    const cats = new Set(d.filings.map((f) => f.category));
-    let signal = recentMca.length >= 2 && funders.size >= 2 ? 'mca_stack' : null;
-    if (!signal) signal = PRIORITY.find((s) => [...cats].some((c) => SIGNAL_FOR[c] === s)) || 'mca_position';
-    yield {
-      external_key: `ucc:${params.state || 'ct'}:${normDebtor(d.debtor)}:${d.zip}`,
-      signal_type: signal,
-      signal_summary: `${d.debtor} (${d.city || ''}, ${d.state || ''}): ${LABEL[signal]}${signal === 'mca_stack' ? ` — ${recentMca.length} MCA filings from ${funders.size} funders in the last ~6 months` : ''}; latest filing ${d.filings[0].date} by ${d.filings[0].secured}`,
-      evidence: { state: params.state || 'ct', filings: history.slice(0, 25), new_filings: d.filings },
-      company: { name: d.debtor, address: d.address, city: d.city, state: d.state, zip: d.zip },
-      person: null,
-      facts: { mcaCount: mca.length, recentMca: recentMca.length, funders: funders.size, hasTax: history.some((f) => f.category === 'tax'), hasSba: history.some((f) => f.category === 'sba'), representativeOnly: mca.length > 0 && mca.every((f) => f.category === 'mca_representative'), latest: d.filings[0].date },
-    };
-    await sleep(0);
-  }
-  ctx.cursor.last_date = newest || since;
+  const result = {};
+  yield* uccCore(st, rows, {
+    categories: params.categories, since, maxDebtors: params.max_debtors, excludedStates: ctx.excludedStates, skipSinceFilter: st === 'or', result,
+    history: L.history ? async (d) => L.rows(await soql(L.domain, L.dataset, L.history(d.debtor))) : null,
+  });
+  ctx.cursor.last_date = result.newest || since;
 }
 
 // Generic Socrata dataset -> leads. params: { domain, dataset, where, order, date_field, days, signal, summary, map: { name, address, city, state, zip, phone, website, first_name, last_name, full_name, title, email } }

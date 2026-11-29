@@ -16,6 +16,7 @@ export const DEFAULT_SOURCES = [
   { key: 'alt.ucc.or', desk: 'alt_finance', type: 'ucc', name: 'Oregon UCC (monthly list): MCA, tax and SBA liens', params: { state: 'or', categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 168, enabled: 1 },
   { key: 'alt.usaspending', desk: 'alt_finance', type: 'usaspending', name: 'Federal contract winners (small businesses, $250K-$10M)', params: { days: 30, min_amount: 250000, max_amount: 10000000, signal: 'gov_contract' }, interval: 24, enabled: 1 },
   { key: 'alt.nppes.practices', desk: 'alt_finance', type: 'nppes', name: 'Dental & medical practices (equipment / working capital)', params: { taxonomies: ['Dentist', 'Orthodontics', 'Veterinarian'], states: ['CT', 'NY', 'NJ', 'FL'], signal: 'practice_owner' }, interval: 168, enabled: 0 },
+  { key: 'alt.ucc.co', desk: 'alt_finance', type: 'ucc_co', name: 'Colorado UCC: MCA positions, stacking, tax and SBA liens', params: { days: 30, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 24, enabled: 1 },
   // HNW investors
   { key: 'hnw.form144', desk: 'hnw', type: 'form144', name: 'Form 144: insiders selling $1M+ of stock', params: { days: 3, min_value: 1000000 }, interval: 12, enabled: 1 },
   { key: 'hnw.formd.people', desk: 'hnw', type: 'formd', name: 'Form D: executives and promoters of companies raising money', params: { days: 7, mode: 'people' }, interval: 24, enabled: 1 },

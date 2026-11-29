@@ -48,13 +48,14 @@ export function fakeWeb(pages) {
     if (/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(String(url))) return real(url, opts);
     const u = String(url).replace(/\/$/, '') || String(url);
     hits.push(String(url));
-    const key = Object.keys(pages).find((k) => k.replace(/\/$/, '') === u);
+    let key = Object.keys(pages).find((k) => k.replace(/\/$/, '') === u);
+    if (key === undefined) key = Object.keys(pages).filter((k) => k.endsWith('*') && String(url).startsWith(k.slice(0, -1))).sort((a, b) => b.length - a.length)[0];
     if (key === undefined) {
       const host = new URL(url).host;
       if (!Object.keys(pages).some((k) => new URL(k).host === host)) { const e = new TypeError('fetch failed'); e.cause = { code: 'ENOTFOUND' }; throw e; }
       return new Response('not found', { status: 404 });
     }
-    const body = typeof pages[key] === 'function' ? pages[key](opts) : pages[key];
+    const body = typeof pages[key] === 'function' ? pages[key](opts, decodeURIComponent(String(url))) : pages[key];
     return new Response(body, { status: 200, headers: { 'content-type': 'text/html' } });
   };
   // Response.url is empty for constructed responses; that's fine (fetchText falls back to the request URL).

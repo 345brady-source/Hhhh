@@ -54,6 +54,7 @@ route('PUT', '/api/inboxes/:id', async (req, p) => api.updateInbox(Number(p.id),
 route('DELETE', '/api/inboxes/:id', (req, p) => api.deleteInbox(Number(p.id)));
 route('POST', '/api/inboxes/:id/test', async (req, p) => api.testInboxById(Number(p.id), (await jsonBody(req)).send_to));
 route('GET', '/api/source-types', () => api.sourceTypes());
+route('GET', '/api/ucc-coverage', () => api.uccCoverageView());
 route('GET', '/api/sources', (req, p, q) => api.listSources(q.get('desk')));
 route('POST', '/api/sources', async (req) => api.addSource(await jsonBody(req)));
 route('PUT', '/api/sources/:id', async (req, p) => api.updateSource(Number(p.id), await jsonBody(req)));
