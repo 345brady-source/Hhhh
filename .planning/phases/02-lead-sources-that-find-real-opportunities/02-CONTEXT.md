@@ -52,7 +52,7 @@ Sending, verification, replies, HubSpot and the UI framework already exist (Phas
   - **Foundation trustees:** IRS EO BMF + 990-PF (private foundations with assets of $1M+; trustees/officers named).
   - **Retired-status licensees:** e.g. CT `status = RETIRED` and `VOLUNTARY NON-RENEWAL` for physicians, dentists, CPAs and engineers. Low email reachability: only emailed when a verified email is found (e.g. via a foundation/firm site); never guess personal emails.
 - **D-18:** Retiring-executive 8-K announcements were NOT selected; leave them out.
-- **D-19 (operator, 2026-11-29):** The acquisition/news feed list must include **Bloomberg** (free public feeds at feeds.bloomberg.com, e.g. markets/deals news RSS: headlines and links only, articles paywalled) alongside PR Newswire, GlobeNewswire and Business Wire M&A feeds. Feeds are a configurable list in the source params. Headlines are parsed for "X acquires/to acquire Y" to identify the acquired company, whose owner/founder becomes the retiree/liquidity lead. Bloomberg was not reachable from the build container: plan fixture tests plus a first live run on the server.
+- **D-19 (operator, 2026-11-29):** Acquisition/news feeds: PR Newswire, GlobeNewswire and Business Wire M&A feeds, as a configurable list in source params. **Do not use Bloomberg** (operator reversed the earlier request: free feeds are headline-only and large-cap). Headlines are parsed for "X acquires/to acquire Y" to identify the acquired company, whose owner/founder becomes the lead.
 
 ### Claude's Discretion
 - Connector internals, table shapes, scoring weights, UI layout of the coverage table.
