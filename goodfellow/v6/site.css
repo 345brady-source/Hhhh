@@ -12,7 +12,12 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms; --dur-short: 200ms;
   --container: 1280px; --gutter: 40px; --gap-columns: 24px; --header-h: 72px;
 
-  --color-paper: oklch(15% 0.01 255); --color-paper-2: oklch(19.5% 0.011 255); --color-paper-3: oklch(11.5% 0.009 255); --color-paper-4: oklch(23% 0.012 255);
+  --color-paper: oklch(15.5% 0.01 255); --color-paper-2: oklch(22.5% 0.012 255); --color-paper-3: oklch(12% 0.009 255); --color-paper-4: oklch(24% 0.013 255);
+  --color-edge: oklch(30% 0.012 255); --color-edge-top: oklch(46% 0.012 255); --color-well: oklch(15% 0.01 255);
+  --sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.045) 0%, oklch(100% 0 0 / 0) 55%);
+  --shadow-raised: 0 2px 3px oklch(0% 0 0 / 0.6), 0 12px 24px -6px oklch(0% 0 0 / 0.7), 0 32px 64px -16px oklch(0% 0 0 / 0.85);
+  --shadow-raised-hover: 0 3px 5px oklch(0% 0 0 / 0.65), 0 20px 36px -8px oklch(0% 0 0 / 0.75), 0 48px 88px -20px oklch(0% 0 0 / 0.9);
+  --shadow-well: inset 0 1px 3px oklch(0% 0 0 / 0.55), inset 0 0 0 1px oklch(24% 0.012 255);
   --color-ink: oklch(96% 0.005 250); --color-ink-2: oklch(85% 0.008 250); --color-muted: oklch(73% 0.012 250);
   --color-rule: oklch(30% 0.012 255); --color-rule-2: oklch(43% 0.014 255);
   --color-accent: oklch(82% 0.15 80); --color-accent-hi: oklch(87% 0.13 82); --color-accent-ink: oklch(18% 0.04 75); --color-accent-soft: oklch(29% 0.05 80);
@@ -22,7 +27,7 @@
   --font-display: "Host Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: var(--font-display);
   --font-outlier: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 10px; --radius-pill: 6px; --radius-chip: 4px; --rule-hair: 1px;
+  --radius-card: 14px; --radius-inner: 8px; --radius-pill: 6px; --radius-chip: 4px; --rule-hair: 1px;
   --tracking-display: -0.03em;
   --pad: var(--gutter);
 }
@@ -593,3 +598,39 @@ table.classes td:nth-child(2) { font-family: var(--font-outlier); color: var(--c
 
 /* figures: IBM Plex Sans 500, lining and tabular */
 .fh-stat .v, .kpi-v, .cc-rate, .proof .big, .cmp-v, .glance-card dd, .perf-table td, table.classes td:nth-child(2), .hs-count, .step-n, .cc-min strong { font-weight: 500; letter-spacing: -0.02em; }
+
+/* raised surfaces: every box lifts off the page. A top-lit edge (the lighter top border is the light catching it), a stepped-up surface,
+   and a layered drop shadow beneath; the figure grids inside the offering boxes are recessed wells, so the box reads as raised by contrast. */
+.hdr::before, .drop, dialog.bio,
+.hs-table, .art, .f-copy, .office-card, .proof-grid, .glance, .caps, .panel, .steps, .receive, .person-open, .team-contacts,
+.offering, .off-card, .fh-docs, .fh-band, .grid-2, .table-wrap, .grid-3c, .steps2, .flow, .glance-card,
+.cmp, .chart, .kpis, .pm, .job, .office, .sponsor, .ex-card, .sd-in, .f-grid {
+  border: var(--rule-hair) solid var(--color-edge); border-top-color: var(--color-edge-top);
+  box-shadow: var(--shadow-raised);
+}
+.art { border-bottom: 0; }
+.f-copy { border-top-color: var(--color-edge); }
+.f-grid { box-shadow: var(--shadow-raised); }
+.drop, dialog.bio { box-shadow: var(--shadow-raised-hover); }
+.off-card { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.off-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-raised-hover); }
+.off-card:active { transform: translateY(-1px); }
+.ex-img img { transition: transform var(--dur-short) var(--ease-out); }
+.ex-card:hover .ex-img img { transform: scale(1.03); }
+.person-open:hover, .job:hover { border-color: var(--color-rule-2); border-top-color: var(--color-edge-top); }
+/* recessed wells inside raised boxes */
+.off-figs { background: var(--color-edge); border: 0; border-radius: var(--radius-inner); box-shadow: var(--shadow-well); }
+.off-figs .fh-stat { background: var(--color-well); }
+.off-request, .resume-form, .hs-cap { background: var(--color-well); box-shadow: var(--shadow-well); border: 0; }
+.off-request, .resume-form { border-radius: var(--radius-inner); }
+.hs-cap { box-shadow: none; border-top: var(--rule-hair) solid var(--color-edge); }
+.sp-note { background: var(--color-well); box-shadow: var(--shadow-well); border: 0; border-radius: var(--radius-inner); }
+.notice { box-shadow: var(--shadow-raised); }
+/* breathing room so shadows are not clipped against neighbours */
+.home-offer > .container { row-gap: var(--space-xl); }
+.off-list { gap: var(--space-xl); }
+.off-card { padding: var(--space-xl); }
+.home-offer .off-card { padding: var(--space-lg) var(--space-lg) var(--space-lg); }
+.off-card-top { margin-bottom: var(--space-md); }
+.off-card, .offering, .office-card, .panel, .fh-docs, .glance-card, .job, .ex-card, .person-open, .sd-in, .cmp, .pm, .team-contacts, .office, .f-copy, .hdr::before, .drop, dialog.bio { background-image: var(--sheen); }
+.f-copy { background-image: none; }
