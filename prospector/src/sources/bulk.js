@@ -72,21 +72,23 @@ export async function* ppp(params, ctx) {
     for (const k of DROP) delete r[k];
     const name = r.BorrowerName;
     if (!name || /^(exemption|not available|n\/a)/i.test(name) || r.NonProfit === 'Y') continue;
-    const state = (r.BorrowerState || r.ProjectState || '').toUpperCase();
+    const valid = (v) => v && !/^(n\/?a|na|none)$/i.test(v.trim());
+    const state = [r.BorrowerState, r.ProjectState].find((v) => /^[A-Za-z]{2}$/.test(v || '') && valid(v))?.toUpperCase() || '';
+    const city = [r.BorrowerCity, r.ProjectCity].find(valid) || '';
     if (states.size && !states.has(state)) continue;
     if (naics.length && !naics.some((p) => String(r.NAICSCode).startsWith(p))) continue;
     const loan = Number(r.InitialApprovalAmount || r.CurrentApprovalAmount || 0);
     if (loan < Number(params.min_loan || 150000)) continue;
     const size = fromPPP({ loan, jobs: Number(r.JobsReported || 0), naics: r.NAICSCode, draw: r.ProcessingMethod });
     if (!size || !bands.has(size.band)) continue;
-    const zip = String(r.BorrowerZip || r.ProjectZip || '').slice(0, 5);
+    const zip = String([r.BorrowerZip, r.ProjectZip].find((v) => /^\d{5}/.test(v || '')) || '').slice(0, 5);
     const key = name.toLowerCase().replace(/[^a-z0-9]/g, '') + ':' + zip;
     if (seen.has(key)) continue; seen.add(key);
     yield {
       external_key: `ppp:${key}`, signal_type: 'mm_company',
-      signal_summary: `${titleCase(name)} (${titleCase(r.BorrowerCity || r.ProjectCity)}, ${state}): est. revenue ${money(size.revenue_low)}-${money(size.revenue_high)} (${BAND_LABEL[size.band]}), ${r.JobsReported || '?'} jobs, NAICS ${r.NAICSCode}`,
+      signal_summary: `${titleCase(name)} (${titleCase(city)}, ${state}): est. revenue ${money(size.revenue_low)}-${money(size.revenue_high)} (${BAND_LABEL[size.band]}), ${r.JobsReported || '?'} jobs, NAICS ${r.NAICSCode}`,
       evidence: { source: 'SBA PPP FOIA (2020-21)', loan, jobs: Number(r.JobsReported || 0), naics: r.NAICSCode, business_type: String(r.BusinessType || '').replace(/\s+/g, ' '), business_age: r.BusinessAgeDescription, approved: r.DateApproved, lender: r.ServicingLenderName },
-      company: { name: titleCase(name), address: titleCase(r.BorrowerAddress), city: titleCase(r.BorrowerCity || r.ProjectCity), state, zip },
+      company: { name: titleCase(name), address: valid(r.BorrowerAddress) ? titleCase(r.BorrowerAddress) : '', city: titleCase(city), state, zip },
       person: null,
       facts: { size, naics: r.NAICSCode, businessAge: r.BusinessAgeDescription },
     };

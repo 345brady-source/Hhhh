@@ -15,7 +15,7 @@ export function parseStates(value) {
 const days = (d) => d ? (Date.now() - new Date(d)) / 86400000 : 999;
 
 export const BASE = {
-  mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
+  small_business: 45, mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
   formd_raise: 30, mm_company: 50, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
   formd_executive: 35, formd_fund_principal: 40, form144_sale: 52, registry_record: 40, list_record: 40,
 };
@@ -51,6 +51,14 @@ export function scoreLead(c) {
       if (sig.locations >= 3) add(5, `${sig.locations} locations`);
       break;
     }
+    case 'small_business':
+      if (f.alsoLien) add(15, 'also has an MCA, tax or SBA lien on file');
+      if (sig.founded && sig.founded <= new Date().getFullYear() - 2) add(10, `in business since ${sig.founded}`);
+      if (sig.locations >= 2) add(5, `${sig.locations} locations`);
+      if (sig.employees >= 10) add(5, `${sig.employees} employees`);
+      if (f.hasHours) add(3, 'posted opening hours');
+      if (sig.notIndependent) add(-20, 'part of a chain or larger company');
+      break;
     case 'mca_stack':
       add(Math.min(15, (f.recentMca - 2) * 5), `${f.recentMca} recent MCA positions`);
       if (days(f.latest) <= 30) add(10, 'newest position under 30 days old');

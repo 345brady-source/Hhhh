@@ -79,3 +79,20 @@ test('Oregon portal results and detail parse', () => {
   assert.deepEqual(det, { debtor: 'CHASCHIN EXCAVATING & LANDSCAPING LLC', address: '3311 7TH ST', city: 'HUBBARD', state: 'OR', zip: '97032' });
   assert.equal(splitAddress('1777 SW CHANDLER AVE STE 4 BEND OR 97702').city, 'BEND');
 });
+
+import { overpassQuery, elementToCandidate, osm } from '../src/sources/discover.js';
+test('OpenStreetMap: query, candidates and excluded states', async () => {
+  assert.match(overpassQuery('CT', 'trades'), /US-CT[\s\S]*craft~"\^\(hvac/);
+  const el = { type: 'node', id: 7, tags: { name: 'Nutmeg HVAC', craft: 'hvac', website: 'https://nutmeghvac.com', 'addr:city': 'Hartford', 'addr:state': 'CT', opening_hours: 'Mo-Fr 08:00-17:00' } };
+  const c = elementToCandidate(el, 'trades', 'small_business');
+  assert.equal(c.external_key, 'osm:node7'); assert.equal(c.company.website, 'https://nutmeghvac.com'); assert.equal(c.facts.hasHours, true);
+  assert.equal(elementToCandidate({ ...el, tags: { ...el.tags, brand: 'Chain' } }, 'trades', 'small_business'), null);
+  assert.equal(elementToCandidate({ ...el, tags: { name: 'No Site' } }, 'trades', 'small_business'), null);
+  const asked = [];
+  const web = fakeWeb({ 'https://overpass-api.de/api/interpreter': (o) => { asked.push(decodeURIComponent(o.body)); return JSON.stringify({ elements: [el] }); } });
+  const ctx = { cursor: {}, excludedStates: ['TX'] };
+  const out = await collect(osm({ states: ['TX', 'CT'], groups: ['trades'], batch: 1 }, ctx));
+  web.restore();
+  assert.ok(asked[0].includes('US-CT') && !asked.some((q) => q.includes('US-TX')), 'Texas skipped');
+  assert.equal(out.length, 1);
+});

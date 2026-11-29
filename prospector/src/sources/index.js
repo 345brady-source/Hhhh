@@ -6,6 +6,7 @@ import { ucc, dataset } from './socrata.js';
 import { nppes, usaspending, csv } from './public.js';
 import { uccColorado } from './ucc-co.js';
 import { ppp, f5500 } from './bulk.js';
+import { osm, brave } from './discover.js';
 import { uccKentucky } from './ucc-ky.js';
 import { uccOregonPortal } from './ucc-or-portal.js';
 
@@ -19,6 +20,8 @@ export const SOURCE_TYPES = {
   ucc_or_portal: { run: uccOregonPortal, label: 'Oregon UCC portal sweep by funder name', params: '{ days, funders: [...], include_agents, max_liens, categories }', ucc_state: 'OR' },
   ppp: { run: ppp, label: 'SBA PPP loans $150K+ (middle-market companies with size estimate)', params: '{ states, naics_prefixes, min_loan, bands: ["lmm","mm"], max }' },
   f5500: { run: f5500, label: 'DOL Form 5500 retirement plans (headcount -> size)', params: '{ year, min_participants, states, bands, max }' },
+  osm: { run: osm, label: 'OpenStreetMap businesses with websites (state by state)', params: '{ groups: ["trades","food","auto","beauty","medical","retail"], states, batch, signal }' },
+  brave: { run: brave, label: 'Brave Search business discovery (needs free API key)', params: '{ queries: ["hvac contractor"], cities: ["Hartford CT"], max_queries, signal }' },
   socrata: { run: dataset, label: 'Any state open-data dataset (Socrata)', params: '{ domain, dataset, where, date_field, signal, summary, map: { name, address, city, state, zip, phone, website, first_name, last_name, title, email } }' },
   nppes: { run: nppes, label: 'NPPES NPI (medical/dental practice owners)', params: '{ taxonomies: [...], states: [...], cities: [...], signal }' },
   usaspending: { run: usaspending, label: 'USAspending federal contracts', params: '{ days, min_amount, max_amount, states, signal }' },

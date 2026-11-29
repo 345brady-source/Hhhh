@@ -129,6 +129,7 @@ export function rescoreLead(leadId) {
   const lead = get('SELECT * FROM leads WHERE id = ?', leadId);
   const company = get('SELECT * FROM companies WHERE id = ?', lead.company_id) || {};
   const facts = { ...json(lead.facts, {}), siteSignals: json(company.size_signals, {}) };
+  facts.alsoLien = !!get("SELECT 1 FROM leads WHERE company_id = ? AND id != ? AND signal_type IN ('mca_stack','mca_position','tax_lien','sba_loan')", lead.company_id, leadId);
   if (!facts.size && company.size) facts.size = json(company.size, null);
   const { score, parts, disqualify } = scoreLead({ signal_type: lead.signal_type, company, facts, evidence: json(lead.evidence, {}) });
   run('UPDATE leads SET score = ?, score_detail = ?, facts = ? WHERE id = ?', score, JSON.stringify(parts), JSON.stringify(facts), leadId);
@@ -152,6 +153,7 @@ export async function enrichLead(lead, desk) {
   for (const p of people.filter((p) => p.id !== signalPerson?.id).sort((a, b) => rankTitle(a.title) - rankTitle(b.title))) if (rankTitle(p.title) < 99) order.push(p);
   // HNW leads are about one person: don't substitute a colleague.
   const personal = ['form144_sale', 'formd_executive', 'formd_fund_principal'].includes(lead.signal_type);
+  const needsNamed = lead.signal_type === 'small_business'; // D-12: own website + named owner/manager with a verified email
   const pool = personal ? order.slice(0, 1) : order.slice(0, 4);
 
   for (const p of pool) {
@@ -159,7 +161,7 @@ export async function enrichLead(lead, desk) {
     if (found) return markReady(lead, p, found);
   }
   // Fall back to the firm's own address for company-level leads.
-  if (!personal && company.domain) {
+  if (!personal && !needsNamed && company.domain) {
     const firm = json(company.site_emails, []).filter((e) => e.endsWith('@' + company.domain)).sort((a, b) => Number(ROLE.test(a)) - Number(ROLE.test(b)));
     for (const e of firm.slice(0, 3)) {
       if (isSuppressed(e)) continue;
@@ -167,7 +169,7 @@ export async function enrichLead(lead, desk) {
       if (sendable(v.status, desk) || (v.status === 'catch_all' && desk.allow_catch_all)) return markReady(lead, null, { email: e, how: 'firm address on website', status: v.status, detail: v.detail });
     }
   }
-  const why = company.crawl_status === 'no_site' ? 'no website found for the company' : 'no deliverable email found';
+  const why = company.crawl_status === 'no_site' ? 'no website found for the company' : needsNamed ? 'no named owner or manager with a verified email on the website' : 'no deliverable email found';
   run("UPDATE leads SET status = 'no_contact', status_reason = ?, updated_at = ? WHERE id = ?", why, now(), lead.id);
   return null;
 }
