@@ -39,6 +39,9 @@ if (cmd === 'ui') {
     if (++i >= Number(n)) break;
   }
   process.exit(0);
+} else if (cmd === 'ucc-probe') {
+  await (await import('./ucc-probe.js')).probePortals(arg ? arg.toUpperCase().split(',') : undefined);
+  process.exit(0);
 } else if (cmd === 'verify') {
   console.log(await (await import('./verify.js')).verifyEmail(arg, { useCache: false }));
 } else if (cmd === 'all' || !cmd) {

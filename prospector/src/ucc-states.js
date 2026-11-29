@@ -42,7 +42,7 @@ export const UCC_STATES = [
   R('ND', 'North Dakota', 'portal_sweep', 'cis.sos.nd.gov', true, 'Needs a registered account'),
   R('OH', 'Ohio', 'portal_sweep', 'ohiosos.gov', false, NR),
   R('OK', 'Oklahoma', 'portal_sweep', 'okcc.online (Oklahoma County Clerk)', false, NR),
-  R('OR', 'Oregon', 'open_data', 'data.oregon.gov snfi-f79b + secure.sos.state.or.us/ucc nsSearch.action', true, 'Automated: monthly open data plus portal sweep by funder name', '', { source_types: ['ucc', 'ucc_or_portal'] }),
+  R('OR', 'Oregon', 'open_data', 'data.oregon.gov snfi-f79b + secure.sos.state.or.us/ucc nsSearch.action', true, 'Automated from monthly open data. The portal sweep (by funder name) is built but off: the state firewall blocks automated requests', '', { source_types: ['ucc', 'ucc_or_portal'] }),
   R('PA', 'Pennsylvania', 'portal_sweep', 'file.dos.pa.gov /api/Records/uccsearch', true, 'Blocked: Cloudflare managed challenge', 'robots Content-Signal'),
   R('RI', 'Rhode Island', 'portal_sweep', 'business.sos.ri.gov', false, NR),
   R('SC', 'South Carolina', 'none', 'ucconline.sc.gov', true, 'Debtor names only via paid retrieval ($5 + $10 + $1/page)'),

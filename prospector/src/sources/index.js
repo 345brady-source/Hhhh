@@ -5,6 +5,8 @@ import { formD, form144, fullText } from './sec.js';
 import { ucc, dataset } from './socrata.js';
 import { nppes, usaspending, csv } from './public.js';
 import { uccColorado } from './ucc-co.js';
+import { uccKentucky } from './ucc-ky.js';
+import { uccOregonPortal } from './ucc-or-portal.js';
 
 export const SOURCE_TYPES = {
   formd: { run: formD, label: 'SEC Form D (private raises)', params: '{ days, mode: "operating" | "people", states: "CA,TX", include_funds }' },
@@ -12,6 +14,8 @@ export const SOURCE_TYPES = {
   fulltext: { run: fullText, label: 'SEC full-text search', params: '{ query, forms: "10-K,8-K", days, signal, label }' },
   ucc: { run: ucc, label: 'State UCC liens (MCA / tax / SBA)', params: '{ state: "ct" | "or", days, categories: ["mca","mca_representative","tax","sba","equipment"] }' },
   ucc_co: { run: uccColorado, label: 'Colorado UCC liens (open data)', params: '{ days, categories, max_debtors, include_individuals, history }', ucc_state: 'CO' },
+  ucc_ky: { run: uccKentucky, label: 'Kentucky UCC liens (filing-by-ID feed)', params: '{ start_id, max_ids, miss_limit, categories }', ucc_state: 'KY' },
+  ucc_or_portal: { run: uccOregonPortal, label: 'Oregon UCC portal sweep by funder name', params: '{ days, funders: [...], include_agents, max_liens, categories }', ucc_state: 'OR' },
   socrata: { run: dataset, label: 'Any state open-data dataset (Socrata)', params: '{ domain, dataset, where, date_field, signal, summary, map: { name, address, city, state, zip, phone, website, first_name, last_name, title, email } }' },
   nppes: { run: nppes, label: 'NPPES NPI (medical/dental practice owners)', params: '{ taxonomies: [...], states: [...], cities: [...], signal }' },
   usaspending: { run: usaspending, label: 'USAspending federal contracts', params: '{ days, min_amount, max_amount, states, signal }' },

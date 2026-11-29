@@ -17,6 +17,8 @@ export const DEFAULT_SOURCES = [
   { key: 'alt.usaspending', desk: 'alt_finance', type: 'usaspending', name: 'Federal contract winners (small businesses, $250K-$10M)', params: { days: 30, min_amount: 250000, max_amount: 10000000, signal: 'gov_contract' }, interval: 24, enabled: 1 },
   { key: 'alt.nppes.practices', desk: 'alt_finance', type: 'nppes', name: 'Dental & medical practices (equipment / working capital)', params: { taxonomies: ['Dentist', 'Orthodontics', 'Veterinarian'], states: ['CT', 'NY', 'NJ', 'FL'], signal: 'practice_owner' }, interval: 168, enabled: 0 },
   { key: 'alt.ucc.co', desk: 'alt_finance', type: 'ucc_co', name: 'Colorado UCC: MCA positions, stacking, tax and SBA liens', params: { days: 30, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 24, enabled: 1 },
+  { key: 'alt.ucc.ky', desk: 'alt_finance', type: 'ucc_ky', name: 'Kentucky UCC: new filings read by ID (MCA, tax, SBA)', params: { max_ids: 400, miss_limit: 40, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 24, enabled: 1 },
+  { key: 'alt.ucc.or.portal', desk: 'alt_finance', type: 'ucc_or_portal', name: 'Oregon UCC portal: sweep by MCA funder and agent names (off: state firewall blocks automated requests)', params: { days: 14, max_liens: 150, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 72, enabled: 0 },
   // HNW investors
   { key: 'hnw.form144', desk: 'hnw', type: 'form144', name: 'Form 144: insiders selling $1M+ of stock', params: { days: 3, min_value: 1000000 }, interval: 12, enabled: 1 },
   { key: 'hnw.formd.people', desk: 'hnw', type: 'formd', name: 'Form D: executives and promoters of companies raising money', params: { days: 7, mode: 'people' }, interval: 24, enabled: 1 },

@@ -59,3 +59,23 @@ test('Colorado joins filings, secured parties and debtors', async () => {
   assert.equal(out.length, 2, 'equipment-only filing not yielded');
   assert.ok(out.every((c) => c.external_key.startsWith('ucc:co:')));
 });
+
+import { parseKyFiling } from '../src/sources/ucc-ky.js';
+import { parseOrResults, parseOrDetail, splitAddress } from '../src/sources/ucc-or-portal.js';
+
+test('Kentucky filing page parses debtor and secured party', () => {
+  const html = `<div>Initial financing Statement</div><h4>NAMES</h4><table><tr><th>Debtor/Secured Party/Filer</th></tr>
+    <tr><td class="CollBorder">Debtor<br />Bluegrass Diner LLC</td><td>11/20/2026 3:34:13 PM</td><td>12 Main St<br/>Lexington KY 40507</td></tr>
+    <tr><td class="CollBorder">Secured Party<br />THE LCF GROUP, INC.</td><td>11/20/2026 3:34:13 PM</td><td>3000 Marcus Ave<br/>New Hyde Park NY 11042</td></tr></table>`;
+  const f = parseKyFiling(html, 1673000);
+  assert.deepEqual([f.debtor, f.secured, f.city, f.state, f.zip, f.date, f.type], ['Bluegrass Diner LLC', 'THE LCF GROUP, INC.', 'Lexington', 'KY', '40507', '2026-11-20', 'Initial']);
+  assert.equal(parseKyFiling('<html>search page</html>', 1), null);
+});
+
+test('Oregon portal results and detail parse', () => {
+  const list = `<table id="securedTable"><tr><td>CORPORATION SERVICE COMPANY, AS REPRESENTATIVE</td><td>PO BOX 2576 SPRINGFIELD IL 62708</td><td>94633177</td><td>UCC</td><td>11-02-2026</td><td></td><td>11-02-2031</td></tr></table>`;
+  assert.deepEqual(parseOrResults(list)[0], { secured: 'CORPORATION SERVICE COMPANY, AS REPRESENTATIVE', lien: '94633177', type: 'UCC', date: '2026-11-02' });
+  const det = parseOrDetail('<table><tr><td>Debtor</td></tr><tr><td class="dName">CHASCHIN EXCAVATING &amp; LANDSCAPING LLC</td></tr><tr><td class="dAddress">3311 7TH ST HUBBARD OR 97032</td></tr></table>');
+  assert.deepEqual(det, { debtor: 'CHASCHIN EXCAVATING & LANDSCAPING LLC', address: '3311 7TH ST', city: 'HUBBARD', state: 'OR', zip: '97032' });
+  assert.equal(splitAddress('1777 SW CHANDLER AVE STE 4 BEND OR 97702').city, 'BEND');
+});

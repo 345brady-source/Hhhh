@@ -18,7 +18,7 @@ export function secUserAgent() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function waitTurn(host, gap) {
+export async function waitTurn(host, gap) {
   for (;;) {
     const last = lastHit.get(host) || 0;
     const wait = last + gap - Date.now();
@@ -111,3 +111,25 @@ export async function allowedByRobots(url) {
   }
   return robotsAllows(entry.rules, u.pathname);
 }
+
+// Cookie-aware session for form-based portals: manual redirects (keeps cookies set on 30x), form POSTs, block-page detection.
+const BLOCK = /incapsula|cf-chl|just a moment|attention required|cyber-?security service|request unsuccessful|access denied/i;
+export function session({ gap = 3000, ua } = {}) {
+  const jar = new Map();
+  const cookieHeader = () => [...jar.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
+  const store = (res) => { for (const c of res.headers.getSetCookie?.() || []) { const [kv] = c.split(';'); const i = kv.indexOf('='); if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); } };
+  async function request(url, { method = 'GET', form, referer } = {}) {
+    let target = url; let m = method; let body = form ? new URLSearchParams(form).toString() : undefined;
+    for (let hop = 0; hop < 6; hop++) {
+      await waitTurn(new URL(target).host, process.env.PROSPECTOR_HTTP_GAP_MS ? 0 : gap);
+      const res = await fetch(target, { method: m, body, redirect: 'manual', headers: { 'User-Agent': ua || 'Mozilla/5.0 (compatible; ProspectorBot/1.0)', Cookie: cookieHeader(), ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...(referer ? { Referer: referer } : {}) } });
+      store(res);
+      if (res.status >= 300 && res.status < 400 && res.headers.get('location')) { target = new URL(res.headers.get('location'), target).href; m = 'GET'; body = undefined; continue; }
+      const text = await res.text();
+      return { ok: res.ok, status: res.status, url: target, text, blocked: BLOCK.test(text.slice(0, 5000)) || res.status === 999 };
+    }
+    throw new Error('too many redirects');
+  }
+  return { get: (url, o) => request(url, o), post: (url, form, o = {}) => request(url, { ...o, method: 'POST', form }), jar };
+}
+export const hiddenField = (html, name) => (String(html).match(new RegExp(`name="${name.replace(/[$]/g, '\\$&')}"[^>]*value="([^"]*)"`)) || String(html).match(new RegExp(`value="([^"]*)"[^>]*name="${name.replace(/[$]/g, '\\$&')}"`)) || [])[1] || '';
