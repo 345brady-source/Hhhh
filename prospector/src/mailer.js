@@ -64,6 +64,8 @@ export function readUnsubToken(token) {
   return unsubToken(email) === token ? email : null;
 }
 export const unsubUrl = (email) => `${PUBLIC_URL}/u/${unsubToken(email)}`;
+// Without a public address (e.g. running on a home PC) recipients can't reach a link, so only reply/mailto unsubscribe is offered.
+export const hasPublicUrl = () => /^https?:\/\//.test(PUBLIC_URL) && !/\/\/(localhost|127\.|10\.|192\.168\.|0\.0\.0\.0)/.test(PUBLIC_URL);
 
 // ---------- templates ----------
 export function mergeVars(lead, desk, inbox) {
@@ -86,7 +88,7 @@ export function footer(desk, email) {
   if (desk.signature) lines.push(desk.signature);
   const id = [desk.company_name, desk.physical_address].filter(Boolean).join(' · ');
   if (id) lines.push(id);
-  lines.push(`Not interested? Reply "unsubscribe" or click ${unsubUrl(email)}`);
+  lines.push(hasPublicUrl() ? `Not interested? Reply "unsubscribe" or click ${unsubUrl(email)}` : 'Not interested? Just reply "unsubscribe" and you won\'t hear from us again.');
   return '\n\n--\n' + lines.join('\n');
 }
 
@@ -146,10 +148,9 @@ export async function sendStep(enrollment, desk) {
   const body = render(tpl.body, vars) + footer(desk, enrollment.email);
   const domain = inbox.email.split('@')[1];
   const messageId = `<${crypto.randomUUID()}@${domain}>`;
-  const headers = {
-    'List-Unsubscribe': `<${unsubUrl(enrollment.email)}>, <mailto:${inbox.email}?subject=unsubscribe>`,
-    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-  };
+  const headers = hasPublicUrl()
+    ? { 'List-Unsubscribe': `<${unsubUrl(enrollment.email)}>, <mailto:${inbox.email}?subject=unsubscribe>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+    : { 'List-Unsubscribe': `<mailto:${inbox.email}?subject=unsubscribe>` };
   const mail = { from: fmtFrom(inbox), to: enrollment.email, subject, text: body, messageId, headers };
   if (enrollment.last_message_id) { mail.inReplyTo = enrollment.last_message_id; mail.references = enrollment.last_message_id; }
 

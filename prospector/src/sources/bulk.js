@@ -36,8 +36,11 @@ export async function downloadCached(url, name, { maxAgeDays = 365 } = {}) {
 export async function* csvFile(file, { zipMember } = {}) {
   let input, child;
   if (zipMember !== undefined) {
-    child = spawn('unzip', ['-p', file, ...(zipMember ? [zipMember] : [])]);
-    child.on('error', (e) => { throw new Error(`unzip not available (${e.message}); install it with: apt-get install -y unzip`); });
+    // Linux/macOS: unzip -p. Windows 10+: the built-in tar (bsdtar) reads zip files too.
+    child = process.platform === 'win32'
+      ? spawn('tar', ['-xOf', file, ...(zipMember ? [zipMember] : [])])
+      : spawn('unzip', ['-p', file, ...(zipMember ? [zipMember] : [])]);
+    child.on('error', (e) => { throw new Error(`cannot unzip (${e.message}); on Linux install it with: apt-get install -y unzip`); });
     input = child.stdout;
   } else input = fs.createReadStream(file);
   const rl = readline.createInterface({ input, crlfDelay: Infinity });

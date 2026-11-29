@@ -2,6 +2,7 @@
 process.env.PROSPECTOR_DB = ':memory:';
 process.env.PROSPECTOR_QUIET = '1';
 process.env.PROSPECTOR_HTTP_GAP_MS = '0';
+process.env.PUBLIC_URL = process.env.PUBLIC_URL || 'https://prospector.example.com';
 import net from 'node:net';
 
 // SMTP server: accepts RCPT for `mailboxes` (or everything if catchAll), records DATA.
