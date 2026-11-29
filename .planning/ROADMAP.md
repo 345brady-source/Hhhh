@@ -3,7 +3,7 @@
 Scope reset on 2026-11-28 to a lean build: find leads, make sure each one is a real opportunity and each email works, send, catch replies. No compliance gates (operator decision).
 
 - [x] **Phase 1: Working engine** (complete 2026-11-28)
-- [ ] **Phase 2: Lead sources that find real opportunities**
+- [x] **Phase 2: Lead sources that find real opportunities** (built 2026-11-29; server first-run checks pending)
 - [ ] **Phase 3: Tuning from results**
 
 ### Phase 1: Working engine

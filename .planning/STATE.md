@@ -1,6 +1,6 @@
 # State
 
-**Current:** Phase 1 complete (2026-11-28). Engine code in `prospector/`; run with `npm start` in that folder.
+**Current:** Phase 2 built (2026-11-29), see phases/02-*/02-SUMMARY.md; server first-run checks pending (prospector/README.md). Phase 1 complete (2026-11-28). Engine code in `prospector/`; run with `npm start` in that folder.
 **Next:** Phase 2 (more sources) — can be done from the Claude panel in the UI ("add a connector for …").
 
 ## Decisions
