@@ -6,7 +6,8 @@ import { DATA_DIR, DESK_IDS } from './config.js';
 import { testInbox, render, mergeVars, footer, inWindow, sentToday } from './mailer.js';
 import { verifyEmail } from './verify.js';
 import { SOURCE_TYPES } from './sources/index.js';
-import { enrichLead, enroll } from './pipeline.js';
+import { enrichLead, enroll, applyExcludedStates } from './pipeline.js';
+import { parseStates } from './qualify.js';
 import { queueHubspot } from './hubspot.js';
 
 const pick = (obj, keys) => Object.fromEntries(Object.entries(obj || {}).filter(([k, v]) => keys.includes(k) && v !== undefined));
@@ -44,12 +45,14 @@ export function overview() {
 }
 
 // ---------- desks ----------
-const DESK_FIELDS = ['name', 'enabled', 'daily_cap', 'send_start', 'send_end', 'timezone', 'send_days', 'min_score', 'from_name', 'company_name', 'physical_address', 'signature', 'personalize', 'allow_catch_all', 'allow_unverified', 'paused_reason'];
+const DESK_FIELDS = ['name', 'enabled', 'daily_cap', 'send_start', 'send_end', 'timezone', 'send_days', 'min_score', 'from_name', 'company_name', 'physical_address', 'signature', 'personalize', 'allow_catch_all', 'allow_unverified', 'paused_reason', 'excluded_states'];
 export const listDesks = () => all('SELECT * FROM desks ORDER BY rowid');
 export function updateDesk(id, data) {
   if (!DESK_IDS.includes(id)) throw new Error(`Unknown desk ${id}`);
+  if (data.excluded_states !== undefined) data = { ...data, excluded_states: parseStates(data.excluded_states).join(',') };
   const d = update('desks', id, { ...data, updated_at: now() }, [...DESK_FIELDS, 'updated_at']);
-  log(id, 'config', `desk settings changed: ${Object.keys(pick(data, DESK_FIELDS)).join(', ')}`);
+  const n = data.excluded_states !== undefined ? applyExcludedStates(id) : 0;
+  log(id, 'config', `desk settings changed: ${Object.keys(pick(data, DESK_FIELDS)).join(', ')}${n ? ` (${n} leads in excluded states disqualified)` : ''}`);
   return d;
 }
 

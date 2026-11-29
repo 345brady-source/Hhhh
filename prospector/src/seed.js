@@ -1,28 +1,29 @@
 // First-run defaults: the three desks, their sources, campaigns and email sequences. All editable in the UI.
-import { get, run } from './db.js';
+import { get, all, run, json, setting, setSetting, migrateOnce } from './db.js';
 
 const DESKS = [
-  { id: 'alt_finance', name: 'Alternative Finance', min_score: 50, daily_cap: 150 },
+  { id: 'alt_finance', name: 'Alternative Finance', min_score: 50, daily_cap: 150, excluded_states: 'TX' },
   { id: 'hnw', name: 'HNW Investors', min_score: 55, daily_cap: 100 },
   { id: 'ib', name: 'Investment Banking', min_score: 55, daily_cap: 100 },
 ];
 
 const ALL_STATES = 'AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY'.split(',');
 
-const SOURCES = [
+// Default sources, keyed so existing installs get new ones (and deleted ones stay deleted).
+export const DEFAULT_SOURCES = [
   // Alternative finance
-  ['alt_finance', 'ucc', 'Connecticut UCC: MCA positions, stacking, tax and SBA liens', { state: 'ct', days: 30, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, 24, 1],
-  ['alt_finance', 'ucc', 'Oregon UCC (monthly list): MCA, tax and SBA liens', { state: 'or', categories: ['mca', 'mca_representative', 'tax', 'sba'] }, 168, 1],
-  ['alt_finance', 'usaspending', 'Federal contract winners (small businesses, $250K-$10M)', { days: 30, min_amount: 250000, max_amount: 10000000, signal: 'gov_contract' }, 24, 1],
-  ['alt_finance', 'nppes', 'Dental & medical practices (equipment / working capital)', { taxonomies: ['Dentist', 'Orthodontics', 'Veterinarian'], states: ['CT', 'NY', 'NJ', 'FL', 'TX'], signal: 'practice_owner' }, 168, 0],
+  { key: 'alt.ucc.ct', desk: 'alt_finance', type: 'ucc', name: 'Connecticut UCC: MCA positions, stacking, tax and SBA liens', params: { state: 'ct', days: 30, categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 24, enabled: 1 },
+  { key: 'alt.ucc.or', desk: 'alt_finance', type: 'ucc', name: 'Oregon UCC (monthly list): MCA, tax and SBA liens', params: { state: 'or', categories: ['mca', 'mca_representative', 'tax', 'sba'] }, interval: 168, enabled: 1 },
+  { key: 'alt.usaspending', desk: 'alt_finance', type: 'usaspending', name: 'Federal contract winners (small businesses, $250K-$10M)', params: { days: 30, min_amount: 250000, max_amount: 10000000, signal: 'gov_contract' }, interval: 24, enabled: 1 },
+  { key: 'alt.nppes.practices', desk: 'alt_finance', type: 'nppes', name: 'Dental & medical practices (equipment / working capital)', params: { taxonomies: ['Dentist', 'Orthodontics', 'Veterinarian'], states: ['CT', 'NY', 'NJ', 'FL'], signal: 'practice_owner' }, interval: 168, enabled: 0 },
   // HNW investors
-  ['hnw', 'form144', 'Form 144: insiders selling $1M+ of stock', { days: 3, min_value: 1000000 }, 12, 1],
-  ['hnw', 'formd', 'Form D: executives and promoters of companies raising money', { days: 7, mode: 'people' }, 24, 1],
-  ['hnw', 'nppes', 'High-earning physician practice owners (all states)', { taxonomies: ['Orthopaedic Surgery', 'Plastic Surgery', 'Dermatology', 'Ophthalmology', 'Cardiovascular Disease', 'Oral and Maxillofacial Surgery'], states: ALL_STATES, signal: 'practice_owner' }, 168, 1],
+  { key: 'hnw.form144', desk: 'hnw', type: 'form144', name: 'Form 144: insiders selling $1M+ of stock', params: { days: 3, min_value: 1000000 }, interval: 12, enabled: 1 },
+  { key: 'hnw.formd.people', desk: 'hnw', type: 'formd', name: 'Form D: executives and promoters of companies raising money', params: { days: 7, mode: 'people' }, interval: 24, enabled: 1 },
+  { key: 'hnw.nppes.practices', desk: 'hnw', type: 'nppes', name: 'High-earning physician practice owners (all states)', params: { taxonomies: ['Orthopaedic Surgery', 'Plastic Surgery', 'Dermatology', 'Ophthalmology', 'Cardiovascular Disease', 'Oral and Maxillofacial Surgery'], states: ALL_STATES, signal: 'practice_owner' }, interval: 168, enabled: 1 },
   // Investment banking
-  ['ib', 'formd', 'Form D: operating companies raising capital (growth / M&A)', { days: 7, mode: 'operating' }, 12, 1],
-  ['ib', 'fulltext', '10-K/10-Q going-concern doubt (special situations)', { query: '"substantial doubt" "going concern"', forms: '10-K,10-Q', days: 30, signal: 'going_concern', label: 'going-concern doubt disclosed' }, 24, 1],
-  ['ib', 'fulltext', '8-K "strategic alternatives" (sale / recap process)', { query: '"strategic alternatives"', forms: '8-K', days: 30, signal: 'strategic_alternatives', label: 'review of strategic alternatives announced' }, 24, 1],
+  { key: 'ib.formd.operating', desk: 'ib', type: 'formd', name: 'Form D: operating companies raising capital (growth / M&A)', params: { days: 7, mode: 'operating' }, interval: 12, enabled: 1 },
+  { key: 'ib.fulltext.going_concern', desk: 'ib', type: 'fulltext', name: '10-K/10-Q going-concern doubt (special situations)', params: { query: '"substantial doubt" "going concern"', forms: '10-K,10-Q', days: 30, signal: 'going_concern', label: 'going-concern doubt disclosed' }, interval: 24, enabled: 1 },
+  { key: 'ib.fulltext.strategic', desk: 'ib', type: 'fulltext', name: '8-K "strategic alternatives" (sale / recap process)', params: { query: '"strategic alternatives"', forms: '8-K', days: 30, signal: 'strategic_alternatives', label: 'review of strategic alternatives announced' }, interval: 24, enabled: 1 },
 ];
 
 const SIG = '{{sender_name}}\n{{firm}}';
@@ -53,13 +54,41 @@ const CAMPAIGNS = [
   ]],
 ];
 
+function ensureDefaultSources() {
+  const seeded = new Set(json(setting('seeded_source_keys', '[]'), []));
+  for (const d of DEFAULT_SOURCES) {
+    if (seeded.has(d.key) || get('SELECT 1 FROM sources WHERE seed_key = ?', d.key)) { seeded.add(d.key); continue; }
+    run('INSERT INTO sources (desk_id, type, name, params, interval_hours, enabled, seed_key) VALUES (?, ?, ?, ?, ?, ?, ?)', d.desk, d.type, d.name, JSON.stringify(d.params), d.interval, d.enabled, d.key);
+    seeded.add(d.key);
+  }
+  setSetting('seeded_source_keys', JSON.stringify([...seeded]));
+}
+
+// Extra one-time changes for existing installs; later plans add entries.
+export const MIGRATIONS = [
+  ['p2-backfill-seed-keys', () => {
+    const seeded = new Set(json(setting('seeded_source_keys', '[]'), []));
+    for (const d of DEFAULT_SOURCES) {
+      const r = get("SELECT id FROM sources WHERE desk_id = ? AND type = ? AND name = ? AND (seed_key IS NULL OR seed_key = '')", d.desk, d.type, d.name);
+      if (r) { run('UPDATE sources SET seed_key = ? WHERE id = ?', d.key, r.id); seeded.add(d.key); }
+    }
+    setSetting('seeded_source_keys', JSON.stringify([...seeded]));
+  }],
+  ['p2-alt-excluded-tx', () => run("UPDATE desks SET excluded_states = 'TX' WHERE id = 'alt_finance' AND (excluded_states IS NULL OR excluded_states = '')")],
+  ['p2-alt-nppes-no-tx', () => {
+    const r = get("SELECT id, params FROM sources WHERE seed_key = 'alt.nppes.practices'");
+    if (r) { const p = json(r.params, {}); p.states = (p.states || []).filter((x) => x !== 'TX'); run('UPDATE sources SET params = ? WHERE id = ?', JSON.stringify(p), r.id); }
+  }],
+];
+
 export function seed() {
   for (const d of DESKS) {
-    if (!get('SELECT 1 FROM desks WHERE id = ?', d.id)) run('INSERT INTO desks (id, name, min_score, daily_cap) VALUES (?, ?, ?, ?)', d.id, d.name, d.min_score, d.daily_cap);
+    if (!get('SELECT 1 FROM desks WHERE id = ?', d.id)) run('INSERT INTO desks (id, name, min_score, daily_cap, excluded_states) VALUES (?, ?, ?, ?, ?)', d.id, d.name, d.min_score, d.daily_cap, d.excluded_states || '');
   }
-  if (!get('SELECT 1 FROM sources')) {
-    for (const [desk, type, name, params, interval, enabled] of SOURCES) run('INSERT INTO sources (desk_id, type, name, params, interval_hours, enabled) VALUES (?, ?, ?, ?, ?, ?)', desk, type, name, JSON.stringify(params), interval, enabled);
-  }
+  // Legacy installs: give old default rows their keys before inserting missing defaults.
+  if (get("SELECT 1 FROM sources WHERE seed_key IS NULL OR seed_key = ''")) migrateOnce('p2-backfill-seed-keys', MIGRATIONS[0][1]);
+  ensureDefaultSources();
+  for (const [id, fn] of MIGRATIONS) migrateOnce(id, fn);
   if (!get('SELECT 1 FROM campaigns')) {
     for (const [desk, name, types, steps] of CAMPAIGNS) {
       const id = Number(run('INSERT INTO campaigns (desk_id, name, signal_types) VALUES (?, ?, ?)', desk, name, JSON.stringify(types)).lastInsertRowid);

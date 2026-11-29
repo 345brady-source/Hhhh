@@ -22,7 +22,7 @@ export function requestRestart(what = 'desks') {
 
 const tools = [
   tool('overview', 'Status of all three desks: running, sends today, replies, warm leads, lead counts by status, inboxes, recent events.', {}, wrap(() => api.overview())),
-  tool('update_desk', 'Change a desk: enabled, daily_cap, send_start/send_end (HH:MM), timezone, send_days ("1,2,3,4,5"), min_score, from_name, company_name, physical_address, signature, personalize, allow_catch_all, allow_unverified, paused_reason ("" to resume).', { desk_id: desk, changes: obj }, wrap(({ desk_id, changes }) => api.updateDesk(desk_id, changes))),
+  tool('update_desk', 'Change a desk: enabled, daily_cap, send_start/send_end (HH:MM), timezone, send_days ("1,2,3,4,5"), min_score, from_name, company_name, physical_address, signature, personalize, allow_catch_all, allow_unverified, paused_reason ("" to resume), excluded_states (comma-separated state codes; leads located there are disqualified for this desk; alt_finance default TX).', { desk_id: desk, changes: obj }, wrap(({ desk_id, changes }) => api.updateDesk(desk_id, changes))),
   tool('list_inboxes', 'Sending inboxes (passwords masked).', { desk_id: desk.optional() }, wrap(({ desk_id }) => api.listInboxes(desk_id))),
   tool('add_inbox', 'Add a sending inbox to a desk. Fields: desk_id, email, from_name, provider (google|microsoft|zoho) or smtp_host/smtp_port/smtp_secure/imap_host/imap_port, smtp_user, smtp_pass, daily_cap.', { inbox: obj }, wrap(({ inbox }) => api.addInbox(inbox))),
   tool('update_inbox', 'Change an inbox (enabled, daily_cap, from_name, credentials...).', { id: z.number(), changes: obj }, wrap(({ id, changes }) => api.updateInbox(id, changes))),

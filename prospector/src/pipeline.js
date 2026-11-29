@@ -1,6 +1,6 @@
 // Lead pipeline: ingest -> qualify -> enrich (website + contacts) -> verify email -> enroll in a campaign.
 import { get, all, run, json, now, log, isSuppressed, tx } from './db.js';
-import { scoreLead } from './qualify.js';
+import { scoreLead, parseStates } from './qualify.js';
 import { discoverWebsite, crawlSite, detectPattern, applyPattern, candidateEmails, domainOf, nameTokens } from './crawl.js';
 import { verifyEmail, sendable, ROLE } from './verify.js';
 import { personalLine } from './ai.js';
@@ -8,7 +8,7 @@ import { personalLine } from './ai.js';
 export const normName = (s) => nameTokens(s).join(' ') || String(s || '').toLowerCase().trim();
 
 function upsertCompany(c) {
-  const norm = normName(c.name); const state = (c.state || '').toUpperCase();
+  const norm = normName(c.name); const state = String(c.state || '').trim().toUpperCase();
   const existing = get('SELECT * FROM companies WHERE norm_name = ? AND state = ?', norm, state);
   if (existing) {
     // Fill blanks with new data, never overwrite.
@@ -33,15 +33,21 @@ function upsertPerson(companyId, p, source) {
     companyId, p.first_name || '', p.last_name || '', p.full_name, p.title || '', (p.email || '').toLowerCase(), p.email ? source : '', p.phone || '', source).lastInsertRowid);
 }
 
+export const excludedStates = (deskId) => parseStates(get('SELECT excluded_states FROM desks WHERE id = ?', deskId)?.excluded_states || '');
+const REOPENABLE = ['new', 'below_threshold', 'no_contact', 'ready'];
+
 // Store one connector result as a lead (or refresh the signal on an existing one).
 export function ingest(deskId, sourceId, c) {
-  const { score, parts, disqualify } = scoreLead(c);
+  let { score, parts, disqualify } = scoreLead(c);
+  const st = String(c.company?.state || '').trim().toUpperCase();
+  if (!disqualify && st && excludedStates(deskId).includes(st)) { disqualify = `excluded state (${st}) by operator`; parts = [...parts, [0, disqualify]]; }
   return tx(() => {
     const companyId = upsertCompany(c.company);
     const personId = c.person ? upsertPerson(companyId, c.person, 'signal') : null;
     const existing = get('SELECT id, status FROM leads WHERE desk_id = ? AND external_key = ?', deskId, c.external_key);
     if (existing) {
       run('UPDATE leads SET signal_summary = ?, evidence = ?, score = ?, score_detail = ?, updated_at = ? WHERE id = ?', c.signal_summary, JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), now(), existing.id);
+      if (disqualify && REOPENABLE.includes(existing.status)) run("UPDATE leads SET status = 'disqualified', status_reason = ? WHERE id = ?", disqualify, existing.id);
       return { id: existing.id, created: false };
     }
     const status = disqualify ? 'disqualified' : 'new';
@@ -49,6 +55,17 @@ export function ingest(deskId, sourceId, c) {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, deskId, sourceId, c.external_key, companyId, personId, c.signal_type, c.signal_summary || '', JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), status, disqualify || '').lastInsertRowid);
     return { id, created: true, status };
   });
+}
+
+// Re-apply a desk's excluded states to leads not yet contacted.
+export function applyExcludedStates(deskId) {
+  let n = 0;
+  for (const st of excludedStates(deskId)) {
+    n += Number(run(`UPDATE leads SET status = 'disqualified', status_reason = ?, updated_at = ? WHERE desk_id = ? AND status IN ('new','below_threshold','no_contact','ready')
+      AND company_id IN (SELECT id FROM companies WHERE upper(trim(state)) = ?)`, `excluded state (${st}) by operator`, now(), deskId, st).changes);
+  }
+  if (n) log(deskId, 'config', `excluded states applied: ${n} leads disqualified`);
+  return n;
 }
 
 const TITLE_RANK = [/owner|founder|ceo|chief executive|president|principal|managing (partner|member|director)|proprietor/i, /cfo|chief financial|controller|treasurer|finance/i, /coo|chief operating|general manager/i, /partner|chair|member/i, /director|vice president|\bvp\b/i, /manager/i];

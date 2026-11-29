@@ -1,6 +1,6 @@
 // Source registry: each type is an async generator of lead candidates.
 import { get, run, json, now, log } from '../db.js';
-import { ingest } from '../pipeline.js';
+import { ingest, excludedStates } from '../pipeline.js';
 import { formD, form144, fullText } from './sec.js';
 import { ucc, dataset } from './socrata.js';
 import { nppes, usaspending, csv } from './public.js';
@@ -19,7 +19,7 @@ export const SOURCE_TYPES = {
 export async function runSource(source) {
   const type = SOURCE_TYPES[source.type];
   if (!type) throw new Error(`Unknown source type ${source.type}`);
-  const ctx = { cursor: json(source.cursor, {}) };
+  const ctx = { cursor: json(source.cursor, {}), deskId: source.desk_id, excludedStates: excludedStates(source.desk_id) };
   const params = json(source.params, {});
   let found = 0, created = 0, qualified = 0;
   run("UPDATE sources SET last_status = 'running', run_now = 0 WHERE id = ?", source.id);

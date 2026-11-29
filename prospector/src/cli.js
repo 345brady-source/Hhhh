@@ -4,6 +4,7 @@
 // prospector desk <id>      one desk engine (alt_finance | hnw | ib)
 // prospector run-source <id>  run one source once and exit
 // prospector verify <email>   check an address
+// prospector try <type> '<json>' [n] [desk]  dry-run a connector (no leads stored)
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +25,20 @@ if (cmd === 'ui') {
   const s = get('SELECT * FROM sources WHERE id = ?', Number(arg));
   if (!s) { console.error('No such source'); process.exit(1); }
   console.log(await (await import('./sources/index.js')).runSource(s));
+} else if (cmd === 'try') {
+  // Dry-run a connector without storing leads: node src/cli.js try <type> '<json params>' [n] [desk]
+  const { SOURCE_TYPES } = await import('./sources/index.js');
+  const { scoreLead } = await import('./qualify.js');
+  const { excludedStates } = await import('./pipeline.js');
+  const t = SOURCE_TYPES[arg];
+  if (!t) { console.error(`Unknown source type ${arg}. Types: ${Object.keys(SOURCE_TYPES).join(', ')}`); process.exit(1); }
+  const [, , , json = '{}', n = '5', desk = 'alt_finance'] = process.argv;
+  let i = 0;
+  for await (const c of t.run(JSON.parse(json), { cursor: {}, deskId: desk, excludedStates: excludedStates(desk) })) {
+    console.log(JSON.stringify({ external_key: c.external_key, signal_type: c.signal_type, signal_summary: c.signal_summary, company: c.company, person: c.person, facts: c.facts, score: scoreLead(c) }, null, 1));
+    if (++i >= Number(n)) break;
+  }
+  process.exit(0);
 } else if (cmd === 'verify') {
   console.log(await (await import('./verify.js')).verifyEmail(arg, { useCache: false }));
 } else if (cmd === 'all' || !cmd) {

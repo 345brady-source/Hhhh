@@ -26,7 +26,7 @@ export function scoreLead(c) {
   const parts = [];
   const add = (pts, why) => { if (pts) parts.push([pts, why]); };
   add(overrides[c.signal_type] ?? BASE[c.signal_type] ?? 40, `base for ${c.signal_type}`);
-  const state = (c.company?.state || '').toUpperCase();
+  const state = String(c.company?.state || '').trim().toUpperCase();
 
   // Hard disqualifiers: not a real opportunity.
   if (state && !US.has(state)) return { score: 0, parts: [[0, `outside the U.S. (${state})`]], disqualify: `non-U.S. location (${state})` };

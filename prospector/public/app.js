@@ -202,7 +202,7 @@ views.desks = async () => {
     <p class="muted small">Each desk runs as its own engine with its own inboxes and limits. An inbox only sends after it passes the SMTP/IMAP login test; every recipient address is verified (MX + mailbox check) before each email.</p>
     ${desks.map((d) => `<div class="card desk-card" style="--c:var(--${d.id});margin-bottom:14px"><h3>${esc(d.name)}</h3>
       <form class="form" data-desk="${d.id}">${chk(d, 'enabled', 'Desk on')}${f(d, 'daily_cap', 'Daily send cap', 'number')}${f(d, 'send_start', 'Send from (local)')}${f(d, 'send_end', 'Send until')}
-        ${f(d, 'timezone', 'Time zone')}${f(d, 'send_days', 'Days (1=Mon … 5=Fri)')}${f(d, 'min_score', 'Min lead score', 'number')}
+        ${f(d, 'timezone', 'Time zone')}${f(d, 'send_days', 'Days (1=Mon … 5=Fri)')}${f(d, 'min_score', 'Min lead score', 'number')}${f(d, 'excluded_states', 'Excluded states (e.g. TX)')}
         ${f(d, 'from_name', 'Default sender name')}${f(d, 'company_name', 'Firm name in footer')}${f(d, 'physical_address', 'Mailing address in footer')}
         <label class="full">Signature<textarea name="signature" rows="2">${esc(d.signature)}</textarea></label>
         ${chk(d, 'personalize', 'Claude writes a personal first line')}${chk(d, 'allow_catch_all', 'Send to catch-all domains (unconfirmed mailbox)')}${chk(d, 'allow_unverified', 'Send when the mailbox check is impossible (port 25 blocked)')}
