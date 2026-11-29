@@ -206,7 +206,7 @@ export async function crawlSite(start, { homepageHtml } = {}) {
   const origin = new URL(startUrl).origin;
   const visited = new Set(); const queue = [startUrl];
   const emails = new Set(); const phones = new Set(); const people = []; const texts = [];
-  let first = true;
+  let first = true; let homeText = '';
   for (const u of await sitemapUrls(origin, siteDomain)) queue.push(u);
   while (queue.length && visited.size < MAX_PAGES) {
     const url = queue.shift();
@@ -218,6 +218,7 @@ export async function crawlSite(start, { homepageHtml } = {}) {
     if (first && homepageHtml) html = homepageHtml;
     else { const r = await fetchText(url, { timeout: 12000, retries: 1 }); if (!r.ok) continue; html = r.text; }
     const x = extractFromHtml(html, url, siteDomain);
+    if (first) homeText = x.text.slice(0, 8000);
     x.emails.forEach((e) => emails.add(e)); x.phones.forEach((p) => phones.add(p)); people.push(...x.people);
     if (!first) texts.push({ url, text: x.text.slice(0, 6000) });
     for (const link of rankLinks(html, url, siteDomain)) if (!visited.has(link)) (first ? queue.push(link) : queue.length < 30 && queue.push(link));
@@ -226,7 +227,7 @@ export async function crawlSite(start, { homepageHtml } = {}) {
   // Ask Claude to read team/contact pages when the heuristics found no people.
   let aiPeople = [];
   if (!people.length && texts.length) aiPeople = await extractPeopleWithClaude(texts, siteDomain);
-  return { domain: siteDomain, pages: [...visited], emails: [...emails], phones: [...phones], people: dedupePeople([...people, ...aiPeople]) };
+  return { domain: siteDomain, pages: [...visited], emails: [...emails], phones: [...phones], people: dedupePeople([...people, ...aiPeople]), text: [homeText, ...texts.map((t) => t.text)].join(' ').slice(0, 60000) };
 }
 
 export function dedupePeople(list) {

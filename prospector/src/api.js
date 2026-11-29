@@ -167,7 +167,7 @@ export function leadDetail(id) {
   const l = get('SELECT * FROM leads WHERE id = ?', id); if (!l) throw new Error('No such lead');
   const company = get('SELECT * FROM companies WHERE id = ?', l.company_id);
   return {
-    ...l, evidence: json(l.evidence, {}), score_detail: json(l.score_detail, []),
+    ...l, evidence: json(l.evidence, {}), score_detail: json(l.score_detail, []), facts: json(l.facts, {}),
     company: company && { ...company, site_emails: json(company.site_emails, []), site_phones: json(company.site_phones, []) },
     people: all('SELECT * FROM people WHERE company_id = ?', l.company_id),
     enrollment: get('SELECT * FROM enrollments WHERE lead_id = ?', id),

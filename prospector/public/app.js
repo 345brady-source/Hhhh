@@ -89,6 +89,15 @@ views.leads = async (filter = { limit: 100, offset: 0 }) => {
   $('#main').querySelectorAll('tr[data-id]').forEach((tr) => tr.addEventListener('click', () => leadModal(Number(tr.dataset.id))));
 };
 
+function sizeBox(l) {
+  const size = l.facts?.size || (l.company?.size ? JSON.parse(l.company.size) : null);
+  const sig = l.company?.size_signals ? JSON.parse(l.company.size_signals) : {};
+  if (!size && !Object.keys(sig).length) return '';
+  const label = { below: 'under $2.5M', lmm: '$2.5M-$50M', mm: '$50M-$500M', large: 'over $500M' };
+  const facts = [sig.founded && `founded ${sig.founded}`, sig.employees && `${sig.employees} employees (website)`, sig.locations && `${sig.locations} locations`, sig.familyOwned && 'family-owned', sig.generation && `generation ${sig.generation}`, sig.notIndependent && 'part of a larger company', sig.employeeOwned && 'employee-owned'].filter(Boolean);
+  return `<h3 style="margin-top:14px">Size</h3><div class="small">${size ? `<b>${label[size.band] || size.band}</b> estimated revenue · ${esc(size.reason)}` : ''}${facts.length ? `<div class="muted">${esc(facts.join(' · '))}</div>` : ''}</div>`;
+}
+
 async function leadModal(id) {
   const l = await api(`/leads/${id}`);
   const c = l.company || {};
@@ -101,6 +110,7 @@ async function leadModal(id) {
       <div><h3>Score</h3>${l.score_detail.map(([p, why]) => `<div class="small">${p > 0 ? '+' : ''}${p} ${esc(why)}</div>`).join('')}</div>
       <div><h3>Company</h3><div class="small">${esc([c.address, c.city, c.state, c.zip].filter(Boolean).join(', '))}<br>${esc(c.phone)}<br>${c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.domain)}</a>` : '<span class="muted">website: ' + esc(c.crawl_status) + '</span>'}<br><span class="muted">${esc(c.domain_evidence)}</span>${c.email_pattern ? `<br>email pattern: ${esc(c.email_pattern)}` : ''}<br>${c.site_emails.map(esc).join(', ')}</div></div>
     </div>
+    ${sizeBox(l)}
     <h3 style="margin-top:14px">Contact</h3>
     <div class="small">${esc(l.contact_name)} ${esc(l.contact_title)} <b>${esc(l.contact_email || 'none yet')}</b></div>
     <h3 style="margin-top:14px">People</h3>

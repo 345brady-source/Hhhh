@@ -80,7 +80,7 @@ test('scores real opportunities and disqualifies non-opportunities', () => {
   const tiny = scoreLead({ signal_type: 'formd_raise', company: { name: 'Tiny Inc', state: 'CA' }, facts: { offering: 150000, noAgent: true } });
   assert.match(tiny.disqualify, /too small/);
   const raise = scoreLead({ signal_type: 'formd_raise', company: { name: 'Nahlia Inc', state: 'CA' }, facts: { offering: 25e6, sold: 3e6, noAgent: true } });
-  assert.ok(raise.score >= 80 && !raise.disqualify);
+  assert.ok(raise.score >= 65 && !raise.disqualify); // Form D is a secondary source (D-01)
   const foreign = scoreLead({ signal_type: 'form144_sale', company: { name: 'Aura', state: 'D8' }, facts: { value: 9e6 } });
   assert.match(foreign.disqualify, /non-U.S./);
 });
@@ -141,4 +141,21 @@ test('reply classification', async () => {
   const bounce = await simpleParser('From: Mail Delivery Subsystem <mailer-daemon@googlemail.com>\r\nSubject: Delivery Status Notification (Failure)\r\n\r\nYour message wasn\'t delivered to bob@acme.com because the address couldn\'t be found.\r\nFinal-Recipient: rfc822; bob@acme.com\r\n');
   assert.equal(classify(bounce), 'bounce');
   assert.equal(bouncedAddress(bounce, []), 'bob@acme.com');
+});
+
+import { fromPPP, sizeSignals } from '../src/size.js';
+import { resolveColumns } from '../src/sources/bulk.js';
+test('size estimates and website signals', () => {
+  const s = fromPPP({ loan: 769358, jobs: 62, naics: '325510' });
+  assert.equal(s.band, 'lmm'); assert.match(s.reason, /PPP loan/);
+  assert.equal(fromPPP({ loan: 160000, jobs: 0, naics: '722511' }).band, 'below');
+  assert.deepEqual(sizeSignals('Family-owned since 1962. Third generation. Over 120 employees across 4 locations. Smith & Sons.'), { founded: 1962, employees: 120, locations: 4, familyOwned: true, generation: 3, andSons: true });
+  assert.ok(sizeSignals('a portfolio company of XYZ Capital').notIndependent);
+  assert.throws(() => resolveColumns(['FOO', 'BAR']), /layout changed/);
+  assert.equal(resolveColumns(['SPONSOR_DFE_NAME', 'SPONS_DFE_MAIL_US_STATE', 'TOT_ACTIVE_PARTCP_CNT']).active, 'TOT_ACTIVE_PARTCP_CNT');
+});
+test('middle-market scoring: band priority and disqualifiers', () => {
+  const lmm = scoreLead({ signal_type: 'mm_company', company: { name: 'Sumter Coatings Inc', state: 'SC' }, facts: { size: { band: 'lmm' }, siteSignals: { founded: 1980 } } });
+  assert.ok(lmm.score >= 80, `lmm ${lmm.score}`);
+  assert.match(scoreLead({ signal_type: 'mm_company', company: { name: 'Tiny LLC', state: 'SC' }, facts: { size: { band: 'below' } } }).disqualify, /under \$2.5M/);
 });

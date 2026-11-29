@@ -128,6 +128,10 @@ let db;
 export const EXTRA_COLUMNS = [
   ['desks', 'excluded_states', "TEXT DEFAULT ''"],
   ['sources', 'seed_key', "TEXT DEFAULT ''"],
+  ['companies', 'size', "TEXT DEFAULT ''"],
+  ['companies', 'size_signals', "TEXT DEFAULT ''"],
+  ['companies', 'naics', "TEXT DEFAULT ''"],
+  ['leads', 'facts', "TEXT DEFAULT '{}'"],
 ];
 export function ensureColumn(table, column, ddl) {
   const cols = open().prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);

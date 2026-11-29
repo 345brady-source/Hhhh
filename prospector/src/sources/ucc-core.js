@@ -7,6 +7,9 @@ export const SIGNAL_FOR = { mca: 'mca_position', mca_representative: 'mca_positi
 export const LABEL = { mca_stack: 'stacked merchant cash advances', mca_position: 'a merchant cash advance', tax_lien: 'a tax lien', sba_loan: 'an SBA loan (UCC lien by the SBA)', equipment_finance: 'equipment financing' };
 export const isoDay = (d) => d.toISOString().slice(0, 10);
 export const daysAgo = (n) => new Date(Date.now() - n * 86400000);
+const BIZ = /\b(llc|l\.l\.c|inc|corp|corporation|co|company|ltd|lp|llp|pllc|pc|p\.c|pa|group|holdings|services|enterprises|associates|partners|trust|farms?|construction|contractors?|trucking|transport|restaurant|auto|motors|dental|medical|clinic|properties|realty|industries|solutions|systems|supply|store|shop|market|cafe|grill|pizza|salon|church)\b/i;
+// "Collin R Corbin" / "Smith, John A" are people, not businesses.
+export const looksPersonal = (name) => { const n = String(name).trim(); return !BIZ.test(n) && (/^[A-Za-z'’-]+\s+[A-Za-z]\.?\s+[A-Za-z'’-]+(\s+(jr|sr|ii|iii|iv)\.?)?$/i.test(n) || /^[A-Za-z'’-]+,\s*[A-Za-z'’-]+(\s+[A-Za-z]\.?)?$/.test(n)); };
 export const normDebtor = (s) => nameTokens(s).join('') || String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // rows: [{ filing, type, lien, date, debtor, address, city, state, zip, secured }]
@@ -22,6 +25,7 @@ export async function* uccCore(stateCode, rows, opts = {}) {
     if (r.date > newest) newest = r.date;
     if (!opts.skipSinceFilter && since && r.date <= since) continue;
     if (!r.debtor || excluded.has(String(r.state || '').toUpperCase())) continue;
+    if (opts.includeIndividuals !== true && looksPersonal(r.debtor)) continue;
     const cat = classifySecuredParty(r.secured);
     if (!wanted.has(cat)) continue;
     const key = normDebtor(r.debtor) + ':' + r.zip;
@@ -45,7 +49,8 @@ export async function* uccCore(stateCode, rows, opts = {}) {
     const recentMca = mca.filter((f) => f.date >= isoDay(daysAgo(200)));
     const cats = new Set(d.filings.map((f) => f.category));
     let signal = recentMca.length >= 2 && funders.size >= 2 ? 'mca_stack' : null;
-    if (!signal) signal = PRIORITY.find((s) => [...cats].some((c) => SIGNAL_FOR[c] === s)) || 'mca_position';
+    if (!signal) signal = PRIORITY.find((s) => [...cats].some((c) => SIGNAL_FOR[c] === s));
+    if (!signal) continue; // category with no alt-finance signal (e.g. bank loans)
     yield {
       external_key: `ucc:${stateCode}:${normDebtor(d.debtor)}:${d.zip}`,
       signal_type: signal,

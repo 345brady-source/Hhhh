@@ -23,8 +23,10 @@ export const DEFAULT_SOURCES = [
   { key: 'hnw.form144', desk: 'hnw', type: 'form144', name: 'Form 144: insiders selling $1M+ of stock', params: { days: 3, min_value: 1000000 }, interval: 12, enabled: 1 },
   { key: 'hnw.formd.people', desk: 'hnw', type: 'formd', name: 'Form D: executives and promoters of companies raising money', params: { days: 7, mode: 'people' }, interval: 24, enabled: 1 },
   { key: 'hnw.nppes.practices', desk: 'hnw', type: 'nppes', name: 'High-earning physician practice owners (all states)', params: { taxonomies: ['Orthopaedic Surgery', 'Plastic Surgery', 'Dermatology', 'Ophthalmology', 'Cardiovascular Disease', 'Oral and Maxillofacial Surgery'], states: ALL_STATES, signal: 'practice_owner' }, interval: 168, enabled: 1 },
-  // Investment banking
-  { key: 'ib.formd.operating', desk: 'ib', type: 'formd', name: 'Form D: operating companies raising capital (growth / M&A)', params: { days: 7, mode: 'operating' }, interval: 12, enabled: 1 },
+  // Investment banking: middle market first (D-01/D-02), Form D secondary
+  { key: 'ib.ppp.mm', desk: 'ib', type: 'ppp', name: 'Middle-market companies from PPP loans ($2.5M-$500M est. revenue)', params: { bands: ['lmm', 'mm'], min_loan: 150000, max: 2000 }, interval: 12, enabled: 1 },
+  { key: 'ib.f5500.mm', desk: 'ib', type: 'f5500', name: 'Middle-market companies from Form 5500 plan filings', params: { min_participants: 20, bands: ['lmm', 'mm'], max: 2000 }, interval: 168, enabled: 1 },
+  { key: 'ib.formd.operating', desk: 'ib', type: 'formd', name: 'Form D: operating companies raising capital (secondary)', params: { days: 7, mode: 'operating' }, interval: 12, enabled: 1 },
   { key: 'ib.fulltext.going_concern', desk: 'ib', type: 'fulltext', name: '10-K/10-Q going-concern doubt (special situations)', params: { query: '"substantial doubt" "going concern"', forms: '10-K,10-Q', days: 30, signal: 'going_concern', label: 'going-concern doubt disclosed' }, interval: 24, enabled: 1 },
   { key: 'ib.fulltext.strategic', desk: 'ib', type: 'fulltext', name: '8-K "strategic alternatives" (sale / recap process)', params: { query: '"strategic alternatives"', forms: '8-K', days: 30, signal: 'strategic_alternatives', label: 'review of strategic alternatives announced' }, interval: 24, enabled: 1 },
 ];
@@ -45,6 +47,11 @@ const CAMPAIGNS = [
     [0, 'Private market opportunities', `Hi {{first_name|there}},\n\n{{ai_line}}\n\nWe run a private investor network that sees direct deals, co-investments and fund opportunities that aren't widely marketed. Members get first look at each opportunity and can pass on anything that isn't a fit.\n\nWould you be open to a short call to see whether it's relevant to what you're looking for?\n\n${SIG}`],
     [4, '', `Hi {{first_name|there}},\n\nFollowing up on my note about our investor network. If you'd like, I can send a one-page overview of the kinds of deals we see, and you can decide from there.\n\n{{sender_first}}`],
     [9, '', `Hi {{first_name|there}},\n\nLast note from me. If the timing isn't right, just reply "later" and I'll reach out down the road.\n\n{{sender_first}}`],
+  ]],
+  ['ib', 'Middle-market M&A and capital', ['mm_company'], [
+    [0, '{{company}}', `Hi {{first_name|there}},\n\n{{ai_line}}\n\nWe're an investment bank focused on founder- and family-owned companies in the lower middle market. We help owners sell, recapitalize or bring in growth capital, and we work with family offices, private equity firms and strategic buyers every week.\n\nWould it be useful to have a confidential conversation about what {{company}} could be worth and what the options look like?\n\n${SIG}`],
+    [4, '', `Hi {{first_name|there}},\n\nFollowing up on my note. Even if a transaction is years away, it can help to know how buyers would look at the business today. Happy to share a quick view.\n\n{{sender_first}}`],
+    [9, '', `Hi {{first_name|there}},\n\nI'll leave it here. If succession, a sale or a recap comes onto the agenda, just reply and I'll pick it up.\n\n{{sender_first}}`],
   ]],
   ['ib', 'Capital raise & M&A advisory', ['formd_raise'], [
     [0, '{{company}}', `Hi {{first_name|there}},\n\n{{ai_line}}\n\nWe're an investment bank that runs capital raises, recapitalizations and sale processes for growing private companies, placing equity and debt with family offices, funds and strategic buyers we work with regularly.\n\nWould it be useful to compare notes on {{company}}'s raise and what the investor appetite looks like right now?\n\n${SIG}`],
@@ -84,6 +91,13 @@ export const MIGRATIONS = [
   }],
 ];
 
+function insertCampaign([desk, name, types, steps]) {
+  const id = Number(run('INSERT INTO campaigns (desk_id, name, signal_types) VALUES (?, ?, ?)', desk, name, JSON.stringify(types)).lastInsertRowid);
+  steps.forEach(([delay, subject, body], i) => run('INSERT INTO templates (campaign_id, step, delay_days, subject, body) VALUES (?, ?, ?, ?, ?)', id, i + 1, delay, subject || '(follow-up: same thread)', body));
+}
+// Campaigns added after Phase 1: inserted once on existing installs.
+export const NEW_CAMPAIGNS = ['Middle-market M&A and capital'];
+
 export function seed() {
   for (const d of DESKS) {
     if (!get('SELECT 1 FROM desks WHERE id = ?', d.id)) run('INSERT INTO desks (id, name, min_score, daily_cap, excluded_states) VALUES (?, ?, ?, ?, ?)', d.id, d.name, d.min_score, d.daily_cap, d.excluded_states || '');
@@ -92,10 +106,6 @@ export function seed() {
   if (get("SELECT 1 FROM sources WHERE seed_key IS NULL OR seed_key = ''")) migrateOnce('p2-backfill-seed-keys', MIGRATIONS[0][1]);
   ensureDefaultSources();
   for (const [id, fn] of MIGRATIONS) migrateOnce(id, fn);
-  if (!get('SELECT 1 FROM campaigns')) {
-    for (const [desk, name, types, steps] of CAMPAIGNS) {
-      const id = Number(run('INSERT INTO campaigns (desk_id, name, signal_types) VALUES (?, ?, ?)', desk, name, JSON.stringify(types)).lastInsertRowid);
-      steps.forEach(([delay, subject, body], i) => run('INSERT INTO templates (campaign_id, step, delay_days, subject, body) VALUES (?, ?, ?, ?, ?)', id, i + 1, delay, subject || '(follow-up: same thread)', body));
-    }
-  }
+  if (!get('SELECT 1 FROM campaigns')) { for (const c of CAMPAIGNS) insertCampaign(c); for (const n of NEW_CAMPAIGNS) migrateOnce(`campaign:${n}`, () => {}); }
+  for (const n of NEW_CAMPAIGNS) migrateOnce(`campaign:${n}`, () => { const c = CAMPAIGNS.find((x) => x[1] === n); if (c && !get('SELECT 1 FROM campaigns WHERE name = ?', n)) insertCampaign(c); });
 }

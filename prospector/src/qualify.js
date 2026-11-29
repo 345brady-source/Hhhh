@@ -16,8 +16,8 @@ const days = (d) => d ? (Date.now() - new Date(d)) / 86400000 : 999;
 
 export const BASE = {
   mca_stack: 72, mca_position: 55, tax_lien: 50, sba_loan: 48, equipment_finance: 35, gov_contract: 42, practice_owner: 50,
-  formd_raise: 40, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
-  formd_executive: 45, formd_fund_principal: 50, form144_sale: 52, registry_record: 40, list_record: 40,
+  formd_raise: 30, mm_company: 50, special_situation: 55, going_concern: 58, strategic_alternatives: 60,
+  formd_executive: 35, formd_fund_principal: 40, form144_sale: 52, registry_record: 40, list_record: 40,
 };
 
 export function scoreLead(c) {
@@ -32,7 +32,25 @@ export function scoreLead(c) {
   if (state && !US.has(state)) return { score: 0, parts: [[0, `outside the U.S. (${state})`]], disqualify: `non-U.S. location (${state})` };
   if (!c.company?.name) return { score: 0, parts, disqualify: 'no company name' };
 
+  // Website size signals (added after the crawl) apply to any company lead.
+  const sig = f.siteSignals || {};
+  const yearNow = new Date().getFullYear();
+  if (c.signal_type === 'mm_company' || /^(formd_raise|going_concern|strategic_alternatives|special_situation)$/.test(c.signal_type)) {
+    if (sig.founded && sig.founded <= yearNow - 25) add(10, `founded ${sig.founded}: owner succession likely`);
+    if (sig.generation >= 2 || sig.andSons) add(-5, 'family succession already in place');
+    if (sig.notIndependent) add(-15, 'part of a larger company or PE-owned');
+    if (sig.employeeOwned) add(-10, 'employee-owned');
+  }
   switch (c.signal_type) {
+    case 'mm_company': {
+      const size = f.size || {};
+      if (size.band === 'below' || size.band === 'large') return { score: 0, parts: [...parts, [0, `size ${size.band}`]], disqualify: size.band === 'below' ? 'estimated revenue under $2.5M' : 'estimated revenue over $500M' };
+      if (size.band === 'lmm') add(25, 'est. revenue $2.5M-$50M (top priority)');
+      else if (size.band === 'mm') add(15, 'est. revenue $50M-$500M');
+      if (/new business|2 years or less/i.test(f.businessAge || '')) add(-10, 'young business');
+      if (sig.locations >= 3) add(5, `${sig.locations} locations`);
+      break;
+    }
     case 'mca_stack':
       add(Math.min(15, (f.recentMca - 2) * 5), `${f.recentMca} recent MCA positions`);
       if (days(f.latest) <= 30) add(10, 'newest position under 30 days old');

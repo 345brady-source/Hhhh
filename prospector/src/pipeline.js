@@ -4,6 +4,7 @@ import { scoreLead, parseStates } from './qualify.js';
 import { discoverWebsite, crawlSite, detectPattern, applyPattern, candidateEmails, domainOf, nameTokens } from './crawl.js';
 import { verifyEmail, sendable, ROLE } from './verify.js';
 import { personalLine } from './ai.js';
+import { sizeSignals, fromEmployees } from './size.js';
 
 export const normName = (s) => nameTokens(s).join(' ') || String(s || '').toLowerCase().trim();
 
@@ -46,13 +47,14 @@ export function ingest(deskId, sourceId, c) {
     const personId = c.person ? upsertPerson(companyId, c.person, 'signal') : null;
     const existing = get('SELECT id, status FROM leads WHERE desk_id = ? AND external_key = ?', deskId, c.external_key);
     if (existing) {
-      run('UPDATE leads SET signal_summary = ?, evidence = ?, score = ?, score_detail = ?, updated_at = ? WHERE id = ?', c.signal_summary, JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), now(), existing.id);
+      run('UPDATE leads SET signal_summary = ?, evidence = ?, score = ?, score_detail = ?, facts = ?, updated_at = ? WHERE id = ?', c.signal_summary, JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), JSON.stringify(c.facts || {}), now(), existing.id);
       if (disqualify && REOPENABLE.includes(existing.status)) run("UPDATE leads SET status = 'disqualified', status_reason = ? WHERE id = ?", disqualify, existing.id);
       return { id: existing.id, created: false };
     }
     const status = disqualify ? 'disqualified' : 'new';
-    const id = Number(run(`INSERT INTO leads (desk_id, source_id, external_key, company_id, person_id, signal_type, signal_summary, evidence, score, score_detail, status, status_reason)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, deskId, sourceId, c.external_key, companyId, personId, c.signal_type, c.signal_summary || '', JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), status, disqualify || '').lastInsertRowid);
+    if (c.facts?.size) run('UPDATE companies SET size = ?, naics = COALESCE(NULLIF(naics, \'\'), ?) WHERE id = ?', JSON.stringify(c.facts.size), String(c.facts.naics || ''), companyId);
+    const id = Number(run(`INSERT INTO leads (desk_id, source_id, external_key, company_id, person_id, signal_type, signal_summary, evidence, score, score_detail, status, status_reason, facts)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, deskId, sourceId, c.external_key, companyId, personId, c.signal_type, c.signal_summary || '', JSON.stringify(c.evidence || {}), score, JSON.stringify(parts), status, disqualify || '', JSON.stringify(c.facts || {})).lastInsertRowid);
     return { id, created: true, status };
   });
 }
@@ -84,6 +86,9 @@ export async function enrichCompany(company, extraDomains = []) {
   for (const p of crawl.people) upsertPerson(company.id, p, p.source?.startsWith('claude') ? p.source : 'website');
   const people = all('SELECT * FROM people WHERE company_id = ?', company.id);
   const pattern = detectPattern(people, crawl.domain);
+  const sig = sizeSignals(crawl.text);
+  run('UPDATE companies SET size_signals = ? WHERE id = ?', JSON.stringify(sig), company.id);
+  if (sig.employees && !company.size) { const est = fromEmployees(sig.employees, company.naics, 'website', `website says ${sig.employees} employees`); if (est) run('UPDATE companies SET size = ? WHERE id = ?', JSON.stringify(est), company.id); }
   run(`UPDATE companies SET website = ?, domain = ?, domain_evidence = ?, crawl_status = 'done', crawled_at = ?, site_emails = ?, site_phones = ?, email_pattern = ?,
        phone = CASE WHEN phone = '' THEN ? ELSE phone END WHERE id = ?`,
     site.url, crawl.domain, `${site.evidence}; crawled ${crawl.pages.length} pages`, now(), JSON.stringify(crawl.emails), JSON.stringify(crawl.phones), pattern, crawl.phones[0] || '', company.id);
@@ -119,12 +124,26 @@ async function emailForPerson(person, company, desk) {
   return null;
 }
 
+// Re-score a lead with what the crawl learned (website size signals, website-based size).
+export function rescoreLead(leadId) {
+  const lead = get('SELECT * FROM leads WHERE id = ?', leadId);
+  const company = get('SELECT * FROM companies WHERE id = ?', lead.company_id) || {};
+  const facts = { ...json(lead.facts, {}), siteSignals: json(company.size_signals, {}) };
+  if (!facts.size && company.size) facts.size = json(company.size, null);
+  const { score, parts, disqualify } = scoreLead({ signal_type: lead.signal_type, company, facts, evidence: json(lead.evidence, {}) });
+  run('UPDATE leads SET score = ?, score_detail = ?, facts = ? WHERE id = ?', score, JSON.stringify(parts), JSON.stringify(facts), leadId);
+  if (disqualify) run("UPDATE leads SET status = 'disqualified', status_reason = ? WHERE id = ? AND status IN ('new','enriching','ready','no_contact')", disqualify, leadId);
+  return { score, disqualify };
+}
+
 // Enrich one lead and decide whether it can be emailed.
 export async function enrichLead(lead, desk) {
   run("UPDATE leads SET status = 'enriching', updated_at = ? WHERE id = ?", now(), lead.id);
   let company = get('SELECT * FROM companies WHERE id = ?', lead.company_id);
   const signalPerson = lead.person_id ? get('SELECT * FROM people WHERE id = ?', lead.person_id) : null;
   company = await enrichCompany(company, signalPerson?.email ? [signalPerson.email.split('@')[1]] : []);
+  const re = rescoreLead(lead.id);
+  if (re.disqualify) return null;
   const people = all('SELECT * FROM people WHERE company_id = ?', company.id);
 
   // Who to email, best first: the person in the signal, then decision makers from the website.
