@@ -577,6 +577,8 @@ CASE_NOTE = ('Hypothetical, back-tested results calculated from index data, Janu
              'They do not represent any actual account or investment and do not reflect the performance of any Goodfellow offering. “Difference” in annualized return is the figure labelled alpha in the original analysis. '
              'Sharpe ratios reported in that analysis are not shown: the same 60/40 portfolio is given 0.36 in one case study and 0.62 in the other, with identical return and volatility, and we could not reconcile the two. '
              'Indexes are unmanaged and cannot be invested in directly. <b>Past performance, actual or hypothetical, does not guarantee future results.</b>')
+CASE_NOTE_B = ('Hypothetical, back-tested results calculated from index data, January 2012 to March 2026, rebalanced quarterly, after the fee assumptions described in the Appendix; not any actual account or Goodfellow offering. “Difference” and the omission of Sharpe ratios are as explained under Exhibit 11. '
+             'Indexes are unmanaged and cannot be invested in directly. <b>Past performance, actual or hypothetical, does not guarantee future results.</b>')
 
 doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Retirement beyond stocks and bonds: where private markets fit</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -716,10 +718,11 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reti
 <p>Because this household needs income and may be retired for a long time, the model uses a smaller private allocation, 15%, split equally among private credit, private real estate equity and private real estate debt, alongside 55% equities and 30% fixed income. Private credit and real estate debt are mainly sources of income, and their contractual payments may help steady the portfolio in weak markets, which matters most when withdrawals have begun.</p>
 <p>Over the same period the account would have grown to about US$2.51 million, against about US$2.31 million for the 60/40 portfolio, with a higher annualized return (6.7% against 6.1%) and a lower standard deviation (8.6% against 9.8%). For an income-focused household the more important change is yield: the estimated portfolio yield rises from 2.29% to 3.12%.{n('cases')}</p>
 
-<p>These cases show what a diversified allocation did over one particular period on paper. They do not show what it will do. The period from 2012 to 2026 included a long stretch of low interest rates, and results for private markets depend heavily on the indexes, fees and time frame chosen. Private market indexes based on appraisals report smoother returns than a real investor would experience, and an actual portfolio would face manager selection, cash drag, liquidity limits and costs that an index does not.</p>
 
 <div class="exhibit"><div class="cap"><b>Exhibit 13: Household B, hypothetical results{n('cases')}</b><span>January 2012–March 2026</span></div>{results(CASE_B)}
-<p class="note">Bars are scaled within each measure and start at zero. {CASE_NOTE}</p></div>
+<p class="note">Bars are scaled within each measure and start at zero. {CASE_NOTE_B}</p></div>
+
+<p>These cases show what a diversified allocation did over one particular period on paper. They do not show what it will do. The period from 2012 to 2026 included a long stretch of low interest rates, and results for private markets depend heavily on the indexes, fees and time frame chosen. Private market indexes based on appraisals report smoother returns than a real investor would experience, and an actual portfolio would face manager selection, cash drag, liquidity limits and costs that an index does not.</p>
 
 <h3>A 25-year income path</h3>
 <p>The same analysis projects Household B’s retirement account from age 65 to 90. Its assumptions: the portfolio grows at the historical average of its underlying asset classes, net of fees; expenses start at US$100,000 a year and rise 2% a year; distributions begin at 72, set at 4% of the previous year-end value and then raised 2% a year. On those assumptions the account grows from US$1.0 million to about US$2.4 million while paying out a rising income that covers about half of the household’s expenses each year, leaving room to spend more or to leave more to heirs.</p>
@@ -772,7 +775,7 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reti
 <tr><td>Private credit (direct lending)</td><td>Cliffwater Direct Lending Index</td><td>1.381% a year deducted from quarterly returns, plus carried interest of 16.669% of positive returns above a 7% annual hurdle, with no carry charged until earlier losses are recovered; fee and carry levels are averages for private credit funds from 2016 to 2025, based on PitchBook data</td></tr>
 <tr><td>Private real estate equity</td><td>NCREIF Fund Index Open End Diversified Core Equity (ODCE)</td><td>Net returns as reported by the index provider</td></tr>
 <tr><td>Private real estate debt</td><td>Giliberto-Levy High-Yield Real Estate Debt Index</td><td>Net returns as reported by the index provider</td></tr>
-</table></div>
+</table></div></div>
 <div class="method">
 <p><b>Other assumptions, as stated in the analysis.</b> Portfolios start in 2012, use index total returns in US dollars and are valued and rebalanced to fixed weights each quarter, matching the frequency of the private market index data. Standard deviation is calculated from rolling annual portfolio returns. The equity and fixed income fee assumptions are based on Morningstar’s “Global Investor Experience Study: Fees and Expenses” (March 30, 2022). The weighted portfolio yield applies each asset class’s ten-year average yield to its portfolio weight. The analysis uses the average ten-year US Treasury yield over the period as the risk-free rate for its Sharpe ratios, which we do not show.</p>
 <p><b>A note on sources.</b> The original endnotes describe private real estate debt as represented by PitchBook search results for US real estate debt funds, while its appendix names the Giliberto-Levy High-Yield Real Estate Debt Index. We show the appendix version above and flag the difference.</p>
