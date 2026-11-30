@@ -660,10 +660,13 @@ table.classes.reserves thead th:first-child { width: auto; }
 .home-offer { background: var(--color-paper-3); }
 .hs-count { color: var(--color-cool); }
 
-/* partnerships: one raised panel, a row per firm (name, what it does, its website) */
+/* partnerships: one raised panel, a row per firm: its logo, then who it is and its website */
 .caps.partners { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
-.caps.partners .cap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 12rem; gap: var(--space-xs) var(--space-xl); align-items: baseline; padding: var(--space-lg) var(--space-xl); }
-.caps.partners .cap h3 { margin: 0; padding: 0; border: 0; }
-.caps.partners .cap p { margin: 0; }
-.caps.partners .cap .more { white-space: nowrap; justify-self: end; }
-@media (max-width: 900px) { .caps.partners .cap { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } .caps.partners .cap .more { justify-self: start; } }
+.caps.partners .cap { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-lg) var(--space-2xl); align-items: start; padding: var(--space-xl); }
+.partner-logo { display: flex; align-items: center; justify-content: center; min-height: 6.5rem; padding: var(--space-sm); }
+.partner-logo img { max-width: 100%; max-height: 6rem; width: auto; height: auto; object-fit: contain; }
+.partner-body { max-width: 70ch; }
+.partner-body h3 { margin: 0 0 var(--space-sm); padding: 0; border: 0; }
+.partner-body p { margin: 0 0 var(--space-sm); color: var(--color-ink-2); }
+.partner-body .more { margin-top: var(--space-xs); }
+@media (max-width: 760px) { .caps.partners .cap { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); } .partner-logo { justify-content: flex-start; min-height: 0; padding: 0; } .partner-logo img { max-height: 4.5rem; } }
