@@ -634,3 +634,10 @@ table.classes td:nth-child(2) { font-family: var(--font-outlier); color: var(--c
 .off-card-top { margin-bottom: var(--space-md); }
 .off-card, .offering, .office-card, .panel, .fh-docs, .glance-card, .job, .ex-card, .person-open, .sd-in, .cmp, .pm, .team-contacts, .office, .f-copy, .hdr::before, .drop, dialog.bio { background-image: var(--sheen); }
 .f-copy { background-image: none; }
+
+/* E-Land Ventures: a near-square mark, sized by height to sit level with the wide logos */
+.off-logo.eland-logo { width: auto; height: 64px; }
+.fh-logo.eland-logo { width: auto; height: clamp(88px, 9vw, 112px); }
+table.classes.reserves td { font-family: var(--font-outlier); font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--color-ink-2); text-align: right; }
+table.classes.reserves thead th:not(:first-child) { text-align: right; }
+table.classes.reserves thead th:first-child { width: auto; }
