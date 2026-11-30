@@ -244,34 +244,34 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lend
 <p>That order is the heart of the case for senior debt. The lender's return comes from contractual interest rather than from the property rising in value, and the equity beneath it absorbs the first losses.</p>
 
 <div class="exhibit"><div class="cap"><b>Exhibit 1: The capital stack</b><span>For illustration only</span></div>{ex1()}
-<p class="note">Source: Goodfellow Capital Markets. Simplified illustration; actual financing structures vary and may include several tranches within each layer.</p></div>
+<p class="note">Simplified illustration; actual financing structures vary and may include several tranches within each layer.</p></div>
 
 <h2>The track record</h2>
-<p>We looked at how private real estate debt has performed against the main alternatives across four measures: returns, returns relative to volatility, correlation and behaviour in market stress. The figures below come from the Franklin Templeton Institute's October 2025 analysis of index data through June 30, 2025.<sup>2</sup></p>
+<p>We looked at how private real estate debt has performed against the main alternatives across four measures: returns, returns relative to volatility, correlation and behaviour in market stress. The figures below use index data through June 30, 2025.<sup>2</sup></p>
 
 <h3>Returns</h3>
 <p>Over ten years, private real estate debt returned 8.00% a year, almost twice private real estate equity and well ahead of REITs and bonds. Over three years, a period that included the sharpest rise in interest rates in four decades, it returned 5.83% a year while private real estate equity lost 6.21% a year. Only US equities, carried by a handful of the largest companies, did better in both periods.</p>
 
-<div class="exhibit"><div class="cap"><b>Exhibit 2: Annualized returns, 3-year and 10-year</b><span>As of June 30, 2025</span></div>{ex2()}
-<p class="note">Source: {SRC_FT}. {IDX_NOTE}</p></div>
+<div class="exhibit"><div class="cap"><b>Exhibit 2: Annualized returns, 3-year and 10-year<sup>2</sup></b><span>As of June 30, 2025</span></div>{ex2()}
+<p class="note">Returns are net of fees: 0.43% a year is deducted for US aggregate bonds and 0.63% a year for REITs and US equities; the private real estate indexes are reported net of fees. The indexes are described under About the indexes; they are unmanaged and cannot be invested in directly. <b>Past performance does not guarantee future results.</b></p></div>
 
 <h3>Return for the risk taken</h3>
 <p>Returns matter most alongside the volatility needed to earn them. Private real estate debt delivered its 8.00% with volatility of roughly 2.6%, the lowest of the group. Private real estate equity and bonds were each about twice as volatile or more, and REITs and US equities about six times as volatile.</p>
 
-<div class="exhibit"><div class="cap"><b>Exhibit 3: Ten-year return compared with volatility</b><span>10 years ending June 30, 2025</span></div>{ex3()}
-<p class="note">Source: {SRC_FT}. Annualized returns are as published. Volatility is the standard deviation of one-year rolling returns measured at each quarter end; the values shown are approximate, read from the source's published chart, and rounded. Indexes and fee treatment as in Exhibit 2. <b>Past performance does not guarantee future results.</b></p></div>
+<div class="exhibit"><div class="cap"><b>Exhibit 3: Ten-year return compared with volatility<sup>2</sup></b><span>10 years ending June 30, 2025</span></div>{ex3()}
+<p class="note">Volatility is the standard deviation of one-year rolling returns measured at each quarter end. Volatility values marked ≈ are approximate: they were read from the source's published chart and rounded. Indexes and fee treatment as in Exhibit 2. <b>Past performance does not guarantee future results.</b></p></div>
 
 <h3>A different driver of returns</h3>
 <p>An asset only diversifies a portfolio if it does not move in step with what the portfolio already holds. Measured on one-year rolling returns over ten years, private real estate debt showed slightly negative correlation with US equities and US bonds, almost none with REITs, and only a modest link to private real estate equity. Its returns come mainly from interest income, not from market prices.</p>
 
-<div class="exhibit"><div class="cap"><b>Exhibit 4: Correlation of private real estate debt with other assets</b><span>June 2015 to June 2025, net of fees</span></div>{ex4()}
-<p class="note">Source: {SRC_FT}. Correlation is calculated on one-year rolling returns measured at each quarter end. A value of +1 means two assets moved perfectly together, 0 means no relationship, and −1 means they moved in opposite directions. Indexes and fee treatment as in Exhibit 2. <b>Past performance does not guarantee future results.</b></p></div>
+<div class="exhibit"><div class="cap"><b>Exhibit 4: Correlation of private real estate debt with other assets<sup>2</sup></b><span>June 2015 to June 2025, net of fees</span></div>{ex4()}
+<p class="note">Correlation is calculated on one-year rolling returns measured at each quarter end. A value of +1 means two assets moved perfectly together, 0 means no relationship, and −1 means they moved in opposite directions. Indexes and fee treatment as in Exhibit 2. <b>Past performance does not guarantee future results.</b></p></div>
 
 <h3>Holding up in stress</h3>
-<p>The last decade brought several sharp shocks, from the oil and credit sell-off of 2015 and 2016 to the pandemic and the rate hikes of 2022 and 2023. In the source's drawdown analysis, private real estate debt's declines stayed shallow and short, while US aggregate bonds, US investment-grade corporate bonds and US real estate bonds each fell by double digits during the 2022 rate shock.<sup>2</sup></p>
+<p>The last decade brought several sharp shocks, from the oil and credit sell-off of 2015 and 2016 to the pandemic and the rate hikes of 2022 and 2023. In a drawdown analysis of the same decade, private real estate debt's declines stayed shallow and short, while US aggregate bonds, US investment-grade corporate bonds and US real estate bonds each fell by double digits during the 2022 rate shock.<sup>2</sup></p>
 
-<div class="exhibit"><div class="cap"><b>Exhibit 5: Market stress periods, March 2015 to June 2025</b><span>Quarterly data</span></div>{ex5()}
-<p class="note">Source: Goodfellow Capital Markets; drawdown findings from {SRC_FT}, which compared maximum drawdowns of the Giliberto-Levy High-Yield Real Estate Debt Index, Bloomberg US Aggregate Index, Bloomberg US Corporate Bond Index and ICE BofA US Real Estate Index using quarterly data, net of fees. Shaded periods are for orientation only. <b>Past performance does not guarantee future results.</b></p></div>
+<div class="exhibit"><div class="cap"><b>Exhibit 5: Market stress periods, March 2015 to June 2025<sup>2</sup></b><span>Quarterly data</span></div>{ex5()}
+<p class="note">Shaded periods are for orientation only. The drawdown comparison covers the the Giliberto-Levy High-Yield Real Estate Debt Index, Bloomberg US Aggregate Index, Bloomberg US Corporate Bond Index and ICE BofA US Real Estate Index, using quarterly data, net of fees. <b>Past performance does not guarantee future results.</b></p></div>
 
 <h2>Why the opportunity may be larger now</h2>
 <p>Commercial real estate runs on credit, and the largest lenders have pulled back. After the failure of Silicon Valley Bank in 2023, many banks tightened their lending standards. Banks still hold the largest share of commercial and multifamily mortgages, about US$1.8 trillion, or 38%, of the roughly US$4.8 trillion outstanding.<sup>3</sup> When they lend less, borrowers look elsewhere.</p>
@@ -285,8 +285,8 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lend
 <p>At the same time, a large volume of loans is coming due. Many were written when interest rates were far lower and property values higher. Morgan Stanley has estimated that office and retail values could fall as much as 40% from peak to trough, and that the maturity wall would peak in 2027.<sup>5</sup> Borrowers with sound properties will still need new loans, often at lower leverage and on stricter terms; borrowers with weaker properties will need rescue capital or will have to sell.</p>
 <p>For lenders with capital to deploy, that combination is attractive: strong demand for loans, less competition from banks, more conservative valuations and the ability to choose the best properties and sponsors. The office sector remains under pressure, and some loans will default. Careful underwriting, choosing which properties to finance and which to avoid, is what separates good outcomes from poor ones.</p>
 
-<div class="exhibit"><div class="cap"><b>Exhibit 6: Commercial real estate loans maturing, by property type</b><span>US$ billions</span></div>{ex6()}
-<p class="note">Source: Trepp, as of the third quarter of 2024.<sup>4</sup> Nonresidential commercial includes office, retail, industrial, hotel and other income-producing property. Totals may not add because of rounding.</p></div>
+<div class="exhibit"><div class="cap"><b>Exhibit 6: Commercial real estate loans maturing, by property type<sup>4</sup></b><span>US$ billions</span></div>{ex6()}
+<p class="note">As of the third quarter of 2024. Nonresidential commercial includes office, retail, industrial, hotel and other income-producing property. Totals may not add because of rounding.</p></div>
 
 <h2>Putting commercial real estate debt to work</h2>
 <p>Commercial real estate debt can add income, diversification and downside protection to a portfolio. Because it can serve several roles, it can be funded from more than one part of an allocation:</p>
