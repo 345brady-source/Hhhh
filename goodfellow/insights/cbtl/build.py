@@ -297,6 +297,7 @@ sup {{ font-size: 7pt; color: {EMERALD}; }}
 
 SRC_FT = 'Franklin Templeton Institute, “The cost of being too liquid,” May 2024'
 SRC_UBS = f'UBS, <i>Global Family Office Report 2023</i>, as cited in {SRC_FT}'
+NP = 'For illustration only.'
 PP = '<b>Past performance does not guarantee future results.</b>'
 
 E1, _ = ex1(); E2, _ = ex2(); E3, _ = ex3(); E4, _ = ex4(); E5, _ = ex5(); E6, _ = ex6(); E7, _ = ex7()
@@ -308,13 +309,13 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 <section class="cover">
   <div class="brand"><img src="logo.png" alt="Goodfellow Capital Markets"><span>Goodfellow Insights</span></div>
   <div class="bar"></div>
-  <div class="meta">November 2026 &nbsp;&nbsp;|&nbsp;&nbsp; Private markets</div>
+  <div class="meta">October 2026 &nbsp;&nbsp;|&nbsp;&nbsp; Private markets</div>
   <h1>Paid to wait: making room for illiquid assets in private wealth portfolios</h1>
   <p class="sub">Most individual investors can sell almost everything they own on any business day. The largest long-term investors deliberately do not. We look at what private markets have returned over a decade, how endowments and family offices put illiquidity to work, and how a household can decide how much of its wealth it can afford to lock away.</p>
   <div class="photo" style="background-image:url('photo.jpg')"></div>
   <div class="keys">
     <div><b>A return for patience, mostly</b>Over the ten years to 2023, private equity and private credit indexes beat their closest public counterparts after estimated fees. Private real estate did not beat REITs.</div>
-    <div><b>Institutions lean in</b>Family offices surveyed by UBS held about 45% of their portfolios in alternatives, and about 36% in assets that cannot be sold quickly.</div>
+    <div><b>Institutions lean in</b>Family offices in a 2023 global survey held about 45% of their portfolios in alternatives, and about 36% in assets that cannot be sold quickly.</div>
     <div><b>Access has widened</b>Interval and tender-offer funds now offer private-market exposure from minimums of a few thousand dollars, with periodic rather than daily liquidity.</div>
     <div><b>Size the budget first</b>Decide how much can be committed for seven to ten years before deciding what to buy with it.</div>
   </div>
@@ -336,32 +337,32 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 <div class="pull">The useful question is not whether to accept illiquidity, but how much of it a household can carry without ever being forced to sell.</div>
 
 <h2>What a decade of returns shows</h2>
-<p>The Franklin Templeton Institute compared ten-year annualized returns, net of estimated fees, for private-market indexes and their nearest public equivalents through the end of 2023.<sup>4</sup> We regrouped those figures so that each private index sits beside the public market it most resembles.</p>
+<p>One published analysis compared ten-year annualized returns, net of estimated fees, for private-market indexes and their nearest public equivalents through the end of 2023.<sup>4</sup> We regrouped those figures so that each private index sits beside the public market it most resembles.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 1: Ten-year annualized return, net of fees, private against public</b><span>10 years to December 31, 2023</span></div><div class="body">{E1}
-<p class="note">Source: {SRC_FT}, analysis of data from MSCI, S&amp;P Dow Jones Indices, Burgiss, Cliffwater, NCREIF, FTSE, Bloomberg and Macrobond, with PitchBook data used for private credit fee assumptions. Values are whole percentages as published by the source. Indexes: private credit, Cliffwater Direct Lending Index; US high-yield bonds, Bloomberg US Corporate High Yield Index; US aggregate bonds, Bloomberg US Aggregate Index; private equity, Burgiss US Private Equity (all categories); US equities, S&amp;P 500; global equities, MSCI ACWI; private real estate, NCREIF Fund Index Open End Diversified Core Equity (ODCE); REITs, FTSE Nareit All Equity REITs Index. Total returns in US dollars, valued quarterly, net of the fees described under “How the returns in Exhibit 1 were calculated.” Indexes are unmanaged and cannot be invested in directly. {PP}</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 1: Ten-year annualized return, net of fees, private against public<sup>4</sup></b><span>10 years to December 31, 2023</span></div><div class="body">{E1}
+<p class="note">Values are whole percentages as published by the source. Indexes: private credit, Cliffwater Direct Lending Index; US high-yield bonds, Bloomberg US Corporate High Yield Index; US aggregate bonds, Bloomberg US Aggregate Index; private equity, Burgiss US Private Equity (all categories); US equities, S&amp;P 500; global equities, MSCI ACWI; private real estate, NCREIF Fund Index Open End Diversified Core Equity (ODCE); REITs, FTSE Nareit All Equity REITs Index. Total returns in US dollars, valued quarterly, net of the fees described under “How the returns in Exhibit 1 were calculated.” Indexes are unmanaged and cannot be invested in directly. {PP}</p></div></div>
 
 <p>In equity and credit, the gap was meaningful. Private equity returned about five percentage points a year more than US stocks and well over twice global stocks. Private credit, made up largely of floating-rate loans to mid-sized companies, returned about two points more than high-yield bonds and far more than the investment-grade bond market, which was held back by the sharp rise in interest rates in 2022.</p>
 <p>Real estate is the exception. Over this decade the core private real estate index returned slightly less than listed REITs. Investors should not assume that every private market earns a premium in every period.</p>
 <p>Two cautions apply. Private assets are valued by appraisal or by the manager rather than by daily trading, which smooths reported swings, so true volatility is higher than the figures suggest. And an index average hides a wide range of outcomes: the gap between strong and weak private managers is far larger than in public markets, so manager selection matters as much as the asset class.</p>
 
 <h2>How long-term investors use illiquidity</h2>
-<p>Large family offices behave much like endowments. UBS’s 2023 survey of global family offices found that, on average, they held about 45% of their portfolios in alternative investments, with private equity and real estate the two largest positions at 19% and 13%.<sup>5</sup> Counting private equity, real estate, private debt and art, the average family office had roughly 36% of its portfolio in assets that could not be turned into cash quickly.</p>
+<p>Large family offices behave much like endowments. A 2023 survey of global family offices found that, on average, they held about 45% of their portfolios in alternative investments, with private equity and real estate the two largest positions at 19% and 13%.<sup>5</sup> Counting private equity, real estate, private debt and art, the average family office had roughly 36% of its portfolio in assets that could not be turned into cash quickly.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 2: Where family offices keep their capital</b><span>Average allocation, 2022</span></div><div class="body">{E2}
-<p class="note">Source: {SRC_UBS}. Average allocation of responding family offices, as of 2022. Indented rows break down the row above them. Traditional components sum to the published 55%. The alternative components, as published, sum to 47%, two points more than the 45% subtotal the source reports; the source does not explain the difference, and both are shown as published. The illiquid sleeve (private equity, real estate, private debt, and art and antiques; marked ✓) is about 36% according to the source.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 2: Where family offices keep their capital<sup>5</sup></b><span>Average allocation, 2022</span></div><div class="body">{E2}
+<p class="note">Average allocation of responding family offices, as of 2022. Indented rows break down the row above them. Traditional components sum to the published 55%. The alternative components, as published, sum to 47%, two points more than the 45% subtotal the source reports; the source does not explain the difference, and both are shown as published. The illiquid sleeve (private equity, real estate, private debt, and art and antiques; marked ✓) is about 36% according to the source.</p></div></div>
 
 <p>These families are not standing still. Asked about their plans for the next five years, more family offices expected to raise their private-market allocations than to cut them in every category the survey covered. The tilt was strongest in private equity, both direct deals and fund investments, and in real estate.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 3: Family office plans for the next five years</b><span>Share of family offices, 2023</span></div><div class="body">{E3}
-<p class="note">Source: {SRC_UBS}. Share of responding family offices planning to increase, keep the same, decrease or not invest in each asset class over the next five years, as of 2023. Rows may not sum to 100% because of rounding in the source. Net figures (percentage points) are calculated by Goodfellow Capital Markets from the published values.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 3: Family office plans for the next five years<sup>5</sup></b><span>Share of family offices, 2023</span></div><div class="body">{E3}
+<p class="note">Share of responding family offices planning to increase, keep the same, decrease or not invest in each asset class over the next five years, as of 2023. Rows may not sum to 100% because of rounding in the source. Net figures (percentage points) are calculated by Goodfellow Capital Markets from the published values.</p></div></div>
 
 <h2>Private markets are no longer closed to individuals</h2>
-<p>For most of their history, private funds were built for institutions: open only to qualified purchasers, broadly individuals with at least US$5 million in investments,<sup>10</sup> with minimums of a million dollars or more, capital called in stages, K-1 tax reporting and a lock-up of a decade or longer. That suits a pension fund, not a family that cannot commit seven figures to one fund.</p>
-<p>Registered interval and tender-offer funds have changed the picture. Like mutual funds, they are offered continuously, priced daily, report on Form 1099 and accept minimums of a few thousand dollars. Unlike mutual funds, they can own private investments, and in exchange offer liquidity only periodically.<sup>6</sup> An interval fund must offer to buy back a set percentage of its shares, between 5% and 25%, on a fixed schedule;<sup>7</sup> a tender-offer fund’s board decides whether and how much to repurchase each period.</p>
+<p>For most of their history, private funds were built for institutions: open only to qualified purchasers, broadly individuals with at least US$5 million in investments,<sup>6</sup> with minimums of a million dollars or more, capital called in stages, K-1 tax reporting and a lock-up of a decade or longer. That suits a pension fund, not a family that cannot commit seven figures to one fund.</p>
+<p>Registered interval and tender-offer funds have changed the picture. Like mutual funds, they are offered continuously, priced daily, report on Form 1099 and accept minimums of a few thousand dollars. Unlike mutual funds, they can own private investments, and in exchange offer liquidity only periodically.<sup>7</sup> An interval fund must offer to buy back a set percentage of its shares, between 5% and 25%, on a fixed schedule;<sup>8</sup> a tender-offer fund’s board decides whether and how much to repurchase each period.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 4: Fund structures from most to least liquid</b><span>Typical features</span></div><div class="body">{E4}
-<p class="note">Source: {SRC_FT}, drawing on Investment Company Institute, <i>Interval Fund Tracker 2021</i>, and Investment Company Institute, “Interval Funds: Operational Challenges and the Industry’s Way Forward.” Features are typical, not universal; individual funds vary. Interval funds make repurchase offers on a schedule set in their policies; tender-offer funds repurchase at the board’s discretion. Neither guarantees that an investor can sell all the shares they wish to in any period.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 4: Fund structures from most to least liquid<sup>7</sup></b><span>Typical features</span></div><div class="body">{E4}
+<p class="note">Features are typical, not universal; individual funds vary. Interval funds make repurchase offers on a schedule set in their policies; tender-offer funds repurchase at the board’s discretion. Neither guarantees that an investor can sell all the shares they wish to in any period.</p></div></div>
 
 <p>Periodic liquidity has a cost. To meet repurchases, these funds hold some cash and liquid securities, which earn less than their private holdings. Their liquidity is also limited by design: if many investors ask to leave at once, requests may be met only in part. They work best as long-term holdings with an exit valve, not as a substitute for a savings account.</p>
 
@@ -369,21 +370,21 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 <p>The right allocation to illiquid assets starts with the investor, not the investments. The practical tool is an illiquidity budget: the share of a portfolio an investor is willing and able to commit for seven to ten years. Sized properly, it keeps everything a household may need soon liquid, while money with a genuinely long horizon goes to work in markets that reward patience.</p>
 <p>Setting the budget belongs inside a goals-based planning process. The conversation should cover cash needed in the next few years, such as tuition, a home or large gifts; how stable income is; how much wealth is already illiquid through a business or property; and how the family would handle an emergency. What remains after those needs, with a margin to spare, is the upper limit of the budget, not the target.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 5: A goals-based planning sequence</b><span>For illustration only</span></div><div class="body">{E5}
-<p class="note">Source: Goodfellow Capital Markets illustration. The sequence of steps is adapted from {SRC_FT}. For illustration only; each client’s process will differ.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 5: A goals-based planning sequence<sup>9</sup></b><span>For illustration only</span></div><div class="body">{E5}
+<p class="note">Goodfellow Capital Markets illustration of a generic sequence. For illustration only; each client’s process will differ.</p></div></div>
 
-<p>The Franklin Templeton Institute suggests that a budget of 10% to 20% may suit many high-net-worth investors, depending on their wealth, income and cash needs.<sup>4</sup> We treat that range as a starting point for discussion, not a rule; some families should hold less, and a few with long horizons and ample liquidity elsewhere may hold more. Once the budget is set, the decisions narrow from goals to the choice of vehicle.</p>
+<p>One analysis suggests that a budget of 10% to 20% may suit many high-net-worth investors, depending on their wealth, income and cash needs.<sup>9</sup> We treat that range as a starting point for discussion, not a rule; some families should hold less, and a few with long horizons and ample liquidity elsewhere may hold more. Once the budget is set, the decisions narrow from goals to the choice of vehicle.</p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 6: Five questions before allocating to private markets</b><span>From broad to specific</span></div><div class="body">{E6}
-<p class="note">Source: Goodfellow Capital Markets illustration, based on the allocation considerations set out in {SRC_FT}. For illustration only.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 6: Five questions before allocating to private markets<sup>9</sup></b><span>From broad to specific</span></div><div class="body">{E6}
+<p class="note">Goodfellow Capital Markets illustration. For illustration only.</p></div></div>
 
 <p>Lower minimums mean even a modest budget can be spread across private equity, private credit and private real estate; larger budgets can also diversify by manager and by the year capital is committed. Each fund needs scrutiny of its strategy, fees, valuation policy, liquidity terms and manager. Because this due diligence is specialized, many advisors rely on their firm or an independent research provider.</p>
 
 <h2>Illiquidity as a behavioral guardrail</h2>
-<p>Illiquidity has a second benefit: it protects investors from themselves. Research by Daniel Kahneman, awarded the Nobel Memorial Prize in Economic Sciences in 2002, and Amos Tversky showed that people do not weigh gains and losses evenly.<sup>8</sup> A loss hurts roughly twice as much as an equal gain pleases; in their 1992 estimate, about 2.25 times as much.<sup>9</sup></p>
+<p>Illiquidity has a second benefit: it protects investors from themselves. Research by Daniel Kahneman, awarded the Nobel Memorial Prize in Economic Sciences in 2002, and Amos Tversky showed that people do not weigh gains and losses evenly.<sup>10</sup> A loss hurts roughly twice as much as an equal gain pleases; in their 1992 estimate, about 2.25 times as much.<sup>11</sup></p>
 
-<div class="exhibit"><div class="rail"><b>Exhibit 7: Why losses loom larger than gains</b><span>Illustrative value curve</span></div><div class="body">{E7}
-<p class="note">Source: Goodfellow Capital Markets illustration using the parameters estimated by Tversky and Kahneman (1992):<sup>9</sup> felt value equals x<span style="vertical-align:super;font-size:6pt">0.88</span> for a gain of x and −2.25 × x<span style="vertical-align:super;font-size:6pt">0.88</span> for a loss of x. Units are arbitrary. For illustration only; individual behavior varies.</p></div></div>
+<div class="exhibit"><div class="rail"><b>Exhibit 7: Why losses loom larger than gains<sup>11</sup></b><span>Illustrative value curve</span></div><div class="body">{E7}
+<p class="note">Goodfellow Capital Markets illustration using the parameters estimated by Tversky and Kahneman (1992): felt value equals x<span style="vertical-align:super;font-size:6pt">0.88</span> for a gain of x and −2.25 × x<span style="vertical-align:super;font-size:6pt">0.88</span> for a loss of x. Units are arbitrary. For illustration only; individual behavior varies.</p></div></div>
 
 <p>In investing, loss aversion pushes people to sell after markets fall, sit in cash too long and abandon sound strategies midway, and calm judgment is hardest exactly when markets are most volatile. Money in an illiquidity budget is largely out of reach of that impulse: it cannot be sold in a panic or switched into last quarter’s winner. That is not a reason to buy an investment, but it is a real advantage for investors who know their own tendencies.</p>
 
@@ -403,14 +404,15 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 <div class="endnotes"><ol>
   <li>CAIA Association, “The Illiquidity Premium and the Market for Private Assets,” <i>Portfolio for the Future</i> series, as cited in {SRC_FT}.</li>
   <li>David F. Swensen, <i>Pioneering Portfolio Management: An Unconventional Approach to Institutional Investment</i>, fully revised and updated edition (New York: Free Press, 2009).</li>
-  <li>{SRC_FT}, citing Yale University, <i>Financial Report 2022–2023</i>. The 50% illiquidity budget and the 70% to 80% allocation to alternatives are as described by the source.</li>
-  <li>{SRC_FT}. Returns to December 31, 2023; analysis by the Franklin Templeton Institute of data from MSCI, S&amp;P Dow Jones Indices, Burgiss, Cliffwater, NCREIF, FTSE, Bloomberg, Macrobond and PitchBook.</li>
-  <li>{SRC_UBS}.</li>
-  <li>Investment Company Institute, <i>Interval Fund Tracker 2021</i>, and Investment Company Institute, “Interval Funds: Operational Challenges and the Industry’s Way Forward,” as cited in {SRC_FT}.</li>
-  <li>US Securities and Exchange Commission, Rule 23c-3 under the Investment Company Act of 1940 (17 CFR 270.23c-3).</li>
-  <li>Daniel Kahneman, <i>Thinking, Fast and Slow</i> (New York: Farrar, Straus and Giroux, 2011).</li>
-  <li>Amos Tversky and Daniel Kahneman, “Advances in Prospect Theory: Cumulative Representation of Uncertainty,” <i>Journal of Risk and Uncertainty</i> 5 (1992): 297–323.</li>
+  <li>{SRC_FT}, citing Yale University, <i>Financial Report 2022–2023</i>. The approximate US$41 billion endowment value, the 50% illiquidity budget and the 70% to 80% allocation to alternatives are as described in that paper.</li>
+  <li>{SRC_FT}. Source of Exhibit 1 and of the net-of-fee method summarized under “How the returns in Exhibit 1 were calculated”: ten-year annualized total returns in US dollars to December 31, 2023, valued quarterly; analysis by the Franklin Templeton Institute of data from MSCI, S&amp;P Dow Jones Indices, Burgiss, Cliffwater, NCREIF, FTSE, Bloomberg and Macrobond, with PitchBook data used for private credit fee assumptions.</li>
+  <li>{SRC_UBS}. Source of Exhibit 2 (allocations as of 2022) and Exhibit 3 (five-year plans as of 2023).</li>
   <li>Investment Company Act of 1940, section 2(a)(51) (qualified purchaser); Securities Act of 1933, Regulation D, Rule 501(a) (accredited investor).</li>
+  <li>Investment Company Institute, <i>Interval Fund Tracker 2021</i>, and Investment Company Institute, “Interval Funds: Operational Challenges and the Industry’s Way Forward,” as cited in {SRC_FT}, which is the source of the comparison in Exhibit 4.</li>
+  <li>US Securities and Exchange Commission, Rule 23c-3 under the Investment Company Act of 1940 (17 CFR 270.23c-3).</li>
+  <li>{SRC_FT}. The planning sequence in Exhibit 5, the allocation questions in Exhibit 6 and the suggested 10% to 20% illiquidity budget are adapted from this paper.</li>
+  <li>Daniel Kahneman, <i>Thinking, Fast and Slow</i> (New York: Farrar, Straus and Giroux, 2011).</li>
+  <li>Amos Tversky and Daniel Kahneman, “Advances in Prospect Theory: Cumulative Representation of Uncertainty,” <i>Journal of Risk and Uncertainty</i> 5 (1992): 297–323. Source of the parameters used in Exhibit 7.</li>
 </ol></div>
 
 <section>
@@ -418,8 +420,8 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 
 <h2>About the indexes and terms</h2>
 <div class="defs">
-<p><b>Accredited investor</b>Under SEC Regulation D, broadly an individual with income above US$200,000 (US$300,000 with a spouse or partner) in each of the last two years, or net worth above US$1 million excluding a primary residence, among other categories.<sup>10</sup></p>
-<p><b>Qualified purchaser</b>Under the Investment Company Act, broadly an individual or family company with at least US$5 million in investments, or other investors with at least US$25 million.<sup>10</sup></p>
+<p><b>Accredited investor</b>Under SEC Regulation D, broadly an individual with income above US$200,000 (US$300,000 with a spouse or partner) in each of the last two years, or net worth above US$1 million excluding a primary residence, among other categories.<sup>6</sup></p>
+<p><b>Qualified purchaser</b>Under the Investment Company Act, broadly an individual or family company with at least US$5 million in investments, or other investors with at least US$25 million.<sup>6</sup></p>
 <p><b>Illiquidity premium</b>The additional return investors may earn for holding assets that cannot readily be sold. It is not guaranteed and varies over time.</p>
 <p><b>Illiquidity budget</b>The share of a portfolio an investor can commit for an extended period, typically seven to ten years, without needing access to it.</p>
 <p><b>Interval fund</b>A closed-end fund, typically not listed on an exchange, that offers to repurchase a set percentage of its shares at fixed intervals under SEC Rule 23c-3.</p>
@@ -438,7 +440,7 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
 </div>
 
 <div class="meth-block"><h2>How the returns in Exhibit 1 were calculated</h2>
-<p class="small">The Franklin Templeton Institute converted index returns to an estimated net-of-fee basis as follows. We summarize its published method; Goodfellow has not recalculated the figures.<sup>4</sup></p>
+<p class="small">The analysis behind Exhibit 1 converted index returns to an estimated net-of-fee basis as follows. We summarize the published method; Goodfellow has not recalculated the figures.<sup>4</sup></p>
 <table class="meth">
 <tr><th>Asset class</th><th>Index</th><th>Fee treatment applied by the source</th></tr>
 <tr><td>Global equities</td><td>MSCI ACWI Total Return Index</td><td>1.46% a year deducted from quarterly returns</td></tr>
