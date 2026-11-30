@@ -1,0 +1,20 @@
+[
+ {"slug":"private-credit","folder":"wpc","pdf":"Goodfellow-Insights-Private-Credit.pdf","release":"2026-09-01","topic":"Private credit",
+  "title":"Beyond the bank loan: where private credit fits in a portfolio",
+  "summary":"How lending to mid-sized companies moved from banks to private funds, what the asset class has delivered, the risks behind the yield, and how individual investors can now gain access."},
+ {"slug":"illiquidity","folder":"cbtl","pdf":"Goodfellow-Insights-Illiquidity.pdf","release":"2026-10-01","topic":"Private markets",
+  "title":"Paid to wait: making room for illiquid assets in private wealth portfolios",
+  "summary":"What private markets have returned over a decade, how endowments and family offices put illiquidity to work, and how a household can size the share of its wealth it can afford to lock away."},
+ {"slug":"cre-debt","folder":"cre-debt","pdf":"Goodfellow-Insights-CRE-Debt.pdf","release":"2026-11-01","topic":"Real estate capital",
+  "title":"Lending into the gap: the case for commercial real estate debt",
+  "summary":"Banks are lending less and a large share of property loans must be refinanced. What senior real estate debt has delivered, and why the next few years may suit lenders with capital to deploy."},
+ {"slug":"evergreen-drawdown","folder":"evergreen-drawdown","pdf":"Goodfellow-Insights-Evergreen-Drawdown.pdf","release":"2026-12-01","topic":"Private markets",
+  "title":"Two doors into private markets: evergreen and drawdown funds",
+  "summary":"How the two main fund structures differ in access, liquidity and how much capital is actually at work, and why each needs its own yardstick when results are compared."},
+ {"slug":"retirement","folder":"retirement","pdf":"Goodfellow-Insights-Retirement.pdf","release":"2027-01-01","topic":"Retirement",
+  "title":"Retirement beyond stocks and bonds: where private markets fit",
+  "summary":"Why the stock-bond mix has a harder job in retirement, how large institutions diversify differently, and two hypothetical households that show the trade-offs of adding private markets."},
+ {"slug":"secondaries","folder":"secondaries","pdf":"Goodfellow-Insights-Secondaries.pdf","release":"2027-02-01","topic":"Private equity",
+  "title":"Beyond the discount: how private equity secondaries are underwritten",
+  "summary":"A practical look at how buyers price fund portfolios and continuation vehicles, why a headline discount says little on its own, and what investors should ask a secondary manager."}
+]

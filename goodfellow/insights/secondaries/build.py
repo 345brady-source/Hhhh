@@ -145,7 +145,7 @@ p {{ margin: 0 0 8pt; }}
 .cover h1 {{ font-size: 28pt; line-height: 1.08; margin: 20pt 0 10pt; max-width: 5.8in; }}
 .cover .sub {{ font-size: 13pt; color: {INK2}; max-width: 5.6in; margin-bottom: 18pt; }}
 .cover .meta {{ font-size: 9.5pt; color: {MUTED}; margin-bottom: 18pt; }}
-.cover .photo {{ height: 2.75in; background-size: cover; background-position: center; filter: grayscale(1) contrast(1.05); border-radius: 4pt; margin-bottom: 20pt; }}
+.cover .photo {{ height: 2.75in; background-size: cover; background-position: center; border-radius: 4pt; margin-bottom: 20pt; }}
 .keys {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 22pt; }}
 .keys div {{ border-top: 2px solid {EMERALD}; padding-top: 6pt; font-size: 9.8pt; }}
 .keys b {{ display: block; color: {INK}; font-size: 10.5pt; margin-bottom: 2pt; }}
@@ -231,7 +231,7 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TIT
   <div class="meta">February 2027 &nbsp;&nbsp;|&nbsp;&nbsp; Private markets</div>
   <h1>Beyond the discount: how private equity secondaries are underwritten</h1>
   <p class="sub">The secondary market is larger and more complex than ever. A practical look at how buyers assess fund portfolios and continuation vehicles, why a headline discount says little on its own, and what investors should ask a secondary manager.</p>
-  <div class="photo" style="background-image:url('photo.jpg')"></div>
+  <!-- cover photo pending from the owner -->
   <div class="keys">
     <div><b>Two different deals</b>LP-led portfolio sales and GP-led continuation vehicles share a name but call for different diligence and pricing.</div>
     <div><b>A broad seller base</b>Pension plans and sovereign wealth funds were 34% of 2025 LP-led volume; single-asset continuation vehicles were 53% of GP-led volume.</div>

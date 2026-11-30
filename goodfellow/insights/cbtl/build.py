@@ -264,7 +264,7 @@ p {{ margin: 0 0 8pt; }}
 .cover h1 {{ font-size: 28pt; line-height: 1.08; margin: 20pt 0 10pt; max-width: 6.2in; }}
 .cover .sub {{ font-size: 12.5pt; color: {INK2}; max-width: 5.8in; margin-bottom: 18pt; }}
 .cover .meta {{ font-size: 9.5pt; color: {MUTED}; margin-bottom: 18pt; }}
-.cover .photo {{ height: 2.2in; background-size: cover; background-position: center 40%; filter: grayscale(1) contrast(1.05); border-radius: 4pt; margin-bottom: 20pt; }}
+.cover .photo {{ height: 2.2in; background-size: cover; background-position: center 40%; border-radius: 4pt; margin-bottom: 20pt; }}
 .keys {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 22pt; }}
 .keys div {{ border-top: 2px solid {EMERALD}; padding-top: 6pt; font-size: 9.8pt; }}
 .keys b {{ display: block; color: {INK}; font-size: 10.5pt; margin-bottom: 2pt; }}

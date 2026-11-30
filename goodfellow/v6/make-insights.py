@@ -24,17 +24,27 @@ def nice(d):
 def card(p, latest=False):
     n = pages(f"{ROOT}/insights/{p['folder']}/{p['pdf']}")
     href = f"/insights/{p['slug']}/{p['pdf']}"
-    return (f'<article class="ins-card{" is-latest" if latest else ""}" data-release="{p["release"]}">'
+    img = (f'<a class="ins-img" href="{href}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="/insights/{p["slug"]}/cover.jpg" alt="" width="1200" height="{p["_h"]}" loading="lazy"></a>' if p.get('_h') else '')
+    return (f'<article class="ins-card{" is-latest" if latest else ""}" data-release="{p["release"]}">{img}<div class="ins-body">'
             f'<p class="ins-meta"><span>{html.escape(p["topic"])}</span><time datetime="{p["release"]}">{nice(p["release"])}</time></p>'
             f'<h3><a href="{href}" target="_blank" rel="noopener">{html.escape(p["title"])}</a></h3>'
             f'<p>{html.escape(p["summary"])}</p>'
             f'<a class="more" href="{href}" target="_blank" rel="noopener">Read the paper <span class="ins-size">PDF, {n} pages</span> <span class="arr" aria-hidden="true">&rarr;</span></a>'
-            f'</article>')
+            f'</div></article>')
 
-# copy PDFs into the site
+# copy PDFs and cover photos into the site (each paper's photo is used only for that paper)
+from PIL import Image
 for p in PAPERS:
     d = f"{SRC}/insights/{p['slug']}"; os.makedirs(d, exist_ok=True)
     shutil.copy(f"{ROOT}/insights/{p['folder']}/{p['pdf']}", f"{d}/{p['pdf']}")
+    ph = f"{ROOT}/insights/{p['folder']}/photo.jpg"
+    if os.path.exists(ph):
+        im = Image.open(ph).convert('RGB'); im = im.resize((1200, int(im.size[1] * 1200 / im.size[0])), Image.LANCZOS)
+        # crop to a 16:9 frame around the upper-middle of the photo
+        h = 675; top = max(0, min(im.size[1] - h, int(im.size[1] * 0.42) - h // 2))
+        im.crop((0, top, 1200, top + h)).save(f"{d}/cover.jpg", quality=82, optimize=True); p['_h'] = 675
+    elif os.path.exists(f"{d}/cover.jpg"):
+        os.remove(f"{d}/cover.jpg")
 
 released = sorted([p for p in PAPERS if datetime.date.fromisoformat(p['release']) <= TODAY], key=lambda p: p['release'], reverse=True)
 scheduled = sorted([p for p in PAPERS if datetime.date.fromisoformat(p['release']) > TODAY], key=lambda p: p['release'])
