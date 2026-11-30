@@ -106,7 +106,7 @@ def ex2():
 
 def ex3():
     rows = sorted(BOND_CORR, key=lambda r: -r[2])
-    W = 640; top = 46; rh = 21; H = top + len(rows) * rh + 32
+    W = 640; top = 46; rh = 23; H = top + len(rows) * rh + 32
     left, right = 172, 580; lo, hi = -0.6, 1.0
     sx = lambda v: left + (v - lo) / (hi - lo) * (right - left)
     s = [svg_open(W, H, 'Correlation of US aggregate bonds with sixteen other asset classes in two periods')]
@@ -119,8 +119,8 @@ def ex3():
         s.append(t(x, top + len(rows) * rh + 15, num(v) if v else '0', 10, MUTED, 'middle'))
     for i, (n, a, b) in enumerate(rows):
         y = top + i * rh
-        s.append(t(left - 10, y + 14, n, 10.5, INK2, 'end'))
-        for v, yy, col in ((a, y + 2, SLATE_LT), (b, y + 11, EMERALD)):
+        s.append(t(left - 10, y + 15, n, 10.5, INK2, 'end'))
+        for v, yy, col in ((a, y + 2, SLATE_LT), (b, y + 12.5, EMERALD)):
             x0, x1 = sx(0), sx(v)
             s.append(f'<rect x="{min(x0,x1):.1f}" y="{yy:.1f}" width="{max(abs(x1-x0),1.2):.1f}" height="8.5" fill="{col}"/>')
             if v >= 0: s.append(t(max(x1, x0) + 4, yy + 8, num(v), 9.5, INK, 'start'))
@@ -153,7 +153,7 @@ def ex4():
             s.append(f'<rect x="{sx(0):.1f}" y="{yy}" width="{max(sx(v)-sx(0),1.2):.1f}" height="12" fill="{col}"/>')
             s.append(t(sx(v) + 5, yy + 10, f'{v}%', 10, INK, 'start', 600 if col == EMERALD else 400))
         d = b - a
-        s.append(t(632, y + 21, (f'+{d} pts' if d > 0 else (f'{MINUS}{abs(d)} pts' if d < 0 else 'No change')), 10.5, INK, 'end', 600 if d else 400))
+        s.append(t(632, y + 21, ((f'+{d} pt' if d > 0 else f'{MINUS}{abs(d)} pt') + ('s' if abs(d) > 1 else '') if d else 'No change'), 10.5, INK, 'end', 600 if d else 400))
     s.append('</svg>')
     return ''.join(s)
 
@@ -250,6 +250,7 @@ def ex7():
             s.append(f'<rect x="{min(x0,x1):.1f}" y="{y+5}" width="{abs(x1-x0):.1f}" height="16" fill="{col}"/>')
             lab_v = (num(v, 1, plus=True) + '%') if lab == 'Total impact' else (num(v, 1) + '%')
             if v >= 0: s.append(t(x1 + 6, y + 17, lab_v, 10.5, INK, 'start', 600))
+            elif v < -25: s.append(t(x1 + 6, y + 17, lab_v, 10.5, '#FFFFFF', 'start', 600))
             else: s.append(t(x1 - 6, y + 17, lab_v, 10.5, INK, 'end', 600))
             y += rh
     bottom = y + 4
@@ -390,7 +391,7 @@ for c in (CASE_A, CASE_B):
 
 def results(c):
     W = 640; s = []
-    H = 302
+    H = 322
     s.append(svg_open(W, H, f"Hypothetical allocation and results of a {c['label']} portfolio compared with a 60/40 portfolio, January 2012 to March 2026"))
     s.append(t(0, 14, f"Allocation of the {c['label']} portfolio", 10.5, INK, weight=600))
     acc = 0; sc = 640 / 100
@@ -409,20 +410,20 @@ def results(c):
             ('Standard deviation', 'lower is less volatile', c['sd'], 'pct1', ''),
             ('Cumulative return', '', c['cum'], 'pct1', ''),
             ('Weighted portfolio yield', '', c['yld'], 'pct2', '')]
-    left, right = 196, 548; rh = 40
+    left, right = 196, 548; rh = 44
     for i, (name, sub, (a, b), f, extra) in enumerate(meas):
         y = top + i * rh
         s.append(f'<line x1="0" y1="{y-3}" x2="{W}" y2="{y-3}" stroke="{RULE}"/>')
-        s.append(t(0, y + 14, name, 11, INK, weight=600))
-        if sub: s.append(t(0, y + 26, sub, 9.5, MUTED))
-        if extra: s.append(t(0, y + (37 if sub else 27), extra, 9.5, EMERALD, weight=600))
+        s.append(t(0, y + 13, name, 11, INK, weight=600))
+        if sub: s.append(t(0, y + 25.5, sub, 9.5, MUTED))
+        if extra: s.append(t(0, y + (36 if sub else 26), extra, 9.5, EMERALD, weight=600))
         mx = max(a, b)
-        for v, yy, col in ((a, y + 1, EMERALD), (b, y + 17, SLATE_LT)):
+        for v, yy, col in ((a, y + 3, EMERALD), (b, y + 20, SLATE_LT)):
             w = v / mx * (right - left)
             s.append(f'<rect x="{left}" y="{yy}" width="{w:.1f}" height="15" fill="{col}"/>')
             lab = money(v) if f == 'money' else (f'{v:.1f}%' if f == 'pct1' else f'{v:.2f}%')
             s.append(t(left + w + 6, yy + 12, lab, 10.5, INK, 'start', 600 if col == EMERALD else 400))
-        s.append(f'<line x1="{left}" y1="{y}" x2="{left}" y2="{y+33}" stroke="{SLATE}"/>')
+        s.append(f'<line x1="{left}" y1="{y}" x2="{left}" y2="{y+37}" stroke="{SLATE}"/>')
     s.append('</svg>')
     return ''.join(s)
 
@@ -453,7 +454,7 @@ def ex14():
     for a, _, v, _ in DIST: s.append(f'<circle cx="{sx(a):.1f}" cy="{ay(v):.1f}" r="2.6" fill="{EMERALD}"/>')
     for a in (65, 72, 80, 90):
         v = DIST[a - 65][2]
-        s.append(t(sx(a) + (0 if a not in (65, 90) else (4 if a == 65 else -2)), ay(v) - 9, money(v), 10, INK, 'start' if a == 65 else ('end' if a == 90 else 'middle'), 600))
+        s.append(t(sx(a) + (0 if a not in (65, 90) else (4 if a == 65 else -2)), ay(v) + (16 if a == 65 else -9), money(v), 10, INK, 'start' if a == 65 else ('end' if a == 90 else 'middle'), 600))
     # Panel B
     bT, bB = 200, 330; by = lambda v: bB - v / 180000 * (bB - bT)
     s.append(t(0, 178, 'B. Annual distributions compared with household expenses', 11, INK, weight=600))
@@ -473,8 +474,8 @@ def ex14():
     for a in (72, 90):
         d = DIST[a - 65][3]
         s.append(t(sx(a) + (-2 if a == 90 else 0), by(d) - 6, money(d), 10, EMERALD, 'end' if a == 90 else 'middle', 600))
-    s.append(t(sx(81), by(32000) + 4, 'Each year from 72, the distribution', 9.5, '#FFFFFF', 'middle', 600))
-    s.append(t(sx(81), by(32000) + 15, 'covers 51% of expenses', 9.5, '#FFFFFF', 'middle', 600))
+    for k, line in enumerate(('From age 72, each', 'distribution covers', '51% of expenses')):
+        s.append(t((sx(65) + sx(71.4)) / 2, by(72000) + k * 12, line, 9.5, INK2, 'middle', 600))
     for a in range(65, 91, 5):
         s.append(t(sx(a), bB + 16, str(a), 10, MUTED, 'middle'))
     s.append(t((left + right) / 2, bB + 32, 'Age', 10, MUTED, 'middle'))
@@ -587,15 +588,15 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reti
 <section class="cover">
   <div class="brand"><img src="logo.png" alt="Goodfellow Capital Markets"><span>Goodfellow Insights</span></div>
   <div class="bar"></div>
-  <div class="meta">November 2026 &nbsp;&nbsp;|&nbsp;&nbsp; Private markets and retirement</div>
+  <div class="meta">January 2027 &nbsp;&nbsp;|&nbsp;&nbsp; Private markets and retirement</div>
   <h1>Retirement beyond stocks and bonds: where private markets fit</h1>
   <p class="sub">Retirements are getting longer, inflation is harder to predict and the stock-bond hedge failed in 2022. What large institutions do differently, how access has opened up for individual investors, and two hypothetical households that show the trade-offs.</p>
   <div class="photo" style="background-image:url('photo.jpg')"></div>
   <div class="keys">
-    <div><b>2022 broke the pattern</b>In fifty years of data from 1976, 2022 was the only calendar year in which US stocks and US bonds both lost money.</div>
-    <div><b>The hedge has weakened</b>The correlation of US stocks with US bonds moved from {num(-0.25)} in 2002–2012 to +0.31 in 2013–2025.</div>
-    <div><b>An access gap</b>Defined benefit plans hold roughly 30% in alternative investments; defined contribution plans hold less than 1%.</div>
-    <div><b>Doors are opening</b>Evergreen funds have brought minimums as low as US$2,500, but they come with limited liquidity and their own costs.</div>
+    <div><b>2022 broke the pattern</b>In fifty years of data from 1976, 2022 was the only calendar year in which US stocks and US bonds both lost money.{n('ex1')}</div>
+    <div><b>The hedge has weakened</b>The correlation of US stocks with US bonds moved from {num(-0.25)} in 2002–2012 to +0.31 in 2013–2025.{n('corr')}</div>
+    <div><b>An access gap</b>Defined benefit plans hold roughly 30% in alternative investments; defined contribution plans hold less than 1%.{n('dcalta')}</div>
+    <div><b>Doors are opening</b>Evergreen funds have brought minimums as low as US$2,500, but they come with limited liquidity and their own costs.{n('ex5')}</div>
   </div>
 </section>
 <main class="col">
@@ -814,7 +815,7 @@ doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reti
 <p><b>Hypothetical and back-tested results</b> have inherent limitations. They are prepared with the benefit of hindsight, do not reflect actual trading or the effect of material economic and market factors on decision-making, and are based on assumptions that may not be realized. Projections are not guarantees. Actual results will differ, possibly materially.</p>
 <p><b>Past performance does not guarantee future results.</b> Index returns are shown for illustration only, do not reflect the fees and expenses of any actual investment except as noted, and cannot be invested in directly. Figures from the third parties cited in the endnotes are believed to be reliable but have not been independently verified, and remain the property of their owners. Cliffwater Direct Lending Index is a trademark of Cliffwater LLC, which does not sponsor, endorse or have any affiliation with Goodfellow Capital Markets or this material. Opinions and estimates are as of the date of publication and may change without notice. Forward-looking statements are not guarantees and actual results may differ.</p>
 <p>Securities offered through registered representatives of MIT Associates, LLC, Member FINRA/SIPC, 85 Eastview Avenue, Tiburon, CA 94920. Goodfellow Capital Markets, LLC and MIT Associates, LLC are separate, unaffiliated entities. Check the background of MIT Associates, LLC on FINRA’s BrokerCheck.</p>
-<p>Goodfellow Capital Markets, 353 Lexington Avenue, 4th Floor, Ste 407, New York, NY 10016. (657) 831-3559. info@goodfellowcm.com. © 2026 Goodfellow Capital Markets, LLC.</p>
+<p>Goodfellow Capital Markets, 353 Lexington Avenue, 4th Floor, Ste 407, New York, NY 10016. (657) 831-3559. info@goodfellowcm.com. © 2027 Goodfellow Capital Markets, LLC.</p>
 </div>
 </section>
 </body></html>'''
