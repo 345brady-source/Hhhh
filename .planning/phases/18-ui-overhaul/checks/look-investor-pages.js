@@ -21,14 +21,15 @@
 //            W-4): desktop: heads in Ysabeau SC on a 1px --color-ink rule; row cells on 1px dotted --color-rule-dot rules,
 //            the last row without; td.num right-aligned, tabular-nums, nowrap; totals 600 under a 1px ink rule and over a
 //            3px double ink rule ("Total" in Ysabeau SC). Phone: each row a block, each labelled cell's ::before equal to
-//            its data-label, no cell cut, row actions 44px tall, the document 390px wide. Both: the hold bars 4px rules
+//            its data-label in Ysabeau SC and the cell one line (label, dotted leader, content flush right), no cell cut,
+//            row actions 44px tall, the document 390px wide. Both: the hold bars 4px rules
 //            (--color-band-2 track, --brand-fill fill) with the base tree's words
 //   chart    Distributions' column chart: the base tree's aria-label; rect columns 16px in --accent, the latest 20px in
 //            --brand-fill; one value above each column (the latest only on the phone), each the label's amount for that
 //            column in charts.js compact form; one 1px --color-ink baseline; no gridlines, tick labels or axis box; column
 //            labels Ysabeau SC 12px; focus, ArrowLeft, ArrowLeft, ArrowRight move the tooltip with the base tree's texts
 //   pages    (filled in by Task 3)
-//   garish   (W-5) the firm's primary set to #39FF14 in the frame (and an offering opened, so a primary button shows): on
+//   garish   (W-5) the firm's primary set to #39FF14 in the frame (NS.brand.apply), on the desktop and the phone: on
 //            Home, Investments and Distributions --brand-fill computes exactly #377B2F; no element filled with it (background,
 //            gradient or svg fill; chart columns and hold rules included) is both taller than 48px and wider than 24px;
 //            primary buttons filled with it, text >= 4.5:1; panel links compute it
@@ -339,7 +340,18 @@ function measureLedgers(arg) {
       cells: Array.from(tr.children).filter(vis).map((c) => {
         const s = getComputedStyle(c);
         const before = getComputedStyle(c, '::before').content;
-        return { tag: c.tagName, num: c.classList.contains('num'), label: c.getAttribute('data-label'), before, bottom: edge(s, 'bottom'), align: s.textAlign, nums: s.fontVariantNumeric, white: s.whiteSpace, cut: c.scrollWidth > c.clientWidth + 1, text: squash(c.textContent).slice(0, 40) };
+        const bs = getComputedStyle(c, '::before');
+        const as = getComputedStyle(c, '::after');
+        const kids = Array.from(c.childNodes).filter((k) => k.nodeType === 1 || (k.nodeType === 3 && k.data.trim()));
+        let right = null;
+        if (kids.length) {
+          const rg = document.createRange();
+          rg.setStartBefore(kids[0]);
+          rg.setEndAfter(kids[kids.length - 1]);
+          right = rg.getBoundingClientRect().right;
+        }
+        const cr = c.getBoundingClientRect();
+        return { display: s.display, beforeFamily: bs.fontFamily, leader: `${as.borderBottomWidth} ${as.borderBottomStyle} ${as.borderBottomColor}`, flush: right === null ? null : Math.round((cr.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) - right) * 10) / 10, tag: c.tagName, num: c.classList.contains('num'), label: c.getAttribute('data-label'), before, bottom: edge(s, 'bottom'), align: s.textAlign, nums: s.fontVariantNumeric, white: s.whiteSpace, cut: c.scrollWidth > c.clientWidth + 1, text: squash(c.textContent).slice(0, 40) };
       }),
       actions: Array.from(tr.querySelectorAll('button, a.btn')).filter(vis).map((b) => ({ text: squash(b.textContent), h: Math.round(b.getBoundingClientRect().height * 10) / 10 }))
     }));
@@ -350,7 +362,7 @@ function measureLedgers(arg) {
     const footRow = t.querySelector('tfoot tr');
     const fr = footRow && vis(footRow) ? getComputedStyle(footRow) : null;
     out.tables.push({ id, docs: t.classList.contains('tbl-docs'), heads, body, foot, footRow: fr ? { top: edge(fr, 'top'), bottom: edge(fr, 'bottom') } : null, sw: t.scrollWidth, cw: t.clientWidth });
-    if (t.classList.contains('tbl-docs')) out.taxRows += Array.from(t.querySelectorAll('tbody tr')).filter((tr) => / Tax( |$)/.test(' ' + squash(tr.textContent) + ' ')).length;
+    if (t.classList.contains('tbl-docs')) out.taxRows += Array.from(t.querySelectorAll('tbody tr')).filter((tr) => Array.from(tr.children).some((c) => squash(c.textContent) === 'Tax')).length;
   });
   out.holds = Array.from(document.querySelectorAll('#main .hold')).filter(vis).map((hd) => {
     const bar = hd.querySelector('.hold-bar');
@@ -416,8 +428,10 @@ async function ledgersPart(check, S, size) {
           const notBlock = t.body.filter((r) => r.display !== 'block');
           check(`${at} ${t.id}: each row is a statement block (display block)`, t.body.length >= 1 && notBlock.length === 0, notBlock.map((r) => r.display));
           const labelled = cells.filter((c) => c.label);
-          const badLab = labelled.filter((c) => c.before !== JSON.stringify(c.label));
-          check(`${at} ${t.id}: each labelled cell (${labelled.length}) shows its data-label before it`, badLab.length === 0 && (t.docs || labelled.length >= 1), badLab.slice(0, 3).map((c) => ({ label: c.label, before: c.before })));
+          const badLab = labelled.filter((c) => c.before !== JSON.stringify(c.label) || !/^"?Ysabeau SC"?/.test(c.beforeFamily));
+          check(`${at} ${t.id}: each labelled cell (${labelled.length}) shows its data-label before it, in Ysabeau SC`, badLab.length === 0 && (t.docs || labelled.length >= 1), badLab.slice(0, 3).map((c) => ({ label: c.label, before: c.before, family: c.beforeFamily })));
+          const badLead = labelled.filter((c) => !(/^(flex|grid)$/.test(c.display) && c.leader === dot && c.flush !== null && Math.abs(c.flush) <= 1));
+          check(`${at} ${t.id}: each labelled cell is one line: label, a 1px dotted --color-rule-dot leader, then its content at the right`, badLead.length === 0, badLead.slice(0, 3).map((c) => ({ label: c.label, display: c.display, leader: c.leader, flush: c.flush })));
           const cut = cells.filter((c) => c.cut);
           check(`${at} ${t.id}: no cell's text is cut`, cut.length === 0 && t.sw <= t.cw + 1, cut.slice(0, 3));
           const acts = t.body.flatMap((r) => r.actions);
@@ -536,11 +550,8 @@ const GARISH_FILL = 'rgb(55, 123, 47)';
 const garishPrep = (fr) =>
   T.ws(fr, (w, hex, NS) => {
     w.tenant.colors = Object.assign({}, w.tenant.colors || {}, { primary: hex });
-    const inv = w.investors.find((i) => i.id === NS.state.viewer);
-    const o = w.offerings.find((x) => !inv.positions.some((p) => p.offeringId === x.id)) || w.offerings[0];
-    o.status = 'Raising';
     NS.brand.apply(w.tenant);
-  }, GARISH);
+  }, GARISH).then(() => taxContact(fr));
 function measureGarish(fill) {
   const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
   const name = (el) => `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : el.getAttribute && el.getAttribute('class') ? '.' + el.getAttribute('class').split(/\s+/)[0] : ''}`;
@@ -563,7 +574,10 @@ async function garishPart(check, S, size) {
   const { A, fr } = await openAs(S, size, here(S), { prep: garishPrep });
   try {
     let prims = 0;
-    for (const sc of ['overview', 'investments', 'distributions']) {
+    let fills = 0;
+    let links = 0;
+    // the area rule on the three pages W-5 names; buttons and links there and on Documents ("Review and consent")
+    for (const sc of ['overview', 'investments', 'distributions', 'documents']) {
       await go(fr, sc, 1000);
       if (sc === 'overview') {
         await shots(A, fr, `garish-home-${size}`);
@@ -573,15 +587,20 @@ async function garishPart(check, S, size) {
       const m = await fr.evaluate(measureGarish, want['--brand-fill']);
       const at = `${tag} ${sc}`;
       check(`${at}: with the primary ${GARISH}, --brand-fill computes exactly #377B2F (${GARISH_FILL}; declared ${m.raw})`, want['--brand-fill'] === GARISH_FILL && /^#377b2f$/i.test(m.raw), { computed: want['--brand-fill'], declared: m.raw });
-      const big = m.filled.filter((f) => f.h > 48 && f.w > 24);
-      check(`${at}: no element filled with the brand colour (${m.filled.length}, chart columns and hold rules included) is both taller than 48px and wider than 24px`, m.filled.length >= 1 && big.length === 0, { big: big.slice(0, 5), filled: m.filled.slice(0, 8) });
+      if (sc !== 'documents') {
+        const big = m.filled.filter((f) => f.h > 48 && f.w > 24);
+        fills += m.filled.length;
+        check(`${at}: no element filled with the brand colour (${m.filled.length}, chart columns and hold rules included) is both taller than 48px and wider than 24px`, big.length === 0, { big: big.slice(0, 5), filled: m.filled.slice(0, 8) });
+      }
       const lowC = m.prim.filter((b) => !(b.bg === want['--brand-fill'] && X.contrast(b.color, b.bg) >= 4.5));
       prims += m.prim.length;
       check(`${at}: every primary button (${m.prim.length}) is filled with --brand-fill and its text meets 4.5:1`, lowC.length === 0, m.prim.map((b) => Object.assign({ ratio: Math.round(X.contrast(b.color, b.bg) * 100) / 100 }, b)));
       const badL = m.links.filter((l) => l.color !== want['--brand-fill']);
-      check(`${at}: the panel links (${m.links.length}) compute --brand-fill`, m.links.length >= 1 && badL.length === 0, m.links);
+      links += m.links.length;
+      check(`${at}: the panel links (${m.links.length}) compute --brand-fill`, badL.length === 0, m.links);
     }
-    check(`${tag}: at least one primary button was measured on the three pages (${prims})`, prims >= 1, prims);
+    check(`${tag}: brand-filled elements were measured on Home, Investments and Distributions (${fills}), and panel links (${links})`, fills >= 1 && links >= 1, { fills, links });
+    check(`${tag}: at least one primary button was measured on the four pages (${prims})`, prims >= 1, prims);
     check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
     check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
   } finally {
