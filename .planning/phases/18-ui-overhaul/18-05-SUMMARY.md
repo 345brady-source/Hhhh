@@ -42,3 +42,19 @@ REPORTS LOOK: FAIL (parts run: 2) - desktop, phone
 Passing on the start tree already (kept as guards, not as proof of this plan): the form panel (the editor's cs-panel is a
 complete panel through 18-02's base.css), the paper's computed values (base = base), accent-color navy (the console's
 --cv-accent is --color-night), every text field 16px on the phone, one column, scrollWidth 390.
+
+### Task 1, GREEN (O/t1.txt, after the reports.css restyle; fresh run, no part kept)
+
+```
+NOTE WebKit not run: Chromium with the iPhone profile stands in; the owner's iPhone check covers Safari
+...
+PASS phone phone: the document is 390px wide (scrollWidth 390) on the list and in the editor
+PASS phone phone: no script error
+PASS phone phone: zero requests left the origin
+REPORTS LOOK: PASS (parts run: 2)
+VERIFY_EXIT=0   (the plan's Task 1 <automated> block, run verbatim)
+```
+
+The first verify run printed VERIFY_EXIT=1: both parts were KEPT from the run before (same tree), and a kept part replays
+its PASS lines but not the NOTE WebKit line, which lib18 prints at the first framedAt. Fixed in look-reports.js by
+calling X.notePhone() once per run; the rerun above is fresh (the check's edit changed the tree key).

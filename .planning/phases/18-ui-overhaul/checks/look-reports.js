@@ -396,4 +396,6 @@ const parts = {
 };
 
 process.on('exit', () => made.forEach((t) => X.removeTree(t)));
+// the phone part's NOTE, printed on every run (a part kept from an earlier run on this tree replays its lines only)
+X.notePhone();
 L.runParts(parts, { name: 'REPORTS LOOK', unit: 'parts', flag: '--only', browser: true });
