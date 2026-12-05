@@ -55,7 +55,11 @@ L.describeShots([
   [/^phone-esign-list\.png$/, 'E-sign on the phone (390x844): the envelope list (this tree)'],
   [/^phone-envelope\.png$/, 'An envelope page on the phone, full length (this tree)'],
   [/^phone-agreement\.png$/, 'The investor signing the agreement on the phone (390x844): the signing bar at the bottom (this tree)'],
-  [/^phone-countersign\.png$/, 'The firm countersigning on the phone (this tree)']
+  [/^phone-countersign\.png$/, 'The firm countersigning on the phone (this tree)'],
+  [/^desktop-editor\.png$/, 'The field editor at 1280x800 with a Review field selected (this tree)'],
+  [/^phone-editor\.png$/, 'The field editor on the phone with a Review field selected (this tree)'],
+  [/^desktop-signature\.png$/, 'The signature adoption dialog at 1280x800 (this tree)'],
+  [/^phone-signature\.png$/, 'The signature adoption dialog on the phone (this tree)']
 ]);
 
 /* ---------- trees ---------- */
@@ -207,6 +211,89 @@ function measureSender() {
   return { want, panels, heads, rows, nums, badges, tables: tables.length };
 }
 
+/** The signature adoption dialog (runs in the frame): its surface, its controls' heights (a hit area drawn by ::after counted
+ * in, on the control or on its label), the face of each of the six styles and the two inks. */
+function measureSignature() {
+  const dlg = document.querySelector('#dlg[open]');
+  if (!dlg || !dlg.querySelector('.sg')) return null;
+  const probe = (prop, v) => {
+    const i = document.createElement('i');
+    dlg.appendChild(i);
+    i.style.setProperty(prop, v);
+    const out = getComputedStyle(i).getPropertyValue(prop);
+    i.remove();
+    return out;
+  };
+  const want = { panel: probe('color', 'var(--color-panel)'), rule: probe('color', 'var(--color-rule)'), radius: probe('border-top-left-radius', 'var(--radius-panel)'), shadow: probe('box-shadow', 'var(--shadow-pop)') };
+  const s = getComputedStyle(dlg);
+  const r = dlg.getBoundingClientRect();
+  const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const ext = (el) => {
+    const a = getComputedStyle(el, '::after');
+    if (!a || a.content === 'none' || a.position !== 'absolute') return 0;
+    const t = parseFloat(a.top);
+    const b = parseFloat(a.bottom);
+    return (isNaN(t) ? 0 : Math.max(0, -t)) + (isNaN(b) ? 0 : Math.max(0, -b));
+  };
+  const controls = Array.from(dlg.querySelectorAll('button, input:not([type=hidden]), select, textarea'))
+    .filter(vis)
+    .map((el) => {
+      const h = el.getBoundingClientRect().height;
+      const host = el.parentElement && /^(LABEL|SPAN|DIV)$/.test(el.parentElement.tagName) && getComputedStyle(el).opacity === '0' ? el.parentElement : null;
+      const hit = h + Math.max(ext(el), host ? ext(host) : 0);
+      return { el: `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}${el.getAttribute('aria-label') ? ' "' + el.getAttribute('aria-label') + '"' : el.innerText ? ' "' + el.innerText.trim().slice(0, 20) + '"' : el.value ? ' "' + String(el.value).slice(0, 20) + '"' : ''}`, h: Math.round(h * 10) / 10, hit: Math.round(hit * 10) / 10 };
+    });
+  const root = getComputedStyle(document.documentElement);
+  const faces = Array.from(dlg.querySelectorAll('.sg-style')).map((st) => {
+    const input = st.querySelector('input');
+    const ink = st.querySelector('.sg-hand-ink');
+    return { id: input ? input.value : '', family: ink ? getComputedStyle(ink).fontFamily : '', token: input ? root.getPropertyValue(`--es-hand-${input.value}`).trim() : '' };
+  });
+  const dot = (k) => {
+    const d = dlg.querySelector(`.sg-dot[data-ink="${k}"]`) || (k === 'blue' ? dlg.querySelector('.sg-dot:not([data-ink])') : null);
+    return d ? getComputedStyle(d).backgroundColor : '';
+  };
+  return {
+    want,
+    bg: s.backgroundColor,
+    edge: ['top', 'right', 'bottom', 'left'].map((k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`),
+    radius: s.borderTopLeftRadius,
+    shadow: s.boxShadow,
+    rect: { left: Math.round(r.left * 10) / 10, width: Math.round(r.width * 10) / 10 },
+    controls,
+    faces,
+    inks: { blue: root.getPropertyValue('--es-ink-blue').trim(), black: root.getPropertyValue('--es-ink-black').trim(), dotBlue: dot('blue'), dotBlack: dot('black') }
+  };
+}
+/** The field editor's sheets, toolbars and controls (runs in the frame). */
+function measureEditor() {
+  const fe = document.querySelector('.es-editor.fe');
+  if (!fe) return null;
+  const tok = (prop, v) => {
+    const i = document.createElement('i');
+    fe.appendChild(i);
+    i.style.setProperty(prop, v);
+    const out = getComputedStyle(i).getPropertyValue(prop);
+    i.remove();
+    return out;
+  };
+  const want = { panel: tok('color', 'var(--color-panel)'), rule: tok('color', 'var(--color-rule)'), inner: tok('border-top-left-radius', 'var(--radius-inner)') };
+  const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+  const name = (el) => `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 2).join('.')}${el.innerText ? ' "' + el.innerText.trim().slice(0, 18) + '"' : ''}`;
+  const surf = (el) => {
+    const s = getComputedStyle(el);
+    return { el: name(el).slice(0, 40), bg: s.backgroundColor, edge: ['top', 'right', 'bottom', 'left'].map((k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`), family: s.fontFamily, radius: s.borderTopLeftRadius };
+  };
+  const sheets = Array.from(fe.querySelectorAll('.fe-rail, .fe-stage, .fe-props')).filter(vis).map(surf);
+  const bars = Array.from(document.querySelectorAll('.fe-bar, .fe-tools')).filter(vis).map(surf);
+  const controls = Array.from(fe.querySelectorAll('.es-signer, .es-tool, .fe-well, .cs-btn, .cs-icon, .es-review button'))
+    .filter(vis)
+    .filter((el) => !el.closest('.es-page'))
+    .map((el) => ({ el: name(el).slice(0, 50), radius: getComputedStyle(el).borderTopLeftRadius }));
+  const confirm = Array.from(fe.querySelectorAll('[data-action="es-flag-ok"]')).map((b) => b.textContent.replace(/\s+/g, ' ').trim());
+  return { want, sheets, bars, controls, confirm };
+}
+
 async function shot(A, fr, name, full) {
   const p = path.join(OUT(), `${name}.png`);
   if (!full) return A.page.screenshot({ path: p });
@@ -263,6 +350,16 @@ async function walkOnce(S, size, tree) {
       await fr.evaluate(() => window.scrollTo(0, 0));
       await shot(A, fr, `${size}-agreement`);
     }
+    // the signature adoption dialog, opened as the agreement's signature field opens it (signature.open), then closed
+    await fr.evaluate((name) => window.CVPortal.signature.open({ key: 'look-esign', name }), who.name);
+    const sg = await fr.waitForFunction(() => !!document.querySelector('#dlg[open] .sg') && !document.querySelector('#dlg[open] .sg.is-loading'), null, { timeout: 20000 }).then(() => true, () => false);
+    step('the signature adoption dialog opens with its faces loaded', sg);
+    await fr.waitForTimeout(400);
+    R.signature = await fr.evaluate(measureSignature);
+    if (mine) await shot(A, fr, `${size}-signature`);
+    await A.page.keyboard.press('Escape');
+    await fr.waitForFunction(() => !(document.getElementById('dlg') || {}).open, null, { timeout: 10000 }).catch(() => {});
+    await fr.waitForTimeout(300);
     const done = await L.finishAgreement(fr);
     step('Finish on the agreement leads to the done screen', !!done);
     // the sender's list while the agreement waits for the firm
@@ -313,6 +410,60 @@ async function walkOnce(S, size, tree) {
   return R;
 }
 
+const editors = {};
+// a Review mark on one stored field (P2 editor.js EXTRA), so the editor draws a marker and "Confirm this field"
+const EXTRA = { 'tf-name': { review: 'Placed by the portal: check that it sits on the line', confidence: 'low', audience: 'individual' } };
+/** The field editor on a draft of phase 4's agreement (the offering page's "Edit fields"), once per process and tree. */
+function editorWalk(S, size, tree) {
+  const key = `${tree.name}-${size}`;
+  if (!editors[key]) editors[key] = editorOnce(S, size, tree);
+  return editors[key];
+}
+async function editorOnce(S, size, tree) {
+  const R = { steps: [], boxes: null, look: null, errors: [], outside: [] };
+  const step = (k, ok, info) => R.steps.push({ k, ok: !!ok, info });
+  const { A, fr } = await X.framedAt(S, size, { page: 'diy.html', root: tree.dir, origin: tree.origin, freeze: DAY });
+  try {
+    const SX = Object.assign({}, S, { origin: tree.origin, base: `${tree.origin}/diy.html` });
+    const portal = await L.setupPortal(SX, { page: fr, context: A.context });
+    step("the sample firm with phase 4's subscription agreement", portal && portal.ready, portal);
+    await fr.evaluate((extra) => {
+      const NS = window.CVPortal;
+      const tpl = NS.state.ws.esignTemplates.find((t) => t.id === 'tpl-sub-test');
+      tpl.fields.forEach((f) => extra[f.id] && Object.assign(f, extra[f.id]));
+      NS.app.save(true);
+    }, EXTRA);
+    await fr.evaluate((oid) => (location.hash = '#console-offering-' + oid), portal.offeringId);
+    await fr.waitForSelector('[data-action="es-agreement-edit"]', { timeout: 20000 });
+    await press(fr, '[data-action="es-agreement-edit"]');
+    const open = await fr.waitForSelector('.es-editor.fe .fe-doc .es-page img[src]', { timeout: 30000 }).then(() => true, () => false);
+    step('Edit fields opens the field editor', open);
+    if (!open) return R;
+    await fr.waitForFunction(() => Array.from(document.querySelectorAll('.fe-doc .es-page img[src]')).every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 }).catch(() => {});
+    await fr.waitForTimeout(500);
+    R.boxes = await fr.evaluate(measureBoxes);
+    // the marked field selected: its properties hold "Confirm this field", and its toolbar shows
+    const flag = fr.locator('.es-fld.is-flag').first();
+    const has = (await flag.count()) > 0;
+    step('the editor marks a field Review', has);
+    if (has) {
+      await flag.scrollIntoViewIfNeeded().catch(() => {});
+      if (size === 'phone') await flag.tap();
+      else await flag.click();
+      await fr.waitForTimeout(500);
+    }
+    R.look = await fr.evaluate(measureEditor);
+    if (tree.name === 'here') await shot(A, fr, `${size}-editor`);
+  } catch (e) {
+    step('the editor walk ran to its end', false, String(e && e.stack ? e.stack : e).slice(0, 600));
+  } finally {
+    R.errors = A.errors.slice();
+    R.outside = A.p10.outside.concat(A.net.external);
+    await A.context.close();
+  }
+  return R;
+}
+
 /* ---------- comparisons ---------- */
 const near = (a, b) => Math.abs(a - b) <= TOL;
 function sameBoxes(b, h) {
@@ -336,9 +487,9 @@ function sameBoxes(b, h) {
   });
   return { ok: diffs.length === 0 && n > 0, n, diffs };
 }
-function walkSteps(check, tag, R, who) {
+function walkSteps(check, tag, R, who, min) {
   const bad = R.steps.filter((s) => !s.ok);
-  check(`${tag}: the walk on ${who} reached every screen (${R.steps.map((s) => s.k).join('; ')})`, R.steps.length >= 6 && bad.length === 0, bad.map((s) => ({ step: s.k, info: s.info })).slice(0, 3));
+  check(`${tag}: the walk on ${who} reached every screen (${R.steps.map((s) => s.k).join('; ')})`, R.steps.length >= (min || 6) && bad.length === 0, bad.map((s) => ({ step: s.k, info: s.info })).slice(0, 3));
 }
 function common(check, tag, R) {
   check(`${tag}: no script error`, R.errors.length === 0, R.errors.slice(0, 3));
@@ -398,6 +549,65 @@ async function signer(check, S, size) {
   common(check, size, R);
 }
 
+async function editor(check, S, size) {
+  const B = await base();
+  const Rb = await editorWalk(S, size, B);
+  const R = await editorWalk(S, size, here(S));
+  walkSteps(check, size, Rb, 'the base tree', 3);
+  walkSteps(check, size, R, 'this tree', 3);
+  const E = R.look;
+  const want = E && E.want;
+  const edge = want ? `1px solid ${want.rule}` : '';
+  const office = (f) => /^"?Ysabeau Office"?(,|$)/.test(f);
+  const badS = E ? E.sheets.filter((x) => !(x.bg === want.panel && x.edge.every((e) => e === edge) && office(x.family))) : [];
+  check(`${size}: the editor's side sheets (${E ? E.sheets.map((x) => x.el.split(' ')[0]).join(', ') : ''}) are --color-panel with a 1px solid --color-rule edge, in Ysabeau Office`, !!E && E.sheets.length >= 2 && badS.length === 0, badS.slice(0, 3));
+  const badT = E ? E.bars.filter((x) => !office(x.family) || (/fe-tools/.test(x.el) && !(x.bg === want.panel && x.edge.every((e) => e === edge) && x.radius === want.inner))) : [];
+  check(`${size}: the toolbars (${E ? E.bars.map((x) => x.el.split(' ')[0]).join(', ') : ''}) in Ysabeau Office; the selected field's toolbar --color-panel, a --color-rule edge, --radius-inner`, !!E && E.bars.length >= 2 && badT.length === 0, badT.slice(0, 3));
+  const badC = E ? E.controls.filter((c) => c.radius !== want.inner) : [];
+  check(`${size}: the editor's controls (${E ? E.controls.length : 0}) take --radius-inner (${want && want.inner})`, !!E && E.controls.length >= 6 && badC.length === 0, badC.slice(0, 5));
+  const cb = Rb.look ? Rb.look.confirm : [];
+  check(`${size}: "Confirm this field" present with the base tree's words (${JSON.stringify(E ? E.confirm : [])})`, !!E && E.confirm.length >= 1 && E.confirm.every((t) => t === 'Confirm this field') && JSON.stringify(E.confirm) === JSON.stringify(cb), { here: E && E.confirm, base: cb });
+  const c = sameBoxes(Rb.boxes, R.boxes);
+  const markers = (R.boxes || []).reduce((n, pg) => n + pg.markers.length, 0);
+  console.log(`BOXES editor ${size} ${c.n}`);
+  check(`${size}: the editor's ${c.n} field boxes and Review markers (${markers} markers) each where the base tree draws them (within ${TOL}px of its page)`, c.ok && markers >= 1, c.diffs.slice(0, 6));
+  common(check, `${size} (base tree)`, Rb);
+  common(check, size, R);
+}
+async function signature(check, S, size) {
+  const B = await base();
+  const Rb = await walk(S, size, B);
+  const R = await walk(S, size, here(S));
+  const g = R.signature;
+  const gb = Rb.signature;
+  check(`${size}: the signature adoption dialog opened on both trees`, !!g && !!gb, { here: !!g, base: !!gb });
+  if (!g || !gb) return;
+  check(
+    `${size}: the dialog is a panel at elevation 2: --color-panel, a 1px solid --color-rule edge, --radius-panel (${g.want.radius}), --shadow-pop`,
+    g.bg === g.want.panel && g.edge.every((e) => e === `1px solid ${g.want.rule}`) && g.radius === g.want.radius && g.shadow === g.want.shadow,
+    { bg: g.bg, edge: g.edge, radius: g.radius, shadow: g.shadow, want: g.want }
+  );
+  check(`${size}: the dialog's width and place are the base tree's (${g.rect.width}px at ${g.rect.left})`, near(g.rect.width, gb.rect.width) && near(g.rect.left, gb.rect.left), { here: g.rect, base: gb.rect });
+  if (size === 'phone') {
+    const small = g.controls.filter((c) => c.hit < 44 - 0.05);
+    check(`phone: every control in the dialog (${g.controls.length}) is 44px tall or more (a hit area drawn round it counted in)`, g.controls.length >= 8 && small.length === 0, small.slice(0, 6));
+  }
+  const ids = ['formal', 'flowing', 'casual', 'quick', 'neat', 'bold'];
+  const first = (f) => String(f || '').split(',')[0].trim().replace(/^["']|["']$/g, '');
+  const badF = ids.filter((id) => {
+    const a = g.faces.find((x) => x.id === id);
+    const b = gb.faces.find((x) => x.id === id);
+    return !(a && b && a.family === b.family && first(a.family) === first(a.token) && a.token === b.token);
+  });
+  check(`${size}: the six styles (${g.faces.map((x) => `${x.id} ${first(x.family)}`).join(', ')}) in the faces --es-hand-* names, as on the base tree`, g.faces.length === 6 && badF.length === 0, { bad: badF, here: g.faces, base: gb.faces });
+  const inks = g.inks;
+  check(
+    `${size}: the two inks are #15357E and #17191D as on the base tree (${inks.dotBlue}, ${inks.dotBlack})`,
+    /^#15357e$/i.test(inks.blue) && /^#17191d$/i.test(inks.black) && inks.dotBlue === 'rgb(21, 53, 126)' && inks.dotBlack === 'rgb(23, 25, 29)' && JSON.stringify(inks) === JSON.stringify(gb.inks),
+    { here: inks, base: gb.inks }
+  );
+}
+
 const parts = {
   async sender({ check, S }) {
     await sender(check, S, 'desktop');
@@ -406,6 +616,14 @@ const parts = {
   async signer({ check, S }) {
     await signer(check, S, 'desktop');
     await signer(check, S, 'phone');
+  },
+  async editor({ check, S }) {
+    await editor(check, S, 'desktop');
+    await editor(check, S, 'phone');
+  },
+  async signature({ check, S }) {
+    await signature(check, S, 'desktop');
+    await signature(check, S, 'phone');
   }
 };
 
