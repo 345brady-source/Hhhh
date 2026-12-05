@@ -28,7 +28,17 @@
 //            --brand-fill; one value above each column (the latest only on the phone), each the label's amount for that
 //            column in charts.js compact form; one 1px --color-ink baseline; no gridlines, tick labels or axis box; column
 //            labels Ysabeau SC 12px; focus, ArrowLeft, ArrowLeft, ArrowRight move the tooltip with the base tree's texts
-//   pages    (filled in by Task 3)
+//   pages    diy.html: Documents and Updates each a list panel (rows on 1px dotted --color-rule-dot rules, the last
+//            without; titles Brygada 1918 16px; dates Ysabeau SC 14px --color-ink-3); Account and preferences as sections
+//            in panels, heads on a 1px --color-rule line, rows on dotted rules, no panel inside a panel, the appearance
+//            setting present, choice rows bordered (--color-edge), 44px or taller, --radius-inner, the selected one ringed
+//            in --brand-fill; sign-in: the form in one panel (the only one), the plate at its right on the desktop; the
+//            tax document link (#taxdoc-<token>) and the co-investor link (#co-<token>), no server: the message a panel;
+//            sign-in, taxdoc and co: words and actions equal the base tree's (lib18.record, screens18.compare with no
+//            rule). index.html: subscribe-<id> (the first offering set to raising, as SAME SCREENS does): terms,
+//            documents and the form each a panel; fields 40px (44px on the phone) with 16px text; labels 14px 600.
+//            Phone: the document 390px wide. Screenshots also at 768x1024 (Home, Investments, Distributions, Documents,
+//            Account, sign-in; not measured)
 //   garish   (W-5) the firm's primary set to #39FF14 in the frame (NS.brand.apply), on the desktop and the phone: on
 //            Home, Investments and Distributions --brand-fill computes exactly #377B2F; no element filled with it (background,
 //            gradient or svg fill; chart columns and hold rules included) is both taller than 48px and wider than 24px;
@@ -56,7 +66,8 @@ L.describeShots([
   [/^home-desktop-full\.png$/, 'Investor Home at 1280 wide, full length: main column and side column (this tree)'],
   [/^home-phone\.png$/, 'Investor Home on the phone (390x844): the top of the page (this tree)'],
   [/^home-phone-full\.png$/, 'Investor Home on the phone, full length: Portfolio ladder, 2x2 figures, side column below (this tree)'],
-  [/^base-home-(desktop|phone)-full\.png$/, 'Investor Home, full length, on the start commit (before this plan)']
+  [/^base-home-(desktop|phone)-full\.png$/, 'Investor Home, full length, on the start commit (before this plan)'],
+  [/^(investments|one-investment|portfolio|distributions|documents|updates|account|preferences|sign-in|taxdoc|co|subscribe|garish-home|overview)-(desktop|phone|tablet)(-full)?\.png$/, 'An investor page in the regal look (this tree); desktop 1280x800, phone 390x844, tablet 768x1024; -full is the whole length']
 ]);
 
 /* ---------- trees ---------- */
@@ -608,7 +619,218 @@ async function garishPart(check, S, size) {
   }
 }
 
-const todo = (name) => async ({ check }) => check(`${name}: written by a later task of plan 18-07`, false, 'not written yet');
+/* ---------- pages (Task 3) ---------- */
+// diy.html: Documents, Updates, Account, preferences, sign-in, a tax document link and a co-investor link (both with no
+// server: their message page); index.html: subscribe-<id>, the managed edition's form (the self-serve edition's subscribe
+// page is a box with one button). The first offering is set to raising on both trees, as SAME SCREENS does.
+const DIY_PAGES = ['documents', 'updates', 'account', 'preferences', 'sign-in', 'taxdoc', 'co'];
+const WORDS = ['sign-in', 'taxdoc', 'co'];
+const TOKEN = { taxdoc: 'taxdoc-Lk7Qm2Wp9Xr4Tz8N', co: 'co-q7w2e9r4t1y8u3i6' };
+const raising = (fr) =>
+  T.ws(fr, (w) => {
+    const o = w.offerings.find((x) => x.status === 'Raising') || w.offerings[0];
+    o.status = 'Raising';
+    return o.id;
+  });
+async function pageRoute(fr, screen) {
+  if (TOKEN[screen]) {
+    await go(fr, TOKEN[screen], 700);
+    // taxlink.js loads after the page (taxdocs-ui.js) and renders its screen once it is in
+    await fr.waitForTimeout(screen === 'taxdoc' ? 1500 : 300);
+    return;
+  }
+  await go(fr, screen);
+}
+/** The screen's words and actions (lib18.record over the view, the frame excluded), compared with the base tree's. */
+const recordAt = (fr, key, size) => X.record(fr, { key, size, wait: 300 });
+function measurePage(arg) {
+  const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const squash = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const edge = (s, k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`;
+  const rp = parseFloat(arg.radiusPanel);
+  const panelish = (el) => {
+    const s = getComputedStyle(el);
+    const sides = ['top', 'right', 'bottom', 'left'].every((k) => s.getPropertyValue(`border-${k}-width`) === '1px' && s.getPropertyValue(`border-${k}-style`) !== 'none');
+    return sides && Math.abs(parseFloat(s.borderTopLeftRadius) - rp) < 0.5 && !!s.boxShadow && s.boxShadow !== 'none';
+  };
+  const main = document.querySelector('#main') || document.querySelector('#view');
+  const inPanel = (el) => {
+    for (let a = el; a && a !== document.body; a = a.parentElement) if (panelish(a)) return true;
+    return false;
+  };
+  const font = (el) => {
+    if (!el) return null;
+    const s = getComputedStyle(el);
+    return { family: s.fontFamily, size: s.fontSize, weight: s.fontWeight, color: s.color, text: squash(el.textContent).slice(0, 40) };
+  };
+  const panels = Array.from(main.querySelectorAll('*')).filter((el) => vis(el) && panelish(el));
+  const out = {
+    panels: panels.map((p) => `${p.tagName.toLowerCase()}.${String(p.className).trim().replace(/\s+/g, '.')}`),
+    nested: panels.filter((p) => {
+      for (let a = p.parentElement; a && a !== main.parentElement; a = a.parentElement) if (panelish(a)) return true;
+      return false;
+    }).map((p) => String(p.className)),
+    sw: document.documentElement.scrollWidth
+  };
+  // a list row's rule: the row's own bottom border when it has one (a stacked row on the phone), else its first cell's
+  const ruleOf = (row) => {
+    const s = getComputedStyle(row);
+    if (parseFloat(s.borderBottomWidth) > 0) return edge(s, 'bottom');
+    const c = Array.from(row.children).find(vis);
+    return c ? edge(getComputedStyle(c), 'bottom') : edge(s, 'bottom');
+  };
+  if (arg.kind === 'documents') {
+    const sec = main.querySelector('section.sec[aria-label="Documents"]');
+    const rows = sec ? Array.from(sec.querySelectorAll('tbody tr')).filter(vis) : [];
+    out.list = { panel: !!sec && panelish(sec), rows: rows.map((tr) => ({ rule: ruleOf(tr), title: font(tr.querySelector('.doc-link')), date: font(tr.querySelector('td')) })) };
+  }
+  if (arg.kind === 'updates') {
+    const sec = main.querySelector('.feed');
+    const rows = sec ? Array.from(sec.querySelectorAll('.post')).filter(vis) : [];
+    out.list = { panel: !!sec && panelish(sec), rows: rows.map((p) => ({ rule: ruleOf(p), title: font(p.querySelector('h2')), date: font(p.querySelector('.post-date')) })) };
+  }
+  if (arg.kind === 'account' || arg.kind === 'preferences') {
+    const secs = Array.from(main.querySelectorAll('.sec')).filter(vis).filter((s) => !s.parentElement.closest('.sec'));
+    out.sections = secs.map((s) => {
+      const head = s.querySelector('.sec-head');
+      const rows = Array.from(s.querySelectorAll('.terms > div')).filter(vis);
+      return { name: squash((head || {}).textContent).slice(0, 40), panel: panelish(s), head: head ? edge(getComputedStyle(head), 'bottom') : null, rows: rows.map((r, i) => ({ last: i === rows.length - 1, rule: edge(getComputedStyle(r), 'bottom') })) };
+    });
+    const ap = Array.from(main.querySelectorAll('input[name="appearance"]'));
+    out.appearance = { count: ap.length, inPanel: ap.length > 0 && ap.every(inPanel) };
+    out.choices = Array.from(main.querySelectorAll('.choice-row')).filter(vis).map((r) => {
+      const s = getComputedStyle(r);
+      const inp = r.querySelector('input');
+      return { text: squash(r.textContent).slice(0, 30), checked: !!inp && inp.checked, h: Math.round(r.getBoundingClientRect().height * 10) / 10, sides: ['top', 'right', 'bottom', 'left'].map((k) => edge(s, k)), radius: s.borderTopLeftRadius, ring: s.boxShadow };
+    });
+  }
+  if (arg.kind === 'subscribe') {
+    const ctl = Array.from(main.querySelectorAll('.field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .field select, .field textarea')).filter(vis);
+    out.fields = ctl.map((c) => ({ id: c.id, h: Math.round(c.getBoundingClientRect().height * 10) / 10, size: getComputedStyle(c).fontSize }));
+    out.labels = Array.from(main.querySelectorAll('.field > span:first-child')).filter(vis).map(font);
+    out.form = main.querySelector('.sub-form') ? panelish(main.querySelector('.sub-form')) : null;
+    out.secs = Array.from(main.querySelectorAll('.sec')).filter(vis).map(panelish);
+  }
+  if (arg.kind === 'sign-in') {
+    const card = main.querySelector('.auth-card');
+    const art = main.querySelector('.auth-art');
+    const r = (el) => (vis(el) ? el.getBoundingClientRect() : null);
+    const cr = r(card);
+    const ar = r(art);
+    out.auth = { card: !!card && panelish(card), form: !!card && !!card.querySelector('form.auth-form'), art: ar ? { left: ar.left, top: ar.top, bottom: ar.bottom } : null, cardBox: cr ? { right: cr.right, top: cr.top, bottom: cr.bottom } : null };
+  }
+  if (arg.kind === 'taxdoc' || arg.kind === 'co') {
+    const box = main.querySelector('.ivf-msg');
+    out.msg = { panel: !!box && panelish(box), text: squash((box || {}).textContent).slice(0, 80) };
+  }
+  return out;
+}
+async function pagesPart(check, S, size) {
+  const tag = `pages ${size}`;
+  const B = await base();
+  const baseRec = {};
+  {
+    const { A, fr } = await openAs(S, size, B);
+    try {
+      for (const sc of WORDS) {
+        await pageRoute(fr, sc);
+        baseRec[sc] = await recordAt(fr, sc, size);
+      }
+    } finally {
+      await A.context.close();
+    }
+  }
+  const { A, fr } = await openAs(S, size, here(S));
+  try {
+    const want = await tokens(fr, COLORS);
+    const dot = `1px dotted ${want['--color-rule-dot']}`;
+    const rule1 = `1px solid ${want['--color-rule']}`;
+    const SC = /^"?Ysabeau SC"?/;
+    const BRY = /^"?Brygada 1918"?/;
+    const noRule = (r) => /^0px /.test(r) || / none /.test(r);
+    for (const sc of DIY_PAGES) {
+      await pageRoute(fr, sc);
+      const at = `${tag} ${TOKEN[sc] ? `#${sc}-<token>` : sc}`;
+      await shots(A, fr, `${sc}-${size}`);
+      await saveDom(fr, `${sc}-${size}`);
+      const m = await fr.evaluate(measurePage, { kind: sc, radiusPanel: want.radiusPanel });
+      check(`${at}: no panel inside a panel`, m.nested.length === 0, m.nested);
+      if (m.list) {
+        const rows = m.list.rows;
+        check(`${at}: a list panel with its rows (${rows.length})`, m.list.panel && rows.length >= 2, { panel: m.list.panel, rows: rows.length });
+        const badRule = rows.filter((r, i) => (i === rows.length - 1 ? !noRule(r.rule) : r.rule !== dot));
+        check(`${at}: rows on 1px dotted --color-rule-dot rules, the last row without`, badRule.length === 0, badRule.slice(0, 3).map((r) => r.rule));
+        const badTitle = rows.filter((r) => !(r.title && BRY.test(r.title.family) && r.title.size === '16px'));
+        check(`${at}: titles in Brygada 1918 16px`, badTitle.length === 0, badTitle.slice(0, 3).map((r) => r.title));
+        const badDate = rows.filter((r) => !(r.date && SC.test(r.date.family) && r.date.size === '14px' && r.date.color === want['--color-ink-3']));
+        check(`${at}: dates in Ysabeau SC 14px --color-ink-3`, badDate.length === 0, badDate.slice(0, 3).map((r) => r.date));
+      }
+      if (m.sections) {
+        const secs = m.sections;
+        check(`${at}: settings sections (${secs.length}) each a panel with its head on a 1px --color-rule line`, secs.length >= (sc === 'account' ? 4 : 1) && secs.every((s) => s.panel && s.head === rule1), secs.map((s) => ({ name: s.name, panel: s.panel, head: s.head })));
+        const rows = secs.flatMap((s) => s.rows);
+        const badRows = rows.filter((r) => (r.last ? !noRule(r.rule) : r.rule !== dot));
+        check(`${at}: the sections' rows (${rows.length}) ruled with 1px dotted --color-rule-dot, the last of each without`, (sc !== 'account' || rows.length >= 4) && badRows.length === 0, badRows.slice(0, 3));
+        check(`${at}: the appearance setting is present, in a panel`, m.appearance.count === 3 && m.appearance.inPanel, m.appearance);
+        const ch = m.choices;
+        const edgeSide = `1px solid ${want['--color-edge']}`;
+        const ringSide = `1px solid ${want['--brand-fill']}`;
+        const badCh = ch.filter((c) => !(c.h >= 44 - 0.05 && c.radius === want.radiusInner && c.sides.every((x) => x === (c.checked ? ringSide : edgeSide)) && (!c.checked || c.ring.indexOf(want['--brand-fill']) >= 0)));
+        check(`${at}: choice rows (${ch.length}) bordered, 44px or taller, --radius-inner, the selected one ringed in --brand-fill`, ch.length >= 3 && ch.some((c) => c.checked) && badCh.length === 0, badCh.slice(0, 3));
+      }
+      if (m.auth) {
+        const a = m.auth;
+        check(`${at}: the sign-in form is in one panel (.auth-card), the only panel on the page`, a.card && a.form && m.panels.length === 1, { card: a.card, form: a.form, panels: m.panels });
+        if (size === 'desktop') check(`${at}: the plate (or the firm's image) beside the panel, at its right`, !!a.art && !!a.cardBox && a.art.left >= a.cardBox.right && a.art.top < a.cardBox.bottom && a.art.bottom > a.cardBox.top, a);
+      }
+      if (m.msg) check(`${at}: the message is a panel (.ivf-msg)`, m.msg.panel, m.msg);
+      if (WORDS.indexOf(sc) >= 0) {
+        const rec = await recordAt(fr, sc, size);
+        const res = X.S18.compare(baseRec[sc], rec, { rules: [] });
+        check(`${at}: words and actions equal the base tree's${res.ok ? '' : ` :: ${X.S18.line('pages', sc, res)}`}`, res.ok, res.ok ? null : res.diffs.slice(0, 3));
+      }
+      if (size === 'phone') check(`${at}: the document is 390px wide`, m.sw === 390, m.sw);
+    }
+    if (size === 'desktop') {
+      // the owner's set at 768 (tablet): screenshots only
+      const vp = A.page.viewportSize();
+      await A.page.setViewportSize({ width: 768, height: 1024 });
+      for (const sc of ['overview', 'investments', 'distributions', 'documents', 'account', 'sign-in']) {
+        await pageRoute(fr, sc);
+        await shots(A, fr, `${sc}-tablet`);
+      }
+      await A.page.setViewportSize(vp);
+    }
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+  // the managed edition's subscribe form
+  {
+    const { A, fr } = await openAs(S, size, here(S), { page: 'index.html' });
+    try {
+      const want = await tokens(fr, COLORS);
+      const oid = await raising(fr);
+      await go(fr, `subscribe-${oid}`);
+      const at = `${tag} subscribe-<id> (index.html)`;
+      await shots(A, fr, `subscribe-${size}`);
+      await saveDom(fr, `subscribe-${size}`);
+      const m = await fr.evaluate(measurePage, { kind: 'subscribe', radiusPanel: want.radiusPanel });
+      check(`${at}: the terms, the documents and the form each a panel, none inside another`, m.form === true && m.secs.length >= 2 && m.secs.every(Boolean) && m.nested.length === 0, { form: m.form, secs: m.secs, nested: m.nested });
+      const hWant = size === 'phone' ? 44 : 40;
+      const badF = m.fields.filter((f) => Math.abs(f.h - hWant) > 0.5 || f.size !== '16px');
+      check(`${at}: fields (${m.fields.length}) ${hWant}px tall with 16px text`, m.fields.length >= 2 && badF.length === 0, badF);
+      const badL = m.labels.filter((l) => !(l.size === '14px' && l.weight === '600'));
+      check(`${at}: field labels (${m.labels.length}) 14px 600`, m.labels.length >= 2 && badL.length === 0, badL.slice(0, 3));
+      if (size === 'phone') check(`${at}: the document is 390px wide`, m.sw === 390, m.sw);
+      check(`${at}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+      check(`${at}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+    } finally {
+      await A.context.close();
+    }
+  }
+}
 
 const parts = {
   async home({ check, S }) {
@@ -620,7 +842,9 @@ const parts = {
   async chart({ check, S }) {
     for (const size of SIZES) await chartPart(check, S, size);
   },
-  pages: todo('pages'),
+  async pages({ check, S }) {
+    for (const size of SIZES) await pagesPart(check, S, size);
+  },
   async garish({ check, S }) {
     for (const size of SIZES) await garishPart(check, S, size);
   }
