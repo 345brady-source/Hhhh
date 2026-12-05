@@ -20,7 +20,8 @@
 //   flows-desktop     diy-start; join-<id> for an open offering; the field editor on the sample agreement; the report builder
 //                     with a starter template; a new invitation walked step by step (each step recorded before it is
 //                     filled, filled the same way on both trees), the W-9 signing view, the agreement signing view and
-//                     the done page; the activation page; the bank update page; the e-sign sender list and the envelope
+//                     the done page; the activation page; the bank update page; the e-sign sender list and the envelope;
+//                     the investor's own portal signing view (sign-<id>) for a later agreement from the firm (18-04)
 //   flows-phone       the same on the phone
 //   dialogs-desktop   every DIALOGS row (screens18.js) on every edition it names: set up, opened, recorded, closed by its
 //                     X; the table is compared with `grep -o "U.dialog(" assets/js/*.js` at run time
@@ -462,6 +463,24 @@ function flowsWalk() {
         await route(W, `console-envelope-${env}`);
         await rec(W, 'e-sign envelope');
       } else miss(W, 'e-sign envelope', 'the invitation left no agreement envelope');
+      // the investor's own signing view in the portal (sign-<id>; plan 18-04, 18-CONTEXT "After 18-01" (a)): a later
+      // agreement from the firm for the investor the invitation made, as phase 4's signing-step.js makes it
+      await asRole(W, 'investor', who.investorId);
+      const env2 = await ev(W, (a) => (() => {
+        const NS = window.CVPortal;
+        const ws = NS.state.ws;
+        const tpl = NS.esign.subscriptionTemplate(ws, a.off);
+        if (!tpl) return '';
+        const e = NS.esign.createFromTemplate(ws, tpl.id, { investorId: a.inv, offeringId: a.off, title: 'Subscription Agreement - additional commitment', prefill: {}, quiet: true });
+        NS.app.save(true);
+        return (e || {}).id || '';
+      })(), { inv: who.investorId, off: ag.offeringId });
+      if (env2) {
+        await route(W, `sign-${env2}`);
+        const drawn = await W.fr.waitForSelector('.es-doc-sign .es-page img', { timeout: 30000 }).then(() => true, () => false);
+        if (drawn) await rec(W, 'investor sign-<id>');
+        else miss(W, 'investor sign-<id>', 'the portal signing view drew no page');
+      } else miss(W, 'investor sign-<id>', 'no envelope could be made from the subscription template');
     }
   };
 }
