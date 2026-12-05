@@ -1,0 +1,25 @@
+[
+ {
+  "shape": "instrument ledger",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/chromatic-amber",
+  "hero": "stacked",
+  "nav": "floating bar",
+  "footer": "deepest step mast",
+  "imagery": "monochrome photos",
+  "entry": "redesign",
+  "sections": [
+   "hero",
+   "statement",
+   "features",
+   "offerings",
+   "office",
+   "footer"
+  ],
+  "signature": "measured mono figures in hairline panels",
+  "waived": [],
+  "prompt": "Goodfellow full redesign v6",
+  "date": "2026-11-29",
+  "mode": "build"
+ }
+]
