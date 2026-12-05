@@ -119,3 +119,22 @@ MOBILE SYNC: PASS (cases run: 3)
 Sponsor-staff console (index.html, role sponsor, scratchpad probe-sponsor.js, light and dark): ink on --cv-accent 5.87 / 5.20 / 5.51 / 11.35 and on the hover 7.96 / 7.21 / 7.53 / 13.67 for #006C95, #39FF14, #FFD400, #6B1E2E; --cv-ink on --cv-accent-soft 13.19 to 15.08.
 
 Picker layout measured before any CSS change (scratchpad probe-picker.js): 1280: 6 equal columns of 87.7px, every cell 76px tall, no label cut, nothing past the panel; 390 phone: 3 equal columns of 102.7px, 76px tall, no label cut, page 390px wide. The .cs-mark rules already meet every condition of Task 2 step 3, so they are unchanged.
+
+### Task 3: OWN FONTS in full (O/fonts.txt)
+
+```
+FAIL diy-desktop no page or console error :: ["console: Permissions policy violation: focus-without-user-activation is not allowed in this document."]
+FAIL diy-phone no page or console error :: ["console: Permissions policy violation: focus-without-user-activation is not allowed in this document."]
+FAIL portal-desktop no page or console error :: ["console: Permissions policy violation: focus-without-user-activation is not allowed in this document."]
+FAIL portal-phone no page or console error :: ["console: Permissions policy violation: focus-without-user-activation is not allowed in this document."]
+OWN FONTS: FAIL (parts run: 9) - diy-desktop, diy-phone, portal-desktop, portal-phone
+PASS lines: 979
+PASS diy-desktop brygada: brand.js FONTS.brygada.css names brygada-1918, ysabeau-office, ysabeau-sc
+PASS diy-desktop brygada: its stylesheets are linked from <origin>/assets/fonts and loaded
+PASS diy-desktop brygada: Brygada 1918 and Ysabeau Office load at every weight for 'Aa' and 'Łł' (latin and latin-ext faces, all loaded)
+PASS diy-desktop brygada: 'Łł' is drawn from the latin-ext face (its own unicode-range)
+PASS diy-desktop brygada: document.fonts.check for Brygada 1918 is true
+PASS diy-desktop brygada: on this Latin-only page no vietnamese, cyrillic or greek file was received (unicode-range works)
+```
+
+Each of the four FAIL lines is only the console message "Permissions policy violation: focus-without-user-activation is not allowed in this document." The same part on the start commit e6e89912 (a detached copy, no 18-03 change) fails with exactly that message (O/fonts-base.txt: `FAIL diy-desktop no page or console error`, `OWN FONTS: FAIL (parts run: 1) - diy-desktop`). Before the CHOICES row was added, diy-desktop also failed "the Typeface choices are the table's" (O/fonts-before-fix.txt), which the row fixes.
