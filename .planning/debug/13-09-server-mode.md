@@ -32,6 +32,31 @@ started: seen once, on the 13-09 tree
   found: every condition on snap.invitation and snap.investor holds in the printed detail. The remaining conditions are `!!snap.offering`, no '7318' anywhere in JSON.stringify(snap), and no /routing|"account"|tinLast4/ anywhere in it; these cover parts of the snapshot the detail did not print.
   implication: the failing condition is in the unprinted part of the snapshot (offering or other top-level keys)
 
+- timestamp: 2026-12-05
+  checked: the part harness (lib.js runParts)
+  found: a part that passed under the same tree key is not run again: the rerun prints "KEPT <part>" and the stored lines. A failed part always reruns, so the reruns after the gate16 failure were real runs. For repeated runs here every run needs GATE_FRESH=1. The failed-part copy (<OUT>.failed-parts/...) of the gate16 failure no longer exists anywhere on disk (find over / found none), so the unprinted snapshot of that run is lost.
+  implication: repeat counts must use GATE_FRESH=1, or they count one run many times
+
+- timestamp: 2026-12-05
+  checked: the full snapshot the device receives (GET /v1/invite), dumped from the include-tax part (env-gated debug line, not to be committed), 2 fresh runs on the 13-09 tree
+  found: top-level keys id, status, stepKey, stepLabel, stepIndex, stepCount, sentAt, openedAt, completedAt, expiresAt, workspace, serverUrl, firm, investor, offering, invitation, verification, esign. Values that change between runs: id (ivt_ + 12 base62 chars), the ISO times, serverUrl (http://127.0.0.1:<port>), esign.template.sha256 (64 hex digits) and 6 base64 characters of esign.pdf (40876 chars). The PDF differs between runs only in its /CreationDate and /ModDate (putting run 0's date into run 1's bytes gives run 0's SHA-256 exactly).
+  implication: random digit strings that can hold '7318' by chance: the template's SHA-256 (about 61/65536 = 0.09% per run), the port (37318, 47318 or 57318: about 1 in 10,000), the base64 near the date (negligible)
+
+- timestamp: 2026-12-05
+  checked: the failing run's agreement PDF, rebuilt: the failing run's invitation expired 2026-12-28T00:22:54.347Z, so it was sent 2026-11-28T00:22:54Z. Run 0's PDF bytes with the date set to every second from 00:15:00 to 00:22:55 on 2026-11-28, SHA-256 and base64 searched for '7318'
+  found: no second in that window gives '7318' in the SHA-256 or in the base64
+  implication: if the failing run's PDF matched this tree's (same sample offering, same Chromium), the template hash did not cause the failure. Caveat: the gate16 run was in an earlier container; if its Chromium rendered different bytes, this test does not apply.
+
+- timestamp: 2026-12-05
+  checked: phase 4 lib.js agreementPdf (used by setupPortal)
+  found: the agreement PDF is made once per process (`if (pdfB64) return pdfB64`). In a full SERVER MODE run (the gate runs all 15 parts in one process, include-tax last), the PDF, its CreationDate and so esign.template.sha256 come from the first part's setup, minutes before include-tax sends its invitation. The 8-minute window above is therefore too short.
+  implication: widen the window to cover a whole SERVER MODE run under gate load
+
+- timestamp: 2026-12-05
+  checked: same rebuild, every second from 2026-11-27T21:00:00Z to 2026-11-28T00:22:55Z (12,176 seconds)
+  found: 8 seconds give a template SHA-256 holding '7318' (0.066%, the expected 61/65536). The nearest is 2026-11-28T00:13:10Z, 9 min 44 s before the failing part sent its invitation: sha256 9f5f3f4ab057c6e0ed74173d83e6ea2cf4426689f73183cef385f489b3d5c3b9 ("...89f7318 3cef..."). The next earlier ones are 23:44:22 (38 min before) and 23:25:33.
+  implication: if SERVER MODE's first part set up its portal at 00:13:10 in gate16 run 1 (a 15-part run taking ~9.7 min under gate load), the template hash held '7318' and the check's `sj.indexOf('7318') < 0` failed by chance. Test: time a full SERVER MODE run here, first-part PDF date to include-tax send.
+
 ## Resolution
 
 root_cause:
