@@ -47,3 +47,30 @@ MOBILE SYNC: PASS (cases run: 3)
 ```
 Extra measurement (scratchpad probe2.js): brand.js's 24 bodies compared with mockups/marks.js for 5 letter inputs x 2 faces,
 plus the five old keys: 245 bodies, 0 differences.
+
+### Task 2 RED (O/red-2.txt, the tree Task 1 left; 57 FAIL lines, selection below)
+
+```
+FAIL fill #39FF14: --brand-fill undefined is the spec's #377B2F exactly
+FAIL fill #39FF14: --brand-fill-ink undefined on it 0.00:1 >= 4.5:1, the better of white and ink :: {"r":0,"other":0}
+FAIL fill #39FF14: the hue is kept within 2 degrees (999.00) :: 999
+FAIL radii RADII.soft: panel undefined, control undefined :: {"sm":8,"md":12,"lg":12,"card":22,"inner":12,"pill":"999px","label":"Soft"}
+FAIL radii RADII.sharp: panel undefined, control undefined :: {"sm":2,"md":3,"lg":4,"card":4,"inner":3,"pill":"3px","label":"Sharp"}
+FAIL radii RADII.round: panel undefined, control undefined :: {"sm":8,"md":12,"lg":12,"card":22,"inner":12,"pill":"999px","label":"Round"}
+FAIL radii sharp: the investor portal's --radius-panel 4px and --radius-inner 10px (want 4px, 2px) :: {"root":{"panel":"4px","inner":"10px"},"pt":{"panel":"4px","inner":"10px"}}
+FAIL radii round: the investor portal's --radius-panel 22px and --radius-inner 10px (want 22px, 999px) :: {"root":{"panel":"22px","inner":"10px"},"pt":{"panel":"22px","inner":"10px"}}
+FAIL pair FONTS' first key is brygada :: ["funnel","hanken","serif","plex","franklin","manrope"]
+FAIL pair TENANT_TEMPLATE.font is 'brygada' :: funnel
+FAIL pair the samples that stored 'funnel' store 'brygada'; every other sample keeps the start tree's font :: [{"id":"kestrel-bay","was":"funnel","now":"funnel"},{"id":"pellbrook","was":"funnel","now":"funnel"}]
+FAIL pair Kestrel Bay investor Home 1280: body text computes a font-family starting "Ysabeau Office" ("Funnel Sans", ui-sans-serif, system-ui, sans-serif) :: {"body":"\"Funnel Sans\", ui-sans-serif, system-ui, sans-serif","pt":"\"Funnel San
+FAIL pair Kestrel Bay investor Home 1280: the h1 ("Davis Family Trust") computes a font-family starting "Brygada 1918" :: "Funnel Display", ui-sans-serif, system-ui, sans-serif
+FAIL report #39FF14: only brand-fill and brand-fill-ink are new (light: ; dark: ; paper: ) :: ["light: ","dark: ","paper: "]
+MEASURE Kestrel Bay #006C95/#77B6CA: --mark-p #006C95 on #F3F5F8 5.37:1 (spec 5.12), dark --mark-p #639AB9 on #0D1B2A 5.68:1 (spec 6.03)
+PASS contrast Kestrel Bay: --mark-p 5.37:1 on #F3F5F8 and dark --mark-p 5.68:1 on #0D1B2A, each 3:1 or more
+MEASURE Harbor Ridge #6B1E2E/#B08D57: --mark-p #6B1E2E on #F3F5F8 10.39:1 (spec 9.9), dark --mark-p #B3757C on #0D1B2A 4.76:1 (spec 5.06)
+PASS contrast Harbor Ridge: --mark-p 10.39:1 on #F3F5F8 and dark --mark-p 4.76:1 on #0D1B2A, each 3:1 or more
+BRAND MARKS: FAIL (cases run: 5) - fill, radii, pair, report
+NOTE start tree: commit e6e89912e1dd (the parent of the commit that added this check; neither P18_BASE nor P18_BASE_COMMIT set)
+```
+
+Case contrast PASSES on the tree Task 1 left (the plan says all five fail): --mark-p is an existing token that this plan must not change (spec "existing tokens keep their values"), and every new mark draws its silhouette in c.p, so the property already holds; a RED failure would have to be contrived. Recorded as a deviation.
