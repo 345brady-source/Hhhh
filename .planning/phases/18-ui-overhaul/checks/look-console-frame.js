@@ -26,6 +26,8 @@
 //            then the bell, then the menu's first item, in the order they are seen; .help-entry shows a 2px solid outline in
 //            --color-focus-night offset 2px, with no transition on it; Enter and Space each open the Help dialog and Escape
 //            closes it with focus back on .help-entry; with prefers-reduced-motion every frame transition is 0.01ms or less
+// LOOK18_DOM=<folder>: each part also saves the page (the frame's HTML) of the console Overview and Investors it measures, at
+// its size, as <folder>/<edition>-<route>-<size>.html (the managed part saves index.html at 1280 and 390), for sloplint18.
 //   NODE_PATH=$(npm root -g) node look-console-frame.js [--only desktop,phone,managed,keys]
 // The last line is "CONSOLE FRAME: PASS (parts run: N)" or "CONSOLE FRAME: FAIL (parts run: N) - <failed parts>".
 const X = require('./lib18.js');
@@ -123,6 +125,26 @@ const frame = (fr) =>
       darkTokens: { p: dark['mark-p'], a: dark['mark-a'], ink: dark['mark-ink'] }
     };
   });
+
+/** With LOOK18_DOM set: the console Overview and Investors of this frame saved at its size (the route it was on is restored). */
+async function saveDom(fr, edition, size) {
+  const dir = process.env.LOOK18_DOM;
+  if (!dir) return;
+  const fs = require('fs');
+  const path = require('path');
+  fs.mkdirSync(dir, { recursive: true });
+  const was = await fr.evaluate(() => window.CVPortal.state.route);
+  for (const route of ['console', 'console-investors']) {
+    await fr.evaluate((r) => window.CVPortal.app.go(r), route);
+    await fr.waitForFunction((r) => window.CVPortal.state.route === r && !!document.querySelector('.cs > .cs-nav nav a'), route, { timeout: 15000 });
+    await fr.waitForTimeout(300);
+    const file = path.join(dir, `${edition}-${route}-${size}.html`);
+    fs.writeFileSync(file, await fr.content());
+    console.log(`NOTE LOOK18_DOM saved ${file}`);
+  }
+  await fr.evaluate((r) => window.CVPortal.app.go(r), was);
+  await fr.waitForTimeout(300);
+}
 
 const near = (a, b, d) => Math.abs(a - b) <= (d === undefined ? 0.5 : d);
 
@@ -232,6 +254,7 @@ const parts = {
       if (f.mark) check('the generated mark is drawn in the firm\'s dark mark tokens', f.markTokens.p === f.darkTokens.p && f.markTokens.a === f.darkTokens.a && f.markTokens.ink === f.darkTokens.ink, f);
       check('the page is no wider than the window', f.win.sw <= f.win.w, f.win);
       await deskRail(check, A, fr, f);
+      await saveDom(fr, 'diy', '1280');
       check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
       check('zero requests left the origin', A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 5));
     } finally {
@@ -273,6 +296,7 @@ const parts = {
       const p = await rail(fr);
       check(`after the long page is scrolled (${Math.round(p.win.sy)}px) the strip is pinned at the top (${Math.round(p.menu.t)})`, p.win.sy > 400 && near(p.menu.t, 0, 1) && p.menu.b <= p.win.h, { menu: p.menu, sy: p.win.sy });
       check('the page is still exactly the window\'s width', p.win.sw === p.win.w, p.win);
+      await saveDom(fr, 'diy', '390');
       check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
       check('zero requests left the origin', A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 5));
     } finally {
@@ -318,6 +342,16 @@ const parts = {
       });
       check(`sponsor staff see the frame's primary in their firm's --brand-fill (${sp.primary})`, sp.role && sp.primary === sp.fill, sp);
       check('the bar stays navy for sponsor staff', sp.bar === tk['--color-night'], sp);
+      if (process.env.LOOK18_DOM) {
+        await T.sample(fr, { role: 'staff' });
+        await saveDom(fr, 'managed', '1280');
+        const ph = await consoleAt(S, 'phone', { page: 'index.html', role: 'staff' });
+        try {
+          await saveDom(ph.fr, 'managed', '390');
+        } finally {
+          await ph.A.context.close();
+        }
+      }
       check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
       check('zero requests left the origin', A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 5));
     } finally {
