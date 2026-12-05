@@ -57,3 +57,35 @@ ESIGN LOOK: PASS (parts run: 2)
 ```
 
 The restyle itself is in save commit e66546bc (save rule 2 commits uncommitted work after each edit round).
+
+## Task 2 RED (O/red-2.txt = the editor,signature run; long lines cut at 300 characters)
+
+```
+FAIL editor desktop: the editor's side sheets (aside.fe-rail, section.fe-stage, aside.fe-props) are --color-panel with a 1px solid --color-rule edge, in Ysabeau Office :: [{"el":"aside.fe-rail \"Fields for\nInvesto\"","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27,
+FAIL editor desktop: the toolbars (div.fe-bar, div.fe-tools) in Ysabeau Office; the selected field's toolbar --color-panel, a --color-rule edge, --radius-inner :: [{"el":"div.fe-tools","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)",
+FAIL editor desktop: the editor's controls (22) take --radius-inner (10px) :: [{"el":"button.es-tool \"Signature\"","radius":"999px"},{"el":"button.es-tool \"Initials\"","radius":"999px"},{"el":"button.es-tool \"Date signed\"","radius":"999px"},{"el":"button.es-tool \"Name\"","radius":"999px"},{"el"
+BOXES editor desktop 14
+FAIL editor desktop: the editor's 14 field boxes and Review markers (0 markers) each where the base tree draws them (within 0.5px of its page) :: []
+FAIL editor phone: the editor's side sheets (aside.fe-rail, section.fe-stage) are --color-panel with a 1px solid --color-rule edge, in Ysabeau Office :: [{"el":"aside.fe-rail \"Fields for\nInvesto\"","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rg
+FAIL editor phone: the toolbars (div.fe-bar, div.fe-tools) in Ysabeau Office; the selected field's toolbar --color-panel, a --color-rule edge, --radius-inner :: [{"el":"div.fe-tools","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0
+FAIL editor phone: the editor's controls (15) take --radius-inner (10px) :: [{"el":"button.es-signer.is-on \"Investor (each sub\"","radius":"999px"},{"el":"button.es-signer \"Co-investor (if an\"","radius":"999px"},{"el":"button.es-signer \"Kestrel Bay (count\"","radius":"999px"},{"el":"button.es-to
+BOXES editor phone 14
+FAIL editor phone: the editor's 14 field boxes and Review markers (0 markers) each where the base tree draws them (within 0.5px of its page) :: []
+FAIL signature desktop: the dialog is a panel at elevation 2: --color-panel, a 1px solid --color-rule edge, --radius-panel (22px), --shadow-pop :: {"bg":"rgb(244, 243, 239)","edge":["0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)"],"radius":
+FAIL signature phone: the dialog is a panel at elevation 2: --color-panel, a 1px solid --color-rule edge, --radius-panel (22px), --shadow-pop :: {"bg":"rgb(244, 243, 239)","edge":["0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)","0px none rgb(14, 31, 44)"],"radius":"2
+ESIGN LOOK: FAIL (parts run: 2) - editor, signature
+```
+
+That run showed 0 Review markers on both trees (the one marked field, tf-name, is too low for the word to be drawn), so the editor part marks the signature line too; rerun of editor alone (O/red-2b.txt):
+
+```
+FAIL editor desktop: the editor's side sheets (aside.fe-rail, section.fe-stage, aside.fe-props) are --color-panel with a 1px solid --color-rule edge, in Ysabeau Office :: [{"el":"aside.fe-rail \"Fields for\nInvesto\"","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27,
+FAIL editor desktop: the toolbars (div.fe-bar, div.fe-tools) in Ysabeau Office; the selected field's toolbar --color-panel, a --color-rule edge, --radius-inner :: [{"el":"div.fe-tools","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)",
+FAIL editor desktop: the editor's controls (23) take --radius-inner (10px) :: [{"el":"button.es-tool \"Signature\"","radius":"999px"},{"el":"button.es-tool \"Initials\"","radius":"999px"},{"el":"button.es-tool \"Date signed\"","radius":"999px"},{"el":"button.es-tool \"Name\"","radius":"999px"},{"el"
+BOXES editor desktop 15
+FAIL editor phone: the editor's side sheets (aside.fe-rail, section.fe-stage) are --color-panel with a 1px solid --color-rule edge, in Ysabeau Office :: [{"el":"aside.fe-rail \"Fields for\nInvesto\"","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rg
+FAIL editor phone: the toolbars (div.fe-bar, div.fe-tools) in Ysabeau Office; the selected field's toolbar --color-panel, a --color-rule edge, --radius-inner :: [{"el":"div.fe-tools","bg":"rgb(255, 255, 255)","edge":["0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0px none rgb(15, 27, 42)","0
+FAIL editor phone: the editor's controls (15) take --radius-inner (10px) :: [{"el":"button.es-signer.is-on \"Investor (each sub\"","radius":"999px"},{"el":"button.es-signer \"Co-investor (if an\"","radius":"999px"},{"el":"button.es-signer \"Kestrel Bay (count\"","radius":"999px"},{"el":"button.es-to
+BOXES editor phone 15
+ESIGN LOOK: FAIL (parts run: 1) - editor
+```
