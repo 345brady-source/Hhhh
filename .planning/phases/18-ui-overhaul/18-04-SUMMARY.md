@@ -89,3 +89,24 @@ FAIL editor phone: the editor's controls (15) take --radius-inner (10px) :: [{"e
 BOXES editor phone 15
 ESIGN LOOK: FAIL (parts run: 1) - editor
 ```
+
+## Task 2 verify (O/t2.txt: tail -n 4 and the BOXES lines; the verify command printed VERIFY2-OK)
+
+```
+BOXES w9 desktop 2
+BOXES agreement desktop 14
+BOXES countersign desktop 14
+BOXES envelope desktop 14
+BOXES w9 phone 2
+BOXES agreement phone 14
+BOXES countersign phone 14
+BOXES envelope phone 14
+BOXES editor desktop 15
+BOXES editor phone 15
+PASS signature phone: the six styles (formal Pinyon Script, flowing Mrs Saint Delafield, casual Caveat, quick Nothing You Could Do, neat Bad Script, bold Mr Dafoe) in the faces --es-hand-* names, as o
+PASS signature phone: the two inks are #15357E and #17191D as on the base tree (rgb(21, 53, 126), rgb(23, 25, 29))
+NOTE the tree changed while part signature ran; its result is not kept for a rerun
+ESIGN LOOK: PASS (parts run: 4)
+```
+
+After that run the signature dialog head took the panel surface and rule (save commit after 4d8a1576); the closing gate reruns ESIGN LOOK on the final tree.
