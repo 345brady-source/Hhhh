@@ -1,8 +1,8 @@
 ---
-status: fixing
+status: awaiting_human_verify
 trigger: "~15 gate steps fail only on 'no script error in the browser' / 'no uncaught error in the frame' because the console prints `Permissions policy violation: focus-without-user-activation is not allowed in this document.` (new container, Chromium /opt/pw-browsers/chromium-1243; same code passed in the previous container)"
 created: 2026-12-05T19:30:00Z
-updated: 2026-12-05T19:30:00Z
+updated: 2026-12-05T20:50:00Z
 ---
 
 ## Current Focus
@@ -16,7 +16,7 @@ reasoning_checkpoint:
   falsification_test: "a listed check whose violation count differs from its refused-toTop count, or a check step that asserts focus and fails, would show another call site or a real UX effect"
   fix_rationale: "the refused calls cannot be made to succeed by product code (only the host's allow attribute can) and refusing them is the browser protecting the host page from focus theft; no step a person takes loses its focus move. So the console line reports a harmless refusal, and the shared collector (one place, used by all 15 checks) tolerates that one exact line, anchored, while every other console error and pageerror still fails"
   blind_spots: "the real claude.ai iframe's sandbox/allow attributes are not recorded in the repo and cannot be reached here; WebKit (the owner's iPhone, Claude app) cannot be run here (only Chromium installed); if the real host is Chromium with allow=focus-without-user-activation, the line never appears there at all"
-next_action: add the exact-line filter to 06 checks/lib.js open(), rerun selftest GREEN and several listed checks
+next_action: caller/owner review; the real claude.ai frame attributes and WebKit behaviour remain unmeasured (blind spots)
 tdd: selftest console-filter-selftest.js RED on unchanged lib.js (below)
 
 ## Symptoms
@@ -132,3 +132,25 @@ started: new container (Chromium 158.0.8127.88, chromium-1243)
     FAIL others: still collected - "wrapped: Permissions policy violation: focus-without-user-activation is" :: [...]
     CONSOLE FILTER SELFTEST: FAIL (3 of 8 failed)
   implication: the selftest catches a filter that would hide any other console error; the shipped filter is exact
+
+- timestamp: 2026-12-05T20:50:00Z
+  checked: seven listed checks rerun on the fixed tree, every part fresh (GATE_FRESH=1, own P6_OUT, no KEPT lines; outputs scratchpad/focusexp/out/green/)
+  found: |
+    check (parts)              BEFORE (gate exec-18-02b, bc37ad71)        AFTER (this tree)
+    BANK STEP TYPING (2)       PASS 16 FAIL 2 (2 focus)                    PASS 18 FAIL 0  BANK STEP TYPING: PASS (parts run: 2)
+    SCREEN EDGES (5)           PASS 141 FAIL 4 (4 focus)                   PASS 145 FAIL 0 SCREEN EDGES: PASS (parts run: 5)
+    EMAIL DIALOG (3)           PASS 54 FAIL 8 (8 focus)                    PASS 62 FAIL 0  EMAIL DIALOG: PASS (parts run: 3)
+    SAFARI FINISH (6)          PASS 48 FAIL 6 (6 focus)                    PASS 54 FAIL 0  SAFARI FINISH: PASS (parts run: 6)
+    WAYS OUT (7)               PASS 96 FAIL 6 (6 focus)                    PASS 102 FAIL 0 WAYS OUT: PASS (parts run: 7)
+    NO NETWORK (3)             PASS 27 FAIL 3 (3 focus)                    PASS 30 FAIL 0  NO NETWORK: PASS (parts run: 3)
+    HELP PREVIEW (consent,no-adapter) 2 FAIL (2 focus) of 12 lines         PASS 12 FAIL 0  HELP PREVIEW: PASS (parts run: 2)
+    the same parts with the probe and the unchanged lib.js (scratchpad/focusexp/out/*.txt) failed on the same step before the fix
+  implication: every focus-only FAIL in these checks is gone; no other step changed. Not rerun here (CPU shared): HELP CHAT, PHONE LAYOUT, PRESS AND CO-INVESTOR, RECORD AND LOST AGREEMENT, SIGNING DOCUMENTS, TAX REQUEST LEAVE, and the other HELP PREVIEW parts; they use the same Lib.open() collector. PHONE LAYOUT on the base tree also has 4 unrelated fonts.googleapis.com FAILs, which this fix does not touch.
+
+## Resolution
+
+root_cause: Chromium 158.0.8127.88 (chromium-1243) denies the focus-without-user-activation permissions policy in a sandboxed iframe that has no allow="focus-without-user-activation" attribute; the checks' artifact-host frame is such a frame. The portal's route-change focus, assets/js/app.js toTop() (`#main.focus({ preventScroll: true })`, called from onRoute), on routes reached without a user gesture while the frame is unfocused (the checks' page.goto / location.hash via evaluate) is refused by the browser, which prints "Permissions policy violation: focus-without-user-activation is not allowed in this document." The shared collector in 06 checks/lib.js open() counted that line as a script error, failing "no script error in the browser" / "no uncaught error in the frame" in every check that uses it.
+product_defect: no. The refused call really leaves focus where it was (measured), but only where the browser deliberately forbids an embedded frame from taking focus (no gesture and the frame not focused); no product code can make it succeed, and every focus move after a tap or click still happens (measured). On the real host, the case is a first load or a background route change, where not taking focus from the host page is the wanted behaviour. Real claude.ai iframe attributes: not recorded in the repo (placement-real-agreement.md: unknown), not guessed. WebKit (owner's iPhone) not testable here.
+fix: 06 checks/lib.js: REFUSED_FOCUS, an anchored whole-line regex of that exact message, skipped in open()'s console handler beside IGNORE. Any other console error or pageerror still fails. New selftest console-filter-selftest.js (8 checks; RED 1 of 8 failing before, GREEN 8 of 8 after; an over-broad filter mutant fails 3 of 8).
+verification: selftest GREEN; 7 listed checks, 28 parts rerun fresh, 403 PASS 0 FAIL (before: 34 focus-only FAILs in those parts)
+files_changed: [.planning/phases/06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/lib.js, .planning/phases/06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/console-filter-selftest.js, .planning/debug/focus-policy.md]
