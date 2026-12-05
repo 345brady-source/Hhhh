@@ -28,6 +28,8 @@ async function consoleAt(S, size, o) {
   await fr.evaluate((r) => window.CVPortal.app.go(r), o.route || 'console');
   await fr.waitForSelector('.cs > .cs-nav nav a', { timeout: 15000 });
   await fr.evaluate(() => document.fonts.ready);
+  // the pointer rests on the page's content, so no frame control is measured in its hover state
+  if (size === 'desktop') await A.page.mouse.move(700, 500);
   await fr.waitForTimeout(300);
   return { A, fr, origin };
 }
