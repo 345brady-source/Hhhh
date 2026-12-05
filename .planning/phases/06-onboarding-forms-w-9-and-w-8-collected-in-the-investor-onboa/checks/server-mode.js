@@ -223,6 +223,28 @@ async function consoleTaxRow(page, email, shot) {
   return { text, bytes, name, error, downloads };
 }
 const sha256 = (b) => require('crypto').createHash('sha256').update(b).digest('hex');
+/**
+ * The snapshot as text for the searches for a record detail (include-tax: the taxpayer ID's last four, 7318; tax-request:
+ * 3917; both: routing, "account"). Three of its values change every run and can hold any four digits by chance: the
+ * server's address (its port, as 127.0.0.1:37318), the invitation id and a file's SHA-256 (the agreement PDF's hash changes
+ * with the second the PDF was made; gate16 run 1 on the 13-09 tree failed on a hash ...89f73183cef..., see
+ * .planning/debug/13-09-server-mode.md). Each is replaced by a placeholder only when it is exactly what it claims to be:
+ * the address this server runs on, this invitation's id, the SHA-256 of the base64 file beside it. Every other value, the
+ * files' base64 included, is searched as before.
+ */
+function recordSearchText(snap, server, invitationId) {
+  const c = JSON.parse(JSON.stringify(snap || {}));
+  if (server && c.serverUrl === server) c.serverUrl = '<this server>';
+  if (invitationId && c.id === invitationId) c.id = '<this invitation>';
+  const hashOf = (o, b64) => {
+    if (o && typeof o.sha256 === 'string' && typeof b64 === 'string' && b64 && o.sha256 === sha256(Buffer.from(b64, 'base64'))) o.sha256 = '<SHA-256 of the file beside it>';
+  };
+  ((c.offering && c.offering.documents) || []).forEach((d) => hashOf(d, d && d.base64));
+  if (c.esign) hashOf(c.esign.template, c.esign.pdf);
+  return JSON.stringify(c);
+}
+/** Each place in the search text where one of the searched details appears (40 characters either side), for a failure's detail. */
+const foundAround = (text, re) => text.match(new RegExp('.{0,40}(?:' + re.source + ').{0,40}', 'g')) || [];
 
 /* ---------- The device keeps no full taxpayer ID after a confirmed send (plan 06-23, research Pitfall 2) ---------- */
 
@@ -1599,8 +1621,8 @@ const parts = {
       await ip.goto(it.link);
       await ip.waitForSelector('.ivf-form h1', { timeout: 30000 });
       const snap = (await Promise.all(snaps)).find((x) => x && x.investor) || {};
-      const sj = JSON.stringify(snap);
-      check('tax-request: the snapshot is a tax-form request with no offering, carrying the form’s pre-fill and no taxpayer ID, bank or other record detail', !!snap.invitation && snap.invitation.taxRequest === true && snap.offering === null && !!snap.investor && !!snap.investor.taxPrefill && snap.investor.taxPrefill.address === '41 Larkspur Lane, Santa Fe, NM 87501' && sj.indexOf('3917') < 0 && !/routing|"account"/.test(sj), snap.investor);
+      const sj = recordSearchText(snap, srv.base, it.serverId);
+      check('tax-request: the snapshot is a tax-form request with no offering, carrying the form’s pre-fill and no taxpayer ID, bank or other record detail', !!snap.invitation && snap.invitation.taxRequest === true && snap.offering === null && !!snap.investor && !!snap.investor.taxPrefill && snap.investor.taxPrefill.address === '41 Larkspur Lane, Santa Fe, NM 87501' && sj.indexOf('3917') < 0 && !/routing|"account"/.test(sj), { investor: snap.investor, found: foundAround(sj, /3917|routing|"account"/) });
       const head = await L.heading(ip);
       const count = await ip.locator('.ivf-progress .ob-count').innerText().catch(() => '');
       const shown = await ip.evaluate(() => Array.from(document.querySelectorAll('.ivf-form input, .ivf-form select')).filter((el) => el.type !== 'hidden' && (el.offsetWidth || el.offsetHeight)).map((el) => el.id));
@@ -1697,13 +1719,12 @@ const parts = {
     try {
       const who = F.who || {};
       const snap = F.snaps.find((x) => x && x.investor) || {};
-      const sj = JSON.stringify(snap);
-      if (process.env.SNAPDUMP) fs.appendFileSync(process.env.SNAPDUMP, sj + '\n'); // DEBUG ONLY
+      const sj = recordSearchText(snap, F.srv.base, F.inv.serverId);
       check('include-tax: the invitation went with the box ticked: an invitation to subscribe for the investor on file, marked to include the tax form', (await F.A.page.evaluate((id) => {
         const it = window.CVPortal.state.ws.invitations.find((x) => x.id === id) || {};
         return !!it.existing && it.includeTax === true && !it.taxRequest;
       }, F.inv.id)) && F.inv.investorId === who.id, F.inv);
-      check('include-tax: the snapshot carries the flag, the offering and the form’s pre-fill, and no taxpayer ID, bank or other record detail', !!snap.invitation && snap.invitation.includeTax === true && snap.invitation.existing === true && !snap.invitation.taxRequest && !!snap.offering && !!snap.investor.taxPrefill && snap.investor.taxPrefill.address === '73 Cottonwood Bend, Bozeman, MT 59715' && sj.indexOf('7318') < 0 && !/routing|"account"|tinLast4/.test(sj), { invitation: snap.invitation, investor: snap.investor });
+      check('include-tax: the snapshot carries the flag, the offering and the form’s pre-fill, and no taxpayer ID, bank or other record detail', !!snap.invitation && snap.invitation.includeTax === true && snap.invitation.existing === true && !snap.invitation.taxRequest && !!snap.offering && !!snap.investor.taxPrefill && snap.investor.taxPrefill.address === '73 Cottonwood Bend, Bozeman, MT 59715' && sj.indexOf('7318') < 0 && !/routing|"account"|tinLast4/.test(sj), { invitation: snap.invitation, investor: snap.investor, offering: !!snap.offering, found: foundAround(sj, /7318|routing|"account"|tinLast4/) });
       const heads = (F.walk.seen || []).map((x) => x.split(' | ').pop());
       check('include-tax: the device’s short flow is welcome, status, tax, subscribe, agreement, done', JSON.stringify(F.R.steps) === JSON.stringify(['welcome', 'status', 'tax', 'subscribe', 'agreement', 'done']) && /^Welcome/.test(heads[0]) && heads.slice(1).join(',') === 'Investor status,Tax certification,Subscription,Subscription agreement' && /Step 3 of 6/.test(F.R.taxCount || ''), { steps: F.R.steps, seen: F.walk.seen });
       check('include-tax: the W-9 is pre-filled from the console’s record: only the taxpayer ID is asked', JSON.stringify(F.R.taxShown) === JSON.stringify(['ob-tin']), F.R.taxShown);

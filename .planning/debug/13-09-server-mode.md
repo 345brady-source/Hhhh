@@ -72,6 +72,11 @@ started: seen once, on the 13-09 tree
     The W-9 signing, the subscription, the import and every other assertion pass: the product works; only the text search trips.
   implication: the failure signature is reproduced exactly by a '7318' inside the agreement's SHA-256, on both trees. The flaw is in the check (a), and it is pre-existing on main (c). 13-09 neither adds nor changes it (13-09's only change to this check is the postal-address setup line).
 
+- timestamp: 2026-12-05
+  checked: the fix in server-mode.js (recordSearchText, foundAround; used by include-tax and tax-request, the two parts that search a snapshot for four digits), tested offline by scratchpad/dbg-tools/helper-test.js (the helper is extracted from the check file itself)
+  found: `helper test: 13 ok, 0 bad`. The gate16 case (agreement hash holding 7318) is no longer a hit; port 37318 and an id holding 7318 are hidden only when they are this server's address and this invitation's id; a sha256 field holding 7318 that is not the hash of its file is still a hit; tinLast4, 7318 in any text, bank account and routing, "account" anywhere are still hits; files' base64 is still searched as before.
+  implication: the fix removes only the three run-random values, each after proving what it is; nothing the assertion is for is weakened
+
 ## Resolution
 
 root_cause:
