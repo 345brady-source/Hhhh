@@ -503,7 +503,7 @@
 /* The dialog keeps its top edge where it is as the tabs change its height; on a phone it is a sheet from the bottom. */
 .sg-dlg { width: min(720px, calc(100% - var(--space-lg))); margin-block: max(20px, calc((100vh - 820px) / 2)) auto; border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-panel); color: var(--color-ink); box-shadow: var(--shadow-pop); }
 .sg-dlg .dlg-body { flex: 1 1 auto; min-height: 0; }
-.sg-dlg .dlg-head { flex-wrap: nowrap; align-items: flex-start; }
+.sg-dlg .dlg-head { flex-wrap: nowrap; align-items: flex-start; background: var(--color-panel); border-bottom-color: var(--color-rule); }
 .sg-dlg .dlg-head > div:first-child { min-width: 0; }
 .sg { --sg-ink: var(--es-ink-blue); }
 .sg[data-ink="black"] { --sg-ink: var(--es-ink-black); }
