@@ -8,7 +8,7 @@ provides: [esign.css on the regal tokens, checks/look-esign.js (ESIGN LOOK, 4 pa
 affects: [assets/css/esign.css]
 key-files:
   created: [.planning/phases/18-ui-overhaul/checks/look-esign.js, .planning/phases/18-ui-overhaul/checks/base-vs-plan.sh]
-  modified: [assets/css/esign.css, .planning/phases/18-ui-overhaul/deferred-items.md]
+  modified: [assets/css/esign.css, .planning/phases/18-ui-overhaul/checks/same-screens.js, .planning/phases/18-ui-overhaul/deferred-items.md]
 decisions:
   - "The e-sign ledgers are scoped to console-esign and the envelope page with :has() on what only they draw (the Envelopes/Templates switch, the envelope's Details); no esign.js class was added"
   - "The field editor's sheets take a 1px rule edge taken out of their padding, so the document keeps its width and every field box stays put"
@@ -27,9 +27,9 @@ The E-sign list and envelope page are now ledger panels: small-caps heads on an 
 - **GATE_EXIT=1.** The closing gate18 run on the final tree printed four GATE FAIL lines:
   - `GATE FAIL TWO PERSONS` and `GATE FAIL AGREEMENT NAME`: **missing owner file.** NOT RUN, because the owner's agreement PDF is missing (SCRATCH/real-agreement/agreement.pdf). Not a pass.
   - `GATE FAIL MEASURE`: **missing owner file.** Its only FAIL line is `FAIL hashes: pins.json (pinned values, without the explained list) differs from its recorded hash (now 8eae05dacb15)` (the stale backup). Not a pass.
-  - `GATE FAIL BRAND MARKS` (18-03's check, case "report"): it expects brand-fill and brand-fill-ink to be **new** against the gate's base tree. My start commit edfa3457 already holds 18-03's brand.js, so nothing is new and every firm fails that case. 18-04 changes no brand.js or tenants.js line (`git diff --quiet edfa3457 HEAD -- assets/js/brand.js assets/js/tenants.js` holds). On this final tree, judged against 18-03's own start tree (e6e89912, neither P18_BASE nor P18_BASE_COMMIT set), it printed `BRAND MARKS: PASS (cases run: 10)` (O/brand-report-pre1803.txt). Logged in deferred-items.md for 18-03's owner. Not fixed here: not this plan's file.
+  - `GATE FAIL BRAND MARKS` (18-03's check, case "report"): it expects brand-fill and brand-fill-ink to be **new** against the gate's base tree. My start commit edfa3457 already holds 18-03's brand.js, so nothing is new and every firm fails that case. 18-04 changes no brand.js or tenants.js line (`git diff --quiet edfa3457 HEAD -- assets/js/brand.js assets/js/tenants.js` holds). On this final tree, judged against 18-03's own start tree (e6e89912, neither P18_BASE nor P18_BASE_COMMIT set), it printed `BRAND MARKS: PASS (cases run: 10)` (O/brand-report-pre1803.txt). Logged in deferred-items.md for 18-03's owner. Not fixed here: not this plan's file. **Rerun after the fix (see "After the gate" below): `BRAND MARKS: PASS (cases run: 10)`.** The full gate was not rerun, so GATE_EXIT=1 above is the last full-gate result.
 - **sloplint18 not run.** Hallmark/sloplint is not installed (/root/.claude/skills/hallmark/scripts/sloplint.mjs is absent), and the owner decides when it is. The 14 DOM files it would read are saved in SCRATCH/exec-18-04/dom/ (esign-<desktop|phone>-<w9|agreement|signature|esign-list|countersign|envelope|editor>.html, written by `LOOK18_DOM=O/dom ... look-esign.js`, whose run ended `ESIGN LOOK: PASS (parts run: 4)`). The Task 3 verify cannot pass while that step cannot run.
-- **Not done: CONTEXT binding item (a) (sign-<id> in SAME SCREENS).** 18-CONTEXT "After 18-01" (a) names 18-04 to add the investor portal's own signing view (sign-<id>) to screens18's lists. 18-04-PLAN does not list screens18.js or same-screens.js, and 18-07 must extend the same lists. I followed the plan's file list and logged this in deferred-items.md for the orchestrator to place. SAME SCREENS still passed all 11 parts against the start commit.
+- **CONTEXT binding item (a) (sign-<id> in SAME SCREENS) was missing from the gate run above.** It is now added at the orchestrator's direction (see "After the gate" below). SAME SCREENS was rerun on its own, not the full gate.
 - The tree changed during the gate run. A docs-only commit (deferred-items.md) landed while SAME SCREENS ran; the gate noted "the tree changed while step check-same-screens ran; its result is not kept for a rerun". No product file changed after the gate started.
 
 ## What was done
@@ -105,6 +105,36 @@ GATE note: the tree changed while step check-same-screens ran; its result is not
 GATE_EXIT=1
 ```
 
+## After the gate: sign-<id> in SAME SCREENS, main merged, BRAND MARKS rerun
+
+**sign-<id> (18-CONTEXT "After 18-01" (a), line 118).** screens18.js holds no screen lists, only the DIALOGS table and RULES. The walked screens are listed in same-screens.js, so sign-<id> is added there. Only this screen was added. No rule was added or changed in screens18.js, so the comparison uses the rules already in place.
+
+- Where: flowsWalk, after "e-sign envelope". As the investor the invitation made, a later agreement from the firm is created with `NS.esign.createFromTemplate` (the way phase 4's signing-step.js makes it). The walk then opens `#sign-<id>`, waits for `.es-doc-sign .es-page img`, and records the screen as "investor sign-<id>". If no envelope or no page is drawn, the screen is kept as an error and fails.
+- Commit: 77271c27 (wip save; holds the same-screens.js change).
+- **Recorded on the start tree.** edfa3457 was extracted with `git archive | tar -x`, as the gate extracts its base tree. Only the new same-screens.js was copied in (the start tree's product files are byte-identical to edfa3457), with P18_BASE set to that folder and `--only flows-desktop,flows-phone`. Output: SCRATCH/exec-18-04/same-screens-start.txt; the folder was removed after the run.
+  ```
+  24:PASS flows-desktop investor sign-<id>
+  51:PASS flows-phone investor sign-<id>
+  PASS flows-phone screens recorded on both trees: 23
+  SAME SCREENS: PASS (parts run: 2)
+  ```
+- **Final tree** (all 11 parts, selftest included; P18_BASE = a fresh `git archive` of edfa3457, through heavy.sh). Output: SCRATCH/exec-18-04/same-screens-final.txt; EXIT=0; 339 PASS lines, 0 FAIL lines.
+  ```
+  200:PASS flows-desktop investor sign-<id>
+  204:PASS flows-desktop screens recorded on both trees: 23
+  227:PASS flows-phone investor sign-<id>
+  231:PASS flows-phone screens recorded on both trees: 23
+  370:SAME SCREENS: PASS (parts run: 11)
+  ```
+
+**Main merged.** origin/claude/trusting-lovelace-14uut5 at 08a15612 (the BRAND MARKS "report" fix) was merged with a normal merge, with no conflicts. Merge commit: cfbe075b. base-commit.txt stays edfa3457.
+
+**BRAND MARKS rerun** on the merged tree, run alone (P18_BASE = the edfa3457 base tree, through heavy.sh). Output: SCRATCH/exec-18-04/brand-marks-rerun.txt; EXIT=0.
+```
+NOTE report compares with the tree before plan 18-03: commit e6e89912e1dd (not P18_BASE)
+BRAND MARKS: PASS (cases run: 10)
+```
+
 ## Screenshots for the owner (final tree, SCRATCH/exec-18-04/screens/)
 
 - desktop-esign-list.png: E-sign at 1280x800. The envelope list in one panel; small-caps column heads on a dark rule, dotted row lines, "Out for signature" and "Completed" as bordered, tinted words.
@@ -123,6 +153,7 @@ GATE_EXIT=1
 5. **The signature part reads control heights with any `::after` hit area counted** (spec §9: 40px controls carry a 44px hit area through `::after`). On the phone every control measured 44px or more with no CSS change to heights.
 6. **The editor's sheets are `--radius-panel` (complete panels, D-15).** `--radius-inner` (10px) is used for everything inside them, the selected field's toolbar included, which is how I read the plan's "--radius-inner (10px)".
 7. **Shared rules outside esign.css are not restyled here:** the shared `#dlg`/`.dlg-head` (other dialogs), `.btn` secondaries and the onboarding wizard's own panel. They belong to the plans that own those files.
+8. **same-screens.js is not in 18-04-PLAN's file list.** It was changed after the gate, at the orchestrator's direction, to carry 18-CONTEXT binding item (a) (sign-<id> only). screens18.js is unchanged, because it holds no screen lists.
 
 ## Known Stubs
 
