@@ -124,6 +124,16 @@
   // `css` names the pair's stylesheets in assets/fonts (one per family): the faces come with the portal, from its own
   // address, and only the chosen pair's stylesheets are linked.
   const FONTS = {
+    // The standard pair of the regal look (18-UI-SPEC C6, Q4): Ysabeau SC sets the labels.
+    brygada: {
+      label: 'Brygada & Ysabeau',
+      note: 'Classic, institutional',
+      display: "'Brygada 1918', Georgia, serif",
+      body: "'Ysabeau Office', 'Segoe UI', system-ui, sans-serif",
+      css: ['brygada-1918', 'ysabeau-office', 'ysabeau-sc'],
+      weight: 500,
+      tracking: '0'
+    },
     funnel: {
       label: 'Funnel',
       note: 'Light, calm',
@@ -170,11 +180,12 @@
       css: ['manrope']
     }
   };
+  // panel and control: the panel system's --radius-panel and --radius-inner (18-UI-SPEC "The panel system").
   const RADII = {
-    sharp: { sm: 2, md: 3, lg: 4, card: 4, inner: 3, pill: '3px', label: 'Sharp' },
+    sharp: { sm: 2, md: 3, lg: 4, card: 4, inner: 3, pill: '3px', label: 'Sharp', panel: 4, control: '2px' },
     // Refract: 22px on panels, 12px inside them, pills for controls.
-    soft: { sm: 8, md: 12, lg: 12, card: 22, inner: 12, pill: '999px', label: 'Soft' },
-    round: { sm: 8, md: 12, lg: 12, card: 22, inner: 12, pill: '999px', label: 'Round' }
+    soft: { sm: 8, md: 12, lg: 12, card: 22, inner: 12, pill: '999px', label: 'Soft', panel: 22, control: '10px' },
+    round: { sm: 8, md: 12, lg: 12, card: 22, inner: 12, pill: '999px', label: 'Round', panel: 22, control: '999px' }
   };
 
   /* ---------- Token derivation ---------- */
@@ -231,6 +242,13 @@
     L['brand-soft'] = ownP ? oklch(0.94, Math.min(p.c, 0.025), p.h) : rf('accentSoft');
     L['brand-text'] = ensureContrast(P, LIGHT, 4.5);
     L.focus = ensureContrast(ownP ? oklch(Math.min(0.62, p.l + 0.06), p.c + 0.02, p.h) : rf('focus'), PAPER, 3);
+    // The fill that keeps a garish primary regal (18-UI-SPEC "Keeping a garish colour regal", D-07): the primary itself
+    // when its OKLCH chroma is at most 0.15 and its lightness at most 0.60; otherwise the same hue at lightness
+    // min(L, 0.52) and chroma min(C, 0.13), so a dark colour is never lightened. Its ink is white or ink, whichever
+    // contrasts more. The same values in dark mode.
+    const tame = p.c > 0.15 || p.l > 0.6;
+    L['brand-fill'] = tame ? oklch(Math.min(0.52, p.l), Math.min(p.c, 0.13), p.h) : P;
+    L['brand-fill-ink'] = onColor(L['brand-fill']);
 
     // The shade: the firm's second color, or the theme's water tones.
     L.accent = A;
@@ -324,6 +342,8 @@
     D['brand-soft'] = mix(D.surface, pd, 0.2);
     D['brand-text'] = ensureContrast(pd, D['surface-2'], 4.6);
     D.focus = ensureContrast(shiftL(pd, 0.04), D.bg, 3.2);
+    D['brand-fill'] = L['brand-fill'];
+    D['brand-fill-ink'] = L['brand-fill-ink'];
     const ad = ensureContrast(oklch(Math.max(0.6, Math.min(0.76, a.l)), Math.max(0.02, a.c - 0.02), a.h), D.surface, 3.2);
     D.accent = ad;
     D['accent-ink'] = contrast(D.bg, ad) >= contrast(D.fg, ad) ? D.bg : D.fg;
@@ -570,7 +590,7 @@
 
   function apply(t) {
     const tk = derive(t);
-    const f = FONTS[t.font] || FONTS.funnel;
+    const f = FONTS[t.font] || FONTS.brygada;
     const r = RADII[t.radius] || RADII.soft;
     let el = document.getElementById('cv-brand-tokens');
     if (!el) {
@@ -579,7 +599,7 @@
       el.id = 'cv-brand-tokens';
       document.body.appendChild(el);
     }
-    const base = `--font-display:${f.display};--font-body:${f.body};--r-sm:${r.sm}px;--r-md:${r.md}px;--r-lg:${r.lg}px;--r-card:${r.card}px;--r-inner:${r.inner}px;--r-pill:${r.pill};--display-weight:${f.weight || 500};--tracking-display:${f.tracking || '-0.02em'};`;
+    const base = `--font-display:${f.display};--font-body:${f.body};--r-sm:${r.sm}px;--r-md:${r.md}px;--r-lg:${r.lg}px;--r-card:${r.card}px;--r-inner:${r.inner}px;--r-pill:${r.pill};--radius-panel:${r.panel}px;--radius-inner:${r.control};--display-weight:${f.weight || 500};--tracking-display:${f.tracking || '-0.02em'};`;
     el.textContent =
       `:root{${block(tk.light)}${block(tk.paper)}${base}}\n` +
       `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${block(tk.dark)}color-scheme:dark}}\n` +

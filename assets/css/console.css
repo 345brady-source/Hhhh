@@ -139,8 +139,8 @@ body.edition-diy .cs, body.edition-diy .pt { min-height: 100vh; min-height: 100d
 body.has-demo.mode-standalone #view { background: var(--page); }
 body.has-demo.mode-portal #view { background: var(--page); }
 
-/* Sponsor staff use the console in their own firm's colors */
-body.role-sponsor .cs { --cv-accent: var(--brand); --cv-accent-ink: var(--brand-ink); --cv-accent-hover: var(--brand-hover); --cv-accent-soft: var(--brand-soft); --cv-select: var(--brand-soft); --cv-link: var(--brand-text); --cv-focus: var(--focus); }
+/* Sponsor staff use the console in their own firm's colors: the contrast-guarded fill (18-UI-SPEC "White label") */
+body.role-sponsor .cs { --cv-accent: var(--brand-fill); --cv-accent-ink: var(--brand-fill-ink); --cv-accent-hover: color-mix(in oklab, var(--brand-fill) 86%, black); --cv-accent-soft: color-mix(in oklab, var(--brand-fill) 10%, var(--cv-panel)); --cv-select: color-mix(in oklab, var(--brand-fill) 10%, var(--cv-panel)); --cv-link: var(--brand-text); --cv-focus: var(--focus); }
 
 /* ---------- Console frame ---------- */
 /* The console is denser than the investor side: 14px is its base size. */
