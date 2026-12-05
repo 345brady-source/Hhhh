@@ -1,5 +1,5 @@
 ---
-status: investigating
+status: fixing
 trigger: "~15 gate steps fail only on 'no script error in the browser' / 'no uncaught error in the frame' because the console prints `Permissions policy violation: focus-without-user-activation is not allowed in this document.` (new container, Chromium /opt/pw-browsers/chromium-1243; same code passed in the previous container)"
 created: 2026-12-05T19:30:00Z
 updated: 2026-12-05T19:30:00Z
@@ -7,10 +7,17 @@ updated: 2026-12-05T19:30:00Z
 
 ## Current Focus
 
-hypothesis: Chromium 158 (chromium-1243) applies the focus-without-user-activation permissions policy to the checks' sandboxed iframe and logs a console error when product code calls focus() without user activation; whether focus actually moves is unknown yet
-test: minimal Playwright page with the checks' exact sandbox attribute, calling focus() with and without user activation, reading document.activeElement and console
-expecting: if activeElement changes and only the console message appears -> benign message; if activeElement does not change -> real behaviour change
-next_action: grep product code for focus()/autofocus; run minimal repro
+reasoning_checkpoint:
+  hypothesis: "Chromium 158 denies focus-without-user-activation in the checks' sandboxed iframe (no allow= attribute); app.js toTop() calls #main.focus() on every route change, and on routes reached without a gesture while the frame is unfocused (check-driven page.goto / location.hash via evaluate; on a real host: first load) the browser refuses the call and prints the console error that Lib.open() collects as a script error"
+  confirming_evidence:
+    - "minimal repro: sandboxed frame -> featurePolicy.allowsFeature false, load-time focus does not move, exact line printed; same frame with allow=focus-without-user-activation or no sandbox -> moves, no line"
+    - "probe on 7 listed checks: 23 violations, 23 matching refused toTop() calls (isActive=false, moved=false), zero from any other call site"
+    - "every toTop()/heading/dialog focus made after a tap or click moves (isActive=true, moved=true) - person-initiated navigation keeps its focus move"
+  falsification_test: "a listed check whose violation count differs from its refused-toTop count, or a check step that asserts focus and fails, would show another call site or a real UX effect"
+  fix_rationale: "the refused calls cannot be made to succeed by product code (only the host's allow attribute can) and refusing them is the browser protecting the host page from focus theft; no step a person takes loses its focus move. So the console line reports a harmless refusal, and the shared collector (one place, used by all 15 checks) tolerates that one exact line, anchored, while every other console error and pageerror still fails"
+  blind_spots: "the real claude.ai iframe's sandbox/allow attributes are not recorded in the repo and cannot be reached here; WebKit (the owner's iPhone, Claude app) cannot be run here (only Chromium installed); if the real host is Chromium with allow=focus-without-user-activation, the line never appears there at all"
+next_action: add the exact-line filter to 06 checks/lib.js open(), rerun selftest GREEN and several listed checks
+tdd: selftest console-filter-selftest.js RED on unchanged lib.js (below)
 
 ## Symptoms
 
@@ -88,3 +95,17 @@ started: new container (Chromium 158.0.8127.88, chromium-1243)
   checked: research on the browser rule (blink-dev "Intent to Ship: Permissions Policy: focus-without-user-activation"; 2019 intervention thread)
   found: when the policy is denied for a frame, programmatic focus is blocked unless the frame has transient user activation or focus is already inside it. The sources do not settle the shipped default for sandboxed frames; the measured fact on Chromium 158.0.8127.88 here is: sandboxed iframe without allow= -> denied; with allow="focus-without-user-activation" -> allowed.
   implication: the refusal is the browser's intended protection against an embedded frame stealing focus from its host page; no product code can make the refused call succeed, only the host's allow attribute can.
+
+- timestamp: 2026-12-05T20:20:00Z
+  checked: new selftest .planning/phases/06-.../checks/console-filter-selftest.js on the UNCHANGED lib.js (RED)
+  found: |
+    PASS focus: the browser prints the exact refused-focus line in the sandboxed frame
+    PASS focus: the refused focus() leaves focus where it was (the line reports a real refusal)
+    FAIL focus: the collector lets that one exact line through (A.errors empty) :: ["console: Permissions policy violation: focus-without-user-activation is not allowed in this document."]
+    PASS others: still collected - "Permissions policy violation: focus-without-user-activation is not allo"
+    PASS others: still collected - "Permissions policy violation: camera is not allowed in this document."
+    PASS others: still collected - "wrapped: Permissions policy violation: focus-without-user-activation is"
+    PASS others: still collected - "plain console error"
+    PASS others: an uncaught exception is still collected
+    CONSOLE FILTER SELFTEST: FAIL (1 of 8 failed)
+  implication: RED reproduces the gate failure through the real Lib.open() collector
