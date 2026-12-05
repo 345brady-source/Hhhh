@@ -33,6 +33,12 @@ const JSDELIVR = {
   '@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js': { file: path.join(VENDOR, 'fontkit/package/dist/fontkit.umd.min.js'), type: 'application/javascript' }
 };
 const IGNORE = /Failed to load resource|net::ERR|favicon/;
+// Debug session focus-policy (.planning/debug/focus-policy.md): Chromium 158 refuses focus() without a user gesture in a
+// sandboxed iframe that has no allow="focus-without-user-activation" (the artifact host's frame as the checks build it) and
+// prints this one line. The portal's route-change focus (app.js toTop) hits it on routes reached without a gesture (a check's
+// page.goto or location.hash); the browser leaves focus where it is. Only this exact whole line is let through; any other
+// console error, including any other permissions policy line, is still a script error (console-filter-selftest.js).
+const REFUSED_FOCUS = /^Permissions policy violation: focus-without-user-activation is not allowed in this document\.$/;
 
 /*
  * The owner's screenshot set (plan 06-07): every full-page screenshot a check takes on a page opened here is also copied to
@@ -168,7 +174,7 @@ async function open(S, opts) {
     return out;
   };
   const errors = [];
-  page.on('console', (m) => m.type() === 'error' && !IGNORE.test(m.text()) && errors.push('console: ' + m.text()));
+  page.on('console', (m) => m.type() === 'error' && !IGNORE.test(m.text()) && !REFUSED_FOCUS.test(m.text()) && errors.push('console: ' + m.text()));
   page.on('pageerror', (e) => errors.push('pageerror: ' + String(e && e.stack ? e.stack : e)));
   return { context, page, errors, net };
 }
