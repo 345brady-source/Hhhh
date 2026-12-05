@@ -16,7 +16,7 @@ menu: Overview, at the top
 anchor: Needs attention
 anchor: Recent distributions
 
-The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Offering intake, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Offering intake, Portal and brand, Integrations and Team (admin only), so a team member asks an admin.
+The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Portal and brand, Integrations and Team (admin only), and the Offerings page shows a team member no Offering intake panel, so a team member asks an admin.
 
 Overview shows:
 - "Setup": a new portal's checklist. "Start" or "Review" beside an item opens its page; "Remove" takes it off the list.
@@ -55,7 +55,7 @@ To add one:
 1. Choose "Add offering": a new offering is created and its page opens.
 2. Fill in "Offering details" and the page's other sections.
 
-Or "Set up from documents" opens Offering intake to fill in an offering from its documents. Offerings are set up by an admin; a team member sees them read-only.
+For an admin the page also holds the Offering intake panel, under the offerings, to fill in an offering from its documents; "Set up from documents" moves to it on the same page. Offerings are set up by an admin; a team member sees them read-only, with no Offering intake panel.
 
 ## console-offering
 audience: sponsor
@@ -86,7 +86,7 @@ At the top, "Investor sign-up link" gives investors a link to sign up on their o
 audience: sponsor
 kind: console
 title: Offering intake
-menu: Raise, then Offering intake
+menu: Raise, then Offerings
 anchor: Offering intake
 anchor: Read documents
 
