@@ -64,3 +64,27 @@ started: new container (Chromium 158.0.8127.88, chromium-1243)
     while the frame is not focused. Every focus() call made after a tap/click (onboarding.js:3561 heading focus, app.js:78 dialog focus,
     onboarding.js:678, integrations.js:926) has isActive=true and moved=true with no violation.
   implication: the product code path is app.js toTop() (route-change focus to #main, an SPA screen-reader aid). Under the checks' frame on Chromium 158 it is refused only on routes reached without a user gesture (first load, programmatic hash change). All step-level behaviour the check asserts (keyboard stays in the field etc.) is unaffected.
+
+- timestamp: 2026-12-05T20:05:00Z
+  checked: the same probe on one failing part of six more listed checks (outputs in scratchpad/focusexp/out/*.txt)
+  found: |
+    ways-out signing-desktop        violations 3, all toTop (app.js:399) #main
+    screen-edges bar-desktop        violations 3, all toTop #main
+    help-chat investor              violations 6, all toTop #main
+    email-dialog desktop            violations 4, all toTop #main (frame without allow-popups-to-escape-sandbox: same)
+    safari-finish iphone-w9-lost    violations 3, all toTop #main
+    press-and-co-investor co-link-phone violations 3, all toTop #main
+    help-preview consent            violations 1, all toTop #main
+    every violation has a matching probe line with moved=false, isActive=false, policyAllows=false; zero violations from any other call site;
+    no autofocus-attribute or dialog focus is refused.
+  implication: one product code path causes every message: app.js toTop() on a route change that has no user gesture while the frame is not focused. All 15 listed checks collect console errors through the one shared Lib.open() (06 checks/lib.js:174); no listed check has its own console collector.
+
+- timestamp: 2026-12-05T20:06:00Z
+  checked: phone-base.txt (PHONE LAYOUT on the base tree)
+  found: besides the focus message it has 4 different FAILs, "no request left the check server" with fonts.googleapis.com/css2 requests (sample/firms/owner/editor-desktop)
+  implication: a separate base-tree issue, not this bug; left alone
+
+- timestamp: 2026-12-05T20:08:00Z
+  checked: research on the browser rule (blink-dev "Intent to Ship: Permissions Policy: focus-without-user-activation"; 2019 intervention thread)
+  found: when the policy is denied for a frame, programmatic focus is blocked unless the frame has transient user activation or focus is already inside it. The sources do not settle the shipped default for sandboxed frames; the measured fact on Chromium 158.0.8127.88 here is: sandboxed iframe without allow= -> denied; with allow="focus-without-user-activation" -> allowed.
+  implication: the refusal is the browser's intended protection against an embedded frame stealing focus from its host page; no product code can make the refused call succeed, only the host's allow attribute can.
