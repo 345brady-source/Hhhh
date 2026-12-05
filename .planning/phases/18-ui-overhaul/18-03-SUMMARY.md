@@ -1,15 +1,116 @@
 ---
 phase: 18-ui-overhaul
 plan: 03
-status: in progress (evidence pasted as produced)
+subsystem: white-label brand engine (brand.js, tenants.js), console picker
+tags: [ui, brand, marks, fonts, contrast, mobile-sync]
+requires: [18-02, 13-09]
+provides: [MARKS 24, OLD, markKey, --brand-fill, --brand-fill-ink, --radius-panel/--radius-inner per corner style, FONTS.brygada]
+affects: [18-04, 18-06, 18-07]
+key-files:
+  created: [.planning/phases/18-ui-overhaul/checks/brand-marks.js, .planning/phases/18-ui-overhaul/deferred-items.md]
+  modified: [assets/js/brand.js, assets/js/tenants.js, assets/js/console.js, assets/css/console.css, mobile/src/core/brand.js, mobile/src/core/tenants.js, .planning/checks/own-fonts.js, .planning/phases/12-report-builder/checks/reports-pdf.js]
+decisions:
+  - "markKey also checks OLD by own property, so a stored key like 'constructor' draws cartouche instead of breaking"
+  - "Sponsor-staff console hover = fill mixed 14% to black, soft/select = 10% fill on --cv-panel (spec says 'from the same fill' without a formula)"
+  - "The .cs-mark rules are unchanged: measured layout already met every Task 2 step 3 condition"
+metrics:
+  completed: 2026-12-05
+status: built, checks run; owner check pending (not ready until the owner has checked it)
 ---
 
-# Phase 18 Plan 03: sponsor brand on the regal frame (evidence log, in progress)
+# Phase 18 Plan 03: the sponsor's brand on the regal frame
+
+24 new sponsor marks (old keys drawn as their mapped marks, nothing stored rewritten), a contrast-guarded
+--brand-fill that keeps a garish primary regal, per-style corner tokens, and Brygada & Ysabeau as the standard pair
+for new and sample firms; mobile copies regenerated. **Owner check pending.**
+
+## Failures and open items (first)
+
+1. **Closing gate GATE_EXIT=1.** Four GATE FAIL lines:
+   - TWO PERSONS, AGREEMENT NAME: missing owner file (real-agreement/agreement.pdf not in this container).
+   - MEASURE: missing owner file (pins.json hash), as the orchestrator classifies it.
+   - **EMAILS PAGE, part managed-same (phase 13 check): real, open.** It requires the managed Portal and brand page to
+     equal the start tree's text byte for byte. The measured difference is exactly C6 and C7 (the 24 mark labels in place
+     of the five, the new pair "Brygada & Ysabeau"), i.e. the change this plan was asked to make. I did not edit the
+     phase 13 check. Needs an orchestrator decision: e.g. that part applies screens18's C6/C7 rules before comparing.
+2. **Spec gap in the fill rule (not changed, measured):** the spec promises --brand-fill-ink >= 4.5:1, but a primary the
+   rule leaves untouched (OKLCH C <= 0.15, L <= 0.60) can land where neither white nor ink reaches 4.5:1: 1,394 of
+   17,856 sampled primaries, worst 4.27:1 (#A36C6C); #2E8B57 gives 4.29:1. The nine spec examples are exact. The rule is
+   implemented exactly as the plan requires; changing the threshold is the owner's call (deferred-items.md).
+3. **Mark contrast differs from the spec's quoted numbers** (all well above the 3:1 floor): measured 5.37 / 5.68
+   (Kestrel Bay, spec 5.12 / 6.03) and 10.39 / 4.76 (Harbor Ridge, spec 9.90 / 5.06), light --mark-p on #F3F5F8 and
+   dark --mark-p on #0D1B2A.
+4. Case contrast did not fail at RED (the plan says all five Task 2 cases fail): --mark-p is an existing token this plan
+   must not change, so the property already held.
+5. scratchpad ui-18/bin/garish.js and ui-18/garish.txt (named by the plan as the method source) do not exist in this
+   container; the method in the plan's interfaces block was implemented and reproduces all nine spec values exactly.
+6. "Monogram letters" stays as the field label under the picker (no wording change allowed beyond C6/C7); the old mark
+   name remains visible there. Owner may want it renamed.
+7. tenants.js line 54 comment still says "the Funnel faces" (plan: nothing else in tenants.js changes).
+8. STATE.md / ROADMAP.md / REQUIREMENTS.md not updated: the project's state lives in AUTOPILOT.md, kept by the
+   orchestrator, and 18-05 runs in parallel.
+
+## What was built
+
+- brand.js: MARKS (24 keys, §8 order and labels, `letters` on the six letter marks), bodies byte-identical to
+  mockups/marks.js (245 bodies compared, 0 differences), frozen OLD map, markKey (unknown -> cartouche), both exported.
+  derive adds brand-fill / brand-fill-ink (light and dark the same); every existing token and report row unchanged
+  (case report, 13 firms). RADII gain panel/control; apply() writes --radius-panel and --radius-inner; FONTS.brygada
+  first and the fallback.
+- console.js: one line, the picker's aria-pressed uses B.markKey(t.logo.type).
+- console.css: one line, `body.role-sponsor .cs` from --brand-fill / --brand-fill-ink.
+- tenants.js: TENANT_TEMPLATE, Kestrel Bay and Pellbrook 'funnel' -> 'brygada'; Ashwell Ridge (franklin) and
+  Greywater (plex) unchanged; logo keys unchanged.
+- mobile/src/core/brand.js and tenants.js regenerated by sync-core; data.js and nacha.js copies unchanged.
+
+## Measured results
+
+| Primary | --brand-fill (computed) | spec | ink contrast |
+|---|---|---|---|
+| #006C95 | #006C95 | #006C95 | 5.87 |
+| #39FF14 | #377B2F | #377B2F | 5.20 |
+| #FF1493 | #A1446A | #A1446A | 5.91 |
+| #FFD400 | #7D6700 | #7D6700 | 5.51 |
+| #FF6A00 | #A44B1E | #A44B1E | 5.83 |
+| #7C3AED | #6D58AC | #6D58AC | 5.77 |
+| #00B3A4 | #007A6F | #007A6F | 5.23 |
+| #0B1F3A | #0B1F3A | #0B1F3A | 16.52 |
+| #111111 | #111111 | #111111 | 18.88 |
+
+- BRAND MARKS: PASS (cases run: 10) (O/t2.txt; and GATE ok BRAND MARKS). MOBILE SYNC: PASS (cases run: 3).
+- OWN FONTS: PASS (parts run: 9), 983 PASS lines, 59 of them for brygada (O/fonts.txt, after the harness merge).
+- Server tests 623 = base 623 + 0 declared. SAME SCREENS: PASS (parts run: 11). AUDIT SAME ok.
+
+## Deviations
+
+1. [Rule 3] .planning/checks/own-fonts.js (not in files_modified): one CHOICES row `brygada` (first). Without it
+   OWN FONTS fails "the Typeface choices are the table's" the moment FONTS gains the pair (O/fonts-before-fix.txt).
+2. [Rule 3] .planning/phases/12-report-builder/checks/reports-pdf.js (not in files_modified): pixel (13.4, 24) ->
+   (13.4, 13). The old point lay in the old Wing artwork; Wing is now drawn as Chevrons, whose accent chevron covers it.
+   Same assertion (first shape in the band's mark colour, as vectors); REPORTS PDF passes.
+3. The .cs-mark picker rules are unchanged (already 6 equal columns at 1280, 3 at 390, cells 76px tall, labels whole,
+   nothing past the panel).
+4. markKey checks OLD by own property (hardening against inherited keys); same results as the interface for every
+   real key.
+5. brand-marks.js names its start tree as P18_BASE, else P18_BASE_COMMIT, else the parent of the commit that added it
+   (e6e89912), because the plan's verify commands set neither variable.
+6. Merged origin/wip/18-wave2-own-fonts-18-02 at 0ded6e31 (shared focus-policy harness fix, no product file) as
+   aef21147, on the orchestrator's instruction.
+
+## Screenshots (for the owner)
+
+/tmp/claude-0/s/873681407571/scratchpad/exec-18-03/screens/:
+- portal-and-brand-picker-1280x800.png: Portal and brand, the Logo panel with the 24 marks in Kestrel Bay's blue;
+  Chevrons pressed (the firm stored the old Wing); the preview at the right shows the Chevrons lockup.
+- portal-and-brand-picker-390x844.png: the same picker on the phone, 3 columns, 8 rows.
+- investor-home-1280x800.png and investor-home-390x844.png: Kestrel Bay's investor Home in Brygada 1918 headings and
+  Ysabeau Office text, with the Chevrons mark in the masthead.
+
+## Evidence log (pasted as produced)
 
 Start commit: e6e89912e1dd6e9c7e7b37a571d7ac98d887dc52 (wave 2 = own-fonts + 18-02, merged with main bc37ad71 holding 13-09).
 Base server test count (O/base-count.txt, `npm --prefix server test` on the start commit): `# tests 623`, `# pass 623`, `# fail 0`.
 
-## Evidence
 
 ### Task 1 RED (O/red-1.txt, start tree)
 
@@ -234,3 +335,26 @@ GATE ok   FOUNDATION LOOK
 GATE ok   SAME SCREENS
 GATE_EXIT=1
 ```
+
+### OWN FONTS rerun after the merge (O/fonts.txt)
+
+```
+PASS lines: 983, FAIL lines: 0
+OWN FONTS: PASS (parts run: 9)
+```
+
+### Task 3 verify, condition by condition
+
+```
+OK   OWN FONTS: PASS (parts run: 9)
+OK   screens18.js unchanged since e6e89912
+FAIL tail gate.txt = GATE_EXIT=0 (it is GATE_EXIT=1: missing owner files x3, EMAILS PAGE managed-same)
+FAIL no GATE FAIL line (same four)
+OK   GATE ok   server tests 623 = base 623 + 0 declared
+OK   SAME SCREENS: PASS (parts run: 11)
+OK   GATE ok SAME SCREENS / BRAND MARKS / AUDIT SAME / MOBILE SYNC
+```
+
+## Self-Check: PASSED
+
+All created files, the four screenshots and commits c5100497, 18e4f000, 0c07650b, b8dcfb4a, aef21147 exist. Owner check pending.
