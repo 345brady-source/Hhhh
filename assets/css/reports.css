@@ -12,7 +12,7 @@
 .rb-form .rb-line, .rb-form .rb-who, .rb-form .rb-scope { grid-column: 1 / -1; }
 /* Labels above the field (§7.6): 14px 600 in the second ink; fields 16px text, a 1px control edge, the inner radius */
 .rb .cs-field > span:first-child, .rb .cs-field > legend { font-size: var(--type-s); font-weight: 600; color: var(--color-ink-2); }
-.rb .cs-field input, .rb .cs-field select, .rb .cs-field textarea { font-size: var(--type-m); }
+.rb .cs-field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), .rb .cs-field select, .rb .cs-field textarea { font-size: var(--type-m); }
 .rb .rb-scope { gap: var(--space-2); }
 /* Choice rows (§7.6): bordered rows, 44px or taller, the chosen one ringed in the console's fill (navy) */
 .rb-opt { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule); border-radius: var(--radius-inner); color: var(--cv-ink); font-size: var(--text-sm); font-weight: 400; cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
@@ -33,7 +33,7 @@
 .rb .cs-btn-primary:hover, .rb .cs-btn-primary:active { background: var(--cv-accent-hover); border-color: var(--cv-accent-hover); color: var(--cv-accent-ink); }
 @media (max-width: 900px) {
   .rb .cs-btn { min-height: 44px; }
-  .rb .cs-field input, .rb .cs-field select { min-height: 44px; }
+  .rb .cs-field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), .rb .cs-field select { min-height: 44px; }
 }
 .rb-ver { color: var(--cv-ink-3); font-size: var(--text-sm); }
 
