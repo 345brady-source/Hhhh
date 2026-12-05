@@ -394,3 +394,14 @@ PASS managed-phone staff console-brand (C6, C7)
 ```
 
 With these two reruns, the only remaining GATE FAIL lines of the closing gate are the three missing owner files (TWO PERSONS, AGREEMENT NAME, MEASURE).
+
+## Follow-up after merge (8d185275): BRAND MARKS case report pinned to 18-03's start commit
+
+Later plans' gates failed case report ("only brand-fill and brand-fill-ink are new (light: ; dark: ; paper: )") because their base already holds 18-03's brand.js. The case now always compares with the tree before 18-03 (e6e89912, extracted with lib18.archiveTree, as the gate extracts a base), not P18_BASE. Chosen over "already present on the base and identical" because that would let a token added by any later plan pass the next plan's gate; pinned, any token added or changed after 18-03 fails. Other cases keep P18_BASE.
+
+```
+base 8d185275 (later-plan style): BRAND MARKS: PASS (cases run: 10)
+base e6e89912 (18-03's pairing): BRAND MARKS: PASS (cases run: 10)
+wrong case (temp copy adds L['brand-fill-soft']): FAIL report #006C95: only brand-fill and brand-fill-ink are new (light: brand-fill brand-fill-ink brand-fill-soft; dark: brand-fill brand-fill-ink; paper: ) :: 
+wrong case: BRAND MARKS: FAIL (cases run: 1) - report
+```

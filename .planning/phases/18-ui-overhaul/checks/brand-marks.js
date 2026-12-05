@@ -26,8 +26,10 @@
 //             TENANT_TEMPLATE and the samples that stored 'funnel' store 'brygada', the others the start tree's font;
 //             Kestrel Bay's investor Home at 1280 and on the phone computes Ysabeau Office and Brygada 1918, loaded
 //             from <origin>/assets/fonts/files/ (PC-18-02-1)
-//   report    for the nine example primaries and the four samples, derive's report rows and every token the start
-//             tree's derive returns are equal; only brand-fill and brand-fill-ink are new
+//   report    for the nine example primaries and the four samples, derive's report rows and every token the tree before
+//             plan 18-03 derives (its start commit e6e89912, always, whatever P18_BASE names) are equal; only brand-fill
+//             and brand-fill-ink are new. Pinned so a later plan's gate, whose base already holds 18-03's brand.js, still
+//             proves the same thing: a later tree that adds or changes any other token fails here
 //   picker    Portal and brand (diy.html, 1280 and the phone): 24 mark buttons with the §8 labels in order; Kestrel Bay
 //             (stored 'wing') has exactly one pressed, Chevrons, and its console lockup draws Chevrons; the stored key
 //             stays 'wing'; pressing Crest stores 'crest'
@@ -43,6 +45,8 @@ const L = X.L;
 const T = X.T;
 const ROOT = X.ROOT;
 const OLD_COMMIT = '639df18';
+// plan 18-03's start commit: the tree before brand-fill and brand-fill-ink (case report compares with it, always)
+const PRE_FILL_COMMIT = 'e6e89912e1dd6e9c7e7b37a571d7ac98d887dc52';
 
 // 18-UI-SPEC §8, in its order
 const MARKS24 = [
@@ -387,9 +391,16 @@ const cases = {
   },
 
   async report({ check }) {
-    noteStart();
+    // the tree before plan 18-03, extracted as the gate extracts a base tree (git archive of the commit)
+    const pre = X.archiveTree(PRE_FILL_COMMIT, 'p18-prefill-');
+    let SN;
+    try {
+      SN = core(['brand.js', 'tenants.js'].map((f) => [`${f}@${PRE_FILL_COMMIT.slice(0, 8)}`, fs.readFileSync(path.join(pre.dir, 'assets/js', f), 'utf8')]));
+    } finally {
+      X.removeTree(pre);
+    }
+    console.log(`NOTE report compares with the tree before plan 18-03: commit ${PRE_FILL_COMMIT.slice(0, 12)} (not P18_BASE)`);
     const B = planB();
-    const SN = startNS();
     const SB = SN.brand;
     const firms = FILLS.map(([hex]) => ({ name: hex, colors: { primary: hex, accent: '#77B6CA' } })).concat(samples(SN).map((t) => Object.assign({}, t, { name: t.id })));
     check(`firms compared: the nine examples and ${samples(SN).length} samples`, firms.length === 9 + 4, firms.map((t) => t.name));
@@ -400,7 +411,7 @@ const cases = {
       for (const side of ['light', 'dark', 'paper']) for (const k of Object.keys(b[side])) if (a[side][k] !== b[side][k]) changed.push(`${side} ${k}: ${b[side][k]} -> ${a[side][k]}`);
       const added = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => !(k in b[side])).join(' ')}`);
       const rows = JSON.stringify(a.report) === JSON.stringify(b.report);
-      check(`${t.name}: every token the start tree derives keeps its value; report rows (key, label, ratio, target, adjusted, original) equal`, changed.length === 0 && rows && a.primary === b.primary && a.accent === b.accent, changed.slice(0, 4).concat(rows ? [] : ['report rows differ']));
+      check(`${t.name}: every token the tree before 18-03 derives keeps its value; report rows (key, label, ratio, target, adjusted, original) equal`, changed.length === 0 && rows && a.primary === b.primary && a.accent === b.accent, changed.slice(0, 4).concat(rows ? [] : ['report rows differ']));
       check(`${t.name}: only brand-fill and brand-fill-ink are new (${added.join('; ')})`, JSON.stringify(added) === JSON.stringify(['light: brand-fill brand-fill-ink', 'dark: brand-fill brand-fill-ink', 'paper: ']), added);
     }
   },
