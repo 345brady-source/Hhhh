@@ -109,3 +109,26 @@ started: new container (Chromium 158.0.8127.88, chromium-1243)
     PASS others: an uncaught exception is still collected
     CONSOLE FILTER SELFTEST: FAIL (1 of 8 failed)
   implication: RED reproduces the gate failure through the real Lib.open() collector
+
+- timestamp: 2026-12-05T20:30:00Z
+  checked: selftest GREEN after the fix in 06 checks/lib.js (REFUSED_FOCUS, anchored whole-line regex, applied in open()'s console handler beside IGNORE)
+  found: |
+    PASS focus: the browser prints the exact refused-focus line in the sandboxed frame
+    PASS focus: the refused focus() leaves focus where it was (the line reports a real refusal)
+    PASS focus: the collector lets that one exact line through (A.errors empty)
+    PASS others: still collected - "Permissions policy violation: focus-without-user-activation is not allo"
+    PASS others: still collected - "Permissions policy violation: camera is not allowed in this document."
+    PASS others: still collected - "wrapped: Permissions policy violation: focus-without-user-activation is"
+    PASS others: still collected - "plain console error"
+    PASS others: an uncaught exception is still collected
+    CONSOLE FILTER SELFTEST: PASS (8 checks)
+  implication: GREEN
+
+- timestamp: 2026-12-05T20:32:00Z
+  checked: mutation - REFUSED_FOCUS temporarily made over-broad (/focus-without-user-activation|Permissions policy violation/), selftest rerun, file restored (git status clean)
+  found: |
+    FAIL others: still collected - "Permissions policy violation: focus-without-user-activation is not allo" :: ["console: plain console error","pageerror: Error: uncaught boom ..."]
+    FAIL others: still collected - "Permissions policy violation: camera is not allowed in this document." :: [...]
+    FAIL others: still collected - "wrapped: Permissions policy violation: focus-without-user-activation is" :: [...]
+    CONSOLE FILTER SELFTEST: FAIL (3 of 8 failed)
+  implication: the selftest catches a filter that would hide any other console error; the shipped filter is exact
