@@ -692,6 +692,10 @@ button.cs-back { border: 0; background: none; padding: 0; cursor: pointer; font:
 /* The merged Offerings page's intake panel (18-08, D-05, 18-UI-SPEC §6.4): the current step's heading (h2, the step's own
    words), its sub-line and its actions in the panel's head; the step's own sections are ruled sections inside this one
    panel with h3 headings, never a panel in a panel. The heading takes the focus (tabindex -1) when the page opens at it. */
+/* At least a screen tall (less its own space below), so its heading can be brought to the top of the screen even when the
+   step is short (Read documents, Reading the documents) and nothing follows the panel; on a phone, the top under the pinned menu. */
+.ik-panel { min-height: calc(100vh - var(--space-8)); }
+@media (max-width: 640px) { .ik-panel { min-height: calc(100vh - var(--space-8) - var(--cs-nav-pin, 0px)); } }
 .ik-panel-head { align-items: flex-end; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
 .ik-panel-head p { color: var(--cv-ink-3); font-size: var(--text-sm); margin-top: var(--space-2xs); max-width: 75ch; }
 .ik-panel-head h2:focus { outline: none; }
