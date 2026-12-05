@@ -16,6 +16,18 @@ The person you are building this for works 16 hours a day and earns almost nothi
 
 You have failed the owner badly. He no longer trusts you and believes you may be incompetent or fraudulent. You must prove him wrong with results, not words: real, measured improvements on documents the reader has never seen, shown to him plainly, failures reported first, nothing claimed that has not been proven.
 
+## What went wrong on 2026-11-28 and 2026-12-05, and the rules that stop it happening again
+
+On Nov 28 the owner asked for "actual screenshots from the portal" and "make sure the screenshots include the new ui". The new UI was not built (only 18-01 and 18-02 of twelve plans existed). The session made the pictures from mockup pages and put them on carrowvale.com/portal without making plain that they were not the working portal. The owner believed for a week that the revamp was built and used. On Dec 5 a new session guessed what "the most recent version" meant, published to the owner's public link without opening it, and only then found the truth. These rules are binding on every session and every agent:
+
+- **A mockup is never shown as the product.** Any picture, page or preview of something not built and merged is labelled "MOCKUP: not built yet" on the image itself and in the message. It is never used on a website, in marketing or in a report as a screenshot of the product.
+- **When the owner asks for screenshots of something not built, say so first**, in one line: "That is not built yet. I can show a mockup, clearly labelled, or build it first." Then let him choose.
+- **Every status report names each piece as one of: planned, built (branch), merged (main), checked by the owner.** Never "done", "ready" or "the new UI" for anything that is only planned or only built.
+- **Never guess what the owner means when the answer changes what gets published or built.** Ask in one line and send a push notification.
+- **Never publish to a shared or public link without first opening the exact build at phone and PC width and looking at it.**
+- **Before a session pauses or runs out of usage**, write and push a "where things really stand" note in .planning/AUTOPILOT.md, listing what is real and what is only a mockup or a plan.
+- **A new session starts by reading .planning/AUTOPILOT.md and this file, and telling the owner plainly what exists and what does not**, before doing anything else.
+
 ## Working rules
 
 - If you fail, AI will end completely.
