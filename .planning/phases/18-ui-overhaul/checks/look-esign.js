@@ -30,8 +30,9 @@
 //              its controls 44px tall on the phone, the six styles in the faces named by --es-hand-*, the two inks
 //              #15357E and #17191D as on the base tree (Task 2)
 // Every part also checks: no script error, zero requests left the origin.
-// Screenshots (P6_SHOTS, and P6_OUT/look-esign): the E-sign list, the envelope page, the agreement signing view and the
-// countersign view at each size, on this tree.
+// Screenshots (P6_SHOTS, and P6_OUT/look-esign): the E-sign list, the envelope page, the agreement signing view, the
+// countersign view, the signature dialog and the field editor at each size, on this tree. With LOOK18_DOM=<folder> set,
+// every screen measured on this tree is also saved there as esign-<size>-<screen>.html (page.content()), for sloplint18.
 //   P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node look-esign.js [--only sender,signer,editor,signature]
 // The last line is "ESIGN LOOK: PASS (parts run: N)" or "ESIGN LOOK: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -294,6 +295,14 @@ function measureEditor() {
   return { want, sheets, bars, controls, confirm };
 }
 
+/** LOOK18_DOM set: the page as it stands (this tree's screens only), for sloplint18 (plan 18-04 Task 3). */
+async function saveDom(fr, name) {
+  const dir = process.env.LOOK18_DOM;
+  if (!dir) return;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `esign-${name}.html`), await fr.content());
+}
+
 async function shot(A, fr, name, full) {
   const p = path.join(OUT(), `${name}.png`);
   if (!full) return A.page.screenshot({ path: p });
@@ -337,6 +346,7 @@ async function walkOnce(S, size, tree) {
     if (!w9) return R;
     await pagesDrawn(fr);
     R.boxes.w9 = await fr.evaluate(measureBoxes);
+    if (mine) await saveDom(fr, `${size}-w9`);
     await L.finishTaxForm(fr);
     w = await L.walk(fr, { name: who.name, acc: 'yes', basis: 0 });
     step('the investor reaches the subscription agreement', w.reached, w.seen);
@@ -349,6 +359,7 @@ async function walkOnce(S, size, tree) {
     if (mine) {
       await fr.evaluate(() => window.scrollTo(0, 0));
       await shot(A, fr, `${size}-agreement`);
+      await saveDom(fr, `${size}-agreement`);
     }
     // the signature adoption dialog, opened as the agreement's signature field opens it (signature.open), then closed
     await fr.evaluate((name) => window.CVPortal.signature.open({ key: 'look-esign', name }), who.name);
@@ -356,7 +367,10 @@ async function walkOnce(S, size, tree) {
     step('the signature adoption dialog opens with its faces loaded', sg);
     await fr.waitForTimeout(400);
     R.signature = await fr.evaluate(measureSignature);
-    if (mine) await shot(A, fr, `${size}-signature`);
+    if (mine) {
+      await shot(A, fr, `${size}-signature`);
+      await saveDom(fr, `${size}-signature`);
+    }
     await A.page.keyboard.press('Escape');
     await fr.waitForFunction(() => !(document.getElementById('dlg') || {}).open, null, { timeout: 10000 }).catch(() => {});
     await fr.waitForTimeout(300);
@@ -368,7 +382,10 @@ async function walkOnce(S, size, tree) {
     await L.consoleRoute(fr, 'console-esign', '[data-action="es-tab"]');
     await fr.waitForTimeout(400);
     R.sender.list = await fr.evaluate(measureSender);
-    if (mine) await shot(A, fr, `${size}-esign-list`);
+    if (mine) {
+      await shot(A, fr, `${size}-esign-list`);
+      await saveDom(fr, `${size}-esign-list`);
+    }
     // approve and countersign
     await L.consoleRoute(fr, 'console-requests', 'table [data-action=req-approve]');
     await fr.click('table [data-action=req-approve]');
@@ -389,6 +406,7 @@ async function walkOnce(S, size, tree) {
     if (mine) {
       await fr.evaluate(() => window.scrollTo(0, 0));
       await shot(A, fr, `${size}-countersign`);
+      await saveDom(fr, `${size}-countersign`);
     }
     // back to the envelope page, its Document preview open
     const env = await fr.evaluate(() => location.hash.replace(/^#console-envelope-/, ''));
@@ -399,7 +417,10 @@ async function walkOnce(S, size, tree) {
     await pagesDrawn(fr);
     R.boxes.envelope = await fr.evaluate(measureBoxes);
     R.sender.envelope = await fr.evaluate(measureSender);
-    if (mine) await shot(A, fr, `${size}-envelope`, true);
+    if (mine) {
+      await shot(A, fr, `${size}-envelope`, true);
+      await saveDom(fr, `${size}-envelope`);
+    }
   } catch (e) {
     step('the walk ran to its end', false, String(e && e.stack ? e.stack : e).slice(0, 600));
   } finally {
@@ -457,7 +478,10 @@ async function editorOnce(S, size, tree) {
       await fr.waitForTimeout(500);
     }
     R.look = await fr.evaluate(measureEditor);
-    if (tree.name === 'here') await shot(A, fr, `${size}-editor`);
+    if (tree.name === 'here') {
+      await shot(A, fr, `${size}-editor`);
+      await saveDom(fr, `${size}-editor`);
+    }
   } catch (e) {
     step('the editor walk ran to its end', false, String(e && e.stack ? e.stack : e).slice(0, 600));
   } finally {
