@@ -3070,7 +3070,8 @@
    * The intake panel of the merged Offerings page: the current step drawn exactly as the Offering intake page drew it, in
    * the embed context (shell, head and panel above), its heading (the step's own words, C5) at h2 in the panel's head with
    * the step's sub-line and actions. The heading takes the focus when #console-intake opens the page (from another page or
-   * from #console-offerings) and whenever the step changes.
+   * from #console-offerings) and whenever the step changes; it keeps its node, and so the focus, through the step's own
+   * redraws (data-keep: the reading step is drawn again as each document is read).
    */
   function ikPanel(route) {
     const was = document.getElementById('ik-panel-head') ? ikShown : null;
@@ -3085,7 +3086,7 @@
     }
     ikFocus = was ? was.title !== hd.title || (route === 'console-intake' && was.route !== route) : route === 'console-intake';
     ikShown = { route, title: hd.title };
-    return `<section class="cs-panel ik-panel"><div class="cs-panel-head ik-panel-head"><div><h2 id="ik-panel-head" tabindex="-1">${hd.title}</h2>${hd.sub ? `<p>${hd.sub}</p>` : ''}</div>${hd.actions ? `<div class="cs-actions">${hd.actions}</div>` : ''}</div>${body}</section>`;
+    return `<section class="cs-panel ik-panel"><div class="cs-panel-head ik-panel-head"><div><h2 id="ik-panel-head" tabindex="-1" data-keep="ik-panel-head">${hd.title}</h2>${hd.sub ? `<p>${hd.sub}</p>` : ''}</div>${hd.actions ? `<div class="cs-actions">${hd.actions}</div>` : ''}</div>${body}</section>`;
   }
   /** After the page is on screen (and the router has put it at its top), the intake heading to the top, under the pinned phone menu, and focused. */
   function ikAfter() {
