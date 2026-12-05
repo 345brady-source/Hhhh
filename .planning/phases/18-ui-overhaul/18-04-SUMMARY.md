@@ -38,3 +38,22 @@ BOXES countersign phone 14
 BOXES envelope phone 14
 ESIGN LOOK: FAIL (parts run: 2) - sender, signer
 ```
+
+## Task 1 verify (O/t1.txt, tail -n 4, plus the BOXES lines)
+
+```
+BOXES w9 desktop 2
+BOXES agreement desktop 14
+BOXES countersign desktop 14
+BOXES envelope desktop 14
+BOXES w9 phone 2
+BOXES agreement phone 14
+BOXES countersign phone 14
+BOXES envelope phone 14
+PASS signer phone (base tree): zero requests left the origin
+PASS signer phone: no script error
+PASS signer phone: zero requests left the origin
+ESIGN LOOK: PASS (parts run: 2)
+```
+
+The restyle itself is in save commit e66546bc (save rule 2 commits uncommitted work after each edit round).
