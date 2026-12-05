@@ -4,10 +4,10 @@
 // brand.js is loaded in a vm as mobile-sync.js loads it (window = the context's global, CVPortal {}, no document);
 // the browser cases use lib18.framedAt (the sandboxed frame that refuses every connection) and lib10's sample firm,
 // Kestrel Bay, at 1280 and on the iPhone profile (Chromium stands in for WebKit: the NOTE line says so).
-// The start tree (for old, report and pair) is P18_BASE (a folder holding assets/js), else the commit P18_BASE_COMMIT,
-// else 639df18, the commit plan 18-03 was written against (its brand.js and tenants.js stored keys, fonts, derive
-// and marks are the start commit's); the line "NOTE start tree: ..." says which. The five old designs are always read
-// from `git show 639df18:assets/js/brand.js`.
+// The start tree (for old, radii, pair and report) is P18_BASE (a folder holding assets/js), else the commit
+// P18_BASE_COMMIT, else the parent of the commit that added this file (the tree plan 18-03 started from); the line
+// "NOTE start tree: ..." says which, and a run that can name none fails. The five old designs are always read from
+// `git show 639df18:assets/js/brand.js`.
 // Cases:
 //   marks     MARKS holds the 24 keys of 18-UI-SPEC §8 in its order with its labels; every body is well-formed SVG that
 //             uses only the three colours it is given
@@ -76,9 +76,20 @@ function startSrc(file) {
     startNote = `NOTE start tree: P18_BASE ${dir}`;
     return fs.readFileSync(path.join(dir, 'assets/js', file), 'utf8');
   }
-  const commit = process.env.P18_BASE_COMMIT || OLD_COMMIT;
-  startNote = `NOTE start tree: commit ${commit}${process.env.P18_BASE_COMMIT ? ' (P18_BASE_COMMIT)' : ' (neither P18_BASE nor P18_BASE_COMMIT set)'}`;
+  const commit = process.env.P18_BASE_COMMIT || addedOn();
+  if (!commit) throw new Error('no start tree: set P18_BASE or P18_BASE_COMMIT (this check is not committed yet, so the tree it was written on is not known)');
+  startNote = `NOTE start tree: commit ${commit}${process.env.P18_BASE_COMMIT ? ' (P18_BASE_COMMIT)' : ' (the parent of the commit that added this check; neither P18_BASE nor P18_BASE_COMMIT set)'}`;
   return gitShow(commit, file);
+}
+/** The parent of the first commit that added this file: the tree the check was written on (plan 18-03's start commit). */
+function addedOn() {
+  try {
+    const rel = path.relative(ROOT, __filename);
+    const added = cp.execFileSync('git', ['-C', ROOT, 'log', '--diff-filter=A', '--format=%H', '--', rel], { encoding: 'utf8' }).trim().split('\n').pop();
+    return added ? cp.execFileSync('git', ['-C', ROOT, 'rev-parse', '--short=12', `${added}^`], { encoding: 'utf8' }).trim() : '';
+  } catch (e) {
+    return '';
+  }
 }
 const gitShow = (commit, file) => cp.execFileSync('git', ['-C', ROOT, 'show', `${commit}:assets/js/${file}`], { encoding: 'utf8', maxBuffer: 1 << 26 });
 const treeSrc = (file) => fs.readFileSync(path.join(ROOT, 'assets/js', file), 'utf8');
