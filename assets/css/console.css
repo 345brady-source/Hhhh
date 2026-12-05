@@ -706,6 +706,10 @@ button.cs-back { border: 0; background: none; padding: 0; cursor: pointer; font:
 .ik-panel-head + .ik-sec { padding-top: 0; border-top: 0; }
 .ik-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .ik-sec-head h3 { font-family: var(--cv-font-display); font-size: var(--type-m); font-weight: 500; line-height: 1.3; color: var(--cv-ink); text-wrap: balance; }
+/* inside the panel: a step's lone button keeps its own width (the reading step's Stop); the review's closing actions are
+   the panel's last ruled row */
+.ik-sec > .cs-btn { align-self: flex-start; }
+.ik-panel .ik-foot { margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--color-rule); }
 .ik-drop { border: 1px dashed var(--color-edge); background: var(--color-band); padding: var(--space-md); border-radius: var(--radius-inner); }
 .ik-samples { margin: 0; gap: var(--space-2) var(--space-xs); }
 .cs-panel .cs-grid-3:has(.ik-src), .cs-panel .cs-grid:has(.ik-src) { align-items: start; }
