@@ -7,7 +7,7 @@ updated: 2026-12-05
 
 ## Current Focus
 
-hypothesis: the failing condition is one of `!!snap.offering`, `sj.indexOf('7318') < 0`, or `!/routing|"account"|tinLast4/.test(sj)`; the leading candidate is that '7318' (the investor's taxpayer-ID last four set by the part) appears by chance inside a random or time-derived string in the snapshot (an id, a hash, a timestamp), which would be a flaw in the check, not the product
+hypothesis: CONFIRMED (a timing-free chance collision in the check). Original wording: the failing condition is one of `!!snap.offering`, `sj.indexOf('7318') < 0`, or `!/routing|"account"|tinLast4/.test(sj)`; the leading candidate is that '7318' (the investor's taxpayer-ID last four set by the part) appears by chance inside a random or time-derived string in the snapshot (an id, a hash, a timestamp), which would be a flaw in the check, not the product
 test: dump the full snapshot of the include-tax part; list every random/time-derived value in it; count runs where '7318' appears
 expecting: random hex/digit strings present in the snapshot; a chance hit rate consistent with one failure in a few dozen runs
 next_action: add an env-gated snapshot dump to the include-tax part in the worktree (not committed) and run the part once
@@ -61,6 +61,16 @@ started: seen once, on the 13-09 tree
   checked: one full SERVER MODE run here, GATE_FRESH=1, no other load (P6_OUT=scratchpad/dbg-out/full1), snapshot dumped
   found: `SERVER MODE: PASS (parts run: 15)`, 18:08:26 to 18:12:45 UTC. The agreement PDF's CreationDate is D:20261205180827 (made by the first part); include-tax sent its invitation at 18:12:35.152Z: 4 min 08 s after the PDF was made.
   implication: in gate16 run 1 the gap would have had to be 9 min 44 s (2.4 times this unloaded run) for the 00:13:10 hash to be the one. Plausible on a loaded four-core machine (heavy.sh runs up to three browser checks at once), not proven: the failing run's snapshot is lost.
+
+- timestamp: 2026-12-05
+  checked: RED, injected precondition. Preload scratchpad/dbg-tools/inject-pdf.js (`node -r`) replaces only the phase 4 agreementPdf with this tree's own Chromium agreement PDF dated D:20261128001310 (SHA-256 9f5f3f4a...89f73183cef3...). Nothing else changes; the product code and the check are untouched. Runner scratchpad/dbg-tools/red.sh, GATE_FRESH=1, `--only include-tax`.
+  found: |
+    red-1309-inj (wip/13-09, unfixed check): PASS 0 / FAIL 5 of 5
+    red-main-inj (origin/claude/trusting-lovelace-14uut5 a3db3d58, unfixed check): PASS 0 / FAIL 5 of 5
+    Every run: 25 PASS lines and exactly 1 FAIL line, the same line as gate16 run 1:
+    FAIL include-tax include-tax: the snapshot carries the flag, the offering and the form's pre-fill, and no taxpayer ID, bank or other record detail :: {"invitation":{"cents":0,"cls":"","note":"","senderName":"Kestrel Bay Investor Relations","existing":true,"includeTax":true,"expiresAt":"2027-01-04T18:13:23.163Z"},"investor":{"id":"KBC-1019",...,"taxPrefill":{"address":"73 Cottonwood Bend, Bozeman, MT 59715","country":"United States","citizen":"us","citizenship":"","consentAt":"2026-03-02T15:04:05Z"}}}
+    The W-9 signing, the subscription, the import and every other assertion pass: the product works; only the text search trips.
+  implication: the failure signature is reproduced exactly by a '7318' inside the agreement's SHA-256, on both trees. The flaw is in the check (a), and it is pre-existing on main (c). 13-09 neither adds nor changes it (13-09's only change to this check is the postal-address setup line).
 
 ## Resolution
 
