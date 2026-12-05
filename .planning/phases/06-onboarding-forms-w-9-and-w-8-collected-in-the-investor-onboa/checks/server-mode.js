@@ -1698,6 +1698,7 @@ const parts = {
       const who = F.who || {};
       const snap = F.snaps.find((x) => x && x.investor) || {};
       const sj = JSON.stringify(snap);
+      if (process.env.SNAPDUMP) fs.appendFileSync(process.env.SNAPDUMP, sj + '\n'); // DEBUG ONLY
       check('include-tax: the invitation went with the box ticked: an invitation to subscribe for the investor on file, marked to include the tax form', (await F.A.page.evaluate((id) => {
         const it = window.CVPortal.state.ws.invitations.find((x) => x.id === id) || {};
         return !!it.existing && it.includeTax === true && !it.taxRequest;
