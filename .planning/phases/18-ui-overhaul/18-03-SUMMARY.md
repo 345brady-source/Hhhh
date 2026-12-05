@@ -163,3 +163,74 @@ Merged origin/wip/18-wave2-own-fonts-18-02 at 0ded6e31 (main f269423a: the share
 phase 6 lib.js plus console-filter-selftest.js, docs) into exec/18-03 as aef21147 (normal merge). It brings no
 product file: `git diff e6e89912 HEAD -- assets index.html diy.html portal.html server` lists only this plan's files.
 The gate's base stays e6e89912.
+
+### Closing gate (after the merge): `GATE_OUT=O GATE18_PHASES="10 11" bash P/checks/gate18.sh`, O/gate.txt
+
+GATE_EXIT=1. 103 GATE ok lines; 4 GATE FAIL lines:
+
+```
+GATE FAIL TWO PERSONS
+GATE FAIL MEASURE
+GATE FAIL AGREEMENT NAME
+GATE FAIL EMAILS PAGE
+```
+
+- TWO PERSONS, AGREEMENT NAME: missing owner file (`NOT RUN: the first agreement is missing (.../real-agreement/agreement.pdf)`).
+- MEASURE: missing owner file (`FAIL hashes: pins.json (pinned values, without the explained list) differs from its recorded hash (now 8eae05dacb15)`), as the orchestrator classifies it.
+- EMAILS PAGE: part managed-same only (`FAIL managed-same the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte`); the measured difference is exactly C6 and C7 (see above). Open: needs an orchestrator decision.
+
+Named lines:
+```
+GATE ok   server tests 623 = base 623 + 0 declared
+GATE ok   REPORTS PDF
+GATE ok   MOBILE SYNC
+GATE ok   AUDIT SAME
+GATE ok   PHONE LAYOUT DESKTOP vs base
+GATE ok   BRAND MARKS
+GATE ok   SAME SCREENS
+SAME SCREENS: PASS (parts run: 11)
+```
+
+Last 40 lines:
+```
+GATE ok   INDEPENDENT READER
+GATE ok   RETURNS READ
+GATE ok   DIST FLOW
+GATE ok   DIST RECORD
+GATE ok   K1 SPLIT
+GATE ok   SHIPPED LIBS
+GATE ok   TAX 1099
+GATE ok   TAX FORMS
+GATE ok   TAX MATH
+GATE ok   TAX1099 FLOW
+GATE ok   TAXDOCS FLOW
+GATE ok   TAXDOCS MATH
+GATE ok   TAXLINK FLOW
+GATE ok   TAXRECORD FLOW
+GATE ok   WITHHOLDING FLOW
+GATE ok   AUDIT FLOW
+GATE ok   AUDIT SAME
+GATE ok   BANK FILES
+GATE ok   BANK FLOW
+GATE ok   BANK REC
+GATE ok   BOOKS CORE
+GATE ok   BOOKS FLOW
+GATE ok   BUSINESS DAYS
+GATE ok   ENGINE BOOKS
+GATE ok   HOLDINGS
+GATE ok   NEW SCHEDULES
+GATE ok   NO ONBOARDING
+GATE ok   PACKAGE FILES
+GATE ok   PACKAGE FLOW
+GATE ok   PACKAGE
+GATE ok   PDF OUT
+GATE ok   POSTING
+GATE ok   SAMPLES BOOKS
+GATE ok   STATEMENTS
+GATE ok   WORKBOOK
+GATE ok   PHONE LAYOUT DESKTOP vs base
+GATE ok   BRAND MARKS
+GATE ok   FOUNDATION LOOK
+GATE ok   SAME SCREENS
+GATE_EXIT=1
+```
