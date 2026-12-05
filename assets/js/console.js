@@ -38,7 +38,6 @@
     ['console', 'Overview'],
     ['console-notifications', 'Notifications'],
     ['console-offerings', 'Offerings'],
-    ['console-intake', 'Offering intake'],
     ['console-investors', 'Investors'],
     ['console-esign', 'E-sign'],
     ['console-calls', 'Capital calls'],
@@ -59,7 +58,7 @@
   /** The menu in sections, in the order a firm works: raise, run the fund, report, then settings. A page not listed here falls under the last section. */
   const NAV_SECTIONS = [
     ['', ['console', 'console-notifications']],
-    ['Raise', ['console-offerings', 'console-intake', 'console-investors', 'console-esign']],
+    ['Raise', ['console-offerings', 'console-investors', 'console-esign']],
     ['Operate', ['console-calls', 'console-distributions', 'console-requests', 'console-notices', 'console-docs']],
     ['Report', ['console-reports', 'console-audit', 'console-kyc', 'console-aml']],
     ['Settings', ['console-brand', 'console-integrations', 'console-ach', 'console-team']]
@@ -98,7 +97,14 @@
   }
   window.addEventListener('resize', pinMenu);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pinMenu);
+  /**
+   * 18-08 (D-05, 18-UI-SPEC §6.4): set while the merged Offerings page draws the current Offering intake step inside its
+   * intake panel. Then shell() returns the step's content alone, head() keeps the step's heading, sub-line and actions for
+   * the panel's own head (drawing nothing), and panel() draws a ruled section with an h3 heading, never a panel in a panel.
+   */
+  let ikEmbed = null;
   function shell(inner, active) {
+    if (ikEmbed) return inner;
     const t = T();
     // the page is put on screen right after this returns; the menu is measured then
     Promise.resolve().then(pinMenu);
@@ -125,8 +131,8 @@
       <main class="cs-main" id="main" tabindex="-1">${inner}</main>
     </div>`;
   }
-  const head = (title, sub, actions) => `<div class="cs-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="cs-actions">${actions}</div>` : ''}</div>`;
-  const panel = (title, body, extra) => `<section class="cs-panel">${title ? `<div class="cs-panel-head"><h2>${title}</h2>${extra || ''}</div>` : ''}${body}</section>`;
+  const head = (title, sub, actions) => ikEmbed ? ((ikEmbed.head = { title, sub, actions }), '') : `<div class="cs-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="cs-actions">${actions}</div>` : ''}</div>`;
+  const panel = (title, body, extra) => ikEmbed ? `<section class="ik-sec">${title ? `<div class="ik-sec-head"><h3>${title}</h3>${extra || ''}</div>` : ''}${body}</section>` : `<section class="cs-panel">${title ? `<div class="cs-panel-head"><h2>${title}</h2>${extra || ''}</div>` : ''}${body}</section>`;
   /** Page parts for console pages defined in other files (diy.js, esign.js, integrations.js). */
   NS.consoleKit = { shell, head, panel, audit, short };
   const ok = (good, label) => `<span class="cs-flag ${good ? 'is-ok' : 'is-todo'}">${icon(good ? 'check' : 'alert')}${label}</span>`;
@@ -401,38 +407,47 @@
     NS.app.save();
     NS.app.render();
   };
+  /**
+   * Offerings and Offering intake on one page (18-08, D-05, 18-UI-SPEC §6.4): #console-offerings and #console-intake both
+   * draw it. The head and the Offerings panel as the Offerings page drew them; then, for a role that may open Offering
+   * intake (canConfigure() and the route allowed: a self-serve admin, Carrow & Vale staff), the intake panel holding the
+   * current intake step (ikPanel). #console-intake opens it at the intake panel, its heading focused (ikAfter).
+   */
+  function offeringsPage(route) {
+    const w = W();
+    const ik = canConfigure() && NS.app.allowed('console-intake') ? ikPanel(route) : '';
+    const rows = w.offerings
+      .map((o) => {
+        const x = NS.exitInfo(o);
+        return `<tr>
+          <th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(o.summary || '')}</span></th>
+          <td>${h(o.type)}</td>
+          <td class="nowrap">${date(o.closeDate)}</td>
+          <td class="num">${usd(raised(o.id))}</td>
+          <td class="num">${holdersCount(o.id)}</td>
+          <td>${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
+          <td>${h(x.value)}<span class="sub">${h(x.label)}</span></td>
+          <td>${badge('adj', o.status)}</td>
+        </tr>`;
+      })
+      .join('');
+    return shell(
+      `${canConfigure()
+        ? head('Offerings', 'Each investment is configured separately: how exit is defined, how often it pays, and which terms investors see.', '<a class="cs-btn" href="#console-intake">Set up from documents</a><button class="cs-btn cs-btn-primary" type="button" data-action="off-add">Add offering</button>')
+        : head('Offerings', E.managed ? 'Your offerings as Carrow &amp; Vale has set them up. To add an offering or change how one is shown to investors, contact your Carrow &amp; Vale team.' : 'Your offerings as your admins have set them up. Only admins can add an offering or change how one is shown to investors.')}
+      ${panel(
+        '',
+        w.offerings.length
+          ? `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          : `<p class="cs-muted">${canConfigure() ? 'No offerings yet. Add the first one to start inviting investors.' : (E.managed ? 'No offerings yet. Carrow &amp; Vale adds each offering for you.' : 'No offerings yet. An admin on your team adds each offering.')}</p>`
+      )}${ik}`,
+      'console-offerings'
+    );
+  }
   NS.views['console-offerings'] = {
     mode: 'console',
-    render() {
-      const w = W();
-      const rows = w.offerings
-        .map((o) => {
-          const x = NS.exitInfo(o);
-          return `<tr>
-            <th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(o.summary || '')}</span></th>
-            <td>${h(o.type)}</td>
-            <td class="nowrap">${date(o.closeDate)}</td>
-            <td class="num">${usd(raised(o.id))}</td>
-            <td class="num">${holdersCount(o.id)}</td>
-            <td>${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
-            <td>${h(x.value)}<span class="sub">${h(x.label)}</span></td>
-            <td>${badge('adj', o.status)}</td>
-          </tr>`;
-        })
-        .join('');
-      return shell(
-        `${canConfigure()
-          ? head('Offerings', 'Each investment is configured separately: how exit is defined, how often it pays, and which terms investors see.', '<a class="cs-btn" href="#console-intake">Set up from documents</a><button class="cs-btn cs-btn-primary" type="button" data-action="off-add">Add offering</button>')
-          : head('Offerings', E.managed ? 'Your offerings as Carrow &amp; Vale has set them up. To add an offering or change how one is shown to investors, contact your Carrow &amp; Vale team.' : 'Your offerings as your admins have set them up. Only admins can add an offering or change how one is shown to investors.')}
-        ${panel(
-          '',
-          w.offerings.length
-            ? `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
-            : `<p class="cs-muted">${canConfigure() ? 'No offerings yet. Add the first one to start inviting investors.' : (E.managed ? 'No offerings yet. Carrow &amp; Vale adds each offering for you.' : 'No offerings yet. An admin on your team adds each offering.')}</p>`
-        )}`,
-        'console-offerings'
-      );
-    }
+    render: () => offeringsPage('console-offerings'),
+    after: () => ikAfter()
   };
   NS.actions['off-add'] = staffGuard(() => {
     const type = 'Real estate syndication';
@@ -3040,15 +3055,53 @@
       'console-intake'
     );
   }
+  /** The current intake step, chosen as the Offering intake page chose it. */
+  function ikStep() {
+    const st = ikState();
+    if (st.step === 'reading') return ikReading();
+    if (st.step === 'review' && st.profile) return ikReview();
+    if (st.step === 'done') return ikDone();
+    return ikUpload();
+  }
+  /** What the merged page last showed in its intake panel ({ route, title }), and whether its heading takes the focus next. */
+  let ikShown = null;
+  let ikFocus = false;
+  /**
+   * The intake panel of the merged Offerings page: the current step drawn exactly as the Offering intake page drew it, in
+   * the embed context (shell, head and panel above), its heading (the step's own words, C5) at h2 in the panel's head with
+   * the step's sub-line and actions. The heading takes the focus when #console-intake opens the page (from another page or
+   * from #console-offerings) and whenever the step changes.
+   */
+  function ikPanel(route) {
+    const was = document.getElementById('ik-panel-head') ? ikShown : null;
+    ikEmbed = {};
+    let body;
+    let hd;
+    try {
+      body = ikStep();
+    } finally {
+      hd = ikEmbed.head || { title: '' };
+      ikEmbed = null;
+    }
+    ikFocus = was ? was.title !== hd.title || (route === 'console-intake' && was.route !== route) : route === 'console-intake';
+    ikShown = { route, title: hd.title };
+    return `<section class="cs-panel ik-panel"><div class="cs-panel-head ik-panel-head"><div><h2 id="ik-panel-head" tabindex="-1">${hd.title}</h2>${hd.sub ? `<p>${hd.sub}</p>` : ''}</div>${hd.actions ? `<div class="cs-actions">${hd.actions}</div>` : ''}</div>${body}</section>`;
+  }
+  /** After the page is on screen (and the router has put it at its top), the intake heading to the top, under the pinned phone menu, and focused. */
+  function ikAfter() {
+    if (!ikFocus) return;
+    ikFocus = false;
+    Promise.resolve().then(() => {
+      const el = document.getElementById('ik-panel-head');
+      if (!el) return;
+      el.scrollIntoView({ block: 'start' });
+      el.focus({ preventScroll: true });
+    });
+  }
   NS.views['console-intake'] = {
     mode: 'console',
-    render() {
-      const st = ikState();
-      if (st.step === 'reading') return ikReading();
-      if (st.step === 'review' && st.profile) return ikReview();
-      if (st.step === 'done') return ikDone();
-      return ikUpload();
-    }
+    render: () => offeringsPage('console-intake'),
+    after: () => ikAfter()
   };
   NS.changes['ik-files'] = (el) => {
     const st = ikState();
