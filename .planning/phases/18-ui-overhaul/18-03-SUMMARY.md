@@ -138,3 +138,28 @@ PASS diy-desktop brygada: on this Latin-only page no vietnamese, cyrillic or gre
 ```
 
 Each of the four FAIL lines is only the console message "Permissions policy violation: focus-without-user-activation is not allowed in this document." The same part on the start commit e6e89912 (a detached copy, no 18-03 change) fails with exactly that message (O/fonts-base.txt: `FAIL diy-desktop no page or console error`, `OWN FONTS: FAIL (parts run: 1) - diy-desktop`). Before the CHOICES row was added, diy-desktop also failed "the Typeface choices are the table's" (O/fonts-before-fix.txt), which the row fixes.
+
+### First closing gate run (stopped) and what it found
+
+A first gate run on 0c07650b..d8ee4408 was stopped part-way when the orchestrator announced the shared focus-policy
+harness fix. Before it stopped, two failures outside the shared causes were found:
+
+1. REPORTS PDF (phase 12) case images: `FAIL images the mark's first shape on the cover is drawn in the band's mark
+   color #FFFFFF (vectors, no image) :: [200,150,62]`. The check samples the pixel (13.4, 24) of the old Wing artwork;
+   Wing is now drawn as Chevrons (D-10), whose accent chevron covers that point, so the check read the accent colour.
+   The PDF itself is right. Fixed in the check only: the point becomes (13.4, 13), inside Chevrons' first shape (the
+   accent point (27.7, 25.8) still lies in the accent chevron). Rerun: `PASS images the mark's first shape ...`,
+   `PASS images the mark's second shape ... #C8963E`, `REPORTS PDF: PASS (cases run: 1)` (O/reports-pdf-images.txt).
+2. EMAILS PAGE (phase 13) part managed-same: the managed edition's Portal and brand text must equal the start tree's
+   byte for byte. Measured line diff of that page, start tree vs this tree (scratchpad probe-managed.js): exactly the
+   five old mark labels out, the 24 new labels in (with the letter marks' 'KB' in the page's innerText), and the new
+   pair 'Aa' / 'Brygada & Ysabeau'; nothing else. That is C6 and C7, the change this plan exists to make; the check
+   cannot pass after any plan that changes Portal and brand. Not edited (phase 13's check, its intent is "unchanged");
+   reported to the orchestrator.
+
+### Merge
+
+Merged origin/wip/18-wave2-own-fonts-18-02 at 0ded6e31 (main f269423a: the shared focus-policy harness fix in
+phase 6 lib.js plus console-filter-selftest.js, docs) into exec/18-03 as aef21147 (normal merge). It brings no
+product file: `git diff e6e89912 HEAD -- assets index.html diy.html portal.html server` lists only this plan's files.
+The gate's base stays e6e89912.
