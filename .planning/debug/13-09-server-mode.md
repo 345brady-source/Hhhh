@@ -57,6 +57,11 @@ started: seen once, on the 13-09 tree
   found: 8 seconds give a template SHA-256 holding '7318' (0.066%, the expected 61/65536). The nearest is 2026-11-28T00:13:10Z, 9 min 44 s before the failing part sent its invitation: sha256 9f5f3f4ab057c6e0ed74173d83e6ea2cf4426689f73183cef385f489b3d5c3b9 ("...89f7318 3cef..."). The next earlier ones are 23:44:22 (38 min before) and 23:25:33.
   implication: if SERVER MODE's first part set up its portal at 00:13:10 in gate16 run 1 (a 15-part run taking ~9.7 min under gate load), the template hash held '7318' and the check's `sj.indexOf('7318') < 0` failed by chance. Test: time a full SERVER MODE run here, first-part PDF date to include-tax send.
 
+- timestamp: 2026-12-05
+  checked: one full SERVER MODE run here, GATE_FRESH=1, no other load (P6_OUT=scratchpad/dbg-out/full1), snapshot dumped
+  found: `SERVER MODE: PASS (parts run: 15)`, 18:08:26 to 18:12:45 UTC. The agreement PDF's CreationDate is D:20261205180827 (made by the first part); include-tax sent its invitation at 18:12:35.152Z: 4 min 08 s after the PDF was made.
+  implication: in gate16 run 1 the gap would have had to be 9 min 44 s (2.4 times this unloaded run) for the 00:13:10 hash to be the one. Plausible on a loaded four-core machine (heavy.sh runs up to three browser checks at once), not proven: the failing run's snapshot is lost.
+
 ## Resolution
 
 root_cause:
