@@ -1,24 +1,45 @@
 /*
  * Investor reports tab (self-serve Reports page, plan 12-06): the rb- classes. Phone first: one column at phone width,
  * every control at least 44 x 44 px there; built on the console's own variables (console.css) and tokens.css.
+ * Phase 18 (plan 18-05, 18-UI-SPEC §7.2, §7.5, §7.6, §11 Reports): the form and the preview each one complete panel,
+ * the saved reports on dotted rules, labels, choices, fields and actions on the regal tokens. The on-screen paper
+ * preview (.rb-doc and what is drawn inside it, the PDF's pages) keeps its own paper colours as they were.
  */
 .rb { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
 .rb-506 { margin: 0; color: var(--cv-ink-2); font-size: var(--text-sm); }
 .rb-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 @media (min-width: 900px) { .rb-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rb-form .rb-line, .rb-form .rb-who, .rb-form .rb-scope { grid-column: 1 / -1; }
-.rb-opt { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; color: var(--cv-ink); font-size: var(--text-sm); font-weight: 400; cursor: pointer; }
+/* Labels above the field (§7.6): 14px 600 in the second ink; fields 16px text, a 1px control edge, the inner radius */
+.rb .cs-field > span:first-child, .rb .cs-field > legend { font-size: var(--type-s); font-weight: 600; color: var(--color-ink-2); }
+.rb .cs-field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), .rb .cs-field select, .rb .cs-field textarea { font-size: var(--type-m); }
+.rb .rb-scope { gap: var(--space-2); }
+/* Choice rows (§7.6): bordered rows, 44px or taller, the chosen one ringed in the console's fill (navy) */
+.rb-opt { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule); border-radius: var(--radius-inner); color: var(--cv-ink); font-size: var(--text-sm); font-weight: 400; cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+.rb-opt:hover { background: var(--color-band); }
+.rb-opt:has(input:checked) { border-color: var(--cv-accent); box-shadow: inset 0 0 0 1px var(--cv-accent); }
 .rb-opt input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--cv-accent); }
-.rb-sub { padding-left: var(--space-lg); }
+.rb-sub { margin-left: var(--space-lg); }
 .rb-line { margin: 0; color: var(--cv-ink-2); font-size: var(--text-sm); }
-.rb-msg { margin: 0; color: var(--cv-danger, #B42318); font-size: var(--text-sm); }
+.rb-msg { margin: 0; color: var(--color-bad); font-size: var(--text-sm); }
 .rb-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.rb .cs-btn { min-height: 44px; min-width: 44px; }
+/* Actions (§7.5): secondary clear with a 1px ink border, primary in the console's navy fill; the inner radius; 40px tall
+   with a 44px hit area at 1280, 44px tall on phones; colour and background change only, no movement on press */
+.rb .cs-btn { min-height: var(--control-h); min-width: 44px; padding: var(--space-2xs) var(--space-4); border: 1px solid var(--color-ink); border-radius: var(--radius-inner); background: transparent; box-shadow: none; color: var(--color-ink); font-weight: 600; transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.rb .cs-btn::after { content: ""; position: absolute; inset: -2px 0; }
+.rb .cs-btn:hover { background: var(--color-band); border-color: var(--color-ink); color: var(--color-ink); }
+.rb .cs-btn:active { background: var(--color-band-2); border-color: var(--color-ink); color: var(--color-ink); transform: none; }
+.rb .cs-btn-primary { background: var(--cv-accent); border-color: var(--cv-accent); color: var(--cv-accent-ink); }
+.rb .cs-btn-primary:hover, .rb .cs-btn-primary:active { background: var(--cv-accent-hover); border-color: var(--cv-accent-hover); color: var(--cv-accent-ink); }
+@media (max-width: 900px) {
+  .rb .cs-btn { min-height: 44px; }
+  .rb .cs-field input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), .rb .cs-field select { min-height: 44px; }
+}
 .rb-ver { color: var(--cv-ink-3); font-size: var(--text-sm); }
 
 /* The list of saved templates */
 .rb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.rb-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--cv-line); }
+.rb-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-lg); padding: var(--space-sm) 0; border-top: 1px dotted var(--color-rule-dot); }
 .rb-item:first-child { border-top: 0; }
 .rb-item-main { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
 .rb-item-main .strong { font-weight: 500; color: var(--cv-ink); overflow-wrap: anywhere; }
@@ -32,8 +53,9 @@
 .rb-bar h2 { min-width: 0; margin: 0; font-size: var(--text-lg); font-weight: 500; color: var(--cv-ink); overflow-wrap: anywhere; }
 .rb-back { flex: none; }
 
-/* The preview: a page drawn from the report model */
-.rb-pv { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
+/* The preview: one complete panel (base.css's panel rule, §7.2) holding the page drawn from the report model */
+.rb-pv { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; padding: var(--space-6); margin-bottom: var(--space-8); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-panel); box-shadow: var(--panel-edge), var(--shadow-panel); }
+@media (max-width: 900px) { .rb-pv { padding: var(--space-4); } }
 .rb-errors { margin: 0; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xl); border-radius: var(--cv-r-inner); background: var(--cv-warn-soft); color: var(--cv-ink); font-size: var(--text-sm); }
 .rb-doc { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; padding: var(--space-lg); border: 1px solid var(--cv-line); border-radius: var(--cv-r-card); background: #FFFFFF; color: #1A1D21; font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
 .rb-doc p, .rb-doc ul, .rb-doc h1, .rb-doc h2, .rb-doc h3, .rb-doc figure { margin: 0; }
@@ -83,10 +105,11 @@
 .rb-photo { display: flex; flex-direction: column; gap: var(--space-3xs); }
 .rb-photo img { display: block; max-width: 100%; height: auto; border-radius: var(--cv-r-inner); }
 .rb-photo figcaption { color: #5E646B; font-size: var(--text-xs); }
-.rb-photo-wait { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: var(--cv-r-inner); background: #EEF0F2; }
+.rb-photo-wait { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: var(--cv-r-inner); background: var(--color-band); }
+.rb-photo .rb-photo-wait { background: #EEF0F2; }
 
-/* The PDF drawn in the page */
-.rb-pdf { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md); border: 1px solid var(--cv-line); border-radius: var(--cv-r-card); background: var(--cv-panel); }
+/* The PDF drawn in the page: a ruled section inside the preview panel (one panel level, §7.2) */
+.rb-pdf { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) 0 0; border-top: 1px solid var(--color-rule); }
 .rb-pdf-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 .rb-pdf-head h3 { margin: 0; font-size: var(--text-sm); font-weight: 500; }
 .rb-pdf .doc-pages { display: flex; flex-direction: column; gap: var(--space-sm); max-height: 80vh; overflow: auto; }
@@ -104,25 +127,25 @@
 .rb .rb-move { padding: var(--space-2xs) var(--space-sm); }
 .rb-opts { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-sm) 0 var(--space-xs); }
 .rb-accent { display: flex; align-items: center; gap: var(--space-xs); }
-.rb-accent input[type="color"] { width: 44px; height: 44px; padding: 2px; border: 1px solid var(--cv-line-strong); border-radius: var(--cv-r-inner); background: var(--cv-panel); }
-.rb-accent input[type="text"] { width: 9em; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--cv-line-strong); border-radius: var(--cv-r-inner); background: var(--cv-panel); color: var(--cv-ink); font-family: var(--cv-font); font-size: var(--text-sm); }
+.rb-accent input[type="color"] { width: 44px; height: 44px; padding: 2px; border: 1px solid var(--color-edge); border-radius: var(--radius-inner); background: var(--color-panel); }
+.rb-accent input[type="text"] { width: 9em; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-edge); border-radius: var(--radius-inner); background: var(--color-panel); color: var(--color-ink); font-family: var(--cv-font); font-size: var(--type-m); }
 .rb-file { position: relative; overflow: hidden; align-self: flex-start; }
 .rb-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .rb-thumbs { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 .rb-thumb { position: relative; display: block; width: 88px; }
 .rb-thumb img, .rb-thumb .rb-photo-wait { display: block; width: 88px; height: 66px; object-fit: cover; border-radius: var(--cv-r-inner); }
-.rb .rb-x { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.rb .rb-x { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--color-panel); }
 .rb-hold { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-sm) 0; border-top: 1px dashed var(--cv-line); }
 .rb-hold h4 { margin: 0; font-size: var(--text-sm); font-weight: 500; color: var(--cv-ink); }
 .rb-fig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xs); }
-.rb-fig input, .rb-split-row input, .rb-split-row select { width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--cv-line-strong); border-radius: var(--cv-r-inner); background: var(--cv-panel); color: var(--cv-ink); font-family: var(--cv-font); font-size: var(--text-sm); }
+.rb-fig input, .rb-split-row input, .rb-split-row select { width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); border: 1px solid var(--color-edge); border-radius: var(--radius-inner); background: var(--color-panel); color: var(--color-ink); font-family: var(--cv-font); font-size: var(--type-m); }
 
 /* The rich-text editor */
 .rb-rte { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
 .rb-tools { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
 .rb .rb-tool { min-width: 44px; padding: var(--space-2xs) var(--space-sm); }
-.rb-tools select { min-height: 44px; min-width: 44px; max-width: 100%; padding: 0 var(--space-sm); border: 1px solid var(--cv-line-strong); border-radius: var(--cv-r-pill); background: var(--cv-panel); color: var(--cv-ink); font-family: var(--cv-font); font-size: var(--text-sm); }
-.rb-area { min-height: 132px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--cv-line-strong); border-radius: var(--cv-r-inner); background: #FFFFFF; color: #1A1D21; font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+.rb-tools select { min-height: 44px; min-width: 44px; max-width: 100%; padding: 0 var(--space-sm); border: 1px solid var(--color-edge); border-radius: var(--radius-inner); background: var(--color-panel); color: var(--color-ink); font-family: var(--cv-font); font-size: var(--type-m); }
+.rb-area { min-height: 132px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-edge); border-radius: var(--radius-inner); background: var(--color-panel); color: var(--color-ink); font-size: var(--type-m); line-height: 1.5; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .rb-area:focus { outline: 2px solid var(--cv-focus); outline-offset: 1px; }
 .rb-area p, .rb-area h3, .rb-area ul { margin: 0 0 var(--space-xs); }
 .rb-area h3 { font-size: var(--text-base, 1rem); font-weight: 500; }
