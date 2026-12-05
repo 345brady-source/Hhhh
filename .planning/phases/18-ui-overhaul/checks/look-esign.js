@@ -411,8 +411,12 @@ async function walkOnce(S, size, tree) {
 }
 
 const editors = {};
-// a Review mark on one stored field (P2 editor.js EXTRA), so the editor draws a marker and "Confirm this field"
-const EXTRA = { 'tf-name': { review: 'Placed by the portal: check that it sits on the line', confidence: 'low', audience: 'individual' } };
+// Review marks on two stored fields (P2 editor.js EXTRA's tf-name, plus the signature line, whose box is tall and wide
+// enough for the word to be drawn in it), so the editor draws a marker and "Confirm this field"
+const EXTRA = {
+  'tf-name': { review: 'Placed by the portal: check that it sits on the line', confidence: 'low', audience: 'individual' },
+  'tf-sig': { review: 'Placed by the portal: check that it sits on the line', confidence: 'low' }
+};
 /** The field editor on a draft of phase 4's agreement (the offering page's "Edit fields"), once per process and tree. */
 function editorWalk(S, size, tree) {
   const key = `${tree.name}-${size}`;
