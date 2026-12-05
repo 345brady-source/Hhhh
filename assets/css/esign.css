@@ -23,21 +23,23 @@
   --es-hand-quick: "Nothing You Could Do", "Bradley Hand", "Segoe Print", cursive;
   --es-hand-neat: "Bad Script", "Noteworthy", "Segoe Print", cursive;
   --es-hand-bold: "Mr Dafoe", "Brush Script MT", "Segoe Script", cursive;
-  --es-fg: var(--fg); --es-fg-2: var(--fg-2); --es-fg-3: var(--fg-3); --es-line: var(--line); --es-line-strong: var(--line-strong); --es-surface: var(--surface); --es-surface-2: var(--surface-2);
-  --es-accent: var(--brand); --es-accent-ink: var(--brand-ink); --es-accent-text: var(--brand-text); --es-focus: var(--focus); --es-good: var(--good); --es-warn: var(--warn); --es-bad: var(--bad);
-  --es-page-bg: var(--surface-3); --es-font: var(--font-body); --es-mono: var(--font-mono);
+  /* The chrome (18-UI-SPEC, phase 18): the panel surface, rules and ink of the regal look; the sponsor's colour as its fill. */
+  --es-fg: var(--color-ink); --es-fg-2: var(--color-ink-2); --es-fg-3: var(--color-ink-3); --es-line: var(--color-rule); --es-line-strong: var(--color-edge); --es-surface: var(--color-panel); --es-surface-2: var(--color-band);
+  --es-accent: var(--brand-fill, var(--brand)); --es-accent-ink: var(--brand-fill-ink, var(--brand-ink)); --es-accent-text: var(--brand-fill, var(--brand-text)); --es-focus: var(--focus); --es-good: var(--color-good); --es-warn: var(--color-warn); --es-bad: var(--color-bad);
+  --es-page-bg: var(--color-band); --es-font: var(--font-body); --es-mono: var(--font-mono);
 }
-/* The console: the product's own chrome. */
+/* The console: the product's own chrome, navy (18-UI-SPEC "Color"). */
 .cs, .mode-console .dlg-es {
-  --es-fg: var(--cv-ink); --es-fg-2: var(--cv-ink-2); --es-fg-3: var(--cv-ink-3); --es-line: var(--cv-line); --es-line-strong: var(--cv-line-strong, var(--line-strong)); --es-surface: var(--cv-panel); --es-surface-2: var(--cv-panel-2);
-  --es-accent: var(--cv-accent); --es-accent-ink: var(--cv-accent-ink); --es-accent-text: var(--cv-link); --es-focus: var(--cv-focus); --es-good: var(--cv-ok); --es-warn: var(--cv-warn); --es-bad: var(--cv-bad);
-  --es-page-bg: var(--cv-panel-2); --es-font: var(--cv-font, var(--font-body)); --es-mono: var(--cv-mono, var(--font-mono)); --es-r-cap: var(--cv-r-sm);
+  --es-fg: var(--color-ink); --es-fg-2: var(--color-ink-2); --es-fg-3: var(--color-ink-3); --es-line: var(--color-rule); --es-line-strong: var(--color-edge); --es-surface: var(--color-panel); --es-surface-2: var(--color-band);
+  --es-accent: var(--color-night); --es-accent-ink: var(--color-on-night); --es-accent-text: var(--color-steel); --es-focus: var(--color-focus); --es-good: var(--color-good); --es-warn: var(--color-warn); --es-bad: var(--color-bad);
+  --es-page-bg: var(--color-band); --es-font: var(--cv-font, var(--font-body)); --es-mono: var(--cv-mono, var(--font-mono)); --es-r-cap: var(--cv-r-sm);
 }
-/* The investor portal, the invitation wizard and their dialogs: the firm's own theme, whatever surrounds them. */
+/* The investor portal, the invitation wizard and their dialogs: the regal frame with the firm's own colour as its fill
+   (--brand-fill keeps a garish primary regal, 18-UI-SPEC "White label"), whatever surrounds them. */
 .pt, .mode-portal .dlg-es, .mode-standalone .dlg-es {
-  --es-fg: var(--fg); --es-fg-2: var(--fg-2); --es-fg-3: var(--fg-3); --es-line: var(--line); --es-line-strong: var(--line-strong); --es-surface: var(--surface); --es-surface-2: var(--surface-2);
-  --es-accent: var(--brand); --es-accent-ink: var(--brand-ink); --es-accent-text: var(--brand-text); --es-focus: var(--focus); --es-good: var(--good); --es-warn: var(--warn); --es-bad: var(--bad);
-  --es-page-bg: var(--surface-3); --es-font: var(--font-body); --es-mono: var(--font-mono); --es-r-cap: var(--r-sm);
+  --es-fg: var(--color-ink); --es-fg-2: var(--color-ink-2); --es-fg-3: var(--color-ink-3); --es-line: var(--color-rule); --es-line-strong: var(--color-edge); --es-surface: var(--color-panel); --es-surface-2: var(--color-band);
+  --es-accent: var(--brand-fill, var(--brand)); --es-accent-ink: var(--brand-fill-ink, var(--brand-ink)); --es-accent-text: var(--brand-fill, var(--brand-text)); --es-focus: var(--focus); --es-good: var(--color-good); --es-warn: var(--color-warn); --es-bad: var(--color-bad);
+  --es-page-bg: var(--color-band); --es-font: var(--font-body); --es-mono: var(--font-mono); --es-r-cap: var(--r-sm);
 }
 
 /* ---------- Shared ---------- */
@@ -157,6 +159,24 @@
 .es-kv dt { color: var(--cv-ink-3); font-weight: 500; }
 .es-kv dd { margin: 0; overflow-wrap: anywhere; }
 
+/* The E-sign list (console-esign) and an envelope page (console-envelope-<id>) as ledger panels (18-UI-SPEC §7.4, §7.7):
+   small-caps heads on a 1px ink rule, rows on dotted rules, the last without; figures right-aligned and tabular; each
+   status a word in its colour with a 1px border of it and its tint. Scoped to those two pages by what only they draw (the
+   list's Envelopes/Templates switch, the envelope's Details), so no other console table changes here. */
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl thead th { font-family: var(--font-label); font-size: var(--type-s); font-weight: 500; line-height: 1.3; color: var(--color-ink-3); border-bottom: 1px solid var(--color-ink); }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl tbody tr { border-bottom: 0; }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl tbody tr > * { padding-top: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px dotted var(--color-rule-dot); }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl tbody tr:last-child > * { border-bottom: 0; }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl .nowrap { font-variant-numeric: tabular-nums lining-nums; }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .es-title-link, :is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-tbl tbody td > strong { font-family: var(--cv-font-display, var(--font-display)); font-size: var(--type-m); font-weight: 500; }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-badge { font-size: var(--type-s); font-weight: 600; line-height: 1.3; padding: 1px var(--space-2); border: 1px solid currentColor; border-radius: var(--radius-inner); color: var(--color-ink-2); background: var(--color-band); }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-badge-ok { color: var(--color-good); background: color-mix(in oklab, var(--color-good) 10%, var(--color-panel)); }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-badge-warn { color: var(--color-warn); background: color-mix(in oklab, var(--color-warn) 10%, var(--color-panel)); }
+:is(.cs:has([data-action="es-tab"]), .cs:has(.es-kv)) .cs-badge-bad { color: var(--color-bad); background: color-mix(in oklab, var(--color-bad) 10%, var(--color-panel)); }
+.es-kv > div { border-bottom-style: dotted; border-bottom-color: var(--color-rule-dot); }
+.es-kv dt { font-family: var(--font-label); color: var(--color-ink-3); }
+
 /* ---------- Console: editor ---------- */
 .es-editor { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
 .es-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: var(--space-sm); max-height: calc(100vh - 24px); overflow: auto; min-width: 0; }
@@ -218,7 +238,7 @@
 /* In the portal the bar sticks just below the portal's own sticky header (measured by esign.js). */
 .es-bar-portal { top: var(--es-bar-top, 72px); }
 /* Inside the wizard's panel the bar is a plain well, like the others there, so the panel stays the only card. */
-.es-sign-flow .es-bar { background: var(--es-surface-2); box-shadow: none; }
+.es-sign-flow .es-bar { background: var(--color-panel); box-shadow: none; }
 .es-progress { font-size: var(--text-sm); font-weight: 500; color: var(--es-fg); }
 .es-doc-sign { padding: var(--space-sm); overflow-x: clip; }
 .es-finish { scroll-margin-top: calc(var(--es-bar-top, 0px) + 12px); }
@@ -345,7 +365,13 @@
 .es-decline:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* The guide: the one clear panel that stays in view while the document scrolls under it. */
-.es-sign .sf-bar { top: var(--space-xs); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "status zoom acts"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); border-radius: var(--r-card); background: var(--es-surface); box-shadow: var(--edge-light), var(--shadow-card); }
+.es-sign .sf-bar { top: var(--space-xs); display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "status zoom acts"; align-items: center; gap: var(--space-sm) var(--space-md); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-panel); box-shadow: var(--panel-edge), var(--shadow-panel); }
+/* Inside the wizard's own panel the bar keeps its surface and edge (it floats over the page) without a second underlay. */
+.es-sign.es-sign-flow .sf-bar { box-shadow: none; }
+/* Its controls: --radius-inner; the investor's primary in the firm's fill colour, the console's navy (§7.5). */
+.sf-bar .sf-acts .btn, .sf-bar .sf-acts .cs-btn { border-radius: var(--radius-inner); }
+.sf-bar .btn-primary { background: var(--brand-fill, var(--brand)); border-color: var(--brand-fill, var(--brand)); color: var(--brand-fill-ink, var(--brand-ink)); box-shadow: none; }
+.sf-bar .btn-primary:hover, .sf-bar .btn-primary:active { background: color-mix(in oklab, var(--brand-fill, var(--brand)) 86%, black); border-color: color-mix(in oklab, var(--brand-fill, var(--brand)) 86%, black); }
 .es-sign .sf-bar.es-bar-portal { top: calc(var(--es-bar-top, 72px) + var(--space-xs)); }
 .sf-status { grid-area: status; display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 .sf-ring { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--es-accent-text); }
@@ -363,8 +389,8 @@
 .sf-acts { grid-area: acts; display: flex; align-items: center; gap: var(--space-xs); }
 .sf-acts .sf-next[hidden], .sf-bar .sf-tray[hidden] { display: none; }
 /* Zoom: one small well of three controls. */
-.sf-zoom { grid-area: zoom; justify-self: end; display: inline-flex; align-items: center; height: var(--control-h-sm); border: 1px solid var(--es-line); border-radius: var(--r-pill); background: var(--es-surface); }
-.sf-zoom-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-h-sm); height: 100%; padding: 0 var(--space-xs); border: 0; border-radius: var(--r-pill); background: transparent; color: var(--es-fg-2); font-family: var(--es-font); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.sf-zoom { grid-area: zoom; justify-self: end; display: inline-flex; align-items: center; height: var(--control-h-sm); border: 1px solid var(--es-line-strong); border-radius: var(--radius-inner); background: var(--es-surface); }
+.sf-zoom-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-h-sm); height: 100%; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-inner); background: transparent; color: var(--es-fg-2); font-family: var(--es-font); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .sf-zoom-btn::after { content: ""; position: absolute; inset: -7px 0; }
 .sf-zoom-btn:hover { background: var(--es-surface-2); color: var(--es-fg); }
 .sf-zoom-btn:active { background: var(--es-page-bg); }
@@ -375,7 +401,7 @@
 .sf-tray { grid-area: tray; display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
 .sf-tray-label { font-size: var(--text-xs); font-weight: 500; color: var(--es-fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-tray-label b { margin-left: var(--space-3xs); color: var(--es-bad); font-weight: 500; }
-.sf-tray-in { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-sm); border: 1px solid var(--es-line-strong); border-radius: var(--r-inner); background: var(--es-surface); color: var(--es-fg); font-family: var(--es-font); font-size: var(--text-md); }
+.sf-tray-in { box-sizing: border-box; width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-sm); border: 1px solid var(--es-line-strong); border-radius: var(--radius-inner); background: var(--es-surface); color: var(--es-fg); font-family: var(--es-font); font-size: var(--text-md); }
 .sf-tray-in:hover { border-color: var(--es-fg-3); }
 .sf-tray-in:focus-visible { outline: 2px solid var(--es-focus); outline-offset: 2px; }
 .sf-tray-in:disabled { opacity: 0.55; cursor: not-allowed; }
