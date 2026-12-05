@@ -29,10 +29,9 @@ for new and sample firms; mobile copies regenerated. **Owner check pending.**
 1. **Closing gate GATE_EXIT=1.** Four GATE FAIL lines:
    - TWO PERSONS, AGREEMENT NAME: missing owner file (real-agreement/agreement.pdf not in this container).
    - MEASURE: missing owner file (pins.json hash), as the orchestrator classifies it.
-   - **EMAILS PAGE, part managed-same (phase 13 check): real, open.** It requires the managed Portal and brand page to
-     equal the start tree's text byte for byte. The measured difference is exactly C6 and C7 (the 24 mark labels in place
-     of the five, the new pair "Brygada & Ysabeau"), i.e. the change this plan was asked to make. I did not edit the
-     phase 13 check. Needs an orchestrator decision: e.g. that part applies screens18's C6/C7 rules before comparing.
+   - EMAILS PAGE, part managed-same: **resolved on the orchestrator's decision** (deviation 7). It required the managed
+     Portal and brand text to equal the start tree's byte for byte, and the only difference was C6 and C7. That part now
+     applies screens18's own C6/C7 rules; rerun into the gate folder: `EMAILS PAGE: PASS (parts run: 8)`.
 2. **Spec gap in the fill rule (not changed, measured):** the spec promises --brand-fill-ink >= 4.5:1, but a primary the
    rule leaves untouched (OKLCH C <= 0.15, L <= 0.60) can land where neither white nor ink reaches 4.5:1: 1,394 of
    17,856 sampled primaries, worst 4.27:1 (#A36C6C); #2E8B57 gives 4.29:1. The nine spec examples are exact. The rule is
@@ -94,6 +93,12 @@ for new and sample firms; mobile copies regenerated. **Owner check pending.**
    real key.
 5. brand-marks.js names its start tree as P18_BASE, else P18_BASE_COMMIT, else the parent of the commit that added it
    (e6e89912), because the plan's verify commands set neither variable.
+7. [Orchestrator decision] .planning/phases/13-email-overhaul/checks/emails-page.js, part managed-same (not in
+   files_modified). Reason: 18-03's planned C6/C7 change to Portal and brand. When the two texts are not identical it
+   now also requires (a) the page's innerText with `.cs-marks` and `.cs-fonts` left out to equal the start tree's byte
+   for byte (both trees must have both parts), and (b) the page's screen record (lib18.readScreen, screens18.normalize)
+   to equal the start tree's with only screens18's own rules C6 and C7 applied (`S18.compare(base, plan, { rules:
+   ['C6','C7'] })`, rule code reused, not rewritten). Identical texts still pass as before.
 6. Merged origin/wip/18-wave2-own-fonts-18-02 at 0ded6e31 (shared focus-policy harness fix, no product file) as
    aef21147, on the orchestrator's instruction.
 
@@ -358,3 +363,34 @@ OK   GATE ok SAME SCREENS / BRAND MARKS / AUDIT SAME / MOBILE SYNC
 ## Self-Check: PASSED
 
 All created files, the four screenshots and commits c5100497, 18e4f000, 0c07650b, b8dcfb4a, aef21147 exist. Owner check pending.
+
+### EMAILS PAGE managed-same with C6/C7 (orchestrator decision)
+
+RED, this tree before the change (O/ms-red.txt):
+```
+FAIL managed-same the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte :: {"here":["#console-brand","Kestrel Bay\nCapital\ninvestors.kestrelbaycap.com\nOve
+EMAILS PAGE: FAIL (parts run: 1) - managed-same
+```
+GREEN, after (O/ms-green.txt):
+```
+NOTE managed-same: the texts differ; rest outside the picker and the Typeface choices equal (2 and 2 parts left out); record PASS managed-same #console-brand (C6, C7)
+PASS managed-same the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte (or differs only by phase 18's C6 and C7)
+EMAILS PAGE: PASS (parts run: 1)
+```
+Wrong case: a temporary copy of HEAD with one word changed elsewhere on Portal and brand (console.js "Logo tagline" -> "Logo slogan", never committed; the copy was removed) (O/ms-wrong.txt):
+```
+NOTE managed-same: the texts differ; rest outside the picker and the Typeface choices differs (2 and 2 parts left out); record FAIL managed-same #console-brand: content lines #6 of 98/118: base "Logo tagline" plan "Logo slogan"
+FAIL managed-same the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte (or differs only by phase 18's C6 and C7) :: {"here":["#console-brand","Kestrel Bay\nCapital\ninvestors.kestrelbay
+EMAILS PAGE: FAIL (parts run: 1) - managed-same
+```
+Reruns into the gate folder (base tree extracted from e6e89912 as the gate does; P6_OUT/P6_SHOTS under O/gate), not the full gate:
+```
+EMAILS PAGE: PASS (parts run: 8)
+SAME SCREENS: PASS (parts run: 11)
+PASS console-desktop admin console-brand (C6, C7)
+PASS console-phone admin console-brand (C6, C7)
+PASS managed-desktop staff console-brand (C6, C7)
+PASS managed-phone staff console-brand (C6, C7)
+```
+
+With these two reruns, the only remaining GATE FAIL lines of the closing gate are the three missing owner files (TWO PERSONS, AGREEMENT NAME, MEASURE).
