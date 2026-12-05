@@ -203,7 +203,7 @@ const parts = {
       const bandOn = NS.brand.onColor(band);
       const bandA = NS.brand.contrast('#C8963E', band) >= 2.2 ? '#C8963E' : NS.brand.mix(bandOn, band, 0.45);
       const at = (px, py) => T.pixel(file, 1, L.x + (px * L.w) / 40, L.top + (py * L.h) / 40);
-      const p1 = at(13.4, 24);
+      const p1 = at(13.4, 13); // plan 18-03 (D-10): 'wing' is drawn as Chevrons; (13.4, 13) lies in its first shape (was (13.4, 24) in the old wing)
       const p2 = at(27.7, 25.8);
       check(`the mark's first shape on the cover is drawn in the band's mark color ${bandOn} (vectors, no image)`, near(p1, bandOn), p1);
       check(`the mark's second shape on the cover is drawn in the band's accent ${bandA}`, near(p2, bandA), p2);

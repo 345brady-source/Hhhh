@@ -74,6 +74,7 @@ const ROW = Object.fromEntries(TABLE.map((r) => [r.stem, r]));
 const ROW_OF_FAMILY = Object.fromEntries(TABLE.map((r) => [r.family, r]));
 // The Typeface choices: the stylesheets each needs and its display and body families (brand.js FONTS, read independently).
 const CHOICES = {
+  brygada: { css: ['brygada-1918', 'ysabeau-office', 'ysabeau-sc'], display: 'Brygada 1918', body: 'Ysabeau Office' }, // plan 18-03 (C6, Q4): the standard pair
   funnel: { css: ['funnel-display', 'funnel-sans'], display: 'Funnel Display', body: 'Funnel Sans' },
   hanken: { css: ['hanken-grotesk'], display: 'Hanken Grotesk', body: 'Hanken Grotesk' },
   serif: { css: ['source-serif-4', 'source-sans-3'], display: 'Source Serif 4', body: 'Source Sans 3' },

@@ -30,12 +30,18 @@
 //                  for a role without personal data, stood in by the browser) shows "Your role cannot see sent emails
 //                  from your integration server." and the local entries; the server stopped shows "Sent emails could
 //                  not be loaded from your integration server." and the local entries
-//   managed-same   index.html (managed): no Emails in the menu; the Portal and brand page's text equals the base tree's;
-//                  an invitation to an offering with no commitment gets no postal stop (B1a)
+//   managed-same   index.html (managed): no Emails in the menu; the Portal and brand page's text equals the base tree's
+//                  (plan 18-03: or, where it differs, the page's text outside the logo mark picker and the Typeface choices
+//                  equals the base tree's byte for byte and the page's screen record equals the base tree's with only
+//                  phase 18's rules C6 and C7 applied, screens18.js's own code); an invitation to an offering with no
+//                  commitment gets no postal stop (B1a)
 // The last line is "EMAILS PAGE: PASS (parts run: N)" or "EMAILS PAGE: FAIL (parts run: N) - <failed parts>".
 //   NODE_PATH=$(npm root -g) node emails-page.js [--only list-phone,every-kind,desktop,postal,logo,record-log,record-server,managed-same]
 const path = require('path');
 const T = require('./lib13.js');
+// plan 18-03: phase 18's screen reader and rules, loaded only by managed-same
+const L18 = () => require('../../18-ui-overhaul/checks/lib18.js');
+const S18 = () => require('../../18-ui-overhaul/checks/screens18.js');
 const L = T.L;
 const L10 = T.L10;
 
@@ -582,6 +588,16 @@ const parts = {
           await page.evaluate(() => (location.hash = '#console-brand'));
           await page.waitForTimeout(1200);
           texts[name] = await page.evaluate(() => ({ hash: location.hash, view: (document.getElementById('view') || document.body).innerText, emails: !!document.querySelector('a[href="#console-emails"]'), field: !!document.getElementById('tb-postalAddress') }));
+          // plan 18-03 (C6, C7): the page's text with the mark picker and the Typeface choices left out, and its screen record
+          texts[name].rest = await page.evaluate(() => {
+            const out = Array.from(document.querySelectorAll('#view .cs-marks, #view .cs-fonts'));
+            const was = out.map((el) => el.style.display);
+            out.forEach((el) => (el.style.display = 'none'));
+            const t = (document.getElementById('view') || document.body).innerText;
+            out.forEach((el, i) => (el.style.display = was[i]));
+            return { text: t, hidden: out.length };
+          });
+          texts[name].rec = S18().normalize(await page.evaluate(L18().readScreen, { root: '' }));
           check(`${name}: no Emails in the managed menu and no postal address field`, !texts[name].emails && !texts[name].field, texts[name].hash);
           if (name === 'this tree') {
             const v = await page.evaluate(() => {
@@ -612,7 +628,13 @@ const parts = {
       }
       const a = texts['this tree'];
       const b = texts['base tree'];
-      check("the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte", !!a && !!b && a.hash === b.hash && a.hash === '#console-brand' && a.view === b.view && a.view.length > 0, { here: a && [a.hash, a.view.slice(0, 200)], base: b && [b.hash, b.view.slice(0, 200)] });
+      // plan 18-03: Portal and brand's logo mark picker (C7, the 24 marks) and Typeface choices (C6, Brygada & Ysabeau) differ by
+      // design; every other text of the page must still equal the base tree's byte for byte
+      const same = !!a && !!b && a.view === b.view;
+      const res = same || !a || !b ? null : S18().compare(b.rec, a.rec, { rules: ['C6', 'C7'] });
+      if (res) console.log(`NOTE managed-same: the texts differ; rest outside the picker and the Typeface choices ${a.rest.text === b.rest.text ? 'equal' : 'differs'} (${a.rest.hidden} and ${b.rest.hidden} parts left out); record ${S18().line('managed-same', '#console-brand', res)}`);
+      const byRules = !!res && a.rest.hidden === 2 && b.rest.hidden === 2 && a.rest.text === b.rest.text && res.ok && res.applied.length > 0;
+      check("the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte (or differs only by phase 18's C6 and C7)", !!a && !!b && a.hash === b.hash && a.hash === '#console-brand' && a.view.length > 0 && (same || byRules), { here: a && [a.hash, a.view.slice(0, 200)], base: b && [b.hash, b.view.slice(0, 200)], rules: res && (res.ok ? res.applied : res.diffs.slice(0, 2)) });
     } finally {
       await srv.close();
       if (base.made) require('fs').rmSync(base.dir, { recursive: true, force: true });
