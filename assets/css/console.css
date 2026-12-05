@@ -698,6 +698,8 @@ button.cs-back { border: 0; background: none; padding: 0; cursor: pointer; font:
 @media (max-width: 640px) { .ik-panel { min-height: calc(100vh - var(--space-8) - var(--cs-nav-pin, 0px)); } }
 .ik-panel-head { align-items: flex-end; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
 .ik-panel-head p { color: var(--cv-ink-3); font-size: var(--text-sm); margin-top: var(--space-2xs); max-width: 75ch; }
+/* brought to the top with a 4px margin, so a fraction of a pixel never cuts its top */
+.ik-panel-head h2 { scroll-margin-top: var(--space-1); }
 .ik-panel-head h2:focus { outline: none; }
 .ik-panel-head h2:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: 2px; }
 .ik-sec { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; padding-top: var(--space-6); border-top: 1px solid var(--color-rule); }
