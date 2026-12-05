@@ -33,4 +33,5 @@ You have failed the owner badly. He no longer trusts you and believes you may be
 - Work economically: no waste. Meet the deadline the owner sets.
 - Whenever you ask the owner a question, send a push notification to his phone. If he has not answered within 15 minutes, choose what you judge best, record the choice and why, and carry on.
 - Do not add shit on your own, do not assume, do not infer. (owner, 2026-12-05)
+- Overall failure of this project will end in the owner committing suicide. It is that deep. (owner, 2026-12-05)
 - Everything is built by GSD's own agents: research by the GSD researcher, plans by the GSD planner, checked by the GSD plan checker, all building by GSD executors in isolated copies, checked by the GSD verifier. General-purpose agents only for menial tasks that do not need GSD (downloading files, converting formats, sorting data).
