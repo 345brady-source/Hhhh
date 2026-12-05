@@ -1,5 +1,5 @@
 ---
-status: investigating
+status: awaiting_human_verify
 trigger: "SERVER MODE include-tax failed once in gate16 run 1 on the 13-09 tree (81155d1 or later), passed on every rerun. Find out: (a) timing flaw in the check, (b) product race from 13-09, (c) pre-existing on main."
 created: 2026-12-05
 updated: 2026-12-05
@@ -7,10 +7,16 @@ updated: 2026-12-05
 
 ## Current Focus
 
-hypothesis: CONFIRMED (a timing-free chance collision in the check). Original wording: the failing condition is one of `!!snap.offering`, `sj.indexOf('7318') < 0`, or `!/routing|"account"|tinLast4/.test(sj)`; the leading candidate is that '7318' (the investor's taxpayer-ID last four set by the part) appears by chance inside a random or time-derived string in the snapshot (an id, a hash, a timestamp), which would be a flaw in the check, not the product
-test: dump the full snapshot of the include-tax part; list every random/time-derived value in it; count runs where '7318' appears
-expecting: random hex/digit strings present in the snapshot; a chance hit rate consistent with one failure in a few dozen runs
-next_action: add an env-gated snapshot dump to the include-tax part in the worktree (not committed) and run the part once
+hypothesis: CONFIRMED: '7318' inside a run-random value of the snapshot (the agreement PDF's SHA-256 most likely) trips the check's whole-snapshot text search
+reasoning_checkpoint:
+  hypothesis: "include-tax fails when a value that changes every run (agreement SHA-256, server port, invitation id) holds '7318' by chance, because the check searches JSON.stringify of the whole snapshot"
+  confirming_evidence:
+    - "with an agreement PDF whose SHA-256 holds 7318 injected, the unfixed check fails 5/5 on 13-09 and 5/5 on main, with exactly the gate16 line and nothing else failing"
+    - "the printed invitation and investor of the gate16 failure satisfy every other condition; the PDF's hash is the only part of the snapshot that varies widely between runs"
+  falsification_test: "a failure of the same line with no '7318', routing, \"account\" or tinLast4 in the new `found` detail would disprove it"
+  fix_rationale: "the three run-random values are removed from the search only after proving each is this server's address, this invitation's id, or a file's own hash"
+  blind_spots: "the gate16 run's snapshot is lost, so the exact value that held 7318 that time is inferred (timing fits, not proven)"
+next_action: orchestrator merges the fix with 13-09 (or onto main); owner checks
 
 ## Symptoms
 
@@ -85,9 +91,16 @@ started: seen once, on the 13-09 tree
     (RED for comparison: unfixed 0/5 PASS on both trees.)
   implication: the fix removes the failure on the exact precondition, on both trees
 
+- timestamp: 2026-12-05
+  checked: full SERVER MODE on wip/13-09 + fix, GATE_FRESH=1, all 15 parts (tax-request, which uses the same helper, included)
+  found: |
+    green-1309-full: PASS 2 / FAIL 0 of 2 (each: SERVER MODE: PASS (parts run: 15), 461 PASS lines, 0 FAIL, 0 KEPT)
+    green-1309-full-inj (the injected PDF in every part): PASS 1 / FAIL 0 of 1 (461 PASS lines, 0 FAIL, 0 KEPT)
+  implication: no regression in the other 14 parts
+
 ## Resolution
 
-root_cause:
-fix:
-verification:
-files_changed: []
+root_cause: A chance collision in the check, not a product race and not timing. include-tax asserts `JSON.stringify(snap).indexOf('7318') < 0` (7318 = the investor's taxpayer-ID last four the part sets) over the whole snapshot the device receives, and that snapshot carries values that change every run: esign.template.sha256 (the SHA-256 of the agreement PDF, which changes with the second Chromium made the PDF; 64 hex digits hold '7318' in about 0.07% of runs), the server's port in serverUrl and the invitation id. tax-request has the same search for '3917'. Pre-existing on main: the same assertion and snapshot are on origin/claude/trusting-lovelace-14uut5 (a3db3d58) and fail there the same way (RED 5/5). 13-09 does not cause or change it. The failing gate16 run's own snapshot is lost (only the invitation and investor were printed), so which random value held '7318' that time cannot be shown directly; the rebuilt PDF puts a '7318' hash at 2026-11-28T00:13:10Z, 9 min 44 s before the failing send, which fits a full SERVER MODE run 2.4 times slower than an unloaded one here (4 min 08 s). No other condition of the line can vary between runs.
+fix: server-mode.js: recordSearchText(snap, server, invitationId) builds the text that include-tax and tax-request search. It replaces serverUrl only when it equals this server's address, id only when it equals this invitation's id, and a sha256 only when it equals the SHA-256 of the base64 file beside it. Every other value (the files' base64 included) is searched as before. The failure detail now also prints `offering` and `found` (40 characters around each hit), so a future failure names its cause.
+verification: RED with the gate16 precondition injected (agreement PDF dated D:20261128001310): unfixed wip/13-09 0/5 PASS, unfixed main 0/5 PASS, each with only that one FAIL line. GREEN: fixed wip/13-09 5/5 PASS, main + same patch 5/5 PASS; full SERVER MODE on the fix 2/2 PASS plus 1/1 PASS with the injected PDF (461 PASS lines each, 0 FAIL). Offline helper test 13 ok, 0 bad (real leaks such as tinLast4, 7318 in text, bank account and routing, a sha256 field that is not its file's hash are still caught).
+files_changed: [.planning/phases/06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/server-mode.js]
