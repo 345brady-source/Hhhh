@@ -44,4 +44,5 @@ On Nov 28 the owner asked for "actual screenshots from the portal" and "make sur
 - Use GSD planning for all work on this project until I tell you to stop: research, plan, plan check, build, verification, owner checks. Whatever the step, test on real documents, show the owner the real result, and never call something done before the owner has checked it.
 - Work economically: no waste. Meet the deadline the owner sets.
 - Whenever you ask the owner a question, send a push notification to his phone. If he has not answered within 15 minutes, choose what you judge best, record the choice and why, and carry on.
+- Do not add shit on your own, do not assume, do not infer. (owner, 2026-12-05)
 - Everything is built by GSD's own agents: research by the GSD researcher, plans by the GSD planner, checked by the GSD plan checker, all building by GSD executors in isolated copies, checked by the GSD verifier. General-purpose agents only for menial tasks that do not need GSD (downloading files, converting formats, sorting data).
