@@ -77,6 +77,14 @@ started: seen once, on the 13-09 tree
   found: `helper test: 13 ok, 0 bad`. The gate16 case (agreement hash holding 7318) is no longer a hit; port 37318 and an id holding 7318 are hidden only when they are this server's address and this invitation's id; a sha256 field holding 7318 that is not the hash of its file is still a hit; tinLast4, 7318 in any text, bank account and routing, "account" anywhere are still hits; files' base64 is still searched as before.
   implication: the fix removes only the three run-random values, each after proving what it is; nothing the assertion is for is weakened
 
+- timestamp: 2026-12-05
+  checked: GREEN, the same injected precondition (agreement PDF dated D:20261128001310, hash ...89f73183cef...), fixed check, GATE_FRESH=1, `--only include-tax`
+  found: |
+    green-1309-inj (wip/13-09 + fix): PASS 5 / FAIL 0 of 5, every run 26 PASS lines, 0 FAIL lines
+    green-main-inj (main a3db3d58 + the same patch, applied cleanly with git apply): PASS 5 / FAIL 0 of 5, every run 26 PASS lines, 0 FAIL lines
+    (RED for comparison: unfixed 0/5 PASS on both trees.)
+  implication: the fix removes the failure on the exact precondition, on both trees
+
 ## Resolution
 
 root_cause:
