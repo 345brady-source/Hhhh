@@ -5,8 +5,10 @@
 //   nosrv-desktop    no server address: a sponsor presses Ask me anything (a click, Enter or Space) in the console's
 //                    top bar and reads one plain sentence; nothing is requested; the dialog closes by its X, by Escape
 //                    and by browser back
-//   investor         the investor's Help in the page footer (Home, Documents, an invitation's page) and their firm's
-//                    own team and address as the contact; at both sizes
+//   investor         the investor's Ask me anything (18-09, C2: the footer's Help moved to the header): in the tab row at
+//                    1280, in the phone bar as a 44x44 icon button at 390, in the header of an invitation's page; none in
+//                    the footer; on Home, Documents and an invitation's page; their firm's own team and address as the
+//                    contact; at both sizes
 //   support          the sponsor's contact: the published page's support address, shown only when it is one;
 //                    without it a team member is pointed to their administrator and an admin sees no contact line
 //   refused-desktop  a server address the frame refuses: one request, never retried, one plain sentence within 2 seconds
@@ -161,6 +163,16 @@ function controls(fr) {
         inBar: !!el.closest('.cs > .cs-nav > .cs-bar') && !!el.closest('.cs-bar').querySelector(':scope > .cs-client'),
         icon: !!el.querySelector('svg[aria-hidden="true"]'),
         inFoot: !!el.closest('.pt-foot'),
+        // the investor's header (18-09): the tab row at 1280, the one bar at 900px and under; the accessible name
+        inHead: !!el.closest('.pt-head'),
+        inTabs: !!el.closest('.pt-head .pt-tabs'),
+        name: (el.getAttribute('aria-label') || el.textContent).trim(),
+        spanHidden: (() => {
+          const sp = el.querySelector(':scope > span');
+          if (!sp) return false;
+          const r = sp.getBoundingClientRect();
+          return r.width <= 1 && r.height <= 1;
+        })(),
         box: b,
         inside: b.w > 0 && b.h > 0 && b.l >= 0 && b.r <= innerWidth && b.t >= 0 && b.b <= innerHeight,
         onTop: !!hit && (hit === el || el.contains(hit)),
@@ -404,7 +416,7 @@ function refusedPart(vp) {
   };
 }
 
-/** The investor's Help at one size: the page footer on Home, on Documents and on an invitation's page. */
+/** The investor's Ask me anything at one size (18-09, C2): the header on Home, on Documents and on an invitation's page. */
 async function investorAt(check, S, vp) {
   const T = await framed(S, vp);
   const { A, fr } = T;
@@ -425,7 +437,13 @@ async function investorAt(check, S, vp) {
       await fr.waitForFunction((r) => window.CVPortal.state.route === r && !!document.querySelector('.pt-foot'), route, { timeout: 15000 });
       await fr.waitForTimeout(300);
       const c = await controls(fr);
-      check(`${tag} ${route}: exactly one Help control, a button in the page footer saying "Help"`, c.length === 1 && c[0].inFoot && c[0].tag === 'BUTTON' && c[0].text === 'Help', c);
+      check(
+        vp === 'phone'
+          ? `${tag} ${route}: exactly one help control, the .help-entry in the phone bar: a 44x44 icon button named "Ask me anything", none in the footer`
+          : `${tag} ${route}: exactly one help control, the .help-entry in the tab row saying "Ask me anything", none in the footer`,
+        c.length === 1 && !c[0].inFoot && c[0].inHead && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].name === 'Ask me anything' && c[0].text === 'Ask me anything' && (vp === 'phone' ? Math.round(c[0].box.w) === 44 && Math.round(c[0].box.h) === 44 && c[0].spanHidden : c[0].inTabs && !c[0].spanHidden),
+        c
+      );
       if (c.length !== 1) return;
       if (vp === 'phone') check(`${tag} ${route}: it is at least 40px tall for a finger (${Math.round(c[0].box.h)}px)`, c[0].box.h >= 40, c[0].box);
       await openHelp(T);
@@ -456,7 +474,7 @@ async function investorAt(check, S, vp) {
     await fr.waitForSelector('.ivf-form', { timeout: 20000 });
     await fr.waitForTimeout(400);
     const c = await controls(fr);
-    check(`${tag} invitation: exactly one Help control, a button in the page footer saying "Help"`, c.length === 1 && c[0].inFoot && c[0].tag === 'BUTTON' && c[0].text === 'Help', c);
+    check(`${tag} invitation: exactly one help control, the .help-entry in the page header named "Ask me anything", none in the footer`, c.length === 1 && !c[0].inFoot && c[0].inHead && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].name === 'Ask me anything' && c[0].text === 'Ask me anything' && (vp === 'phone' ? Math.round(c[0].box.w) === 44 && Math.round(c[0].box.h) === 44 && c[0].spanHidden : !c[0].spanHidden), c);
     if (c.length === 1) {
       await openHelp(T);
       d = await dialogState(fr);
