@@ -266,7 +266,7 @@ const parts = {
       await shot(A, 'brand-header-1280');
       await saveDom(fr, 'overview-brand-header', 1280);
       const b = await frameOf(fr);
-      const navBg = await fr.evaluate(() => getComputedStyle(document.querySelector('.pt-head-in')).backgroundColor);
+      const navBg = await fr.evaluate(() => getComputedStyle(document.querySelector('.pt-head')).backgroundColor);
       const ask = b.help ? b.help.st.color : '';
       const ratio = ask && navBg && !/rgba\(0, 0, 0, 0\)/.test(navBg) ? X.contrast(ask, navBg) : 0;
       check(`the brand header option: the masthead takes the firm's header colour (${navBg}) and Ask me anything stays legible on it (${ratio.toFixed(2)}:1)`, ratio >= 4.5 && b.count === 1, { navBg, ask });
