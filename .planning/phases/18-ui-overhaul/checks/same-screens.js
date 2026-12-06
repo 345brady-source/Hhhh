@@ -15,7 +15,8 @@
 //   managed-desktop   index.html as Carrow & Vale staff: every menu page; then the sponsor staff role: Overview, Offerings
 //   managed-phone     the same on the phone
 //   investor-desktop  diy.html and index.html as the sample investor: every tab, one investment, portfolio, preferences,
-//                     subscribe-<id> for an open offering, sign-in
+//                     subscribe-<id> for an open offering, sign-in; on diy.html also taxdoc-<token> (no server: its
+//                     message page) and co-<token> (the sample investor given a co-investor sign-in link) (18-07)
 //   investor-phone    the same on the phone, with the menu opened
 //   flows-desktop     diy-start; join-<id> for an open offering; the field editor on the sample agreement; the report builder
 //                     with a starter template; a new invitation walked step by step (each step recorded before it is
@@ -381,6 +382,22 @@ function investorWalk(page) {
       await rec(W, `${ed} investor subscribe`);
       await route(W, 'sign-in');
       await rec(W, `${ed} sign-in`);
+      // 18-07 (18-CONTEXT "After 18-01" (a)): the tax document link and the co-investor link, self-serve only. With no
+      // server the tax document link shows its message page (taxlink.js loads after the page). The co-investor link: the
+      // sample investor given a co-investor with a sign-in link (as the DIALOGS setup coSignIn does), then opened.
+      if (ed === 'diy') {
+        await route(W, 'taxdoc-p18TaxDocTokenAbc123', 2000);
+        await rec(W, `${ed} taxdoc-<token>`);
+        const tok = await T.ws(W.fr, (w, a, NS) => {
+          const inv = w.investors.find((i) => i.id === NS.state.viewer) || w.investors[0];
+          const now = new Date();
+          const token = 'p18CoLinkTokenAbc123XyZ';
+          inv.coInvestor = { first: 'Ravi', last: 'Shah', name: 'Ravi Shah', email: 'ravi.shah@investor.example', added: now.toISOString(), signIn: { token, link: `${location.origin}${location.pathname}?tenant=${encodeURIComponent(w.tenant.id)}#co-${token}`, createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + 14 * 864e5).toISOString(), sentAt: '', openedAt: '' } };
+          return token;
+        });
+        await route(W, `co-${tok}`, 1500);
+        await rec(W, `${ed} co-<token>`);
+      }
     }
   };
 }
