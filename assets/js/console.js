@@ -83,7 +83,7 @@
   }
   /**
    * On a phone the menu row stays on screen as the page scrolls (console.css): how far it lies below the top of the menu (the
-   * firm's name, the bell and Help above it scroll away) and how tall it is with its line. Measured once each page is drawn,
+   * top bar above it, the firm's name, Ask me anything and the bell, scrolls away) and how tall it is with its line. Measured once each page is drawn,
    * and again when the screen's width or the fonts change.
    */
   function pinMenu() {
@@ -102,10 +102,15 @@
     const t = T();
     // the page is put on screen right after this returns; the menu is measured then
     Promise.resolve().then(pinMenu);
+    // The top bar (18-UI-SPEC §6.1): the lockup and the bar's hooks in one row on the navy frame; a generated mark takes the
+    // firm's dark mark tokens there.
+    const dk = B.derive(t).dark;
     return `<div class="cs">
       <aside class="cs-nav" aria-label="Sponsor console">
-        <div class="cs-client">${B.lockup(t)}<span class="cs-client-meta">${h(t.domain)}</span></div>
-        ${NS.runHooks('consoleBar', W())}
+        <div class="cs-bar">
+          <div class="cs-client" style="--mark-p:${h(dk['mark-p'])};--mark-a:${h(dk['mark-a'])};--mark-ink:${h(dk['mark-ink'])}">${B.lockup(t)}<span class="cs-client-meta">${h(t.domain)}</span></div>
+          ${NS.runHooks('consoleBar', W())}
+        </div>
         <nav>${NAV_GROUPS.map(([label, keys]) => {
           const items = NAV.filter(([k]) => keys.indexOf(k) >= 0 && NS.views[k] && NS.app.allowed(k));
           if (!items.length) return '';

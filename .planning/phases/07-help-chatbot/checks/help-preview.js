@@ -299,7 +299,7 @@ const parts = {
       await Lib.consoleRoute(fr, '#console-investors', '.cs-nav');
       await openHelp(T);
       let s = await talk(fr);
-      check('the preview dialog has the field "Ask a question" and Send, as with a server', !!s.field && s.field.label === 'Ask a question' && s.field.max === '500' && !!s.send && s.send.text === 'Send' && !s.send.disabled, s);
+      check('the preview dialog has the field "Ask me anything" and Send, as with a server', !!s.field && s.field.label === 'Ask me anything' && s.field.max === '500' && !!s.send && s.send.text === 'Send' && !s.send.disabled, s);
       check('before a question it says nothing but its heading and Send (not the "connected" sentence)', same(s.lines, ['Help', 'Send']), s.lines);
       if (!s.field) return;
 
