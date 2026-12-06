@@ -2,8 +2,9 @@
 // Plan 07-03: Help in the browser, under the conditions the owner tests in. Every part loads the portal in a sandboxed
 // iframe (as the published preview runs it) whose content security policy refuses every connection, or allows only this
 // check's own stand-in server; at 1280x800 with a mouse and at 390x844 with touch.
-//   nosrv-desktop    no server address: a sponsor presses Help and reads one plain sentence; nothing is requested;
-//                    the dialog closes by its X, by Escape and by browser back
+//   nosrv-desktop    no server address: a sponsor presses Ask me anything (a click, Enter or Space) in the console's
+//                    top bar and reads one plain sentence; nothing is requested; the dialog closes by its X, by Escape
+//                    and by browser back
 //   investor         the investor's Help in the page footer (Home, Documents, an invitation's page) and their firm's
 //                    own team and address as the contact; at both sizes
 //   support          the sponsor's contact: the published page's support address, shown only when it is one;
@@ -12,7 +13,8 @@
 //   answers-desktop  a stand-in server that answers: plain text, only the five allowed fields sent, the contact after
 //                    an answer that cannot help, the conversation kept while the person and the portal stay the same
 //   failures         every kind of failed answer ends in the same sentence
-//   nosrv-phone      nosrv-desktop on a phone, by tapping: Help in the bar's first row, nothing wider than the window
+//   nosrv-phone      nosrv-desktop on a phone, by tapping: Ask me anything in its own row under the firm row, full
+//                    width, nothing wider than the window
 //   refused-phone    refused-desktop on a phone, by tapping
 //   answers-phone    six long answers read to the oldest with a finger while Close, the field and Send stay on screen;
 //                    the keyboard's part of the screen (the top 300px, and a frame shrunk to 420px) keeps them all
@@ -28,7 +30,7 @@ const Lib = require(path.join(P6, 'lib.js'));
 const OUT = path.join(Lib.OUT, 'help-chat');
 fs.mkdirSync(OUT, { recursive: true });
 Lib.describeShots([
-  [/-bar\.png$/, 'The console with Help in its bar, the portal in a framed page that refuses connections.'],
+  [/-bar\.png$/, 'The console with Ask me anything in its top bar, the portal in a framed page that refuses connections.'],
   [/-nosrv\.png$/, 'The Help dialog with no server connected: one sentence and, where there is one, the contact.']
 ]);
 
@@ -154,6 +156,10 @@ function controls(fr) {
         text: el.textContent,
         tag: el.tagName,
         inNav: !!el.closest('.cs-nav'),
+        entry: el.classList.contains('help-entry') && el.getAttribute('aria-haspopup') === 'dialog' && el.type === 'button',
+        // the console's top bar: the container of the firm's lockup and the bar's hooks, directly inside .cs > .cs-nav
+        inBar: !!el.closest('.cs > .cs-nav > .cs-bar') && !!el.closest('.cs-bar').querySelector(':scope > .cs-client'),
+        icon: !!el.querySelector('svg[aria-hidden="true"]'),
         inFoot: !!el.closest('.pt-foot'),
         box: b,
         inside: b.w > 0 && b.h > 0 && b.l >= 0 && b.r <= innerWidth && b.t >= 0 && b.b <= innerHeight,
@@ -363,7 +369,7 @@ function refusedPart(vp) {
       await fr.evaluate(() => (window.__cspv = []));
       await openHelp(T);
       const s0 = await talk(fr);
-      check('the dialog has the field "Ask a question" (500 characters at most, no saved suggestions, Send on the keyboard) and Send', !!s0.field && s0.field.label === 'Ask a question' && s0.field.hint === 'Ask a question' && s0.field.max === '500' && s0.field.auto === 'off' && s0.field.enter === 'send' && s0.field.type === 'text' && !!s0.send && s0.send.text === 'Send' && !s0.send.disabled, s0);
+      check('the dialog has the field "Ask me anything" (500 characters at most, no saved suggestions, Send on the keyboard) and Send', !!s0.field && s0.field.label === 'Ask me anything' && s0.field.hint === 'Ask me anything' && s0.field.max === '500' && s0.field.auto === 'off' && s0.field.enter === 'send' && s0.field.type === 'text' && !!s0.send && s0.send.text === 'Send' && !s0.send.disabled, s0);
       check(`the field's text is at least 16px (${s0.field ? s0.field.font : '-'}px), so a phone does not zoom the page`, !!s0.field && s0.field.font >= 16, s0.field);
       check('before a question the dialog says nothing but its heading and Send', same(s0.lines, ['Help', 'Send']), s0.lines);
       if (!s0.field) return;
@@ -551,9 +557,9 @@ const parts = {
       check('signed in as an admin on the console', role === 'admin', role);
       await A.page.screenshot({ path: path.join(OUT, 'desktop-bar.png'), fullPage: false });
       const c = await controls(fr);
-      check('exactly one Help control is on the page, in the console bar', c.length === 1 && c[0].inNav && c[0].tag === 'BUTTON', c);
+      check('exactly one Ask me anything control (button.help-entry, aria-haspopup dialog, its icon hidden) is on the page, in the console top bar', c.length === 1 && c[0].inNav && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].inBar, c);
       if (c.length !== 1) return;
-      check('it says exactly "Help"', c[0].text === 'Help', c[0].text);
+      check('it says exactly "Ask me anything"', c[0].text === 'Ask me anything', c[0].text);
       check('it is whole inside the window and nothing covers it', c[0].inside && c[0].onTop, c[0]);
       check('it overlaps neither the bell nor the firm name', !c[0].overBell && !c[0].overName && c[0].nameSeen >= 1, c[0]);
       const before = await hash(fr);
@@ -581,6 +587,18 @@ const parts = {
       await fr.waitForTimeout(800);
       const back = { open: await dlgOpen(fr), hash: await hash(fr) };
       check('opened again, browser back closes it and the page stays', !back.open && back.hash === before, Object.assign({ before }, back));
+      for (const key of ['Enter', 'Space']) {
+        if (await dlgOpen(fr)) await fr.evaluate(() => window.CVPortal.ui.closeDialog());
+        await fr.focus('.cs-nav [data-action="help-open"]');
+        await A.page.keyboard.press(key);
+        await fr.waitForSelector('#dlg[open].dlg-help', { timeout: 5000 }).catch(() => {});
+        await fr.waitForTimeout(250);
+        const k = await dialogState(fr);
+        check(`${key} on the focused control opens the same dialog: the heading and the one sentence, no field`, k.open && /\bdlg-help\b/.test(k.cls) && same(k.lines, ['Help', NO_SERVER]) && k.fields === 0, k);
+        await A.page.keyboard.press('Escape');
+        await fr.waitForTimeout(400);
+        check(`opened by ${key}, Escape closes it and the page stays`, !(await dlgOpen(fr)) && (await hash(fr)) === before, { open: await dlgOpen(fr), hash: await hash(fr) });
+      }
       check('still no connection attempted', (await fr.evaluate(() => window.__cspv.length)) === 0);
       await ending(check, T, screens);
     } finally {
@@ -645,6 +663,8 @@ const parts = {
         return out.filter((x) => x && String(x).length > 3);
       });
       await openHelp(T);
+      const f0 = (await talk(fr)).field;
+      check('the field\'s label and placeholder are "Ask me anything"', !!f0 && f0.label === 'Ask me anything' && f0.hint === 'Ask me anything', f0);
       // 1. an answer of several lines, and what was sent for it
       await askQ(T, 'lines for inviting');
       let s = await talk(fr);
@@ -840,17 +860,18 @@ const parts = {
       await fr.evaluate(() => window.scrollTo(0, 0));
       await A.page.screenshot({ path: path.join(OUT, 'phone-bar.png'), fullPage: false });
       const c = await controls(fr);
-      check('exactly one Help control, in the console bar, saying "Help"', c.length === 1 && c[0].inNav && c[0].tag === 'BUTTON' && c[0].text === 'Help', c);
+      check('exactly one Ask me anything control (button.help-entry), in the console top bar, saying "Ask me anything"', c.length === 1 && c[0].inNav && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].inBar && c[0].text === 'Ask me anything', c);
       if (c.length !== 1) return;
       check(`it is whole inside the 390-wide window and nothing covers it (${Math.round(c[0].box.l)} to ${Math.round(c[0].box.r)})`, c[0].inside && c[0].onTop, c[0]);
       check(`it is at least 40px tall for a finger (${Math.round(c[0].box.h)}px)`, c[0].box.h >= 40, c[0].box);
       check('it overlaps neither the bell nor the firm name', !c[0].overBell && !c[0].overName && c[0].nameSeen >= 1, c[0]);
       const bell = await fr.evaluate(() => {
         const b = document.querySelector('.cs-bell').getBoundingClientRect();
-        const h = document.querySelector('.cs-help').getBoundingClientRect();
-        return { sameRow: Math.abs(b.top + b.height / 2 - (h.top + h.height / 2)) <= 2, left: h.right <= b.left };
+        const n = document.querySelector('.cs-client').getBoundingClientRect();
+        const h = document.querySelector('.help-entry').getBoundingClientRect();
+        return { under: h.top >= Math.max(b.bottom, n.bottom), full: Math.abs(h.left - n.left) <= 1 && Math.abs(h.right - b.right) <= 1, h: [h.left, h.top, h.right, h.bottom], bell: [b.left, b.top, b.right, b.bottom], name: [n.left, n.top, n.right, n.bottom] };
       });
-      check("it is in the bar's first row, to the left of the bell", bell.sameRow && bell.left, bell);
+      check('it is in its own row under the firm row (the firm name and the bell), full width', bell.under && bell.full, bell);
       let w = await wide();
       check('the page is no wider than the window and not scrolled sideways', w.page <= w.win && w.x === 0, w);
       await openHelp(T);
@@ -954,7 +975,7 @@ const parts = {
           action: typeof NS.actions['help-open'],
           form: typeof NS.forms['help-ask'],
           hook: (NS.hooks.consoleBar || []).map((f) => String(f())).join('').indexOf('help'),
-          classes: document.querySelectorAll('.cs-help, .pt-foot-help, .dlg-help, [class^="help-"], [class*=" help-"]').length,
+          classes: document.querySelectorAll('.cs-help, .pt-foot-help, .help-entry, .dlg-help, [class^="help-"], [class*=" help-"]').length,
           footRow: row ? Array.from(row.children).map((e) => e.tagName).join(',') : null
         };
       });

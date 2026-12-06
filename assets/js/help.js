@@ -1,6 +1,6 @@
 /*
- * Help (self-serve edition only): one word, Help, in the console's bar and one in the investor's page footer. Either
- * opens the same dialog.
+ * Help (self-serve edition only): the "Ask me anything" control in the console's top bar and the word Help in the
+ * investor's page footer. Either opens the same dialog.
  *
  * - With a server address (Integrations) the dialog has one field and Send. A question goes to the server in one
  *   request that is never repeated; the answer is shown as text. What is sent: the question, the conversation's id
@@ -167,7 +167,7 @@
     const cs = !!document.querySelector('#view .cs');
     // A mouse or trackpad: the field is ready to type in. A touch screen: its keyboard waits for a tap on the field.
     const fine = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-    const form = `<form class="help-ask" data-form="help-ask" novalidate><div class="${cs ? 'cs-field' : 'field'} help-field"><input type="text" aria-label="Ask a question" placeholder="Ask a question" maxlength="${LIMIT}" autocomplete="off" enterkeyhint="send"${fine ? ' autofocus' : ''}></div><button class="${cs ? 'cs-btn cs-btn-primary' : 'btn btn-primary'}" type="submit">Send</button></form><div class="help-log" role="log"></div>`;
+    const form = `<form class="help-ask" data-form="help-ask" novalidate><div class="${cs ? 'cs-field' : 'field'} help-field"><input type="text" aria-label="Ask me anything" placeholder="Ask me anything" maxlength="${LIMIT}" autocomplete="off" enterkeyhint="send"${fine ? ' autofocus' : ''}></div><button class="${cs ? 'cs-btn cs-btn-primary' : 'btn btn-primary'}" type="submit">Send</button></form><div class="help-log" role="log"></div>`;
     U.dialog(`<div class="dlg-head"><h2>Help</h2><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div><div class="dlg-body help-body">${on ? form : ''}</div>`, 'dlg-help');
     if (on) return paint();
     const body = document.querySelector('#dlg .help-body');
@@ -203,10 +203,12 @@
         x.a = NOT_NOW;
         x.contact = who;
       }
-      // Painted only while the help dialog is the one on screen; otherwise it shows when Help is opened again.
+      // Painted only while the help dialog is the one on screen; otherwise it shows when the dialog is opened again.
       paint();
     });
   };
+  // The console's one help entry (18-UI-SPEC §6.3): an engraved search-style field in the top bar. invitations.js (the bell)
+  // loads before this file, so the entry is put first: the bar reads lockup, Ask me anything, bell in the DOM as on screen.
   NS.hooks.consoleBar = NS.hooks.consoleBar || [];
-  NS.hooks.consoleBar.push(() => '<button class="cs-help" type="button" data-action="help-open" aria-haspopup="dialog">Help</button>');
+  NS.hooks.consoleBar.unshift(() => `<button class="help-entry" type="button" data-action="help-open" aria-haspopup="dialog">${U.icon('search')}<span>Ask me anything</span></button>`);
 })(window.CVPortal);

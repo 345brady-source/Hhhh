@@ -22,7 +22,9 @@
 //   signer     the investor's agreement signing view: the signing bar's surface is --color-panel with a 1px solid
 //              --color-rule edge; its primary (Start/Next/Finish) fills with --brand-fill and its text with --brand-fill-ink;
 //              the W-9 view, the agreement view, the countersign view and the envelope page's preview each draw the base
-//              tree's boxes (above)
+//              tree's boxes (above); at 1280 relative to the drawn page (D-orch-18-06-2: the console column of 18-UI-SPEC
+//              §6.1 sets the envelope preview's width): the page's aspect ratio and each box's position and size as a fraction
+//              of the page, within the equivalent of 0.5px at the size drawn on this tree; on the phone as above
 //   editor     the field editor on a draft of phase 4's agreement: side sheets and toolbars use --color-panel, --color-rule,
 //              --radius-inner (10px) and Ysabeau Office; every field box and Review marker equals the base tree's within
 //              0.5px; "Confirm this field" present with the same words (Task 2)
@@ -515,6 +517,34 @@ function sameBoxes(b, h) {
   });
   return { ok: diffs.length === 0 && n > 0, n, diffs };
 }
+/**
+ * sameBoxes relative to the drawn page (D-orch-18-06-2): the page keeps the base tree's aspect ratio (its height within 0.5px
+ * of the base's ratio at this tree's width) and each box's x and width as a fraction of the page's width, y and height as
+ * a fraction of its height, equal the base's within the equivalent of 0.5px at the size drawn here.
+ */
+function samePlaces(b, h) {
+  const diffs = [];
+  if (!b || !h) return { ok: false, n: 0, diffs: ['not measured on ' + (!b ? 'the base tree' : 'this tree')] };
+  if (b.length !== h.length) diffs.push(`pages: base ${b.length}, this tree ${h.length}`);
+  let n = 0;
+  h.forEach((pg, i) => {
+    const bp = b[i];
+    n += pg.boxes.length + pg.markers.length;
+    if (!bp) return;
+    if (!(bp.w > 0 && bp.h > 0 && pg.w > 0) || !near(pg.h, (pg.w * bp.h) / bp.w)) diffs.push(`page ${i + 1}: base ${bp.w}x${bp.h}, this tree ${pg.w}x${pg.h} (not the same shape)`);
+    const sx = pg.w / bp.w;
+    const sy = pg.h / bp.h;
+    for (const k of ['boxes', 'markers']) {
+      if (pg[k].length !== bp[k].length) diffs.push(`page ${i + 1} ${k}: base ${bp[k].length}, this tree ${pg[k].length}`);
+      pg[k].forEach((x, j) => {
+        const y = bp[k][j];
+        if (!y) return;
+        if (!(near(x.x, y.x * sx) && near(x.y, y.y * sy) && near(x.w, y.w * sx) && near(x.h, y.h * sy))) diffs.push(`page ${i + 1} ${k} ${j + 1} (${x.cls}): base ${[y.x, y.y, y.w, y.h].join(',')} on ${bp.w}x${bp.h}, this tree ${[x.x, x.y, x.w, x.h].join(',')} on ${pg.w}x${pg.h}`);
+      });
+    }
+  });
+  return { ok: diffs.length === 0 && n > 0, n, diffs };
+}
 function walkSteps(check, tag, R, who, min) {
   const bad = R.steps.filter((s) => !s.ok);
   check(`${tag}: the walk on ${who} reached every screen (${R.steps.map((s) => s.k).join('; ')})`, R.steps.length >= (min || 6) && bad.length === 0, bad.map((s) => ({ step: s.k, info: s.info })).slice(0, 3));
@@ -569,9 +599,16 @@ async function signer(check, S, size) {
     b && b.primary
   );
   for (const [view, label] of [['w9', 'the W-9 signing view'], ['agreement', 'the agreement signing view'], ['countersign', "the firm's countersign view"], ['envelope', "the envelope page's Document preview"]]) {
-    const c = sameBoxes(Rb.boxes[view], R.boxes[view]);
+    const rel = size === 'desktop';
+    const c = rel ? samePlaces(Rb.boxes[view], R.boxes[view]) : sameBoxes(Rb.boxes[view], R.boxes[view]);
     console.log(`BOXES ${view} ${size} ${c.n}`);
-    check(`${size}: ${label}: ${c.n} field boxes and Review markers, each where the base tree draws it (within ${TOL}px of its page), the pages the same size`, c.ok, c.diffs.slice(0, 6));
+    check(
+      rel
+        ? `${size}: ${label}: ${c.n} field boxes and Review markers, each where the base tree draws it relative to its page (within the equivalent of ${TOL}px at the size drawn), the page the same shape`
+        : `${size}: ${label}: ${c.n} field boxes and Review markers, each where the base tree draws it (within ${TOL}px of its page), the pages the same size`,
+      c.ok,
+      c.diffs.slice(0, 6)
+    );
   }
   common(check, `${size} (base tree)`, Rb);
   common(check, size, R);
