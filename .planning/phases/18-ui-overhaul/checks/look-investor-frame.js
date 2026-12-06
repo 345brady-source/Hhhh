@@ -410,7 +410,7 @@ const parts = {
         await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Closed'), off);
         await go(fr, 'join-' + off);
         const closed = await head(fr);
-        check(`${w} invitation join not raising: ${closed.count} help entries (no footer: ${!closed.foot})`, closed.count === 0 && !closed.foot && closed.head, closed);
+        check(`join not raising: ${closed.count} help entries (${w}; no footer: ${!closed.foot})`, closed.count === 0 && !closed.foot && closed.head, closed);
         await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Raising'), off);
         // the sign-in page (it draws the footer)
         await go(fr, 'console');
