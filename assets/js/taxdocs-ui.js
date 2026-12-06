@@ -505,6 +505,9 @@
       u.working = false;
       NS.app.save(true);
       redraw();
+      // A refusal of Deliver is brought into view where it was pressed, clear of a bar fixed at the screen's foot (console.css)
+      const why = u.msg[b.id] && atDeliver(b) ? document.querySelector('#view .tx-note.is-stop[role="alert"]') : null;
+      if (why) why.scrollIntoView({ block: 'nearest' });
     };
   }
   NS.actions['tx-confirm'] = act(async (ws, b, p) => {
