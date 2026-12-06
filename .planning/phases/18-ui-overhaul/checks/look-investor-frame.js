@@ -275,17 +275,244 @@ const parts = {
       await A.context.close();
     }
   },
-  async mid({ check }) {
-    check('the mid part is written in Task 2', false);
+  async mid({ check, S }) {
+    const { A, fr } = await openAt(S, 1024);
+    try {
+      const f = await frameOf(fr);
+      await shot(A, 'home-1024');
+      await saveDom(fr, 'overview', 1024);
+      const C = f.container;
+      const shown = f.links.filter((x) => x.shown);
+      const lead = C ? C.box.l + C.pl : null;
+      const edge = C ? C.box.r - C.pr : null;
+      check(`1024: the six tabs are in the tab row (${shown.map((x) => x.text).join(', ')})`, JSON.stringify(shown.map((x) => x.text)) === JSON.stringify(NAV), shown.map((x) => x.text));
+      check(`1024: the tabs sit at the left of the row (the first tab at ${shown[0] ? px(shown[0].box.l) : 'none'}, the container's content edge at ${lead === null ? 'none' : px(lead)})`, !!shown[0] && lead !== null && near(shown[0].box.l, lead, 2), { first: shown[0] && shown[0].box, lead });
+      check(`1024: exactly one .help-entry on the page (${f.count})`, f.count === 1, f.count);
+      const H = f.help;
+      if (H) {
+        check(`1024: it is at the right end of the row (right edge ${px(H.box.r)} on ${edge === null ? 'none' : px(edge)}) and at most 220px wide (${px(H.box.w)})`, H.inTabs && edge !== null && near(H.box.r, edge, 2) && H.box.w <= 220.5 && H.box.w > 100, H.box);
+        const over = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+        const hits = shown.filter((x, i) => over(x.box, H.box) || shown.some((y, j) => j !== i && over(x.box, y.box))).map((x) => x.text);
+        check(`1024: no two of the tabs and the entry overlap (${hits.length ? hits.join(', ') : 'none'})`, hits.length === 0 && !!shown.length && H.box.l >= shown[shown.length - 1].box.r, hits);
+        check('1024: the entry is still the engraved field (italic, its words shown)', H.st['font-style'] === 'italic' && !!H.span && H.span.box.w > 1, H.st);
+      }
+      check(`1024: the page is as wide as the window (${f.win.sw} = ${f.win.w})`, f.win.sw === f.win.w, f.win);
+      check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
+    } finally {
+      await A.context.close();
+    }
   },
-  async narrow({ check }) {
-    check('the narrow part is written in Task 2', false);
+  async narrow({ check, S }) {
+    for (const w of [768, 390]) {
+      const { A, fr } = await openAt(S, w);
+      try {
+        const tk = await tokens(fr, ['--color-ink']);
+        const nm = await fr.evaluate(() => window.CVPortal.state.ws.tenant.name);
+        const f = await frameOf(fr);
+        await shot(A, `home-${w}`);
+        await saveDom(fr, 'overview', w);
+        const hs = f.head.st || {};
+        check(`${w}: one bar 64px tall (${f.head.client}px inside its borders) with a 3px double --color-ink bottom border (${hs['border-bottom-width']} ${hs['border-bottom-style']})`, f.head.client === 64 && hs['border-bottom-width'] === '3px' && hs['border-bottom-style'] === 'double' && hs['border-bottom-color'] === tk['--color-ink'], f.head);
+        check(`${w}: the top row and the tab row are not shown as rows (the bar holds the frame)`, !f.top.shown && !f.nav.shown, { top: f.top, nav: f.nav });
+        const L0 = f.logo;
+        check(`${w}: the lockup is at the left of the bar`, !!L0 && L0.box.l <= 32.5 && L0.box.t >= f.head.box.t && L0.box.b <= f.head.box.b, L0 && L0.box);
+        check(`${w}: the firm's name is on one line, ellipsised when long (${L0 && L0.name ? `${px(L0.name.box.h)}px, ${L0.name.st['white-space']}, ${L0.name.st['text-overflow']}` : 'none'})`, !!L0 && !!L0.name && L0.name.st['white-space'] === 'nowrap' && L0.name.st['text-overflow'] === 'ellipsis' && L0.name.box.h <= L0.name.lh * 1.5, L0 && L0.name);
+        check(`${w}: the full name is in the lockup's accessible name ("${L0 ? L0.label : ''}")`, !!L0 && L0.label.indexOf(nm) === 0, L0 && L0.label);
+        check(`${w}: exactly one .help-entry in the DOM (${f.count})`, f.count === 1, f.count);
+        const H = f.help;
+        const M = f.menu;
+        if (H && M) {
+          check(`${w}: the .help-entry is a 44x44 button with a 1px border (${px(H.box.w)}x${px(H.box.h)}, ${H.st['border-top-width']} ${H.st['border-top-style']})`, near(H.box.w, 44) && near(H.box.h, 44) && H.st['border-top-width'] === '1px' && H.st['border-top-style'] === 'solid' && H.inHead, H);
+          check(`${w}: its words are visually hidden (${H.span ? `${px(H.span.box.w)}x${px(H.span.box.h)}` : 'no span'}) and its accessible name is Ask me anything`, !!H.span && H.span.box.w <= 1 && H.span.box.h <= 1 && !H.label && H.text === ASK && H.icon, H.span);
+          check(`${w}: the Menu button is 44px tall (${px(M.box.h)}) and says Menu`, M.shown && near(M.box.h, 44) && M.text === 'Menu', M);
+          const mid = (b) => b.t + b.h / 2;
+          check(`${w}: left to right: the lockup, Ask me anything, Menu, on one row (${px(L0.box.r)} < ${px(H.box.l)}, ${px(H.box.r)} < ${px(M.box.l)})`, L0.box.r <= H.box.l && H.box.r <= M.box.l && near(mid(H.box), mid(M.box), 2) && near(mid(L0.box), mid(H.box), 4) && M.box.r <= f.win.w, { logo: L0.box, help: H.box, menu: M.box });
+        }
+        check(`${w}: the page is as wide as the window (${f.win.sw} = ${f.win.w})`, f.win.sw === f.win.w, f.win);
+        await fr.locator('.pt-menu').first().click();
+        await fr.waitForTimeout(400);
+        const g = await frameOf(fr);
+        await shot(A, `home-${w}-menu`);
+        const shown = g.links.filter((x) => x.shown).map((x) => x.text);
+        const out = g.signout.find((x) => x.cls.indexOf('pt-nav-out') >= 0);
+        check(`${w}: Menu opens the six tabs (${shown.join(', ')}) and Sign out, a link to #sign-in, as before`, g.nav.shown && JSON.stringify(shown) === JSON.stringify(NAV) && !!out && out.tag === 'A' && out.href === '#sign-in' && out.box.w > 0, { shown, out });
+        check(`${w}: with the Menu open, still one .help-entry and the page as wide as the window`, g.count === 1 && g.win.sw === g.win.w, { count: g.count, win: g.win });
+        check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
+      } finally {
+        await A.context.close();
+      }
+    }
   },
-  async invitation({ check }) {
-    check('the invitation part is written in Task 2', false);
+  async invitation({ check, S }) {
+    const head = (fr) =>
+      fr.evaluate(() => {
+        const box = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+        };
+        const hd = document.querySelector('.pt-head');
+        const inn = hd && hd.querySelector('.pt-head-in');
+        const help = Array.from(document.querySelectorAll('.help-entry'));
+        const note = hd && hd.querySelector('.ob-note');
+        const foot = document.querySelector('.pt-foot');
+        const cs = inn ? getComputedStyle(inn) : null;
+        return {
+          head: !!hd,
+          lockup: !!(hd && hd.querySelector('.pt-logo .lockup')),
+          note: note ? { text: note.textContent, box: box(note) } : null,
+          count: help.length,
+          inHead: help.length === 1 && !!hd && hd.contains(help[0]),
+          help: help[0] ? { box: box(help[0]), text: help[0].textContent.trim(), action: help[0].getAttribute('data-action'), popup: help[0].getAttribute('aria-haspopup'), border: getComputedStyle(help[0]).borderTopWidth } : null,
+          edge: inn ? box(inn).r - parseFloat(cs.paddingRight) : null,
+          foot: !!foot,
+          footHelp: foot ? foot.querySelectorAll('[data-action="help-open"]').length : 0,
+          helpClasses: document.querySelectorAll('[class^="help-"], [class*=" help-"]').length,
+          sw: document.documentElement.scrollWidth,
+          w: innerWidth
+        };
+      });
+    const pageAt = async (fr, A, w, name, note) => {
+      await fr.evaluate(() => document.fonts.ready);
+      await fr.waitForTimeout(300);
+      const p = await head(fr);
+      await shot(A, `${name}-${w}`);
+      await saveDom(fr, name, w);
+      const where = w === 390 ? 'a 44x44 icon button' : 'the engraved field';
+      const ok = p.head && p.lockup && p.count === 1 && p.inHead && !!p.help && p.help.text === ASK && p.help.action === 'help-open' && p.help.popup === 'dialog' && p.edge !== null && near(p.help.box.r, p.edge, 2) && (note ? !!p.note && p.note.text === note && p.note.box.r <= p.help.box.l : true) && (w === 390 ? near(p.help.box.w, 44) && near(p.help.box.h, 44) && p.help.border === '1px' : p.help.box.w > 100) && p.foot && p.footHelp === 0 && p.sw === p.w;
+      check(`${w} ${name}: the header holds the lockup${note ? `, "${note}"` : ''} and one .help-entry at its right (${where}); the footer has no help-open control`, ok, p);
+      return p;
+    };
+    for (const w of [1280, 390]) {
+      const { A, fr } = await openAt(S, w, { role: 'admin', route: 'console' });
+      try {
+        // a new invitation's first step
+        const off = await T.ws(fr, (ws) => {
+          const o = ws.offerings.find((x) => x.status === 'Raising') || ws.offerings[0];
+          o.status = 'Raising';
+          return o.id;
+        });
+        const inv = await L.createInvitation(fr, { name: w === 390 ? 'Ottoline Varga-Mbeki' : 'Leopold Asante-Ferreira', email: w === 390 ? 'ottoline.varga@example.com' : 'leopold.asante@example.com', type: 'individual', offeringId: off });
+        await go(fr, 'invite-' + inv.token);
+        await fr.waitForSelector('.ivf-form', { timeout: 20000 });
+        await pageAt(fr, A, w, 'invite', 'Account setup');
+        // the invitation's message page (a link that is not on file): it draws the footer, so it has the entry
+        await go(fr, 'invite-p18NoSuchInvitationToken');
+        await pageAt(fr, A, w, 'invite-message', '');
+        // join-<id> for an open offering, then for one that is not raising (no footer today: no entry, W5)
+        await go(fr, 'join-' + off);
+        await fr.waitForSelector('form[data-form="join"]', { timeout: 15000 });
+        await pageAt(fr, A, w, 'join', 'Investor sign-up');
+        await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Closed'), off);
+        await go(fr, 'join-' + off);
+        const closed = await head(fr);
+        check(`${w} invitation join not raising: ${closed.count} help entries (no footer: ${!closed.foot})`, closed.count === 0 && !closed.foot && closed.head, closed);
+        await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Raising'), off);
+        // the sign-in page (it draws the footer)
+        await go(fr, 'console');
+        await T.sample(fr, { role: 'investor' });
+        await go(fr, 'sign-in');
+        await pageAt(fr, A, w, 'sign-in', '');
+        // the bank update page and the onboarding view's other branches: an entry exactly when the footer is drawn
+        await go(fr, 'account');
+        await fr.locator('[data-action="update-bank"]').first().click();
+        await fr.waitForTimeout(700);
+        await pageAt(fr, A, w, 'bank', 'Update bank account');
+        const branch = async (label, fn) => {
+          await fr.evaluate(fn);
+          await fr.waitForTimeout(400);
+          const p = await head(fr);
+          check(`${w} ${label}: ${p.count} help entr${p.count === 1 ? 'y' : 'ies'}, footer ${p.foot ? 'drawn' : 'not drawn'} (one entry exactly when the footer is drawn)`, p.head && p.count === (p.foot ? 1 : 0) && p.footHelp === 0 && (!p.count || p.inHead), p);
+          return p;
+        };
+        const b1 = await branch('bank update, its step', () => window.CVPortal.app.render());
+        const b2 = await branch('bank update, done', () => {
+          window.CVPortal.state.ui.ob.done = true;
+          window.CVPortal.app.render();
+        });
+        await shot(A, `activation-done-${w}`);
+        const b3 = await branch('activation (Account activation), its step', () => {
+          Object.assign(window.CVPortal.state.ui.ob, { mode: 'full', done: false, step: 0 });
+          window.CVPortal.app.render();
+        });
+        await saveDom(fr, 'activation', w);
+        await shot(A, `activation-${w}`);
+        const b4 = await branch('activation (Account activation), done', () => {
+          window.CVPortal.state.ui.ob.done = true;
+          window.CVPortal.app.render();
+        });
+        const b5 = await branch('activation with no account to activate', () => {
+          window.CVPortal.state.ui.ob = null;
+          window.CVPortal.app.render();
+        });
+        check(`${w}: the branches drawn: step and done pages with the footer, and the page without one`, b1.foot && b2.foot && b3.foot && b4.foot && !b5.foot && b3.note && b3.note.text === 'Account activation', { b1: b1.foot, b2: b2.foot, b3: b3.foot, b4: b4.foot, b5: b5.foot });
+        // the co-investor link's message page (a link that is not on file): it draws the footer
+        await go(fr, 'co-p18NoSuchCoInvestorToken', 1200);
+        await pageAt(fr, A, w, 'co-message', '');
+        check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
+      } finally {
+        await A.context.close();
+      }
+    }
+    // the managed edition: an investor still to activate (its activation page) and its sign-in: no entry, no help class
+    const { A, fr } = await openAt(S, 1280, { page: 'index.html' });
+    try {
+      const nd = await fr.evaluate(() => (window.CVPortal.state.ws.investors.find((i) => i.onboarding && i.onboarding.status !== 'complete') || {}).id || '');
+      if (nd) await T.sample(fr, { role: 'investor', investor: nd });
+      await fr.waitForTimeout(600);
+      const p = await head(fr);
+      await shot(A, 'managed-activation-1280');
+      check(`index.html's invitation (the activation page${nd ? '' : ': no investor to activate'}): no .help-entry and no help- class (${p.count}, ${p.helpClasses})`, !!nd && p.head && p.count === 0 && p.helpClasses === 0, p);
+      await go(fr, 'sign-in');
+      const q = await head(fr);
+      check(`index.html's sign-in: no .help-entry and no help- class (${q.count}, ${q.helpClasses})`, q.head && q.count === 0 && q.helpClasses === 0, q);
+    } finally {
+      await A.context.close();
+    }
   },
-  async keys({ check }) {
-    check('the keys part is written in Task 2', false);
+  async keys({ check, S }) {
+    const { A, fr } = await openAt(S, 1280);
+    try {
+      const tk = await tokens(fr, ['--focus']);
+      await fr.focus('.pt-logo');
+      const seen = [];
+      for (let i = 0; i < 7; i++) {
+        await A.page.keyboard.press('Tab');
+        await fr.waitForTimeout(80);
+        seen.push(
+          await fr.evaluate(() => {
+            const a = document.activeElement;
+            const r = a.getBoundingClientRect();
+            return { what: a.matches('.help-entry') ? 'Ask me anything' : a.closest('.pt-nav') ? a.textContent.trim() : a.tagName + '.' + a.className, l: r.left, visible: a.matches(':focus-visible') };
+          })
+        );
+        if (i === 6) {
+          const ring = await fr.evaluate(() => {
+            const s = getComputedStyle(document.activeElement);
+            return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset, transition: s.transitionProperty, visible: document.activeElement.matches(':focus-visible') };
+          });
+          check(`Ask me anything shows a 2px solid ring in --focus offset 2px, instant (${ring.width} ${ring.style} ${ring.color} ${ring.offset}; transition ${ring.transition})`, seen[6].what === ASK && ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.color === tk['--focus'] && ring.offset === '2px' && !/outline|\ball\b/.test(ring.transition), ring);
+          await shot(A, 'keys-1280');
+        }
+      }
+      const order = seen.map((x) => x.what);
+      check(`from the lockup Tab moves through the six tabs, then Ask me anything (${order.join(', ')})`, JSON.stringify(order) === JSON.stringify(NAV.concat([ASK])), order);
+      check('in the order they are seen, left to right', seen.every((x, i) => i === 0 || x.l > seen[i - 1].l), seen.map((x) => px(x.l)));
+      for (const key of ['Enter', 'Space']) {
+        await fr.focus('.help-entry');
+        await A.page.keyboard.press(key);
+        const opened = await fr.waitForSelector('#dlg[open].dlg-help', { timeout: 5000 }).then(() => true, () => false);
+        const hd = await fr.evaluate(() => ((document.querySelector('#dlg[open] .dlg-head h2') || {}).textContent || ''));
+        check(`${key} on Ask me anything opens the Help dialog`, opened && hd === 'Help', { opened, hd });
+        await A.page.keyboard.press('Escape');
+        await fr.waitForTimeout(400);
+        const back = await fr.evaluate(() => ({ open: !!document.querySelector('#dlg[open]'), on: !!document.activeElement && document.activeElement.matches('.help-entry') }));
+        check(`opened by ${key}, Escape closes it and focus returns to Ask me anything`, !back.open && back.on, back);
+      }
+      check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
+    } finally {
+      await A.context.close();
+    }
   }
 };
 
