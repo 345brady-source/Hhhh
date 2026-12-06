@@ -103,6 +103,8 @@ body.mode-console { background: var(--cv-bg); }
 body.has-demo #view { padding-bottom: var(--space-2xl); }
 body.has-demo.mode-console #view { padding-bottom: 0; }
 body.has-demo .cs-main { padding-bottom: 104px; }
+/* A message brought into view (taxdocs-ui.js, the refusal of Deliver) stops clear of the floating bar's box (16px + 40px + room). */
+body.has-demo .cs-main .tx-note[role="alert"] { scroll-margin-bottom: 72px; }
 @media (min-width: 901px) { body.has-demo .cs-nav { padding-bottom: var(--space-3xl); } }
 @media (max-width: 760px) {
   .demo-bar { right: calc(16px + env(safe-area-inset-right, 0px)); max-width: none; flex-wrap: nowrap; overflow-x: auto; padding: var(--space-xs) var(--space-3xs) var(--space-3xs); margin: 0 calc(var(--space-3xs) * -1) calc(var(--space-3xs) * -1); scrollbar-width: none; }
