@@ -19,7 +19,7 @@ decisions:
 metrics:
   completed: 2026-12-06
   server_tests: "623 = base 623 + 0 declared"
-status: NOT complete - two real failures open (WALK3 FIXES deliver-desktop, ESIGN LOOK signer); the closing gate was stopped at the 2-hour limit; owner check pending
+status: both real failures fixed under orchestrator decisions D-orch-18-06-1/-2; named steps rerun green; the full gate18 was stopped at the 2-hour limit and runs once on the merged tree before 18-12; owner check pending
 ---
 
 # Phase 18 Plan 06: the regal console frame and "Ask me anything" Summary
@@ -29,7 +29,44 @@ sticky rail with sky group names, sky count badges and a sky current marker; on 
 sideways strip in its own box. The Ask control is `button.help-entry[data-action=help-open]` and opens the same Help
 dialog, whose field now reads "Ask me anything" (C3).
 
-## Failures first
+## Update after the orchestrator's decisions (2026-12-06)
+
+- **D-orch-18-06-1 (orchestrator):** WALK3 deliver-desktop is fixed in the product, in its smallest form. In
+  taxdocs-ui.js's `act()`, after the final redraw: when the Deliver refusal is shown, that reason (`#view
+  .tx-note.is-stop[role="alert"]`) is brought into view with `scrollIntoView({ block: 'nearest' })` (3 lines, no wording or
+  other behaviour change). console.css gives it `scroll-margin-bottom: 72px` under `body.has-demo`, which clears the demo
+  bar's box (16px + 40px + room). The demo bar did not move, SCREEN EDGES was not re-recorded, and the 48px padding is kept.
+  **taxdocs-ui.js is outside this plan's file list and was changed at the orchestrator's direction.**
+  RED: O/walk3-rerun.txt (`FAIL deliver-desktop the reason is on screen where the button was pressed, not covered ::
+  {"alert":[721,767],…,"seen":false}` / `WALK3 FIXES: FAIL (parts run: 1) - deliver-desktop`). GREEN part:
+  O/walk3-green-part.txt (`PASS deliver-desktop the reason is on screen where the button was pressed, not covered` /
+  `WALK3 FIXES: PASS (parts run: 1)`).
+- **D-orch-18-06-2 (orchestrator):** §6.1's column width wins. In 18-04's look-esign.js, the signer part at 1280 now
+  compares relative to the drawn page (new `samePlaces`). The page keeps the base's aspect ratio (height within 0.5px of the
+  base ratio at this width). Each box's x and width, as a fraction of the page width, and its y and height, as a fraction
+  of the page height, equal the base's within the equivalent of 0.5px at the size drawn. The phone, the editor part and
+  every other part keep `sameBoxes` (absolute, 0.5px).
+  Proofs (O/esign-proofs.txt):
+  - 18-04's own tree (main c03b0f69 against edfa3457, with the changed check): `ESIGN LOOK: PASS (parts run: 1)` (--only signer).
+  - Wrong case (this tree, one field box per page nudged 3px with `translate`): `ESIGN LOOK: FAIL (parts run: 1) - signer`.
+    The envelope preview line reads `base 252.94,501.83,263.05,24.28 on 860x1112.94, this tree 247.11,484.31,253.88,23.42 on
+    830x1074.11` (244.11 expected); all four desktop views fail, and the phone fails too.
+  - This tree: PASS (below).
+- **Named steps rerun with gate18's settings** (check_env, base tree from edfa3457) into O/gate/ by
+  /tmp/claude-0/s/873681407571/scratchpad/tools/rest2.sh (O/rest2.txt), as produced:
+```
+walk3-fixes.js: WALK3 FIXES: PASS (parts run: 9)
+taxdocs-flow.js: TAXDOCS FLOW: PASS (parts run: 14)
+screen-edges.js: SCREEN EDGES: PASS (parts run: 5)
+look-esign.js: ESIGN LOOK: PASS (parts run: 4)
+look-console-frame.js: CONSOLE FRAME: PASS (parts run: 4)
+same-screens.js: SAME SCREENS: PASS (parts run: 11)
+```
+  These six files hold no FAIL lines; CONSOLE FRAME printed the WebKit NOTE. The full gate was not rerun (orchestrator: it
+  runs once on the merged tree before 18-12). Still open, not this plan: TWO PERSONS and AGREEMENT NAME NOT RUN, MEASURE
+  pins.json hash (missing owner files); sloplint18 not run (owner).
+
+## Failures first (as first reported, before the decisions above)
 
 1. **WALK3 FIXES (9): FAIL, deliver-desktop. Real, caused by this plan, not fixed.** On the Tax documents batch page at
    1280x800, pressing "Deliver 2" before the contact is saved shows "Before delivering, save the Contact for tax documents…"
@@ -214,6 +251,10 @@ zero help forms and zero help- classes. help-preview.js line 302: `field "Ask a 
     82d6fe1b (main 8d185275; it brought only 18-03-SUMMARY.md, since emails-page.js's C6/C7 change was already in the
     base) and aee49865. The latter's message names 08a15612, but the fetched tip was c03b0f69, which also holds 18-04
     (esign.css, look-esign.js, same-screens.js, base-vs-plan.sh). base-commit.txt stays edfa3457.
+
+11. **[Orchestrator D-orch-18-06-1] taxdocs-ui.js** (out of the plan's list): 3 lines in `act()`, plus one console.css rule.
+12. **[Orchestrator D-orch-18-06-2] look-esign.js** (18-04's check, out of the plan's list): signer desktop compared
+    relative to the page (`samePlaces`), header comment updated; no other part changed.
 
 ## Not done / left for others
 
