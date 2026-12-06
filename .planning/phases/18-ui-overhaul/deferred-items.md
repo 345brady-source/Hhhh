@@ -12,3 +12,14 @@
    primaries sampled (L 0.30-0.60, C 0-0.15, every 10 degrees of hue) 1,394 measure below 4.5:1, worst 4.27:1
    (#A36C6C); e.g. #2E8B57 -> ink #0B1622 at 4.29:1, #8A6FB0 -> 4.32:1. 18-03 implements the rule exactly as its plan
    requires (the nine spec examples reproduce); changing the threshold is a spec decision for the owner.
+
+## From 18-04 (2026-12-05)
+1. BRAND MARKS (checks/brand-marks.js, 18-03) fails case "report" in any gate18 run whose base commit already contains
+   18-03: gate18 sets P18_BASE to the plan's start tree, and "report" asserts brand-fill and brand-fill-ink are new against
+   the start tree, so on a start tree that already has them it prints "only brand-fill and brand-fill-ink are new (light: ;
+   dark: ; paper: )" for every firm. 18-04 changes no brand.js or tenants.js line. On 18-04's final tree, judged against
+   18-03's own start tree (e6e89912, neither P18_BASE nor P18_BASE_COMMIT set): "BRAND MARKS: PASS (cases run: 10)".
+   The check (or how gate18 sets P18_BASE for it) belongs to 18-03's owner; not changed here.
+   FIXED on main (08a15612, merged into 18-04 at cfbe075b): rerun on 18-04's tree prints BRAND MARKS: PASS (cases run: 10).
+2. Binding item (a) (sign-<id> in SAME SCREENS): DONE in 18-04 at the orchestrator's direction (same-screens.js flowsWalk,
+   "investor sign-<id>"; recorded on edfa3457, final tree SAME SCREENS: PASS (parts run: 11)). See 18-04-SUMMARY.
