@@ -62,7 +62,10 @@ L.describeShots([
   [/^home-(768|390)\.png$/, 'Investor Home at 768 / on the phone (390x844): one bar, the lockup, the magnifier and Menu (this tree)'],
   [/^home-(768|390)-menu\.png$/, 'The same with the Menu open: the six tabs and Sign out (this tree)'],
   [/^brand-header-1280\.png$/, 'Investor Home at 1280 with the brand header option (the header in the firm\'s colour) (this tree)'],
-  [/^(invite|activation|bank|join|sign-in|invite-message)-(1280|390)\.png$/, 'An invitation, activation, bank update, sign-up, sign-in or message page header with Ask me anything at its right (this tree)']
+  [/^(invite|invite-message|activation-done|bank-done|join|sign-in|co-message)-(1280|390)\.png$/, 'An invitation, sign-up, sign-in, finished activation or bank update, or message page: Ask me anything at the header\'s right (this tree)'],
+  [/^(activation|bank)-(1280|390)\.png$/, 'An activation or bank update step: no footer and no Ask me anything, as no Help was there before (this tree)'],
+  [/^managed-activation-1280\.png$/, 'The managed edition\'s activation page: no Ask me anything (this tree)'],
+  [/^keys-1280\.png$/, 'Ask me anything focused from the keyboard at 1280: its focus ring (this tree)']
 ]);
 
 /* ---------- opening the portal ---------- */
@@ -373,6 +376,7 @@ const parts = {
         };
       });
     const pageAt = async (fr, A, w, name, note) => {
+      await fr.evaluate(() => window.scrollTo(0, 0));
       await fr.evaluate(() => document.fonts.ready);
       await fr.waitForTimeout(300);
       const p = await head(fr);
@@ -417,35 +421,37 @@ const parts = {
         await go(fr, 'account');
         await fr.locator('[data-action="update-bank"]').first().click();
         await fr.waitForTimeout(700);
-        await pageAt(fr, A, w, 'bank', 'Update bank account');
         const branch = async (label, fn) => {
           await fr.evaluate(fn);
           await fr.waitForTimeout(400);
+          await fr.evaluate(() => window.scrollTo(0, 0));
           const p = await head(fr);
           check(`${w} ${label}: ${p.count} help entr${p.count === 1 ? 'y' : 'ies'}, footer ${p.foot ? 'drawn' : 'not drawn'} (one entry exactly when the footer is drawn)`, p.head && p.count === (p.foot ? 1 : 0) && p.footHelp === 0 && (!p.count || p.inHead), p);
           return p;
         };
+        // its step page draws no footer (no Help today): no entry (W5); its done page draws the footer: the entry
         const b1 = await branch('bank update, its step', () => window.CVPortal.app.render());
+        await shot(A, `bank-${w}`);
         const b2 = await branch('bank update, done', () => {
           window.CVPortal.state.ui.ob.done = true;
           window.CVPortal.app.render();
         });
-        await shot(A, `activation-done-${w}`);
+        await pageAt(fr, A, w, 'bank-done', 'Update bank account');
         const b3 = await branch('activation (Account activation), its step', () => {
           Object.assign(window.CVPortal.state.ui.ob, { mode: 'full', done: false, step: 0 });
           window.CVPortal.app.render();
         });
-        await saveDom(fr, 'activation', w);
         await shot(A, `activation-${w}`);
         const b4 = await branch('activation (Account activation), done', () => {
           window.CVPortal.state.ui.ob.done = true;
           window.CVPortal.app.render();
         });
+        await pageAt(fr, A, w, 'activation-done', 'Account activation');
         const b5 = await branch('activation with no account to activate', () => {
           window.CVPortal.state.ui.ob = null;
           window.CVPortal.app.render();
         });
-        check(`${w}: the branches drawn: step and done pages with the footer, and the page without one`, b1.foot && b2.foot && b3.foot && b4.foot && !b5.foot && b3.note && b3.note.text === 'Account activation', { b1: b1.foot, b2: b2.foot, b3: b3.foot, b4: b4.foot, b5: b5.foot });
+        check(`${w}: the branches drawn: the done pages with the footer, the step pages and the page with no account without it`, !b1.foot && b2.foot && !b3.foot && b4.foot && !b5.foot && !!b1.note && b1.note.text === 'Update bank account' && !!b3.note && b3.note.text === 'Account activation', { b1: b1.foot, b2: b2.foot, b3: b3.foot, b4: b4.foot, b5: b5.foot });
         // the co-investor link's message page (a link that is not on file): it draws the footer
         await go(fr, 'co-p18NoSuchCoInvestorToken', 1200);
         await pageAt(fr, A, w, 'co-message', '');
