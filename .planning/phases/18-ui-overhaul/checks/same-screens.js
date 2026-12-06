@@ -331,7 +331,12 @@ const MANAGED = {
   page: 'index.html',
   walk: async (W) => {
     await T.sample(W.fr, { role: 'staff' });
-    await consolePages(W, 'staff');
+    const pages = await consolePages(W, 'staff');
+    // plan 18-08 (C4): Offering intake left the menu; its route is recorded as the self-serve walk records it
+    if (pages.indexOf('console-intake') < 0) {
+      await route(W, 'console-intake');
+      await rec(W, 'staff console-intake');
+    }
     await T.sample(W.fr, { role: 'sponsor' });
     await route(W, 'console');
     await rec(W, 'sponsor console');
