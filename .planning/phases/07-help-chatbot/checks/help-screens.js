@@ -6,6 +6,7 @@
 // The menu is written once per role (console-menu.txt, portal-menu.txt), not on every page.
 //   console  as an admin: every page of the console menu (and what its first header button opens), one offering's page,
 //            one envelope's page and the notifications dialog; then as a team member: which pages send them to Overview
+//            (the menu's pages and every OWNER_ONLY page not in the menu, plan 18-08)
 //   portal   as an investor: every page of the investor menu, one investment's page, Settings, the subscribe page of a
 //            raising offering, and sign-in
 //   flow     an invitation walked from Welcome to Done, each step as it appears (invite-<step>.txt), the accreditation
@@ -125,7 +126,10 @@ const parts = {
     await page.waitForTimeout(500);
     const lines = [`As a team member:\n${await menu(page, '.cs-nav nav')}`, '', 'Opening each page of the admin menu as a team member:'];
     const back = [];
-    for (const [key, label] of routes) {
+    // plan 18-08 (C4): a page that left the menu but only an admin opens (Offering intake, now a panel of Offerings) is
+    // still opened as a team member, so the list below is still every admin-only page
+    const offMenu = OWNER_ONLY.filter((k) => !routes.some(([r]) => r === k)).map((k) => [k, `${k}, not in the menu`]);
+    for (const [key, label] of routes.concat(offMenu)) {
       await goto(page, key);
       const at = await page.evaluate(() => window.CVPortal.state.route);
       if (at !== key) back.push(key);
