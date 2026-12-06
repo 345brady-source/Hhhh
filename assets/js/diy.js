@@ -186,14 +186,15 @@
       const ws = W();
       const t = ws.tenant;
       const o = ws.offerings.find((x) => x.id === oid);
-      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span></div></header>`;
+      const headWith = (ask) => `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span>${ask}</div></header>`;
+      const head = headWith('');
       if (!o || o.status !== 'Raising') return `<div class="pt pt-auth">${head}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap"><p class="empty">This offering is not accepting new investors. Contact ${h(t.support.team)} at ${h(t.support.email)}.</p></div></main></div>`;
       const f = joinState(oid);
       const e = f.errors;
       const err = (k) => (e[k] ? `<span class="field-error" id="jn-err-${k}">${h(e[k])}</span>` : '');
       const terms = (o.terms || []).filter((r) => r.show && r.label).slice(0, 6);
       const needAcc = NS.integrations && NS.integrations.needsAccreditation(ws, null, o);
-      return `<div class="pt pt-auth">${head}
+      return `<div class="pt pt-auth">${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}
         <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob">
           <div class="ob-form">
             <h1>${h(o.name)}</h1>
