@@ -266,10 +266,10 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
 .btn-primary { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--brand-fill-ink); }
 .btn-primary:hover, .btn-primary:active { background: color-mix(in oklab, var(--brand-fill) 86%, var(--color-ink)); border-color: color-mix(in oklab, var(--brand-fill) 86%, var(--color-ink)); color: var(--brand-fill-ink); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-/* A 40px button answers over 44px. */
-.btn::after { content: ""; position: absolute; inset: -2px 0; }
+/* A 40px button answers over 44px, a 32px small one too: the ::after box starts inside the 1px border (38px, 30px). */
+.btn::after { content: ""; position: absolute; inset: -3px 0; }
 .btn-small { min-height: 32px; padding: 0 var(--space-3); }
-.btn-small::after { content: ""; position: absolute; inset: -6px 0; }
+.btn-small::after { content: ""; position: absolute; inset: -7px 0; }
 .btn-block { width: 100%; }
 .link-btn { display: inline-flex; align-items: center; min-height: var(--control-h-sm); border: 0; border-radius: var(--r-sm); background: none; padding: 0; color: var(--pt-link, var(--brand-fill)); cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; font-size: inherit; text-align: left; transition: color var(--dur-micro) ease-out; }
 .link-btn:hover { color: var(--color-ink); }
