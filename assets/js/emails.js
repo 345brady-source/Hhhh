@@ -666,6 +666,43 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     }, d.opts);
   }
 
+  /* ---------- Messaging and the data room (plan 14-13, MS-06, C-07): fixed wording and names only ---------- */
+  // Never a message's text, subject, attachment, author or an amount: these read only the fields named here.
+  function messageNotice(firm, d) {
+    const support = supportSentence(firm);
+    return layout(firm, `${firm.name}: you have a new message`, 'A message is waiting in your investor portal.', {
+      greeting: greeting(d.investor && d.investor.contact),
+      paras: [`${firm.name} sent you a message in your investor portal.`],
+      button: { label: 'Open your messages', href: d.link },
+      after: ['Sign in to read it. For your privacy, the message itself is not in this email.', support],
+      support
+    }, d.opts);
+  }
+  function messageReceived(firm, d, variant) {
+    const who = oneLine(d.from && d.from.name);
+    const first = variant === 'prospect' ? `${who} asked a question in the data room. Open it on the Messages page.` : 'Open it on the Messages page.';
+    return layout(firm, `${firm.name}: ${who} sent a message`, first, { paras: [first], button: d.link ? { label: 'Open Messages', href: d.link } : null }, d.opts);
+  }
+  function roomInvite(firm, d, variant) {
+    const off = oneLine(d.offering && d.offering.name);
+    const first = variant === 'open' ? `Here is your personal link to the documents for ${off}.` : `${firm.name} invited you to review the documents for ${off}.`;
+    const support = supportSentence(firm);
+    return layout(firm, `${firm.name}: documents for ${off}`, first, {
+      greeting: greeting(d.prospect && d.prospect.name),
+      paras: [first],
+      button: { label: 'Review the documents', href: d.link },
+      after: [expirySentence(d.expiresAt), support],
+      support
+    }, d.opts);
+  }
+  function roomActivity(firm, d, variant) {
+    const who = oneLine(d.prospect && d.prospect.name);
+    const off = oneLine(d.offering && d.offering.name);
+    const subject = variant === 'interest' ? `${firm.name}: ${who} updated their indication of interest` : `${firm.name}: ${who} agreed to the NDA`;
+    const first = variant === 'interest' ? `${who} updated their indication of interest in ${off}. Open the Data room page for the details.` : `${who} agreed to the NDA for ${off}. Open the Data room page for the details.`;
+    return layout(firm, subject, first, { paras: [first], button: d.link ? { label: 'Open the Data room', href: d.link } : null }, d.opts);
+  }
+
   /* ---------- Tax documents (Rev. Proc. 2012-17; wording from assets/js/taxdocs.js and server/lib/taxdocs.mjs, 10-12) ---------- */
   const TAX_SUBJECT = 'IMPORTANT TAX RETURN DOCUMENT AVAILABLE';
   const TAX_CONSENT_SUBJECT = 'Your consent to receive tax documents electronically';
@@ -861,6 +898,17 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
   /** The staff email's sample is the record of server/test/fixtures/emails/base-filing.json. */
   const filingSample = (variant) => ({ variant, id: 'fil_sample-order', kind: variant === 'changed' ? 'bluesky' : 'formd', firm: { name: 'Harbor Ridge Capital' }, offering: { id: 'hr-fund-ii', name: 'Harbor Ridge Fund II' }, dueCents: variant === 'changed' ? 125000 : 29900, openFees: variant === 'changed' });
 
+  // Plan 14-13's samples (never-issued names; links on the sample hosts).
+  const SAMPLE_MESSAGES = 'https://portal.example/portal.html#messages';
+  const SAMPLE_CONSOLE_MESSAGES = 'https://portal.example/portal.html#console-messages';
+  const SAMPLE_ROOM = 'https://portal.example/portal.html?server=https%3A%2F%2Fapi.example#room-sample';
+  const SAMPLE_CONSOLE_ROOM = 'https://portal.example/portal.html#console-dataroom';
+  const PROSPECT = { name: 'Prospect One' };
+  const messageNoticeSample = (variant) => ({ variant, firm: copy(SAMPLE_FIRM), investor: { id: ANITA.id, contact: ANITA.contact }, link: SAMPLE_MESSAGES });
+  const messageReceivedSample = (variant) => ({ variant, firm: copy(SAMPLE_FIRM), from: { name: variant === 'prospect' ? PROSPECT.name : ANITA.title }, link: SAMPLE_CONSOLE_MESSAGES });
+  const roomInviteSample = (variant) => ({ variant, firm: Object.assign(copy(SAMPLE_FIRM), { postalAddress: SAMPLE_ADDRESS }), prospect: copy(PROSPECT), offering: { name: FUND.name }, link: SAMPLE_ROOM, expiresAt: EXPIRES, unsubscribeUrl: SAMPLE_STOP });
+  const roomActivitySample = (variant) => ({ variant, firm: copy(SAMPLE_FIRM), prospect: copy(PROSPECT), offering: { name: FUND.name }, link: SAMPLE_CONSOLE_ROOM });
+
   const INVITE_VARIANTS = Object.keys(INVITE);
   /** Every message kind: who receives it, its name in the console, its sample variants. Later plans add kinds here. */
   const KINDS = {
@@ -885,7 +933,9 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     // 'investor'), to the investor's own address; the access invitation to an investor already on the firm's books.
     security_notice: { audience: 'team', label: 'Security notice', variants: SECURITY_VARIANTS, sample: securitySample },
     portal_access: { audience: 'investor', label: 'Portal sign-in invitation', variants: ['access'], sample: accessSample },
-    filing_order: { audience: 'staff', label: 'Filing order', variants: ['placed', 'changed'], sample: filingSample }
+    filing_order: { audience: 'staff', label: 'Filing order', variants: ['placed', 'changed'], sample: filingSample },
+    // Plan 14-13: messaging and the data room.
+    message_notice: { audience: 'investor', label: 'New message', variants: ['portal'], sample: messageNoticeSample }
   };
   /** The variant a kind with named variants renders: the data's own, else the kind's first. */
   const variantOf = (kind, d) => (KINDS[kind].variants.indexOf(d.variant) >= 0 ? d.variant : KINDS[kind].variants[0]);
@@ -929,6 +979,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     else if (kind === 'team_invitation') out = teamInvitation(firm, d);
     else if (kind === 'security_notice') out = securityNotice(firm, d, variant);
     else if (kind === 'portal_access') out = portalAccess(firm, d);
+    else if (kind === 'message_notice') out = messageNotice(firm, d);
     else out = filingOrder(d, variant);
     const headers = stopUrl ? { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {};
     // A possibly commercial message may not go without the firm's postal address: the caller refuses it (13-04, 13-05).
@@ -965,6 +1016,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     const p = (inv && inv.emailPrefs) || {};
     if (kind === 'notice' && variant === 'documents' && p.documents === false) return false;
     if (kind === 'notice' && variant === 'quarterly' && p.quarterly === false) return false;
+    if (kind === 'message_notice' && p.messages === false) return false;
     const isCommercial = commercial === true || (kind === 'notice' && variant === 'offeringNews') || ((kind === 'invitation' || kind === 'invitation_resent') && variant === 'subscribe');
     if (isCommercial && p.offering === false) return false;
     return true;
