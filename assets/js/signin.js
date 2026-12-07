@@ -47,7 +47,8 @@
   const me = () => (served() && NS.session.me ? NS.session.me() : null);
   function stage() {
     if (served()) return stageNow !== null ? stageNow : me() ? me().stage : '';
-    return '';
+    const w = NS.app.ws ? NS.app.ws() : null;
+    return w && demoSess.ws === w.tenant.id ? demoSess.stage : '';
   }
   function home() {
     if (served()) return NS.session.role() === 'investor' ? 'overview' : 'console';
@@ -71,7 +72,11 @@
       if (!mine && v && v.standalone && key !== 'diy-start') return '';
       return want(stage(), key);
     }
-    return mine ? home() : '';
+    // The preview: only a portal whose Owner was enrolled on this device signs in; sample portals keep the demo bar.
+    const w = NS.app.ws ? NS.app.ws() : null;
+    if (!w || !demoHolder(w)) return mine ? home() : '';
+    if (!mine && v && v.standalone) return '';
+    return want(stage(), key);
   }
 
   /** After the session is full: the session and the firm's workspace, then the console (or the investor's portal). */
@@ -139,6 +144,7 @@
           <div class="sg-firms">${firms.map((f) => `<button class="btn sg-firm" type="button" data-action="signin-firm" data-id="${h(f.id)}">${h(f.name || f.id)}</button>`).join('')}</div>
           <p class="sg-links"><button class="link-btn" type="button" data-action="signin-restart">Back</button></p>`);
       }
+      const sample = served() ? '' : '<a class="sd-signin" href="#" data-action="diy-sample" data-id="kestrel-bay">Explore a sample portal</a>';
       return page(`<form class="sd-form" data-form="signin" novalidate>
           <h1 class="sd-h">Sign in to your console</h1>
           <label class="field" for="sg-email"><span>Email</span><input id="sg-email" type="email" autocomplete="username" required></label>
@@ -146,7 +152,7 @@
           ${errLine()}
           <button class="btn btn-primary sd-submit" type="submit">Sign in</button>
           ${served() ? '<p class="sg-links"><a class="sg-link" id="sg-forgot" href="#reset">Forgot your password?</a></p>' : ''}
-        </form>`);
+        </form>`, sample);
     }
   };
   async function signInWith(form, email, password, workspace) {
@@ -300,7 +306,11 @@
       const p = NS.session.person();
       if (!p || stage() !== 'full' || p.kind === 'investor') return '';
       name = p.name || p.email || '';
-    } else return '';
+    } else {
+      const holder = demoHolder();
+      if (!holder || stage() !== 'full') return '';
+      name = holder.name || holder.email || '';
+    }
     const sec = NS.views['console-security'] ? '<a class="sg-bar-link" href="#console-security">Sign-in and security</a>' : '';
     return `<div class="sg-bar" role="region" aria-label="${h(name)}"><span class="sg-bar-name">${h(name)}</span>${sec}<button class="sg-bar-link" type="button" data-action="signin-out">Sign out</button></div>`;
   }
@@ -546,10 +556,122 @@
   };
 
   /* ---------- the preview's on-device check (plan 15-07 Task 3) ---------- */
-  const demo = {};
-  const demoHolder = () => null;
-  function demoSignIn() {
-    showErr(SAY.wrong);
+  // Everything here stays on this device: the password as a salted PBKDF2-SHA-256 hash (WebCrypto), or totp.js's own HMAC
+  // in a loop where the frame has no WebCrypto; the two-step key and the recovery codes' hashes on the Owner's entry in this
+  // browser's workspace. It protects nothing real, and every screen that uses it says so (SAY.demo).
+  const CODE_WRONG = 'That code is not right. Check the time on your phone and try the newest code.';
+  const TT = NS.totp;
+  const enc = (t) => new TextEncoder().encode(String(t));
+  const rand = (n) => {
+    const b = new Uint8Array(n);
+    window.crypto.getRandomValues(b);
+    return b;
+  };
+  const b64 = (bytes) => btoa(Array.from(bytes, (c) => String.fromCharCode(c)).join(''));
+  const unb64 = (t) => Uint8Array.from(atob(String(t || '')), (c) => c.charCodeAt(0));
+  const subtle = () => (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.deriveBits === 'function' ? window.crypto.subtle : null);
+  async function derive(secret, salt, iter, kdf) {
+    if (kdf === 'pbkdf2') {
+      const k = await subtle().importKey('raw', enc(secret), 'PBKDF2', false, ['deriveBits']);
+      return new Uint8Array(await subtle().deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, k, 256));
+    }
+    const key = enc(secret);
+    let x = new Uint8Array([...salt, ...key]);
+    for (let i = 0; i < iter; i++) x = new Uint8Array(await TT.browserHmac(key, x));
+    return x;
+  }
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  let demoSess = { ws: '', stage: '' };
+  let demoKey = ''; // the set-up's key until its first code is right
+  const wsOf = () => (NS.app.ws ? NS.app.ws() : null);
+  function demoHolder(w) {
+    w = w || wsOf();
+    return (w && (w.team || []).find((m) => m.owner && m.demoAuth && m.demoAuth.hash)) || null;
+  }
+  const saveWs = () => NS.app.save(true);
+  const wrongCode = () => Object.assign(new Error(CODE_WRONG), { status: 401 });
+  const demo = {
+    /** The holder's password kept as a hash on this device; the person who chose it counts as signed in here. */
+    async enroll(holder, opts) {
+      opts = opts || {};
+      const kdf = subtle() ? 'pbkdf2' : 'hmac';
+      const iter = kdf === 'pbkdf2' ? 100000 : 2000;
+      const salt = rand(16);
+      const hash = await derive(String(opts.password || ''), salt, iter, kdf);
+      if (opts.email) holder.email = opts.email;
+      holder.demoAuth = { salt: b64(salt), hash: b64(hash), iter, kdf };
+      saveWs();
+      const w = wsOf();
+      demoSess = { ws: w ? w.tenant.id : '', stage: 'full' };
+      return true;
+    },
+    async signIn(holder, password) {
+      const a = holder && holder.demoAuth;
+      if (!a) throw new Error(SAY.wrong);
+      const got = await derive(String(password || ''), unb64(a.salt), a.iter, a.kdf);
+      if (!same(got, unb64(a.hash))) throw new Error(SAY.wrong);
+      const w = wsOf();
+      demoSess = { ws: w ? w.tenant.id : '', stage: a.key ? 'code' : 'setup' };
+      return { stage: demoSess.stage };
+    },
+    async startSetup(holder) {
+      demoKey = TT.base32Encode(TT.newKey(rand));
+      const w = wsOf();
+      const issuer = (w && (w.tenant.name || w.tenant.shortName)) || '';
+      return { key: TT.formatKey(demoKey), otpauth: TT.otpauth({ issuer, label: (holder && holder.email) || '', key: demoKey }) };
+    },
+    async confirm(holder, code) {
+      if (!holder || !demoKey) throw Object.assign(new Error(CODE_WRONG), { code: 'start' });
+      const step = await TT.verify({ key: TT.base32Decode(demoKey), code: String(code).replace(/\s+/g, ''), time: Date.now(), hmac: TT.browserHmac });
+      if (step === null) throw wrongCode();
+      const codes = TT.newRecoveryCodes(rand);
+      const a = holder.demoAuth;
+      const recovery = [];
+      for (const c of codes) recovery.push({ hash: b64(await derive(TT.normalRecovery(c), unb64(a.salt), 1, a.kdf)), used: '' });
+      holder.demoAuth = Object.assign({}, a, { key: demoKey, lastStep: step, recovery });
+      demoKey = '';
+      saveWs();
+      demoSess.stage = 'full';
+      return { recoveryCodes: codes };
+    },
+    async check(holder, code) {
+      const a = holder && holder.demoAuth;
+      if (!a || !a.key) throw wrongCode();
+      const last = Number.isInteger(a.lastStep) ? a.lastStep : -1;
+      const step = await TT.verify({ key: TT.base32Decode(a.key), code: String(code).replace(/\s+/g, ''), time: Date.now(), lastStep: last, hmac: TT.browserHmac });
+      if (step === null) throw wrongCode();
+      holder.demoAuth = Object.assign({}, a, { lastStep: step });
+      saveWs();
+      demoSess.stage = 'full';
+      return { stage: 'full' };
+    },
+    async useRecovery(holder, code) {
+      const a = holder && holder.demoAuth;
+      const normal = TT.normalRecovery(code);
+      if (!a || !normal) throw wrongCode();
+      const h1 = b64(await derive(normal, unb64(a.salt), 1, a.kdf));
+      const i = (a.recovery || []).findIndex((r) => r.hash === h1 && !r.used);
+      if (i < 0) throw wrongCode();
+      holder.demoAuth = Object.assign({}, a, { recovery: a.recovery.map((r, j) => (j === i ? Object.assign({}, r, { used: new Date().toISOString() }) : r)) });
+      saveWs();
+      demoSess.stage = 'full';
+      return { stage: 'full' };
+    },
+    signOut() {
+      demoSess = { ws: '', stage: '' };
+      demoKey = '';
+      go('signin');
+    }
+  };
+  async function demoSignIn(email, password) {
+    const holder = demoHolder();
+    try {
+      if (!holder || String(holder.email || '').trim().toLowerCase() !== email.toLowerCase()) throw new Error(SAY.wrong);
+      const r = await demo.signIn(holder, password);
+      go(r.stage === 'code' ? 'signin-code' : 'signin-setup');
+    } catch (e) {
+      showErr(e.message);
+    }
   }
 
   NS.signin = {
