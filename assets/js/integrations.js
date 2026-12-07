@@ -276,8 +276,101 @@
     if (a.status !== 'verified' || selfCertified(a)) return false;
     return !a.expiresAt || a.expiresAt >= today();
   }
-  /** Where verified accreditation is required: has the investor done their part? Submitted counts; a self-certification or an expired verification does not. */
-  function accDone(ws, inv, x) {
+  /**
+   * Plan 08-10 (D-04): the free accreditation methods, built switched off until counsel confirms them. Research, not legal
+   * advice. Off unless the page where the portal is published lists them (window.CVPortalConfig.accreditationMethods) AND
+   * the firm turns its rule on (Integrations, Approval rules). The thresholds and sentences are here only.
+   *   five-year  a written representation from an investor this issuer verified (not self-certified) within five years,
+   *              holding a position in this same offering (assumption A10, read narrowly), decision approved
+   *   minimum    the class minimum and the commitment both at least $200,000 (individual, joint, IRA) or $1,000,000 (entity,
+   *              trust), decision approved apart from the accreditation; two sentences (SEC staff letter of 2025-03-12)
+   * A representation { basis, offeringId, words, name, at } is on one subscription request and good for that request only.
+   */
+  const FREE = {
+    methods: { 'five-year': ['representation', 'repFiveYear'], minimum: ['minimum', 'highMinimum'] },
+    years: 5,
+    min: { individual: 200000, joint: 200000, ira: 200000, entity: 1000000, trust: 1000000 },
+    words: {
+      'five-year': ['I certify that I am an accredited investor as of today.'],
+      minimum: ['I certify that I am an accredited investor as of today.', 'My investment is not financed in whole or in part by any third party for the specific purpose of making this investment.']
+    }
+  };
+  /** The methods the page where the portal is published lists ([] when none: everything below is off and invisible). */
+  function methodsOn() {
+    const c = typeof window !== 'undefined' && window.CVPortalConfig;
+    const l = c && Array.isArray(c.accreditationMethods) ? c.accreditationMethods : [];
+    return ['representation', 'minimum'].filter((m) => l.indexOf(m) >= 0);
+  }
+  /** Is this basis switched on: published, and the firm's rule set (never filled with a default into the workspace)? */
+  const basisOn = (ws, basis) => !!FREE.methods[basis] && methodsOn().indexOf(FREE.methods[basis][0]) >= 0 && !!ws && !!ws.integrations && !!ws.integrations.rules && ws.integrations.rules[FREE.methods[basis][1]] === true;
+  /** Approved, or held only for the accreditation (identity passed, screening clear, nothing flagged). */
+  function approvedButAccreditation(ws, inv) {
+    if (legacy(inv)) return true;
+    const v = peek(inv);
+    if (v.decision.status === 'approved') return true;
+    if (v.decision.status !== 'pending') return false;
+    const pep = inv.kyc && inv.kyc.pep && ensure(ws).rules.holdOnPep;
+    return v.identity.status === 'passed' && v.aml.status === 'clear' && !pep;
+  }
+  /** The class minimum (whole dollars): the offering's, or the share class's when higher. */
+  function classMinimum(offering, cls) {
+    const c = cls ? (offering.classes || []).find((x) => x.id === cls) : null;
+    return Math.max(Number(offering.minimum) || 0, (c && Number(c.minimum)) || 0);
+  }
+  /**
+   * Does this basis apply to this investor, offering and subscription ({ cents, cls, holds })? holds: the investor holds the
+   * offering where this record cannot show it (server mode's temporary record: the invitation's flag).
+   */
+  function repApplies(ws, inv, offering, basis, sub) {
+    if (!inv || !offering || !basisOn(ws, basis)) return false;
+    const s = sub || {};
+    if (basis === 'five-year') {
+      const a = peek(inv).accreditation;
+      if (a.status !== 'verified' || selfCertified(a)) return false;
+      const at = String(a.verifiedAt || a.completedAt || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(at) || at <= NS.dates.addMonths(today(), -12 * FREE.years) || at > today()) return false;
+      const held = !!s.holds || (inv.positions || []).some((p) => p.offeringId === offering.id);
+      return held && !legacy(inv) && peek(inv).decision.status === 'approved';
+    }
+    if (basis === 'minimum') {
+      const need = FREE.min[inv.type];
+      if (!need) return false;
+      const cents = Number(s.cents) || 0;
+      return classMinimum(offering, s.cls) >= need && cents >= need * 100 && approvedButAccreditation(ws, inv);
+    }
+    return false;
+  }
+  /** The bases that apply now, in order (for offering the representation; nothing when none is switched on). */
+  const repBases = (ws, inv, offering, sub) => (methodsOn().length ? Object.keys(FREE.methods).filter((b) => repApplies(ws, inv, offering, b, sub)) : []);
+  /**
+   * The one rule: is the representation on this request good? Returns its basis, or ''. It is for this offering, made today,
+   * with exactly the method's sentences and a typed name, and the method's conditions hold on these records (the console
+   * runs it again on its own records when it imports: the investor's device is not trusted to decide).
+   */
+  function representationOk(ws, inv, offering, request, opts) {
+    const r = request && request.rep;
+    if (!r || typeof r !== 'object' || !offering || !FREE.words[r.basis] || request.repProblem) return '';
+    if (r.offeringId !== offering.id || (request.offeringId && request.offeringId !== offering.id)) return '';
+    const w = FREE.words[r.basis];
+    if (!Array.isArray(r.words) || r.words.length !== w.length || w.some((x, i) => r.words[i] !== x)) return '';
+    // Made the day of its request (today, before the request exists).
+    const day = request.submitted ? String(request.submitted).slice(0, 10) : today();
+    const t = new Date(Date.parse(String(r.at || '')));
+    if (!String(r.name || '').trim() || isNaN(t) || NS.dates.isoOf(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()))) !== day) return '';
+    const sub = Object.assign({ cents: request.cents, cls: request.cls }, opts || {});
+    return repApplies(ws, inv, offering, r.basis, sub) ? r.basis : '';
+  }
+  /** The sponsor's line for a request's representation ('' for none). */
+  function repText(ws, inv, request) {
+    const r = request && request.rep;
+    if (!r || typeof r !== 'object' || !FREE.words[r.basis]) return '';
+    const a = inv ? peek(inv).accreditation : {};
+    const prev = r.basis === 'five-year' ? ` (previously verified ${date(String(r.prev || a.verifiedAt || '').slice(0, 10))})` : ' (high minimum investment)';
+    return `Written representation${prev}: “${(Array.isArray(r.words) ? r.words : []).join(' ')}” Typed name: ${r.name}. ${String(r.at || '').replace('T', ' ').replace(/Z$/, ' UTC')}${request.repProblem ? `. Not accepted: ${request.repProblem}.` : ''}`;
+  }
+  /** Where verified accreditation is required: has the investor done their part? Submitted counts; a self-certification or an expired verification does not. Plan 08-10: a representation good for this request does. */
+  function accDone(ws, inv, x, offering, request) {
+    if (offering && request && representationOk(ws, inv, offering, request)) return true;
     if (selfCertified(x)) return false;
     if (x.status === 'verified') return accreditationValid(ws, inv);
     return x.status === 'pending' || x.status === 'review';
@@ -824,8 +917,10 @@
     syncKyc(ws, inv);
   }
   /** Before a subscription: is the investor verified, and accredited if this offering needs it? */
-  function subscribeGate(ws, inv, offering) {
+  function subscribeGate(ws, inv, offering, request) {
     if (!active(ws) || !inv) return null;
+    // Plan 08-10: a representation good for this request stands in for the verification (and for the decision held only for it).
+    if (request && offering && representationOk(ws, inv, offering, request)) return null;
     // Everyone but a legacy investor is gated on their decision, with or without a record of their own (without one, the
     // decision reads as their KYC on file has it: peek).
     if (!legacy(inv)) {
@@ -901,10 +996,10 @@
       ${refusals[`${inv.id}:${kind}`] ? `<p class="field-error iv-refused" role="alert">${h(refusals[`${inv.id}:${kind}`])}</p>` : ''}
     </div>`;
   }
-  function canContinue(ws, inv, kind) {
+  function canContinue(ws, inv, kind, offering, request) {
     const x = peek(inv)[kind];
     // Asked about accreditation only where verification is required (onboarding.js), so a self-certification or an expired verification does not do.
-    if (kind === 'accreditation') return accDone(ws, inv, x);
+    if (kind === 'accreditation') return accDone(ws, inv, x, offering, request);
     return ['passed', 'verified', 'pending', 'review'].indexOf(x.status) >= 0;
   }
   /**
@@ -1498,6 +1593,8 @@
             <label class="cs-field" for="iv-valid"><span>Accreditation valid for (days)</span><input id="iv-valid" type="number" min="30" max="365" step="1" data-bind="ivr:validDays" value="${h(r.validDays)}"><span class="cs-hint">90 days is the common practice for Rule 506(c). A provider’s shorter expiry wins.</span></label>
             <label class="cs-field" for="iv-rescreen"><span>Re-screen investors every (days)</span><input id="iv-rescreen" type="number" min="1" max="365" step="1" data-bind="ivr:rescreenDays" value="${h(r.rescreenDays)}"></label>
             <label class="cs-check" for="iv-pep"><input id="iv-pep" type="checkbox" data-bind="ivr:holdOnPep"${r.holdOnPep ? ' checked' : ''}><span>Hold politically exposed persons for enhanced due diligence</span></label>
+            ${methodsOn().indexOf('representation') >= 0 ? `<label class="cs-check" for="iv-rep5"><input id="iv-rep5" type="checkbox" data-bind="ivr:repFiveYear"${r.repFiveYear === true ? ' checked' : ''}><span>Accept a written representation from an investor you verified in the last five years<span class="cs-hint">For more of an offering they already hold, when their verification by a third party was within five years.</span></span></label>` : ''}
+            ${methodsOn().indexOf('minimum') >= 0 ? `<label class="cs-check" for="iv-highmin"><input id="iv-highmin" type="checkbox" data-bind="ivr:highMinimum"${r.highMinimum === true ? ' checked' : ''}><span>Accept written representations for a high minimum investment<span class="cs-hint">$200,000 for an individual, joint or IRA account, $1,000,000 for an entity or trust; the class minimum and the commitment both.</span></span></label>` : ''}
           </div>`
         )}
         ${K.panel(
@@ -1540,6 +1637,7 @@
   NS.binders.ivr = (path, v) => {
     const r = ensure(W()).rules;
     if (RULE_DAYS[path]) r[path] = days(v, r[path], RULE_DAYS[path][0], RULE_DAYS[path][1]);
+    else if (path === 'repFiveYear' || path === 'highMinimum') r[path] = v === true || v === 'true' || v === 'on';
     else r[path] = v;
     // The note under "Require verified accreditation" follows the choice (plan 06-25).
     if (path === 'accreditationFor') {
@@ -1792,7 +1890,7 @@
     return `<div class="iv-banner" role="status">${icon('alert')}<span>${msg}</span></div>`;
   });
 
-  NS.integrations = { NOTE_506C_NEVER, CHECKS, KINDS, SHORT, HOW, BUILTINS, RECORD, ensure, active, ready, isLive, serverUrl, conn, activeFor, options, activeNames, via, linkError, fillLink, vOf, peek, seedFromKyc, seedFromLegacy: seedFromKyc, recorded, selfCertified, status, needsAccreditation, accreditationValid, start, complete, screen, recordable, awaitingTeam, resume, recordResult, decide, decideManually, due, rescreenDue, rescreenOne, rescreenable, poll, finishOnboarding, subscribeGate, stepPanel, canContinue, syncKyc, legacy };
+  NS.integrations = { NOTE_506C_NEVER, CHECKS, KINDS, SHORT, HOW, BUILTINS, RECORD, ensure, active, ready, isLive, serverUrl, conn, activeFor, options, activeNames, via, linkError, fillLink, vOf, peek, seedFromKyc, seedFromLegacy: seedFromKyc, recorded, selfCertified, status, needsAccreditation, accreditationValid, start, complete, screen, recordable, awaitingTeam, resume, recordResult, decide, decideManually, due, rescreenDue, rescreenOne, rescreenable, poll, finishOnboarding, subscribeGate, stepPanel, canContinue, syncKyc, legacy, FREE, methodsOn, repBases, representationOk, repText };
   NS.integrations.roleNames = roleNames;
   // The console's call to its integration server (plans 13-06, 13-08, 13-09): api(ws, method, path, body) → the JSON answer;
   // a refusal rejects with the server's own sentence as the message (err.status, err.code, err.server = true).
