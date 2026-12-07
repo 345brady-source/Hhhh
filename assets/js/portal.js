@@ -604,8 +604,14 @@
     return `<section class="sec" aria-label="Portfolio">
       ${sec('Portfolio', '<a class="sec-link" href="#investments">View investments</a>')}
       <div class="pf-bars" role="img" aria-label="${usdc(x.paid)} contributed of ${usdc(x.commit)} committed. ${usdc(x.dist)} distributed, and holdings valued at ${usdc(x.value)}.">
-        <span class="pf-track" style="width:${w(x.commit, scale)}"><span class="pf-fill" style="width:${w(x.paid, x.commit)}"></span></span>
-        <span class="pf-track pf-track-2" style="width:${w(total, scale)}"><span class="pf-fill" style="width:${w(x.dist, total)}"></span></span>
+        <div class="lad-row">
+          <div class="lad-lab"><span class="lad-key"><i class="lad-sw lad-sw-1"></i>Contributed <b>${amt(x.paid)}</b></span><span class="lad-key">Commitment <b>${amt(x.commit)}</b></span></div>
+          <span class="lad-track"><span class="lad-fill lad-paid" style="width:${w(x.paid, scale)}"></span><span class="lad-mark" style="left:${w(x.commit, scale)}"></span></span>
+        </div>
+        <div class="lad-row">
+          <div class="lad-lab"><span class="lad-key"><i class="lad-sw lad-sw-2"></i>Distributed <b>${amt(x.dist)}</b></span><span class="lad-key"><i class="lad-sw lad-sw-3"></i>Current value <b>${amt(x.value)}</b></span></div>
+          <span class="lad-track"><span class="lad-fill lad-dist" style="width:${w(x.dist, scale)}"></span><span class="lad-fill lad-val" style="left:${w(x.dist, scale)};width:${w(x.value, scale)}"></span><span class="lad-mark" style="left:${w(x.paid, scale)}"></span></span>
+        </div>
       </div>
       <dl class="kpis">
         ${kpi('', 'Contributed', amt(x.paid), `${pct(x.paid, x.commit)} of commitment`)}
