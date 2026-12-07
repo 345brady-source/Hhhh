@@ -76,6 +76,10 @@
         </main>
         <footer class="sd-foot">Your investors see only your firm’s brand. Prefer Carrow &amp; Vale to run your portal for you? Ask about the managed service.</footer>
       </div>`;
+    },
+    after() {
+      // The preview refuses a common password on this device with the server's own sentence (signin.js loads the list).
+      if (!(NS.session && NS.session.on) && NS.signin && NS.signin.common) NS.signin.common.load();
     }
   };
   NS.binders.signup = (path, v) => {
@@ -104,23 +108,9 @@
     };
     r.readAsDataURL(file);
   };
-  NS.forms['diy-signup'] = () => {
-    const f = signupState();
-    const e = {};
-    if (!String(f.firm).trim()) e.firm = 'Enter your firm’s name.';
-    f.name = personName(f) || String(f.name || '').trim();
-    if (nameProblem(f, 'your')) e.name = nameProblem(f, 'your');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email).trim())) e.email = 'Enter a valid email address.';
-    if (String(f.password).length < 10) e.password = 'Use at least 10 characters.';
-    f.errors = e;
-    if (Object.keys(e).length) {
-      NS.app.render();
-      const first = document.querySelector('[aria-invalid="true"]');
-      if (first) first.focus();
-      return;
-    }
+  /** The firm's first workspace as the sign-up form describes it: the brand, the support address and the Owner on the team. */
+  function firstWorkspace(ws, f, ownerId) {
     const firm = f.firm.trim();
-    const ws = NS.workspace.create(firm);
     const t = ws.tenant;
     const domain = String(f.email).trim().split('@')[1].toLowerCase();
     t.colors = Object.assign({}, t.colors, { primary: f.color || t.colors.primary });
@@ -133,17 +123,80 @@
     const plain = firm.replace(/,?\s*(LLC|L\.L\.C\.|LP|L\.P\.|Inc\.?|Ltd\.?)$/i, '').trim();
     t.shortName = plain.length <= 24 ? plain : plain.split(/\s+/).slice(0, 2).join(' ');
     t.onboarding = Object.assign({}, t.onboarding, { accreditation: true, ach: f.focus === 'open' ? 'optional' : 'required' });
-    ws.team = [{ id: uid('tm'), name: f.name.trim(), email: f.email.trim(), role: 'admin', owner: true, status: 'active', current: true, added: today() }];
+    ws.team = [{ id: ownerId || uid('tm'), name: f.name.trim(), email: f.email.trim(), role: 'admin', owner: true, status: 'active', current: true, added: today() }];
     ws.setup = { createdAt: new Date().toISOString(), focus: f.focus, edition: 'diy' };
     if (NS.integrations) NS.integrations.ensure(ws);
-    NS.workspace.save(ws, true);
-    S().role = 'admin';
-    NS.store.set('role', 'admin');
-    S().ui.signup = null;
-    NS.app.setClient(t.id, 'console');
-    if (NS.audit) NS.audit.log(NS.state.ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
-    NS.app.save(true);
-    U.toast(`Welcome, ${f.name.trim().split(' ')[0]}. Your portal is ready.`);
+    if (NS.audit) NS.audit.log(ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
+    return ws;
+  }
+  /** A refusal of the sign-up shown in the field it concerns: a password sentence under Password, the rest under Work email. */
+  function signupRefused(f, msg) {
+    f.errors = /password|characters/i.test(msg) ? { password: msg } : { email: msg };
+    NS.app.render();
+    const first = document.querySelector('[aria-invalid="true"]');
+    if (first) first.focus();
+  }
+  let signingUp = false;
+  /**
+   * Plan 15-16 (SE-01, W-09). A served page: POST /v1/auth/signup makes the firm and its Owner on the server; the first
+   * workspace is built here under the server's workspace id and saved once two-step sign-in is on (session.js, version 0);
+   * the Owner goes straight to the set-up. The preview: the portal is made in this browser as before, the password is kept
+   * on this device only (signin.js demo) and the same set-up follows, saying it is a demo.
+   */
+  NS.forms['diy-signup'] = async (form) => {
+    if (signingUp) return;
+    const f = signupState();
+    const e = {};
+    if (!String(f.firm).trim()) e.firm = 'Enter your firm’s name.';
+    f.name = personName(f) || String(f.name || '').trim();
+    if (nameProblem(f, 'your')) e.name = nameProblem(f, 'your');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email).trim())) e.email = 'Enter a valid email address.';
+    if (String(f.password).length < 10) e.password = 'Use at least 10 characters.';
+    else if (!(NS.session && NS.session.on) && NS.signin && NS.signin.common) e.password = NS.signin.common.problem(f.password);
+    if (!e.password) delete e.password;
+    f.errors = e;
+    if (Object.keys(e).length) {
+      NS.app.render();
+      const first = document.querySelector('[aria-invalid="true"]');
+      if (first) first.focus();
+      return;
+    }
+    const firm = f.firm.trim();
+    const name = f.name.trim();
+    const email = String(f.email).trim();
+    const password = String(f.password);
+    const button = form && form.querySelector('button[type=submit]');
+    signingUp = true;
+    if (button) button.disabled = true;
+    try {
+      if (NS.session && NS.session.on) {
+        let r;
+        try {
+          r = await NS.session.api('POST', '/v1/auth/signup', { firm, name, email, password });
+        } catch (err) {
+          return signupRefused(f, err.message);
+        }
+        NS.session.first(firstWorkspace(NS.workspace.blank(firm, r.workspace.id), f, r.person && r.person.id));
+        S().ui.signup = null;
+        await NS.session.start(); // the session the sign-up opened, at its set-up stage
+        NS.app.go('signin-setup');
+      } else {
+        const ws = firstWorkspace(NS.workspace.create(firm), f);
+        NS.workspace.save(ws, true);
+        S().role = 'admin';
+        NS.store.set('role', 'admin');
+        S().ui.signup = null;
+        NS.app.setClient(ws.tenant.id);
+        const owner = (W().team || []).find((m) => m.owner);
+        await NS.signin.demo.enroll(owner, { email, password });
+        await NS.signin.demo.signIn(owner, password); // two-step is set up next, as on a served page
+        NS.app.go('signin-setup');
+      }
+      U.toast(`Welcome, ${name.split(' ')[0]}. Your portal is ready.`);
+    } finally {
+      signingUp = false;
+      if (button && button.isConnected) button.disabled = false;
+    }
   };
   NS.actions['diy-sample'] = (el, e) => {
     if (e) e.preventDefault();
@@ -280,12 +333,29 @@
   };
 
   /* ---------- Team ---------- */
-  const ROLE_INFO = {
-    admin: ['Admin', 'Everything: offerings, brand, integrations, team, plus all operations.'],
-    team: ['Team member', 'Operations: investors, e-sign, capital calls, distributions, requests, documents, notices, reports, audit and AML/KYC review. Offerings, brand and integrations are read-only.']
-  };
+  // Plan 15-16 (SE-05, C-10, C-11, W-10): the five roles of roles.js. On a page the integration server serves the team is
+  // the server's people (GET /v1/team and its routes, 15-05 and 15-14; two-step resets through 15-04's route) and every
+  // refusal is the server's sentence; in the preview the team stays in this browser's workspace (ws.team).
+  const RL = () => NS.roles || { ROLES: ['owner', 'admin', 'team', 'readonly', 'accountant'], LABELS: {}, LINES: {} };
+  const CHOOSE = ['admin', 'team', 'readonly', 'accountant']; // the Owner's role changes only by Make Owner
+  const label = (r) => RL().LABELS[r] || r;
+  const served = () => !!(NS.session && NS.session.on);
+  /** Today as the dates are judged: the server's day (UTC) on a served page, this device's in the preview. */
+  const day0 = () => (served() ? new Date().toISOString().slice(0, 10) : today());
+  const dayPlus = (n) => NS.dates.isoOf(new Date(NS.dates.parse(day0()).getTime() + n * 864e5));
+  /** The role a saved member shows: the member marked owner is the Owner; a role outside the five is Staff. */
+  const roleOf = (m) => (m.owner || m.role === 'owner' ? 'owner' : RL().ROLES.indexOf(m.role) >= 0 ? m.role : 'team');
   function team(ws) {
     if (!ws.team || !ws.team.length) ws.team = [{ id: uid('tm'), name: `${ws.tenant.shortName} admin`, email: ws.tenant.support.email, role: 'admin', owner: true, status: 'active', current: true, added: today() }];
+    // A team saved before plan 15-16: its first admin is the Owner when none is marked; a role outside the five is Staff.
+    // The Owner's saved role stays 'admin' (the change log's actor is found by it, app.js).
+    if (!ws.team.some((m) => m.owner)) {
+      const first = ws.team.find((m) => m.role === 'admin' && m.status !== 'invited') || ws.team.find((m) => m.role === 'admin');
+      if (first) first.owner = true;
+    }
+    ws.team.forEach((m) => {
+      if (!m.owner && CHOOSE.indexOf(m.role) < 0) m.role = 'team';
+    });
     return ws.team;
   }
   NS.diyTeam = team;
@@ -294,42 +364,117 @@
     if (!u.team) u.team = { name: '', email: '', role: 'team', err: '' };
     return u.team;
   }
+  // Served page: the people as the server last answered, the last invitation's answer and the link shown once.
+  let tsv = { list: null, sent: null, link: '' };
+  let renewing = ''; // the row whose Renew date is open
+  window.addEventListener('hashchange', () => {
+    if (!/^#console-team/.test(location.hash)) {
+      tsv = { list: null, sent: null, link: '' };
+      renewing = '';
+    }
+  });
+  async function loadTeam() {
+    try {
+      tsv.list = await NS.session.api('GET', '/v1/team');
+    } catch (e) {
+      tsv.list = tsv.list || [];
+      U.toast(e.message);
+    }
+    if (NS.app.state.route === 'console-team') NS.app.render();
+  }
+  /** One server call of the Team page; a refusal shows the server's sentence; the list is read again either way. */
+  async function teamCall(method, path, body, fresh) {
+    try {
+      const run = () => NS.session.api(method, path, body);
+      if (!fresh) return await run();
+      try {
+        return await run();
+      } catch (e) {
+        if (e.status === 401 && e.code === 'fresh' && (await NS.session.confirmPassword())) return await run();
+        throw e;
+      }
+    } catch (e) {
+      U.toast(e.message);
+      return null;
+    } finally {
+      loadTeam();
+    }
+  }
+  /** The rows as one shape for both modes. */
+  function people() {
+    if (served()) {
+      const meId = (NS.session.person() || {}).id;
+      return (tsv.list || []).filter((p) => p.status !== 'removed').map((p) => Object.assign({}, p, { role: p.owner ? 'owner' : p.role, current: p.id === meId, since: p.status === 'invited' ? String(p.invitedAt || '').slice(0, 10) : '' }));
+    }
+    return team(W()).map((m) => ({ id: m.id, name: m.name, email: m.email, role: roleOf(m), status: m.status, owner: roleOf(m) === 'owner', endsOn: m.endsOn || '', current: !!m.current, since: m.added }));
+  }
+  /** The viewer's own role on this page. */
+  function myRole() {
+    if (served()) return ((NS.session.person() || {}).role) || 'team';
+    const me = team(W()).find((m) => m.current);
+    return me ? roleOf(me) : 'admin';
+  }
+  function hint() {
+    if (!served()) return 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+    if (tsv.sent === true) return 'They get an email to set a password and turn on two-step sign-in.';
+    if (tsv.sent === false) return 'You get a link to send them yourself. It works for 7 days.';
+    return '';
+  }
   NS.views['console-team'] = {
     mode: 'console',
     edition: 'diy',
     render() {
       const K = NS.consoleKit;
-      const w = W();
-      const list = team(w);
       const f = teamState();
-      const admins = list.filter((m) => m.role === 'admin' && m.status === 'active').length;
+      const list = people();
+      const mine = myRole();
+      const lead = mine === 'owner' || mine === 'admin';
       const rows = list
         .map((m) => {
-          const lastAdmin = m.role === 'admin' && admins <= 1 && m.status === 'active';
+          const role = m.role === 'owner' ? `<span class="cs-badge">${h(label('owner'))}</span>` : `<select aria-label="Role for ${h(m.name)}" data-change="team-role" data-id="${h(m.id)}">${CHOOSE.map((r) => `<option value="${r}"${m.role === r ? ' selected' : ''}>${h(label(r))}</option>`).join('')}</select>`;
+          const until = m.role === 'accountant' && m.endsOn ? `<span class="sub">Until ${date(m.endsOn)}</span>` : '';
+          const renew =
+            m.role === 'accountant'
+              ? renewing === m.id
+                ? `<label class="cs-field" for="tm-renew-date"><span>Until</span><input id="tm-renew-date" type="date" value="${h(dayPlus(90))}" min="${h(day0())}" max="${h(dayPlus(365))}"></label> <button class="cs-btn cs-btn-small cs-btn-primary" type="button" data-action="team-renew-save" data-id="${h(m.id)}">Renew</button>`
+                : ` <button class="cs-btn cs-btn-small" type="button" data-action="team-renew" data-id="${h(m.id)}">Renew</button>`
+              : '';
+          const status = m.status === 'invited' ? `Invited ${date(m.since)}` : m.since ? `Active since ${date(m.since)}` : 'Active';
+          const acts = [];
+          if (m.status === 'invited') acts.push(`<button class="cs-btn cs-btn-small" type="button" data-action="team-resend" data-id="${h(m.id)}">Resend invite</button>`);
+          if (served() && mine === 'owner' && m.role === 'admin' && m.status === 'active') acts.push(`<button class="cs-btn cs-btn-small" type="button" data-action="team-owner" data-id="${h(m.id)}">Make Owner</button>`);
+          if (served() && lead && !m.current && m.status !== 'invited' && !(m.role === 'owner' && mine !== 'owner')) acts.push(`<button class="cs-btn cs-btn-small" type="button" data-action="team-reset" data-id="${h(m.id)}">Reset two-step</button>`);
+          if (m.role !== 'owner' && !m.current) acts.push(`<button class="cs-btn cs-btn-small" type="button" data-action="team-remove" data-id="${h(m.id)}">Remove</button>`);
           return `<tr>
-          <th scope="row">${h(m.name)}${m.owner ? ' <span class="cs-badge">Owner</span>' : ''}${m.current ? ' <span class="cs-muted">(you)</span>' : ''}<span class="sub">${h(m.email)}</span></th>
-          <td><select aria-label="Role for ${h(m.name)}" data-change="team-role" data-id="${h(m.id)}"${lastAdmin ? ' disabled title="Every portal needs at least one admin"' : ''}>${Object.keys(ROLE_INFO).map((r) => `<option value="${r}"${m.role === r ? ' selected' : ''}>${ROLE_INFO[r][0]}</option>`).join('')}</select></td>
-          <td>${m.status === 'invited' ? `Invited ${date(m.added)}` : `Active since ${date(m.added)}`}</td>
-          <td class="num">${m.status === 'invited' ? `<button class="cs-btn cs-btn-small" type="button" data-action="team-resend" data-id="${h(m.id)}">Resend invite</button>` : ''}${m.owner || lastAdmin || m.current ? '' : ` <button class="cs-btn cs-btn-small" type="button" data-action="team-remove" data-id="${h(m.id)}">Remove</button>`}</td>
+          <th scope="row">${h(m.name)}${m.current ? ' <span class="cs-muted">(you)</span>' : ''}<span class="sub">${h(m.email)}</span></th>
+          <td>${role}${until}</td>
+          <td>${status}</td>
+          <td class="num">${acts.join(' ')}${renew}</td>
         </tr>`;
         })
         .join('');
+      const table = served() && !tsv.list ? '<p class="cs-loading">Loading…</p>' : `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      const link = served() && tsv.link ? `<p class="cs-wide"><code class="sd-link" id="tm-link">${h(tsv.link)}</code> <button class="cs-btn cs-btn-small" type="button" data-action="team-link-copy">Copy</button></p>` : '';
       return K.shell(
         `${K.head('Team', 'Who can sign in to your console, and what each person can do.')}
-        ${K.panel('', `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`)}
+        ${K.panel('', table)}
         ${K.panel(
           'Invite someone',
           `<form class="cs-grid cs-grid-3" data-form="team-invite" novalidate>
             ${nameInputs('cs-field', 'tm', 'team', f, '', '')}
             <label class="cs-field" for="tm-email"><span>Email</span><input id="tm-email" type="email" data-bind="team:email" value="${h(f.email)}"></label>
-            <label class="cs-field" for="tm-role"><span>Role</span><select id="tm-role" data-bind="team:role">${Object.keys(ROLE_INFO).map((r) => `<option value="${r}"${f.role === r ? ' selected' : ''}>${ROLE_INFO[r][0]}</option>`).join('')}</select></label>
+            <label class="cs-field" for="tm-role"><span>Role</span><select id="tm-role" data-bind="team:role">${CHOOSE.map((r) => `<option value="${r}"${f.role === r ? ' selected' : ''}>${h(label(r))}</option>`).join('')}</select></label>
             ${f.err ? `<p class="cs-error cs-wide">${h(f.err)}</p>` : ''}
-            <div class="cs-row cs-wide"><button class="cs-btn cs-btn-primary" type="submit">${icon('plus')}Send invitation</button><span class="cs-hint">${teamHint()}</span></div>
+            <div class="cs-row cs-wide"><button class="cs-btn cs-btn-primary" type="submit">${icon('plus')}Send invitation</button><span class="cs-hint">${h(hint())}</span></div>
+            ${link}
           </form>`
         )}
-        ${K.panel('Roles', `<dl class="cs-kv ik-kv">${Object.keys(ROLE_INFO).map((r) => `<div><dt>${ROLE_INFO[r][0]}</dt><dd>${h(ROLE_INFO[r][1])}</dd></div>`).join('')}</dl>`)}`,
+        ${K.panel('Roles', `<dl class="cs-kv ik-kv team-roles">${RL().ROLES.map((r) => `<div><dt>${h(label(r))}</dt><dd>${h(RL().LINES[r] || '')}</dd></div>`).join('')}</dl>`)}`,
         'console-team'
       );
+    },
+    after() {
+      if (served() && !tsv.list) loadTeam();
     }
   };
   NS.binders.team = (path, v) => {
@@ -338,8 +483,8 @@
     if (path === 'first' || path === 'last') f.name = personName(f);
   };
   /**
-   * Plan 13-08 (EM-12, C-03): no team invitation is emailed yet (that comes with sign-in accounts on the server), so the
-   * toast never says one was sent: with no server it is simulated; with one, the invitation is kept until then.
+   * Plan 13-08 (EM-12, C-03): the preview's toast never says an invitation was sent: with no server it is simulated; with
+   * one, the invitation is kept until then. (A served page shows what the server did in the hint instead.)
    */
   function inviteToast(email) {
     let server = '';
@@ -350,61 +495,124 @@
     }
     return server ? `Invitation to ${email} saved; it is emailed once sign-in accounts are connected.` : `Invitation to ${email} ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}.`;
   }
-  /** The line under "Send invitation": only what happens in this mode (13-08). */
-  function teamHint() {
-    let server = '';
-    try {
-      server = NS.integrations && NS.integrations.serverUrl ? NS.integrations.serverUrl(W()) : '';
-    } catch (e) {
-      server = '';
-    }
-    return server ? 'The invitation is saved here; it is emailed once sign-in accounts are connected.' : `They get an email to set a password and turn on two-step sign-in ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}.`;
-  }
-  NS.forms['team-invite'] = () => {
+  const findLocal = (id) => team(W()).find((x) => x.id === id);
+  const nameOf = (id) => (people().find((p) => p.id === id) || {}).name || '';
+  NS.forms['team-invite'] = async () => {
     const f = teamState();
-    const w = W();
     const email = String(f.email).trim();
+    const role = CHOOSE.indexOf(f.role) >= 0 ? f.role : 'team';
     f.name = personName(f) || String(f.name || '').trim();
-    f.err = nameProblem(f, 'their') ? nameProblem(f, 'their') : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Enter a valid email address.' : team(w).some((m) => m.email.toLowerCase() === email.toLowerCase()) ? 'That person is already on the team.' : '';
+    f.err = nameProblem(f, 'their') ? nameProblem(f, 'their') : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? 'Enter a valid email address.' : !served() && team(W()).some((m) => m.email.toLowerCase() === email.toLowerCase()) ? 'That person is already on the team.' : '';
     if (f.err) return NS.app.render();
-    const m = { id: uid('tm'), name: f.name.trim(), email, role: f.role === 'admin' ? 'admin' : 'team', status: 'invited', added: today() };
-    team(w).push(m);
-    NS.consoleKit.audit('Team member invited', `${m.name} (${m.email}) as ${ROLE_INFO[m.role][0].toLowerCase()}`, '', m.id);
+    if (served()) {
+      try {
+        const r = await NS.session.api('POST', '/v1/team/invite', { name: f.name.trim(), email, role });
+        tsv.sent = !!r.sent;
+        tsv.link = r.sent ? '' : r.link || '';
+        S().ui.team = null;
+      } catch (e) {
+        f.err = e.message;
+      }
+      return loadTeam();
+    }
+    const m = { id: uid('tm'), name: f.name.trim(), email, role, status: 'invited', added: today() };
+    if (role === 'accountant') m.endsOn = dayPlus(90);
+    team(W()).push(m);
+    NS.consoleKit.audit('Team member invited', `${m.name} (${m.email}) as ${label(role).toLowerCase()}`, '', m.id);
     S().ui.team = null;
     NS.app.save(true);
     NS.app.render();
     U.toast(inviteToast(m.email));
   };
-  NS.changes['team-role'] = (el) => {
-    const w = W();
-    const m = team(w).find((x) => x.id === el.getAttribute('data-id'));
-    if (!m) return;
-    const admins = team(w).filter((x) => x.role === 'admin' && x.status === 'active');
-    if (m.role === 'admin' && el.value !== 'admin' && admins.length <= 1) {
-      U.toast('Every portal needs at least one admin.');
-      return NS.app.render();
-    }
-    const from = m.role;
-    m.role = el.value === 'admin' ? 'admin' : 'team';
-    NS.consoleKit.audit('Team role changed', `${m.name}: ${ROLE_INFO[from][0]} → ${ROLE_INFO[m.role][0]}`, '', m.id);
+  NS.changes['team-role'] = async (el) => {
+    const id = el.getAttribute('data-id');
+    const to = CHOOSE.indexOf(el.value) >= 0 ? el.value : 'team';
+    if (served()) return teamCall('POST', `/v1/team/${encodeURIComponent(id)}/role`, { role: to });
+    const m = findLocal(id);
+    if (!m || m.owner) return NS.app.render();
+    const from = roleOf(m);
+    m.role = to;
+    m.endsOn = to === 'accountant' ? m.endsOn || dayPlus(90) : '';
+    NS.consoleKit.audit('Team role changed', `${m.name}: ${label(from)} → ${label(to)}`, '', m.id);
     NS.app.save(true);
     NS.app.render();
   };
-  NS.actions['team-resend'] = (el) => {
-    const m = team(W()).find((x) => x.id === el.getAttribute('data-id'));
+  NS.actions['team-renew'] = (el) => {
+    renewing = el.getAttribute('data-id');
+    NS.app.render();
+  };
+  NS.actions['team-renew-save'] = async (el) => {
+    const id = el.getAttribute('data-id');
+    const input = document.getElementById('tm-renew-date');
+    const endsOn = input ? input.value : '';
+    renewing = '';
+    if (served()) return teamCall('POST', `/v1/team/${encodeURIComponent(id)}/renew`, { endsOn });
+    const m = findLocal(id);
+    if (!m) return NS.app.render();
+    if (!endsOn || endsOn < day0() || endsOn > dayPlus(365)) {
+      U.toast('Choose an end date from today to 365 days from today.');
+      return NS.app.render();
+    }
+    m.endsOn = endsOn;
+    NS.consoleKit.audit('Access renewed', `${m.name} until ${date(endsOn)}`, '', m.id);
+    NS.app.save(true);
+    NS.app.render();
+  };
+  NS.actions['team-resend'] = async (el) => {
+    const id = el.getAttribute('data-id');
+    if (served()) {
+      const r = await teamCall('POST', `/v1/team/${encodeURIComponent(id)}/resend`, {});
+      if (r) {
+        tsv.sent = !!r.sent;
+        tsv.link = r.sent ? '' : r.link || '';
+      }
+      return;
+    }
+    const m = findLocal(id);
     if (m) U.toast(inviteToast(m.email));
   };
+  /** A confirm step: the question, Cancel and the action's own button. */
+  function confirmStep(title, text, yes, id, words) {
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(title)}</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
+      <div class="dlg-body"><p>${h(text)}</p><div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" type="button" data-action="${yes}" data-id="${h(id)}">${h(words)}</button></div></div>`,
+      'dlg-ntf'
+    );
+  }
+  NS.actions['team-owner'] = (el) => {
+    const id = el.getAttribute('data-id');
+    const me = NS.session.person() || {};
+    confirmStep('Make Owner', `${nameOf(id)} becomes the Owner. ${me.name || ''} becomes an Admin.`, 'team-owner-yes', id, 'Make Owner');
+  };
+  NS.actions['team-owner-yes'] = (el) => {
+    U.closeDialog();
+    teamCall('POST', '/v1/team/transfer', { to: el.getAttribute('data-id') }, true);
+  };
+  NS.actions['team-reset'] = (el) => {
+    const id = el.getAttribute('data-id');
+    confirmStep('Reset two-step', `${nameOf(id)}: Reset two-step`, 'team-reset-yes', id, 'Reset two-step');
+  };
+  NS.actions['team-reset-yes'] = (el) => {
+    U.closeDialog();
+    teamCall('POST', `/v1/auth/people/${encodeURIComponent(el.getAttribute('data-id'))}/two-step/reset`, {}, true);
+  };
+  NS.actions['team-link-copy'] = () => {
+    const n = document.getElementById('tm-link');
+    if (n) U.copy(n.textContent, n);
+  };
   NS.actions['team-remove'] = (el) => {
-    const w = W();
-    const m = team(w).find((x) => x.id === el.getAttribute('data-id'));
-    if (!m || m.owner || m.current) return;
-    if (S().ui.teamDel !== m.id) {
-      S().ui.teamDel = m.id;
+    const id = el.getAttribute('data-id');
+    if (S().ui.teamDel !== id) {
+      S().ui.teamDel = id;
       el.textContent = 'Click again to remove';
       return;
     }
-    w.team = team(w).filter((x) => x !== m);
     S().ui.teamDel = null;
+    if (served()) return teamCall('POST', `/v1/team/${encodeURIComponent(id)}/remove`, {});
+    const w = W();
+    const m = findLocal(id);
+    if (!m || m.owner || m.current) return;
+    w.team = team(w).filter((x) => x !== m);
     NS.consoleKit.audit('Team member removed', `${m.name} (${m.email})`, '', m.id);
     NS.app.save(true);
     NS.app.render();

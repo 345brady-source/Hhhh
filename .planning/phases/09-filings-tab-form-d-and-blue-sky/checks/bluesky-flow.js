@@ -1,5 +1,5 @@
 // gate: browser
-// last "BLUESKY FLOW: PASS (parts run: 4)"
+// last "BLUESKY FLOW: PASS (parts run: 6)"
 // Plan 09-07: the state filings section of the Filings tab, as the owner tests it: inside a sandboxed iframe whose policy
 // refuses every connection, with no server, on a 390x844 touch screen (-phone) and at 1280x800 (-desktop). The part files
 // of the other Filings plans are answered 404, so the section is measured alone.
@@ -17,7 +17,13 @@
 //                   the paid fee are both shown with the difference; a renewal date 20 days ahead shows a renewal reminder
 //                   in the tab with its date; "Order renewal" records an order of kind bluesky-renewal with "$50 due";
 //                   silencing the renewal reminder takes it off the count and keeps it listed
-//   NODE_PATH=$(npm root -g) node bluesky-flow.js [--only order-phone,order-desktop,results-phone,results-desktop]
+//   (plan 09-10: the four parts above run against the shipped table set back to unconfirmed before the page uses it)
+//   fees-phone      the fees read from the official matrix: an order for Alabama shows its fee as a dollar amount, "Fees as
+//                   of <the matrix's date>" beside the total, the service fee plus the amounts known due
+//   fees-desktop    Arizona, California, Illinois (fixed), Florida (no notice) and Montana (unconfirmed): each fee, the filing
+//                   system's fee line, the total, "Fees as of", Florida shown as needing no notice, Montana with no amount
+//                   and the note; the order holds the four states needing a notice
+//   NODE_PATH=$(npm root -g) node bluesky-flow.js [--only order-phone,order-desktop,results-phone,results-desktop,fees-phone,fees-desktop]
 // The last line is "BLUESKY FLOW: PASS (parts run: N)" or "BLUESKY FLOW: FAIL (parts run: N) - <failed parts>". The two
 // marker lines above are read by gate9.sh.
 const path = require('path');
@@ -31,6 +37,7 @@ Lib.describeShots([
   [/-picker\.png$/, 'State filings for an offering with investors in New York and California, Texas added by hand: the service fee $100, and the state fees and the filing system\'s fee to be confirmed.'],
   [/-ordered\.png$/, 'The same section once the admin ordered: "$100 due" with fees to be confirmed, and the package staff file from by hand.'],
   [/-result\.png$/, 'New York\'s result recorded: filed with its date and filing ID, the fee paid beside the fee quoted with the difference, the renewal date and Order renewal.'],
+  [/-fees\.png$/, 'Plan 09-10: the fees read from the official matrix on the order screen: each state\'s fee, "Fees as of" the matrix\'s date beside the total; on the desktop Florida as needing no notice and Montana (unconfirmed) to be confirmed.'],
   [/-renewal\.png$/, 'The Filings tab once New York renews in 20 days: the renewal reminder with its date, beside California\'s notice still to file.']
 ]);
 
@@ -41,6 +48,21 @@ const SEC = '.fl-section[data-part="states"]';
 const BACK = { selector: '.fl-bar a.fl-back' };
 const NAME = 'Harbor <b>Growth</b> Fund, L.P.';
 const ACC = '0001234567-26-000123';
+
+/**
+ * Plan 09-10: the order and results parts keep proving the unconfirmed state. The page gets the shipped table with every
+ * row, the as-of date and the filing system's fee set back to unconfirmed, before any script of the page uses it.
+ */
+const UNCONFIRMED = {
+  'bluesky-data.js': `${fs.readFileSync(path.join(Lib.ROOT, 'assets/js/bluesky-data.js'), 'utf8')}
+;(function (D) {
+  Object.keys(D.table).forEach((k) => Object.assign(D.table[k], { confirmed: false, noticeRequired: null, online: null, fee: null, days: null, renewal: null, source: '', readOn: '' }));
+  D.asOf = '';
+  Object.assign(D.systemFee, { confirmed: false, cents: null, appliesTo: null, source: '', readOn: '' });
+})(window.CVPortal.blueskyData);
+`
+};
+const allUnconfirmed = (F) => F.fr.evaluate(() => { const D = window.CVPortal.blueskyData; return !!D && D.asOf === '' && Object.keys(D.table).length === 52 && Object.keys(D.table).every((k) => D.table[k].confirmed === false && D.table[k].fee === null); });
 
 const line = (id) => `.fl-off[data-offering="${id}"] li[data-part="states"]`;
 /** The tab, then the offering's State filings line, then its section. */
@@ -71,7 +93,7 @@ async function addState(F, code) {
 
 /** The tracer: the states where investors live are ticked, Texas is added, the order is recorded at $100, the package is shown. */
 async function order(size, { check, S }) {
-  const F = await L9.framed(S, size, { absent: ABSENT });
+  const F = await L9.framed(S, size, { absent: ABSENT, scripts: UNCONFIRMED });
   await L9.proveRefused(check, F);
   await L9.sample(F);
   const desk = size === 'desktop';
@@ -90,6 +112,7 @@ async function order(size, { check, S }) {
   const shown = await openSection(F, id);
   check('the tab shows the offering\'s State filings line, with the states that have sales', /State filings/.test(shown) && /2 states with sales/.test(shown), shown);
   if (!shown) return F.A.context.close();
+  check('this part runs against the table set back to unconfirmed (52 rows, no as-of date)', await allUnconfirmed(F));
   if (desk) await noFormD(F, check, id);
   const at = await F.fr.evaluate(() => ({ hash: location.hash, route: window.CVPortal.state.route, title: ((document.querySelector('.fl-bar-title') || {}).innerText || '').trim() }));
   check('tapping it opens the section at console-filings-states-<offering>, under the bar with Back and the offering\'s name as text', at.hash === `#console-filings-states-${id}` && at.route === 'console-filings' && at.title === NAME && (await F.fr.locator(`${SEC} .fl-bar b`).count()) === 0, at);
@@ -204,7 +227,7 @@ const rowText = (F, key) => L9.text(F, rowSel(key));
 
 /** Per-state results, the renewal and its reminder. On the desktop a team member records the result. */
 async function results(size, { check, S }) {
-  const F = await L9.framed(S, size, { absent: ABSENT });
+  const F = await L9.framed(S, size, { absent: ABSENT, scripts: UNCONFIRMED });
   await L9.proveRefused(check, F);
   await L9.sample(F);
   const desk = size === 'desktop';
@@ -219,6 +242,7 @@ async function results(size, { check, S }) {
   const pill = await L9.text(F, `${rowSel(ny)} .fl-pill`);
   check('before any result the tab\'s State notices row opens to "State notice: New York", first sale in the state on its date, "To file", with no due date', /State notice: New York/.test(t) && t.indexOf(`First sale in the state on ${L9.label(firstNY)}`) >= 0 && pill.trim() === 'To file' && !/Due /.test(t), { t, pill });
   check('it is counted beside Filings (New York and California)', (await MENU(F)) === '2', await MENU(F));
+  check('this part runs against the table set back to unconfirmed (52 rows, no as-of date)', await allUnconfirmed(F));
   // A test row for New York in the page's table (invented source), so a fee is quoted: what plan 09-10's rows will do.
   await F.fr.evaluate((d) => Object.assign(window.CVPortal.blueskyData.table.NY, { confirmed: true, noticeRequired: true, fee: { kind: 'fixed', cents: 30000 }, source: 'test row, invented for this check', readOn: d }), today);
   await L9.goto(F, `console-filings-states-${id}`, SEC);
@@ -274,11 +298,73 @@ async function results(size, { check, S }) {
   await F.A.context.close();
 }
 
+/**
+ * Plan 09-10: the fees read from the official matrix, on screen. Phone: an order for the first state of the matrix in
+ * alphabetical order (Alabama) shows its fee as a dollar amount, "Fees as of <the matrix's date>" and a due amount of the
+ * service fee plus the amounts known. Desktop: an order across Arizona, California and Illinois (fixed fees), Florida (the
+ * matrix says no notice) and Montana (left unconfirmed): each fee, the filing system's fee line, the total, "Fees as of",
+ * Florida shown as needing no notice, Montana with no amount and the line that its fee is confirmed when the order is
+ * reviewed; the order holds the four states needing a notice.
+ */
+async function feesShown(size, { check, S }) {
+  const F = await L9.framed(S, size, { absent: ABSENT });
+  await L9.proveRefused(check, F);
+  await L9.sample(F);
+  const desk = size === 'desktop';
+  const codes = desk ? ['AZ', 'CA', 'FL', 'IL', 'MT'] : ['AL'];
+  const seeded = await L9.seed(F, { name: NAME, sales: codes.map((state, i) => ({ daysAgo: 30 - i, state, funded: i === 0 })), notices: [{ type: 'D', daysAgo: 25, accession: ACC }] });
+  const id = seeded.offeringId;
+  await L9.press(F, NAV);
+  const shown = await openSection(F, id);
+  check('the tab shows the offering\'s State filings line', /State filings/.test(shown), shown);
+  if (!shown) return F.A.context.close();
+  const data = await F.fr.evaluate(() => JSON.parse(JSON.stringify(window.CVPortal.blueskyData)));
+  const T = data.table;
+  const p = await picker(F);
+  check(`the states of the sales are ticked (${codes.join(', ')})`, p.length === codes.length && p.every((x) => x.ticked) && p.map((x) => x.code).sort().join() === codes.join(), p);
+  const fixedRows = codes.filter((c) => T[c].confirmed && T[c].noticeRequired !== false);
+  check(desk ? 'Arizona, California and Illinois are confirmed with fixed fees, Florida as needing no notice, Montana unconfirmed' : 'Alabama\'s row is confirmed from the matrix with a fixed fee, its source and the date read', fixedRows.every((c) => T[c].fee && T[c].fee.kind === 'fixed' && /Form-D-fees-matrix\.pdf, page \d$/.test(T[c].source) && /^\d{4}-\d{2}-\d{2}$/.test(T[c].readOn)) && (desk ? fixedRows.join() === 'AZ,CA,IL' && T.FL.confirmed && T.FL.noticeRequired === false && T.MT.confirmed === false : fixedRows.join() === 'AL'), codes.map((c) => T[c]));
+  const fees = await L9.text(F, `${SEC} [data-fees]`);
+  const usd = (cents) => `$${(cents / 100).toLocaleString('en-US')}`;
+  const shownFee = (c) => new RegExp(`${T[c].name}[^\\n]*\\n?\\s*\\${usd(T[c].fee.cents)}(?![\\d,])`).test(fees);
+  check(`each state's fee is shown as a dollar amount (${fixedRows.map((c) => `${T[c].name} ${usd(T[c].fee.cents)}`).join(', ')})`, fixedRows.length > 0 && fixedRows.every(shownFee), fees);
+  const known = fixedRows.reduce((a, c) => a + T[c].fee.cents, 0);
+  const due = usd(10000 + known);
+  const dueShown = await L9.text(F, `${SEC} [data-fees] .fl-due`);
+  check(`the amount due is the $100 service fee plus the amounts known (${due}), the filing system's fee still to be confirmed`, dueShown.indexOf(`${due},`) === 0 && /fees to be confirmed/.test(dueShown), dueShown);
+  check('the filing system\'s fee is its own line, to be confirmed', /Filing system fee[^\n]*\n?\s*To be confirmed/.test(fees), fees);
+  const asOf = await L9.text(F, `${SEC} [data-asof]`);
+  check(`the line "Fees as of ${data.asOf ? L9.label(data.asOf) : '?'}" is beside the total`, !!data.asOf && asOf.trim() === `Fees as of ${L9.label(data.asOf)}`, asOf);
+  if (desk) {
+    const none = await L9.text(F, `${SEC} [data-fees] [data-none="FL"]`);
+    check('Florida is shown as needing no notice filing, with no amount', /Florida/.test(none) && /No notice filing required/.test(none) && !/\$/.test(none), none);
+    const note = await L9.text(F, `${SEC} [data-fees-note]`);
+    check('Montana, unconfirmed, shows no amount, and the screen says its fee is confirmed when the order is reviewed', /Montana[^\n]*\n?\s*To be confirmed/.test(fees) && /State fees and the filing system.s fee are confirmed when the order is reviewed/.test(note), { fees, note });
+    check('the order control counts the four states needing a notice', /\(4 states\)/.test(await L9.text(F, `${SEC} [data-action="bs-order"]`)));
+  }
+  await F.fr.evaluate((sec) => document.querySelector(`${sec} [data-fees]`).scrollIntoView({ block: 'center' }), SEC);
+  await F.A.page.screenshot({ path: path.join(OUT, `${size}-fees.png`), fullPage: false });
+  await L9.press(F, `${SEC} [data-action="bs-order"]`);
+  const fl = await filings(F);
+  const st = (fl && fl.offerings && fl.offerings[id] && fl.offerings[id].states) || {};
+  check(`ordering keeps each state's quoted fee on the record${desk ? ' (Montana none; Florida not ordered)' : ''}`, fixedRows.every((c) => st[c] && st[c].status === 'ordered' && st[c].quotedCents === T[c].fee.cents) && (!desk || (st.MT && st.MT.quotedCents === null && !st.FL)), st);
+  if (desk) {
+    const o = ((fl && fl.orders) || []).filter((x) => x.kind === 'bluesky').slice(-1)[0] || {};
+    check('the order\'s lines are the four states needing a notice and the filing system, each with no amount until the fee paid is recorded', (o.lines || []).filter((l) => l.state).map((l) => l.state).join() === 'AZ,CA,IL,MT' && (o.lines || []).filter((l) => l.passThrough).every((l) => l.cents === null), o.lines);
+  }
+  await L9.wayOut(check, F, 'the section with the fees', BACK);
+  await L9.leak(check, F, 'the section with the fees');
+  await L9.quiet(check, F);
+  await F.A.context.close();
+}
+
 const PARTS = {
   'order-phone': (ctx) => order('phone', ctx),
   'order-desktop': (ctx) => order('desktop', ctx),
   'results-phone': (ctx) => results('phone', ctx),
-  'results-desktop': (ctx) => results('desktop', ctx)
+  'results-desktop': (ctx) => results('desktop', ctx),
+  'fees-phone': (ctx) => feesShown('phone', ctx),
+  'fees-desktop': (ctx) => feesShown('desktop', ctx)
 };
 
 Lib.runParts(PARTS, { name: 'BLUESKY FLOW', browser: true });
