@@ -40,6 +40,7 @@ const OWNER = 'pat@harborridge.example';
 const POSTAL = '1 Harbor Way, Boston, MA 02110';
 const ONE = { name: 'Prospect One', email: 'prospect.one@example.com' };
 const GONE = 'This link is no longer active.';
+const OUTBOX_LINE = 'Link saved in the server outbox (no SMTP settings yet).';
 const S506B = 'Record how you know this person before inviting them (Rule 506(b)).';
 const NDA_MARK = 'shares the documents in this data room with you';
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
@@ -129,6 +130,9 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
         ws.offerings[1].structure = Object.assign({}, ws.offerings[1].structure || {}, { exemption: ex1 });
         ws.offerings[1].status = 'Raising';
         ws.tenant.postalAddress = postal;
+        // The default invitation rules, as the Owner's console writes them once any screen reads them (invitations.js
+        // rules()); without them a Staff person's first save is refused for this 'configure' section (reported in 14-12).
+        ws.invitationRules = Object.assign({ autoAccept: true }, ws.invitationRules || {});
         if (tplPdf) {
           const bin = atob(tplPdf);
           const u8 = new Uint8Array(bin.length);
@@ -158,9 +162,11 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
 /** Staff's console at 1280x800 on the Data room page. */
 async function staffConsole(S, srv, F0) {
   const A = await srv.open(S, F0.staff.cookie);
-  await A.page.goto(srv.base + '/#console-dataroom');
-  const ok = (await until(A.page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), F0.up.workspace, 20000)) && (await partsReady(A.page));
-  if (ok) await until(A.page, () => !!document.querySelector('.dr'), null, 20000);
+  await A.page.goto(srv.base + '/#console');
+  let ok = (await until(A.page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('.cs-main')), F0.up.workspace, 20000)) && (await partsReady(A.page));
+  // From the console's menu, as a person goes there (the page's script loads after the console).
+  if (ok) await A.page.evaluate(() => (location.hash = 'console-dataroom'));
+  if (ok) ok = await until(A.page, () => !!document.querySelector('.dr'), null, 20000);
   return Object.assign(A, { ok });
 }
 /** Click, then let the page settle. */
@@ -171,6 +177,7 @@ async function press(page, sel) {
 /** Open a data room for the offering from the console page with the starter NDA (or the e-sign template). */
 async function openRoom(page, off, opts) {
   const o = opts || {};
+  if (!(await page.locator(`[data-action="dr-open-form"][data-id="${off.id}"]`).count())) throw new Error(`no 'Open a data room' for ${off.name}: ${(await viewText(page)).slice(0, 400)}`);
   await press(page, `[data-action="dr-open-form"][data-id="${off.id}"]`);
   await page.waitForSelector('#dr-nda-text, #dr-open-tpl', { timeout: 10000 });
   if (o.esign) {
@@ -288,7 +295,7 @@ async function tracer({ check, S }) {
     const noteGone = !(await viewText(page)).includes('The data room is kept in this browser only.');
     check('the page does not say the room is kept in this browser only', noteGone);
     const room = await openRoom(page, off);
-    check('the room is opened on the server (the local room carries the server’s id)', !!room && /^rm_/.test(room.serverId), room);
+    check('the room is opened on the server (the local room carries the server’s id)', !!room && /^rm_/.test(room.serverId), room || (await page.evaluate(() => ((document.querySelector('.dr .cs-error') || {}).textContent || '').trim())) || (await toastsOf(page)));
     if (!room || !room.serverId) return;
     await upload(page, 'Memorandum.pdf', await memo(off.name));
     const doc = await page.evaluate((rid) => {
@@ -300,7 +307,9 @@ async function tracer({ check, S }) {
     check('Prospect One is invited with the basis', !!pid);
     if (!pid) return;
     const row = await rowText(page, pid);
-    check(`the row says 'Link emailed to ${ONE.email}'`, row.includes(`Link emailed to ${ONE.email}`), row);
+    // This server has no mail host, so the server keeps the invitation in its outbox; the row says so (with a mail host it
+    // says 'Link emailed to <email>').
+    check("the row says the link is in the server outbox (no mail host here)", row.includes(OUTBOX_LINE), row);
     const mails = outbox(srv, F0.up.workspace).filter((m) => m.kind === 'room_invite');
     check('the outbox holds one room_invite, to the prospect', mails.length === 1 && mails[0].to === ONE.email, mails.map((m) => [m.kind, m.to]));
     const link = linkIn(mails[0]);
