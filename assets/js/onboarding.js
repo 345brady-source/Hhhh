@@ -325,9 +325,10 @@
       <div class="form-grid">
         ${loginNames(ob().d, i)}
         <label class="field" for="ob-email"><span>Email</span><input id="ob-email" type="email" value="${h(i.email)}" readonly></label>
-        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: PW_HINT })}
+        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: 'At least 10 characters' })}
         ${input('password2', 'Confirm password', { type: 'password', auto: 'new-password' })}
-      </div>`;
+      </div>
+      <p class="meta">Each time you sign in from a new device you will also enter a 6-digit code from an authenticator app or a text message.</p>`;
   }
   /** A beneficial owner's name from its first and last name fields (a full name typed in the first field also counts). */
   const ownerName = (d, n) => [d['owner' + n], d['owner' + n + 'Last']].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
@@ -564,8 +565,10 @@
     const digits = (s) => String(s || '').replace(/\D/g, '');
     if (step === 'login') {
       personErrors(e, d.loginFirst, d.loginLast, 'loginFirst', 'loginLast', 'your');
-      const common = NS.signin && NS.signin.common ? NS.signin.common.problem(d.password) : '';
-      if (Array.from(String(d.password).normalize('NFKC')).length < PW_MIN) e.password = `Use at least ${PW_MIN} characters.`;
+      // Plan 15-09 changes the self-serve edition only; the managed edition's typed activation stays as it was.
+      const common = ED.diy && NS.signin && NS.signin.common ? NS.signin.common.problem(d.password) : '';
+      if (!ED.diy && String(d.password).length < 10) e.password = 'Use at least 10 characters.';
+      else if (ED.diy && Array.from(String(d.password).normalize('NFKC')).length < PW_MIN) e.password = `Use at least ${PW_MIN} characters.`;
       else if (common) e.password = common;
       else if (d.password !== d.password2) e.password2 = 'The passwords do not match.';
     }

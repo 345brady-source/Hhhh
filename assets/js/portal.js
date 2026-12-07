@@ -1245,6 +1245,7 @@
   const AC = { me: null, loading: false, pw: false, busy: false };
   /** The co-investor of the account: the preview's choice, or a served part that carries the main investor's tax form as on file. */
   function coViewer() {
+    if (!SELF()) return false; // the managed edition stays as it was
     if (S().co) return true;
     return SERVED() && (W().docs || []).some((d) => d && d.taxFormOnFile);
   }
@@ -1557,9 +1558,9 @@
           </dl></section>
           <section class="sec">${sec('Sign-in and delivery')}<dl class="terms">
             ${row('Electronic delivery', inv.edelivery ? 'Consented. Documents are delivered to this portal.' : 'Paper delivery')}
-            ${signInRows(inv, row)}
+            ${SELF() ? signInRows(inv, row) : row('Two-step verification', 'On')}
             ${row('Activated', inv.onboarding.completed ? date(inv.onboarding.completed) : '—')}
-          </dl>${passwordForm(inv)}</section>
+          </dl>${SELF() ? passwordForm(inv) : ''}</section>
         </div>
         ${SELF() ? emailPrefsHTML(inv) : ''}
         ${appearanceHTML()}`,
@@ -1685,12 +1686,41 @@
   }
   /** Signed in here (the preview's demo, this tab only): the once-only two-step offer reads it. */
   const signedHere = {};
+  /** The managed edition's sign-in page, as it was (plan 15-09 changes the self-serve edition only; index.html stays the same). */
+  function managedSignIn() {
+    const t = T();
+    const inv = viewer();
+    const pending = W().investors.find((x) => x.onboarding.status !== 'complete');
+    const art = B.safeImage((t.home || {}).hero);
+    return `<div class="pt pt-auth">
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${askEntry(t)}</div></header>
+        <main class="pt-main" id="main" tabindex="-1"><div class="auth has-art">
+          <div class="auth-card">
+          <form class="auth-form" data-form="sign-in" novalidate>
+            <h1>${h(t.signin.headline || t.portalName)}</h1>
+            <p class="lede">${h(t.signin.sub)}</p>
+            <label class="field" for="si-email"><span>Email</span><input id="si-email" name="email" type="email" autocomplete="username" value="${inv ? h(inv.email) : ''}"></label>
+            <label class="field" for="si-pass"><span>Password</span><input id="si-pass" name="password" type="password" autocomplete="current-password" value="sample-password"></label>
+            <p class="field-error" id="si-error" hidden>Enter your email address and password.</p>
+            <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+            <div class="auth-links"><button class="link-btn" type="button" data-action="forgot">Forgot your password?</button>${
+              pending ? `<button class="link-btn" type="button" data-action="activate" data-id="${h(pending.id)}">First time here? Activate your account</button>` : ''
+            }</div>
+          </form>
+          <aside class="auth-help"><h2>Need help signing in?</h2>${[t.support.team, t.support.phone, t.support.email, t.support.hours].filter(Boolean).map((x) => `<p>${h(x)}</p>`).join('')}</aside>
+          </div>
+          <div class="auth-art" aria-hidden="true">${art ? `<img src="${art}" alt="">` : '<canvas class="auth-engrave" aria-hidden="true"></canvas>'}</div>
+        </div></main>
+        ${footer()}
+      </div>`;
+  }
   NS.views['sign-in'] = {
     mode: 'portal',
     // Served: the page opens before any session (signin.js lets a standalone page through), with no workspace in memory.
     standalone: SERVED(),
     title: 'Sign in',
     render() {
+      if (!SELF()) return managedSignIn();
       const t = siFirm();
       const served = SERVED();
       const inv = !served && W() ? viewer() : null;
@@ -1833,6 +1863,16 @@
     else NS.app.go('overview');
   }
   NS.forms['sign-in'] = (f) => {
+    if (!SELF()) {
+      const ok = f.email.value.trim() && f.password.value;
+      document.getElementById('si-error').hidden = !!ok;
+      if (!ok) return;
+      const inv = W().investors.find((x) => x.email.toLowerCase() === f.email.value.trim().toLowerCase());
+      if (inv) S().viewer = inv.id;
+      if (inv && inv.onboarding.status !== 'complete') NS.startOnboarding(inv.id);
+      else NS.app.go('overview');
+      return;
+    }
     const email = f.email.value.trim();
     const password = f.password.value;
     const ok = email && password;
