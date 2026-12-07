@@ -60,3 +60,8 @@ legal text an investor relies on can be moved and restyled but not removed or al
 variants, colours, fonts from the self-hosted list, their photos) and integrates it across every client-facing part of
 the portal, with the page creator. No new logo-making tools are added; the existing marks for firms without a logo stay
 as they are.
+
+> and by integratino i mean customibility of the portal
+
+(owner, 2026-12-07, verbatim) "Integration" means customisability of the portal: the Brand Studio is the place where the
+sponsor customises the whole client-facing portal (brand assets, theme, the page creator, preview).
