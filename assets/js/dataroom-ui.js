@@ -384,7 +384,8 @@
             }`
           );
     return `<div class="dr-room" data-room="${h(room.id)}">
-      <div class="dr-room-head"><button class="cs-btn cs-btn-small" type="button" data-action="dr-list">All offerings</button><div><h2>${h(off ? off.name : room.offeringId)}</h2><p class="cs-muted">${h(REGIME[room.regime] || room.regime)} · Download ${room.download === 'watermarked' ? 'of watermarked copies allowed' : 'off'}</p></div></div>
+      <div class="dr-room-head"><button class="cs-btn cs-btn-small" type="button" data-action="dr-list">All offerings</button><div><h2>${h(off ? off.name : room.offeringId)}</h2><p class="cs-muted">${h(REGIME[room.regime] || room.regime)} · Download ${room.download === 'watermarked' ? 'of watermarked copies allowed' : 'off'}</p></div><button class="cs-btn cs-btn-small" type="button" data-action="dr-record">Download the data room record</button></div>
+      ${st.recLine ? `<p class="cs-hint" role="status">${h(st.recLine)}</p>` : ''}
       <p class="dr-pipeline">Indicated: ${h(usd(pl.cents))} from ${h(plural(pl.indicated, 'prospect'))}. Not part of capital raised.</p>
       ${st.notice ? `<p class="cs-hint" role="status">${h(st.notice)}</p>` : ''}
       ${seeMail(st.mail, st.mailLine || '')}
@@ -462,12 +463,35 @@
   };
   const roomNow = () => W().rooms.find((r) => r.id === cui().roomId);
   NS.actions['dr-list'] = () => {
-    Object.assign(cui(), { roomId: '', opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    Object.assign(cui(), { recLine: '', roomId: '', opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
     draw();
   };
   NS.actions['dr-room'] = (el) => {
-    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '', mail: '' });
+    Object.assign(cui(), { recLine: '', roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '', mail: '' });
     draw();
+  };
+  /* Plan 14-10 (MS-08): the room's record as one zip, with the chain line under the room's head. */
+  NS.actions['dr-record'] = async () => {
+    const ws = W();
+    const room = roomNow();
+    if (!room) return;
+    const getBytes = async (id) => {
+      try {
+        const blob = await NS.ops.files.get(id);
+        return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+      } catch (e) {
+        return null;
+      }
+    };
+    let r;
+    try {
+      r = await D.roomRecord(ws, room.id, getBytes);
+    } catch (e) {
+      return U.toast(String((e && e.message) || e));
+    }
+    cui().recLine = r.chain.ok ? `Chain verified (${r.chain.events} events).` : r.chain.brokenAt ? `Chain broken at entry ${r.chain.brokenAt}.` : `Record check failed: ${r.chain.reason}`;
+    saveDraw();
+    U.download(r.name, r.bytes, { mime: 'application/zip' });
   };
   NS.actions['dr-open-form'] = (el) => {
     Object.assign(cui(), { opening: el.getAttribute('data-id'), error: '' });
