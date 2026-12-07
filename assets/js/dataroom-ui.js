@@ -128,18 +128,35 @@
   }
 
   /* ---------- console: one room ---------- */
+  /** The firm's E-sign templates (the E-sign page's), for an e-signed NDA (plan 14-07). */
+  const esignTemplates = (ws) => (Array.isArray(ws.esignTemplates) ? ws.esignTemplates : []);
+  /** The text of the last click-through version: where the text form starts when a room goes back to Click to agree. */
+  const lastClickText = (room) => (room.ndaVersions.slice().reverse().find((v) => v.mode !== 'esign') || { text: '' }).text;
   function ndaHTML(ws, room, st) {
     const n = room.ndaVersions.length;
     const cur = room.ndaVersions[n - 1];
+    const esign = room.nda.mode === 'esign';
+    const pick = st.ndaPick || (esign ? 'esign' : 'click');
+    const tplOf = (id) => esignTemplates(ws).find((t) => t.id === id);
+    const radio = (v, label) => `<label class="cs-check" for="dr-nda-mode-${v}"><input id="dr-nda-mode-${v}" type="radio" name="dr-nda-mode" value="${v}" data-change="dr-nda-mode"${pick === v ? ' checked' : ''}><span>${label}</span></label>`;
+    const how = `<fieldset class="dr-nda-how"><legend>How prospects agree</legend>${radio('click', 'Click to agree')}${radio('esign', 'Sign with e-signature')}</fieldset>`;
+    const list = esignTemplates(ws);
+    const esignForm = list.length
+      ? `<label class="cs-field" for="dr-nda-tpl"><span>NDA template</span><select id="dr-nda-tpl">${list.map((t) => `<option value="${h(t.id)}"${esign && room.nda.templateId === t.id ? ' selected' : ''}>${h(t.title)}</option>`).join('')}</select></label>
+        ${st.error ? `<p class="cs-error" role="alert">${h(st.error)}</p>` : ''}
+        <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-nda-esign">Use e-signature</button></div>`
+      : '<p class="cs-hint">Add an NDA template on the E-sign page first.</p>';
     const body = st.ndaEdit
       ? `<div class="dr-form">
           <label class="cs-field" for="dr-nda-new-title"><span>NDA title</span><input id="dr-nda-new-title" maxlength="120" value="${h(room.nda.title)}"></label>
-          <label class="cs-field" for="dr-nda-new-text"><span>NDA text</span><textarea id="dr-nda-new-text" rows="10" maxlength="20000">${h(room.nda.text)}</textarea></label>
-          <p class="cs-hint">Prospects who agreed to the earlier text are asked to agree again before they see the documents.</p>
+          <label class="cs-field" for="dr-nda-new-text"><span>NDA text</span><textarea id="dr-nda-new-text" rows="10" maxlength="20000">${h(esign ? lastClickText(room) : room.nda.text)}</textarea></label>
+          <p class="cs-hint">Prospects agree to the new text before they see the documents again.</p>
           ${st.error ? `<p class="cs-error" role="alert">${h(st.error)}</p>` : ''}
           <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-nda-save">Save the new NDA</button><button class="cs-btn" type="button" data-action="dr-nda-cancel">Cancel</button></div>
         </div>`
-      : `<p><strong>${h(room.nda.title)}</strong></p><p class="cs-muted">Version of ${h(dateText(cur.at))}${n > 1 ? ` (version ${n})` : ''}</p><div class="cs-row dr-acts"><button class="cs-btn" type="button" data-action="dr-nda-change">Change NDA</button></div>`;
+      : `<p><strong>${h(room.nda.title)}</strong></p><p class="cs-muted">Version of ${h(dateText(cur.at))}${n > 1 ? ` (version ${n})` : ''}${esign ? ` · Signed with e-signature: ${h((tplOf(room.nda.templateId) || { title: room.nda.title }).title)}` : ''}</p>${how}${
+          pick === 'esign' ? esignForm : `<div class="cs-row dr-acts"><button class="cs-btn" type="button" data-action="dr-nda-change">Change NDA</button></div>`
+        }`;
     return CK().panel('NDA', body);
   }
   function docsHTML(ws, room, st) {
@@ -175,9 +192,16 @@
     return `${how}${extra}${b.since ? `, since ${dateText(b.since)}` : ''}`;
   }
   function ndaState(room, p) {
-    if (D.agreed(room, p)) return `NDA agreed ${dateText(p.assents[p.assents.length - 1].at)}`;
+    const last = p.assents[p.assents.length - 1];
+    if (D.agreed(room, p) && last.mode === 'esign') return `NDA signed ${dateText(last.at)}`;
+    if (D.agreed(room, p)) return `NDA agreed ${dateText(last.at)}`;
     return p.assents.length ? 'New version not agreed' : 'NDA not agreed';
   }
+  /** The envelope of the prospect's e-signed assent to the NDA in use, or ''. */
+  const signedEnv = (room, p) => {
+    const last = p.assents[p.assents.length - 1];
+    return D.agreed(room, p) && last.mode === 'esign' ? last.envelopeId : '';
+  };
   function interestText(p) {
     const list = p.interest || [];
     if (!list.length) return 'None';
@@ -202,7 +226,7 @@
           <dl class="dr-kv">
             <div><dt>How you know them</dt><dd>${h(basisText(p))}</dd></div>
             <div><dt>Invited</dt><dd>${h(dateText(p.invitedAt))}${p.basis && p.basis.kind === 'open' ? '' : ' · Personal link (simulated in this demo)'}</dd></div>
-            <div><dt>NDA</dt><dd>${h(ndaState(room, p))}</dd></div>
+            <div><dt>NDA</dt><dd>${h(ndaState(room, p))}${signedEnv(room, p) ? ` · <a href="#console-envelope-${h(signedEnv(room, p))}">Signed NDA</a>` : ''}</dd></div>
             <div><dt>Last view</dt><dd>${opens ? `${h(whenText(last))} · ${h(plural(opens, 'view'))}, ${h(plural(pages, 'page'))}` : 'None'}</dd></div>
             <div><dt>Indication</dt><dd>${h(interestText(p).replace(/ in ([^ (]+)/, cls ? ` in ${cls.name}` : ' in $1'))}</dd></div>
             <div><dt>Access</dt><dd>${h(access)}${p.subscribeInvitedAt ? ` · Invited to subscribe ${h(dateText(p.subscribeInvitedAt))}` : ''}</dd></div>
@@ -306,11 +330,11 @@
   };
   const roomNow = () => W().rooms.find((r) => r.id === cui().roomId);
   NS.actions['dr-list'] = () => {
-    Object.assign(cui(), { roomId: '', opening: '', ndaEdit: false, inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    Object.assign(cui(), { roomId: '', opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
     draw();
   };
   NS.actions['dr-room'] = (el) => {
-    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
     draw();
   };
   NS.actions['dr-open-form'] = (el) => {
@@ -341,12 +365,29 @@
     Object.assign(cui(), { ndaEdit: false, error: '' });
     draw();
   };
+  NS.changes['dr-nda-mode'] = (el) => {
+    Object.assign(cui(), { ndaPick: el.value === 'esign' ? 'esign' : 'click', ndaEdit: false, error: '', notice: '' });
+    draw();
+  };
+  NS.actions['dr-nda-esign'] = () => {
+    const st = cui();
+    const tpl = esignTemplates(W()).find((t) => t.id === ((document.getElementById('dr-nda-tpl') || {}).value || ''));
+    try {
+      if (!tpl) throw new Error('Choose the NDA template to be signed.');
+      D.setNda(W(), st.roomId, { mode: 'esign', templateId: tpl.id, title: tpl.title, version: tpl.sha256, by: actor() });
+      Object.assign(st, { ndaPick: '', error: '', notice: 'The NDA is now signed with e-signature. Prospects sign it before they see the documents again.' });
+      saveDraw();
+    } catch (e) {
+      st.error = errText(e);
+      draw();
+    }
+  };
   NS.actions['dr-nda-save'] = () => {
     const st = cui();
     const val = (id) => (document.getElementById(id) || {}).value || '';
     try {
       D.setNda(W(), st.roomId, { title: val('dr-nda-new-title'), text: val('dr-nda-new-text'), by: actor() });
-      Object.assign(st, { ndaEdit: false, error: '', notice: 'The NDA is changed. Prospects agree to the new text before they see the documents again.' });
+      Object.assign(st, { ndaEdit: false, ndaPick: '', error: '', notice: 'The NDA is changed. Prospects agree to the new text before they see the documents again.' });
       saveDraw();
     } catch (e) {
       st.error = errText(e);
@@ -554,6 +595,19 @@
       <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-agree">Agree and open the documents</button></div>
     </section>`;
   }
+  /** An e-signed NDA (plan 14-07): the prospect signs the firm's E-sign template inside this page. */
+  function signBoxHTML(ws, room, p, st) {
+    const again = p.assents.length && !D.agreed(room, p);
+    const env = st.signing ? (ws.envelopes || []).find((e) => e.id === st.signing && e.room && e.room.id === room.id && e.room.prospectId === p.id) : null;
+    const s = env && env.signers.find((x) => x.prospectId === p.id);
+    if (env && s && env.status === 'sent') return `<section class="dr-sec dr-sign" aria-label="Review and sign the NDA"><h2>Review and sign the NDA</h2>${NS.esign.embedSigner(env.id, s.id, 'dr-sign-back')}</section>`;
+    return `<section class="dr-sec" aria-label="Review and sign the NDA">
+      ${again ? '<p class="dr-again" role="status">The agreement has changed. Read it and agree again to open the documents.</p>' : ''}
+      <h2>${h(room.nda.title)}</h2>
+      ${st.error ? `<p class="field-error" role="alert">${h(st.error)}</p>` : ''}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-sign-start">Review and sign the NDA</button></div>
+    </section>`;
+  }
   function docsListHTML(ws, room, p) {
     const docs = D.docsFor(ws, room.id, p.id);
     const list = docs.length
@@ -599,10 +653,27 @@
     const head = `<h1>${h(off ? off.name : '')}</h1>${legend}`;
     const acc = D.access(ws, room.id, p.id);
     if (!acc.ok) return roomPage(ws, off, `${head}<p class="lede">${h(acc.reason)}</p>`);
-    if (!D.agreed(room, p)) return roomPage(ws, off, `${head}${ndaBoxHTML(room, p, st)}`);
+    if (!D.agreed(room, p)) return roomPage(ws, off, `${head}${room.nda.mode === 'esign' ? signBoxHTML(ws, room, p, st) : ndaBoxHTML(room, p, st)}`);
     return roomPage(ws, off, `${head}${docsListHTML(ws, room, p)}${indicateHTML(ws, room, p, off, st)}${questionsHTML(ws, p, st)}`);
   }
-  NS.views.room = { standalone: true, edition: 'diy', title: 'Documents', render: roomRender };
+  /** After the room page draws: the signing page records its first view and places focus, as in onboarding. */
+  function roomAfter() {
+    const x = who();
+    const st = S().ui.rv;
+    if (x && st && st.signed) {
+      // Just signed: the page starts again at its top, where the documents now are.
+      st.signed = false;
+      window.scrollTo(0, 0);
+      const main = document.getElementById('main');
+      if (main) main.focus({ preventScroll: true });
+      return;
+    }
+    if (!x || !st || !st.signing || D.agreed(x.room, x.p)) return;
+    const env = (W().envelopes || []).find((e) => e.id === st.signing);
+    const s = env && env.status === 'sent' && env.signers.find((y) => y.prospectId === x.p.id);
+    if (s) NS.esign.embedSignerAfter(env.id, s.id);
+  }
+  NS.views.room = { standalone: true, edition: 'diy', title: 'Documents', render: roomRender, after: roomAfter };
 
   /* ---------- the prospect's actions ---------- */
   NS.actions['dr-agree'] = () => {
@@ -619,10 +690,63 @@
     }
     draw();
   };
-  NS.actions['dr-nda-dl'] = () => {
+  /** Review and sign: the prospect's envelope for the NDA in use, made once, then drawn in the page. */
+  NS.actions['dr-sign-start'] = () => {
+    const x = who();
+    if (!x || x.room.nda.mode !== 'esign' || D.agreed(x.room, x.p)) return;
+    const st = rv();
+    const ws = W();
+    const mine = (e) => e.room && e.room.id === x.room.id && e.room.prospectId === x.p.id && e.sha256Original === x.room.nda.version && e.templateId === x.room.nda.templateId;
+    try {
+      let env = (ws.envelopes || []).find((e) => mine(e) && e.status === 'completed');
+      if (env) {
+        D.agree(ws, x.room.id, x.p.id, { mode: 'esign', envelopeId: env.id, name: env.signers[0].name });
+        st.signing = '';
+      } else {
+        env = (ws.envelopes || []).find((e) => mine(e) && e.status === 'sent');
+        if (!env) env = NS.esign.prospectEnvelope(ws, { templateId: x.room.nda.templateId, prospect: { id: x.p.id, name: x.p.name, email: x.p.email }, roomId: x.room.id, by: 'Data room' });
+        st.signing = env.id;
+      }
+      st.error = '';
+      NS.app.save(true);
+    } catch (e) {
+      st.error = errText(e);
+    }
+    draw();
+  };
+  NS.actions['dr-sign-back'] = () => {
+    rv().signing = '';
+    draw();
+  };
+  // The prospect's envelope completed: the assent is recorded with it and the page shows the documents.
+  NS.esign.onSigned((env, signer, complete) => {
+    if (!env || !env.room) return false;
+    if (!complete) return true;
+    try {
+      const room = (W().rooms || []).find((r) => r.id === env.room.id);
+      const p = room && room.prospects.find((y) => y.id === env.room.prospectId);
+      D.agree(W(), env.room.id, env.room.prospectId, { mode: 'esign', envelopeId: env.id, name: signer ? signer.name : p.name });
+      if (S().ui.rv) Object.assign(S().ui.rv, { signing: '', signed: true });
+      S().ui.esFocus = null;
+      U.toast(`Confirmation email to ${p.email} with a copy of the agreement (simulated in this demo)`);
+    } catch (e) {
+      U.toast(errText(e));
+    }
+    return true;
+  });
+  NS.actions['dr-nda-dl'] = async () => {
     const x = who();
     if (!x || !D.agreed(x.room, x.p)) return;
     const a = x.p.assents[x.p.assents.length - 1];
+    if (a.mode === 'esign') {
+      try {
+        const blob = await NS.esign.signedBlob(a.envelopeId);
+        U.download(`${String(x.room.nda.title).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agreement'}_signed.pdf`, new Uint8Array(await blob.arrayBuffer()), { mime: 'application/pdf' });
+      } catch (e) {
+        U.toast(errText(e));
+      }
+      return;
+    }
     const v = x.room.ndaVersions.find((n) => n.version === a.version) || x.room.nda;
     const text = `${v.title}\n\n${v.text}\n\nAgreed by: ${a.name}\nEmail: ${a.email}\nTime: ${a.at}\nVersion: ${a.version}\n`;
     U.download(`${String(v.title).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agreement'}.txt`, text, { mime: 'text/plain' });
