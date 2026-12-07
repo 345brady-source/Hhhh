@@ -20,9 +20,10 @@ Nothing here is ready until the owner has checked it on his phone (plan 14-11).
 
 1. **Task 3's verify fails as written: the full gate14.sh was not run.** By the orchestrator's order I did not run the full
    reference gate. I ran only the steps Task 3's verify greps for, outside the gate, into separate files, not into `gate.txt`
-   (see Evidence). `gate.txt` does not exist, so the verify command exits non-zero. A full gate14.sh would end
-   `GATE_EXIT=1` in any case: the reference gate's owner-file steps (TWO PERSONS, AGREEMENT NAME, the owner MEASURE pins.json
-   hash) fail because `real-agreement/agreement.pdf` is missing everywhere (missing owner file).
+   (see Evidence). `gate.txt` does not exist, so the verify command exits non-zero. (Correction from the orchestrator
+   after this was first written: the owner's agreement and the public test PDFs are on origin/reader-data and are now in
+   the scratchpad, so the owner-file steps are no longer blocked. The full gate was still not run, by order. The two check
+   failures below would fail it in any case.)
 2. **INBOX MODEL now fails one case, because of this plan's intended change.**
    `FAIL parts PARTS is a frozen empty list :: ["inbox-ui.js"]` / `INBOX MODEL: FAIL (cases run: 11) - parts` (134 PASS, 1 FAIL).
    14-01's check `checks/inbox-model.js` line 603 asserts `PARTS` is empty. This plan's interfaces set
