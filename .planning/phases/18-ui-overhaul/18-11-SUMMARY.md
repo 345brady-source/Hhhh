@@ -106,3 +106,30 @@ toast on the old ink, sign-up card without a border and with 14px fields).
 
 invite-1/2 at 1280 and 390, activation-1280, signup and join at 1280 and 390, toast-1280, and dlg-* for the first rows
 and every destructive dialog at both sizes.
+
+## Rerun after 18-09 landed on main (merge 2a64f357; comparison base 0 = start commit merged with the same main)
+
+Failures first:
+- FLOWS LOOK: FAIL (parts run: 6) - dialogs-desktop, dialogs-phone. Only two kinds of line fail: the count line
+  ("34 of 47": main now has 47 U.dialog call sites; the missing rows are being added on wip/dialog-rows by another agent,
+  not here), and esign.js#7 on the phone (below). 460 PASS lines; invitation-desktop, invitation-phone, signup and toasts pass.
+- SAME SCREENS: FAIL (parts run: 11) - dialogs-desktop, dialogs-phone: only "the DIALOGS table names every call site:
+  34 rows for 47 call sites" and "call sites without a row: 13"; every screen comparison passes.
+- PHONE LAYOUT: FAIL (parts run: 8) - owner-phone, owner-desktop: "Create my portal" opens #signin-setup, and "Update bank
+  account" / "Verify now" boxes 21px high (failure 14). **The same lines fail on the comparison base without this plan's
+  changes** (run on that tree, identical output): already on main, not caused by 18-11.
+- esign.js#7 phone focus after Escape: **alone 3 of 3 PASS; in the full dialogs-phone run 3 of 3 FAIL** (focus on BODY;
+  the base tree returns it to the Decline button). Cause not found.
+
+Passing on 2a64f357:
+```
+email-dialog: EMAIL DIALOG: PASS (parts run: 3)
+forms-flow: FORMS FLOW: PASS (cases run: 34)
+bank-step-typing: BANK STEP TYPING: PASS (parts run: 2)
+tax-request-leave: TAX REQUEST LEAVE: PASS (parts run: 5)
+press-and-co-investor: PRESS AND CO-INVESTOR: PASS (parts run: 10)
+co-investor-server: CO-INVESTOR SERVER: PASS (parts run: 5)
+safari-finish: SAFARI FINISH: PASS (parts run: 6)
+no-network: NO NETWORK: PASS (parts run: 3)
+```
+"Cancel this invitation?" without an X: left as it is (noted for later by the orchestrator).
