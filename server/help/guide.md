@@ -516,6 +516,14 @@ To add a person, under "Invite someone":
 
 Roles: "Owner" has everything, including billing. "Admin" has everything but billing. "Staff" runs day-to-day work; an Admin or the Owner releases payments. "Read-only" sees everything and changes nothing. "Accountant" sees reports, the audit file and tax documents until the date set.
 
+## console-security
+audience: sponsor
+kind: console
+title: Sign-in and security
+anchor: Sign-in and security
+
+Your "Password", "Two-step sign-in" (recovery codes) and "Where you are signed in". Lost phone: a recovery code, or an Admin or the Owner uses "Reset two-step" on Team. Owner only: "Your portal".
+
 ## diy-start
 audience: sponsor
 kind: page
@@ -655,6 +663,15 @@ anchor: Sign-in and delivery
 - "Sign-in and delivery": electronic delivery, "Two-step sign-in", "Password" and the activation date. "Turn on" shows a key to type into your authenticator app, enter the 6-digit code it shows and save the recovery codes. "Change password" asks for the current password and the new one twice.
 - "Email": switches for "New documents", "Quarterly reports" and "Invitations to new offerings". Where the last is not listed, use the link at the bottom of any such email. Notices you must receive, such as capital calls and tax documents, are always emailed.
 - "Appearance": "Light", "Dark" or "Match this device", saved in this browser.
+
+## security
+audience: investor
+kind: portal
+title: Security
+anchor: protects your account
+anchor: How long records are kept
+
+From "Security" at the foot of the page: what the firm does and who to contact.
 
 ## preferences
 audience: investor
@@ -890,5 +907,4 @@ signin-code: the two-step code screen of a sign-in, shown before the console or 
 signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
 signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
 two-step: an investor's two-step set-up from Account or the login step, and the recovery codes shown once; its steps are in the account entry
-console-security: Sign-in and security, the person's own password, two-step and sign-ins; its entry is written by plan 15-10 when the sponsor guide has room
 console-closed: the page a closed portal shows instead of the console or the portal: the closed sentence, with Reopen and the download for the Owner and Sign out for everyone, where Help is not offered
