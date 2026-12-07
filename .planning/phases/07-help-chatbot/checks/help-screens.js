@@ -132,11 +132,15 @@ const parts = {
     for (const [key, label] of routes.concat(offMenu)) {
       await goto(page, key);
       const at = await page.evaluate(() => window.CVPortal.state.route);
-      if (at !== key) back.push(key);
-      lines.push(`${label} (${key}): ${at === key ? 'opens' : `sent to ${at}`}`);
+      // plan 15-08: the self-serve console shows a page the role does not open as the table's sentence (REFUSALS.view)
+      const barred = await page.evaluate(() => !!window.CVPortal.roles && document.getElementById('view').innerText.indexOf(window.CVPortal.roles.REFUSALS.view) >= 0);
+      if (at !== key || barred) back.push(key);
+      lines.push(`${label} (${key}): ${at === key && !barred ? 'opens' : barred ? 'does not open (the role table)' : `sent to ${at}`}`);
     }
     W.put('console-team-member', lines.join('\n'));
-    check('a team member is sent back from exactly the pages only an admin opens', back.slice().sort().join() === OWNER_ONLY.slice().sort().join(), { back, OWNER_ONLY });
+    // plan 15-08: the self-serve edition's rule is roles.js's page table (OWNER_ONLY is the managed edition's)
+    const hidden = await page.evaluate((keys) => keys.filter((k) => window.CVPortal.roles.pageAccess('team', k) === 'hidden'), routes.map(([r]) => r).concat(offMenu.map(([k]) => k)));
+    check('a team member is sent back from exactly the pages only an admin opens', back.slice().sort().join() === hidden.slice().sort().join() && OWNER_ONLY.every((k) => hidden.indexOf(k) >= 0), { back, hidden, OWNER_ONLY });
     W.finish([A]);
     await A.context.close();
   },

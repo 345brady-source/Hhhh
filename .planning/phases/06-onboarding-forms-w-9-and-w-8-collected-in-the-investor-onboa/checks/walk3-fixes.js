@@ -184,7 +184,7 @@ async function signedIn(check, S, size) {
   await F.fr.waitForFunction(() => window.CVPortal.state.role === 'team', null, { timeout: 10000 }).catch(() => {});
   await F.fr.waitForTimeout(500);
   const b = await measure();
-  check('after choosing Team member the title follows the choice and the bar keeps its height (no layout shift)', b.title === b.chosen && /^Team member/.test(b.chosen) && b.bar[1] === a.bar[1] && b.sel[3] === a.sel[3], { before: a.bar, after: b.bar, sel: [a.sel, b.sel], title: b.title });
+  check('after choosing Staff (the team role, plan 15-08) the title follows the choice and the bar keeps its height (no layout shift)', b.title === b.chosen && /^Staff · /.test(b.chosen) && b.bar[1] === a.bar[1] && b.sel[3] === a.sel[3], { before: a.bar, after: b.bar, sel: [a.sel, b.sel], title: b.title });
   await L9.leak(check, F, 'the console with the preview bar');
   await L9.quiet(check, F, 'the preview bar');
   await F.A.context.close();
