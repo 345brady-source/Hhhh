@@ -38,6 +38,7 @@ const F = require('./fixtures/room-pdf.js');
 const FIRM = 'Harbor Ridge Capital';
 const OWNER = 'pat@harborridge.example';
 const POSTAL = '1 Harbor Way, Boston, MA 02110';
+const SUPPORT = 'ir@harborridge.example';
 const ONE = { name: 'Prospect One', email: 'prospect.one@example.com' };
 const GONE = 'This link is no longer active.';
 const OUTBOX_LINE = 'Link saved in the server outbox (no SMTP settings yet).';
@@ -120,7 +121,7 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
     await until(A.page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('.cs-main')), up.workspace, 20000);
     const tplPdf = tpl ? (await ndaPdf()).toString('base64') : '';
     const offerings = await A.page.evaluate(
-      async ({ ex0, ex1, postal, tplPdf, fields }) => {
+      async ({ ex0, ex1, postal, support, tplPdf, fields }) => {
         const NS = window.CVPortal;
         const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
         const ws = NS.state.ws;
@@ -130,9 +131,9 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
         ws.offerings[1].structure = Object.assign({}, ws.offerings[1].structure || {}, { exemption: ex1 });
         ws.offerings[1].status = 'Raising';
         ws.tenant.postalAddress = postal;
-        // The default invitation rules, as the Owner's console writes them once any screen reads them (invitations.js
-        // rules()); without them a Staff person's first save is refused for this 'configure' section (reported in 14-12).
-        ws.invitationRules = Object.assign({ autoAccept: true }, ws.invitationRules || {});
+        ws.tenant.support = Object.assign({}, ws.tenant.support, { email: support });
+        // No invitation rules are stored here on purpose: a Staff person's save must work when the Owner never saved them.
+        delete ws.invitationRules;
         if (tplPdf) {
           const bin = atob(tplPdf);
           const u8 = new Uint8Array(bin.length);
@@ -144,7 +145,7 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
         await NS.session.save(ws, true);
         return ws.offerings.slice(0, 2).map((o) => ({ id: o.id, name: o.name, classes: (o.classes || []).map((c) => ({ id: c.id, name: c.name })) }));
       },
-      { ex0: ex0 || 'Rule 506(b)', ex1: ex1 || 'Rule 506(c)', postal: POSTAL, tplPdf, fields: TPL_FIELDS }
+      { ex0: ex0 || 'Rule 506(b)', ex1: ex1 || 'Rule 506(c)', postal: POSTAL, support: SUPPORT, tplPdf, fields: TPL_FIELDS }
     );
     for (let i = 0; i < 40; i++) {
       const got = srv.opened(up.workspace);
@@ -162,11 +163,9 @@ async function firm(S, srv, { ex0, ex1, tpl } = {}) {
 /** Staff's console at 1280x800 on the Data room page. */
 async function staffConsole(S, srv, F0) {
   const A = await srv.open(S, F0.staff.cookie);
-  await A.page.goto(srv.base + '/#console');
-  let ok = (await until(A.page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('.cs-main')), F0.up.workspace, 20000)) && (await partsReady(A.page));
-  // From the console's menu, as a person goes there (the page's script loads after the console).
-  if (ok) await A.page.evaluate(() => (location.hash = 'console-dataroom'));
-  if (ok) ok = await until(A.page, () => !!document.querySelector('.dr'), null, 20000);
+  // The page's own address loaded directly (a bookmark or a reload): the Data room page, not the investor overview.
+  await A.page.goto(srv.base + '/#console-dataroom');
+  const ok = (await until(A.page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), F0.up.workspace, 20000)) && (await partsReady(A.page)) && (await until(A.page, () => !!document.querySelector('.dr') && window.CVPortal.state.route === 'console-dataroom', null, 20000));
   return Object.assign(A, { ok });
 }
 /** Click, then let the page settle. */
@@ -290,11 +289,15 @@ async function tracer({ check, S }) {
     const off = F0.offerings[0];
     A = await staffConsole(S, srv, F0);
     const page = A.page;
-    check('Staff’s console opens the Data room page from the server', A.ok, await viewText(page));
+    check('a direct load of #console-dataroom shows Staff the Data room page (not the investor overview)', A.ok, await viewText(page));
     if (!A.ok) return;
+    const v0 = srv.opened(F0.up.workspace);
+    check('the Owner never saved invitation rules', !!v0 && v0.ws.invitationRules === undefined, v0 && v0.ws.invitationRules);
     const noteGone = !(await viewText(page)).includes('The data room is kept in this browser only.');
     check('the page does not say the room is kept in this browser only', noteGone);
     const room = await openRoom(page, off);
+    const v1 = srv.opened(F0.up.workspace);
+    check('Staff’s save is stored (the version went up and holds the room)', !!v1 && v1.version > v0.version && (v1.ws.rooms || []).length === 1, { before: v0.version, after: v1 && v1.version });
     check('the room is opened on the server (the local room carries the server’s id)', !!room && /^rm_/.test(room.serverId), room || (await page.evaluate(() => ((document.querySelector('.dr .cs-error') || {}).textContent || '').trim())) || (await toastsOf(page)));
     if (!room || !room.serverId) return;
     await upload(page, 'Memorandum.pdf', await memo(off.name));
@@ -514,6 +517,9 @@ async function esign({ check, S }) {
     const consent = await until(ph, () => !!document.querySelector('.dr-rv .es-consent'), null, 30000);
     check('the consent screen comes first, inside the room page', consent && /Consent to electronic records and signatures/.test(await viewText(ph)), (await viewText(ph)).slice(0, 300));
     if (!consent) return;
+    const ct = await viewText(ph);
+    check(`the consent screen names the prospect's own email: 'signing as ${ONE.name} <${ONE.email}>'`, ct.includes(`signing as ${ONE.name} <${ONE.email}>`), (ct.match(/signing as[^·]*?(?=Consent|$)/) || [''])[0].slice(0, 120));
+    check(`the paper-copy sentence names the firm and its support email: 'from ${FIRM} at ${SUPPORT}.'`, ct.includes(`from ${FIRM} at ${SUPPORT}.`) && !/ at \./.test(ct) && !/<>/.test(ct), (ct.match(/Paper copies\.[^.]*\.[^.]*\./) || [''])[0]);
     await shot(ph, 'phone-esign-consent');
     await ph.setChecked('#es-consent-box', true);
     await ph.locator('[data-action="es-consent"]').tap();
