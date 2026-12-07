@@ -232,7 +232,7 @@ async function servedSignin({ check, S }) {
     }, WRONG, 10000);
     check(`a wrong password shows the server’s sentence '${WRONG}'`, refused, await page.evaluate(() => (document.getElementById('si-error') || {}).textContent || ''));
     await typeSignIn(page, one.email, me.password);
-    const opened = await until(page, () => location.hash === '#overview' && !!document.querySelector('.pt-title h1'), null, 20000);
+    const opened = await until(page, () => location.hash === '#overview' && !!document.querySelector('#view .hm-head h1'), null, 20000);
     check('the right password opens the investor’s overview', opened, await page.evaluate(() => location.hash));
     const html = await htmlOf(page);
     check('the overview shows the investor and nobody else', html.includes(one.title) && !html.includes(two.title) && !html.includes(two.id), { own: html.includes(one.title), other: html.includes(two.title) || html.includes(two.id) });
