@@ -21,10 +21,20 @@
 //   minimization   an investor invited from the console in server mode (its own form) and onboarded with SSN
 //                  000-12-3456 through phase 6's walk, then imported by the console: the stored workspace (opened with
 //                  this check's DATA_KEY) and every browser storage area of both devices hold no full taxpayer number
-//   NODE_PATH=$(npm root -g) node workspace-server.js [--part load-save,files,refused,conflict,fresh,minimization]
+//   preview-same   the no-server preview and the managed edition behave as the base tree does: diy.html in a sandboxed
+//                  frame whose policy refuses every connection (as phase 6's no-network.js): a sign-up makes no request,
+//                  and the storage keys after it equal the base tree's for the same steps; index.html (managed) at 1280 x
+//                  800 loads no session.js and its storage keys after opening the console equal the base tree's. The base
+//                  tree is P15_BASE (the gate's) or, run alone, diy.html, index.html and assets/ of O/base-commit.txt
+//                  extracted into a temporary folder (removed after).
+//   --plant served   this tree's diy.html is given a sign-in server inside the frame (the proof that the part fails)
+//   NODE_PATH=$(npm root -g) node workspace-server.js [--part load-save,files,refused,conflict,fresh,minimization,preview-same] [--plant served]
 // The last line is "WORKSPACE SERVER: PASS (parts run: N)" or "WORKSPACE SERVER: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { execFileSync } = require('child_process');
 const Lib = require('../../06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/lib.js');
 const { servedPortal, letters, ROOT } = require('./lib15.js');
 const { REFUSALS } = require(path.join(ROOT, 'assets/js/roles.js'));
@@ -466,4 +476,128 @@ async function minimizationPart({ check, S }) {
   }
 }
 
-Lib.runParts({ 'load-save': loadSave, files: filesPart, refused: refusedPart, conflict: conflictPart, fresh: freshPart, minimization: minimizationPart }, { name: 'WORKSPACE SERVER', unit: 'parts', flag: '--part', browser: true });
+const PLANT = process.argv.indexOf('--plant') >= 0 ? String(process.argv[process.argv.indexOf('--plant') + 1] || '') : '';
+if (PLANT && PLANT !== 'served') {
+  console.log(`FAIL unknown --plant ${PLANT} (known: served)`);
+  console.log('WORKSPACE SERVER: FAIL (parts run: 0) - plant');
+  process.exit(1);
+}
+if (PLANT) console.log('NOTE planted: this tree’s diy.html gets a sign-in server inside the frame; preview-same must fail');
+const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
+const CSP = "connect-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob:";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+
+/** The base tree: P15_BASE (the gate's), or the pages and assets of O/base-commit.txt extracted into a temporary folder. */
+function baseTree() {
+  if (process.env.P15_BASE) return { dir: process.env.P15_BASE, done: () => {} };
+  const file = path.join(Lib.SCRATCH, 'exec-15-17', 'base-commit.txt');
+  const commit = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : '';
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('no base tree: set P15_BASE or write the base commit to ' + file);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p15-17-base-'));
+  const tar = execFileSync('git', ['-C', ROOT, 'archive', commit, 'diy.html', 'index.html', 'assets'], { maxBuffer: 512 * 1024 * 1024 });
+  execFileSync('tar', ['-x', '-C', dir], { input: tar, maxBuffer: 512 * 1024 * 1024 });
+  return { dir, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+/**
+ * A context whose page is served from root (every file of the static origin); diy.html under the frame's policy. The
+ * fetch and XHR requests and the refused connections of every frame are kept.
+ */
+async function treeContext(S, root, plant) {
+  const A = await Lib.open(S, { context: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } });
+  const seen = [];
+  A.page.on('request', (r) => ['fetch', 'xhr', 'eventsource', 'websocket'].indexOf(r.resourceType()) >= 0 && seen.push(`${r.method()} ${r.url().replace(/[?#].*$/, '')}`));
+  const scripts = [];
+  A.page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url().replace(/[?#].*$/, '').replace(S.origin, '')));
+  await A.context.addInitScript(() => {
+    window.__cspv = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__cspv.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await A.context.route(
+    (u) => u.origin === S.origin,
+    (route) => {
+      const u = new URL(route.request().url());
+      if (u.pathname === '/__frame-host.html')
+        return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><title>host</title></head><body style="margin:0"><iframe id="art" sandbox="${SANDBOX}" src="${S.origin}/diy.html" style="border:0;width:100vw;height:100vh;display:block"></iframe></body></html>` });
+      const file = path.join(root, decodeURIComponent(u.pathname));
+      if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+      let body = fs.readFileSync(file);
+      const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' };
+      if (u.pathname === '/diy.html') {
+        headers['content-security-policy'] = CSP;
+        if (plant) body = Buffer.from(body.toString('utf8').replace('<script src="assets/js/edition.js">', '<script>window.CVPortalConfig = { signInServer: true };</script><script src="assets/js/edition.js">'));
+      }
+      return route.fulfill({ status: 200, headers, body });
+    }
+  );
+  return { A, seen, scripts };
+}
+/** The storage keys of a frame: localStorage and sessionStorage keys, IndexedDB database names; sorted. */
+const keysOf = (fr) =>
+  fr.evaluate(async () => {
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) out.push('local ' + localStorage.key(i));
+    for (let i = 0; i < sessionStorage.length; i++) out.push('session ' + sessionStorage.key(i));
+    const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+    dbs.forEach((d) => out.push('indexeddb ' + d.name));
+    return out.sort();
+  });
+/** The same sign-up in the preview frame: the firm, the first admin, the email and a password; resolves to what was kept. */
+async function previewSignUp(S, root, plant) {
+  const T = await treeContext(S, root, plant);
+  try {
+    await T.A.page.goto(`${S.origin}/__frame-host.html`);
+    const fr = await (await T.A.page.waitForSelector('#art')).contentFrame();
+    let signedUp = '';
+    try {
+      await fr.waitForSelector('#sd-firm', { timeout: 15000 });
+      await fr.fill('#sd-firm', FIRM);
+      await fr.fill('#sd-name', 'Pat');
+      await fr.fill('#sd-last', 'Owner');
+      await fr.fill('#sd-email', OWNER);
+      await fr.fill('#sd-password', 'preview-pass-1234');
+      await fr.click('form[data-form=diy-signup] button[type=submit]');
+      await fr.waitForFunction(() => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant && /console/.test(location.hash)), null, { timeout: 15000 });
+    } catch (e) {
+      signedUp = String(e.message).split('\n')[0];
+    }
+    await fr.waitForTimeout(1200);
+    return { signedUp, keys: await keysOf(fr), requests: T.seen.slice(), refused: (await fr.evaluate(() => window.__cspv.slice())).filter((v) => /^connect-src/.test(v)), session: await fr.evaluate(() => (window.CVPortal.session ? String(window.CVPortal.session.on) : 'absent')), errors: T.A.errors.slice() };
+  } finally {
+    await T.A.context.close().catch(() => {});
+  }
+}
+/** The managed edition's console (index.html) at 1280 x 800; resolves to its storage keys and the scripts it loaded. */
+async function managedConsole(S, root) {
+  const T = await treeContext(S, root, false);
+  try {
+    await T.A.page.goto(`${S.origin}/index.html#console`);
+    await T.A.page.waitForFunction(() => !!(window.CVPortal && window.CVPortal.state.ws && document.querySelector('#view h1, #view h2')), null, { timeout: 20000 });
+    await T.A.page.waitForTimeout(1200);
+    return { keys: await keysOf(T.A.page.mainFrame()), scripts: T.scripts.slice(), requests: T.seen.slice(), errors: T.A.errors.slice() };
+  } finally {
+    await T.A.context.close().catch(() => {});
+  }
+}
+
+async function previewSame({ check, S }) {
+  const tree = baseTree();
+  try {
+    const base = await previewSignUp(S, tree.dir, false);
+    const now = await previewSignUp(S, ROOT, PLANT === 'served');
+    check('the sign-up opens the console in the base tree and in this one', !base.signedUp && !now.signedUp, { base: base.signedUp, now: now.signedUp });
+    check('the preview frame’s sign-up makes no request in this tree', now.requests.length === 0 && now.refused.length === 0, { requests: now.requests.slice(0, 5), refused: now.refused.slice(0, 5) });
+    check('the preview keeps session.js off', now.session === 'false', now.session);
+    check('the preview’s storage keys after the sign-up equal the base tree’s', JSON.stringify(now.keys) === JSON.stringify(base.keys) && base.keys.length > 0, { base: base.keys, now: now.keys });
+    check('no page error in the preview', !now.errors.length, now.errors.slice(0, 5));
+    const mBase = await managedConsole(S, tree.dir);
+    const mNow = await managedConsole(S, ROOT);
+    check('the managed edition loads no session.js', !mNow.scripts.some((x) => /session\.js$/.test(x)) && mNow.scripts.length > 10, mNow.scripts.filter((x) => /session/.test(x)));
+    check('the managed console’s storage keys equal the base tree’s', JSON.stringify(mNow.keys) === JSON.stringify(mBase.keys), { base: mBase.keys, now: mNow.keys });
+    check('the managed console makes the same requests as the base tree', JSON.stringify(mNow.requests) === JSON.stringify(mBase.requests), { base: mBase.requests.slice(0, 5), now: mNow.requests.slice(0, 5) });
+    check('no page error in the managed console', !mNow.errors.length, mNow.errors.slice(0, 5));
+  } finally {
+    tree.done();
+  }
+}
+
+Lib.runParts({ 'load-save': loadSave, files: filesPart, refused: refusedPart, conflict: conflictPart, fresh: freshPart, minimization: minimizationPart, 'preview-same': previewSame }, { name: 'WORKSPACE SERVER', unit: 'parts', flag: '--part', browser: true });
