@@ -76,6 +76,8 @@
       if (!mine && v && v.standalone && key !== 'diy-start') return '';
       // The sign-up form is open to a visitor with no session (plan 15-16: it signs up through the server).
       if (key === 'diy-start' && !stage()) return '';
+      // A closed portal (plan 15-20): the closed page only. A full session whose workspace could not be read is asked why there.
+      if (stage() === 'full' && (closed || (!shown && !rephone && (!mine || key === 'signin') && !heldWs()))) return key === 'console-closed' ? '' : 'console-closed';
       return want(stage(), key);
     }
     // The preview: only a portal whose Owner was enrolled on this device signs in; sample portals keep the demo bar.
@@ -98,8 +100,9 @@
         if (s.ws) NS.app.setClient(NS.session.workspaceId(), back && NS.session.role() !== 'investor' ? back : home());
         else go(want(s.stage, ''));
       },
-      () => {
+      (e) => {
         stageNow = null;
+        if (e && e.code === 'closed') return showClosed(e); // a closed portal (plan 15-20)
         go('signin');
       }
     );
@@ -309,6 +312,7 @@
     shown = null;
     rephone = false;
     returnTo = '';
+    closed = null;
     if (served()) return NS.session.signOut();
     demo.signOut();
   };
@@ -794,12 +798,19 @@
             </fieldset><p class="cs-error" id="sec-rule-error" role="alert" hidden></p>`
           )
         : '';
+      const portal = owner()
+        ? K.panel(
+            'Your portal',
+            `${served() ? '' : `<p class="sg-demo">${CLOSE.demo}</p>`}<div class="cs-row"><button class="cs-btn" type="button" data-action="close-export">${CLOSE.export}</button><button class="cs-btn cs-btn-danger" type="button" data-action="close-open">${CLOSE.open}</button></div>`
+          )
+        : '';
       return K.shell(
         `${K.head('Sign-in and security')}${served() ? '' : `<p class="sg-demo">${SAY.demo}</p>`}
         ${K.panel('Password', pw)}
         ${K.panel('Two-step sign-in', two)}
         ${K.panel('Where you are signed in', where)}
-        ${rule}`,
+        ${rule}
+        ${portal}`,
         'console-security'
       );
     },
@@ -892,6 +903,205 @@
       secErr('sec-rule-error', e.message);
     }
     loadSec();
+  };
+
+  /* ---------- the Owner's portal: all of the firm's data, closing and reopening (plan 15-20, SE-05, SE-11) ---------- */
+  // On a served page the server makes the download and keeps the portal closed for 30 days (lib/closing.mjs); in the preview
+  // the download is this browser's own copy and closing deletes the portal from this browser, and the section says so.
+  const CLOSE = {
+    section: 'Your portal',
+    export: 'Download all of the firm’s data',
+    open: 'Close this portal',
+    yes: 'Close the portal',
+    cancel: 'Cancel',
+    reopen: 'Reopen the portal',
+    demo: 'Demo: this works on the copy in this browser.',
+    confirm: 'Type the firm’s name to confirm.', // the server's sentence
+    type: (firm) => `Type ${firm} to confirm`,
+    what: 'Everyone else is signed out at once and only you can open the portal. You can reopen it for 30 days. After that the firm’s data is deleted from the server; its billing records and filing orders stay.',
+    whatDemo: 'This deletes the portal from this browser.',
+    closed: (date) => `This portal is closed and will be deleted on ${date}.`,
+    deleted: 'Portal deleted' // console.js's own toast for a portal deleted from this browser
+  };
+  let closed = null; // served: { deleteOn, error } once the server answered 'closed'; { error, other: true } for another refusal
+  let probing = false;
+  const heldWs = () => !!(NS.session && NS.session.load && NS.session.load(NS.session.workspaceId()));
+  const longDate = (t) => new Date(t).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
+  const firmOfWs = () => {
+    const w = wsOf();
+    return w && w.tenant ? { name: String(w.tenant.name || '').trim(), shortName: String(w.tenant.shortName || w.tenant.name || '').trim() } : { name: '', shortName: '' };
+  };
+  function showClosed(e) {
+    closed = { deleteOn: (e.body && e.body.deleteOn) || '', error: e.message };
+    go('console-closed');
+  }
+  const exportName = (shortName) => `${String(shortName || 'Portal').replace(/[^\w.() -]+/g, '_')} data ${new Date().toISOString().slice(0, 10)}.json`;
+  /** The served download: the server's file as it is sent (a sign-in older than 10 minutes asks the password again). */
+  async function servedExport() {
+    const get = () => fetch(location.origin + '/v1/workspace/export', { credentials: 'same-origin' });
+    let res = await get();
+    if (res.status === 401) {
+      let b = null;
+      try {
+        b = await res.clone().json();
+      } catch (x) {
+        b = null;
+      }
+      if (b && b.code === 'fresh' && (await NS.session.confirmPassword())) res = await get();
+    }
+    if (!res.ok) {
+      let b = null;
+      try {
+        b = await res.json();
+      } catch (x) {
+        b = null;
+      }
+      throw new Error((b && b.error) || 'Download failed');
+    }
+    const m = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') || '');
+    return { name: m ? m[1] : exportName(firmOfWs().shortName), data: await res.blob() };
+  }
+  /** The ids of the files this browser keeps (operations.js's store 'cvp-documents'). */
+  function browserFileIds() {
+    return new Promise((res) => {
+      try {
+        const r = indexedDB.open('cvp-documents', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('files');
+        r.onerror = () => res([]);
+        r.onsuccess = () => {
+          const d = r.result;
+          const done = (v) => {
+            d.close();
+            res(v);
+          };
+          try {
+            const q = d.transaction('files', 'readonly').objectStore('files').getAllKeys();
+            q.onsuccess = () => done((q.result || []).map(String));
+            q.onerror = () => done([]);
+          } catch (x) {
+            done([]);
+          }
+        };
+      } catch (x) {
+        res([]);
+      }
+    });
+  }
+  const base64Of = (blob) =>
+    new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).replace(/^data:[^,]*,/, ''));
+      r.onerror = () => no(r.error);
+      r.readAsDataURL(blob);
+    });
+  /** The preview's download: this browser's workspace and the files in this browser's store that the workspace names. */
+  async function previewExport() {
+    const w = wsOf();
+    const text = JSON.stringify(w);
+    const files = [];
+    for (const id of await browserFileIds()) {
+      if (text.indexOf(JSON.stringify(id)) < 0) continue;
+      const blob = NS.ops && NS.ops.files ? await NS.ops.files.get(id) : null;
+      if (!blob) continue;
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const digest = crypto.subtle ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('') : '';
+      files.push({ id, name: id, type: blob.type || '', size: bytes.length, sha256: digest, base64: await base64Of(blob) });
+    }
+    const f = firmOfWs();
+    const out = JSON.stringify({ firm: f.name, exportedAt: new Date().toISOString(), version: 0, ws: w, files });
+    return { name: exportName(f.shortName), data: new Blob([out], { type: 'application/json' }) };
+  }
+  NS.actions['close-export'] = async () => {
+    try {
+      const d = served() ? await servedExport() : await previewExport();
+      await U.download(d.name, d.data, { mime: 'application/json' });
+    } catch (e) {
+      U.toast(e.message);
+    }
+  };
+  NS.actions['close-open'] = () => {
+    const firm = firmOfWs().name;
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(CLOSE.open)}</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div>
+      <div class="dlg-body"><form data-form="close-portal" novalidate>
+        ${served() ? '' : `<p class="sg-demo">${CLOSE.demo}</p>`}
+        <p>${h(served() ? CLOSE.what : CLOSE.whatDemo)}</p>
+        <label class="cs-field" for="close-confirm"><span>${h(CLOSE.type(firm))}</span><input id="close-confirm" type="text" autocomplete="off" spellcheck="false"></label>
+        <p class="cs-error" id="close-error" role="alert" hidden></p>
+        <div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">${CLOSE.cancel}</button><button class="cs-btn cs-btn-danger" type="button" data-action="close-yes">${CLOSE.yes}</button></div>
+      </form></div>`,
+      'dlg-ntf'
+    );
+  };
+  async function closePortal() {
+    const typed = val('close-confirm').trim();
+    const firm = firmOfWs();
+    if (!served()) {
+      if (!typed || typed !== firm.name) return secErr('close-error', CLOSE.confirm);
+      const w = wsOf();
+      U.closeDialog();
+      NS.workspace.reset(w.tenant.id);
+      NS.store.del('active');
+      NS.app.setClient(null, 'diy-start');
+      U.toast(CLOSE.deleted);
+      return;
+    }
+    try {
+      const r = await withFresh(() => api('POST', '/v1/workspace/close', { confirm: typed }));
+      U.closeDialog();
+      closed = { deleteOn: r.deleteOn, error: '' };
+      go('console-closed');
+    } catch (e) {
+      secErr('close-error', e.message);
+    }
+  }
+  NS.actions['close-yes'] = () => closePortal();
+  NS.forms['close-portal'] = () => closePortal();
+  NS.actions['close-reopen'] = async () => {
+    try {
+      await api('POST', '/v1/workspace/reopen', {});
+    } catch (e) {
+      return U.toast(e.message);
+    }
+    closed = null;
+    finish();
+  };
+  /** A full session whose workspace was not read: the server says why (a closed portal), else the console after all. */
+  function probe() {
+    if (probing || closed) return;
+    probing = true;
+    api('GET', '/v1/workspace').then(
+      () => {
+        probing = false;
+        finish();
+      },
+      (e) => {
+        probing = false;
+        if (e.code === 'closed') return showClosed(e);
+        if (e.status === 404 && e.code === 'empty') return finish();
+        closed = { error: e.message, other: true };
+        NS.app.render();
+      }
+    );
+  }
+  NS.views['console-closed'] = {
+    standalone: true,
+    edition: 'diy',
+    title: 'This portal is closed',
+    render() {
+      if (!closed) return page('<p class="cs-loading">Loading…</p>', outBtn());
+      const p = NS.session.person();
+      if (!closed.other && p && p.kind === 'team' && p.role === 'owner')
+        return page(
+          `<h1 class="sd-h">${h(CLOSE.closed(longDate(closed.deleteOn)))}</h1>
+          <div class="cs-row"><button class="btn btn-primary" type="button" data-action="close-reopen">${CLOSE.reopen}</button><button class="btn" type="button" data-action="close-export">${CLOSE.export}</button></div>`,
+          outBtn()
+        );
+      return page(`<p class="sg-lede">${h(closed.error)}</p>`, outBtn());
+    },
+    after() {
+      if (served() && !closed) probe();
+    }
   };
 
   /* ---------- the idle question (plan 15-16, SE-09, C-08) ---------- */

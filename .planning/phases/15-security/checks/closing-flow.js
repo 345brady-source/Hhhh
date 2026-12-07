@@ -12,7 +12,7 @@
 //            with 'Reopen the portal' and the download; Staff's next request answers 401 (session ended), and Staff signed
 //            in again sees the server's closed sentence; 'Reopen the portal' opens the console and Staff's request works
 //   preview  diy.html in the sandboxed frame with every connection refused: a portal signed up on this device, one file in
-//            this browser's store; the section says 'Demo: this works on the copy in this browser.'; the download holds
+//            this browser's store; the section and the close dialog say 'Demo: this works on the copy in this browser.'; the download holds
 //            the workspace and the file; closing with the firm's name deletes the portal from this browser (sign-up page);
 //            no request
 //   phone    390 x 844 with touch (WebKit where installed, else Chromium with the iPhone profile and one NOTE line): the
@@ -35,10 +35,11 @@ const OWNER = 'pat@harborridge.example';
 const DEMO = 'Demo: this works on the copy in this browser.';
 const SECTION = ['Your portal', 'Download all of the firm’s data', 'Close this portal'];
 const DIALOG = [`Type ${FIRM} to confirm`, 'Close the portal', 'Cancel', '30 days'];
+const DIALOG_DEMO = [`Type ${FIRM} to confirm`, 'Close the portal', 'Cancel', 'This deletes the portal from this browser.', DEMO];
 const FILE_TEXT = '%PDF-1.4\n% an invented subscription agreement for Quentin Example\n%%EOF\n';
 const INVESTORS = [
-  { id: 'HRC-1001', title: 'Quentin Example', contact: 'Quentin Example', type: 'individual', email: 'quentin.example@investor.example', positions: [], payment: { method: 'ach', bank: { holder: 'Quentin Example', routing: '500000005', account: '000123456789', type: 'checking' } } },
-  { id: 'HRC-1002', title: 'Rosalind Sample', contact: 'Rosalind Sample', type: 'individual', email: 'rosalind.sample@investor.example', positions: [], payment: { method: 'check' } }
+  { id: 'HRC-1001', title: 'Quentin Example', contact: 'Quentin Example', type: 'individual', email: 'quentin.example@investor.example', positions: [], onboarding: { status: 'complete' }, payment: { method: 'ach', bank: { holder: 'Quentin Example', routing: '500000005', account: '000123456789', type: 'checking' } } },
+  { id: 'HRC-1002', title: 'Rosalind Sample', contact: 'Rosalind Sample', type: 'individual', email: 'rosalind.sample@investor.example', positions: [], onboarding: { status: 'complete' }, payment: { method: 'check' } }
 ];
 const OUT = path.join(Lib.OUT, 'closing-flow');
 fs.mkdirSync(OUT, { recursive: true });
@@ -95,14 +96,15 @@ async function signInAgain(srv, email, password, codes, n) {
 }
 
 /** Open the close dialog, type the name and close (each step checked); true when the dialog's button was pressed. */
-async function closeWithName(check, page, tag, tap) {
+async function closeWithName(check, page, tag, tap, words) {
+  words = words || DIALOG;
   const press = (sel) => (tap ? page.locator(sel).first().tap() : page.click(sel));
   await press('.cs-main [data-action=close-open]');
   const open = await until(page, () => !!document.querySelector('#dlg[open] #close-confirm'), null, 8000);
   check(`${tag}: 'Close this portal' opens its dialog`, open);
   if (!open) return false;
   const t = await dlgText(page);
-  check(`${tag}: the dialog says what happens, the 30 days, the field, 'Close the portal' and 'Cancel'`, DIALOG.every((w) => t.includes(w)), DIALOG.filter((w) => !t.includes(w)));
+  check(`${tag}: the dialog says what happens${words === DIALOG ? ', the 30 days' : ' and the demo line'}, the field, 'Close the portal' and 'Cancel'`, words.every((w) => t.includes(w)), words.filter((w) => !t.includes(w)));
   await page.fill('#close-confirm', 'Harbor Ridge');
   await press('#dlg [data-action=close-yes]');
   const wrong = await until(page, () => ((document.getElementById('close-error') || {}).innerText || '').trim().length > 0, null, 8000);
@@ -280,7 +282,7 @@ async function preview({ check, S }) {
     check('the download holds this browser’s workspace', !!data && data.firm === FIRM && data.ws.tenant.id === id && data.ws.investors.length === 2, d.name);
     check('the download holds the file in this browser’s store', !!f && Buffer.from(f.base64, 'base64').toString('utf8') === FILE_TEXT, f && f.size);
 
-    const closing = await closeWithName(check, fr, 'preview');
+    const closing = await closeWithName(check, fr, 'preview', false, DIALOG_DEMO);
     if (!closing) return;
     const gone = await until(fr, (wid) => /^#diy-start/.test(location.hash) && !window.CVPortal.workspace.load(wid), id, 15000);
     check('closing deletes the portal from this browser and shows the sign-up page', gone, await fr.evaluate(() => location.hash));
