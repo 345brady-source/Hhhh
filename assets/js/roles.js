@@ -88,7 +88,8 @@
     'console-aml': row('act', 'read', 'read', 'hidden'),
     'console-filings': row('act', 'act', 'read', 'read'),
     'console-emails': row('act', 'act', 'read', 'hidden'), // Emails (plan 13-09): the previews and the sent log, which names investors
-    'console-security': row('act', 'act', 'act', 'act') // Sign-in and security: one's own password, two-step and sessions
+    'console-security': row('act', 'act', 'act', 'act'), // Sign-in and security: one's own password, two-step and sessions
+    'console-closed': row('act', 'read', 'read', 'read') // Closed firm (15-20): shown to every team member; its own view offers Reopen and Export to the Owner only
   });
 
   const DEFAULT_PAGES = Object.freeze([]);
