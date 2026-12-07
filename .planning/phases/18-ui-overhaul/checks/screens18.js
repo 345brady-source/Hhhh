@@ -318,7 +318,7 @@ function line(part, key, res) {
 
 /* ---------- the dialogs ---------- */
 /*
- * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e, 50 at 42989bce; same-screens.js compares the rows with `grep -o "U.dialog("` at run
+ * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e, 50 at 42989bce, 51 at 75688c41; same-screens.js compares the rows with `grep -o "U.dialog("` at run
  * time, per file, so a dialog added later fails the dialogs parts until it has a row). file: the script; nth: which call in
  * that file, in file order (line: where it stood at d36521b; the run prints today's line); what: the dialog; editions: the
  * pages it is recorded on ('diy' = diy.html, 'managed' = index.html), both where its opener exists on index.html; role: the
@@ -381,6 +381,8 @@ const DIALOGS = [
   // rows added at 42989bce (line: where it stands there), placed after the rows whose state they build on: the preview's simulated emails of 14-09 and 14-12
   D('dataroom-ui.js', 1, 131, 'See the email (the simulated invitation of a prospect, the console\'s Data room)', ['diy'], 'roomInviteMail', [{ press: '[data-action="dr-see-mail"]' }]),
   D('inbox-ui.js', 1, 699, 'See the email (the simulated notice of a message the firm sent, the console\'s Messages)', ['diy'], 'messageMail', [{ press: '[data-action="msg-see-mail"]' }]),
+  // row added at 75688c41 (plan 14-10's message record; line: where it stands there)
+  D('inbox-ui.js', 4, 939, 'Download the message record (the console\'s Messages, from its list)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-record"]' }]),
   D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
   D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
   D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }]),
