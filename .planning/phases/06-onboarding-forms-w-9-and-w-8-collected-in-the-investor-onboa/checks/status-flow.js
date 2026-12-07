@@ -1879,10 +1879,16 @@ const parts = {
    * under Rule 506(c) (verification step) with the commitment set by the firm, an investor on file under Rule 506(b), and a
    * new individual under Regulation A Tier 1 with the firm's accredited question off. Each item with a text: a keep is on its
    * screen in every walk named, a removal or a fold is on none of them.
+   * Those five walks are the self-serve edition. An item whose words differ by edition keeps the managed edition's words in
+   * "text" and names the plan that changed the self-serve words with those words ("selfServe": { plan, text }); the self-serve
+   * walks hold the self-serve words and a sixth walk, the managed edition's account activation (path "managed": its login and
+   * Distribution payments screens), holds the managed words.
    */
   async lean({ check, S }) {
     const items = JSON.parse(fs.readFileSync(path.join(__dirname, 'onboarding-items.json'), 'utf8'));
     check('onboarding-items.json: every item has a screen, an item, a decision (keep, remove or folded) and a reason', Array.isArray(items) && items.length > 0 && items.every((x) => x.screen && x.item && /^(keep|remove|folded)$/.test(x.decision) && x.reason), items.filter((x) => !(x.screen && x.item && /^(keep|remove|folded)$/.test(x.decision) && x.reason)).slice(0, 5));
+    const bySelf = items.filter((x) => x.selfServe);
+    check('onboarding-items.json: every item with self-serve words names the plan that changed them, the self-serve words, the managed words and the managed walk', bySelf.every((x) => /^\d+(\.\d+)?-\d+$/.test(x.selfServe.plan || '') && x.selfServe.text && x.text && x.selfServe.text !== x.text && (x.paths || []).indexOf('managed') >= 0), bySelf.map((x) => ({ item: x.item, selfServe: x.selfServe, text: x.text, paths: x.paths })));
     const keyOf = (hd) => (/^Welcome/.test(hd) ? 'welcome' : /Create your login/.test(hd) ? 'login' : /Investor information/.test(hd) ? 'profile' : /Identity verification/.test(hd) ? 'identity' : /Accredit/.test(hd) ? 'accreditation' : /^Investor status$/.test(hd) ? 'status' : /Distribution payments/.test(hd) ? 'payment' : /^Subscription$/.test(hd) ? 'subscribe' : /Tax certification/.test(hd) ? 'tax' : hd);
     const formText = (p) => p.evaluate(() => (document.querySelector('.ivf-form') || document.body).innerText);
     const walkOne = async (tag, o) => {
@@ -1953,17 +1959,65 @@ const parts = {
       'onfile-506b': await walkOne('onfile-506b', { exemption: 'Rule 506(b)', onFile: true }),
       'individual-rega1': await walkOne('individual-rega1', { exemption: 'Regulation A Tier 1', toggleOff: true })
     };
+    Object.values(W).forEach((w) => (w.edition = 'self-serve'));
+    // The managed edition (C-03): its account activation, each screen opened where an investor resumes it.
+    {
+      const A = await L.open(S);
+      const p = A.page;
+      await p.goto(`${S.origin}/index.html`);
+      await p.evaluate(() => Object.keys(localStorage).forEach((k) => localStorage.removeItem(k)));
+      await p.goto(`${S.origin}/index.html`);
+      await p.waitForFunction(() => window.CVPortal && window.CVPortal.state && window.CVPortal.state.ws, null, { timeout: 20000 });
+      const T = {};
+      const seen = [];
+      let edition = '';
+      for (let s = 0; s < 10 && !(T.login && T.payment); s++) {
+        edition = await p.evaluate(
+          ({ s, inv }) => {
+            const NS = window.CVPortal;
+            const ws = NS.state.ws;
+            let i = ws.investors.find((x) => x.email === inv.email);
+            if (!i) {
+              i = { id: `${ws.tenant.idPrefix}-9861`, contact: inv.name, title: inv.name, type: 'individual', email: inv.email, phone: '', address: '', tinLast4: '', accreditation: { basis: '', date: '' }, taxForm: '', edelivery: false, onboarding: { status: 'in_progress', step: 0, invited: NS.dates.today(), completed: '', source: 'manual' }, payment: { method: 'check', bank: null }, positions: [] };
+              ws.investors.push(i);
+            }
+            i.onboarding.step = s;
+            NS.app.save(true);
+            NS.state.role = 'investor';
+            NS.store.set('role', 'investor');
+            NS.startOnboarding(i.id);
+            return NS.EDITION.id;
+          },
+          { s, inv: INV }
+        );
+        await p.waitForSelector('.ob-form h1', { timeout: 20000 });
+        await p.waitForTimeout(300);
+        const hd = (await p.locator('.ob-form h1').first().innerText()).trim();
+        seen.push(hd);
+        const k = keyOf(hd);
+        if (k !== 'login' && k !== 'payment') continue;
+        T[k] = await p.evaluate(() => (document.querySelector('.ob-form') || document.body).innerText);
+        await p.screenshot({ path: path.join(SHOTS, `lean-managed-${k}.png`), fullPage: true });
+      }
+      check('managed: the managed edition’s account activation reaches its login and Distribution payments screens', edition === 'managed' && !!T.login && !!T.payment, { edition, seen });
+      check('managed: no script error in the browser', A.errors.length === 0, A.errors);
+      check('managed: no request left the check server', A.net.external.length === 0, A.net.external);
+      await A.context.close();
+      W.managed = { T, seen, edition: 'managed' };
+    }
     const bad = [];
     let held = 0;
     items.forEach((x) => {
       if (!x.text) return;
       (x.paths || []).forEach((pth) => {
         const t = (W[pth] && W[pth].T[x.screen]) || null;
-        const on = t != null && t.indexOf(x.text) >= 0;
+        // Words that differ by edition (plans 15-09, 16-10): a self-serve walk holds the self-serve words, the managed walk the managed words.
+        const want = x.selfServe && W[pth] && W[pth].edition === 'self-serve' ? x.selfServe.text : x.text;
+        const on = t != null && t.indexOf(want) >= 0;
         held++;
         if (t == null) bad.push(`${pth} ${x.screen}: screen not reached (${x.item})`);
-        else if (x.decision === 'keep' && !on) bad.push(`${pth} ${x.screen}: kept item missing: ${x.text}`);
-        else if (x.decision !== 'keep' && on) bad.push(`${pth} ${x.screen}: ${x.decision} item still shown: ${x.text}`);
+        else if (x.decision === 'keep' && !on) bad.push(`${pth} ${x.screen}: kept item missing: ${want}`);
+        else if (x.decision !== 'keep' && on) bad.push(`${pth} ${x.screen}: ${x.decision} item still shown: ${want}`);
       });
     });
     check(`every recorded item with a text is held on its screens (${held} item and walk pairs): each keep present, each removal and fold absent`, held > 100 && bad.length === 0, bad);
