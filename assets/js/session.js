@@ -17,6 +17,7 @@
   let who = null; // GET /v1/auth/me
   let held = null; // { version, ws } of the session's own workspace, in memory only
   let fresh = false; // the firm's first workspace, built here and not yet saved
+  let first = null; // the firm's first workspace as the sign-up form built it (plan 15-16), until the session is full
 
   const U = () => NS.ui || {};
   const toast = (msg) => U().toast && U().toast(msg);
@@ -78,7 +79,9 @@
       fresh = false;
     } catch (e) {
       if (!(e.status === 404 && e.code === 'empty')) throw e;
-      held = { version: 0, ws: NS.workspace.blank((who.workspace && who.workspace.name) || 'New Client', workspaceId()) };
+      const built = first && first.tenant && first.tenant.id === workspaceId() ? first : null;
+      held = { version: 0, ws: built || NS.workspace.blank((who.workspace && who.workspace.name) || 'New Client', workspaceId()) };
+      first = null;
       fresh = true;
     }
     return held;
@@ -277,6 +280,10 @@
     load,
     save,
     unsaved: () => fresh,
+    /** The firm's first workspace as the sign-up built it: it is the one saved (version 0) once the session is full. */
+    first: (ws) => {
+      first = ws || null;
+    },
     files,
     api,
     confirmPassword,

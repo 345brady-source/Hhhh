@@ -76,6 +76,10 @@
         </main>
         <footer class="sd-foot">Your investors see only your firm’s brand. Prefer Carrow &amp; Vale to run your portal for you? Ask about the managed service.</footer>
       </div>`;
+    },
+    after() {
+      // The preview refuses a common password on this device with the server's own sentence (signin.js loads the list).
+      if (!(NS.session && NS.session.on) && NS.signin && NS.signin.common) NS.signin.common.load();
     }
   };
   NS.binders.signup = (path, v) => {
@@ -104,23 +108,9 @@
     };
     r.readAsDataURL(file);
   };
-  NS.forms['diy-signup'] = () => {
-    const f = signupState();
-    const e = {};
-    if (!String(f.firm).trim()) e.firm = 'Enter your firm’s name.';
-    f.name = personName(f) || String(f.name || '').trim();
-    if (nameProblem(f, 'your')) e.name = nameProblem(f, 'your');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email).trim())) e.email = 'Enter a valid email address.';
-    if (String(f.password).length < 10) e.password = 'Use at least 10 characters.';
-    f.errors = e;
-    if (Object.keys(e).length) {
-      NS.app.render();
-      const first = document.querySelector('[aria-invalid="true"]');
-      if (first) first.focus();
-      return;
-    }
+  /** The firm's first workspace as the sign-up form describes it: the brand, the support address and the Owner on the team. */
+  function firstWorkspace(ws, f, ownerId) {
     const firm = f.firm.trim();
-    const ws = NS.workspace.create(firm);
     const t = ws.tenant;
     const domain = String(f.email).trim().split('@')[1].toLowerCase();
     t.colors = Object.assign({}, t.colors, { primary: f.color || t.colors.primary });
@@ -133,17 +123,80 @@
     const plain = firm.replace(/,?\s*(LLC|L\.L\.C\.|LP|L\.P\.|Inc\.?|Ltd\.?)$/i, '').trim();
     t.shortName = plain.length <= 24 ? plain : plain.split(/\s+/).slice(0, 2).join(' ');
     t.onboarding = Object.assign({}, t.onboarding, { accreditation: true, ach: f.focus === 'open' ? 'optional' : 'required' });
-    ws.team = [{ id: uid('tm'), name: f.name.trim(), email: f.email.trim(), role: 'admin', owner: true, status: 'active', current: true, added: today() }];
+    ws.team = [{ id: ownerId || uid('tm'), name: f.name.trim(), email: f.email.trim(), role: 'admin', owner: true, status: 'active', current: true, added: today() }];
     ws.setup = { createdAt: new Date().toISOString(), focus: f.focus, edition: 'diy' };
     if (NS.integrations) NS.integrations.ensure(ws);
-    NS.workspace.save(ws, true);
-    S().role = 'admin';
-    NS.store.set('role', 'admin');
-    S().ui.signup = null;
-    NS.app.setClient(t.id, 'console');
-    if (NS.audit) NS.audit.log(NS.state.ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
-    NS.app.save(true);
-    U.toast(`Welcome, ${f.name.trim().split(' ')[0]}. Your portal is ready.`);
+    if (NS.audit) NS.audit.log(ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
+    return ws;
+  }
+  /** A refusal of the sign-up shown in the field it concerns: a password sentence under Password, the rest under Work email. */
+  function signupRefused(f, msg) {
+    f.errors = /password|characters/i.test(msg) ? { password: msg } : { email: msg };
+    NS.app.render();
+    const first = document.querySelector('[aria-invalid="true"]');
+    if (first) first.focus();
+  }
+  let signingUp = false;
+  /**
+   * Plan 15-16 (SE-01, W-09). A served page: POST /v1/auth/signup makes the firm and its Owner on the server; the first
+   * workspace is built here under the server's workspace id and saved once two-step sign-in is on (session.js, version 0);
+   * the Owner goes straight to the set-up. The preview: the portal is made in this browser as before, the password is kept
+   * on this device only (signin.js demo) and the same set-up follows, saying it is a demo.
+   */
+  NS.forms['diy-signup'] = async (form) => {
+    if (signingUp) return;
+    const f = signupState();
+    const e = {};
+    if (!String(f.firm).trim()) e.firm = 'Enter your firm’s name.';
+    f.name = personName(f) || String(f.name || '').trim();
+    if (nameProblem(f, 'your')) e.name = nameProblem(f, 'your');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email).trim())) e.email = 'Enter a valid email address.';
+    if (String(f.password).length < 10) e.password = 'Use at least 10 characters.';
+    else if (!(NS.session && NS.session.on) && NS.signin && NS.signin.common) e.password = NS.signin.common.problem(f.password);
+    if (!e.password) delete e.password;
+    f.errors = e;
+    if (Object.keys(e).length) {
+      NS.app.render();
+      const first = document.querySelector('[aria-invalid="true"]');
+      if (first) first.focus();
+      return;
+    }
+    const firm = f.firm.trim();
+    const name = f.name.trim();
+    const email = String(f.email).trim();
+    const password = String(f.password);
+    const button = form && form.querySelector('button[type=submit]');
+    signingUp = true;
+    if (button) button.disabled = true;
+    try {
+      if (NS.session && NS.session.on) {
+        let r;
+        try {
+          r = await NS.session.api('POST', '/v1/auth/signup', { firm, name, email, password });
+        } catch (err) {
+          return signupRefused(f, err.message);
+        }
+        NS.session.first(firstWorkspace(NS.workspace.blank(firm, r.workspace.id), f, r.person && r.person.id));
+        S().ui.signup = null;
+        await NS.session.start(); // the session the sign-up opened, at its set-up stage
+        NS.app.go('signin-setup');
+      } else {
+        const ws = firstWorkspace(NS.workspace.create(firm), f);
+        NS.workspace.save(ws, true);
+        S().role = 'admin';
+        NS.store.set('role', 'admin');
+        S().ui.signup = null;
+        NS.app.setClient(ws.tenant.id);
+        const owner = (W().team || []).find((m) => m.owner);
+        await NS.signin.demo.enroll(owner, { email, password });
+        await NS.signin.demo.signIn(owner, password); // two-step is set up next, as on a served page
+        NS.app.go('signin-setup');
+      }
+      U.toast(`Welcome, ${name.split(' ')[0]}. Your portal is ready.`);
+    } finally {
+      signingUp = false;
+      if (button && button.isConnected) button.disabled = false;
+    }
   };
   NS.actions['diy-sample'] = (el, e) => {
     if (e) e.preventDefault();

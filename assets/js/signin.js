@@ -70,6 +70,8 @@
     if (served()) {
       // Pages a link opens on its own (an investor's invitation, a signing link) keep their own checks.
       if (!mine && v && v.standalone && key !== 'diy-start') return '';
+      // The sign-up form is open to a visitor with no session (plan 15-16: it signs up through the server).
+      if (key === 'diy-start' && !stage()) return '';
       return want(stage(), key);
     }
     // The preview: only a portal whose Owner was enrolled on this device signs in; sample portals keep the demo bar.
@@ -678,6 +680,8 @@
     gate,
     bar,
     demo,
+    /** The common-password list for the preview's sign-up (plan 15-16): load() it, then problem(pw) is the server's sentence or ''. */
+    common: { load: loadCommon, problem: (pw) => (isCommon(pw) ? SAY.common : '') },
     setup(aud) {
       audience = aud === 'investor' ? 'investor' : 'console';
       go('signin-setup');
