@@ -251,5 +251,405 @@ async function servedSignin({ check, S }) {
   }
 }
 
-module.exports = { until, textOf, htmlOf, ownerConsole, seedFirm, stored, investorPerson, signInPage, typeSignIn, codeFor };
-if (require.main === module) Lib.runParts({ 'login-step': loginStep, 'served-signin': servedSignin }, { name: 'INVESTOR SIGNIN', unit: 'parts', flag: '--part', browser: true });
+
+/* ---------- shared for Task 2 ---------- */
+const fs = require('fs');
+const CODE_WRONG = 'That code is not right. Check the time on your phone and try the newest code.';
+const OFFER = 'Protect your account with two-step sign-in.';
+const DEMO_SIGNIN = 'Demo: sample investors sign in with any password here; a live portal checks it on its server.';
+const RESET_SENT = 'If an account uses that address, we emailed a link to choose a new password. It works for 30 minutes.';
+/** The code of the next 30-second step (an app's newest code once the current one was used). */
+async function nextCode(key) {
+  const step = Math.floor(Date.now() / 30000);
+  await new Promise((r) => setTimeout(r, (step + 1) * 30000 - Date.now() + 300));
+  return codeFor(key);
+}
+/** The Account page's 'Sign-in and delivery' rows as text, one per line. */
+const signinRows = (page) =>
+  page.evaluate(() => {
+    const secs = Array.from(document.querySelectorAll('#view section.sec'));
+    const s = secs.find((x) => /Sign-in and delivery/.test((x.querySelector('h2') || {}).textContent || ''));
+    return s ? Array.from(s.querySelectorAll('dl.terms > div')).map((d) => d.innerText.replace(/\s+/g, ' ').trim()) : null;
+  });
+const accountOpen = (page) => until(page, () => location.hash === '#account' && /Account/.test((document.querySelector('.pt-title h1') || {}).textContent || ''), null, 15000);
+const overviewOpen = (page) => until(page, () => location.hash === '#overview' && !!document.querySelector('#view .hm-head h1'), null, 20000);
+/** Account -> Turn on -> the key -> the code -> ten codes -> I have saved them -> Account. Returns the key (or ''). */
+async function turnOn(page, check, tag, startSel) {
+  await page.click(startSel || '[data-action=ts-on]');
+  const keyShown = await until(page, () => !!document.querySelector('#ts-key'), null, 15000);
+  check(`${tag}: Turn on opens the set-up with the key to type`, keyShown, await textOf(page));
+  if (!keyShown) return '';
+  const key = await page.evaluate(() => document.getElementById('ts-key').innerText.trim());
+  await page.fill('#ts-code', await codeFor(key, Date.now() + 600000));
+  await page.click('form[data-form=ts-confirm] button[type=submit]');
+  check(`${tag}: a wrong code is refused`, await until(page, (t) => ((document.getElementById('ts-error') || {}).innerText || '').trim() === t, CODE_WRONG, 10000));
+  await page.fill('#ts-code', await codeFor(key));
+  await page.click('form[data-form=ts-confirm] button[type=submit]');
+  const codes = await until(page, () => document.querySelectorAll('#ts-codes li').length === 10, null, 15000);
+  check(`${tag}: the right code shows ten recovery codes`, codes, await textOf(page));
+  if (!codes) return '';
+  await page.click('[data-action=ts-done]');
+  return key;
+}
+
+/* ---------- two-step ---------- */
+async function twoStep({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  let C = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    const [one, two] = await seedFirm(A.page, 2);
+    await stored(srv, o.up.workspace, (ws) => (ws.investors || []).length >= 2);
+    const me = await investorPerson(srv, o.up.workspace, one);
+    const sp = await signInPage(S, srv, o.up.workspace);
+    B = sp.B;
+    const page = B.page;
+    await typeSignIn(page, one.email, me.password);
+    check('the investor’s overview opens', await overviewOpen(page));
+    check(`the overview offers two-step once: '${OFFER}' with Turn on and Not now`, await until(page, (t) => (document.querySelector('.ts-offer') || {}).innerText && document.querySelector('.ts-offer').innerText.includes(t) && !!document.querySelector('.ts-offer [data-action=ts-on]') && !!document.querySelector('.ts-offer [data-action=ts-later]'), OFFER, 8000));
+    await page.evaluate(() => (location.hash = 'account'));
+    await accountOpen(page);
+    await until(page, () => /Two-step sign-in/.test(document.getElementById('view').innerText), null, 8000);
+    const rows0 = await signinRows(page);
+    check('Account: Two-step sign-in Off with Turn on, and Password with Change password; no fixed Two-step verification', !!rows0 && rows0.includes('Two-step sign-in Off Turn on') && rows0.includes('Password Change password') && !rows0.some((r) => /Two-step verification/.test(r)), rows0);
+    const key = await turnOn(page, check, 'account', '#view [data-action=ts-on]');
+    check('back on Account the row says On with Turn off', !!key && (await accountOpen(page)) && (await until(page, () => /Two-step sign-in On Turn off/.test(document.getElementById('view').innerText.replace(/\s+/g, ' ')), null, 15000)), await signinRows(page));
+    const p1 = srv.server.store.get('people', me.id);
+    check('the server has two-step on for the investor', !!(p1 && p1.twoStep && p1.twoStep.key));
+    await page.click('.pt-signout');
+    const back = await until(page, () => location.hash === '#sign-in' && !!document.querySelector('#si-pass'), null, 15000);
+    check('Sign out leads to the firm’s sign-in page', back);
+    const gone = await srv.call('GET', '/v1/auth/me', { cookie: '' });
+    check('the session has ended (no session)', gone.status === 401);
+    await typeSignIn(page, one.email, me.password);
+    const codeScreen = await until(page, () => !!document.querySelector('form[data-form=signin-code] #sg-code'), null, 15000);
+    const cs = await textOf(page);
+    check('the password leads to the code screen, in the firm’s brand (no platform name)', codeScreen && !/Carrow/.test(cs) && (await page.evaluate(() => !!document.querySelector('.sg-investor .pt-logo'))), cs.slice(0, 200));
+    if (codeScreen) {
+      await page.fill('#sg-code', await nextCode(key));
+      await page.click('form[data-form=signin-code] button[type=submit]');
+      check('the code opens the investor’s overview', await overviewOpen(page), await page.evaluate(() => location.hash));
+    }
+    // The Owner requires two-step for every investor.
+    const rule = await srv.call('POST', '/v1/auth/firm/investor-two-step', { body: { required: true }, cookie: o.cookie });
+    check('the Owner requires two-step for investors', rule.status === 200, rule.status);
+    const other = await investorPerson(srv, o.up.workspace, two);
+    const sp2 = await signInPage(S, srv, o.up.workspace);
+    C = sp2.B;
+    const pg = C.page;
+    await typeSignIn(pg, two.email, other.password);
+    const setup = await until(pg, () => !!document.querySelector('#sg-key'), null, 15000);
+    check('a second investor without two-step is sent to the set-up at sign-in', setup, await textOf(pg));
+    if (setup) {
+      const k2 = await pg.evaluate(() => document.getElementById('sg-key').innerText.trim());
+      await pg.fill('#sg-code', await codeFor(k2));
+      await pg.click('form[data-form=signin-setup] button[type=submit]');
+      await until(pg, () => document.querySelectorAll('#sg-codes li').length === 10, null, 15000);
+      await pg.click('[data-action=signin-codes-done]');
+      check('after the codes the second investor’s overview opens', await overviewOpen(pg));
+      await pg.evaluate(() => (location.hash = 'account'));
+      await accountOpen(pg);
+      await until(pg, () => /Two-step sign-in/.test(document.getElementById('view').innerText), null, 8000);
+      const rows = await signinRows(pg);
+      check(`Account says 'On, required by <firm>' and offers no Turn off`, !!rows && rows.some((r) => /^Two-step sign-in On, required by \S/.test(r)) && !(await pg.evaluate(() => !!document.querySelector('[data-action=ts-off]'))), rows);
+    }
+    check('no page error', !A.errors.length && !B.errors.length && !(C && C.errors.length), A.errors.concat(B.errors, C ? C.errors : []).slice(0, 5));
+    check('no request left this machine', !A.net.external.length && !B.net.external.length && !(C && C.net.external.length));
+  } finally {
+    for (const X of [A, B, C]) if (X) await X.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+/* ---------- forgot ---------- */
+async function forgot({ check, S }) {
+  const { fakeSmtp, parts } = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+  const relay = await fakeSmtp();
+  const srv = await servedPortal({ env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: 'notices@platform-mail.example' } });
+  let A = null;
+  let B = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    const [one] = await seedFirm(A.page, 1);
+    await stored(srv, o.up.workspace, (ws) => (ws.investors || []).length >= 1);
+    srv.server.store.put('senders', { id: o.up.workspace, workspace: o.up.workspace, address: 'notices@harborridge.example', domain: 'harborridge.example', status: 'ready', records: [] });
+    const me = await investorPerson(srv, o.up.workspace, one);
+    const sp = await signInPage(S, srv, o.up.workspace);
+    B = sp.B;
+    const page = B.page;
+    await page.click('[data-action=forgot]');
+    const req = await until(page, () => !!document.querySelector('form[data-form=reset-request] #sg-email'), null, 15000);
+    const rq = await textOf(page);
+    check('Forgot your password? opens the request page in the firm’s look (no platform name)', req && !/Carrow/.test(rq) && (await page.evaluate(() => !!document.querySelector('.sg-investor'))), rq.slice(0, 200));
+    if (!req) return;
+    const reqs = [];
+    page.on('request', (r) => /\/v1\/auth\/reset\/request$/.test(r.url()) && reqs.push(r.postData() || ''));
+    await page.fill('#sg-email', one.email);
+    await page.click('form[data-form=reset-request] button[type=submit]');
+    check('the server’s sentence is shown', await until(page, (t) => document.getElementById('view').innerText.includes(t), RESET_SENT, 10000), await textOf(page));
+    check('the request names the firm', reqs.length === 1 && JSON.parse(reqs[0]).workspace === o.up.workspace);
+    let tok = '';
+    for (let i = 0; i < 60 && !tok; i++) {
+      await srv.server.signin.settled();
+      const re = /#reset-([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/;
+      const m = relay.messages.filter((x) => x.to.includes(one.email) && re.test(parts(x.data).text || '')).pop();
+      if (m) tok = re.exec(parts(m.data).text)[1];
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    check('the SMTP stand-in received the investor’s #reset- link', !!tok);
+    if (!tok) return;
+    const link = relay.messages.filter((x) => x.to.includes(one.email)).map((x) => parts(x.data).text).pop().match(/https?:\/\/\S*#reset-[A-Za-z0-9_-]{43}/);
+    await page.goto(link ? link[0] : srv.base + '/#reset-' + tok);
+    const form = await until(page, () => !!document.querySelector('form[data-form=reset-confirm] #sg-new'), null, 15000);
+    const nt = await textOf(page);
+    check('the link opens the new-password page in the firm’s brand (the firm named, no platform name)', form && nt.includes(FIRM) && !/Carrow/.test(nt) && !(await page.evaluate(() => !!document.querySelector('.sd-brand'))), { text: nt.slice(0, 200), platformMark: await page.evaluate(() => !!document.querySelector('.sd-brand')) });
+    if (!form) return;
+    const fresh = letters(17);
+    await page.fill('#sg-new', fresh);
+    await page.fill('#sg-again', fresh);
+    await page.click('form[data-form=reset-confirm] button[type=submit]');
+    const si = await until(page, () => !!document.querySelector('form[data-form=sign-in] #si-pass, form[data-form=signin] #sg-password'), null, 15000);
+    check('the new password is saved and the sign-in page follows', si, await textOf(page));
+    const old = await srv.call('POST', '/v1/auth/signin', { body: { email: one.email, password: me.password, workspace: o.up.workspace } });
+    check('the old password no longer works', old.status === 401);
+    const sp2 = await signInPage(S, srv, o.up.workspace);
+    await typeSignIn(sp2.B.page, one.email, fresh);
+    check('the new password opens the investor’s overview', await overviewOpen(sp2.B.page));
+    await sp2.B.context.close();
+    check('no page error', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5));
+    check('no request left this machine', !A.net.external.length && !B.net.external.length);
+  } finally {
+    for (const X of [A, B]) if (X) await X.context.close().catch(() => {});
+    await srv.close();
+    await relay.close();
+  }
+}
+
+/* ---------- the preview (sandboxed frame, connections refused) ---------- */
+const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
+const CSP = "connect-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob:";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+async function previewFrame(S, ctx) {
+  const A = await Lib.open(S, { context: Object.assign({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }, ctx || {}) });
+  const seen = [];
+  A.page.on('request', (r) => ['fetch', 'xhr', 'eventsource', 'websocket'].indexOf(r.resourceType()) >= 0 && seen.push(`${r.method()} ${r.url().replace(/[?#].*$/, '')}`));
+  await A.context.addInitScript(() => {
+    window.__cspv = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__cspv.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await A.context.route(
+    (u) => u.origin === S.origin,
+    (route) => {
+      const u = new URL(route.request().url());
+      if (u.pathname === '/__frame-host.html')
+        return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><title>host</title></head><body style="margin:0"><iframe id="art" sandbox="${SANDBOX}" src="${S.origin}/diy.html" style="border:0;width:100vw;height:100vh;display:block"></iframe></body></html>` });
+      const file = path.join(ROOT, decodeURIComponent(u.pathname));
+      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+      const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' };
+      if (u.pathname === '/diy.html') headers['content-security-policy'] = CSP;
+      return route.fulfill({ status: 200, headers, body: fs.readFileSync(file) });
+    }
+  );
+  await A.page.goto(`${S.origin}/__frame-host.html`);
+  const fr = await (await A.page.waitForSelector('#art')).contentFrame();
+  return { A, fr, seen };
+}
+/** The Kestrel Bay sample open in the frame, as an investor. */
+async function sampleAsInvestor(fr) {
+  await fr.waitForSelector('[data-action=diy-sample]', { timeout: 20000 });
+  await fr.click('[data-action=diy-sample]');
+  await until(fr, () => !!(window.CVPortal.state.ws && document.querySelector('#demo-role')), null, 15000);
+  await fr.selectOption('#demo-role', 'investor');
+  await until(fr, () => window.CVPortal.state.role === 'investor', null, 8000);
+}
+
+async function preview({ check, S }) {
+  const T = await previewFrame(S);
+  const { A, fr } = T;
+  try {
+    await sampleAsInvestor(fr);
+    await fr.evaluate(() => (location.hash = 'sign-in'));
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    const pre = await fr.evaluate(() => ({ attr: document.getElementById('si-pass').hasAttribute('value'), value: document.getElementById('si-pass').value, text: document.getElementById('view').innerText }));
+    check('the preview’s sign-in page prefills no password', !pre.attr && pre.value === '', pre.attr);
+    check(`the sample line: '${DEMO_SIGNIN}'`, pre.text.includes(DEMO_SIGNIN), pre.text.slice(0, 300));
+    // 13-08's sentence for a forgotten password
+    const team = await fr.evaluate(() => window.CVPortal.state.ws.tenant.support.team || window.CVPortal.state.ws.tenant.name);
+    await fr.click('[data-action=forgot]');
+    const said = `Password reset email (simulated in this demo). If you cannot sign in, contact ${team}.`;
+    check('Forgot your password? keeps 13-08’s sentence', await until(fr, (t) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.trim() === t), said, 5000), await fr.evaluate(() => Array.from(document.querySelectorAll('#toasts .toast')).map((n) => n.innerText)));
+    const sample = await fr.evaluate(() => {
+      const i = window.CVPortal.state.ws.investors.find((x) => x.onboarding.status === 'complete');
+      return { email: i.email, id: i.id };
+    });
+    await typeSignIn(fr, sample.email, 'anything-' + letters(4));
+    check('a sample investor signs in with any password', await overviewOpen(fr));
+    check('a sample investor is offered nothing to turn on (no sign-in on this device)', !(await fr.evaluate(() => !!document.querySelector('.ts-offer'))));
+    // An investor who activates: the login step keeps the password on this device.
+    await fr.evaluate(() => (location.hash = 'sign-in'));
+    await until(fr, () => !!document.querySelector('[data-action=activate]'), null, 10000);
+    const pending = await fr.evaluate(() => {
+      const b = document.querySelector('[data-action=activate]');
+      const i = window.CVPortal.state.ws.investors.find((x) => x.id === b.getAttribute('data-id'));
+      return { id: i.id, email: i.email };
+    });
+    await fr.click('[data-action=activate]');
+    const w1 = await Lib.walk(fr, { until: /Create your login/ });
+    check('Activate leads to the login step', w1.reached, w1.seen.slice(-3));
+    const pw = letters(16);
+    await fr.fill('#ob-password', pw);
+    await fr.fill('#ob-password2', pw);
+    await Lib.submit(fr);
+    const moved = await until(fr, () => /Investor information/.test((document.querySelector('.ivf-form h1') || {}).textContent || ''), null, 15000);
+    const log = await fr.evaluate((id) => {
+      const ws = window.CVPortal.state.ws;
+      const inv = ws.investors.find((x) => x.id === id);
+      return { actions: (ws.audit || []).filter((a) => a.record === id).map((a) => a.action), demo: !!(inv.demoAuth && inv.demoAuth.hash) };
+    }, pending.id);
+    check(`the login step logs 'Investor sign-in set up on this device (demo)' and keeps the password as a hash on this device`, moved && log.demo && log.actions.includes('Investor sign-in set up on this device (demo)') && !log.actions.includes('Investor login created'), log);
+    // Fixture: the rest of the activation is not this plan's; the account is marked active to open its portal.
+    await fr.evaluate((id) => {
+      const NS = window.CVPortal;
+      const inv = NS.state.ws.investors.find((x) => x.id === id);
+      inv.onboarding = Object.assign({}, inv.onboarding, { status: 'complete', completed: NS.dates.today() });
+      NS.app.save(true);
+      location.hash = 'sign-in';
+    }, pending.id);
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    await typeSignIn(fr, pending.email, letters(16));
+    check('that investor’s wrong password is refused', await until(fr, (t) => ((document.getElementById('si-error') || {}).innerText || '').trim() === t, WRONG, 8000));
+    await typeSignIn(fr, pending.email, pw);
+    check('the right password opens the overview', await overviewOpen(fr));
+    check(`the overview offers two-step once: '${OFFER}'`, await until(fr, (t) => ((document.querySelector('.ts-offer') || {}).innerText || '').includes(t), OFFER, 5000));
+    await fr.click('.ts-offer [data-action=ts-later]');
+    check('Not now removes it and is remembered on this device', !(await fr.evaluate(() => !!document.querySelector('.ts-offer'))) && (await fr.evaluate((id) => !!localStorage.length && Object.keys(localStorage).some((k) => k.includes('twostep-offer:' + id)), pending.id)));
+    await fr.evaluate(() => window.CVPortal.app.render());
+    check('the offer does not come back', !(await fr.evaluate(() => !!document.querySelector('.ts-offer'))));
+    await fr.evaluate(() => (location.hash = 'account'));
+    await accountOpen(fr);
+    const rows = await signinRows(fr);
+    check('Account: Two-step sign-in Off with Turn on, Password with Change password', !!rows && rows.includes('Two-step sign-in Off Turn on') && rows.includes('Password Change password') && !rows.some((r) => /Two-step verification/.test(r)), rows);
+    const key = await turnOn(fr, check, 'preview', '#view [data-action=ts-on]');
+    await accountOpen(fr);
+    check('the row then says On with Turn off', !!key && (await until(fr, () => /Two-step sign-in On Turn off/.test(document.getElementById('view').innerText.replace(/\s+/g, ' ')), null, 8000)), await signinRows(fr));
+    await fr.click('.pt-signout');
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    await typeSignIn(fr, pending.email, pw);
+    const codeAsk = await until(fr, () => !!document.querySelector('#si-code'), null, 10000);
+    check('the password then asks for the code', codeAsk);
+    if (codeAsk && key) {
+      await fr.fill('#si-code', await nextCode(key));
+      await fr.click('form[data-form=si-code] button[type=submit]');
+      check('the code opens the overview', await overviewOpen(fr));
+    }
+    check('no request was made (none sent, none refused)', T.seen.length === 0 && (await fr.evaluate(() => window.__cspv.length)) === 0, { seen: T.seen.slice(0, 5), cspv: await fr.evaluate(() => window.__cspv.slice(0, 5)) });
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+  } finally {
+    await A.context.close().catch(() => {});
+  }
+}
+
+/* ---------- the co-investor (D-03) ---------- */
+const W9_DOC = 'doc-w9-signed-check';
+/** In the page: the main investor gets a co-investor and a signed W-9 (a Tax document from a tax envelope), saved. */
+const withSignedW9 = (page, id) =>
+  page.evaluate(
+    ({ id, docId }) => {
+      const NS = window.CVPortal;
+      const ws = NS.state.ws;
+      const inv = ws.investors.find((x) => x.id === id);
+      inv.coInvestor = { first: 'Sam', last: 'Rivers', name: 'Sam Rivers', email: 'sam.rivers@investor.example', added: NS.dates.today() };
+      inv.taxForm = 'W-9';
+      inv.taxCert = { form: 'W-9', signed: true, fileId: docId, at: new Date().toISOString() };
+      ws.envelopes = ws.envelopes || [];
+      ws.envelopes.push({ id: 'env-w9-check', kind: 'tax', title: 'Form W-9', status: 'completed', signers: [], fields: [], events: [], docId: null, signedDocId: docId, pages: 1, pageSizes: [], createdAt: new Date().toISOString(), completedAt: new Date().toISOString() });
+      ws.docs = ws.docs || [];
+      ws.docs.push({ id: docId, title: 'Form W-9 (signed)', date: NS.dates.today(), cat: 'Tax', envelopeId: 'env-w9-check', audience: 'investors', investors: [id], fileName: 'W-9.pdf', type: 'application/pdf', size: 1000 });
+      NS.app.save(true);
+      return true;
+    },
+    { id, docId: W9_DOC }
+  );
+async function coScreens(page, check, tag) {
+  await page.evaluate(() => (location.hash = 'documents'));
+  await until(page, () => location.hash === '#documents' && /Documents/.test((document.querySelector('.pt-title h1') || {}).textContent || ''), null, 10000);
+  const d = await page.evaluate(() => ({ text: document.getElementById('view').innerText, rows: Array.from(document.querySelectorAll('.tbl-docs tbody tr')).filter((r) => /Tax form on file/.test(r.innerText)).map((r) => r.querySelectorAll('button, a').length) }));
+  const dh = await htmlOf(page);
+  check(`${tag}: Documents shows 'Tax form on file' with nothing to open or download`, d.rows.length === 1 && d.rows[0] === 0, d.rows);
+  check(`${tag}: the Documents page holds no file id of that W-9`, !dh.includes(W9_DOC));
+  await page.evaluate(() => (location.hash = 'account'));
+  await accountOpen(page);
+  const a = await page.evaluate(() => Array.from(document.querySelectorAll('#view dl.terms > div')).map((x) => x.innerText.replace(/\s+/g, ' ').trim()).find((x) => /^Tax form /.test(x)) || '');
+  const ah = await htmlOf(page);
+  check(`${tag}: Account's 'Tax and accreditation' says 'Tax form on file', no action`, a === 'Tax form Tax form on file' && !(await page.evaluate(() => !!Array.from(document.querySelectorAll('#view dl.terms > div')).find((x) => /^Tax form/.test(x.innerText) && x.querySelector('a, button')))), a);
+  check(`${tag}: the Account page holds no file id of that W-9`, !ah.includes(W9_DOC));
+}
+
+async function coinvestor({ check, S }) {
+  // The preview: the sample's co-investor choice.
+  const T = await previewFrame(S);
+  try {
+    const fr = T.fr;
+    await sampleAsInvestor(fr);
+    const main = await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      const i = NS.state.ws.investors.find((x) => x.onboarding.status === 'complete' && x.positions && x.positions.length);
+      NS.state.viewer = i.id;
+      return i.id;
+    });
+    await withSignedW9(fr, main);
+    await fr.evaluate(() => window.CVPortal.app.go('overview'));
+    await until(fr, () => !!document.querySelector('#demo-role option[value="co-investor"]'), null, 10000);
+    await fr.selectOption('#demo-role', 'co-investor');
+    await until(fr, () => window.CVPortal.state.co === true, null, 8000);
+    await coScreens(fr, check, 'preview co-investor');
+    await fr.selectOption('#demo-role', 'investor');
+    await until(fr, () => window.CVPortal.state.co === false, null, 8000);
+    await fr.evaluate(() => (location.hash = 'documents'));
+    check('preview: the main investor can open the W-9', await until(fr, (id) => !!document.querySelector(`[data-action=open-doc][data-id="${id}"]`), W9_DOC, 10000));
+    check('preview: no request was made', T.seen.length === 0);
+    check('preview: no page error', !T.A.errors.length, T.A.errors.slice(0, 5));
+  } finally {
+    await T.A.context.close().catch(() => {});
+  }
+  // Served: the co-investor's own sign-in and the server's part.
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  let C = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    const [one] = await seedFirm(A.page, 1);
+    await withSignedW9(A.page, one.id);
+    await stored(srv, o.up.workspace, (ws) => (ws.docs || []).some((d) => d.id === W9_DOC));
+    const coEmail = 'sam.rivers@investor.example';
+    const co = await investorPerson(srv, o.up.workspace, { id: one.id, email: coEmail, contact: 'Sam Rivers' }, { co: true });
+    const mainP = await investorPerson(srv, o.up.workspace, one);
+    const sp = await signInPage(S, srv, o.up.workspace);
+    B = sp.B;
+    await typeSignIn(B.page, coEmail, co.password);
+    check('served: the co-investor signs in', await overviewOpen(B.page));
+    await coScreens(B.page, check, 'served co-investor');
+    const cookie = (await B.context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
+    const f = await srv.call('GET', '/v1/workspace/files/' + W9_DOC, { cookie });
+    check('served: the server refuses the W-9 file to the co-investor', f.status === 403 || f.status === 404, f.status);
+    const sp2 = await signInPage(S, srv, o.up.workspace);
+    C = sp2.B;
+    await typeSignIn(C.page, one.email, mainP.password);
+    await overviewOpen(C.page);
+    await C.page.evaluate(() => (location.hash = 'documents'));
+    check('served: the main investor can open the W-9', await until(C.page, (id) => !!document.querySelector(`[data-action=open-doc][data-id="${id}"]`), W9_DOC, 10000));
+    check('served: no page error', !A.errors.length && !B.errors.length && !C.errors.length, A.errors.concat(B.errors, C.errors).slice(0, 5));
+  } finally {
+    for (const X of [A, B, C]) if (X) await X.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+module.exports = { until, textOf, htmlOf, ownerConsole, seedFirm, stored, investorPerson, signInPage, typeSignIn, codeFor, previewFrame, sampleAsInvestor };
+if (require.main === module) Lib.runParts({ 'login-step': loginStep, 'served-signin': servedSignin, 'two-step': twoStep, forgot, preview, coinvestor }, { name: 'INVESTOR SIGNIN', unit: 'parts', flag: '--part', browser: true });
