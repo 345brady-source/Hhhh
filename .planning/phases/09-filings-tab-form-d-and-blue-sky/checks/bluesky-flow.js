@@ -274,11 +274,51 @@ async function results(size, { check, S }) {
   await F.A.context.close();
 }
 
+/**
+ * Plan 09-10: the fees read from the official matrix, on screen. Phone: an order for the first state of the matrix in
+ * alphabetical order (Alabama) shows its fee as a dollar amount, "Fees as of <the matrix's date>" and a due amount of the
+ * service fee plus the amounts known.
+ */
+async function feesShown(size, { check, S }) {
+  const F = await L9.framed(S, size, { absent: ABSENT });
+  await L9.proveRefused(check, F);
+  await L9.sample(F);
+  const seeded = await L9.seed(F, { name: NAME, sales: [{ daysAgo: 30, state: 'AL', funded: true }], notices: [{ type: 'D', daysAgo: 25, accession: ACC }] });
+  const id = seeded.offeringId;
+  await L9.press(F, NAV);
+  const shown = await openSection(F, id);
+  check('the tab shows the offering\'s State filings line', /State filings/.test(shown), shown);
+  if (!shown) return F.A.context.close();
+  const data = await F.fr.evaluate(() => JSON.parse(JSON.stringify(window.CVPortal.blueskyData)));
+  const al = data.table.AL;
+  const p = await picker(F);
+  check('Alabama, the state of the sale, is ticked', p.length === 1 && p[0].code === 'AL' && p[0].ticked, p);
+  check('Alabama\'s row is confirmed from the matrix with a fixed fee, its source and the date read', al.confirmed === true && al.fee && al.fee.kind === 'fixed' && /Form-D-fees-matrix\.pdf, page 1$/.test(al.source) && /^\d{4}-\d{2}-\d{2}$/.test(al.readOn), al);
+  const fees = await L9.text(F, `${SEC} [data-fees]`);
+  const fee = al.fee ? `$${(al.fee.cents / 100).toLocaleString('en-US')}` : '?';
+  check(`Alabama's fee is shown as a dollar amount (${fee})`, new RegExp(`Alabama[^\\n]*\\n?\\s*\\${fee.replace(/,/g, ',')}\\b`).test(fees), fees);
+  const due = al.fee ? `$${((10000 + al.fee.cents) / 100).toLocaleString('en-US')}` : '?';
+  const dueShown = await L9.text(F, `${SEC} [data-fees] .fl-due`);
+  check(`the amount due is the $100 service fee plus the amounts known (${due}), the filing system's fee still to be confirmed`, dueShown.indexOf(due) === 0 && /fees to be confirmed/.test(dueShown), dueShown);
+  const asOf = await L9.text(F, `${SEC} [data-asof]`);
+  check(`the line "Fees as of ${data.asOf ? L9.label(data.asOf) : '?'}" is beside the total`, !!data.asOf && asOf.trim() === `Fees as of ${L9.label(data.asOf)}`, asOf);
+  await F.A.page.screenshot({ path: path.join(OUT, `${size}-fees.png`), fullPage: false });
+  await L9.press(F, `${SEC} [data-action="bs-order"]`);
+  const fl = await filings(F);
+  const st = (fl && fl.offerings && fl.offerings[id] && fl.offerings[id].states) || {};
+  check('ordering keeps Alabama\'s quoted fee on the record', !!st.AL && st.AL.status === 'ordered' && al.fee && st.AL.quotedCents === al.fee.cents, st.AL);
+  await L9.wayOut(check, F, 'the section with the fees', BACK);
+  await L9.leak(check, F, 'the section with the fees');
+  await L9.quiet(check, F);
+  await F.A.context.close();
+}
+
 const PARTS = {
   'order-phone': (ctx) => order('phone', ctx),
   'order-desktop': (ctx) => order('desktop', ctx),
   'results-phone': (ctx) => results('phone', ctx),
-  'results-desktop': (ctx) => results('desktop', ctx)
+  'results-desktop': (ctx) => results('desktop', ctx),
+  'fees-phone': (ctx) => feesShown('phone', ctx)
 };
 
 Lib.runParts(PARTS, { name: 'BLUESKY FLOW', browser: true });

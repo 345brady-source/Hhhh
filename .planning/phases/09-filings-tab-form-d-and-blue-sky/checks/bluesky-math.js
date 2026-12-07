@@ -4,7 +4,7 @@
 // with data.js, eligibility.js and filings.js in one sandbox, the way the browser loads them (window.CVPortal).
 //   table    the table's codes are the 52 of the pinned SEC schema; every row has a name; the rule holds for every row
 //            (a confirmed row has a source and the date it was read, and a fee or "no notice required"; an unconfirmed
-//            row holds no fee, deadline or renewal); as shipped, every row is unconfirmed and holds no amount
+//            row holds no fee, deadline or renewal); as shipped, the filing system's fee is unconfirmed
 //   pick     the states ticked are exactly the states of the offering's sales (09-01's one list: an approved, unfunded
 //            subscription counts); an investor abroad or with no state on file adds none
 //   fees     an amount only from a confirmed row with its source and date (fixed, tiered on the amount offered or sold in
@@ -42,6 +42,58 @@ function load(more) {
 }
 /** The 52 jurisdictions of the SEC schema's states-of-solicitation list (the pinned file of plan 09-02). */
 const SCHEMA_CODES = () => (SRC('server/test/fixtures/formd/schema/statesOfSolicitationCodes.xsd.xml').match(/enumeration value="([A-Z0-9]{2})"/g) || []).map((x) => x.slice(-3, -1));
+
+/* ---------- The official fee matrix (plan 09-10) ---------- */
+const MATRIX_URL = 'https://www.nasaa.org/wp-content/uploads/efd/Form-D-fees-matrix.pdf';
+const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+/**
+ * The matrix's text (pdftotext -layout) cut into one block per jurisdiction: the lines after the previous jurisdiction's
+ * line up to and including its own ("Alabama(AL)", "New Jersey (NJ)", "Florida(FL)*"), the page it is on (pages are
+ * separated by form feeds), and whether its name carries the * of "does not require a Form D filing".
+ */
+function matrixBlocks(text) {
+  const out = {};
+  let page = 1;
+  let lines = [];
+  String(text)
+    .split('\n')
+    .forEach((ln) => {
+      page += (ln.match(/\f/g) || []).length;
+      const s = ln.replace(/\f/g, '');
+      lines.push(s);
+      const m = s.match(/^\s*([A-Z][A-Za-z. ]+?)\s?\(([A-Z]{2})\)(\*?)/);
+      if (!m) return;
+      out[m[2]] = { name: m[1], page, star: m[3] === '*', text: lines.join('\n') };
+      lines = [];
+    });
+  return out;
+}
+/** Every dollar amount in a block's text, in cents ("$1,200" 120000, "$1000" 100000; "No Fee" counts as 0). */
+function centsIn(t) {
+  const c = (String(t).match(/\$\s?\d[\d,]*(?:\.\d+)?/g) || []).map((a) => Math.round(parseFloat(a.replace(/[$,\s]/g, '')) * 100));
+  if (/No Fee/.test(t)) c.push(0);
+  return c;
+}
+/** A rate as the matrix writes it: 0.001 is ".1%" or ".001". */
+function rateIn(rate, t) {
+  const pct = `${String(+(rate * 100).toFixed(6)).replace(/^0\./, '.')}%`;
+  return t.indexOf(pct) >= 0 || t.indexOf(String(rate).replace(/^0\./, '.')) >= 0;
+}
+/** Pushes onto bad each amount or rate of a fee that is not in the block. */
+function feeFound(fee, b, what, bad) {
+  const have = centsIn(b.text);
+  const need = (c, label) => have.indexOf(c) < 0 && bad.push(`${what}: ${label} ${c} cents not in the matrix block`);
+  if (!fee) return bad.push(`${what}: none`);
+  if (fee.kind === 'fixed') {
+    if (Array.isArray(fee.parts)) fee.parts.forEach((c) => need(c, 'part'));
+    else need(fee.cents, 'amount');
+  } else if (fee.kind === 'tiered') fee.tiers.forEach((t) => need(t.cents, 'tier'));
+  else if (fee.kind === 'percent' || fee.kind === 'fixedPlusPercent') {
+    if (fee.kind === 'fixedPlusPercent') need(fee.cents, 'fixed part');
+    ['minCents', 'maxRateCents', 'maxCents'].forEach((n) => Number.isInteger(fee[n]) && need(fee[n], n));
+    if (!rateIn(fee.rate, b.text)) bad.push(`${what}: rate ${fee.rate} not in the matrix block`);
+  } else bad.push(`${what}: kind ${fee.kind} not checked`);
+}
 
 /* ---------- Sample data ---------- */
 const J = (x) => JSON.stringify(x);
@@ -99,8 +151,7 @@ const cases = {
     check('the table has one row for each of them, and no other', keys.length === 52 && J(keys.slice().sort()) === J(codes.slice().sort()), keys.filter((k) => codes.indexOf(k) < 0).concat(codes.filter((c) => keys.indexOf(c) < 0)));
     check('every row carries its own code and a name, the name the Filings tab uses', keys.every((k) => D.table[k].code === k && typeof D.table[k].name === 'string' && D.table[k].name.length > 1 && D.table[k].name === NS.filings.stateName(k)), keys.filter((k) => D.table[k].name !== NS.filings.stateName(k)));
     check('the rule holds for the shipped table (no problem reported)', typeof B.problems === 'function' && J(B.problems(D)) === '[]', typeof B.problems === 'function' ? B.problems(D) : 'no problems()');
-    check('as shipped, every row is unconfirmed and holds no fee, deadline, renewal, source or date', keys.every((k) => { const r = D.table[k]; return r.confirmed === false && r.fee === null && r.days === null && r.renewal === null && r.noticeRequired === null && r.source === '' && r.readOn === ''; }), keys.filter((k) => D.table[k].confirmed !== false || D.table[k].fee !== null));
-    check('as shipped, the filing system\'s fee is unconfirmed and has no amount; the table has no as-of date', D.systemFee && D.systemFee.confirmed === false && D.systemFee.cents === null && D.systemFee.source === '' && D.asOf === '', D.systemFee);
+    check('as shipped, the filing system\'s fee is unconfirmed and has no amount (no official source for it was read)', D.systemFee && D.systemFee.confirmed === false && D.systemFee.cents === null && D.systemFee.source === '', D.systemFee);
     // The rule, broken one way at a time on a copy.
     const broken = (fn) => {
       const d = copy(D);
@@ -285,6 +336,43 @@ const cases = {
     B.recordResult(three, 'o1', 'TX', { filedOn: '2026-11-10', feeCents: 1000 }, '2026-11-12');
     const s3 = typeof B.orderStatus === 'function' ? B.orderStatus(three, o3) : null;
     check('three states with one result: "Partly filed (1 of 3)", California and New York still open', !!o3 && o3.status === 'partly-filed' && !!s3 && s3.label === 'Partly filed (1 of 3)' && J(s3.open) === J(['California', 'New York']), { status: o3 && o3.status, s3 });
+  },
+
+  matrix({ check }) {
+    const NS = load();
+    const D = NS.blueskyData;
+    const B = NS.bluesky;
+    const keys = Object.keys(D.table || {});
+    const conf = keys.filter((k) => D.table[k].confirmed === true);
+    const head = (SRC('assets/js/bluesky-data.js').match(/^\/\*[\s\S]*?\*\//) || [''])[0];
+    check('the rule holds for every row of the shipped table', J(B.problems(D)) === '[]', B.problems(D));
+    check('at least one row is confirmed from the matrix', conf.length > 0, conf.length);
+    check('the table\'s header records the matrix\'s address and the SHA-256 of the file read', head.indexOf(MATRIX_URL) >= 0 && /SHA-256[^\n]*\b[0-9a-f]{64}\b/.test(head), head.slice(0, 400));
+    check('asOf is a date', isDay(D.asOf), D.asOf);
+    check('every confirmed row cites the matrix\'s address and a page, and was read on or after the matrix\'s date', conf.every((k) => new RegExp(`^${MATRIX_URL.replace(/[.]/g, '\\.')}, page [1-4]$`).test(D.table[k].source) && isDay(D.table[k].readOn) && D.table[k].readOn >= D.asOf), conf.filter((k) => !/page [1-4]$/.test(D.table[k].source) || D.table[k].readOn < D.asOf));
+    const at = process.argv.indexOf('--matrix-text');
+    if (at < 0) return;
+    const text = fs.readFileSync(process.argv[at + 1], 'utf8');
+    const printed = (text.match(/\(As of ([A-Z][a-z]+ \d{1,2}, \d{4})\)/) || [])[1] || '';
+    const printedIso = printed ? new Date(`${printed} 00:00:00 UTC`).toISOString().slice(0, 10) : '';
+    check(`asOf equals the date printed on the matrix (${printed})`, !!printedIso && D.asOf === printedIso, { asOf: D.asOf, printed });
+    const blocks = matrixBlocks(text);
+    check('the matrix text gives a line for every one of the 52 jurisdictions', keys.every((k) => blocks[k]), keys.filter((k) => !blocks[k]));
+    const bad = [];
+    conf.forEach((k) => {
+      const r = D.table[k];
+      const b = blocks[k];
+      if (!b) return bad.push(`${k}: no line in the matrix`);
+      if (!r.source.endsWith(`page ${b.page}`)) bad.push(`${k}: source page is not ${b.page}`);
+      if (r.noticeRequired === false) {
+        if (!b.star) bad.push(`${k}: no notice required, but the matrix has no * on its line`);
+        return;
+      }
+      if (b.star) bad.push(`${k}: the matrix marks it * (no Form D filing), the row says a notice is required`);
+      feeFound(r.fee, b, `${k} fee`, bad);
+      if (r.renewal && r.renewal.fee) feeFound(r.renewal.fee, b, `${k} renewal fee`, bad);
+    });
+    check('every confirmed row\'s amounts (fixed amount, each tier, each minimum and maximum, each rate) are on its state\'s line or block of the matrix text, on its page; a row saying no notice is required is marked * there', bad.length === 0, bad);
   },
 
   selfcheck({ check }) {
