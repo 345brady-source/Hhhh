@@ -1,0 +1,8 @@
+a-editor-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+b-editor-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
