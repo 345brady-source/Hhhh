@@ -332,7 +332,12 @@ const MANAGED = {
   page: 'index.html',
   walk: async (W) => {
     await T.sample(W.fr, { role: 'staff' });
-    await consolePages(W, 'staff');
+    const pages = await consolePages(W, 'staff');
+    // plan 18-08 (C4): Offering intake left the menu; its route is recorded as the self-serve walk records it
+    if (pages.indexOf('console-intake') < 0) {
+      await route(W, 'console-intake');
+      await rec(W, 'staff console-intake');
+    }
     await T.sample(W.fr, { role: 'sponsor' });
     await route(W, 'console');
     await rec(W, 'sponsor console');
@@ -802,6 +807,15 @@ const BRAND_PLEX = W1('diy.html', async (W) => {
   await route(W, 'console-brand');
   await rec(W, 'admin console-brand');
 });
+/** The selftest tree's Offering intake view (console.js), and the same view drawing the merged page (M) for the stand-ins. */
+const IK_VIEW = "  NS.views['console-intake'] = {\n    mode: 'console',\n    render() {\n      const st = ikState();\n      if (st.step === 'reading') return ikReading();\n      if (st.step === 'review' && st.profile) return ikReview();\n      if (st.step === 'done') return ikDone();\n      return ikUpload();\n    }\n  };\n";
+const IK_MERGED = (down) =>
+  "  NS.views['console-intake'] = {\n    mode: 'console',\n    render() {\n      const st = ikState();\n" +
+  "      const step = st.step === 'reading' ? ikReading() : st.step === 'review' && st.profile ? ikReview() : st.step === 'done' ? ikDone() : ikUpload();\n" +
+  "      const off = NS.views['console-offerings'].render();\n" +
+  "      let ik = step.slice(step.indexOf('>', step.indexOf('<main')) + 1, step.lastIndexOf('</main>'));\n" +
+  (down ? "      ik = ik.split('<h2').join('<h3').split('</h2>').join('</h3>').split('<h1').join('<h2').split('</h1>').join('</h2>');\n" : '') +
+  "      const at = off.lastIndexOf('</main>');\n      return off.slice(0, at) + '<section class=\"cs-panel\">' + ik + '</section>' + off.slice(at);\n    }\n  };\n";
 /**
  * Stand-ins: a copy of the selftest tree with literal replaces (each must match exactly once). fault: the comparison must
  * FAIL (and name the screen); control: it must PASS with its rule applied. part: the part whose walk the stand-in runs
@@ -827,6 +841,13 @@ const STANDINS = [
   { name: 'empty', kind: 'fault', edits: [E1('assets/js/console.js', '<main class="cs-main" id="main" tabindex="-1">${inner}</main>', '<main class="cs-main" id="main" tabindex="-1"></main>')], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console')] },
   { name: 'c3', kind: 'control', rule: 'C3', edits: [E1('assets/js/help.js', 'aria-label="Ask a question" placeholder="Ask a question"', 'aria-label="Ask me anything" placeholder="Ask me anything"')], part: 'dialogs-desktop', size: 'desktop', dialogs: ['help.js#1'] },
   { name: 'c4', kind: 'control', rule: 'C4', edits: [E1('assets/js/console.js', "    ['console-intake', 'Offering intake'],\n", '')], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console')] },
+  // plan 18-08 (18-CONTEXT after 18-01 (b)): the first plan to apply C2, C5 and M gives each a control stand-in. M (with C5
+  // inside it): #console-intake draws the Offerings page and then the intake step's content with its headings one level
+  // down; c5-wrong draws the same without the headings moved down and must FAIL. C2: the investor footer's Help button
+  // named "Ask me anything".
+  { name: 'm-c5', kind: 'control', rule: 'M', edits: [E1('assets/js/console.js', IK_VIEW, IK_MERGED(true))], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console-offerings'), at('admin', 'console-intake')] },
+  { name: 'c5-wrong', kind: 'fault', edits: [E1('assets/js/console.js', IK_VIEW, IK_MERGED(false))], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console-offerings'), at('admin', 'console-intake')] },
+  { name: 'c2', kind: 'control', rule: 'C2', edits: [E1('assets/js/portal.js', 'data-action="help-open" aria-haspopup="dialog">Help</button>', 'data-action="help-open" aria-haspopup="dialog">Ask me anything</button>')], part: 'investor-desktop', size: 'desktop', walks: [at('investor', 'overview')] },
   { name: 'c6-q4', kind: 'control', rule: 'C6', edits: [E1('assets/js/brand.js', '  const FONTS = {\n', "  const FONTS = {\n    brygada: { label: 'Brygada & Ysabeau', note: 'Classic, institutional', display: \"'Brygada 1918', Georgia, serif\", body: \"'Ysabeau Office', system-ui, sans-serif\", href: '' },\n"), E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'funnel',", "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',")], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console-brand')] }
 ];
 const stCache = {};
