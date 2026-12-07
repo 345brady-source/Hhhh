@@ -175,8 +175,8 @@ async function generate(fr) {
 /** The request's row on the Investor requests list (its text and its buttons). */
 const reqRow = (fr, id) =>
   fr.evaluate((id) => {
-    const b = document.querySelector(`.cs-panel:not(#red-pay) [data-id="${id}"]`);
-    const tr = b ? b.closest('tr') : Array.from(document.querySelectorAll('.cs-panel tbody tr')).find((r) => !r.closest('#red-pay') && r.innerText.indexOf(id) >= 0);
+    const b = Array.from(document.querySelectorAll(`[data-action^=req-][data-id="${id}"]`)).find((x) => !x.closest('#red-pay'));
+    const tr = b ? b.closest('tr') : null;
     if (!tr) return null;
     const btn = (a) => {
       const x = tr.querySelector(`[data-action=${a}]`);
