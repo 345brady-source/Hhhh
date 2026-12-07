@@ -3,17 +3,51 @@ phase: 15-security
 plan: 09
 subsystem: investor sign-in (served portal and no-server preview)
 tags: [security, sign-in, two-step, password, reset, co-investor, guide]
-status: built, NOT passing (one part fails); owner check pending
+status: built, checks pass after option A and the merge; full gate not run; owner check pending
 requires: [15-04, 15-07, 15-14, 15-15, 15-16]
 key-files:
   created: [.planning/phases/15-security/checks/investor-signin.js]
   modified: [assets/js/portal.js, assets/js/onboarding.js, server/help/guide.md, server/lib/help-guide.mjs, .planning/tools/preview/help-data.js]
+  modified-outside-list: [server/lib/auth.mjs, assets/js/signin.js, server/test/auth-reset.test.mjs]
 ---
 
 # 15-09 summary: the investors' side of sign-in
 
-Nothing here is ready. One check part fails, the help-guide test fails on the sponsor guide's byte limit, the full gate was
-not run, and the owner has not checked anything on his iPhone (the plan's human check, at 15-11).
+Nothing here is ready until the owner has checked it on his iPhone (the plan's human check, at 15-11). The full gate was not run.
+
+## Update after the orchestrator's decision (option A) and the merge of main b7ecb9bc
+
+- **Two files outside the plan's list were changed, on the orchestrator's order (option A of failure 1 below):**
+  - `server/lib/auth.mjs` resetRequest: an investor's reset link is now `${PUBLIC_URL}/?tenant=<workspace>#reset-<token>`. A
+    team person's link is unchanged. This is needed because a link with no firm opened the new-password page in the
+    platform's look.
+  - `assets/js/signin.js` reset view: on a served page whose address has `?tenant=`, the reset page opens in the investor
+    (firm) look. After saving, it goes back to the firm's sign-in page.
+- **New server test**, `server/test/auth-reset.test.mjs` 'investor link names the firm'. Its gate line went from tests 6 to
+  tests 7.
+  - RED (`O/red-4.txt`): `expected: 'http://127.0.0.1/?tenant=harbor-ridge-capital'`, `actual: 'http://127.0.0.1/'`.
+  - GREEN: `# tests 7`, `# pass 7`, `# fail 0`.
+- **Merged** origin/claude/trusting-lovelace-14uut5 at b7ecb9bc (merge commit b9e50983).
+  - guide.md conflicted in the account and sign-in entries. I took main's trimmed text and put this plan's 'Sign-in and
+    delivery' bullet and sign-in sentences into it.
+  - help-guide.mjs and help-data.js were rebuilt. `help-data.js: current (guide a7521c3f0fd2)`.
+- **Guide bytes after the merge:**
+  - Investor: main 15,131 → 15,618 (+487, within +500).
+  - Sponsor: main 46,267 → 46,754, under the 48,000 limit. Help-guide test 9/9.
+- **Final runs on the merged tree:**
+  - `INVESTOR SIGNIN: PASS (parts run: 7)`: 129 PASS, 0 FAIL (`O/all7b.txt`).
+  - Server suite: `# tests 676`, `# pass 676`, `# fail 0`. Main b7ecb9bc: `# tests 675`, `# pass 675`, `# fail 0`. So
+    676 = 675 + 1 declared.
+  - signin.js changed, so 15-07's reset part was rerun: `SIGNIN FLOW: PASS (parts run: 1)` (16 PASS). The team's reset
+    page is unchanged.
+- ROLES FLOW and SECURITY FLOW were not run. b7ecb9bc was written to SCRATCH/exec-15-08/base-commit.txt and
+  SCRATCH/exec-15-16/base-commit.txt, as asked.
+- Items 1 and 2 under "Failures" below are closed by this update. Items 3 to 6 still stand.
+
+## Earlier report (before option A and the merge)
+
+Nothing here was ready: one check part failed, the help-guide test failed on the sponsor guide's byte limit, and the full
+gate was not run.
 
 ## Failures and what was not run (read first)
 
