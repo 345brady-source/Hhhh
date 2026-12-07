@@ -877,7 +877,7 @@
   const MAX_FILES = 25 * 1024 * 1024;
   /** Plan 15-09 (C-08): an investor's password, as the server checks it. */
   const PW_MIN = 15;
-  const PW_HINT = `At least ${PW_MIN} characters`;
+  const PW_HINT = 'At least 15 characters';
   // The login step's server answer: a refusal to show on the step, the firm's two-step rule, the set-up still to come.
   const LOGIN = { refused: null, required: false, setupNext: false };
   /** The firm's sign-in page on this served portal ('Sign in instead'). */

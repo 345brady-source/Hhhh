@@ -654,7 +654,7 @@ anchor: Sign-in and delivery
 - "Investor": account title, type, primary contact, email, phone and mailing address, not editable here: to change them, contact the firm's team named there.
 - "Distribution payments": the payment method and the bank account on file; to change the account, choose "Update bank account", enter the new one and choose "Save bank account". A payment your bank returns is sent again once you give new details.
 - "Tax and accreditation": the tax form, the last digits of the taxpayer ID and the accreditation on file. When a verification has expired, "Verify again" starts a new one.
-- "Sign-in and delivery": electronic delivery, two-step verification and the activation date.
+- "Sign-in and delivery": electronic delivery, "Two-step sign-in", "Password" and the activation date. "Turn on" shows a key to type into your authenticator app, enter the 6-digit code it shows and save the recovery codes. "Change password" asks for the current password and the new one twice.
 - "Appearance": "Light", "Dark" or "Match this device", saved in this browser.
 
 ## preferences
@@ -696,7 +696,7 @@ title: Sign in
 anchor: Need help signing in?
 anchor: Forgot your password?
 
-Enter "Email" and "Password" and choose "Sign in". For a forgotten password, choose "Forgot your password?"; if that does not help, use the contact details of the firm's team under "Need help signing in?". "First time here? Activate your account" shows for an investor whose account is not active yet and starts the account setup.
+Enter "Email" and "Password" and choose "Sign in". With two-step sign-in on, enter the 6-digit code from your authenticator app or choose "Use a recovery code". For a forgotten password, choose "Forgot your password?", enter your email and choose "Send link"; the emailed link lets you choose a new password. If that does not help, use the contact details of the firm's team under "Need help signing in?". "First time here? Activate your account" shows for an investor whose account is not active yet and starts the account setup.
 
 ## join
 audience: investor
@@ -742,9 +742,9 @@ audience: investor
 kind: step
 title: Create your login
 anchor: Confirm password
-anchor: At least 10 characters
+anchor: At least 15 characters
 
-Check "First name", "Last name" and "Email", enter a "Password" of at least 10 characters, enter it again under "Confirm password" and choose "Continue".
+Check "First name", "Last name" and "Email", enter a "Password" of at least 15 characters, enter it again under "Confirm password" and choose "Continue". This creates your sign-in; when the firm requires two-step sign-in, it is set up next.
 
 ## invite/profile
 audience: investor
@@ -890,4 +890,5 @@ signin: the console's sign-in page, shown before the console opens, where Help i
 signin-code: the two-step code screen of a sign-in, shown before the console or the portal opens, where Help is not offered
 signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
 signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
+two-step: an investor's two-step set-up from Account or the login step, and the recovery codes shown once; its steps are in the account entry
 console-security: Sign-in and security, the person's own password, two-step and sign-ins; its entry is written by plan 15-10 when the sponsor guide has room
