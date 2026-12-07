@@ -293,6 +293,9 @@ const parts2 = {
     check("the reply is only in the second holder's thread", where.length === 1 && where[0] === second.id, where);
     await openConsoleThread(fr, second.id, off.id);
     check("the console shows the reply in that holder's thread", /Reply from the second holder/.test(await T.text(fr, '.msg-thread')));
+    // a thread holding only the broadcast is reached from the broadcast's recipients
+    await T.press(fr, '[data-action="msg-open-bc"]');
+    await fr.waitForSelector('.msg-bc-view', { timeout: 10000 });
     await openConsoleThread(fr, first.id, off.id);
     check("the first holder's thread in the console has no reply", !/Reply from the second holder/.test(await T.text(fr, '.msg-thread')));
     await T.asInvestor(fr, first.id);

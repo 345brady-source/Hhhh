@@ -45,3 +45,23 @@
   .msg.is-open > .msg-list, .msg:not(.is-open) > .msg-pane { display: block; }
   .msg-back { display: none; }
 }
+/* Task 2: files, warnings, corrections, broadcasts and the investor's email setting */
+.msg-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.msg-attach-btn { cursor: pointer; }
+.msg-compose-btns { display: inline-flex; flex-wrap: wrap; gap: var(--space-xs, 8px); }
+.msg-attach-btn:focus-within, .msg-file-input:focus-visible + * { outline: 2px solid var(--cv-focus, var(--focus)); }
+.msg-files, .msg-attached { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.msg-attached li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; font-size: var(--text-sm, 14px); }
+.msg-file { display: inline-flex; flex-wrap: wrap; gap: 6px; max-width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--cv-line, var(--line)); border-radius: var(--cv-r-sm, 8px); background: var(--cv-panel, var(--surface)); color: var(--cv-ink, var(--fg)); font: inherit; font-size: var(--text-sm, 14px); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.msg-file-size { color: var(--cv-ink-2, var(--fg-2)); }
+.msg-img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.msg-warn { margin-top: 6px; padding: 10px 12px; border: 1px solid var(--cv-warn, #b54708); border-radius: var(--cv-r-sm, 8px); }
+.msg-warn p { margin: 0 0 6px; font-size: var(--text-sm, 14px); }
+.msg-warn-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.msg-item-acts { margin: 8px 0 0; }
+.msg-fixing { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; font-size: var(--text-sm, 14px); }
+.msg-email { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 var(--space-sm, 12px); font-size: var(--text-sm, 14px); }
+.msg-email input { width: 20px; height: 20px; }
+.msg-review { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--cv-line, var(--line)); border-radius: var(--cv-r-sm, 8px); }
+.msg-review p { margin: 0; }
+.msg-bc .picker { margin: 4px 0; }
