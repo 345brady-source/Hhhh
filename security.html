@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carrow &amp; Vale · Security</title>
+  <meta name="description" content="How Carrow &amp; Vale protects your portal and your investors’ information.">
+  <link rel="stylesheet" href="assets/fonts/brygada-1918.css">
+  <link rel="stylesheet" href="assets/fonts/ysabeau-office.css">
+  <link rel="stylesheet" href="assets/fonts/ysabeau-sc.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/diy.css">
+  <style>
+  .sp { max-width: 760px; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-2xl); }
+  .sp h1 { font-size: var(--text-3xl); margin-bottom: var(--space-sm); }
+  .sp h2 { font-size: var(--text-xl); margin: var(--space-xl) 0 var(--space-sm); }
+  .sp p, .sp li { color: var(--fg-2); }
+  .sp-lead { font-size: var(--text-lg); }
+  .sp-claims { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-md); }
+  .sp-claims li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-md); }
+  .sp-claim { margin: 0; color: var(--fg); }
+  .sp-ev { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--fg-3); }
+  .sp-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--surface); }
+  .sp-table th, .sp-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--line); }
+  .sp-table th { color: var(--fg-3); font-weight: 600; }
+  .sp-nav { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xl) 0 0; padding: var(--space-md) 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) {
+    .sp h1 { font-size: var(--text-2xl); }
+    .sp-table thead { display: none; }
+    .sp-table tr { display: block; border-bottom: 1px solid var(--line); padding: var(--space-xs) 0; }
+    .sp-table td { display: block; border: 0; padding: var(--space-3xs) var(--space-sm); }
+    .sp-table td::before { content: attr(data-label) ": "; color: var(--fg-3); font-weight: 600; }
+  }
+  </style>
+</head>
+<body>
+  <header class="sd-head"><div class="sd-head-in"><a class="sd-brand" href="portal.html"><span class="sd-word">Carrow &amp; Vale</span></a></div></header>
+  <main class="sp" id="main">
+    <h1>Security</h1>
+    <p class="sp-lead">How Carrow &amp; Vale protects your firm’s portal and your investors’ information. Each statement below names the automated test that proves it.</p>
+    <h2>What we do</h2>
+    <ul class="sp-claims">
+      <li><p class="sp-claim">Everyone who uses the console signs in with a password and a code from an authenticator app.</p><p class="sp-ev">Proved by: server test auth-twostep, “side doors”; server test auth-twostep, “set up and sign in”; server test auth-reset, “two-step not skipped”.</p></li>
+    </ul>
+    <h2>How long records are kept</h2>
+    <table class="sp-table">
+      <thead><tr><th scope="col">Record</th><th scope="col">Kept</th><th scope="col">Then</th><th scope="col">Setting</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Record">A completed form the firm has not imported</td><td data-label="Kept">30 days after it was completed</td><td data-label="Then">Deleted. The console deletes it as soon as it imports it.</td><td data-label="Setting">Standard setting (SUBMISSION_DAYS)</td></tr>
+        <tr><td data-label="Record">An invitation, its link and its documents</td><td data-label="Kept">30 days after it is completed, cancelled or expired</td><td data-label="Then">Deleted</td><td data-label="Setting">Standard setting (SUBMISSION_DAYS)</td></tr>
+        <tr><td data-label="Record">Messages waiting to be sent (the outbox)</td><td data-label="Kept">30 days</td><td data-label="Then">Deleted</td><td data-label="Setting">Standard setting (OUTBOX_DAYS)</td></tr>
+        <tr><td data-label="Record">Sign-in sessions</td><td data-label="Kept">Until sign-out, 60 minutes without use, or 12 hours</td><td data-label="Then">Deleted a day later</td><td data-label="Setting">Standard setting (SESSION_IDLE_MIN, SESSION_MAX_HOURS)</td></tr>
+        <tr><td data-label="Record">Password reset links</td><td data-label="Kept">30 minutes, for one use</td><td data-label="Then">Stop working</td><td data-label="Setting">Fixed</td></tr>
+        <tr><td data-label="Record">Team invitation links</td><td data-label="Kept">7 days</td><td data-label="Then">Stop working</td><td data-label="Setting">Fixed</td></tr>
+        <tr><td data-label="Record">Saved versions of the firm’s records</td><td data-label="Kept">The last 10</td><td data-label="Then">Older versions deleted</td><td data-label="Setting">Fixed</td></tr>
+        <tr><td data-label="Record">The change log</td><td data-label="Kept">As long as the portal exists</td><td data-label="Then">Deleted with the portal. The Owner can export it when closing.</td><td data-label="Setting">Fixed</td></tr>
+        <tr><td data-label="Record">A closed portal</td><td data-label="Kept">30 days, to change one’s mind, with an export</td><td data-label="Then">Deleted. Backups age out within 12 months.</td><td data-label="Setting">Fixed</td></tr>
+      </tbody>
+    </table>
+    <h2>Security contact</h2>
+    <p>Email: To be confirmed</p>
+    <nav class="sp-nav" aria-label="More"><a href="portal.html">Create your portal</a></nav>
+  </main>
+</body>
+</html>
