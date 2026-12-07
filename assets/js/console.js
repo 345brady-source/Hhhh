@@ -2443,7 +2443,7 @@
           else if (r.status === 'approved') act = `<button class="cs-btn cs-btn-small" type="button" data-action="req-funded" data-id="${h(r.id)}">${OPS().isOpen(o) ? 'Record funding' : 'Countersign'}</button>`;
           // Eligibility warnings (C-01): shown under the request; Approve stays as it is, the sponsor decides.
           const warn = E.diy && NS.eligibility ? NS.eligibility.flags(w, r).map((f) => `<span class="sub"><span class="iv-warn">${h(f)}</span></span>`).join('') : '';
-          return `<tr><td class="nowrap" data-label="Submitted">${date(r.submitted)}</td><td data-label="Investor">${h(inv.title)}<span class="sub">${h(inv.id)}</span></td><td data-label="Fund">${h(o.shortName || o.name)}</td><td data-label="Request">${h(reqLabel(r, o))}${warn}${repLine(r)}<span class="sub">${OPS().unsignedAgreement && OPS().unsignedAgreement(w, r) ? 'Agreement not signed' : `E-signed by ${h(r.signedBy || inv.contact)}`}</span></td><td class="nowrap" data-label="Date">${r.dealing ? date(r.dealing) : '—'}<span class="sub">${r.type === 'redemption' ? 'Dealing date' : OPS().isOpen(o) ? 'Effective' : 'Closing'}</span></td><td class="num" data-label="Amount">${est}</td><td data-label="Status">${reqStatus(r)}</td><td class="num nowrap">${act}</td></tr>`;
+          return `<tr><td class="nowrap" data-label="Submitted">${date(r.submitted)}</td><td data-label="Investor">${h(inv.title)}<span class="sub">${h(inv.id)}</span></td><td data-label="Fund">${h(o.shortName || o.name)}</td><td data-label="Request">${h(reqLabel(r, o))}${warn}${repLine(r)}${r.rep && NS.integrations && NS.integrations.repText ? `<span class="sub iv-rep-line">${h(NS.integrations.repText(w, inv, r))}</span>` : ''}<span class="sub">${OPS().unsignedAgreement && OPS().unsignedAgreement(w, r) ? 'Agreement not signed' : `E-signed by ${h(r.signedBy || inv.contact)}`}</span></td><td class="nowrap" data-label="Date">${r.dealing ? date(r.dealing) : '—'}<span class="sub">${r.type === 'redemption' ? 'Dealing date' : OPS().isOpen(o) ? 'Effective' : 'Closing'}</span></td><td class="num" data-label="Amount">${est}</td><td data-label="Status">${reqStatus(r)}</td><td class="num nowrap">${act}</td></tr>`;
         })
         .join('');
       return shell(
@@ -2465,7 +2465,7 @@
     if (r && r.type === 'subscription' && NS.integrations && NS.integrations.active(W())) {
       const inv = W().investors.find((x) => x.id === r.investorId);
       const o = W().offerings.find((x) => x.id === r.offeringId);
-      const gate = NS.integrations.subscribeGate(W(), inv, o);
+      const gate = NS.integrations.subscribeGate(W(), inv, o, r);
       if (gate && S().ui.reqOverride !== r.id) {
         S().ui.reqOverride = r.id;
         return U.toast(`${inv ? inv.title : 'This investor'} is not fully verified: ${gate.reason} Click Approve again to approve anyway.`);

@@ -589,7 +589,7 @@
       investor: Object.assign(investorData(ws, it, inv), it.existing ? { existing: onFileSummary(ws, inv, it) } : {}, it.taxRequest || it.includeTax ? { taxPrefill: taxPrefill(inv) } : {}),
       offering,
       invitation: invitationData(it),
-      verification: { connections: clone(c.connections), use: clone(c.use), rules: clone(c.rules), accreditationRequired: needsVerified },
+      verification: Object.assign({ connections: clone(c.connections), use: clone(c.use), rules: clone(c.rules), accreditationRequired: needsVerified }, it.existing && priorOf(ws, inv) ? { prior: priorOf(ws, inv) } : {}),
       esign
     };
   }
@@ -610,6 +610,18 @@
    * and whether they already hold the offering, and (D-01) their own status answers to prefill the status step: the ground on
    * their record (accBasis) and their benefit plan answers (erisa). No personal details: the account stays in this console.
    */
+  /**
+   * Plan 08-10: only where a free method is published, the dates of an investor on file's lapsed verification by a third
+   * party (the five-year method asks for it on the investor's device); the console decides again on import. null otherwise.
+   */
+  function priorOf(ws, inv) {
+    const I = IV();
+    if (!I || !I.methodsOn || !I.methodsOn().length || !inv) return null;
+    const a = I.peek(inv).accreditation || {};
+    if (a.status !== 'verified' || I.selfCertified(a) || I.accreditationValid(ws, probe(inv))) return null;
+    const d = String(a.verifiedAt || '').slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && /^\d{4}-\d{2}-\d{2}$/.test(String(a.expiresAt || '')) ? { verifiedAt: d, expiresAt: String(a.expiresAt) } : null;
+  }
   function onFileSummary(ws, inv, it) {
     const I = IV();
     const a = (I && I.peek ? I.peek(inv).accreditation : inv.verify && inv.verify.accreditation) || {};
@@ -1387,7 +1399,18 @@
       rIn.dealing = NS.ops && NS.ops.isOpen(off) ? NS.ops.subscriptionDate(made) : off.closeDate;
       if (cls) rIn.cls = cls;
       else delete rIn.cls;
-      ['decided', 'note', 'completed', 'paid', 'paidCents', 'waitingFor'].forEach((k) => delete rIn[k]);
+      ['decided', 'note', 'completed', 'paid', 'paidCents', 'waitingFor', 'repProblem'].forEach((k) => delete rIn[k]);
+      // Plan 08-10 (D-04, T-08-28): a written representation is decided here, on this console's own records (the investor's
+      // device is not trusted to decide). One that does not hold stays on the request as the investor's statement, marked
+      // for the sponsor's review; it is never accepted automatically (subscribeGate and the sweep refuse it).
+      if (rIn.rep !== undefined) {
+        const okRep = I && I.representationOk && rIn.rep && typeof rIn.rep === 'object' ? I.representationOk(ws, inv, off, rIn) : '';
+        if (okRep) audit(ws, 'Written representation recorded', `${inv.title || inv.id}: ${I.repText(ws, inv, rIn)}`, off.id, rIn.id);
+        else {
+          rIn.repProblem = 'needs your review: the written representation does not meet the conditions on this portal’s records';
+          audit(ws, 'Written representation needs your review', `${inv.title || inv.id}: the written representation on subscription ${rIn.id} does not meet the conditions on this portal’s records; it is not accepted automatically`, off.id, rIn.id);
+        }
+      }
     }
     if (dropped) it.requestDropped = dropped;
     else delete it.requestDropped;
@@ -1712,9 +1735,9 @@
       const o = offOf(ws, r.offeringId);
       if (!inv || !o) return;
       // probe(): checking the gate must not leave a blank verification record on a legacy investor (it would hold them for good).
-      const gate = IV().subscribeGate(ws, probe(inv), o);
+      const gate = IV().subscribeGate(ws, probe(inv), o, r);
       const st = IV().status(ws, inv);
-      if (gate || st.key !== 'approved') {
+      if (gate || (st.key !== 'approved' && !(r.rep && IV().representationOk(ws, probe(inv), o, r)))) {
         if (!r.waitingFor) {
           // An approved investor held at the gate is waiting on their accreditation (one to start, or one submitted and under
           // review): integrations.js subscribeGate asks about the decision first.

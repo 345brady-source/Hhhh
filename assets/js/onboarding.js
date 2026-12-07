@@ -1001,7 +1001,7 @@
     const ex = sv.existing === true ? (si.existing && typeof si.existing === 'object' ? si.existing : {}) : null;
     const until = ex && /^\d{4}-\d{2}-\d{2}$/.test(String(ex.accreditedUntil || '')) ? String(ex.accreditedUntil) : '';
     const onFile = ex
-      ? { identity: { status: 'passed', onFile: true }, aml: { status: 'clear', onFile: true }, accreditation: ex.accredited === true ? { status: 'verified', expiresAt: until, onFile: true } : { status: 'not_started' }, decision: { status: 'approved', at: nowIso(), onFile: true } }
+      ? { identity: { status: 'passed', onFile: true }, aml: { status: 'clear', onFile: true }, accreditation: ex.accredited === true ? { status: 'verified', expiresAt: until, onFile: true } : priorOf(snap.verification) || { status: 'not_started' }, decision: { status: 'approved', at: nowIso(), onFile: true } }
       : null;
     // D-01: their own status answers on file (the ground on their record, their benefit plan answers) prefill the status step.
     const exBasis = ex && typeof ex.accBasis === 'string' ? str(ex.accBasis, 300) : '';
@@ -1067,6 +1067,15 @@
    * so too, so the checks run on this device (a self-certification's status, the approval) agree with the steps it shows. The
    * console decides again on import with its own rules.
    */
+  /**
+   * Plan 08-10: where a free method is published, the lapsed verification by a third party the console reported (its date
+   * only), so the five-year method can be offered on this device; the console decides again on import. null otherwise.
+   */
+  function priorOf(v) {
+    const p = v && v.prior && typeof v.prior === 'object' ? v.prior : null;
+    if (!p || !NS.integrations || !NS.integrations.methodsOn || !NS.integrations.methodsOn().length || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.verifiedAt || '')) || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.expiresAt || '')) || p.expiresAt >= NS.dates.today()) return null;
+    return { status: 'verified', verifiedAt: String(p.verifiedAt), expiresAt: String(p.expiresAt), connection: 'prior', via: 'Previous verification', onFile: true };
+  }
   function alignAccreditation(ws) {
     const I = NS.integrations;
     if (!isRemote(ws) || !I || !ws.integrations || !ws.integrations.rules || ws.invite.accRequired === true) return;
@@ -1187,6 +1196,49 @@
     if (isRemote(c.ws)) return forOffering || c.ws.invite.accRequired === true;
     return forOffering || NS.integrations.needsAccreditation(c.ws, c.inv);
   }
+  /**
+   * Plan 08-10 (D-04, D-30): the free accreditation methods, switched off unless the page where the portal is published lists
+   * them and the firm's rule is on (integrations.js decides). The subscription this flow makes: the commitment and class the
+   * invitation set (the investor's own amount is asked later, so the high-minimum method needs the invitation's).
+   */
+  const repSub = (c) => ({ cents: c.req ? c.req.cents : c.it.cents > 0 ? c.it.cents : 0, cls: c.req ? c.req.cls : c.it.cls || ob().d.cls || '', holds: !!c.it.holds });
+  /** The method that applies here ('' when none is on, the step is not this flow's subscription, or a check already did). */
+  function repBasis(c) {
+    const I = IV();
+    if (!I || !I.methodsOn || !I.methodsOn().length || !c.off || c.req || c.it.reverify || c.it.taxRequest || c.it.coSign) return '';
+    if (!accVerifiedFor(c) || I.canContinue(c.ws, c.inv, 'accreditation')) return '';
+    return I.repBases(c.ws, c.inv, c.off, repSub(c))[0] || '';
+  }
+  /** The representation made on this flow, still good for the subscription it will make. */
+  function repGood(c) {
+    const I = IV();
+    if (!I || !I.representationOk || !c.fl.rep || !c.off) return false;
+    const s = repSub(c);
+    return !!I.representationOk(c.ws, c.inv, c.off, { rep: c.fl.rep, offeringId: c.off.id, cents: s.cents, cls: s.cls }, { holds: s.holds });
+  }
+  /** "Confirm in writing", beside the existing way to verify: offered, never required (D-30). */
+  function repBlock(c) {
+    const basis = repBasis(c);
+    if (!basis) return '';
+    if (repGood(c)) return `<div class="iv-panel field-wide" id="iv-rep"><div class="iv-row"><strong>Confirmed in writing</strong></div><p class="hint">${c.fl.rep.words.map((w) => h(w)).join(' ')}</p><p class="hint">Typed name: ${h(c.fl.rep.name)}. For this subscription only.</p></div>`;
+    const d = ob().d;
+    const words = IV().FREE.words[basis];
+    const lede = basis === 'five-year' ? `You were verified as an accredited investor on ${h(U.date(String(IV().peek(c.inv).accreditation.verifiedAt || '').slice(0, 10), 'long'))}. Instead of verifying again, you can confirm your status in writing for this subscription.` : 'For this minimum investment, you can confirm your status in writing for this subscription instead of a verification.';
+    return `<div class="iv-panel field-wide" id="iv-rep">
+      <div class="iv-row"><strong>Confirm in writing</strong></div>
+      <p class="hint">${lede}</p>
+      ${words.map((w, i) => `<label class="check field-wide" for="ob-repW${i}"><input id="ob-repW${i}" type="checkbox" data-bind="ob:repW${i}"${d[`repW${i}`] ? ' checked' : ''}><span>${h(w)}</span></label>`).join('')}${err('repWords')}
+      <label class="field field-wide" for="ob-repName"><span>Type your full name</span><input id="ob-repName" type="text" autocomplete="off" data-bind="ob:repName" value="${h(d.repName || '')}"${ob().errors.repName ? ' aria-invalid="true" aria-describedby="err-repName"' : ''}>${err('repName')}</label>
+      <button class="btn" type="button" data-action="ivf-rep">Confirm in writing</button>
+    </div>`;
+  }
+  /** The block goes after the step's verification panel (before the step's own statement). */
+  const repBlockIn = (c, html) => {
+    const b = repBlock(c);
+    if (!b) return html;
+    const at = html.indexOf('<label class="check field-wide" for="ob-accAttest"');
+    return at < 0 ? html + b : html.slice(0, at) + b + html.slice(at);
+  };
   /** Why the verification is asked for, for its wording: '506c' when the invited offering is Rule 506(c), otherwise 'rules'. */
   const accWhy = (c) => (c.off && /506\(c\)/.test((c.off.structure || {}).exemption || '') ? '506c' : 'rules');
   /**
@@ -2751,7 +2803,7 @@
     if (key === 'identity' && IV() && !IV().canContinue(c.ws, c.inv, 'identity')) e.ivIdentity = 'Complete the identity check to continue.';
     if (key === 'accreditation') {
       if (accVerifiedFor(c)) {
-        if (!IV().canContinue(c.ws, c.inv, 'accreditation') || (c.it.reverify && !reverifyFresh(c))) e.ivAccreditation = 'Complete the accreditation check to continue.';
+        if (!(IV().canContinue(c.ws, c.inv, 'accreditation') || (!c.it.reverify && repGood(c))) || (c.it.reverify && !reverifyFresh(c))) e.ivAccreditation = 'Complete the accreditation check to continue.';
       } else if (!d.accBasis) e.accBasis = 'Select the basis that applies.';
       if (!d.accAttest) e.accAttest = 'Confirm the statement to continue.';
     }
@@ -2973,6 +3025,9 @@
       const r = NS.ops.submitSubscription(ws, i, o, { cents, signature: tplReady(c) ? i.contact : d.subSig.trim(), cls: cls ? cls.id : '', embedded: true, additional: holds(c) });
       if (r) {
         r.qual = qualFrom(c, d);
+        // Plan 08-10: a representation made on this flow goes on this request only, if it still holds for it.
+        if (fl.rep && IV() && IV().representationOk && IV().representationOk(ws, i, o, { rep: fl.rep, offeringId: o.id, cents: r.cents, cls: r.cls }, { holds: !!c.it.holds })) r.rep = JSON.parse(JSON.stringify(fl.rep));
+        delete fl.rep;
         fl.requestId = r.id;
         if (r.envelopeId) fl.envelopeId = r.envelopeId;
       }
@@ -3496,7 +3551,7 @@
       const list = steps.map((s, i) => `<li class="${i < n || (key === 'done' && c.fl.completedAt) ? 'done' : i === n ? 'current' : ''}"${i === n ? ' aria-current="step"' : ''}><span class="ob-num">${i < n || (key === 'done' && c.fl.completedAt) ? icon('check') : i + 1}</span><span>${h(stepLabel(c, s))}</span></li>`).join('');
       const progress = `<div class="ivf-progress"><p class="ob-count">Step ${n + 1} of ${steps.length}<span class="ivf-count-label">: ${h(stepLabel(c, key))}</span></p><div class="ivf-bar" role="progressbar" aria-label="Account setup progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${n + 1}" aria-valuetext="Step ${n + 1} of ${steps.length}: ${h(stepLabel(c, key))}"><span style="width:${(((n + 1) / steps.length) * 100).toFixed(1)}%"></span></div></div>`;
       const taxEnv = key === 'tax' ? taxSignEnv(c) : null;
-      const body = taxEnv ? fTaxSign(c, taxEnv) : { welcome: fWelcome, login: fLogin, profile: fProfile, identity: fIdentity, status: fStatus, accreditation: () => stepAccreditation(accVerifiedFor(c), { why: accWhy(c) }).replace(/^\s*<h1>[^<]*<\/h1>\s*<p class="lede">[\s\S]*?<\/p>/, () => ivfH1(h(stepLabel(c, 'accreditation'))) + (c.fl.accLate ? `<p class="meta ivf-why">${lateNote(c)}</p>` : '') + reverifyNote(c)), tax: fTax, payment: () => stepPayment().replace(/^\s*<h1>/, '<h1 tabindex="-1">'), subscribe: fSubscribe, agreement: fAgreement, done: fDone }[key](c);
+      const body = taxEnv ? fTaxSign(c, taxEnv) : { welcome: fWelcome, login: fLogin, profile: fProfile, identity: fIdentity, status: fStatus, accreditation: () => repBlockIn(c, stepAccreditation(accVerifiedFor(c), { why: accWhy(c) }).replace(/^\s*<h1>[^<]*<\/h1>\s*<p class="lede">[\s\S]*?<\/p>/, () => ivfH1(h(stepLabel(c, 'accreditation'))) + (c.fl.accLate ? `<p class="meta ivf-why">${lateNote(c)}</p>` : '') + reverifyNote(c))), tax: fTax, payment: () => stepPayment().replace(/^\s*<h1>/, '<h1 tabindex="-1">'), subscribe: fSubscribe, agreement: fAgreement, done: fDone }[key](c);
       // the upload view (plan 06-21): Back returns to the tax answers, not to the step before
       const upView = key === 'tax' && c.fl.taxView === 'upload';
       // A tax-form request (plan 06-26) is opened from the portal and starts on its tax step (or Welcome): Back on that first
@@ -3618,6 +3673,29 @@
     if (at === 'done') completeFlow(fctx());
   };
   // D-09: the one plain line correcting the investor type the sponsor chose (U.S. person or not) for the tax form.
+  /** Plan 08-10: the investor confirms the method's sentences with their typed name; stored for this flow's request only. */
+  NS.actions['ivf-rep'] = () => {
+    const c = fctx();
+    const o = ob();
+    if (!c || o.busy) return;
+    const basis = repBasis(c);
+    if (!basis) return;
+    const words = IV().FREE.words[basis];
+    const e = {};
+    if (words.some((w, i) => !o.d[`repW${i}`])) e.repWords = words.length > 1 ? 'Confirm both statements to continue.' : 'Confirm the statement to continue.';
+    if (!String(o.d.repName || '').trim()) e.repName = 'Type your full name to confirm.';
+    o.errors = e;
+    if (!Object.keys(e).length) {
+      const a = IV().peek(c.inv).accreditation;
+      c.fl.rep = { basis, offeringId: c.off.id, words: words.slice(), name: String(o.d.repName).trim().slice(0, 200), at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
+      if (basis === 'five-year') c.fl.rep.prev = String(a.verifiedAt || '').slice(0, 10);
+      if (NS.audit) NS.audit.log(c.ws, { action: 'Written representation made', record: c.inv.id, fund: c.off.id, detail: `${c.inv.title}: ${basis === 'five-year' ? 'previously verified investor' : 'high minimum investment'}; typed name ${c.fl.rep.name}`, actor: `${c.inv.title} (investor)` });
+      NS.app.save(true);
+    }
+    NS.app.render();
+    const f = document.getElementById(e.repWords ? 'ob-repW0' : e.repName ? 'ob-repName' : 'iv-rep');
+    if (f && f.focus) f.focus();
+  };
   NS.actions['ivf-taxwho'] = () => {
     const c = fctx();
     const o = ob();
