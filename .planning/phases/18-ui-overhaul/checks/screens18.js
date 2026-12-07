@@ -327,7 +327,8 @@ function line(part, key, res) {
  * by data-action or id }, { fill: [selector, value] }; {inv}, {invited}, {raising}, {plain}, {newInv}, {it}, {draft},
  * {conn}, {wireInv}, {nocInv}, {room}, {prospect}, {roomDoc}, {thread}, {red}, {redWire} are the ids the setups leave). The rows run in this order in one session per edition and size (rows marked early
  * first, on the sample as it is; then the agreement state of P6 setupPortal); each dialog is recorded (root = the open
- * dialog) and closed by its X.
+ * dialog) and closed by its X. A served row { file, nth, what, served: { check, part, words } } is counted with the call sites
+ * and not walked: same-screens.js checks that the check file defines the part and that the part's source holds the words.
  */
 const D = (file, nth, line, what, editions, setup, open) => ({ file, nth, line, what, editions, setup, open });
 const DIALOGS = [
@@ -374,12 +375,16 @@ const DIALOGS = [
   D('ach-ui.js', 1, 341, 'Confirm match (a return entered by hand, found by investor, amount and date)', ['diy'], 'returnByHand', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-confirm"]' }]),
   D('ach-ui.js', 3, 405, 'Pay by check (a returned payment under Owed again)', ['diy'], 'returnedLine', [{ route: 'console-distributions' }, { press: '#ar-owed [data-action="ar-repay-check"]' }]),
   D('ach-ui.js', 2, 371, 'Reject the bank change (a change waiting for an admin)', ['diy'], 'bankChange', [{ route: 'console-distributions' }, { press: '#ar-pending [data-action="ar-noc-no"][data-id="{nocInv}"]' }]),
-  D('dataroom-ui.js', 1, 800, 'A data room document (the prospect\'s room page, Open as this prospect)', ['diy'], 'roomDoc', [{ route: 'console-dataroom' }, { press: '[data-action="dr-room"][data-id="{room}"]' }, { press: '[data-action="dr-as"][data-id="{prospect}"]' }, { press: '[data-action="dr-doc-open"][data-id="{roomDoc}"]' }]),
+  D('dataroom-ui.js', 3, 1333, 'A data room document (the prospect\'s room page, Open as this prospect)', ['diy'], 'roomDoc', [{ route: 'console-dataroom' }, { press: '[data-action="dr-room"][data-id="{room}"]' }, { press: '[data-action="dr-as"][data-id="{prospect}"]' }, { press: '[data-action="dr-doc-open"][data-id="{roomDoc}"]' }]),
   D('inbox-ui.js', 1, 571, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
   D('inbox-ui.js', 2, 578, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
   D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
   D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
-  D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }])
+  D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }]),
+  // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
+  // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
+  { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
+  { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } }
 ];
 
 module.exports = { normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

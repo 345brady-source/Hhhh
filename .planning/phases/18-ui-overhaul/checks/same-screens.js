@@ -540,6 +540,39 @@ function dialogSites() {
   const calls = perFile.reduce((a, x) => a + x.calls, 0);
   return { calls, rows: S18.DIALOGS.length, perFile };
 }
+/**
+ * A served row: { file, nth, what, served: { check, part, words } }. ok when the call site exists, every word (the dialog's
+ * title or button text) is in the call site's file, the check file exists, its runParts table names the part, and the
+ * part's function source holds every word.
+ */
+function servedRowCheck(r) {
+  const s = r.served || {};
+  const words = Array.isArray(s.words) ? s.words.filter(Boolean) : [];
+  if (!words.length) return { ok: false, why: 'the row names none of the dialog\'s words' };
+  const site = path.join(X.ROOT, 'assets/js', r.file);
+  if (!fs.existsSync(site)) return { ok: false, why: `no file assets/js/${r.file}` };
+  const siteText = fs.readFileSync(site, 'utf8');
+  if (siteText.split('U.dialog(').length - 1 < r.nth) return { ok: false, why: `assets/js/${r.file} has fewer than ${r.nth} U.dialog( calls` };
+  const notAtSite = words.filter((w) => siteText.indexOf(w) < 0);
+  if (notAtSite.length) return { ok: false, why: `assets/js/${r.file} does not hold ${JSON.stringify(notAtSite)}` };
+  const file = path.join(X.ROOT, String(s.check || ''));
+  if (!s.check || !fs.existsSync(file) || !fs.statSync(file).isFile()) return { ok: false, why: `no check file ${s.check}` };
+  const src = fs.readFileSync(file, 'utf8');
+  const at = src.lastIndexOf('runParts(');
+  if (at < 0) return { ok: false, why: `${s.check} has no runParts table` };
+  const table = src.slice(at, src.indexOf('}', at) + 1);
+  const key = String(s.part || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp(`(?:^|[{,\\s])(?:'${key}'|"${key}"|${key})\\s*(?::\\s*([A-Za-z_$][\\w$]*)|(?=[,}\\s]))`).exec(table);
+  if (!s.part || !m) return { ok: false, why: `${s.check} defines no part ${s.part}` };
+  const fn = m[1] || s.part;
+  const start = src.search(new RegExp(`(?:async\\s+)?function\\s+${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+  if (start < 0) return { ok: false, why: `${s.check} has no function ${fn} for part ${s.part}` };
+  const end = src.indexOf('\n}\n', start);
+  const body = src.slice(start, end < 0 ? src.length : end + 2);
+  const missing = words.filter((w) => body.indexOf(w) < 0);
+  if (missing.length) return { ok: false, why: `part ${s.part} (${fn}) does not mention ${JSON.stringify(missing)}` };
+  return { ok: true };
+}
 const fillIds = (s, c) => String(s).replace(/\{(\w+)\}/g, (m, k) => (c[k] === undefined ? m : c[k]));
 const dlgOpen = (W) => ev(W, () => !!(document.getElementById('dlg') || {}).open);
 async function closeByX(W) {
@@ -1055,7 +1088,7 @@ function dialogsWalk(edition, only) {
       const c = W.ctx;
       await T.sample(W.fr, { role: edition === 'managed' ? 'staff' : 'admin' });
       Object.assign(c, await sampleIds(W));
-      const rows = S18.DIALOGS.filter((r) => r.editions.indexOf(edition) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
+      const rows = S18.DIALOGS.filter((r) => !r.served && r.editions.indexOf(edition) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
       // rows marked early run on the sample as it is, before the agreement state (the NACHA file needs the sample's own
       // offerings as they are); then the agreement state every other row starts from
       const order = rows.filter((r) => r.early).concat([null], rows.filter((r) => !r.early));
@@ -1103,14 +1136,19 @@ async function dialogsPart(check, S, size, only) {
   check(`the DIALOGS table names every call site: ${d.rows} rows for ${d.calls} call sites`, d.rows === d.calls && !without.length && !extra.length, { without, extra });
   if (without.length) check(`call sites without a row: ${without.reduce((a, x) => a + x.calls - x.rows, 0)}`, false, without.map((x) => `${x.file}: ${x.calls} calls, ${x.rows} rows`));
   d.perFile.forEach((x) => console.log(`NOTE ${part} ${x.file}: ${x.calls} U.dialog( call${x.calls === 1 ? '' : 's'} at line${x.calls === 1 ? '' : 's'} ${x.lines.join(', ')}; ${x.rows} row${x.rows === 1 ? '' : 's'}`));
+  // a row opened only with a server names the server-backed check part that opens it (screens18.js served rows)
+  S18.DIALOGS.filter((r) => r.served).forEach((r) => {
+    const v = servedRowCheck(r);
+    check(`served row ${r.file}#${r.nth} (${r.what}): ${r.served.check} part ${r.served.part} opens it${v.ok ? '' : `: ${v.why}`}`, v.ok);
+  });
   if (!S18.DIALOGS.length) return;
   const out = [];
   for (const ed of ['diy', 'managed']) {
-    if (!S18.DIALOGS.some((r) => r.editions.indexOf(ed) >= 0)) continue;
+    if (!S18.DIALOGS.some((r) => !r.served && r.editions.indexOf(ed) >= 0)) continue;
     out.push(...(await sameWalk(check, S, part, size, [dialogsWalk(ed, only)], { min: 1 })));
   }
   // every row on every edition it names was opened and recorded on both trees
-  const want = S18.DIALOGS.filter((r) => !only || only.indexOf(`${r.file}#${r.nth}`) >= 0).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
+  const want = S18.DIALOGS.filter((r) => !r.served && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
   const seen = out.filter((x) => x.res.ok).map((x) => x.key);
   const missing = want.filter((k) => seen.indexOf(k) < 0);
   check(`every DIALOGS row was recorded and is the same on every edition it names (${want.length - missing.length} of ${want.length} row x edition at ${size})`, !missing.length, missing.slice(0, 12));
