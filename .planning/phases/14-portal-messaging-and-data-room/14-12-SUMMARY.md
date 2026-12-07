@@ -18,6 +18,10 @@ Nothing here is ready until the owner has checked it on his phone.
 
 ## Failures first
 
+**Update after the orchestrator's review:** failures 2 and 4 below are fixed on this branch (section "Fixes outside the
+plan"). Still open: failure 1 (full gate not run, by order); the checks of other phases that share invitations.js,
+esign.js, inbox.js and app.js were NOT run; WebKit NOT RUN.
+
 1. **Task 3's verify fails as written: the full gate14.sh was not run** (orchestrator's standing order). `gate.txt` does
    not exist, so the command exits non-zero. Every step it greps for was run on its own, on the tree with the latest main
    merged in (Evidence): ROOM SERVER FLOW 6/6, DATAROOM FLOW 8/8, NDA ESIGN 5/5, server 669/669. The other phases' checks
@@ -43,6 +47,46 @@ Nothing here is ready until the owner has checked it on his phone.
      investor overview: app.js reads the route before the page's script exists, and inbox.js's loader draws again without
      reading the address again. The check reaches the page through the console as a person does.
 5. **WebKit NOT RUN**: the phone is Chromium at 390x844 with touch (orchestrator decision, as 15-06 and 15-18).
+
+## Fixes outside the plan (orchestrator's order after review; each RED first)
+
+RED (red-3.txt, then red-3b.txt after fix 3, run on tracer and esign):
+```
+FAIL tracer a direct load of #console-dataroom shows Staff the Data room page (not the investor overview) :: HR Harbor Ridge Home Investments …
+FAIL esign Staff’s console opens the Data room page from the server :: HR Harbor Ridge Home Investments …
+ROOM SERVER FLOW: FAIL (parts run: 2) - tracer, esign
+--- after fix 3 ---
+FAIL tracer the merged record is saved to the server’s workspace :: 0
+FAIL esign the consent screen names the prospect's own email: 'signing as Prospect One <prospect.one@example.com>' :: signing as Prospect One <>
+FAIL esign the paper-copy sentence names the firm and its support email: 'from Harbor Ridge Capital at ir@harborridge.example.' :: … from Harbor Ridge Capital at . …
+FAIL esign the console’s row shows 'NDA signed <date>' :: … NDA not agreed …
+ROOM SERVER FLOW: FAIL (parts run: 2) - tracer, esign
+```
+1. **The blanks on the phone's e-sign consent screen** (failure 2): `server/lib/dataroom.mjs` roomView (GET /v1/room)
+   now answers `firm: { name, supportEmail }` and `prospect: { email }` (the prospect's own). The phone puts them into the
+   in-memory signing workspace. `assets/js/esign.js` line 2756, the paper-copy sentence, now leaves out " at <email>" when
+   the firm has none: the wording onboarding.js:1732's consent screen already uses (no new words). The screen now reads
+   "signing as Prospect One <prospect.one@example.com>" and "from Harbor Ridge Capital at ir@harborridge.example."
+   (screenshot room-server-phone-esign-consent.png). Not tested: the firm-without-support-email case (proved by reading
+   the code only).
+2. **invitations.js rules() wrote ws.invitationRules on read** (failure 4a): it now returns the defaults without writing.
+   The only writer, the Invitations page's 'Accept automatically' switch, writes the whole rules object. No code needed
+   the write on read. The check's Owner no longer stores any rules; the tracer checks the stored workspace has none, that
+   Staff's first save is stored (version up, holds the room) and that the merged record is saved later.
+3. **A direct load of #console-dataroom** (failure 4b): inbox.js's loader now reads the address again when a part it
+   loaded registers the page that address names (route and param set), then draws. The check now loads
+   '/#console-dataroom' directly in every served part.
+
+Files outside the plan's list changed by these fixes: server/lib/dataroom.mjs, assets/js/esign.js, assets/js/invitations.js,
+assets/js/inbox.js. Server tests stay at the base count (no test added or removed).
+
+Rerun after merging the newest main (b7ecb9bc), exec-14-12/final2:
+- `DATAROOM MODEL: PASS (cases run: 15)`
+- `ROOM SERVER FLOW: PASS (parts run: 6)`
+- `DATAROOM FLOW: PASS (parts run: 8)`
+- `NDA ESIGN: PASS (parts run: 5)` (P14_BASE = 14-07's base dee9a266)
+- `MESSAGES FLOW: PASS (parts run: 7)` (P14_BASE = newest main b7ecb9bc: the managed edition equals main's)
+- server: `# tests 675`, `# pass 675`, `# fail 0` (main's count is 675 after 15-20; this branch adds none)
 
 ## Verify lines (verbatim)
 
