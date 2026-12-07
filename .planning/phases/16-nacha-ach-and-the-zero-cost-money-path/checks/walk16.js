@@ -481,8 +481,9 @@ const parts = {
     fr = await moveClock(A, pay, 'investor', { investor: wireInv });
     await go(fr, 'distributions', 'tbody');
     const row = await rowOf(fr, pay);
-    check(`the investor’s Distributions reads "Paid by wire to the account ending ${IBAN.slice(-4)}"`, row.indexOf(`Paid by wire to the account ending ${IBAN.slice(-4)}`) >= 0, row);
-    await screen(fr, `The foreign investor’s Distributions: the ${longDay(pay)} payment reads “Paid by wire to the account ending ${IBAN.slice(-4)}”.`);
+    const head = await fr.evaluate(() => (document.querySelector('#main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 600));
+    check(`the investor’s Distributions page reads "Paid by wire to the account ending ${IBAN.slice(-4)}" and the ${longDay(pay)} row reads "Paid"`, head.indexOf(`Paid by wire to the account ending ${IBAN.slice(-4)}`) >= 0 && / Paid$/.test(row), { head: head.slice(0, 160), row });
+    await screen(fr, `The foreign investor’s Distributions on ${longDay(pay)}: the page reads “Paid by wire to the account ending ${IBAN.slice(-4)}”; the ${longDay(pay)} row reads “Paid”.`);
     // 8. Pellbrook: a redemption paid by its file on Requests, recorded "by ACH"
     await firm2(fr, 'admin');
     const q = await T.ws(
