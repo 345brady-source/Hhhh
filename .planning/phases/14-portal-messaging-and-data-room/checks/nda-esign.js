@@ -243,6 +243,79 @@ async function signInRoom(check, fr, tag) {
   await fr.waitForTimeout(300);
 }
 
+/** The base tree: P14_BASE, else this plan's base commit (exec-14-07/base-commit.txt) unpacked into a folder removed at exit. */
+function baseTree() {
+  if (process.env.P14_BASE) return process.env.P14_BASE;
+  const { execSync } = require('child_process');
+  const file = path.join(Lib.SCRATCH, 'exec-14-07', 'base-commit.txt');
+  if (!fs.existsSync(file)) throw new Error('set P14_BASE (the base tree) or write exec-14-07/base-commit.txt');
+  const commit = fs.readFileSync(file, 'utf8').trim();
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'p14-base-'));
+  process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+  execSync(`git archive ${commit} | tar -x -C ${dir}`, { cwd: Lib.ROOT, stdio: 'ignore', shell: '/bin/bash' });
+  return dir;
+}
+/** A server for another tree, as P6/lib.js serves this one. */
+function serveDir(root) {
+  const http = require('http');
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+  const server = http.createServer((req, res) => {
+    const p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    if (!p.startsWith(root + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(p).pipe(res);
+  });
+  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+}
+/** One tree's page at 1280x800 with the sample as admin (the clock fixed), and the page's frame. */
+async function openTree(S, origin, page) {
+  const A = await Lib.open(Object.assign({}, S, { origin }), { context: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } });
+  await A.page.addInitScript(() => {
+    const R = Date;
+    const fixed = new R(2026, 11, 7, 12, 0, 0).getTime();
+    class D extends R {
+      constructor(...a) {
+        if (a.length) super(...a);
+        else super(fixed);
+      }
+      static now() {
+        return fixed;
+      }
+    }
+    window.Date = D;
+  });
+  await A.page.goto(`${origin}/${page}`);
+  const fr = A.page.mainFrame();
+  await fr.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
+  return { A, fr };
+}
+/** The sign-up link dialog of offering 0 set to `exemption` and raising: the dialog's markup with this page's origin as ORIGIN. */
+async function signupDialog(S, origin, exemption) {
+  const { A, fr } = await openTree(S, origin, 'diy.html');
+  await T.sample(fr, { role: 'admin' });
+  await fr.waitForTimeout(300);
+  const id = await T.ws(
+    fr,
+    (w, ex) => {
+      const o = w.offerings[0];
+      o.structure = Object.assign({}, o.structure || {}, { exemption: ex });
+      o.status = 'Raising';
+      return o.id;
+    },
+    exemption
+  );
+  await T.go(fr, `console-offering-${id}`, `[data-action="join-link"][data-id="${id}"]`);
+  await T.press(fr, `[data-action="join-link"][data-id="${id}"]`);
+  await fr.waitForSelector('#dlg[open] #join-url', { timeout: 10000 });
+  const out = await fr.evaluate(() => ({ html: document.getElementById('dlg').innerHTML.split(location.origin).join('ORIGIN'), text: document.querySelector('#dlg .hint').innerText }));
+  out.errors = A.errors.slice();
+  await A.context.close();
+  return out;
+}
+
 const parts = {
   async template({ check, S }) {
     const { A, fr, off } = await start(check, S, 'desktop', 'Rule 506(c)');
@@ -318,6 +391,62 @@ const parts = {
     check('NS.dataroom.verify is ok', ok.ok === true, ok);
     await T.quiet(check, A, fr);
     await A.context.close();
+  },
+
+  async noinvestor({ check, S }) {
+    const X = await esignRoom(check, S, 'desktop');
+    const { A, fr, pid, roomId } = X;
+    await asProspect(fr, pid);
+    await signInRoom(check, fr, '1280x800');
+    const env = await fr.evaluate((r) => {
+      const e = window.CVPortal.state.ws.envelopes.find((x) => x.room && x.room.id === r);
+      return { id: e.id, title: e.title, status: e.status, signedDocId: e.signedDocId };
+    }, roomId);
+    check('the envelope is completed', env.status === 'completed', env);
+    const now = await X.register();
+    check('ws.investors, every position, the investors\' documents and every 506(b) count are byte-identical to before the room existed', now === X.before, { now: now.length, before: X.before.length });
+    const loose = await fr.evaluate((e) => (window.CVPortal.state.ws.docs || []).filter((d) => d.envelopeId === e.id || d.id === e.signedDocId).length, env);
+    check('no document entry of any kind points at the envelope or its signed copy', loose === 0, loose);
+    const ids = await fr.evaluate(() => window.CVPortal.state.ws.investors.map((i) => i.id));
+    const listed = [];
+    for (const id of ids) {
+      await T.asInvestor(fr, id);
+      await T.go(fr, 'documents', '.pt-main');
+      const t = await T.text(fr, '#view');
+      if (/Mutual NDA|Mutual_NDA/.test(t)) listed.push(id);
+    }
+    check(`no investor's Documents page lists the NDA (${ids.length} investors)`, ids.length > 0 && listed.length === 0, listed);
+    await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      NS.state.viewer = null;
+    });
+    await T.go(fr, 'console-esign', '.cs-nav');
+    const page = await T.text(fr, '#view');
+    check('the E-sign page lists the envelope under its title', page.indexOf(env.title) >= 0 && (await fr.locator(`a[href="#console-envelope-${env.id}"], [data-id="${env.id}"]`).count()) >= 1, page.slice(0, 400));
+    await T.go(fr, `console-envelope-${env.id}`, '.cs-nav');
+    const one = await T.text(fr, '#view');
+    check("the envelope's page shows the prospect as the signer, as a prospect", /Prospect One/.test(one) && /Prospect\b/.test(one.replace(/Prospect One/g, '')) && /Completed/i.test(one), one.slice(0, 500));
+    await T.quiet(check, A, fr);
+    await A.context.close();
+  },
+
+  async signup({ check, S }) {
+    const b = await signupDialog(S, S.origin, 'Rule 506(b)');
+    check('506(b): the hint tells the firm to send the link only to people it already knows, by personal email', b.text.indexOf('Send this link only to people your firm already knows, by personal email.') >= 0, b.text);
+    check('506(b): the hint says not to post it publicly (general solicitation) and names the data room', b.text.indexOf('Do not post it publicly: for a Rule 506(b) offering that would be general solicitation.') >= 0 && b.text.indexOf('For prospects, a data room gives each person their own link.') >= 0, b.text);
+    check("506(b): the hint is marked 'To be confirmed' and keeps the verification sentence", /To be confirmed/.test(b.text) && /Prospective investors create an account, are verified automatically/.test(b.text), b.text);
+    check("506(b): the dialog has no 'website' wording", !/website/i.test(b.html), b.text);
+    check('506(b): no script error', b.errors.length === 0, b.errors);
+    const base = baseTree();
+    const server = await serveDir(base);
+    try {
+      const was = await signupDialog(S, `http://127.0.0.1:${server.address().port}`, 'Rule 506(c)');
+      const now = await signupDialog(S, S.origin, 'Rule 506(c)');
+      check("506(c): the dialog's markup equals the base tree's byte for byte", now.html === was.html && now.html.length > 200, { now: now.text, was: was.text });
+      check('506(c): no script error on either tree', now.errors.length === 0 && was.errors.length === 0, now.errors.concat(was.errors));
+    } finally {
+      server.close();
+    }
   }
 };
 
