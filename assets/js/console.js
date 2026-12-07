@@ -144,6 +144,8 @@
     return NS.nacha.abaValid(a.odfiRouting) && NS.nacha.abaValid(a.destinationRouting || a.odfiRouting) && /^.{10}$/.test(a.companyId || '') && !!a.companyName && !!a.immediateOrigin;
   }
   function payLabel(inv) {
+    // plan 16-09 (AC-12): a foreign investor paid by international wire, by the last four of the IBAN or account
+    if (inv.payment && inv.payment.method === 'wire') return `International wire ••${h(NS.achRecord.wireMasked(inv).ending)}`;
     const b = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
     return b ? `ACH · ${b.type === 'savings' ? 'Savings' : 'Checking'} ••${h(U.last4(b.account))}` : 'Check';
   }
@@ -1173,6 +1175,23 @@
     const t = f.trimEnd();
     return l.slice(0, 12) + '*'.repeat(Math.max(0, t.length - 4)) + t.slice(-4) + f.slice(t.length) + l.slice(29);
   }
+  /**
+   * The net each investor of the draft is paid (plan 16-09). A file built again for a recorded run pays the net amounts
+   * stored on it; a new draft pays each investor the net of the confirmed tax withheld lines (plan 10-07). A line with
+   * nothing left to pay has no row.
+   */
+  function fileRows(d) {
+    const run = d.fromRun ? W().runs.find((x) => x.id === d.fromRun && Array.isArray(x.lines) && !x.cancelled) : null;
+    if (run) return NS.data.runRows(W(), run).map((x) => ({ investor: x.investor, cents: x.netCents })).filter((r) => r.cents > 0);
+    const cut = distWithheldCents(d) || {};
+    return draftAlloc(d)
+      .map((r) => ({ investor: r.investor, cents: r.cents - (cut[r.investor.id] || 0) }))
+      .filter((r) => r.cents > 0);
+  }
+  /** Who the draft's file pays on its date and who is held from it, with the reason (NS.achRecord.fileEntries, 16-07). */
+  const filePayees = (d) => AR().fileEntries(W(), fileRows(d), { today: today(), effective: d.date });
+  /** The file header's banks, from the tenant's ACH origination settings. */
+  const fileOrigin = (t) => ({ destinationRouting: t.ach.destinationRouting || t.ach.odfiRouting, destinationName: t.ach.destinationName || t.ach.odfiName, immediateOrigin: t.ach.immediateOrigin, originName: t.ach.originName || t.legalName, odfiRouting: t.ach.odfiRouting });
   function buildFile(d) {
     const t = T();
     const a = t.ach;
@@ -1183,17 +1202,15 @@
       U.toast(ACH_MAX);
       return null;
     }
-    // A file built again for a recorded run pays the net amounts stored on it; a line with nothing left to pay has no entry.
-    const run = d.fromRun ? W().runs.find((x) => x.id === d.fromRun && Array.isArray(x.lines) && !x.cancelled) : null;
-    const rows = run ? NS.data.runRows(W(), run).map((x) => ({ investor: x.investor, cents: x.netCents })) : draftAlloc(d);
-    const entries = rows
-      .filter((r) => r.investor.payment && r.investor.payment.method === 'ach' && r.investor.payment.bank && r.cents > 0)
-      .map((r) => ({ name: r.investor.payment.bank.holder || r.investor.title, id: r.investor.id, routing: r.investor.payment.bank.routing, account: r.investor.payment.bank.account, accountType: r.investor.payment.bank.type, cents: r.cents, sec: (NS.ENTITY_TYPES[r.investor.type] || { sec: 'PPD' }).sec }));
-    if (!run) distNetEntries(d, entries); // plan 10-07: a new draft's file pays each investor the net of the confirmed lines
+    // plan 16-09 (AC-03): only investors who may be paid on the file's date get an entry; the others are held with a reason
+    // (an investor type with no SEC code keeps sec undefined, so the builder leaves it out with 'No SEC type')
+    const payees = filePayees(d);
+    const entries = payees.entries;
+    d.held = payees.held;
     const co = companyFor(o);
     const eff = NS.dates.parse(d.date);
     const file = NS.nacha.build({
-      origin: { destinationRouting: a.destinationRouting || a.odfiRouting, destinationName: a.destinationName || a.odfiName, immediateOrigin: a.immediateOrigin, originName: a.originName || t.legalName, odfiRouting: a.odfiRouting },
+      origin: fileOrigin(t),
       company: { name: co.name, id: co.id },
       entries,
       effectiveDate: d.date,
@@ -1241,7 +1258,9 @@
     );
   }
 
-  function fileSection(d) {
+  /** kind 'prenote': the ACH origination page's pre-note file (its own actions; plan 16-09). */
+  function fileSection(d, kind) {
+    const act = kind === 'prenote' ? 'prenote' : 'nacha';
     if (!d.file && d.sentRec) return sentSection(d.sentRec);
     const f = d.file;
     if (!f) return '';
@@ -1254,12 +1273,12 @@
     const batches = f.batches.map((b) => `<div><dt>Batch ${b.number} · ${b.sec}</dt><dd>${b.entries} entries · ${usdc(b.credit)}</dd></div>`).join('');
     const sel = d.line;
     const lines = shown
-      .map((l, i) => `<button type="button" class="nl nl-${l[0] === '9' && /^9+$/.test(l) ? 'pad' : l[0]}${sel === i ? ' is-sel' : ''}" data-action="nacha-line" data-i="${i}"><span class="nl-n">${String(i + 1).padStart(2, '0')}</span><span class="nl-t">${h(l)}</span></button>`)
+      .map((l, i) => `<button type="button" class="nl nl-${l[0] === '9' && /^9+$/.test(l) ? 'pad' : l[0]}${sel === i ? ' is-sel' : ''}" data-action="${act}-line" data-i="${i}"><span class="nl-n">${String(i + 1).padStart(2, '0')}</span><span class="nl-t">${h(l)}</span></button>`)
       .join('');
     const off = red || !!lock ? ' disabled' : '';
     const why = !pay ? ACH_ADMIN : red ? ACH_RED : '';
     const buttons = pay
-      ? `<button class="cs-btn cs-btn-primary" type="button" data-action="nacha-download"${off}>${icon('download')}Download file</button><button class="cs-btn" type="button" data-action="nacha-copy"${off}>${icon('copy')}Copy file</button>${lock ? '<button class="cs-btn" type="button" data-action="nacha-again">Build again</button>' : ''}`
+      ? `<button class="cs-btn cs-btn-primary" type="button" data-action="${act}-download"${off}>${icon('download')}Download file</button><button class="cs-btn" type="button" data-action="${act}-copy"${off}>${icon('copy')}Copy file</button>${lock ? '<button class="cs-btn" type="button" data-action="nacha-again">Build again</button>' : ''}`
       : '';
     const sentLine = f.record ? `<p class="cs-hint">Sent ${date(AR().sentOn(f.record))} by ${h(f.record.by)} (file ID ${h(f.record.modifier)}).</p>` : '';
     let breakdown = '';
@@ -1343,7 +1362,7 @@
             <label class="cs-field" for="ds-desc"><span>Bank statement description (10)</span><input id="ds-desc" type="text" maxlength="10" data-upper data-bind="dist:desc" value="${h(d.desc)}" spellcheck="false"></label>
           </div>
           ${wfPreview(o, d)}
-          <div id="ds-alloc">${allocTable(rows, ach, chk, total)}</div>
+          <div id="ds-alloc">${allocTable(rows, ach, chk, total)}${heldBlock(d)}</div>
           ${distTaxBlock(o, d, rows)}
           <div class="cs-row">
             <button class="cs-btn cs-btn-primary" type="button" data-action="nacha-build"${canFile ? '' : ' disabled'}>Generate NACHA file</button>
@@ -1357,6 +1376,16 @@
       );
     }
   };
+  /**
+   * Plan 16-09 (AC-03, T-16-34): every investor held from the draft's file, with the reason and, for a pre-note, the day it
+   * can be paid (self-serve edition; the managed edition's file panel lists the builder's exclusions as before).
+   */
+  function heldBlock(d) {
+    if (!E.diy) return '';
+    const held = filePayees(d).held;
+    if (!held.length) return '';
+    return `<div class="cs-warnbox" id="ds-held"><strong>Held from this file (${held.length})</strong><ul>${held.map((x) => `<li>${h(x.investor.title)} (${h(x.investor.id)}) · ${usdc(x.cents)} · ${h(x.reason)}</li>`).join('')}</ul></div>`;
+  }
   function allocTable(rows, ach, chk, total) {
     if (!rows.length) return '<p class="cs-muted">No investors hold this offering on the payment date.</p>';
     const cut = distWithheldCents(draft()); // plan 10-07: with a confirmed tax withheld line the table shows withheld and net
@@ -1411,7 +1440,7 @@
       const ach = rows.filter((r) => r.investor.payment && r.investor.payment.method === 'ach');
       const chk = rows.filter((r) => !(r.investor.payment && r.investor.payment.method === 'ach'));
       const a = document.getElementById('ds-alloc');
-      if (a) a.innerHTML = allocTable(rows, ach, chk, total);
+      if (a) a.innerHTML = allocTable(rows, ach, chk, total) + heldBlock(d);
       const calc = document.getElementById('ds-calc');
       const months = periodMonths(o.distribution.frequency);
       const inv = NS.data.investedAt(w.investors, o.id, d.date);
@@ -1618,15 +1647,6 @@
     const out = {};
     ids.forEach((id) => (out[id] = wh[id].reduce((a, w) => a + w.cents, 0)));
     return out;
-  }
-  /** A new draft's ACH entries pay the net: each confirmed line is taken off its investor's entry; an entry left at 0 goes. */
-  function distNetEntries(d, entries) {
-    const cut = distWithheldCents(d);
-    if (!cut) return;
-    for (let k = entries.length - 1; k >= 0; k--) {
-      entries[k].cents -= cut[entries[k].id] || 0;
-      if (entries[k].cents <= 0) entries.splice(k, 1);
-    }
   }
   /** The allocation table with the tax withheld and the net of each investor. */
   function allocTableNet(rows, ach, chk, total, cut) {
@@ -3495,6 +3515,7 @@
           <label class="cs-check cs-wide" for="ach-balanced"><input id="ach-balanced" type="checkbox" data-bind="ach:balanced"${a.balanced ? ' checked' : ''}><span>Add an offsetting debit to each batch. Some banks require this; most do not.</span></label>
           ${a.balanced ? `${achField('Settlement routing number', 'offset.routing', { routing: true, numeric: true, max: 9 })}${achField('Settlement account number', 'offset.account', { numeric: true, max: 17 })}` : ''}
         </div>`)}
+        ${prenotePanel()}
         ${panel('Paying entity by offering', w.offerings.length ? `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Offering</th><th scope="col">Company name</th><th scope="col">Company ID</th><th scope="col">Source</th></tr></thead><tbody>${overrides}</tbody></table></div><p class="cs-hint">Set a different company name and ID on an offering when it pays from its own bank account.</p>` : '<p class="cs-muted">No offerings yet.</p>')}`,
         'console-ach'
       );
@@ -3507,6 +3528,11 @@
     NS.app.setPath(T().ach, path, v);
     NS.app.save();
     if (path === 'balanced') return NS.app.render();
+    if (path === 'prenotes') {
+      // plan 16-09: a pre-note file not yet sent is for the accounts as they were
+      if (S().ui.pre && !(S().ui.pre.file && S().ui.pre.file.recorded)) S().ui.pre = null;
+      return NS.app.render();
+    }
     const id = 'ach-' + path.replace(/\./g, '-');
     const el = document.getElementById(id);
     const s = document.getElementById(id + '-s');
@@ -3520,6 +3546,132 @@
     const flag = document.querySelector('.cs-head .cs-flag');
     if (flag) flag.outerHTML = achReady() ? ok(true, 'Ready to generate files') : ok(false, 'Incomplete');
   };
+
+  /*
+   * Pre-notes (plan 16-09: C-03, C-15, AC-07; self-serve edition only). A new or changed bank account is checked with a $0
+   * pre-note (codes 23 and 33) in its own file before it is paid. The file's effective date is the next banking day; when
+   * an admin downloads or copies it, it is recorded (NS.achRecord.recordFile, for 'prenote') and each account it names can
+   * be paid three banking days after it (NS.achRecord.prenotesSent). Download and Copy follow the payment file's rules
+   * (canPay(), red checks).
+   */
+  const PRE_NONE = 'No account waits for a pre-note.';
+  const prenoteWhy = (n) => (!achReady() ? 'Complete ACH origination first.' : !n ? PRE_NONE : '');
+  function buildPrenote() {
+    const t = T();
+    const a = t.ach;
+    const modifier = AR().modifierFor(W(), t, today());
+    if (!modifier) {
+      U.toast(ACH_MAX);
+      return null;
+    }
+    const effective = NS.nacha.nextBankingDay(today(), 1);
+    const entries = AR().prenoteEntries(W(), today());
+    const co = companyFor(null);
+    const eff = NS.dates.parse(effective);
+    const file = NS.nacha.build({
+      origin: fileOrigin(t),
+      company: { name: co.name, id: co.id },
+      entries,
+      effectiveDate: effective,
+      description: a.entryDescription || 'DISTRIB',
+      descriptiveDate: eff.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase() + ' ' + String(eff.getUTCFullYear()).slice(2),
+      modifier,
+      balanced: !!a.balanced,
+      offset: a.balanced ? a.offset : null
+    });
+    const slug = NS.nacha.clean(co.name).replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    file.filename = `${slug}_PRENOTE_${effective.replace(/-/g, '')}_${modifier}.ach`;
+    file.modifier = modifier;
+    file.company = co;
+    file.effective = effective;
+    file.ids = entries.map((e) => e.id).join(',');
+    file.target = null;
+    file.sent = null;
+    file.paidRun = null;
+    file.again = null;
+    return file;
+  }
+  function prenotePanel() {
+    if (!E.diy) return '';
+    const a = T().ach;
+    const due = AR().prenotesDue(W(), today());
+    const n = due.length;
+    let p = S().ui.pre;
+    // an unsent file is for the accounts waiting when it was built
+    if (p && p.file && !p.file.recorded && p.file.ids !== due.map((i) => i.id).join(',')) p = S().ui.pre = null;
+    const why = prenoteWhy(n);
+    const sent = W()
+      .investors.map((inv) => ({ inv, c: AR().checkOf(W(), inv, today()) }))
+      .filter((x) => x.c.state === 'prenote-sent');
+    const bank = (inv) => (inv.payment && inv.payment.bank) || {};
+    return `<div id="ach-prenotes">${panel(
+      'Pre-notes',
+      `<div class="cs-grid">
+        <label class="cs-check cs-wide" for="ach-prenotes-on"><input id="ach-prenotes-on" type="checkbox" data-bind="ach:prenotes"${a.prenotes !== false ? ' checked' : ''}><span>Check new bank accounts with a $0 pre-note before paying them</span></label>
+      </div>
+      <p>${n === 1 ? '1 account waits for a pre-note.' : `${n} accounts wait for a pre-note.`}</p>
+      <div class="cs-row"><button class="cs-btn" type="button" data-action="prenote-build"${why ? ' disabled' : ''}>Build pre-note file</button>${why ? `<span class="cs-hint">${h(why)}</span>` : ''}</div>
+      ${sent.length ? `<ul class="cs-prenoted">${sent.map((x) => `<li>${h(x.inv.title)} · ••${h(U.last4(bank(x.inv).account))} · can be paid from ${date(x.c.until)}</li>`).join('')}</ul>` : ''}
+      <div id="pn-file">${p && p.file ? fileSection(p, 'prenote') : ''}</div>`
+    )}</div>`;
+  }
+  NS.actions['prenote-build'] = () => {
+    const why = prenoteWhy(AR().prenotesDue(W(), today()).length);
+    if (why) return U.toast(why);
+    const file = buildPrenote();
+    if (!file) return;
+    S().ui.pre = { file, date: file.effective, line: 2, sentRec: null };
+    NS.app.render();
+    const box = document.getElementById('pn-file');
+    if (box) box.scrollIntoView({ block: 'nearest' });
+    U.toast(`${file.filename} generated`);
+  };
+  NS.actions['prenote-line'] = (el) => {
+    const p = S().ui.pre;
+    if (!p) return;
+    p.line = Number(el.getAttribute('data-i'));
+    NS.app.render();
+    const b = document.querySelector(`#pn-file .nl[data-i="${p.line}"]`);
+    if (b) b.focus({ preventScroll: true });
+  };
+  function releasePrenote(how) {
+    const p = S().ui.pre;
+    let f = p && p.file;
+    if (!f) return;
+    const why = releaseWhy(p);
+    if (why) return U.toast(why);
+    if (!f.recorded) {
+      const mod = AR().modifierFor(W(), T(), today());
+      if (!mod) return U.toast(ACH_MAX);
+      if (mod !== f.modifier || f.created.iso !== today()) {
+        f = buildPrenote();
+        if (!f) return;
+        p.file = f;
+        p.date = f.effective;
+        NS.app.render();
+        const still = releaseWhy(p);
+        if (still) return U.toast(still);
+      }
+      const at = new Date().toISOString();
+      try {
+        const rec = AR().recordFile(W(), f, { for: 'prenote', runId: '', offeringId: '', effective: f.effective, how, by: NS.app.actor(), at, again: null, tenant: T(), refs: {} });
+        AR().prenotesSent(W(), rec, { by: NS.app.actor(), at });
+        f.recorded = rec.id;
+        f.record = rec;
+      } catch (e) {
+        return U.toast(String((e && e.message) || e));
+      }
+    }
+    const n = f.batches.reduce((a, b) => a + b.entries, 0);
+    audit(how === 'copy' ? 'Pre-note file copied' : 'Pre-note file downloaded', `${f.filename}: ${n} pre-note${n === 1 ? '' : 's'}, effective ${date(f.effective)}, file ID ${f.modifier}`, '', f.filename);
+    NS.app.save(true);
+    if (how === 'copy') U.copy(f.text, document.getElementById('nacha-text'));
+    else U.download(f.filename, f.text, { hostName: f.filename.replace(/\.ach$/i, '.txt') });
+    NS.app.render();
+    U.toast(`Pre-note file saved. These accounts can be paid from ${date(NS.nacha.nextBankingDay(f.effective, 3))}.`);
+  }
+  NS.actions['prenote-download'] = () => releasePrenote('download');
+  NS.actions['prenote-copy'] = () => releasePrenote('copy');
 
   /* ---------- Portal and brand ---------- */
   const PRESETS = [
