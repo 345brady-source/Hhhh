@@ -76,6 +76,7 @@ import { createAuditLog, SERVER } from './lib/auditlog.mjs';
 import { createGuards, can } from './lib/roles.mjs';
 import { createTeam } from './lib/team.mjs';
 import { createWorkspaces } from './lib/workspace.mjs';
+import { createClosing } from './lib/closing.mjs';
 import { createPages } from './lib/pages.mjs';
 import { createBilling } from './lib/billing.mjs';
 import { changedChecks } from './lib/changed.mjs'; // GET /v1/checks/changed (plan 08-08)
@@ -246,6 +247,7 @@ export function createServer(opts = {}) {
   const guards = createGuards({ signin, store, now }); // the route table's checks (lib/roles.mjs, plan 15-05)
   const team = createTeam({ store, signin, audit: auditLog, now, env }); // the firm's people, roles and invitations (plan 15-05)
   const workspaces = createWorkspaces({ env, store, vault: invites.vault, now, audit: auditLog, signin }); // the firm's workspace, sealed, by role (plan 15-06)
+  const closing = createClosing({ store, vault: invites.vault, workspaces, signin, audit: auditLog, now, env }); // export, close and reopen the portal (plan 15-20)
   /** The firm record the workspace keeps on this server (lib/workspace.mjs, server mode), or null (C-06, plan 13-04). */
   function storedTenant(ws) {
     try {
@@ -1139,6 +1141,8 @@ export function createServer(opts = {}) {
     // investor in that person's workspace. No session answers 401; a team session or a token answers 403.
     if (inbox.partyPath(req.method, path)) {
       const g = guards.guardInvestor(req, path);
+      const shut = g.investor ? closing.check(g.investor, req.method, path) : null; // a closed portal (plan 15-20)
+      if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
       if (g.investor) return inbox.party(req, res, path, { workspace: g.investor.workspace, party: { kind: 'investor', id: g.investor.investorId } });
       if (g.status === 401) return notInvestor(req) ? send(res, 403, { error: 'Only an investor signed in to the portal can read these messages.' }) : send(res, 401, { error: 'Sign in to read your messages.' });
       return send(res, g.status, { error: g.error });
@@ -1165,7 +1169,12 @@ export function createServer(opts = {}) {
     if (/^\/v1\/filings\/staff(\/|$)/.test(path)) return filings.staff(req, res, url);
 
     if (req.method === 'GET' && path === '/v1/workspace/brand') return workspaces.brand(req, res, url); // the firm on the sign-in page (plan 15-15)
-    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && signin.investor(req)) return workspaces.investor(req, res, url, guards.guardInvestor(req, path));
+    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && signin.investor(req)) {
+      const g = guards.guardInvestor(req, path);
+      const shut = g.investor ? closing.check(g.investor, req.method, path) : null; // a closed portal (plan 15-20)
+      if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
+      return workspaces.investor(req, res, url, g);
+    }
     const auth = path.startsWith('/v1/') && !scope ? sponsorAuth(req) : null;
     if (path.startsWith('/v1/') && !scope && !auth) return send(res, 401, { error: 'Not authorized' });
     // A sponsor account's calls are pinned to its workspace: what it writes is stored there whatever the request says, and
@@ -1177,6 +1186,17 @@ export function createServer(opts = {}) {
       const no = guards.guard(req, path, auth);
       if (no && (no.status === 401 || no.status === 403)) logRefusal(auth, req, path, no.permission || no.code);
       if (no) return send(res, no.status, no.status === 401 || no.status === 403 ? { error: no.error, code: no.code } : { error: no.error });
+    }
+    // A closed portal (lib/closing.mjs, plan 15-20): every team request is refused but the Owner's me, export and reopen.
+    const shut = auth && !scope && path.startsWith('/v1/') ? closing.check(auth, req.method, path) : null;
+    if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
+    if (auth && (path === '/v1/workspace/export' || path === '/v1/workspace/close' || path === '/v1/workspace/reopen')) {
+      try {
+        return await closing.handle(req, res, url, auth); // the Owner's way out (lib/closing.mjs); its refusals reach the change log
+      } catch (e) {
+        if (e.refused) logRefusal(auth, req, path, e.refused);
+        throw e;
+      }
     }
     if (auth && /^\/v1\/audit(\/|$)/.test(path)) return auditRoutes(req, res, url, auth); // the server change log (plan 15-05)
     if (auth && /^\/v1\/team(\/|$)/.test(path)) {
