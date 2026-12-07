@@ -19,7 +19,17 @@
  *                                       the snapped place in canvas pixels ({ x0, y0, x1, y1 } a box; a writing or
  *                                       signature place also { line: true, t } for the printed line it stands on).
  *                                       Rejects with code 'load' or 'run'.
- *   NS.placemodel.stop()                ends the worker
+ *   NS.placemodel.findVector(canvas, view, items)
+ *                                       the places of a page read from its text and drawings (a vector page), seen by the
+ *                                       text model (places-model-text.js, MODEL_V) at THRESH_TEXT and snapped to the page's
+ *                                       own printed things: items { rules: [{ x0, x1, y }], boxes: [{ x0, y0, x1, y1 }] } in
+ *                                       points (drawn strokes, underscore runs, drawn squares, box glyphs). A writing or
+ *                                       signature place stands on a rule whose ends are within SNAP_PT of its ends and
+ *                                       whose line is within SNAP_PT of its foot; a tick or letter-box place takes a box
+ *                                       whose every side is within SNAP_PT of its side. A place that snaps to nothing is
+ *                                       dropped. Resolves to [{ x0, y0, x1, y1, cls, p, src: 'model' }] (a line's place
+ *                                       is the writing room over it), sorted by page position.
+ *   NS.placemodel.stop()                ends the workers
  *
  * Every place the model sees is snapped before it is given: each side of a box grows or shrinks to the nearest printed
  * edge or tint step within SNAP_PT, and a writing place to the printed line under it; a place that does not snap is
@@ -42,6 +52,14 @@
   const CLASSES = ['tick', 'writing', 'signature', 'letterbox', 'illustration'];
   /** A cell is part of a place of a class when the class's map is at least this there (chosen on train fold 1). */
   const THRESH = { tick: 0.9, writing: 0.75, signature: 0.3, letterbox: 0.95, illustration: 0.95 };
+  /**
+   * The text model (vector pages): model-v1 of plan 01.4-30, its thresholds chosen on dev folds of hand-sheeted train
+   * documents (the lowest that keeps 99.5 percent of its snapped places on a printed place). A class with no place in
+   * any sheet (letterbox, illustration) is off: a threshold over 1 is never met.
+   */
+  const MODEL_V = 1;
+  const THRESH_TEXT = { tick: 0.98, writing: 0.9, signature: 0.9, letterbox: 2, illustration: 2 };
+  const MODELS = { picture: 'places-model.js', text: 'places-model-text.js' };
   /** The fewest cells (a quarter of the input each way) a place of a class may have. */
   const MIN_CELLS = { tick: 1, writing: 3, signature: 3, letterbox: 3, illustration: 16 };
   const SNAP_PT = 6;
@@ -61,17 +79,17 @@
   const here = (f) => new URL(DIR + f, document.baseURI).href;
 
   /* ---------- the worker ---------- */
-  let worker = null;
-  let ready = null;
+  const W = {}; // one worker for each model: { worker, ready }
   let seq = 0;
   const waiting = new Map();
 
-  function end() {
-    const w = worker;
-    worker = null;
-    ready = null;
-    waiting.forEach((q) => q.no(fail('run', 'stopped')));
-    waiting.clear();
+  function end(which) {
+    if (!which) return Object.keys(MODELS).forEach(end);
+    const st = W[which];
+    if (!st) return;
+    delete W[which];
+    const w = st.worker;
+    waiting.forEach((q, id) => q.which === which && (q.no(fail('run', 'stopped')), waiting.delete(id)));
     if (w) {
       try {
         w.postMessage({ type: 'stop' });
@@ -82,9 +100,11 @@
     }
   }
 
-  function start() {
-    if (ready) return ready;
-    ready = new Promise((ok, no) => {
+  function start(which) {
+    const m0 = which || 'picture';
+    if (W[m0]) return W[m0].ready;
+    const st = (W[m0] = { worker: null, ready: null });
+    st.ready = new Promise((ok, no) => {
       let w;
       const clock = setTimeout(() => no(fail('load', 'no answer within ' + LOAD_MS / 1000 + ' s')), LOAD_MS);
       try {
@@ -93,7 +113,7 @@
         clearTimeout(clock);
         return no(fail('load', e));
       }
-      worker = w;
+      st.worker = w;
       w.addEventListener('error', (e) => {
         e.preventDefault();
         clearTimeout(clock);
@@ -109,28 +129,31 @@
         if (m.type === 'maps') q.ok(m);
         else q.no(fail('run', m.code + ': ' + m.detail));
       });
-      w.postMessage({ type: 'start', modelScript: here('places-model.js') });
+      w.postMessage({ type: 'start', modelScript: here(MODELS[m0]) });
     }).catch((e) => {
-      end();
+      end(m0);
       throw e;
     });
-    return ready;
+    return st.ready;
   }
 
   function stop() {
     end();
   }
 
-  async function run(pixels, w, h) {
-    await start();
+  async function run(pixels, w, h, which) {
+    const m0 = which || 'picture';
+    await start(m0);
+    const worker = W[m0] && W[m0].worker;
+    if (!worker) throw fail('run', 'stopped');
     const id = ++seq;
     return new Promise((ok, no) => {
       const clock = setTimeout(() => {
         waiting.delete(id);
         no(fail('run', 'no answer within ' + RUN_MS / 1000 + ' s'));
-        end(); // a worker that hangs is ended; the next page starts it afresh
+        end(m0); // a worker that hangs is ended; the next page starts it afresh
       }, RUN_MS);
-      waiting.set(id, { ok: (m) => (clearTimeout(clock), ok(m)), no: (e) => (clearTimeout(clock), no(e)) });
+      waiting.set(id, { which: m0, ok: (m) => (clearTimeout(clock), ok(m)), no: (e) => (clearTimeout(clock), no(e)) });
       worker.postMessage({ type: 'run', pixels, w, h, id }, [pixels.buffer]);
     });
   }
@@ -472,5 +495,62 @@
     return snapAll(places, sheet(grey, gw, gh, paper, range, view.scale), view);
   }
 
-  NS.placemodel = { start, find, stop, resample, decode, snapBox, snapRule, snapAll, sheet, CLASSES, THRESH };
+  /**
+   * Model places of a vector page snapped to the page's own printed things (points): a writing or signature place to
+   * the rule nearest its foot whose two ends are within SNAP_PT of the place's ends and whose line is within SNAP_PT of
+   * its foot; a tick or letter-box place to the box nearest it whose four sides are each within SNAP_PT of the place's;
+   * an illustration place is never given here. A place that snaps to nothing is dropped. The same printed thing is given
+   * once (the surer place keeps it).
+   */
+  function snapVector(places, items) {
+    const rules = (items && items.rules) || [];
+    const boxes = (items && items.boxes) || [];
+    const out = [];
+    const used = new Set();
+    places
+      .slice()
+      .sort((a, b) => b.p - a.p || a.y0 - b.y0 || a.x0 - b.x0)
+      .forEach((q) => {
+        let best = null;
+        let at = Infinity;
+        if (q.cls === 'writing' || q.cls === 'signature') {
+          rules.forEach((r, i) => {
+            if (Math.abs(r.x0 - q.x0) > SNAP_PT || Math.abs(r.x1 - q.x1) > SNAP_PT || Math.abs(r.y - q.y1) > SNAP_PT) return;
+            const d = Math.abs(r.x0 - q.x0) + Math.abs(r.x1 - q.x1) + Math.abs(r.y - q.y1);
+            if (d < at) (at = d), (best = { key: 'r' + i, x0: r.x0, x1: r.x1, y0: r.y - 14, y1: r.y });
+          });
+        } else if (q.cls === 'tick' || q.cls === 'letterbox') {
+          boxes.forEach((b, i) => {
+            const d = [Math.abs(b.x0 - q.x0), Math.abs(b.y0 - q.y0), Math.abs(b.x1 - q.x1), Math.abs(b.y1 - q.y1)];
+            if (d.some((v) => v > SNAP_PT)) return;
+            const sum = d[0] + d[1] + d[2] + d[3];
+            if (sum < at) (at = sum), (best = { key: 'b' + i, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 });
+          });
+        }
+        if (!best || used.has(best.key)) return;
+        used.add(best.key);
+        out.push({ x0: best.x0, y0: best.y0, x1: best.x1, y1: best.y1, cls: q.cls, p: q.p, src: 'model' });
+      });
+    out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0 || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
+    return out;
+  }
+
+  /** The places of a vector page (see the head of this file): the text model on the drawn page, snapped to items. */
+  async function findVector(canvas, view, items) {
+    const gw = canvas.width;
+    const gh = canvas.height;
+    let grey = view.grey;
+    if (!grey) {
+      const rgba = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, gw, gh).data;
+      grey = new Uint8Array(gw * gh);
+      for (let i = 0, j = 0; i < gw * gh; i++, j += 4) grey[i] = Math.round((rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000);
+    }
+    const input = resample(grey, gw, gh, view);
+    if (input.w > MAX_SIDE || input.h > MAX_SIDE) return [];
+    const m = await run(input.pixels, input.w, input.h, 'text');
+    if (!m || !(m.data instanceof Float32Array) || m.classes !== CLASSES.length + 1 || m.data.length !== m.classes * m.w * m.h) throw fail('run', 'maps of an unexpected shape');
+    return snapVector(decode(m.data, m.w, m.h, view.pw, view.ph, THRESH_TEXT), items);
+  }
+
+  NS.placemodel = { start, find, findVector, snapVector, stop, resample, decode, snapBox, snapRule, snapAll, sheet, CLASSES, THRESH, THRESH_TEXT, MODEL_V };
 })(window.CVPortal);

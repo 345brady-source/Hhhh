@@ -8,7 +8,8 @@
  * memory. No part of a page picture leaves this worker except the answer posted back to the page.
  *
  * Messages in:  { type: 'start', modelScript }   modelScript: a script of the portal's own origin that sets
- *                                                self.FORMREAD_MODEL_GZ64 (the model, gzip then base64)
+ *                                                self.FORMREAD_MODEL_GZ64 or self.FORMREAD_MODEL_TEXT_GZ64 (the
+ *                                                model, gzip then base64)
  *               { type: 'run', pixels, w, h, id } pixels: Float32Array of w*h grey values 0..1 (row by row)
  *               { type: 'stop' }
  * Messages out: { type: 'ready', threads }
@@ -55,11 +56,14 @@ async function start(modelScript) {
     await import(new URL('runtime-wasm.js', self.location.href).href);
     await import(ownScript(modelScript));
     if (typeof self.FORMREAD_WASM_GZ64 !== 'string' || !self.FORMREAD_WASM_GZ64) throw new Error('compiled code missing: runtime-wasm.js');
-    if (typeof self.FORMREAD_MODEL_GZ64 !== 'string' || !self.FORMREAD_MODEL_GZ64) throw new Error('model missing: ' + modelScript);
+    // the picture model sets FORMREAD_MODEL_GZ64, the text model (places-model-text.js) FORMREAD_MODEL_TEXT_GZ64
+    const text = self.FORMREAD_MODEL_GZ64 || self.FORMREAD_MODEL_TEXT_GZ64;
+    if (typeof text !== 'string' || !text) throw new Error('model missing: ' + modelScript);
     wasm = await unpack(self.FORMREAD_WASM_GZ64);
-    model = await unpack(self.FORMREAD_MODEL_GZ64);
+    model = await unpack(text);
     self.FORMREAD_WASM_GZ64 = null; // the text is not kept beside the bytes
     self.FORMREAD_MODEL_GZ64 = null;
+    self.FORMREAD_MODEL_TEXT_GZ64 = null;
   } catch (e) {
     return fail('load', e);
   }
