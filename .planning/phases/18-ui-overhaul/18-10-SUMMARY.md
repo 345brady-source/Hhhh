@@ -3,15 +3,16 @@ phase: 18-ui-overhaul
 plan: 10
 subsystem: sponsor console (every page)
 tags: [ui, css, ledger, statement-blocks, brand-studio, playwright-check]
-status: built; Task 3 verify NOT met (SAME SCREENS phone parts stop the plan per W4; sloplint NOT RUN; other failures not 18-10's); owner check pending
+status: built; SAME SCREENS phone parts pass after decision (a); remaining failures not 18-10's (dialog rows, 18-09, main); sloplint NOT RUN; owner check pending
 requires: [18-08 (on main), 18-09 (wip/18-09, merged into this branch; not on main yet)]
 provides: [console page components in the regal look, three tables made stackable, look-console-pages.js (CONSOLE PAGES LOOK, 5 parts)]
 key-files:
   created: [.planning/phases/18-ui-overhaul/checks/look-console-pages.js]
+  modified_by_decision: [.planning/phases/18-ui-overhaul/checks/lib18.js (orchestrator decision (a))]
   modified: [assets/js/console.js, assets/css/console.css, assets/css/books.css, assets/css/tax.css, assets/css/filings.css]
 metrics:
   completed: 2026-12-07
-  server_tests: "669 = base 669 + 0 declared (merged tree vs main 38984607; start commit 6698786 counted 659)"
+  server_tests: "675 = base 675 + 0 declared (merged tree vs main b7ecb9bc; earlier 669 vs 38984607; start commit 6698786 counted 659)"
 ---
 
 # Phase 18 Plan 10: Console pages in the regal look, Summary
@@ -44,6 +45,29 @@ The full closing gate (gate18.sh with GATE18_PHASES="08 09 10 11") was **not run
 5. Task 3's RED: the plan expected both pages and studio to fail on the Task 2 tree. **Only studio failed. The pages part already passed** (280 PASS): the panel system from earlier phase 18 plans plus Tasks 1-2 already met its rules, so its behaviours were met before Task 3 restyled books/tax/filings.
 
 Owner-file steps (TWO PERSONS, AGREEMENT NAME, MEASURE/stale pins.json) were not run here; they are not in this plan's verify.
+
+## Rerun after the orchestrator's decision (a), on main b7ecb9bc (failures first)
+
+Branch head merges main b7ecb9bc (18-07 is in it; 18-09 is not yet). Base for every step is b7ecb9bc (`exec-18-10/gate2/`).
+
+| Step | Result | Whose |
+|------|--------|-------|
+| SAME SCREENS | **FAIL (parts run: 11) - dialogs-desktop, dialogs-phone** only: `34 rows for 47 call sites` (ach-ui 4, console 3 of 6, dataroom-ui 1, diy 1 of 2, inbox-ui 2, signin 2) | the DIALOGS rows (wip/dialog-rows); console-phone and managed-phone now PASS |
+| AML RECORD | **crashes** in `empty-roles`: `page.waitForEvent: Timeout 15000ms exceeded while waiting for event "download"` (twice on this tree) | main: the same crash on a checkout of b7ecb9bc (`exec-18-10/main-aml-record.txt`) |
+| STATUS MATH managed (inside AML RECORD) | `FAIL ... onboarding.js "NS.views.onboarding = {" hashes ... got 20884c19ab6c160b, want 777c8ec499ced579` | 18-09 (onboarding.js equals wip/18-09; 18-09 not on main yet) |
+| PHONE LAYOUT | **FAIL (parts run: 8) - owner-phone, owner-desktop** | owner-desktop and owner-phone `"Create my portal" opens the new sponsor's console :: #signin-setup`: main (same FAIL on a checkout of b7ecb9bc, `main-owner-desktop.txt`); owner-phone `"Update bank account"` / `"Verify now"` 21 px box under `a.pt-nav-out`: 18-09's frame (proved earlier with 18-10 reverted) |
+| CONSOLE PAGES LOOK | `CONSOLE PAGES LOOK: PASS (parts run: 5)` | |
+| server | `675 = base 675 + 0 declared` (675 pass, 0 fail on both trees) | |
+
+The record rule (lib18.readScreen, commit "SAME SCREENS record keeps a stacked table's column heads"): a hidden thead
+counts as present only for a `.cs-stack` table whose every body and total cell carries its column's head as data-label
+(row-name `th scope=row` aside). Wrong cases (`exec-18-10/stacked-head-proof.txt`, `stacked-head-proof.js`):
+```
+PASS proof console  <- stacked, every cell labelled
+FAIL proof console: content lines #2 of 11/8: base "Fund" plan "Fund II"  <- stacked, one cell's label removed
+FAIL proof console: content lines #2 of 11/8: base "Fund" plan "Fund II"  <- not stacked, thead hidden
+```
+The DIALOGS table in screens18.js is untouched (another agent adds its rows).
 
 ## Verify lines (verbatim)
 
