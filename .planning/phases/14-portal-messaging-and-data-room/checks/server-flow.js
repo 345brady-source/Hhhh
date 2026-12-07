@@ -454,7 +454,6 @@ async function broadcast({ check, S }) {
     await P2.page.locator('[data-action="msg-send"]').tap();
     await until(P2.page, () => Array.from(document.querySelectorAll('.msg-item.is-mine')).some((n) => /Count me in/.test(n.innerText)), null, 15000);
     await P2.page.waitForTimeout(500);
-    await press(page, '[data-action="msg-back"]');
     await tick(page);
     const after = await localMessages(page);
     const reply = after.filter((m) => m.from === 'party');
