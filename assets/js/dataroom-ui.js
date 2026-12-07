@@ -100,6 +100,39 @@
     if (st === 'held') return HELD;
     return 'The invitation email was not sent.';
   }
+
+  /* ---------- plan 14-12: the preview's room notices, rendered and logged as simulated ---------- */
+  const shownMail = {}; // the rendered message of each simulated log entry, kept while the page is open
+  /** One notice the server would send, rendered (NS.emails), logged with status 'simulated'; resolves to the log entry's id. */
+  function simulate(ws, kind, data, to) {
+    const E = NS.emails;
+    if (!E || !E.render || !E.log) return '';
+    try {
+      const m = E.render(kind, Object.assign({ firm: E.firmFromTenant(ws.tenant) }, data), { preview: true });
+      const rec = E.log(ws, { kind, subject: m.subject, to, status: 'simulated', text: m.text, link: data.link || '' });
+      shownMail[rec.id] = { m, to };
+      return rec.id;
+    } catch (e) {
+      if (window.console) console.error(e);
+      return '';
+    }
+  }
+  /** The firm's notice that a prospect agreed to the NDA or changed their indication (no amount: emails.js room_activity). */
+  function simulateActivity(ws, room, p, variant) {
+    const off = offeringOf(ws, room.offeringId);
+    return simulate(ws, 'room_activity', { variant, prospect: { name: p.name }, offering: { name: off ? off.name : '' }, link: `${portalPage()}#console-dataroom` }, (ws.tenant.support && ws.tenant.support.email) || ws.tenant.name);
+  }
+  const seeMail = (id, line) => (id && shownMail[id] ? `<p class="dr-mail" role="status">${h(line)} <button class="link-btn" type="button" data-action="dr-see-mail" data-id="${h(id)}">See the email</button></p>` : '');
+  NS.actions['dr-see-mail'] = (el) => {
+    const x = shownMail[el.getAttribute('data-id')];
+    if (!x) return;
+    const b = /<body style="([^"]*)">([\s\S]*)<\/body>/.exec(x.m.html);
+    const inner = b ? b[2].replace(/(<a\b[^>]*?)\s+href="[^"]*"/g, '$1') : '';
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(x.m.subject)}</h2><p>To ${h(x.to)} · ${h(NS.emails.SIMULATED)}</p></div><div class="dlg-actions"><button class="btn btn-small" type="button" data-action="close-dialog">Close</button></div></div><div class="dlg-body"><div class="eml-frame" style="${b ? b[1] : ''};max-width:100%;box-sizing:border-box;border:1px solid #e2e5e9;border-radius:6px;overflow-wrap:anywhere">${inner}</div></div>`,
+      'dr-mail-dlg'
+    );
+  };
   const actor = () => String((NS.app.actor && NS.app.actor()) || '').trim() || W().tenant.shortName;
   const openClasses = (o) => ((o && o.classes) || []).filter((c) => !c.subscribedBy || dayOf(isoNow()) <= c.subscribedBy);
   const errText = (e) => String((e && e.message) || e);
@@ -284,6 +317,7 @@
             ${acc && !onServer(room) ? `<button class="cs-btn cs-btn-small" type="button" data-action="dr-as" data-id="${h(p.id)}">Open as this prospect</button>` : ''}
             <button class="cs-btn cs-btn-small" type="button" data-action="dr-sub" data-id="${h(p.id)}">Invite to subscribe</button>
             <button class="cs-btn cs-btn-small" type="button" data-action="dr-msg" data-id="${h(p.id)}">Message</button>
+            ${acc && onServer(room) && p.serverId ? `<button class="cs-btn cs-btn-small" type="button" data-action="dr-relink" data-id="${h(p.id)}">New link</button>` : ''}
             ${p.endedAt ? '' : `<button class="cs-btn cs-btn-small" type="button" data-action="dr-end" data-id="${h(p.id)}">End access</button>`}
           </div>
         </li>`;
@@ -345,12 +379,15 @@
         ? ''
         : CK().panel(
             'Shared link',
-            `<label class="cs-check" for="dr-link"><input id="dr-link" type="checkbox" data-change="dr-link"${room.openLink ? ' checked' : ''}><span>Shared link</span></label><p class="cs-hint">${h(LINK_LINE)}</p>${room.openLink ? '<p class="cs-muted">Shared link (simulated in this demo)</p>' : ''}`
+            `<label class="cs-check" for="dr-link"><input id="dr-link" type="checkbox" data-change="dr-link"${room.openLink ? ' checked' : ''}><span>Shared link</span></label><p class="cs-hint">${h(LINK_LINE)}</p>${
+              !room.openLink ? '' : !onServer(room) ? '<p class="cs-muted">Shared link (simulated in this demo)</p>' : st.openLinkUrl ? `<label class="cs-field" for="dr-link-url"><span>Shared link</span><input id="dr-link-url" readonly value="${h(st.openLinkUrl)}"></label>` : '<p class="cs-muted">The shared link is on. To see it again, turn it off and on: a new link is made and the earlier one stops.</p>'
+            }`
           );
     return `<div class="dr-room" data-room="${h(room.id)}">
       <div class="dr-room-head"><button class="cs-btn cs-btn-small" type="button" data-action="dr-list">All offerings</button><div><h2>${h(off ? off.name : room.offeringId)}</h2><p class="cs-muted">${h(REGIME[room.regime] || room.regime)} · Download ${room.download === 'watermarked' ? 'of watermarked copies allowed' : 'off'}</p></div></div>
       <p class="dr-pipeline">Indicated: ${h(usd(pl.cents))} from ${h(plural(pl.indicated, 'prospect'))}. Not part of capital raised.</p>
       ${st.notice ? `<p class="cs-hint" role="status">${h(st.notice)}</p>` : ''}
+      ${seeMail(st.mail, st.mailLine || '')}
       ${ndaHTML(ws, room, st)}
       ${docsHTML(ws, room, st)}
       ${prospectsHTML(ws, room, st)}
@@ -429,7 +466,7 @@
     draw();
   };
   NS.actions['dr-room'] = (el) => {
-    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '', mail: '' });
     draw();
   };
   NS.actions['dr-open-form'] = (el) => {
@@ -498,11 +535,13 @@
     Object.assign(cui(), { ndaPick: el.value === 'esign' ? 'esign' : 'click', ndaEdit: false, error: '', notice: '' });
     draw();
   };
-  NS.actions['dr-nda-esign'] = () => {
+  NS.actions['dr-nda-esign'] = async () => {
     const st = cui();
     const tpl = esignTemplates(W()).find((t) => t.id === ((document.getElementById('dr-nda-tpl') || {}).value || ''));
     try {
       if (!tpl) throw new Error('Choose the NDA template to be signed.');
+      const room = roomNow();
+      if (onServer(room)) await api('POST', roomPath(room, '/nda'), await esignBody(tpl));
       D.setNda(W(), st.roomId, { mode: 'esign', templateId: tpl.id, title: tpl.title, version: tpl.sha256, by: actor() });
       Object.assign(st, { ndaPick: '', error: '', notice: 'The NDA is now signed with e-signature. Prospects sign it before they see the documents again.' });
       saveDraw();
@@ -566,7 +605,7 @@
     cui().hiding = '';
     draw();
   };
-  NS.actions['dr-hide'] = (el) => {
+  NS.actions['dr-hide'] = async (el) => {
     const st = cui();
     const why = String((document.getElementById('dr-hide-why') || {}).value || '').trim();
     if (!why) {
@@ -574,6 +613,9 @@
       return draw();
     }
     try {
+      const room = roomNow();
+      const doc = room && room.docs.find((d) => d.id === el.getAttribute('data-id'));
+      if (onServer(room) && doc && doc.serverId) await api('POST', roomPath(room, `/documents/${encodeURIComponent(doc.serverId)}/hide`), { why });
       D.hideDoc(W(), st.roomId, el.getAttribute('data-id'), { by: actor(), why });
       Object.assign(st, { hiding: '', upError: '' });
       saveDraw();
@@ -643,9 +685,12 @@
       }
       const r = D.addProspect(W(), room.id, { name: f.name, email: f.email, basis, by: actor(), serverId: sent ? sent.prospectId : '' });
       if (sent) r.prospect.linkStatus = String(sent.notice || '');
-      Object.assign(st, { inviteOpen: false, inv: null, notice: r.warning ? `${r.prospect.name} is invited. ${r.warning}` : '' });
+      const said = sent ? mailLine(r.prospect) : `Invitation email to ${r.prospect.name} with a personal link (simulated in this demo)`;
+      const off = offeringOf(W(), room.offeringId);
+      const mail = sent ? '' : simulate(W(), 'room_invite', { variant: 'personal', prospect: { name: r.prospect.name }, offering: { name: off ? off.name : '' }, link: `${portalPage()}#room`, expiresAt: r.prospect.expiresAt }, r.prospect.email);
+      Object.assign(st, { inviteOpen: false, inv: null, notice: r.warning ? `${r.prospect.name} is invited. ${r.warning}` : '', mail, mailLine: said });
       NS.app.save(true);
-      U.toast(sent ? mailLine(r.prospect) : `Invitation email to ${r.prospect.name} with a personal link (simulated in this demo)`);
+      U.toast(said);
       draw();
     } catch (e) {
       f.error = errText(e);
@@ -654,15 +699,41 @@
       st.busy = false;
     }
   };
-  NS.changes['dr-link'] = (el) => {
+  NS.changes['dr-link'] = async (el) => {
     const st = cui();
+    const on = !!el.checked;
     try {
-      D.setOpenLink(W(), st.roomId, !!el.checked, { by: actor() });
+      const room = roomNow();
+      if (onServer(room)) {
+        // The shared link is shown while this page is open; the server keeps only its fingerprint.
+        const r = await api('POST', roomPath(room, '/open-link'), { on, portalUrl: portalPage() });
+        st.openLinkUrl = on ? String((r && r.link) || '') : '';
+      }
+      D.setOpenLink(W(), st.roomId, on, { by: actor() });
       saveDraw();
     } catch (e) {
+      el.checked = !on;
       st.error = errText(e);
       draw();
     }
+  };
+  /** New link: the server stops the prospect's earlier link and emails a new one. */
+  NS.actions['dr-relink'] = async (el) => {
+    const st = cui();
+    const room = roomNow();
+    const p = room && room.prospects.find((x) => x.id === el.getAttribute('data-id'));
+    if (!onServer(room) || !p || !p.serverId || st.busy) return;
+    st.busy = true;
+    try {
+      const r = await api('POST', roomPath(room, `/prospects/${encodeURIComponent(p.serverId)}/link`), { portalUrl: portalPage() });
+      p.linkStatus = String(r.notice || '');
+      st.notice = `${p.name}'s earlier link no longer opens the room. ${mailLine(p)}`;
+      NS.app.save(true);
+    } catch (e) {
+      st.notice = errText(e);
+    }
+    st.busy = false;
+    draw();
   };
   NS.actions['dr-end'] = async (el) => {
     const st = cui();
@@ -790,8 +861,9 @@
     </section>`;
   }
   /* ---------- plan 14-12: the room on the prospect's own device (#room-<token>) ---------- */
-  const R = { token: '', load: '', info: null, error: null, busy: false, agreeErr: '', indErr: '', q: null, qLoad: '', qDraft: '', qErr: '', qWarn: '', agreed: null };
-  const resetRemote = (token) => Object.assign(R, { token, load: '', info: null, error: null, busy: false, agreeErr: '', indErr: '', q: null, qLoad: '', qDraft: '', qErr: '', qWarn: '', agreed: null });
+  const GONE_LINK = 'This link is no longer active.';
+  const R = { token: '', load: '', info: null, error: null, gone: false, busy: false, agreeErr: '', indErr: '', q: null, qLoad: '', qDraft: '', qErr: '', qWarn: '', agreed: null, signName: '', esign: null };
+  const resetRemote = (token) => Object.assign(R, { token, load: '', info: null, error: null, gone: false, busy: false, agreeErr: '', indErr: '', q: null, qLoad: '', qDraft: '', qErr: '', qWarn: '', agreed: null, signName: '', esign: null });
   /** The prospect's link is on screen: the room page talks to the server named by ?server= (app.js's trusted test). */
   const remoteOn = () => S().route === 'room' && !!S().param && R.token === S().param;
   /** One call with the link's token; a non-2xx answer rejects with the server's sentence (err.status). */
@@ -802,6 +874,11 @@
       res = await fetch(r.server + path, { method, cache: 'no-store', headers: Object.assign({ 'X-Room-Token': R.token, Accept: raw ? 'application/pdf' : 'application/json' }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
     } catch (e) {
       throw Object.assign(new Error('The connection failed. Try again.'), { network: true });
+    }
+    // A renewed, ended or expired link: the page shows one line and nothing else (C-02).
+    if (res.status === 401) {
+      R.gone = true;
+      throw Object.assign(new Error(GONE_LINK), { status: 401 });
     }
     if (raw && res.ok) return res;
     let data = null;
@@ -881,19 +958,48 @@
       <ol class="dr-q-thread">${ms.map((m) => `<li class="msg-item${m.from === 'party' ? ' is-mine' : ''}"><p class="msg-meta"><strong>${h(m.author)}</strong> <time datetime="${h(m.at)}">${h(whenText(m.at))}</time></p><div class="msg-body">${h(m.body)}</div></li>`).join('')}</ol>
     </section>`;
   }
+  /** The way out of a link that no longer opens the room: this page's own address, without the link. */
+  function leaveHref() {
+    try {
+      const u = new URL(location.href);
+      u.search = '';
+      u.hash = '';
+      return u.toString();
+    } catch (e) {
+      return '/';
+    }
+  }
+  /** An e-signed NDA: the prospect types their name, then signs the firm's template in this page (as plan 14-07's room). */
+  function remoteSignHTML(i) {
+    const es = R.esign;
+    const env = es && W() ? (W().envelopes || []).find((e) => e.id === es.envId) : null;
+    if (env && env.status === 'sent') return `<section class="dr-sec dr-sign" aria-label="Review and sign the NDA"><h2>Review and sign the NDA</h2>${NS.esign.embedSigner(env.id, es.signerId, 'dr-sign-back')}</section>`;
+    if (env) return '<section class="dr-sec" aria-label="Review and sign the NDA"><p class="lede" role="status">Saving your signed NDA…</p></section>';
+    return `<section class="dr-sec" aria-label="Review and sign the NDA">
+      <h2>${h(i.nda.title)}</h2>
+      <label class="field" for="dr-s-name"><span>Type your full name</span><input id="dr-s-name" maxlength="120" autocomplete="name" value="${h(R.signName)}"></label>
+      ${R.agreeErr ? `<p class="field-error" role="alert">${h(R.agreeErr)}</p>` : ''}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-sign-start"${R.busy ? ' disabled' : ''}>Review and sign the NDA</button></div>
+    </section>`;
+  }
   function remoteRender(token) {
     const r = S().remote;
     if (R.token !== token) resetRemote(token);
     if (!r || r.refused || !r.server) return remotePage('', '<h1>This link does not work here</h1><p class="lede">The link points to a server this portal is not set up to use, so it was not opened and nothing was sent anywhere.</p>');
+    if (R.gone) return `<div class="pt pt-auth dr-rv"><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap dr-rv-wrap dr-gone"><h1>${h(GONE_LINK)}</h1><p><a class="dr-out" href="${h(leaveHref())}">Leave this page</a></p></div></main></div>`;
     if (R.error) return remotePage('', `<h1>We could not open the documents.</h1><p class="lede">${h(R.error.network ? 'Check your connection and try again.' : errText(R.error))}</p><div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-r-reload">Try again</button></div>`);
     if (!R.info) return remotePage('', '<p class="lede" role="status">Opening the documents…</p>');
     const i = R.info;
     const head = `<h1>${h(i.offering.name)}</h1><p class="dr-legend">${h(i.legend || legendText(i.firm.name))} ${TBC}</p>`;
-    if (!i.agreed) return remotePage(i.firm.name, `${head}${remoteNdaHTML(i)}`);
+    if (!i.agreed) return remotePage(i.firm.name, `${head}${i.nda.mode === 'esign' ? remoteSignHTML(i) : remoteNdaHTML(i)}`);
     return remotePage(i.firm.name, `${head}${remoteDocsHTML(i)}${remoteIndicateHTML(i)}${remoteQuestionsHTML(i)}`);
   }
   function remoteAfter() {
+    if (R.gone) return;
     if (!R.load && R.token && S().remote && S().remote.server && !S().remote.refused) loadRoom();
+    const es = R.esign;
+    const env = es && W() ? (W().envelopes || []).find((e) => e.id === es.envId) : null;
+    if (env && env.status === 'sent') NS.esign.embedSignerAfter(env.id, es.signerId);
     if (R.info && R.info.agreed && !R.qLoad) {
       R.qLoad = 'loading';
       roomCall('GET', '/v1/room/messages').then(
@@ -923,7 +1029,7 @@
     const acc = D.access(ws, room.id, p.id);
     if (!acc.ok) return roomPage(ws, off, `${head}<p class="lede">${h(acc.reason)}</p>`);
     if (!D.agreed(room, p)) return roomPage(ws, off, `${head}${room.nda.mode === 'esign' ? signBoxHTML(ws, room, p, st) : ndaBoxHTML(room, p, st)}`);
-    return roomPage(ws, off, `${head}${docsListHTML(ws, room, p)}${indicateHTML(ws, room, p, off, st)}${questionsHTML(ws, p, st)}`);
+    return roomPage(ws, off, `${head}${seeMail(st.mail, st.mailLine || '')}${docsListHTML(ws, room, p)}${indicateHTML(ws, room, p, off, st)}${questionsHTML(ws, p, st)}`);
   }
   /** After the room page draws: the signing page records its first view and places focus, as in onboarding. */
   function roomAfter() {
@@ -973,15 +1079,102 @@
     try {
       D.agree(W(), x.room.id, x.p.id, { name: (document.getElementById('dr-a-name') || {}).value || '', ticked: !!(document.getElementById('dr-a-tick') || {}).checked, agent: navigator.userAgent });
       st.error = '';
+      st.mail = simulateActivity(W(), x.room, x.p, 'nda');
+      st.mailLine = `Email to ${W().tenant.name} that you agreed to the NDA (simulated in this demo)`;
       NS.app.save(true);
-      U.toast(`Confirmation email to ${x.p.email} with a copy of the agreement (simulated in this demo)`);
+      U.toast(st.mailLine);
     } catch (e) {
       st.error = errText(e);
     }
     draw();
   };
+  /**
+   * On the prospect's device: the NDA form from the server (GET /v1/room/nda.pdf) and its template make an in-memory
+   * workspace, as onboarding.js builds an investor's device workspace from an invitation's e-sign snapshot; the prospect
+   * signs it with NS.esign.prospectEnvelope and embedSigner. It is never saved: this page has no workspace of its own.
+   */
+  async function remoteSignStart() {
+    const i = R.info;
+    if (!i || R.busy || R.esign) return;
+    R.signName = String((document.getElementById('dr-s-name') || {}).value || '').trim();
+    R.agreeErr = R.signName ? '' : 'Type your full name.';
+    if (R.agreeErr) return draw();
+    R.busy = true;
+    draw();
+    let docId = '';
+    try {
+      const res = await roomCall('GET', '/v1/room/nda.pdf', null, true);
+      const u8 = new Uint8Array(await res.arrayBuffer());
+      const t = i.nda.template || {};
+      const key = `room-${NS.audit.sha256(R.token).slice(0, 16)}`;
+      docId = `${key}-nda`;
+      await NS.ops.files.put(docId, new Blob([u8], { type: 'application/pdf' }));
+      const firm = i.firm.name;
+      const at = isoNow();
+      const tpl = { id: `${key}-tpl`, title: t.title || i.nda.title, fileName: 'NDA.pdf', docId, pages: t.pages, pageSizes: t.pageSizes, sha256: NS.audit.sha256(u8), roles: t.roles, message: '', fields: t.fields, createdAt: at };
+      const room = { id: 'rm-1', offeringId: '', regime: '', openedAt: at, openedBy: firm, nda: { mode: 'esign', title: tpl.title, text: '', version: tpl.sha256, templateId: tpl.id }, ndaVersions: [{ version: tpl.sha256, title: tpl.title, text: '', at, by: firm, mode: 'esign', templateId: tpl.id }], download: 'off', openLink: false, docs: [], prospects: [], events: [] };
+      room.prospects.push({ id: 'pr-1', name: R.signName, email: '', basis: null, invitedAt: at, invitedBy: '', expiresAt: i.expiresAt, endedAt: '', endedBy: '', assents: [], views: [], interest: [], subscribeInvitedAt: '' });
+      const tenant = NS.workspace.merge(NS.TENANT_TEMPLATE, { id: key, name: firm, shortName: firm, legalName: firm, support: { team: firm, email: '', phone: '', hours: '' } });
+      const ws = { v: 2, opsV: 1, tenant, offerings: [], investors: [], runs: [], notices: [], audit: [], calls: [], requests: [], docs: [], envelopes: [], esignTemplates: [tpl], notifications: [], invitations: [], rooms: [room] };
+      NS.state.ws = ws;
+      S().ui.roomAs = { roomId: room.id, prospectId: 'pr-1' };
+      const env = NS.esign.prospectEnvelope(ws, { templateId: tpl.id, prospect: { id: 'pr-1', name: R.signName, email: '' }, roomId: room.id, by: R.signName });
+      R.esign = { envId: env.id, signerId: env.signers[0].id, docId };
+    } catch (e) {
+      R.agreeErr = errText(e);
+      await endEsign(docId);
+    }
+    R.busy = false;
+    draw();
+  }
+  /** The files the signing kept on this device are removed and the in-memory workspace is let go. */
+  async function endEsign(docId) {
+    const es = R.esign;
+    const env = es && W() ? (W().envelopes || []).find((e) => e.id === es.envId) : null;
+    const ids = [docId || (es && es.docId)].concat(env ? [env.workDocId, env.signedDocId] : []).filter(Boolean);
+    for (const id of ids) {
+      try {
+        await NS.ops.files.del(id);
+      } catch (e) {
+        /* nothing kept under that id */
+      }
+    }
+    if (R.esign || docId) {
+      NS.state.ws = null;
+      S().ui.roomAs = null;
+      S().ui.esFocus = null;
+    }
+    R.esign = null;
+  }
+  /** The prospect finished signing: the signed copy and its certificate of completion go to the server (POST /v1/room/nda). */
+  async function remoteSigned(env, signer) {
+    R.busy = true;
+    draw();
+    try {
+      const signed = new Uint8Array(await (await NS.esign.signedBlob(env.id)).arrayBuffer());
+      const L = await NS.esignKit.writer();
+      const src = await L.PDFDocument.load(signed, { updateMetadata: false });
+      const n = src.getPageCount();
+      if (n <= env.pages) throw new Error('The certificate of completion is missing from the signed NDA.');
+      const out = await L.PDFDocument.create();
+      const idx = [];
+      for (let k = env.pages; k < n; k++) idx.push(k);
+      (await out.copyPages(src, idx)).forEach((pg) => out.addPage(pg));
+      const certificate = new Uint8Array(await out.save());
+      await roomCall('POST', '/v1/room/nda', { mode: 'esign', name: (signer && signer.name) || R.signName, version: R.info.nda.version, signed: b64(signed), certificate: b64(certificate) });
+      await endEsign();
+      window.scrollTo(0, 0);
+      await loadRoom();
+    } catch (e) {
+      R.agreeErr = errText(e);
+      await endEsign();
+    }
+    R.busy = false;
+    draw();
+  }
   /** Review and sign: the prospect's envelope for the NDA in use, made once, then drawn in the page. */
   NS.actions['dr-sign-start'] = () => {
+    if (remoteOn()) return remoteSignStart();
     const x = who();
     if (!x || x.room.nda.mode !== 'esign' || D.agreed(x.room, x.p)) return;
     const st = rv();
@@ -1004,21 +1197,30 @@
     }
     draw();
   };
-  NS.actions['dr-sign-back'] = () => {
+  NS.actions['dr-sign-back'] = async () => {
+    if (remoteOn()) {
+      await endEsign();
+      return draw();
+    }
     rv().signing = '';
     draw();
   };
   // The prospect's envelope completed: the assent is recorded with it and the page shows the documents.
   NS.esign.onSigned((env, signer, complete) => {
     if (!env || !env.room) return false;
+    if (R.esign && env.id === R.esign.envId) {
+      if (complete) remoteSigned(env, signer);
+      return true;
+    }
     if (!complete) return true;
     try {
       const room = (W().rooms || []).find((r) => r.id === env.room.id);
       const p = room && room.prospects.find((y) => y.id === env.room.prospectId);
       D.agree(W(), env.room.id, env.room.prospectId, { mode: 'esign', envelopeId: env.id, name: signer ? signer.name : p.name });
-      if (S().ui.rv) Object.assign(S().ui.rv, { signing: '', signed: true });
+      const said = `Email to ${W().tenant.name} that you signed the NDA (simulated in this demo)`;
+      if (S().ui.rv) Object.assign(S().ui.rv, { signing: '', signed: true, mail: simulateActivity(W(), room, p, 'nda'), mailLine: said });
       S().ui.esFocus = null;
-      U.toast(`Confirmation email to ${p.email} with a copy of the agreement (simulated in this demo)`);
+      U.toast(said);
     } catch (e) {
       U.toast(errText(e));
     }
@@ -1209,8 +1411,10 @@
       }
       D.indicate(W(), x.room.id, x.p.id, o);
       st.indError = '';
+      st.mail = simulateActivity(W(), x.room, x.p, 'interest');
+      st.mailLine = kind === 'withdrawn' ? `Email to ${W().tenant.name} that you withdrew your indication (simulated in this demo)` : `Email to ${W().tenant.name} with your indication (simulated in this demo)`;
       NS.app.save(true);
-      U.toast(kind === 'withdrawn' ? `Email to ${W().tenant.name} that you withdrew your indication (simulated in this demo)` : `Email to ${W().tenant.name} with your indication (simulated in this demo)`);
+      U.toast(st.mailLine);
     } catch (e) {
       st.indError = errText(e);
     }
