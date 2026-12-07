@@ -16,7 +16,7 @@ menu: Overview, at the top
 anchor: Needs attention
 anchor: Recent distributions
 
-The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Offering intake, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Offering intake, Portal and brand, Integrations and Team (admin only), so a team member asks an admin.
+The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Offering intake, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Messages, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Offering intake, Portal and brand, Integrations and Team (admin only), so a team member asks an admin.
 
 Overview shows:
 - "Setup": a new portal's checklist. "Start" or "Review" beside an item opens its page; "Remove" takes it off the list.
@@ -242,6 +242,16 @@ Under "New notice":
 5. Read the preview beside the form, then choose the send button, which names the number of investors.
 
 "Sent notices" lists what was sent, to whom and by whom.
+
+## console-messages
+audience: sponsor
+kind: console
+title: Messages
+menu: Operate, then Messages
+anchor: New message
+anchor: New broadcast
+
+One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all investors or chosen ones, each reply coming in that investor's own conversation. "Read" shows under a message once opened. Messages cannot be changed or deleted; "Correct" adds a correction.
 
 ## console-docs
 audience: sponsor
@@ -509,7 +519,7 @@ menu: Home
 anchor: Capital calls due
 anchor: Recent documents
 
-The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
+The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates, Messages and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
 - "Capital calls due": calls awaiting payment, if any.
 - "Portfolio": the amounts contributed, committed and distributed, and the current value (unaudited).
 - "Investments": each investment with the amount invested, distributions, value and time to exit. "All investments" opens Investments.
@@ -592,6 +602,15 @@ anchor: News, notices and reports from
 anchor: View investment
 
 News, notices and reports from the firm, newest first. A notice about documents has "View documents"; an investment update has "View investment", which opens that investment's page.
+
+## messages
+audience: investor
+kind: portal
+title: Messages
+menu: Messages
+anchor: Email me when a message arrives
+
+Write to the firm about an offering or in general, and add PDF or image files with "Attach files". An email says a message is waiting, without its text; untick "Email me when a message arrives" to stop it.
 
 ## account
 audience: investor

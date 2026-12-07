@@ -600,7 +600,7 @@ const parts = {
   async parts({ check }) {
     const { NS } = fresh();
     const I = NS.inbox;
-    check('PARTS is a frozen empty list', Array.isArray(I.PARTS) && I.PARTS.length === 0 && Object.isFrozen(I.PARTS), I.PARTS);
+    check('PARTS is a frozen list naming the Messages page (14-04)', Array.isArray(I.PARTS) && I.PARTS.length === 1 && I.PARTS[0] === 'inbox-ui.js' && Object.isFrozen(I.PARTS), I.PARTS);
     check('NS.inbox.ready is a Promise', !!I.ready && typeof I.ready.then === 'function' && Object.prototype.toString.call(I.ready) === '[object Promise]');
     const settled = await Promise.race([I.ready.then(() => 'resolved'), new Promise((r) => setTimeout(() => r('waiting'), 50))]);
     check("in load11's inert document (still loading) the loader has loaded nothing and waits for the page", settled === 'waiting', settled);
