@@ -1,8 +1,8 @@
 // gate: node
-// last "ACH LEAK: PASS (cases run: 4)"
+// last "ACH LEAK: PASS (cases run: 8)"
 // AC-13 (F-13, C-09): no tracked file of the portal's product, its server tests or any phase's checks holds a routing
 // number a bank can have. No browser.
-//   [P16_BASE=<base tree>] node ach-leak.js [--case product,checks,packages,selfcheck]
+//   [P16_BASE=<base tree>] [P16_GATE_OUT=<gate folder>] node ach-leak.js [--case product,checks,packages,records,outputs,guide,whitelabel,selfcheck]
 // The scan rule: in a tracked file under assets/, mobile/src/, server/test/, server/lib/ or .planning/phases/*/checks/,
 // a run of exactly 9 digits on a line that also matches ROUTING_WORD, passing the ABA check digit, with a prefix a
 // routing number can have (00-12, 21-32, 61-72, 80). Not scanned (named in the NOTE lines): assets/vendor/ and
@@ -20,6 +20,18 @@
 //   selfcheck: the scan rule, the copy rule and PREFIX_SWAP proven on planted files in a temporary tree (the planted
 //     number is assembled at run time from its parts, so no line of this file holds it); the package rules proven on
 //     a copy of this tree; an unknown --case exits 1.
+// Plan 16-13 (AC-14, AC-15), each with a planted fault proven found on a copy (ACH_LEAK_PLANT=1 plants it in the
+// real subject instead, so the case FAILs: the RED run):
+//   records: the Pellbrook sample taken through phase 16's functions (a distribution file recorded, a pre-note file
+//     recorded and sent, a return applied and paid again, a change applied and confirmed, a wire marked sent, a
+//     redemption file recorded and paid): outside investor.payment.bank and .wire the workspace holds no bank-like
+//     routing number, no account number after the word account (lib16.leaks), no fixture account number, not the IBAN.
+//   outputs: every .txt output under the gate folder (P16_GATE_OUT, else the parent of P6_OUT when that is a gate's
+//     checks-out folder; with neither, the case FAILs) holds none of them.
+//   guide: GUIDE.sponsor and GUIDE.investor hold no run of 8 or more digits and no white-label word.
+//   whitelabel: the string literals of achrecord.js, achreturns.js, achmatch.js and ach-ui.js, the lines added to
+//     console.js, portal.js, onboarding.js and operations.js since 8d70da8, and the guide name no provider, vendor,
+//     library or tool, and never the forbidden word (P6/lib.js WORD_RE).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
