@@ -207,3 +207,10 @@ Nothing is running. Every piece of work is committed and pushed:
   - The 21 px "Update bank account" and "Verify now" targets (already failing before 18-07).
   - Both are with agent wip/phone-owner.
 - SAME SCREENS dialogs (34 rows for 44 call sites, from phases 14 and 16): with agent wip/dialog-rows.
+- Dec 7 (night): main is now c27a5819, which adds the console-closed roles row (908b57fd), 15-19 (QR two-step set-up) and 14-12 (served data room on the phone, with three fixes).
+  - Checks on it: ROLES FLOW 7/7, PORTAL MAIL 9/9, MESSAGES FLOW 7/7, ROLES TABLE 3/3, server 675/675.
+  - The combined tree with 15-09 also ran SIGNIN 6, SECURITY 7, CLOSING 3, QR SETUP 3, INVESTOR SIGNIN 7, WORKSPACE SERVER 7, INVESTOR VIEW 3, SERVED PORTAL 2, TOTP FRAME 2, DATAROOM MODEL 15, INBOX MODEL 11, ROOM SERVER FLOW 6, DATAROOM FLOW 8, CO-INVESTOR SERVER 5, PRESS AND CO-INVESTOR 10 and RECORD AND LOST AGREEMENT 7, all PASS.
+- 15-09 is held back: on the combined tree it changes the managed edition's investor Account (loses the "Two-step verification" rows) and sign-in page (ROLES FLOW and PORTAL MAIL managed-same fail). Sent back to its session. The combined tree is kept on wip/main-with-14-12.
+- NDA ESIGN managed fails on main, and already did before 14-12. The investor signing page markup changed with phase 18's look against 14-07's base dee9a266. Agent wip/nda-esign-18 is comparing it under screens18's rules.
+- 15-19 used owner decision D-05 (15-CONTEXT, 2026-11-26) for the vendored qrcode-generator 2.0.4. The owner still has to scan the QR with his authenticator app.
+- Note for runs: P14_BASE must be a folder holding the base tree. Give a commit through SCRATCH/exec-14-04 or exec-14-07/base-commit.txt instead.
