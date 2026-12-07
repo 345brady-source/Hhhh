@@ -40,14 +40,16 @@
     poweredBy: diy ? '' : 'Carrow & Vale',
     /** Kept apart so both editions can run in one browser. */
     storagePrefix: diy ? 'sdesk1:' : 'cvp2:',
-    roles: diy ? ['admin', 'team', 'investor'] : ['staff', 'sponsor', 'investor'],
-    roleLabel: diy ? { admin: 'Admin', team: 'Team member', investor: 'Investor' } : { staff: 'Carrow & Vale staff', sponsor: 'Sponsor staff', investor: 'Investor' },
-    /** Full control: offerings, brand, offering intake, integrations, team. */
-    owner: diy ? 'admin' : 'staff',
+    /** Self-serve: the five console roles of roles.js (plan 15-08; it loads after this file, so the labels are written out
+     *  here and a check compares the two), then the investor. 'team' is Staff's key, kept so saved workspaces keep working. */
+    roles: diy ? ['owner', 'admin', 'team', 'readonly', 'accountant', 'investor'] : ['staff', 'sponsor', 'investor'],
+    roleLabel: diy ? { owner: 'Owner', admin: 'Admin', team: 'Staff', readonly: 'Read-only', accountant: 'Accountant', investor: 'Investor' } : { staff: 'Carrow & Vale staff', sponsor: 'Sponsor staff', investor: 'Investor' },
+    /** Full control: offerings, brand, offering intake, integrations, team (self-serve: the Owner, the demo's starting role). */
+    owner: diy ? 'owner' : 'staff',
     /** Runs operations (distributions, calls, requests, documents, notices) but cannot reconfigure. */
     team: diy ? 'team' : 'sponsor',
     /** Who a team member asks when something is locked. */
-    askWho: diy ? 'an admin on your team' : 'your Carrow & Vale team',
+    askWho: diy ? 'an Admin or the Owner' : 'your Carrow & Vale team',
     lockedBy: diy ? 'your admins' : 'Carrow & Vale',
     /** Automated identity, sanctions screening and accreditation through connected providers. */
     integrations: diy
