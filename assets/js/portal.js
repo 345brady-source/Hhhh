@@ -1178,6 +1178,15 @@
     const kyc = ((inv.kyc && inv.kyc.owners) || []).map((o) => String((o && o.name) || '').trim()).filter(Boolean);
     return given.length > 1 ? given : kyc.length > 1 ? kyc : [];
   }
+  /* ---------- The bank's returns, as the investor reads them (plan 16-10: AC-11, F-15) ---------- */
+  const AR = () => NS.achRecord;
+  /** While the bank has returned a payment to the account on file: the sentence that says so (the section's button fixes it). */
+  function returnedHTML(inv) {
+    if (!AR()) return '';
+    const c = AR().checkOf(W(), inv, NS.dates.today());
+    if (c.state !== 'returned') return '';
+    return `<div class="iv-banner" role="status">${icon('alert')}<span>Your bank returned a payment on ${date(c.date)}. Update your bank account so it can be sent again.</span></div>`;
+  }
   NS.views.account = {
     mode: 'portal',
     render() {
@@ -1185,6 +1194,7 @@
       if (!inv) return noAccount();
       const t = T();
       const bank = inv.payment && inv.payment.method === 'ach' ? inv.payment.bank : null;
+      const wire = AR() && AR().wireDetails(inv) ? AR().wireMasked(inv) : null;
       const typeLabel = (NS.ENTITY_TYPES[inv.type] || {}).label || inv.type;
       const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
       const owners = jointOwners(inv);
@@ -1205,11 +1215,15 @@
             ${row('Mailing address', h(inv.address || '—'))}
           </dl><p class="meta">To change these details, contact ${h(t.support.team)} at ${h(t.support.phone || t.support.email)}.</p></section>
 
-          <section class="sec">${sec('Distribution payments', '<button class="sec-link link-btn" type="button" data-action="update-bank">Update bank account</button>')}<dl class="terms">
-            ${row('Method', bank ? 'Direct deposit (ACH)' : 'Check by mail')}
+          <section class="sec">${sec('Distribution payments', '<button class="sec-link link-btn" type="button" data-action="update-bank">Update bank account</button>')}${returnedHTML(inv)}<dl class="terms">
+            ${
+              wire
+                ? `${row('Method', 'International wire')}${row('Account', `ending ${h(wire.ending)}`)}${row('Bank', h([wire.bankName, wire.country].filter(Boolean).join(', ')))}${row('Account holder', h((inv.payment.wire && inv.payment.wire.beneficiary) || inv.title))}`
+                : `${row('Method', bank ? 'Direct deposit (ACH)' : 'Check by mail')}
             ${bank ? row('Account', `${bank.type === 'savings' ? 'Savings' : 'Checking'} ending ${h(U.last4(bank.account))}`) : ''}
             ${bank ? row('Routing number', `ending ${h(U.last4(bank.routing))}`) : ''}
-            ${bank ? row('Account holder', h(bank.holder || inv.title)) : row('Mailed to', h(inv.address || '—'))}
+            ${bank ? row('Account holder', h(bank.holder || inv.title)) : row('Mailed to', h(inv.address || '—'))}`
+            }
           </dl></section>
         </div>
         <div class="cols">
