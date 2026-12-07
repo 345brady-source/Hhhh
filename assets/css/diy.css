@@ -157,8 +157,9 @@
 .ivf-progress .ob-count { margin: 0; }
 .ivf-count-label { text-transform: none; letter-spacing: 0; font-weight: 500; }
 /* The bar's fill is as wide as the step count says (set inline by onboarding.js); it does not animate. */
-.ivf-bar { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
-.ivf-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+/* Plan 18-11 (§7.10): a 2px rule in the sponsor's fill colour over a hairline track */
+.ivf-bar { height: 2px; border-radius: 0; background: var(--color-rule); overflow: hidden; }
+.ivf-bar > span { display: block; height: 100%; border-radius: 0; background: var(--brand-fill); }
 .ivf-form h1:focus { outline: none; }
 .ivf-form h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .ivf-h2 { margin: var(--space-lg) 0 var(--space-xs); font-size: var(--text-md); font-weight: 500; line-height: 1.25; }
