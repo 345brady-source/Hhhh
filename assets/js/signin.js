@@ -87,14 +87,15 @@
 
   /** After the session is full: the session and the firm's workspace, then the console (or the investor's portal). */
   function finish() {
-    const to = returnTo || home();
+    const back = returnTo; // Sign-in and security, when the codes or the new phone were asked for there
     returnTo = '';
-    if (!served()) return go(to);
+    if (!served()) return go(back || home());
     NS.session.start().then(
       (s) => {
         stageNow = null;
         NS.app.state.role = NS.session.role();
-        if (s.ws) NS.app.setClient(NS.session.workspaceId(), NS.session.role() === 'investor' ? home() : to);
+        // home() only now: the person (console or investor) is known once the session is read
+        if (s.ws) NS.app.setClient(NS.session.workspaceId(), back && NS.session.role() !== 'investor' ? back : home());
         else go(want(s.stage, ''));
       },
       () => {
