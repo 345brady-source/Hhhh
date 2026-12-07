@@ -156,17 +156,25 @@ async function menus({ check, S }) {
 }
 
 /* ---------- refused ---------- */
-/** The first control of the view that is not read-only-safe: disabled with the sentence; forced, refused with it. */
-async function firstRefused(page, check, label, sentence) {
+/**
+ * The first action of the view that changes something (not read-only-safe and not one that needs a permission that only
+ * reads): disabled with the sentence; forced, refused with it. With none on the page, plant (when given) is put on the page.
+ */
+async function firstRefused(page, check, label, sentence, plant) {
   const info = await page.evaluate(() => {
     const NS = window.CVPortal;
-    const safe = (NS.app.roleRule && NS.app.roleRule.READ_ONLY_SAFE) || [];
+    const rule = NS.app.roleRule || { READ_ONLY_SAFE: [], ACTION_PERMISSION: {} };
+    const reads = ['view', 'personal', 'audit', 'reports'];
     const main = document.querySelector('#view .cs-main');
-    const el = Array.from(main.querySelectorAll('[data-action]')).find((x) => safe.indexOf(x.getAttribute('data-action')) < 0);
+    const el = Array.from(main.querySelectorAll('[data-action]')).find((x) => rule.READ_ONLY_SAFE.indexOf(x.getAttribute('data-action')) < 0 && reads.indexOf(rule.ACTION_PERMISSION[x.getAttribute('data-action')]) < 0);
     if (!el) return null;
     el.setAttribute('data-rf-pick', '1');
     return { key: el.getAttribute('data-action'), off: el.disabled || el.getAttribute('aria-disabled') === 'true', title: el.getAttribute('title') || '' };
   });
+  if (!info && plant) {
+    check(`${label}: the page offers this role no action that changes anything`, true);
+    return planted(page, check, `${label}: '${plant}' put on the page`, plant, sentence);
+  }
   if (!info) return check(`${label}: the page has an action`, false);
   check(`${label}: '${info.key}' is disabled with "${sentence}"`, info.off && info.title === sentence, info);
   await forced(page, check, `${label}: '${info.key}' reached anyway`, sentence, '[data-rf-pick]');
@@ -211,13 +219,13 @@ async function refusedFor(S, check, role) {
       for (const k of ['console-investors', 'console-notices', 'console-offerings']) {
         if (R.pageAccess(role, k) === 'hidden') continue;
         await openPage(page, k);
-        await firstRefused(page, check, `${role} ${k}`, R.REFUSALS.operate);
+        await firstRefused(page, check, `${role} ${k}`, R.REFUSALS.operate, k === 'console-offerings' ? 'off-add' : '');
       }
     } else if (role === 'team') {
       await openPage(page, 'console-distributions');
       await planted(page, check, 'team the payment file download', 'nacha-download', R.REFUSALS.pay);
       await openPage(page, 'console-offerings');
-      await firstRefused(page, check, 'team an offering edit', R.REFUSALS.configure);
+      await firstRefused(page, check, 'team an offering edit', R.REFUSALS.configure, 'off-add');
     } else if (role === 'admin') {
       await openPage(page, 'console-brand');
       await planted(page, check, "admin billing's card", 'pkg-card', R.REFUSALS.account);

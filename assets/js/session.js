@@ -47,11 +47,11 @@
 
   const person = () => (who && who.person) || null;
   const kind = () => (person() ? person().kind : '');
-  /** The console's role for the person: the server's Owner and Admin are the console's admin; Staff, Read-only and Accountant its team. */
+  /** The console's role for the person: the server's role, one of roles.js's five (plan 15-08); an unknown one only reads. */
   function role() {
     const p = person();
     if (!p || p.kind === 'investor') return 'investor';
-    return p.role === 'owner' || p.role === 'admin' ? 'admin' : 'team';
+    return NS.roles && NS.roles.ROLES.indexOf(p.role) >= 0 ? p.role : 'readonly';
   }
   const workspaceId = () => (who && who.workspace && who.workspace.id) || '';
 
