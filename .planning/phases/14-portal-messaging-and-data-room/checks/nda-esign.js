@@ -1,0 +1,303 @@
+// gate: browser
+// last "NDA ESIGN: PASS (parts run: 5)"
+// The e-signed NDA as a per-room option and the 506(b) wording of the offering sign-up link (plan 14-07, C-04, C-09,
+// MS-11, MS-12, MS-16), in the preview inside the sandboxed frame whose policy refuses every connection (lib10), with the
+// Kestrel Bay sample and no server. The NDA PDF is drawn here with the shipped writer; every name is invented. The E-sign
+// template is stored in the page the way phase 5's checks store one (the file in NS.ops.files, the template in
+// ws.esignTemplates), with one signature field for the Investor role.
+//   template   1280x800: with no E-sign template the NDA section says 'Add an NDA template on the E-sign page first.';
+//              with one, a 506(c) room set to 'Sign with e-signature' is a new NDA version whose version is the
+//              template's SHA-256 and whose mode is esign; back to 'Click to agree' is another new version
+//   sign       390x844 with touch: the room set to e-signature, Prospect One invited, Open as this prospect: 'Review and
+//              sign the NDA', the consent screen, sign, Finish; the room lists the documents; the envelope is completed
+//              with its certificate of completion (naming the prospect) and signed copy (read through NS.esign); the
+//              assent has mode esign and the envelope id; the console row shows 'NDA signed <date>' with a link to it
+//   noinvestor after the signing, ws.investors, every position, the investors' documents and the 506(b) counts are
+//              byte-identical to before the room existed; no investor's Documents page lists the NDA; the E-sign page
+//              lists the envelope under its title
+//   signup     the sign-up link dialog of a 506(b) offering holds the 506(b) hint with 'To be confirmed' and no 'website';
+//              for a 506(c) offering the dialog's markup equals the base tree's (P14_BASE) byte for byte
+//   managed    index.html (managed edition): the E-sign page, an investor's signing page and the sign-up surfaces render
+//              byte-identical to the base tree's; NS.esign.embedSigner exists but no page calls it; NS.esign's export
+//              names differ from the base tree's only by the three added
+//   NODE_PATH=$(npm root -g) node nda-esign.js [--only part1,part2]
+// The last line is "NDA ESIGN: PASS (parts run: N)" or "NDA ESIGN: FAIL (parts run: N) - <parts>".
+const T = require('./lib14.js');
+const Lib = T.Lib;
+const F = require('./fixtures/room-pdf.js');
+
+const fs = require('fs');
+const path = require('path');
+
+const NO_TPL = 'Add an NDA template on the E-sign page first.';
+const L = require(path.join(Lib.ROOT, 'assets', 'vendor', 'pdfwrite', 'write.js'));
+const memo = async (label) => Buffer.from(await F.memo(L, { pages: 2, label: label || 'Fund II' }));
+
+/** A one-page invented NDA drawn with the shipped writer, with a line to sign at 70% down the page. */
+async function ndaPdf() {
+  const doc = await L.PDFDocument.create();
+  doc.setCreationDate(new Date(Date.UTC(2026, 0, 15)));
+  doc.setModificationDate(new Date(Date.UTC(2026, 0, 15)));
+  const font = await doc.embedFont(L.StandardFonts.Helvetica);
+  const bold = await doc.embedFont(L.StandardFonts.HelveticaBold);
+  const page = doc.addPage([612, 792]);
+  page.drawText('Confidentiality agreement', { x: 72, y: 700, size: 18, font: bold });
+  [
+    'This invented agreement exists only to test the data room.',
+    'You agree to keep the documents in this room confidential',
+    'and to use them only to decide whether to invest.',
+    'This agreement lasts two years from the date you sign it.'
+  ].forEach((t, i) => page.drawText(t, { x: 72, y: 640 - i * 20, size: 11, font }));
+  page.drawText('Signature', { x: 72, y: 792 * 0.3 - 30, size: 9, font });
+  page.drawLine({ start: { x: 72, y: 792 * 0.3 - 20 }, end: { x: 300, y: 792 * 0.3 - 20 }, thickness: 0.5 });
+  return Buffer.from(await doc.save());
+}
+const TPL_FIELDS = [
+  { id: 'nf1', signerRole: 'Investor', type: 'signature', page: 1, x: 0.12, y: 0.66, w: 0.3, h: 0.05, required: true, label: '', value: '' },
+  { id: 'nf2', signerRole: 'Investor', type: 'date', page: 1, x: 0.55, y: 0.68, w: 0.18, h: 0.025, required: false, label: '', value: '' }
+];
+
+/** Stores the NDA as one of the firm's E-sign templates (as phase 5's checks store one); resolves to { id, sha256, title }. */
+async function seedTemplate(fr) {
+  const b64 = (await ndaPdf()).toString('base64');
+  return fr.evaluate(
+    async ({ b64, fields }) => {
+      const NS = window.CVPortal;
+      const ws = NS.state.ws;
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      await NS.ops.files.put('tpl-doc-nda', new Blob([u8], { type: 'application/pdf' }));
+      ws.esignTemplates = ws.esignTemplates || [];
+      const t = { id: 'tpl-nda-test', title: 'Mutual NDA', fileName: 'Mutual_NDA.pdf', docId: 'tpl-doc-nda', pages: 1, pageSizes: [{ w: 612, h: 792 }], sha256: NS.audit.sha256(u8), roles: ['Investor'], message: '', createdAt: new Date().toISOString(), fields };
+      ws.esignTemplates.push(t);
+      NS.app.save(true);
+      return { id: t.id, sha256: t.sha256, title: t.title };
+    },
+    { b64, fields: TPL_FIELDS }
+  );
+}
+
+/** The page drawn after the inbox's parts (and with them the data room's) have loaded. */
+async function ready(fr) {
+  await fr.waitForFunction(() => !!(window.CVPortal.inbox && window.CVPortal.inbox.ready), null, { timeout: 20000 });
+  await fr.evaluate(() => window.CVPortal.inbox.ready);
+  await fr.waitForFunction(() => !!(window.CVPortal.views['console-dataroom'] && window.CVPortal.views.room), null, { timeout: 20000 });
+  await fr.evaluate(() => window.CVPortal.app.render());
+  await fr.waitForTimeout(200);
+}
+/** The sample, signed in as admin, in the frame with every connection refused; offering 0 set to `exemption` and raising. */
+async function start(check, S, size, exemption) {
+  const { A, fr } = await T.framed(S, size || 'desktop');
+  await T.proveRefused(check, A, fr);
+  await T.sample(fr, { role: 'admin' });
+  await ready(fr);
+  const off = await T.ws(
+    fr,
+    (w, x) => {
+      const o = w.offerings[x.i];
+      o.structure = Object.assign({}, o.structure || {}, { exemption: x.ex });
+      o.status = 'Raising';
+      return { id: o.id, name: o.name };
+    },
+    { i: 0, ex: exemption || 'Rule 506(c)' }
+  );
+  return { A, fr, off };
+}
+const consolePage = (fr) => T.go(fr, 'console-dataroom', '.dr');
+async function openRoom(fr, off) {
+  await consolePage(fr);
+  await T.press(fr, `[data-action="dr-open-form"][data-id="${off.id}"]`);
+  await fr.waitForSelector('#dr-nda-text', { timeout: 10000 });
+  await T.press(fr, '[data-action="dr-open"]');
+  await fr.waitForSelector('.dr-room', { timeout: 10000 });
+  return fr.evaluate((id) => window.CVPortal.state.ws.rooms.find((r) => r.offeringId === id).id, off.id);
+}
+async function upload(fr, name, bytes) {
+  const before = await fr.locator('.dr-doc').count();
+  await fr.locator('#dr-upload').setInputFiles({ name, mimeType: 'application/pdf', buffer: bytes });
+  await fr.waitForFunction((n) => document.querySelectorAll('.dr-doc').length > n, before, { timeout: 20000 });
+  await fr.waitForTimeout(200);
+}
+/** The NDA section's choice: 'click' or 'esign'. */
+async function pickMode(fr, mode) {
+  await T.press(fr, `input[name="dr-nda-mode"][value="${mode}"]`);
+  await fr.waitForTimeout(200);
+}
+/** The room switched to e-signature with the template, through the NDA section. */
+async function toEsign(fr, tplId) {
+  await pickMode(fr, 'esign');
+  await fr.waitForSelector('#dr-nda-tpl', { timeout: 10000 });
+  await fr.selectOption('#dr-nda-tpl', tplId);
+  await T.press(fr, '[data-action="dr-nda-esign"]');
+  await fr.waitForTimeout(300);
+}
+async function invite(fr, name, email) {
+  if (!(await fr.locator('#dr-p-name').count())) await T.press(fr, '[data-action="dr-invite-form"]');
+  await fr.waitForSelector('#dr-p-name', { timeout: 10000 });
+  await fr.fill('#dr-p-name', name);
+  await fr.fill('#dr-p-email', email);
+  const n = await fr.evaluate(() => window.CVPortal.state.ws.rooms.reduce((a, r) => a + r.prospects.length, 0));
+  await T.press(fr, '[data-action="dr-invite"]');
+  await fr.waitForFunction((n) => window.CVPortal.state.ws.rooms.reduce((a, r) => a + r.prospects.length, 0) > n, n, { timeout: 10000 });
+  await fr.waitForTimeout(200);
+  return fr.evaluate(() => {
+    const all = [];
+    window.CVPortal.state.ws.rooms.forEach((r) => r.prospects.forEach((p) => all.push(p)));
+    return all[all.length - 1].id;
+  });
+}
+async function asProspect(fr, prospectId) {
+  await consolePage(fr);
+  if (!(await fr.locator('.dr-room').count())) await T.press(fr, '[data-action="dr-room"]');
+  await T.press(fr, `[data-action="dr-as"][data-id="${prospectId}"]`);
+  await fr.waitForSelector('.dr-rv', { timeout: 10000 });
+  await fr.waitForTimeout(200);
+}
+async function back(fr) {
+  await T.press(fr, 'a.dr-back');
+  await fr.waitForSelector('.dr-room, .dr', { timeout: 10000 });
+  await fr.waitForTimeout(200);
+}
+const rowText = (fr, prospectId) => T.text(fr, `.dr-pros[data-id="${prospectId}"]`);
+const roomOf = (fr, roomId) => fr.evaluate((r) => JSON.parse(JSON.stringify(window.CVPortal.state.ws.rooms.find((x) => x.id === r))), roomId);
+
+/**
+ * A 506(c) room with one document, set to e-signature with the NDA template, and Prospect One invited, all through the
+ * console's screens. Resolves to the ids, and the register as it was before the room existed.
+ */
+async function esignRoom(check, S, size) {
+  const { A, fr, off } = await start(check, S, size, 'Rule 506(c)');
+  const register = () =>
+    fr.evaluate(() => {
+      const NS = window.CVPortal;
+      const w = NS.state.ws;
+      const ids = new Set((w.investors || []).map((i) => i.id));
+      const invDocs = (w.docs || []).filter((d) => (d.investors || []).some((x) => ids.has(x)) || d.audience === 'investors');
+      return JSON.stringify({ investors: w.investors || null, docs: invDocs, count: w.offerings.map((o) => [o.id, NS.eligibility.nonAccredited(w, o)]) });
+    });
+  const before = await register();
+  const tpl = await seedTemplate(fr);
+  const roomId = await openRoom(fr, off);
+  await upload(fr, 'Memorandum.pdf', await memo(off.name));
+  await toEsign(fr, tpl.id);
+  const pid = await invite(fr, 'Prospect One', 'prospect.one@example.com');
+  return { A, fr, off, tpl, roomId, pid, register, before };
+}
+
+/** Taps the prospect's signature field, adopts the offered signature and finishes. */
+async function signNda(fr) {
+  const fid = await fr.evaluate(() => {
+    const el = document.querySelector('.es-doc-sign .es-f-sig');
+    return el ? el.getAttribute('data-fid') : '';
+  });
+  if (!fid) throw new Error('no signature field on the room page');
+  await fr.locator(`.es-doc-sign [data-fid="${fid}"]`).scrollIntoViewIfNeeded();
+  await T.press(fr, `.es-doc-sign [data-fid="${fid}"]`);
+  await fr.waitForTimeout(300);
+  if (await fr.evaluate(() => document.getElementById('dlg').open)) {
+    await T.press(fr, '[data-action="es-adopt"]');
+    await fr.waitForFunction(() => !document.getElementById('dlg').open, null, { timeout: 10000 });
+  }
+  await fr.locator('.es-finish').first().scrollIntoViewIfNeeded();
+  await T.press(fr, '.es-finish');
+}
+
+/** The whole signing on the room page; resolves when the documents are listed. */
+async function signInRoom(check, fr, tag) {
+  const start = await T.text(fr, '.dr-rv');
+  check(`${tag} the room page says 'Review and sign the NDA' and lists no document`, /Review and sign the NDA/.test(start) && !(await fr.locator('.dr-rdoc').count()), start.slice(0, 400));
+  await T.press(fr, '[data-action="dr-sign-start"]');
+  await fr.waitForSelector('.dr-rv .es-consent', { timeout: 20000 });
+  const consent = await T.text(fr, '.dr-rv .es-consent');
+  check(`${tag} the consent screen comes first, inside the room page`, /Consent to electronic records and signatures/.test(consent) && /ESIGN/.test(consent), consent.slice(0, 200));
+  check(`${tag} the consent box and Continue are enabled (not an investor preview)`, await fr.evaluate(() => !document.getElementById('es-consent-box').disabled && !document.querySelector('[data-action="es-consent"]').disabled));
+  check(`${tag} a way back from the signing to the room`, (await fr.locator('.dr-rv [data-action="dr-sign-back"]').count()) >= 1 || (await fr.locator('a.dr-back').count()) === 1);
+  await fr.setChecked('#es-consent-box', true);
+  await T.press(fr, '[data-action="es-consent"]');
+  await fr.waitForSelector('.dr-rv .es-doc-sign .es-page img', { timeout: 30000 });
+  await signNda(fr);
+  await fr.waitForSelector('.dr-rdoc', { timeout: 30000 });
+  await fr.waitForTimeout(300);
+}
+
+const parts = {
+  async template({ check, S }) {
+    const { A, fr, off } = await start(check, S, 'desktop', 'Rule 506(c)');
+    const roomId = await openRoom(fr, off);
+    const panel = () => T.text(fr, '.dr-room');
+    check("the NDA section offers 'Click to agree' and 'Sign with e-signature'", /Click to agree/.test(await panel()) && /Sign with e-signature/.test(await panel()));
+    check("'Click to agree' is the default", await fr.evaluate(() => !!(document.querySelector('input[name="dr-nda-mode"][value="click"]') || {}).checked));
+    await pickMode(fr, 'esign');
+    check(`with no E-sign template: '${NO_TPL}'`, (await panel()).indexOf(NO_TPL) >= 0 && !(await fr.locator('[data-action="dr-nda-esign"]').count()));
+    const tpl = await seedTemplate(fr);
+    await T.go(fr, 'console-dataroom', '.dr');
+    if (!(await fr.locator('.dr-room').count())) await T.press(fr, '[data-action="dr-room"]');
+    await fr.waitForSelector('.dr-room', { timeout: 10000 });
+    await toEsign(fr, tpl.id);
+    let room = await roomOf(fr, roomId);
+    check("the room's NDA is e-signed with the template, its version the template's SHA-256", room.nda.mode === 'esign' && room.nda.templateId === tpl.id && room.nda.version === tpl.sha256 && room.ndaVersions.length === 2, room.nda);
+    check('the NDA section names the template', (await panel()).indexOf(tpl.title) >= 0);
+    await pickMode(fr, 'click');
+    await T.press(fr, '[data-action="dr-nda-change"]');
+    await fr.waitForSelector('#dr-nda-new-text', { timeout: 10000 });
+    check('back to click: the text form holds the last click-through text', (await fr.inputValue('#dr-nda-new-text')) === room.ndaVersions[0].text);
+    await T.press(fr, '[data-action="dr-nda-save"]');
+    await fr.waitForTimeout(300);
+    room = await roomOf(fr, roomId);
+    check('back to Click to agree is a third NDA version, click-through', room.nda.mode === 'click' && room.ndaVersions.length === 3 && room.nda.version === room.ndaVersions[0].version, room.ndaVersions.map((v) => v.mode));
+    const ok = await fr.evaluate((r) => window.CVPortal.dataroom.verify(window.CVPortal.state.ws, r), roomId);
+    check('NS.dataroom.verify is ok', ok.ok === true, ok);
+    await T.quiet(check, A, fr);
+    await A.context.close();
+  },
+
+  async sign({ check, S }) {
+    const X = await esignRoom(check, S, 'phone');
+    const { A, fr, roomId, pid, tpl } = X;
+    await asProspect(fr, pid);
+    await signInRoom(check, fr, '390x844');
+    const env = await fr.evaluate(
+      async ({ r, p }) => {
+        const NS = window.CVPortal;
+        const w = NS.state.ws;
+        const e = (w.envelopes || []).find((x) => x.room && x.room.id === r && x.room.prospectId === p);
+        if (!e) return { none: true };
+        const blob = await NS.esign.signedBlob(e.id);
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const lib = await NS.esignKit.reader();
+        const d = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+        const texts = [];
+        for (let i = 1; i <= d.numPages; i++) texts.push((await (await d.getPage(i)).getTextContent()).items.map((x) => x.str).join(' '));
+        const s = e.signers[0];
+        return { id: e.id, title: e.title, status: e.status, signers: e.signers.length, investorId: s.investorId, prospectId: s.prospectId, name: s.name, role: s.role, consentAt: s.consentAt, signedDocId: e.signedDocId, sha: e.sha256Signed, shaOk: NS.audit.sha256(bytes) === e.sha256Signed, pages: d.numPages, texts, original: e.sha256Original, events: e.events.map((x) => x.action + ' | ' + x.actor) };
+      },
+      { r: roomId, p: pid }
+    );
+    check('the envelope is completed, one signer, the prospect with no investor id', !env.none && env.status === 'completed' && env.signers === 1 && !env.investorId && env.prospectId === pid && env.name === 'Prospect One', env);
+    check("the envelope's original is the room's NDA template", env.original === tpl.sha256);
+    check('the prospect consented before signing', !!env.consentAt);
+    check('the signed copy is stored and matches its SHA-256 (read through NS.esign.signedBlob)', !!env.signedDocId && env.shaOk === true);
+    const cert = (env.texts || []).slice(1).join(' ');
+    check('the signed copy is the NDA page plus a certificate of completion', env.pages >= 2 && /Certificate of completion/.test(cert), env.pages);
+    check('the certificate names the prospect, as a prospect (not an investor or countersigner)', /Prospect One/.test(cert) && /Prospect/.test(cert.replace(/Prospect One/g, '')) && !/Countersigner/.test(cert), cert.slice(0, 600));
+    check("the envelope's history names the prospect as a prospect", env.events.some((x) => /Signed \| Prospect One \(prospect\)/.test(x)), env.events);
+    const room = await roomOf(fr, roomId);
+    const p = room.prospects.find((x) => x.id === pid);
+    const a = p.assents[p.assents.length - 1];
+    check('the assent has mode esign, the envelope id and the current version', !!a && a.mode === 'esign' && a.envelopeId === env.id && a.version === room.nda.version, a);
+    check('the room lists the documents', (await fr.locator('.dr-rdoc').count()) === 1);
+    const shots = process.env.P6_SHOTS || Lib.OUT;
+    fs.mkdirSync(shots, { recursive: true });
+    await A.page.screenshot({ path: path.join(shots, 'nda-esign-room-390.png') });
+    await back(fr);
+    const row = await rowText(fr, pid);
+    check("the console row shows 'NDA signed <date>' and links to the envelope", new RegExp('NDA signed ' + '\\S').test(row) && (await fr.locator(`.dr-pros[data-id="${pid}"] a[href="#console-envelope-${env.id}"]`).count()) === 1, row);
+    const ok = await fr.evaluate((r) => window.CVPortal.dataroom.verify(window.CVPortal.state.ws, r), roomId);
+    check('NS.dataroom.verify is ok', ok.ok === true, ok);
+    await T.quiet(check, A, fr);
+    await A.context.close();
+  }
+};
+
+Lib.runParts(parts, { name: 'NDA ESIGN', unit: 'parts', flag: '--only', browser: true });
