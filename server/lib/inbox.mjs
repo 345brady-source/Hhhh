@@ -626,5 +626,5 @@ export function createInbox({ env = {}, store, vault, now = () => Date.now(), li
     }
   }
 
-  return { sponsorPath, partyPath, sponsor, party, post, threadOf, list, verify, LIMITS, PATTERNS, TYPES, GENESIS, chainText, fileKind, checkFiles, screen };
+  return { sponsorPath, partyPath, sponsor, party, post, threadOf, list, verify, LIMITS, PATTERNS, TYPES, GENESIS, chainText, fileKind, checkFiles, screen, firm: firmInfo }; // firm: the workspace's firm snapshot, for the mount's notices (plan 14-08)
 }
