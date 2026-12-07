@@ -416,6 +416,7 @@
   const config = Object.assign({ demo: true }, window.CVPortalConfig || {});
   const ROLES = E.roles;
   function initialRole() {
+    if (NS.session && NS.session.on) return NS.session.role(); // the person's session on a served page (plan 15-17)
     if (ROLES.indexOf(config.role) >= 0) return config.role;
     const saved = NS.store.get('role', null);
     if (config.demo && ROLES.indexOf(saved) >= 0) return saved;
@@ -745,6 +746,19 @@
       B.apply(NS.TENANT_TEMPLATE);
       applyAppearance();
       render();
+      return;
+    }
+    if (NS.session && NS.session.on) {
+      // A page the integration server serves: the session and the firm's workspace first (session.js); no session → sign-in.
+      document.getElementById('view').innerHTML = '<p class="cs-loading">Loading…</p>';
+      NS.session.start().then(
+        (s) => {
+          state.role = initialRole();
+          if (s.ws) setClient(NS.session.workspaceId());
+          else setClient(null, 'signin');
+        },
+        () => setClient(null, 'signin')
+      );
       return;
     }
     setClient(resolveClient());
