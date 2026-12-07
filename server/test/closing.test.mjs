@@ -44,7 +44,7 @@ async function signedUp(base, server, clock) {
   promote(server, r.cookie, clock.t);
   return { ws: r.body.workspace.id, cookie: r.cookie, id: r.body.person.id };
 }
-async function person(base, server, clock, ws, { kind = 'team', role = 'staff', investorId = '', email, name }) {
+async function person(base, server, clock, ws, { kind = 'team', role = 'team', investorId = '', email, name }) {
   const password = letters(16);
   const extra = role === 'accountant' ? { endsOn: new Date(clock.t + 90 * DAY).toISOString().slice(0, 10) } : {};
   const p = await server.signin.people.create(Object.assign({ workspace: ws, kind, role: kind === 'investor' ? 'investor' : role, email, name, password }, kind === 'investor' ? { investorId } : {}, extra));
@@ -76,7 +76,7 @@ async function firm(base, server, clock) {
   const owner = await signedUp(base, server, clock);
   const put = await call(base, 'PUT', '/v1/workspace', { cookie: owner.cookie, body: { version: 0, ws: WORKSPACE() } });
   assert.equal(put.status, 200, put.text);
-  const staff = await person(base, server, clock, owner.ws, { role: 'staff', email: 'sam.staff@harborridge.example', name: 'Sam Staff' });
+  const staff = await person(base, server, clock, owner.ws, { role: 'team', email: 'sam.staff@harborridge.example', name: 'Sam Staff' });
   return { owner, staff };
 }
 const closedSentence = (deleteOn) => {
