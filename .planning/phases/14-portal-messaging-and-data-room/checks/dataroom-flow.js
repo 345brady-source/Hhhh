@@ -83,11 +83,12 @@ async function start(check, S, size, exemption, opts) {
 const consolePage = (fr) => T.go(fr, 'console-dataroom', '.dr');
 
 /** Open a data room for `off` from the console page with the starter NDA (download: 'off' or 'watermarked'). */
-async function openRoom(fr, off, download) {
+async function openRoom(fr, off, download, extraNda) {
   await consolePage(fr);
   await T.press(fr, `[data-action="dr-open-form"][data-id="${off.id}"]`);
   await fr.waitForSelector('#dr-nda-text', { timeout: 10000 });
   if (download) await fr.selectOption('#dr-download', download);
+  if (extraNda) await fr.fill('#dr-nda-text', (await fr.inputValue('#dr-nda-text')) + extraNda);
   await T.press(fr, '[data-action="dr-open"]');
   await fr.waitForSelector('.dr-room', { timeout: 10000 });
   return fr.evaluate((id) => window.CVPortal.state.ws.rooms.find((r) => r.offeringId === id).id, off.id);
@@ -549,7 +550,9 @@ async function screens(check, S, size) {
   check(`${tag} console: the no-server line`, first.indexOf(NO_SERVER) >= 0);
   check(`${tag} console: the screenshot sentence`, first.indexOf(SHOTS_LINE) >= 0);
   await judge(check, fr, `${tag} console Data room, no room`);
-  const roomId = await openRoom(fr, off, 'watermarked');
+  // a long agreement (the starter text plus invented clauses), so the box has more than it shows
+  const LONG = Array.from({ length: 30 }, (_, i) => `\n${i + 5}. An invented clause of the agreement, numbered ${i + 5}, long enough to wrap on a phone screen.`).join('');
+  const roomId = await openRoom(fr, off, 'watermarked', LONG);
   await upload(fr, 'Memorandum.pdf', await memo(off.name));
   await fillInvite(fr, 'Prospect One', 'prospect.one@example.com', KNOWN);
   await judge(check, fr, `${tag} console invite form`);

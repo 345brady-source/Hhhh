@@ -102,9 +102,8 @@
   .dr-kv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* the prospect's page */
-.dr-rv .dr-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; background: var(--color-night, #0f2742); color: #fff; font-size: var(--text-sm, 14px); }
-.dr-rv .dr-back { color: #fff; font-weight: 600; text-decoration: underline; min-height: 44px; display: inline-flex; align-items: center; }
-.dr-bar-note { opacity: 0.85; }
+.dr-rv .pt-head-in { flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.dr-rv .dr-back { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; color: inherit; font-size: var(--text-sm, 14px); font-weight: 600; text-decoration: underline; }
 .dr-rv-wrap { display: flex; flex-direction: column; gap: var(--space-md, 16px); min-width: 0; max-width: 760px; }
 .dr-rv-wrap h1 { margin: 0; overflow-wrap: anywhere; }
 .dr-legend { margin: 0; color: var(--fg-2, #475467); font-size: var(--text-sm, 14px); }

@@ -533,12 +533,12 @@
     if (!s || s.key !== `${a.roomId}|${a.prospectId}`) s = S().ui.rv = { key: `${a.roomId}|${a.prospectId}`, error: '', indError: '', qError: '', qWarn: '', qDraft: '', shown: null };
     return s;
   }
-  const bar = () => `<div class="dr-bar"><a class="dr-back" href="#console-dataroom">Back to the data room</a><span class="dr-bar-note">Preview: the prospect’s page</span></div>`;
+  // In the preview the way back to the console sits in the page's head, which stays on screen.
+  const bar = () => '<a class="dr-back" href="#console-dataroom">Back to the data room</a>';
   function roomPage(ws, off, inner) {
     const t = ws.tenant;
     return `<div class="pt pt-auth dr-rv">
-      ${bar()}
-      <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand && NS.brand.lockup ? NS.brand.lockup(t) : h(t.name)}</span></div></header>
+      <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand && NS.brand.lockup ? NS.brand.lockup(t) : h(t.name)}</span>${bar()}</div></header>
       <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap dr-rv-wrap">${inner}</div></main>
     </div>`;
   }
