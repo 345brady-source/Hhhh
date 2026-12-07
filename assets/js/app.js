@@ -862,6 +862,15 @@
       const a = e.target.closest('[data-action]');
       if (a && NS.actions[a.getAttribute('data-action')] && !refused(a.getAttribute('data-action'), e)) NS.actions[a.getAttribute('data-action')](a, e);
     });
+    // The open menu closes when the page already shown is tapped in it: that link changes no hash, so onRoute does not run
+    // and the menu would stay open over the page.
+    document.addEventListener('click', (e) => {
+      const a = state.navOpen && e.target.closest && e.target.closest('#pt-nav a[href^="#"]');
+      if (a && a.getAttribute('href') === location.hash) {
+        state.navOpen = false;
+        render();
+      }
+    });
     document.addEventListener('input', (e) => {
       const el = e.target;
       if (el.hasAttribute && el.hasAttribute('data-bind')) onBind(el, 'input');
