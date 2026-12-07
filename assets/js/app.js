@@ -477,7 +477,7 @@
     'close-dialog', 'nav-toggle', 'diy-start-over', 'help-open',
     'signin-firm', 'signin-restart', 'signin-copy-key', 'signin-codes-download', 'signin-codes-copy', 'signin-codes-done', 'signin-out', 'signin-code-mode', 'session-reload',
     'open-doc', 'doc-download', 'up-download', 'toggle-pays', 'dist-all', 'inv-filter', 'invite-tab', 'hist-all', 'nacha-line', 'prenote-line',
-    'rep-tab', 'rep-csv', 'call-back', 'call-open', 'req-tab', 'kyc-tab', 'kyc-open', 'aud-tab', 'aud-zip', 'aud-csv', 'bk-more',
+    'rep-tab', 'rep-csv', 'call-back', 'call-open', 'req-tab', 'kyc-tab', 'kyc-open', 'aud-tab', 'aud-zip', 'aud-csv', 'bk-more', 'aml-export',
     'es-tab', 'es-preview', 'es-dl-signed', 'es-dl-cert', 'es-dl-orig', 'es-open-doc', 'es-open-mine', 'es-sign-exit',
     'sf-zoom', 'sf-doc-zoom', 'fe-zoom-in', 'fe-zoom-out', 'fe-prev', 'fe-next', 'fe-props-close',
     'eml-show', 'fl-open', 'fl-form-close', 'bs-form-close', 'ea-form-close', 'tx-view', 'tx-row-close',
