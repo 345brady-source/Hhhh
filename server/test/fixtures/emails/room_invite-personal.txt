@@ -1,0 +1,22 @@
+Subject: Harbor Ridge Capital: documents for Harbor Ridge Fund II
+Preheader: Harbor Ridge Capital invited you to review the documents for Harbor Ridge Fund II.
+
+Dear Prospect,
+
+Harbor Ridge Capital invited you to review the documents for Harbor Ridge Fund II.
+
+Review the documents:
+https://portal.example/portal.html?server=https%3A%2F%2Fapi.example#room-sample
+
+This link is personal to you; please do not forward it. It expires on December 10, 2026.
+
+Questions? Contact Investor Relations at ir@harborridge.example or +1 212 555 0100.
+
+--
+Harbor Ridge Capital Management LLC
+
+1 Harbor Way, Boston, MA 02110
+
+This message is not an offer to sell securities.
+
+To stop invitations to new offerings from Harbor Ridge Capital, use this link: https://api.example/v1/messages/unsubscribe?t=sample

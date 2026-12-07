@@ -5,6 +5,12 @@
  * PASS or FAIL; the last line is "MEANING UNIT: PASS" or "MEANING UNIT: FAIL".
  *
  *   node .planning/phases/01.4-every-subscription-agreement-the-reader-is-trained-and-measu/checks/meaning-unit.js
+ *        [--parity SCRATCH/edgar/train/meaning/parity.json]
+ *
+ * Plan 01.4-31: FEATURES_V 2 adds the block aggregates (bagg:*, the mean of the reader's kind and party decisions over
+ * the place's block, for the owner model); a node's missing-left flag m; and, with --parity, the case `parity`: the
+ * shipped meaning-model.js evaluated here against scikit-learn's own raw and calibrated probabilities (at most 1e-6),
+ * NOT RUN and exit 2 when the parity file is missing.
  */
 'use strict';
 const fs = require('fs');
@@ -46,7 +52,7 @@ if (!M) {
   process.exit(1);
 }
 ['blocks', 'features', 'predict', 'calibrate', 'norm'].forEach((k) => line(typeof M[k] === 'function', `exports ${k}`, typeof M[k]));
-line(M.FEATURES_V === 1, 'FEATURES_V', String(M.FEATURES_V));
+line(M.FEATURES_V === 2, 'FEATURES_V', String(M.FEATURES_V));
 line(Array.isArray(M.FEATURE_NAMES) && M.FEATURE_NAMES.length > 100 && new Set(M.FEATURE_NAMES).size === M.FEATURE_NAMES.length, 'FEATURE_NAMES fixed and unique', `${M.FEATURE_NAMES.length} names`);
 
 /* ---------- norm ---------- */
@@ -177,6 +183,10 @@ const before = JSON.stringify(result());
 const rr = result();
 M.features([sigPage()], rr);
 line(JSON.stringify(rr) === before, 'features: proposals left unchanged', 'compared');
+// Block aggregates (FEATURES_V 2): the mean of the reader's kind and party decisions over the place's block.
+const bagg = M.FEATURE_NAMES.filter((n) => n.startsWith('bagg:'));
+line(bagg.length === 28 && M.FEATURE_NAMES.indexOf('bagg:dec:kind:signature') >= 674 && M.FEATURE_NAMES.slice(0, 674).every((n) => !n.startsWith('bagg:')), 'features: block aggregates appended after the v1 names', `${bagg.length} names, first at ${M.FEATURE_NAMES.indexOf(bagg[0])}`);
+line(Math.abs(at(R1[0], 'bagg:dec:kind:signature') - 1 / 3) < 1e-12 && at(R1[5], 'bagg:dec:role:firm') === 1 && at(R1[6], 'bagg:dec:role:firm') === 1 && at(R1[3], 'bagg:dec:second') === 1 && at(R1[0], 'bagg:dec:role:firm') === 0, 'features: block aggregates are block means', `sig ${at(R1[0], 'bagg:dec:kind:signature')}, firm ${at(R1[5], 'bagg:dec:role:firm')}, second ${at(R1[3], 'bagg:dec:second')}`);
 
 /* ---------- predict and calibrate ---------- */
 // Trees as parallel arrays: node i splits on x[f[i]] < t[i] (left) else right; l[i] < 0 marks a leaf with value v[i].
@@ -184,7 +194,7 @@ const x = new Float64Array(L);
 x[0] = 0.3;
 x[1] = 5;
 const bin = {
-  v: 1, classes: ['no', 'yes'], base: [0.25],
+  v: 2, classes: ['no', 'yes'], base: [0.25],
   trees: [
     { f: [0, -1, -1], t: [0.5, 0, 0], l: [1, -1, -1], r: [2, -1, -1], v: [0, 0.7, -0.4] },
     { f: [1, -1, 1, -1, -1], t: [2, 0, 7, 0, 0], l: [1, -1, 3, -1, -1], r: [2, -1, 4, -1, -1], v: [0, -1.1, 0, 0.2, 0.9] }
@@ -197,7 +207,7 @@ const pb = M.predict(bin, x);
 line(pb && Math.abs(pb[1] - pyes) < 1e-12 && Math.abs(pb[0] - (1 - pyes)) < 1e-12, 'predict: binary model, two trees, sigmoid', pb ? `${pb[1]} vs ${pyes}` : 'null');
 // Multi-class: each leaf carries one value per class; softmax over base + the sums.
 const multi = {
-  v: 1, classes: ['investor', 'firm', 'other'], base: [0.1, -0.2, 0],
+  v: 2, classes: ['investor', 'firm', 'other'], base: [0.1, -0.2, 0],
   trees: [
     { f: [0, -1, -1], t: [0.2, 0, 0], l: [1, -1, -1], r: [2, -1, -1], v: [null, [1, 0, 0], [0.5, -0.5, 0.25]] },
     { f: [1, -1, -1], t: [5, 0, 0], l: [1, -1, -1], r: [2, -1, -1], v: [null, [0, 0, 0], [-0.3, 0.8, 0.1]] }
@@ -212,11 +222,11 @@ const want3 = ex.map((v) => v / sum);
 const pm = M.predict(multi, x);
 line(pm && pm.length === 3 && pm.every((v, i) => Math.abs(v - want3[i]) < 1e-12), 'predict: three classes, softmax', pm ? pm.map((v) => v.toFixed(15)).join(', ') : 'null');
 // One value per leaf with the tree's class (one tree per class per round, as boosting libraries export).
-const perClass = { v: 1, classes: ['a', 'b'], base: [0, 0], trees: [{ c: 0, f: [-1], t: [0], l: [-1], r: [-1], v: [0.4] }, { c: 1, f: [-1], t: [0], l: [-1], r: [-1], v: [-0.4] }] };
+const perClass = { v: 2, classes: ['a', 'b'], base: [0, 0], trees: [{ c: 0, f: [-1], t: [0], l: [-1], r: [-1], v: [0.4] }, { c: 1, f: [-1], t: [0], l: [-1], r: [-1], v: [-0.4] }] };
 const pc = M.predict(perClass, x);
 const e1 = Math.exp(0.4), e2 = Math.exp(-0.4);
 line(pc && Math.abs(pc[0] - e1 / (e1 + e2)) < 1e-12, 'predict: one tree per class', pc ? pc.join(', ') : 'null');
-line(M.predict(Object.assign({}, bin, { v: 2 }), x) === null, 'predict: a model of another feature version is refused', 'null');
+line(M.predict(Object.assign({}, bin, { v: 1 }), x) === null, 'predict: a model of another feature version is refused', 'null');
 // Calibration: an isotonic table, linear between its points, flat beyond its ends.
 const tab = { x: [0, 0.2, 0.6, 1], y: [0, 0.1, 0.7, 1] };
 const c1 = M.calibrate(tab, 0.4);
@@ -225,6 +235,50 @@ const c3 = M.calibrate(tab, -0.5);
 const c4 = M.calibrate(tab, 1.5);
 const c5 = M.calibrate(tab, 0.9);
 line(Math.abs(c1 - 0.4) < 1e-12 && Math.abs(c2 - 0.1) < 1e-12 && c3 === 0 && c4 === 1 && Math.abs(c5 - (0.7 + 0.3 * 0.75)) < 1e-12, 'calibrate: linear interpolation in an isotonic table', `${c1}, ${c2}, ${c3}, ${c4}, ${c5}`);
+// A missing value (NaN) goes left, or right where the node's missing-left flag m is 1 (scikit-learn's missing_go_to_left 0).
+const xm = new Float64Array(L).fill(NaN);
+const mtree = (m) => ({ v: 2, classes: ['no', 'yes'], base: [0], trees: [{ f: [0, -1, -1], t: [0.5, 0, 0], l: [1, -1, -1], r: [2, -1, -1], v: [0, -1, 1], m }] });
+const ml = M.predict(mtree([0, 0, 0]), xm);
+const mr = M.predict(mtree([1, 0, 0]), xm);
+line(ml && mr && Math.abs(ml[1] - 1 / (1 + Math.exp(1))) < 1e-12 && Math.abs(mr[1] - 1 / (1 + Math.exp(-1))) < 1e-12, 'predict: a missing value follows the missing-left flag', ml && mr ? `${ml[1]}, ${mr[1]}` : 'null');
+
+/* ---------- parity with scikit-learn (plan 01.4-31): only with --parity <file> ---------- */
+const pi = process.argv.indexOf('--parity');
+if (pi >= 0) {
+  const pf = process.argv[pi + 1] || '';
+  if (!pf || !fs.existsSync(pf)) {
+    console.log(`NOT RUN parity: no parity file at ${pf || '(none given)'}`);
+    console.log('MEANING UNIT: NOT RUN');
+    process.exit(2);
+  }
+  const ctxm = { self: {} };
+  vm.createContext(ctxm);
+  let MODEL = null;
+  try {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/vendor/formread/meaning-model.js'), 'utf8'), ctxm, { filename: 'meaning-model.js' });
+    MODEL = ctxm.self.FORMREAD_MEANING || null;
+  } catch (e) {
+    MODEL = null;
+  }
+  const PAR = JSON.parse(fs.readFileSync(pf, 'utf8'));
+  const names = ['kind', 'what', 'owner', 'keep'];
+  names.forEach((nm) => {
+    const mdl = MODEL && MODEL.models && MODEL.models[nm];
+    const cases = (PAR.models && PAR.models[nm]) || null;
+    if (!mdl || !cases || !Array.isArray(cases.rows)) return line(false, `parity ${nm}`, !mdl ? 'model missing from meaning-model.js' : 'rows missing from the parity file');
+    let raw = 0, cal = 0, n = 0, nul = 0;
+    cases.rows.forEach((row) => {
+      const xr = Float64Array.from(row.x, (v) => (v === null ? NaN : v));
+      const p = M.predict(mdl, xr);
+      if (!p) { nul++; return; }
+      n++;
+      row.p.forEach((want, c) => (raw = Math.max(raw, Math.abs(p[c] - want))));
+      row.cal.forEach((want, c) => (cal = Math.max(cal, Math.abs(M.calibrate(MODEL.iso[nm][c], p[c]) - want))));
+    });
+    line(nul === 0 && n >= 1000 && raw <= 1e-6 && cal <= 1e-6, `parity ${nm}`, `${n} rows; largest difference raw ${raw.toExponential(2)}, calibrated ${cal.toExponential(2)}${nul ? `; ${nul} refused` : ''}`);
+  });
+  line(!!MODEL && MODEL.v === M.FEATURES_V && !!MODEL.marks, 'parity: model file version and marks', MODEL ? `v ${MODEL.v}, marks ${Object.keys(MODEL.marks || {}).join(',')}` : 'meaning-model.js missing');
+}
 
 console.log(`MEANING UNIT: ${bad ? 'FAIL' : 'PASS'}`);
 process.exit(bad ? 1 : 0);

@@ -8,7 +8,8 @@
 // Plan 06-22 (research Pattern 6): the investor's signed tax form travels with the completion (parts tax-w9, tax-unsigned).
 // Plan 06-23 (research Pitfall 2): after a confirmed send the device keeps no copy of the full taxpayer ID (part tax-wipe);
 // an uploaded tax form and the W-8BEN reach the console (parts tax-upload, tax-w8ben).
-//   NODE_PATH=$(npm root -g) node server-mode.js [--only b506,regA,full,existing,withdraw,repack,clean,signed,tax-w9,tax-unsigned,tax-wipe,tax-upload,tax-w8ben,tax-request,include-tax]
+//   NODE_PATH=$(npm root -g) node server-mode.js [--only b506,regA,full,existing,withdraw,repack,clean,signed,tax-w9,tax-unsigned,tax-wipe,tax-upload,tax-w8ben,tax-request,include-tax,logo]
+// Plan 06-14 (white label): the firm's drawn mark travels as firm.mark and the investor's device draws it (part logo).
 // The last line is "SERVER MODE: PASS (parts run: N)" or "SERVER MODE: FAIL (parts run: N) - <failed parts>".
 const path = require('path');
 const fs = require('fs');
@@ -90,6 +91,8 @@ L.describeShots([
   ['tax-w8ben-subscribe.png', 'Investor’s device: subscribe step after signing the W-8BEN.'],
   ['tax-w8ben-done.png', 'Investor’s device: done screen; the signed W-8BEN went with the completion.'],
   ['tax-w8ben-console.png', 'Console Investors page: "W-8BEN signed <date>, valid until Dec 31, 2029 · Download".'],
+  ['logo-device.png', 'Investor’s own device (server mode, plan 06-14): the welcome screen; its header shows Kestrel Bay’s drawn mark (the sample’s wing, drawn as chevrons) with the firm’s name, as the console draws it, not letters alone.'],
+  ['logo-image-device.png', 'Investor’s own device (server mode, plan 06-14): a firm with an uploaded image logo; the header shows that image, as before.'],
   ['clean-status.png', 'Investor’s device with 35 other non-accredited purchasers on the console: status step answered "not accredited", no warning and nothing about the others.']
 ]);
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -1748,6 +1751,79 @@ const parts = {
       check('include-tax: white label: the emails, the done screen and the console row pass the leak check', lk.ok, lk.hits);
     } finally {
       await F.close();
+    }
+  },
+  /**
+   * Plan 06-14 (white label; 06-07 observation): a firm whose logo is a drawn mark shows that same mark with its name on the
+   * investor's own device in server mode, not letters alone. The snapshot's firm carries mark { type, letters, plate } when
+   * the logo is not an uploaded image (the server keeps only a known-shape mark, T-06-32); an image logo travels as before.
+   */
+  async logo({ check, S }) {
+    const srv = await L.serverPortal(S);
+    const closers = [];
+    // The header lockup as the page shows it: the mark's SVG markup (parsed and serialized by the browser), the name, any image.
+    const headOf = () => {
+      const el = document.querySelector('.pt-head .pt-logo .lockup');
+      if (!el) return null;
+      const svg = el.querySelector('svg');
+      const img = el.querySelector('img');
+      return { svg: svg ? svg.outerHTML : '', name: ((el.querySelector('.wm-name') || {}).textContent || '').trim(), img: img ? img.getAttribute('src') : '' };
+    };
+    const device = async (link, shot) => {
+      const B = await L.open(S, { allow: [srv.base], init: srv.init });
+      closers.push(() => B.context.close());
+      const ip = B.page;
+      const snaps = [];
+      ip.on('response', (res) => {
+        if (res.request().method() === 'GET' && /\/v1\/invite$/.test(res.url().replace(/[?#].*$/, ''))) snaps.push(res.json().catch(() => null));
+      });
+      await ip.goto(link);
+      await ip.waitForSelector('.pt-head .pt-logo .lockup', { timeout: 30000 });
+      await ip.waitForSelector('.ivf-form h1, .ob h1, main h1', { timeout: 30000 }).catch(() => {});
+      await ip.screenshot({ path: path.join(SHOTS, shot), fullPage: true });
+      const head = await ip.evaluate(headOf);
+      const snap = (await Promise.all(snaps)).find((x) => x && x.firm) || {};
+      return { B, head, snap, remote: await ip.evaluate(() => !!(window.CVPortal.state.remote && window.CVPortal.state.remote.server)) };
+    };
+    try {
+      const A = await L.open(S, { allow: [srv.base], init: srv.init });
+      closers.push(() => A.context.close());
+      const cp = A.page;
+      const off = await L.setupPortal(S, A, { exemption: 'Rule 506(b)' });
+      await cp.evaluate((a) => { window.CVPortal.state.ws.tenant.postalAddress = a; window.CVPortal.app.save(true); }, '1 Harbor Way, Boston, MA 02110'); // plan 13-09 (B1b): the firm's postal address, so an invitation to a new offering can go
+      check('logo: the console uses the integration server', (await srv.configure(cp)) === true);
+      // Local mode: the lockup this tenant's own pages draw (brand.js lockup), parsed by the browser as the device's is.
+      const local = await cp.evaluate((h) => {
+        const NS = window.CVPortal;
+        const t = NS.state.ws.tenant;
+        const d = document.createElement('div');
+        d.innerHTML = `<header class="pt-head"><span class="pt-logo">${NS.brand.lockup(t)}</span></header>`;
+        document.body.appendChild(d);
+        const out = new Function(`return (${h})()`)();
+        d.remove();
+        return { logo: JSON.parse(JSON.stringify(t.logo)), out };
+      }, headOf.toString());
+      check('logo: the sample firm Kestrel Bay has a drawn mark (wing, letters KB), no uploaded image', local.logo.type === 'wing' && local.logo.letters === 'KB' && !local.logo.image && !!local.out && /<svg/.test(local.out.svg), local);
+
+      const inv = await L.inviteFromConsole(cp, { first: INV.first, last: INV.last, email: INV.email, offeringId: off.offeringId });
+      check('logo: the invitation went through the integration server', /^ivt_/.test(inv.serverId) && inv.link.indexOf(`server=${encodeURIComponent(srv.base)}`) > 0, inv);
+      const D = await device(inv.link, 'logo-device.png');
+      check('logo: the snapshot’s firm carries the drawn mark { type wing, letters KB, plate false } and no image', isDeepStrictEqual((D.snap.firm || {}).mark, { type: 'wing', letters: 'KB', plate: false }) && !(D.snap.firm || {}).logo, D.snap.firm && { mark: D.snap.firm.mark, logo: D.snap.firm.logo });
+      check('logo: the investor’s device runs on the server’s snapshot', D.remote === true);
+      check('logo: the device’s header draws the same mark as local mode (the lockup’s SVG body), with the firm’s name, not letters alone', !!D.head && !!local.out && D.head.svg === local.out.svg && D.head.name === local.out.name && D.head.name === 'Kestrel Bay' && !D.head.img, { device: D.head, local: local.out });
+      check('logo: no script error on either side', A.errors.length === 0 && D.B.errors.length === 0, A.errors.concat(D.B.errors));
+
+      // An uploaded image logo still shows the image on the device (unchanged).
+      const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+      await cp.evaluate((img) => { const NS = window.CVPortal; NS.state.ws.tenant.logo = { type: 'image', letters: 'KB', image: img, plate: false }; NS.app.save(true); }, PNG);
+      const inv2 = await L.inviteFromConsole(cp, { first: 'Lee', last: 'Okafor', email: 'lee.okafor@example.com', offeringId: off.offeringId });
+      const E = await device(inv2.link, 'logo-image-device.png');
+      check('logo: an image logo travels as before: the snapshot has the image and no mark', (E.snap.firm || {}).logo === PNG && !('mark' in (E.snap.firm || {})), E.snap.firm && { mark: E.snap.firm.mark, logo: String(E.snap.firm.logo).slice(0, 40) });
+      check('logo: the device’s header shows the uploaded image', !!E.head && E.head.img === PNG && !E.head.svg, E.head);
+      check('logo: nothing outside but the integration server, from either side', A.net.external.length === 0 && D.B.net.external.length === 0 && E.B.net.external.length === 0, A.net.external.concat(D.B.net.external, E.B.net.external));
+    } finally {
+      for (const c of closers.reverse()) await c().catch(() => {});
+      await srv.close();
     }
   }
 };

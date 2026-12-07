@@ -98,10 +98,10 @@ test('https cookie', async () => {
     assert.equal(r.setCookie.length, 1);
     assert.match(r.setCookie[0], /^__Host-session=[A-Za-z0-9_-]{43}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=43200$/);
     assert.doesNotMatch(r.setCookie[0], /Domain/i);
-    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: r.cookie })).status, 200);
+    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: r.cookie, origin: 'https://portal.example' })).status, 200);
     // Only the cookie's own name counts: the http name, or two of ours, is no session.
-    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: `session=${sidOf(r.cookie)}` })).status, 401);
-    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: `${r.cookie}; ${r.cookie}` })).status, 401);
+    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: `session=${sidOf(r.cookie)}`, origin: 'https://portal.example' })).status, 401);
+    assert.equal((await call(base, 'GET', '/v1/auth/me', { cookie: `${r.cookie}; ${r.cookie}`, origin: 'https://portal.example' })).status, 401);
   });
 });
 

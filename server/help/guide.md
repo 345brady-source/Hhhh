@@ -16,7 +16,7 @@ menu: Overview, at the top
 anchor: Needs attention
 anchor: Recent distributions
 
-The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Offering intake, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Offering intake, Portal and brand, Integrations and Team (admin only), so a team member asks an admin.
+The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Investors, E-sign, Data room), Operate (Capital calls, Distributions, Requests, Notices, Messages, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Portal and brand, Integrations and Team (admin only), and the Offerings page shows a team member no Offering intake panel, so a team member asks an admin.
 
 Overview shows:
 - "Setup": a new portal's checklist. "Start" or "Review" beside an item opens its page; "Remove" takes it off the list.
@@ -55,7 +55,7 @@ To add one:
 1. Choose "Add offering": a new offering is created and its page opens.
 2. Fill in "Offering details" and the page's other sections.
 
-Or "Set up from documents" opens Offering intake to fill in an offering from its documents. Offerings are set up by an admin; a team member sees them read-only.
+For an admin the page also holds the Offering intake panel, under the offerings, to fill in an offering from its documents; "Set up from documents" moves to it on the same page. Offerings are set up by an admin; a team member sees them read-only, with no Offering intake panel.
 
 ## console-offering
 audience: sponsor
@@ -86,7 +86,7 @@ At the top, "Investor sign-up link" gives investors a link to sign up on their o
 audience: sponsor
 kind: console
 title: Offering intake
-menu: Raise, then Offering intake
+menu: Raise, then Offerings
 anchor: Offering intake
 anchor: Read documents
 
@@ -242,6 +242,26 @@ Under "New notice":
 5. Read the preview beside the form, then choose the send button, which names the number of investors.
 
 "Sent notices" lists what was sent, to whom and by whom.
+
+## console-messages
+audience: sponsor
+kind: console
+title: Messages
+menu: Operate, then Messages
+anchor: New message
+anchor: New broadcast
+
+One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all investors or chosen ones, each reply coming in that investor's own conversation. "Read" shows under a message once opened. Messages cannot be changed or deleted; "Correct" adds a correction.
+
+## console-dataroom
+audience: sponsor
+kind: console
+title: Data room
+menu: Raise, then Data room
+anchor: Invite a prospect
+anchor: Invite to subscribe
+
+A room for an offering under Rule 506(b) or Rule 506(c), opened with "Open a data room". Prospects agree to the NDA before they see the documents; "Change NDA" asks them to agree again. Under Rule 506(b), record how you know each person before "Invite". "Activity" shows views and indications; "Invite to subscribe" follows.
 
 ## console-docs
 audience: sponsor
@@ -509,7 +529,7 @@ menu: Home
 anchor: Capital calls due
 anchor: Recent documents
 
-The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
+The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates, Messages and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
 - "Capital calls due": calls awaiting payment, if any.
 - "Portfolio": the amounts contributed, committed and distributed, and the current value (unaudited).
 - "Investments": each investment with the amount invested, distributions, value and time to exit. "All investments" opens Investments.
@@ -592,6 +612,23 @@ anchor: News, notices and reports from
 anchor: View investment
 
 News, notices and reports from the firm, newest first. A notice about documents has "View documents"; an investment update has "View investment", which opens that investment's page.
+
+## messages
+audience: investor
+kind: portal
+title: Messages
+menu: Messages
+anchor: Email me when a message arrives
+
+Write to the firm about an offering or in general, and add PDF or image files with "Attach files". An email says a message is waiting, without its text; untick "Email me when a message arrives" to stop it.
+
+## room
+audience: investor
+kind: page
+title: Documents
+anchor: Agree and open the documents
+
+Agree to the NDA with "Agree and open the documents" to see the offering's documents; the firm sees which documents are opened. An indication of interest is not a commitment: change or withdraw it at any time. "Ask a question" writes to the firm.
 
 ## account
 audience: investor
@@ -827,9 +864,16 @@ Opened by the link in a tax document email, on any device. Enter the last four d
 ## skip
 co: the co-investor's sign-in link; it signs the co-investor in and opens their agreement on its signing page, with no screen of its own beyond two plain messages for a link that does not work
 console-new-client: the managed edition's page for adding a client; the self-serve edition does not have it
+confirm: the page an email confirmation link opens; it says the address is confirmed, before any console or portal page opens, where Help is not offered
+accept: the page a team invitation link opens; the person chooses a password there and goes on to two-step set-up before the console opens, where Help is not offered
+reset: the page for a forgotten password and the page its emailed link opens, shown before the console or the portal opens, where Help is not offered
 onboarding/login: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/profile: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/identity: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/accreditation: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/review: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 unsubscribe: the page an unsubscribe link in an offering email opens; one button to stop invitations to new offerings and a link back to the portal
+signin: the console's sign-in page, shown before the console opens, where Help is not offered
+signin-code: the two-step code screen of a sign-in, shown before the console or the portal opens, where Help is not offered
+signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
+signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
