@@ -58,7 +58,24 @@
     ['messages', 'Messages'], // the self-serve Messages page (inbox-ui.js, plan 14-04); drawn only where the page exists
     ['account', 'Account']
   ];
-  /** The frame of every signed-in page. `opts.banner` is a full-width band shown above the page content (Home). */
+  /**
+   * The help assistant's one entry (18-UI-SPEC §6.3, D-04, D-16): a button opening the same Help dialog (help.js), where the
+   * footer's Help was. Self-serve only (the managed edition has no help); '' otherwise. On the brand header option (the
+   * header in the firm's colour) it takes the header's own text colours (help-entry-brand). `t`: the firm (default the
+   * workspace's), for pages drawn before a workspace exists (an invitation opened from the server).
+   */
+  function askEntry(t) {
+    if (!NS.EDITION.diy) return '';
+    const ws = W();
+    const firm = t || (ws && ws.tenant) || {};
+    return `<button class="help-entry${firm.nav === 'brand' ? ' help-entry-brand' : ''}" type="button" data-action="help-open" aria-haspopup="dialog">${icon('search')}<span>Ask me anything</span></button>`;
+  }
+  /**
+   * The frame of every signed-in page (18-UI-SPEC §6.2). Wide: the sponsor's 4px rule, the top row (the person signed in,
+   * Sign out), the masthead (the firm's lockup, centred) and the tab row (the six tabs, then Ask me anything at its right;
+   * sticky, the rows above scroll away). At 900px and under one bar: the lockup, Ask me anything as an icon button and the
+   * Menu button, the tabs in the Menu as before. `opts.banner` is a full-width band shown above the page content (Home).
+   */
   function shell(inner, active, opts) {
     const t = T();
     const inv = viewer();
@@ -74,13 +91,18 @@
     };
     const links = NAV.filter(([k]) => NS.views[k]).map(([k, label]) => `<a href="#${k}"${active === k ? ' aria-current="page"' : ''}>${label}${count(k)}</a>`).join('');
     return `<div class="pt${S().navOpen ? ' nav-open' : ''}">
-      <header class="pt-head">
+      <header class="pt-head pt-mast${t.nav === 'brand' ? ' pt-mast-brand' : ''}">
+        <div class="pt-top"><div class="pt-top-in">
+          <div class="pt-user">${inv ? `<span class="pt-user-id"><span class="pt-user-name">${h(me)}</span>${inv.title && inv.title !== me ? `<span class="pt-user-acct">${h(inv.title)}</span>` : ''}</span>` : ''}<a class="pt-signout" href="#sign-in">Sign out</a></div>
+        </div></div>
         <div class="pt-head-in">
           <a class="pt-logo" href="#overview" aria-label="${h(t.name)} ${h(t.portalName)}">${B.lockup(t)}</a>
-          <nav class="pt-nav" id="pt-nav" aria-label="${h(t.portalName)}">${links}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav>
-          <div class="pt-user">${inv ? `<span class="pt-user-id"><span class="pt-user-name">${h(me)}</span>${inv.title && inv.title !== me ? `<span class="pt-user-acct">${h(inv.title)}</span>` : ''}</span>` : ''}<a class="pt-signout" href="#sign-in">Sign out</a></div>
-          <button class="pt-menu" type="button" data-action="nav-toggle" aria-controls="pt-nav" aria-expanded="${S().navOpen}">${icon('menu')}<span>Menu</span></button>
         </div>
+        <div class="pt-tabs"><div class="pt-tabs-in">
+          <nav class="pt-nav" id="pt-nav" aria-label="${h(t.portalName)}">${links}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav>
+          ${askEntry(t)}
+          <button class="pt-menu" type="button" data-action="nav-toggle" aria-controls="pt-nav" aria-expanded="${S().navOpen}">${icon('menu')}<span>Menu</span></button>
+        </div></div>
       </header>
       <main class="pt-main${banner ? ' pt-main-banner' : ''}" id="main" tabindex="-1">${banner}<div class="pt-wrap">${inner}</div></main>
       ${footer()}
@@ -89,7 +111,7 @@
   function footer() {
     const t = T();
     return `<footer class="pt-foot"><div class="pt-wrap">
-      <div class="pt-foot-row">${[t.support.team, t.support.phone, t.support.email, t.support.hours].filter(Boolean).map((x) => `<span>${h(x)}</span>`).join('')}${NS.EDITION.diy ? '<button class="pt-foot-help" type="button" data-action="help-open" aria-haspopup="dialog">Help</button>' : ''}</div>
+      <div class="pt-foot-row">${[t.support.team, t.support.phone, t.support.email, t.support.hours].filter(Boolean).map((x) => `<span>${h(x)}</span>`).join('')}</div>
       ${t.disclaimer ? `<p>${h(t.disclaimer)}</p>` : ''}
       <p class="pt-foot-legal">© ${new Date().getFullYear()} ${h(t.legalName)}${NS.EDITION.poweredBy && t.showPoweredBy ? ` · Powered by ${h(NS.EDITION.poweredBy)}` : ''}</p>
     </div></footer>`;
@@ -99,7 +121,7 @@
   const fig = (label, value, note) => `<div class="fig"><dt>${label}</dt><dd>${value}</dd>${note ? `<span>${note}</span>` : ''}</div>`;
   const sec = (label, extra) => `<div class="sec-head"><h2>${label}</h2>${extra || ''}</div>`;
   /** Page parts for investor pages defined in other files (esign.js, integrations.js). */
-  NS.portalKit = { shell, title, sec, fig, viewer: () => viewer(), footer, openOfferingsHTML: (inv) => openOfferingsHTML(inv) };
+  NS.portalKit = { shell, title, sec, fig, viewer: () => viewer(), footer, askEntry, openOfferingsHTML: (inv) => openOfferingsHTML(inv) };
 
   function holdBar(x) {
     if (x.progress == null) return `<span class="hold-text">${h(x.remaining)}</span>`;
@@ -1368,7 +1390,7 @@
       const pending = W().investors.find((x) => x.onboarding.status !== 'complete');
       const art = B.safeImage((t.home || {}).hero);
       return `<div class="pt pt-auth">
-        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span></div></header>
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${askEntry(t)}</div></header>
         <main class="pt-main" id="main" tabindex="-1"><div class="auth has-art">
           <div class="auth-card">
           <form class="auth-form" data-form="sign-in" novalidate>

@@ -15,7 +15,7 @@
 //              invitation email, every onboarding screen, the done screen, the investor's Home, Account and sign-in pages,
 //              the tax-form-request email and the signed tax form's certificate page. "Brand the investor portal" is
 //              complete only once the sponsor has entered their support contact; what they enter is then shown.
-//              The self-serve footer's Help button (plan 07-03) is expected there and only there.
+//              The self-serve edition's help (plan 07-03) is one header Ask me anything (18-09, C2), never in the footer.
 //   documents  (failure 2) the accepted investor sees only real documents (what the sponsor published, their own tax
 //              form and, once the firm has countersigned, the agreement they signed), on Documents, Home and the investment
 //              page; an offering with no maturity date prints no maturity, no 1900 and no "Matured" on any investor or
@@ -331,8 +331,8 @@ const screen = (fr) =>
     hash: location.hash,
     h1: ((document.querySelector('.ivf-form h1') || document.querySelector('h1') || {}).innerText || '').trim(),
     foot: (document.querySelector('.pt-foot') || {}).innerText || '',
-    // the footer's Help button (plan 07-03: the self-serve edition's help, opened from the investor's footer)
-    footHelp: Array.from(document.querySelectorAll('.pt-foot [data-action="help-open"]')).map((b) => b.innerText.trim()),
+    // the self-serve edition's help (plan 07-03), in the header since 18-09 (C2): every help control, where it sits, its name
+    headAsk: Array.from(document.querySelectorAll('[data-action="help-open"]')).map((b) => ({ head: !!b.closest('.pt-head'), entry: b.classList.contains('help-entry'), name: (b.getAttribute('aria-label') || b.textContent).trim() })),
     text: document.body.innerText
   }));
 /** The investor's W-9 signing view: consent (if asked) and the signature adopted, as ways-out.js signs it. */
@@ -637,11 +637,11 @@ function contactPart(vp) {
     check(`none of the ${seen.steps.length} onboarding screens shows a phone, hours or disclosure the sponsor did not enter`, seen.steps.length >= 9 && bad.length === 0, bad.length ? bad : seen.steps.map((s) => s.h1));
     const feet = seen.steps.filter((s) => s.foot);
     check('their footer still names who to ask: the team and the email from sign-up, and the firm', feet.length >= 5 && feet.every((s) => /Investor Relations/.test(s.foot) && s.foot.indexOf(FIRM.support) >= 0 && /© \d{4} Harbor Ridge Capital/.test(s.foot)), feet.length ? feet[0].foot : 'no footer seen');
-    // This firm is in the self-serve edition (checked at sign-up), whose footer ends the contact row with its Help button
-    // (plan 07-03); the managed part checks that edition's footer has none.
+    // This firm is in the self-serve edition (checked at sign-up), whose help (plan 07-03) is one header .help-entry named
+    // Ask me anything since 18-09 (C2); the managed part checks that edition's footer has none.
     const footer = (s) => s.foot.replace(/\s+/g, ' ').trim();
-    const hasHelp = (s) => s.footHelp.length === 1 && s.footHelp[0] === 'Help';
-    check('the footer holds nothing else (team, email, the Help button, the legal line)', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} Help © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`), feet.length ? { foot: footer(feet[0]), help: feet[0].footHelp, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
+    const hasHelp = (s) => s.headAsk.length === 1 && s.headAsk[0].head && s.headAsk[0].entry && s.headAsk[0].name === 'Ask me anything';
+    check('the footer holds nothing else (team, email, the legal line) and the header holds the one Ask me anything', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`), feet.length ? { foot: footer(feet[0]), help: feet[0].headAsk, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
     // the done screen
     check('the done screen says who to ask, with no phone', !placeholders(seen.done.text) && /Questions\? Investor Relations at investors@harborridge\.example\./.test(seen.doneText), placeholders(seen.done.text) || seen.doneText.slice(-300));
     // the investor's Home, Account and sign-in pages
@@ -686,7 +686,7 @@ function contactPart(vp) {
     await fr.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await fr.waitForTimeout(300);
     await J.shot('footer-entered');
-    check('and the investor’s footer shows exactly what the sponsor entered (and the Help button)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} Help ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`, { foot: footer(home), help: home.footHelp });
+    check('and the investor’s footer shows exactly what the sponsor entered (and the header the one Ask me anything)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`, { foot: footer(home), help: home.headAsk });
     await J.go('account', '.pt-title');
     const line2 = ((await screen(fr)).text.match(/To change these details[^\n]*/) || [''])[0];
     check('the Account page then gives the phone the sponsor entered', line2 === `To change these details, contact Investor Relations at ${ENTERED.phone}.`, line2);

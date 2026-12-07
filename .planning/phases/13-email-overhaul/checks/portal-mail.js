@@ -645,6 +645,7 @@ const parts = {
           await page.evaluate(() => (location.hash = '#account'));
           await page.waitForTimeout(1200);
           out.account = await page.evaluate(() => (document.getElementById('view') || document.body).innerText);
+          out.accountRec = S18().normalize(await page.evaluate(L18().readScreen, { root: '' }));
           seen[name] = out;
           check(`${name}: no page errors`, A.errors.length === 0, A.errors);
         } finally {
@@ -653,7 +654,13 @@ const parts = {
       }
       const a = seen['this tree'];
       const b = seen['base tree'];
-      for (const k of ['hint', 'send', 'remind', 'void', 'forgot', 'account']) check(`managed: the ${k} ${k === 'account' ? 'page' : k === 'hint' ? 'line' : 'toast'} is byte-identical to the base tree's`, !!a && !!b && a[k] === b[k] && String(a[k]).length > 0, { here: a && String(a[k]).slice(0, 300), base: b && String(b[k]).slice(0, 300) });
+      for (const k of ['hint', 'send', 'remind', 'void', 'forgot']) check(`managed: the ${k} ${k === 'account' ? 'page' : k === 'hint' ? 'line' : 'toast'} is byte-identical to the base tree's`, !!a && !!b && a[k] === b[k] && String(a[k]).length > 0, { here: a && String(a[k]).slice(0, 300), base: b && String(b[k]).slice(0, 300) });
+      // The investor's Account page: 18-09 (§6.2) puts the top row (the signed-in person, Sign out) above the masthead, so the
+      // frame's lines move. Byte-identical, or equal under screens18's compare (frame lines a multiset, content lines in order).
+      const acctSame = !!a && !!b && a.account === b.account && String(a.account).length > 0;
+      const acctRes = acctSame || !a || !b ? null : S18().compare(b.accountRec, a.accountRec);
+      if (acctRes) console.log(`NOTE managed-same: the account page's text differs; record ${S18().line('managed-same', 'account', acctRes)}`);
+      check("managed: the account page is byte-identical to the base tree's (or differs only by phase 18's rules)", acctSame || (!!acctRes && acctRes.ok), { here: a && String(a.account).slice(0, 300), base: b && String(b.account).slice(0, 300), rules: acctRes && (acctRes.ok ? acctRes.applied : acctRes.diffs.slice(0, 2)) });
       // On index.html '#console-team' shows what the managed staff role lands on (the investor Home of the sample). Phase 18
       // changes that screen by design (18-07: the capital ladder's labels, §7.11; 18-09: the header): byte-identical, or equal
       // under screens18's normalize, chartsSame and rules (what SAME SCREENS applies), with the hash unchanged.
