@@ -451,8 +451,10 @@ const parts = {
 
   // Fund A (phase 11): a return entered by hand on FA-1001's line, confirmed, then paid again by check: the books hold
   // 16-04's ret: and repaid: entries for the line's net.
+  // The books are posted as of the portal's own day, so this case loads the portal on 2027-01-20 (fund A's run is paid
+  // 2026-12-15, as phase 16-04's posting check does).
   async books({ check }) {
-    const NS = L.loadPortal(undefined, { today: TODAY, edition: 'diy', extra: EXTRA });
+    const NS = L.loadPortal(undefined, { today: '2027-01-20', edition: 'diy', extra: EXTRA });
     const F = JSON.parse(JSON.stringify(require(path.join(L.P11, 'checks/fixtures/fund-a.js'))));
     const ws = F.records;
     const oid = F.expect.offeringId;
