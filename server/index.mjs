@@ -69,6 +69,7 @@ import { createTaxDocs } from './lib/taxdocs.mjs';
 import { createRequire } from 'node:module';
 import { createInbox } from './lib/inbox.mjs'; // portal messages (plan 14-08)
 import { createDataRoom } from './lib/dataroom.mjs'; // the data room (plan 14-08)
+import { stopHeaders, UNSUBSCRIBED } from './lib/messages.mjs'; // the room invitation's stop line (plan 14-08)
 import { createAccounts } from './lib/accounts.mjs';
 import { createAuth } from './lib/auth.mjs';
 import { createAuditLog, SERVER } from './lib/auditlog.mjs';
@@ -249,24 +250,59 @@ export function createServer(opts = {}) {
     let firm;
     let data;
     let link;
+    let toEmail = String(to.email || '');
+    let investorId = '';
+    let refId = '';
     if (n.kind === 'message_notice') {
       firm = inbox.firm(workspace);
+      investorId = String(party.id || '');
+      refId = String(n.messageId || '');
       link = pageLink('messages');
-      data = { variant: 'portal', investor: { id: String(party.id || ''), contact: to.name }, link };
+      data = { variant: 'portal', investor: { id: investorId, contact: to.name }, link };
     } else if (n.kind === 'message_received') {
+      // A prospect's question (a room thread): the prospect's name and, when the inbox has no firm yet, the room's firm.
+      const thread = n.threadId ? store.get('inbox', String(n.threadId)) : null;
+      const room = thread && thread.workspace === workspace && thread.roomId ? rooms.noticeInfo(thread.roomId, party.kind === 'prospect' ? String(party.id || '') : '') : null;
       firm = inbox.firm(workspace);
+      if (!firm.name && room) firm = room.firm;
+      if (!toEmail && room) toEmail = room.firm.notifyEmail || '';
+      investorId = party.kind === 'investor' ? String(party.id || '') : '';
+      refId = String(n.messageId || '');
       link = pageLink('console-messages');
-      data = { variant: party.kind === 'prospect' ? 'prospect' : 'investor', from: { name: n.from && n.from.name }, link };
+      data = { variant: party.kind === 'prospect' ? 'prospect' : 'investor', from: { name: (n.from && n.from.name) || (room && room.prospectName) || '' }, link };
+    } else if (n.kind === 'room_invite' || n.kind === 'room_activity') {
+      const room = rooms.noticeInfo(String(n.roomId || ''), String(n.prospectId || ''));
+      if (!room || room.workspace !== workspace) return { status: 'none' };
+      firm = n.kind === 'room_invite' && n.firm && typeof n.firm === 'object' ? n.firm : room.firm;
+      refId = String(n.prospectId || '');
+      if (n.kind === 'room_invite') {
+        link = String(n.link || '');
+        data = { variant: n.variant === 'open' ? 'open' : 'personal', prospect: { name: to.name }, offering: { name: room.offeringName }, link, expiresAt: n.expiresAt };
+      } else {
+        link = pageLink('console-dataroom');
+        data = { variant: n.variant === 'interest' ? 'interest' : 'nda', prospect: { name: (n.from && n.from.name) || room.prospectName }, offering: { name: room.offeringName }, link };
+      }
     } else return { status: 'none' };
-    if (!to.email) return { status: 'none' };
-    const m = emailKit.render(n.kind, Object.assign({ firm }, data));
-    if (m.needs.includes('postalAddress')) return { status: 'held' };
+    if (!toEmail) return { status: 'none' };
+    let m = emailKit.render(n.kind, Object.assign({ firm }, data));
+    if (m.needs.includes('postalAddress')) return { status: 'held' }; // C-06: possibly commercial mail needs the firm's postal address
+    let headers = Object.assign({}, m.headers);
+    if (m.commercial) {
+      // 13-04: the stop line and one-click headers; an address that turned offering news off gets none.
+      const stop = messages.unsubscribeUrl(workspace, refId, toEmail, link, firm.name);
+      m = emailKit.render(n.kind, Object.assign({ firm, unsubscribeUrl: stop.footer }, data));
+      headers = stopHeaders(m, stop.header);
+      if (messages.prefs.offeringOff(workspace, toEmail)) {
+        if (invites.mailLog) invites.mailLog.add({ status: 'unsubscribed', error: UNSUBSCRIBED, kind: n.kind, workspace, refId, investorId, to: toEmail, toName: to.name || '', subject: m.subject, text: m.text, link: stop.footer });
+        return { status: 'unsubscribed' };
+      }
+    }
     const out = await invites.mailer.send({
       kind: n.kind,
       workspace,
-      investorId: party.kind === 'investor' ? String(party.id || '') : '',
-      refId: String(n.messageId || ''),
-      to: to.email,
+      investorId,
+      refId,
+      to: toEmail,
       toName: to.name || '',
       fromName: firm.name,
       replyTo: firm.supportEmail,
@@ -274,7 +310,7 @@ export function createServer(opts = {}) {
       text: m.text,
       html: m.html,
       inline: m.inline.map((x) => ({ cid: x.cid, contentType: x.contentType, data: Buffer.from(x.base64, 'base64') })),
-      headers: Object.assign({}, m.headers),
+      headers,
       link,
       optional: true,
       commercial: !!m.commercial

@@ -970,5 +970,15 @@ export function createDataRoom({ env = {}, store, vault, now = () => Date.now(),
     return { ok: true, events: events.length };
   }
 
-  return { sponsorPath, prospectPath, sponsor, prospect, findByToken, verify, LIMITS, GENESIS, eventText, regime };
+  /** For the mount's notices (plan 14-08): the room's workspace, firm and offering name, and a prospect's name; never an NDA, a basis, a note or an amount. */
+  function noticeInfo(roomId, prospectId = '') {
+    const room = typeof roomId === 'string' ? store.get(C, roomId) : null;
+    if (!room || room.type !== 'room') return null;
+    const s = unseal(room) || {};
+    const p = prospectId ? store.get(C, prospectId) : null;
+    const prospectName = p && p.type === 'prospect' && p.roomId === room.id ? (unseal(p) || {}).name || '' : '';
+    return { workspace: room.workspace, firm: firmOf(room), offeringName: s.offeringName || '', prospectName };
+  }
+
+  return { sponsorPath, prospectPath, sponsor, prospect, findByToken, verify, LIMITS, GENESIS, eventText, regime, noticeInfo };
 }
