@@ -20,13 +20,25 @@
 //              documents, Accounting, Reports, Audit and Filings; the Investors page shows no investor's email or phone; a
 //              hidden page reached by its address shows REFUSALS.view
 //   (refused, masked and accountant also run once at 390 x 844 with touch)
-//   NODE_PATH=$(npm root -g) node roles-flow.js [--part menus,refused,masked,accountant] [--role owner,admin,team,readonly,accountant]
+//   served          lib15's served portal: a Staff session's menu has no ACH origination, a forced '#console-ach' shows
+//                   REFUSALS.view, and Staff's forced save of an offering is answered with REFUSALS.configure, the
+//                   sentence the screen gives the same change
+//   invite-investor served: an investor with no sign-in shows 'Not set up' and 'Send sign-in invitation' to Staff; with the
+//                   SMTP stand-in the answer is 'Sign-in invitation emailed to <email>.' and the stand-in has the link;
+//                   with no mail server the answer gives the link once with 'Copy'; afterwards the record says whether
+//                   the investor has a sign-in
+//   managed-same    index.html (the managed edition): the menus and pages of staff, sponsor and investor and the toast of
+//                   'signed in as' are byte-identical to the base tree's (P15_BASE, or O/base-commit.txt extracted)
+//   NODE_PATH=$(npm root -g) node roles-flow.js [--part menus,refused,masked,accountant,served,invite-investor,managed-same]
+//                                               [--role owner,admin,team,readonly,accountant]
 // The last line is "ROLES FLOW: PASS (parts run: N)" or "ROLES FLOW: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const path = require('path');
 const fs = require('fs');
 const Lib = require('../../06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/lib.js');
-const { ROOT } = require('./lib15.js');
+const { ROOT, servedPortal, letters } = require('./lib15.js');
+const http = require('http');
+const os = require('os');
 
 const R = require(path.join(ROOT, 'assets/js/roles.js'));
 const ALL = ['owner', 'admin', 'team', 'readonly', 'accountant'];
@@ -356,4 +368,227 @@ async function accountant({ check, S }) {
   await accountantIn(S, check, PHONE, 'phone ');
 }
 
-Lib.runParts({ menus, refused, masked, accountant }, { name: 'ROLES FLOW', unit: 'parts', flag: '--part', browser: true });
+/* ---------- served ---------- */
+const FIRM = 'Harbor Ridge Capital';
+const OWNER = 'pat@harborridge.example';
+const INVESTOR = { title: 'Avery Quinn', contact: 'Avery Quinn', email: 'avery.quinn@quinnfamily.example' };
+const consoleOpen = (page, wid) => until(page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('#view .cs-main')), wid, 20000);
+/** A firm (the Owner with a full session, its workspace saved with the sample's offerings and one invented investor) and a Staff person. */
+async function firmWithStaff(S, srv) {
+  const up = await srv.signUp(FIRM, OWNER, letters(16));
+  const cookie = await srv.fullSession(up.cookie);
+  srv.confirmEmail(up.workspace);
+  const A = await srv.open(S, cookie);
+  await A.page.goto(srv.base + '/#console');
+  await consoleOpen(A.page, up.workspace);
+  await A.page.evaluate((who) => {
+    const NS = window.CVPortal;
+    const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
+    const ws = NS.state.ws;
+    ws.offerings = JSON.parse(JSON.stringify(seed.offerings));
+    const inv = JSON.parse(JSON.stringify(seed.investors[0]));
+    Object.assign(inv, { id: 'HRC-1001', title: who.title, contact: who.contact, email: who.email, phone: '' });
+    ws.investors.push(inv);
+    NS.app.save(true);
+  }, INVESTOR);
+  for (let i = 0; i < 40; i++) {
+    const got = srv.opened(up.workspace);
+    if (got && (got.ws.investors || []).some((x) => x.id === 'HRC-1001')) break;
+    await wait(A.page, 200);
+  }
+  await A.context.close();
+  const staff = await srv.person(up.workspace, 'team');
+  const staffCookie = await srv.fullSession(staff.cookie);
+  return { up, staffCookie };
+}
+async function servedPart({ check, S }) {
+  const srv = await servedPortal();
+  let B = null;
+  try {
+    const f = await firmWithStaff(S, srv);
+    B = await srv.open(S, f.staffCookie);
+    const page = B.page;
+    await page.goto(srv.base + '/#console');
+    const open = await consoleOpen(page, f.up.workspace);
+    const role = await page.evaluate(() => window.CVPortal.state.role);
+    check("Staff's console opens from the server as Staff", open && role === 'team', role);
+    const menu = await menuKeys(page);
+    check("Staff's menu has no ACH origination", menu.length > 5 && menu.indexOf('console-ach') < 0, menu);
+    await page.evaluate(() => (location.hash = 'console-ach'));
+    await wait(page, 800);
+    const v = await page.evaluate(() => ({ text: document.getElementById('view').innerText, route: window.CVPortal.app.state.route, field: !!document.querySelector('#view [data-bind^="ach:"]') }));
+    check(`a forced '#console-ach' shows "${R.REFUSALS.view}" and no ACH setting`, v.text.indexOf(R.REFUSALS.view) >= 0 && !v.field, v);
+    await page.evaluate(() => (location.hash = 'console-offerings'));
+    await wait(page, 600);
+    // the screen's answer to the same change: adding an offering, put on the page as a page built later might offer it
+    await clearToasts(page);
+    await page.evaluate(() => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-action', 'off-add');
+      b.id = 'rf-plant';
+      document.querySelector('#view .cs-main').appendChild(b);
+      b.click();
+    });
+    await wait(page, 400);
+    const shown = (await toasts(page)).join(' | ');
+    await clearToasts(page);
+    const before = srv.opened(f.up.workspace);
+    await page.evaluate(() => {
+      const NS = window.CVPortal;
+      NS.state.ws.offerings[0].name = 'Renamed By Staff Fund';
+      NS.app.save();
+    });
+    const said = await until(page, (want) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.includes(want)), R.REFUSALS.configure, 8000);
+    check(`Staff's forced save of an offering is answered "${R.REFUSALS.configure}"`, said, await toasts(page));
+    check('the screen gives the same change the same sentence', shown === R.REFUSALS.configure, shown);
+    const after = srv.opened(f.up.workspace);
+    check('nothing was stored', after.version === before.version, { before: before.version, after: after.version });
+    check('no page error', B.errors.length === 0, B.errors.slice(0, 5));
+    check('no request left this machine', !B.net.external.length, B.net.external.slice(0, 5));
+  } finally {
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+/* ---------- invite-investor ---------- */
+const SENT = `Sign-in invitation emailed to ${INVESTOR.email}.`;
+const ONCE = 'The server cannot send email yet. Copy this link and send it to the investor yourself; it works for 7 days.';
+const rowText = (page) => rowOf(page, INVESTOR.title);
+async function inviteOn(S, check, mail) {
+  let relay = null;
+  let parts = null;
+  const env = {};
+  if (mail) {
+    const smtp = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+    relay = await smtp.fakeSmtp();
+    parts = smtp.parts;
+    Object.assign(env, { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: 'portal@harborridge.example' });
+  }
+  const srv = await servedPortal({ env });
+  const tag = mail ? 'mail:' : 'no mail:';
+  let B = null;
+  try {
+    const f = await firmWithStaff(S, srv);
+    if (mail) {
+      // the firm's own sending address, ready (13-03): an investor's messages go from it
+      srv.server.store.put('senders', { id: f.up.workspace, workspace: f.up.workspace, address: 'ir@harborridge.example', domain: 'harborridge.example', selector: '', records: [], status: 'ready', detail: '', checkedAt: new Date().toISOString(), provider: 'check', ref: 'harborridge.example' });
+    }
+    B = await srv.open(S, f.staffCookie);
+    const page = B.page;
+    await page.goto(srv.base + '/#console-investors');
+    await consoleOpen(page, f.up.workspace);
+    await until(page, (t) => Array.from(document.querySelectorAll('#view tr')).some((r) => r.innerText.indexOf(t) >= 0 && /Not set up|Set up/.test(r.innerText)), INVESTOR.title, 8000);
+    const r1 = await rowText(page);
+    check(`${tag} the investor's record says 'Not set up' and offers 'Send sign-in invitation' to Staff`, /Portal sign-in/.test(r1) && /Not set up/.test(r1) && /Send sign-in invitation/.test(r1), r1);
+    await clearToasts(page);
+    await page.click('#view [data-action="inv-signin-invite"]');
+    if (mail) {
+      const said = await until(page, (want) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.includes(want)), SENT, 8000);
+      check(`${tag} the answer says "Sign-in invitation emailed to <email>."`, said, await toasts(page));
+      let got = false;
+      for (let i = 0; i < 50 && !got; i++) {
+        await srv.server.signin.settled();
+        got = relay.messages.some((m) => m.to.includes(INVESTOR.email) && /#accept-[A-Za-z0-9_-]{43}/.test(parts(m.data).text || ''));
+        if (!got) await wait(page, 100);
+      }
+      check(`${tag} the SMTP stand-in received the investor's sign-in link`, got);
+      const html = await page.evaluate(() => document.getElementById('view').innerHTML);
+      check(`${tag} no link is shown on the page`, html.indexOf('#accept-') < 0);
+    } else {
+      const ok = await until(page, (want) => document.getElementById('view').innerText.indexOf(want) >= 0, ONCE, 8000);
+      const box = await page.evaluate(() => ({ text: document.getElementById('view').innerText, copy: !!document.querySelector('#view [data-action="inv-signin-copy"]') }));
+      const link = (box.text.match(/http:\/\/127\.0\.0\.1:\d+\/#accept-[A-Za-z0-9_-]{43}/) || [''])[0];
+      check(`${tag} the answer gives the link once with Copy: "${ONCE}"`, ok && !!link && link.indexOf(srv.base + '/#accept-') === 0 && box.copy, { ok, link: !!link, copy: box.copy });
+    }
+    const people = (await srv.call('GET', '/v1/team?kind=investor', { cookie: f.staffCookie })).body || [];
+    check(`${tag} the server holds the investor's sign-in, invited`, Array.isArray(people) && people.some((p) => p.investorId === 'HRC-1001' && p.status === 'invited'), Array.isArray(people) ? people.map((p) => p.status) : people);
+    check(`${tag} no page error`, B.errors.length === 0, B.errors.slice(0, 5));
+  } finally {
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+    if (relay) await relay.close();
+  }
+}
+async function inviteInvestor({ check, S }) {
+  await inviteOn(S, check, true);
+  await inviteOn(S, check, false);
+}
+
+/* ---------- managed-same ---------- */
+/** The base tree: P15_BASE, or index.html and assets/ of O/base-commit.txt extracted into a temporary folder. */
+function baseTree() {
+  if (process.env.P15_BASE) return { dir: process.env.P15_BASE, done: () => {} };
+  const file = path.join(Lib.SCRATCH, 'exec-15-08', 'base-commit.txt');
+  const commit = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : '';
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('no base tree: set P15_BASE or write the base commit to ' + file);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p15-08-base-'));
+  require('child_process').execSync(`git archive ${commit} index.html assets | tar -x -C ${JSON.stringify(dir)}`, { cwd: ROOT });
+  return { dir, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+function serveDir(dir) {
+  const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2' };
+  const server = http.createServer((req, res) => {
+    const p = path.join(dir, decodeURIComponent(req.url.split('?')[0]));
+    if (!p.startsWith(dir + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(p).pipe(res);
+  });
+  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+}
+/** What the managed console shows each role: the toast of 'signed in as', the menu and every page in it. */
+async function managedWalk(S, origin) {
+  const A = await Lib.open({ browser: S.browser, origin }, { context: DESK });
+  const page = A.page;
+  const out = {};
+  try {
+    await page.goto(origin + '/index.html');
+    await page.evaluate(() => Object.keys(localStorage).forEach((k) => localStorage.removeItem(k)));
+    await page.goto(origin + '/index.html#console');
+    await page.waitForSelector('#demo-role', { timeout: 15000 });
+    for (const role of ['staff', 'sponsor', 'investor']) {
+      await clearToasts(page);
+      await page.evaluate(() => (location.hash = 'console'));
+      await wait(page, 300);
+      await page.selectOption('#demo-role', role);
+      await wait(page, 600);
+      out[role + ' toast'] = (await toasts(page)).join(' | ');
+      const home = role === 'investor' ? 'overview' : 'console';
+      await page.evaluate((h) => (location.hash = h), home);
+      await wait(page, 500);
+      const keys = await page.evaluate(() => Array.from(document.querySelectorAll('.cs-nav nav a[href^="#"], #view nav a[href^="#"]')).map((a) => a.getAttribute('href').slice(1)));
+      out[role + ' menu'] = keys.join(' ');
+      for (const k of keys) {
+        await page.evaluate((h) => (location.hash = h), k);
+        await wait(page, 350);
+        out[`${role} ${k}`] = await page.evaluate(() => document.getElementById('view').innerHTML.replace(/\b(id|for|aria-controls|aria-labelledby|aria-describedby)="[^"]*\d{6,}[^"]*"/g, '$1=""'));
+      }
+    }
+    out.errors = A.errors.join(' | ');
+  } finally {
+    await A.context.close();
+  }
+  return out;
+}
+async function managedSame({ check, S }) {
+  const tree = baseTree();
+  const server = await serveDir(tree.dir);
+  try {
+    const base = await managedWalk(S, `http://127.0.0.1:${server.address().port}`);
+    const now = await managedWalk(S, S.origin);
+    const keys = Array.from(new Set(Object.keys(base).concat(Object.keys(now))));
+    const diff = keys.filter((k) => base[k] !== now[k]);
+    check(`the managed edition's toasts, menus and pages (${keys.length - 1}) are byte-identical to the base tree's`, keys.length > 10 && diff.length === 0, diff.slice(0, 8));
+    check('staff, sponsor and investor each had a menu', ['staff', 'sponsor', 'investor'].every((r) => (now[r + ' menu'] || '').length > 0), { staff: now['staff menu'], investor: now['investor menu'] });
+    check('no page error in the managed console', !now.errors, now.errors);
+  } finally {
+    server.close();
+    tree.done();
+  }
+}
+
+Lib.runParts({ menus, refused, masked, accountant, served: servedPart, 'invite-investor': inviteInvestor, 'managed-same': managedSame }, { name: 'ROLES FLOW', unit: 'parts', flag: '--part', browser: true });
