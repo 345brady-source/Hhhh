@@ -23,7 +23,9 @@
 //                         preferences list that investor with offering false; the same link with an untrusted ?server=
 //                         says 'This link works only from the email you received.' and fetches nothing
 //   managed-same          index.html: the e-sign hint and the send, remind and void toasts, the Team page, the sign-in
-//                         page's forgot toast and the Account page are byte-identical to the base tree's
+//                         page's forgot toast and the Account page are byte-identical to the base tree's (18-09: on an
+//                         investor page the frame's header lines are compared as a multiset, the regal frame moved the
+//                         person signed in above the masthead, and everything outside the header byte for byte)
 //   nonet                 every no-server moment above, once more: zero requests and zero policy refusals
 //   server-words          with a server (decision during 13-08): the Account page shows no "Invitations to new
 //                         offerings" switch but the line about the email's own link, and its Email section claims nothing
@@ -614,6 +616,17 @@ const parts = {
           });
           await page.waitForTimeout(300);
           await watchToasts(page);
+          // 18-09: an investor page's text split into its header's lines (sorted: frame items may move) and the rest of
+          // the page (.pt's other children, in order); null on a page with no investor frame
+          await page.evaluate(() => {
+            window.__pmFrame = () => {
+              const pt = document.querySelector('#view .pt');
+              const hd = pt && pt.querySelector(':scope > .pt-head');
+              if (!hd) return { head: null, rest: null };
+              const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+              return { head: lines(hd.innerText).sort(), rest: Array.from(pt.children).filter((e) => e !== hd).map((e) => e.innerText).join('\n') };
+            };
+          });
           const out = {};
           const [a, b] = await twoInvestors(page);
           const e1 = await makeEnvelope(page, { title: 'Side letter for Fund II', signers: [a.id, b.id] });
@@ -629,7 +642,7 @@ const parts = {
           out.void = await nextToast(page, n);
           await page.evaluate(() => (location.hash = '#console-team'));
           await page.waitForTimeout(1200);
-          out.team = await page.evaluate(() => ({ hash: location.hash, view: (document.getElementById('view') || document.body).innerText }));
+          out.team = await page.evaluate(() => Object.assign({ hash: location.hash, view: (document.getElementById('view') || document.body).innerText }, window.__pmFrame()));
           await page.evaluate(() => (location.hash = '#sign-in'));
           await page.waitForSelector('[data-action=forgot]', { timeout: 20000 });
           n = (await toasts(page)).length;
@@ -639,6 +652,7 @@ const parts = {
           await page.evaluate(() => (location.hash = '#account'));
           await page.waitForTimeout(1200);
           out.account = await page.evaluate(() => (document.getElementById('view') || document.body).innerText);
+          out.accountSplit = await page.evaluate(() => window.__pmFrame());
           seen[name] = out;
           check(`${name}: no page errors`, A.errors.length === 0, A.errors);
         } finally {
@@ -647,8 +661,12 @@ const parts = {
       }
       const a = seen['this tree'];
       const b = seen['base tree'];
-      for (const k of ['hint', 'send', 'remind', 'void', 'forgot', 'account']) check(`managed: the ${k} ${k === 'account' ? 'page' : k === 'hint' ? 'line' : 'toast'} is byte-identical to the base tree's`, !!a && !!b && a[k] === b[k] && String(a[k]).length > 0, { here: a && String(a[k]).slice(0, 300), base: b && String(b[k]).slice(0, 300) });
-      check("managed: the Team page's text is byte-identical to the base tree's", !!a && !!b && a.team.hash === b.team.hash && a.team.view === b.team.view && a.team.view.length > 0, { here: a && a.team.view.slice(0, 200), base: b && b.team.view.slice(0, 200) });
+      // the same page: byte-identical text, or (an investor page, 18-09) the header's lines the same multiset and the rest
+      // of the page byte-identical
+      const samePage = (x, y, sx, sy) => x === y || (!!sx && !!sy && !!sx.head && !!sy.head && JSON.stringify(sx.head) === JSON.stringify(sy.head) && sx.rest === sy.rest && sx.rest.length > 0);
+      for (const k of ['hint', 'send', 'remind', 'void', 'forgot']) check(`managed: the ${k} ${k === 'hint' ? 'line' : 'toast'} is byte-identical to the base tree's`, !!a && !!b && a[k] === b[k] && String(a[k]).length > 0, { here: a && String(a[k]).slice(0, 300), base: b && String(b[k]).slice(0, 300) });
+      check("managed: the account page is byte-identical to the base tree's (an investor page: its header's lines the same, the rest byte-identical)", !!a && !!b && String(a.account).length > 0 && samePage(a.account, b.account, a.accountSplit, b.accountSplit), { here: a && String(a.account).slice(0, 300), base: b && String(b.account).slice(0, 300), head: a && a.accountSplit.head, baseHead: b && b.accountSplit.head });
+      check("managed: the Team page's text is byte-identical to the base tree's (an investor page: its header's lines the same, the rest byte-identical)", !!a && !!b && a.team.hash === b.team.hash && a.team.view.length > 0 && samePage(a.team.view, b.team.view, a.team, b.team), { here: a && a.team.view.slice(0, 200), base: b && b.team.view.slice(0, 200), head: a && a.team.head, baseHead: b && b.team.head });
     } finally {
       await srv.close();
       if (base.made) require('fs').rmSync(base.dir, { recursive: true, force: true });
