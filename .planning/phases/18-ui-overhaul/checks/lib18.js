@@ -176,7 +176,9 @@ async function framedAt(S, size, o) {
  * text-transform, so a restyle alone would change it): a run of text inside phrasing elements (span, strong, em …) is one
  * line; every other element, and <br>, ends a line. Text in <svg> and in [role="img"] is left out of lines (charts keep
  * the [role="img"] text). Rendered = not display:none, not visibility:hidden, no closed <details> (its summary aside) or
- * <dialog> ancestor (phone-layout.js vis(), lines 158-166, without its size and opacity tests).
+ * <dialog> ancestor (phone-layout.js vis(), lines 158-166, without its size and opacity tests). One exception (18-10): the
+ * hidden thead of a .cs-stack table whose every body and total cell carries its column's head as data-label is rendered
+ * (the heads are shown before each cell); any other hidden thead is not.
  */
 function readScreen(arg) {
   const INLINE = new Set(['SPAN', 'STRONG', 'EM', 'B', 'I', 'U', 'S', 'SMALL', 'CODE', 'KBD', 'SAMP', 'VAR', 'MARK', 'ABBR', 'CITE', 'DFN', 'Q', 'SUB', 'SUP', 'TIME', 'DATA', 'BDI', 'BDO', 'WBR', 'FONT', 'INS', 'DEL']);
@@ -188,11 +190,27 @@ function readScreen(arg) {
     const s = cs(el);
     return s.display === 'none' || s.visibility === 'hidden';
   };
+  // A stacked table's column heads (plan 18-10, the orchestrator's decision (a)): on the phone a .cs-stack table hides its
+  // thead and shows each column's head before every cell (data-label), so the head words are still on the screen. They
+  // count as present only when the table is .cs-stack and every cell of every body and total row carries exactly its
+  // column's head text as data-label (a row-name th scope=row aside). Any other hidden thead is still missing.
+  const stackedHead = (n) => {
+    if (n.tagName !== 'THEAD') return false;
+    const t = n.parentElement;
+    if (!t || t.tagName !== 'TABLE' || !t.classList.contains('cs-stack')) return false;
+    const sq = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+    const hr = n.querySelector(':scope > tr');
+    if (!hr) return false;
+    const heads = Array.from(hr.children).map((h) => sq(h.textContent));
+    const rows = Array.from(t.querySelectorAll(':scope > tbody > tr, :scope > tfoot > tr'));
+    if (!rows.length) return false;
+    return rows.every((tr) => tr.children.length === heads.length && Array.from(tr.children).every((c, i) => (c.tagName === 'TH' && c.getAttribute('scope') === 'row') || c.getAttribute('data-label') === heads[i]));
+  };
   const rendered = (el) => {
     if (!el || !el.isConnected) return false;
     if (cs(el).visibility === 'hidden') return false;
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      if (cs(n).display === 'none') return false;
+      if (cs(n).display === 'none' && !stackedHead(n)) return false;
       if (n.tagName === 'DETAILS' && !n.open && n !== el) {
         const sum = n.querySelector(':scope > summary');
         if (!(sum && sum.contains(el))) return false;
@@ -246,7 +264,7 @@ function readScreen(arg) {
       if (n !== top && skip && skip(n)) return;
       if (SKIP.has(n.tagName) || n.namespaceURI === 'http://www.w3.org/2000/svg') return;
       if (n.getAttribute('role') === 'img') return;
-      if (cs(n).display === 'none') return;
+      if (cs(n).display === 'none' && !stackedHead(n)) return;
       if (n.tagName === 'DIALOG' && !n.open && n !== top) return;
       if (n.tagName === 'BR') return flush();
       const inline = INLINE.has(n.tagName);
