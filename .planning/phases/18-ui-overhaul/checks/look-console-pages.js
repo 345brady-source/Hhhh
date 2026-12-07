@@ -84,7 +84,7 @@ async function openAs(S, size, ed, tree) {
 /** Opens `route` and waits for the console frame and the fonts. */
 async function go(fr, route) {
   await fr.evaluate((r) => window.CVPortal.app.go(r), route);
-  await fr.waitForFunction((r) => window.CVPortal.state.route === r && !!document.querySelector('.cs > .cs-nav nav a'), route, { timeout: 15000 });
+  await fr.waitForFunction((r) => (window.CVPortal.state.route === r || location.hash === '#' + r) && !!document.querySelector('.cs > .cs-nav nav a'), route, { timeout: 15000 });
   await fr.evaluate(() => document.fonts.ready);
   await fr.evaluate(() => window.scrollTo(0, 0));
   await fr.waitForTimeout(400);
@@ -228,10 +228,12 @@ function measureTables(arg) {
         }),
         foot: Array.from(t.querySelectorAll('tfoot tr')).filter(vis).map((tr) => ({ bottom: edge(getComputedStyle(tr), 'bottom'), top: edge(getComputedStyle(tr), 'top'), cells: Array.from(tr.children).filter(vis).map(cell) })),
         footAll: Array.from(t.querySelectorAll('tfoot td')).map((c) => ({ label: c.getAttribute('data-label'), text: squash(c.textContent) })),
+        texts: rows.map((tr) => Array.from(tr.children).map((c) => ({ label: c.getAttribute('data-label'), text: squash(c.textContent) }))),
+        headTexts: Array.from(t.querySelectorAll('thead th')).map((th) => squash(th.textContent)),
         bodyAll: rows.flatMap((tr) => Array.from(tr.children).filter((c) => c.tagName === 'TD').map((c) => ({ label: c.getAttribute('data-label'), text: squash(c.textContent), act: !!c.querySelector('button, a.cs-btn') }))),
         sw: t.scrollWidth,
         cw: t.clientWidth,
-        wrap: wrap ? { sw: wrap.scrollWidth, cw: wrap.clientWidth, overflow: ws.overflowX, mask: ws.maskImage || ws.webkitMaskImage || '', after: getComputedStyle(wrap, '::after').backgroundImage } : null,
+        wrap: wrap ? { sw: wrap.scrollWidth, cw: wrap.clientWidth, overflow: ws.overflowX, bg: ws.backgroundImage, attach: ws.backgroundAttachment } : null,
         firstSticky: first ? getComputedStyle(first).position : ''
       };
     })
@@ -288,7 +290,8 @@ function deskLedger(check, at, t, want, o) {
   const dot = `1px dotted ${want['--color-rule-dot']}`;
   const hs = t.heads.filter((x) => x.shown && x.text);
   check(`${at} ${t.id}: heads in Ysabeau SC on a 1px --color-ink rule`, hs.length >= 2 && hs.every((x) => SC.test(x.family) && x.bottom === ink1), hs.filter((x) => !(SC.test(x.family) && x.bottom === ink1)).slice(0, 3));
-  const cells = t.rows.flatMap((r) => r.cells.map((c) => Object.assign({ last: r.last }, c)));
+  // a cell laid out as a row of buttons (display flex) is not a table cell: its row draws the rule for it
+  const cells = t.rows.flatMap((r) => r.cells.map((c) => Object.assign({ last: r.last }, c, c.display === 'table-cell' ? {} : { bottom: r.bottom })));
   const badRule = cells.filter((c) => (c.last ? !isNone(c.bottom) : c.bottom !== dot));
   check(`${at} ${t.id}: row cells on 1px dotted --color-rule-dot rules, the last row without`, cells.length >= 1 && badRule.length === 0, badRule.slice(0, 3).map((c) => ({ text: c.text, bottom: c.bottom, last: c.last })));
   const names = cells.filter((c) => c.tag === 'TH');
@@ -411,9 +414,211 @@ async function overviewPart(check, S, size, ed) {
   }
 }
 
+/* ---------- ledgers (Task 2) ---------- */
+const LEDGER_ROUTES = ['console-investors', 'console-offerings', 'console-distributions', 'console-requests', 'console-docs', 'console-calls'];
+/** One pending request so the Requests ledger has a row on both trees. */
+const withRequest = (fr) =>
+  T.ws(fr, (w) => {
+    w.requests = w.requests || [];
+    if (!w.requests.some((r) => r.status === 'pending')) {
+      const i = w.investors[0];
+      const p = i.positions[0] || {};
+      w.requests.push({ id: 'req-look-check', investorId: i.id, offeringId: p.offeringId, type: 'redemption', kind: 'redemption', status: 'pending', submitted: '2026-11-20', at: '2026-11-20T12:00:00Z', cents: 1000000, signedBy: i.contact });
+    }
+  });
+async function tablesAt(S, size, ed, tree) {
+  const { A, fr } = await openAs(S, size, ed, tree);
+  const out = {};
+  try {
+    await withRequest(fr);
+    for (const r of LEDGER_ROUTES) {
+      await go(fr, r);
+      out[r] = await fr.evaluate(measureTables, {});
+    }
+  } finally {
+    await A.context.close();
+  }
+  return out;
+}
+async function ledgersPart(check, S, size, ed) {
+  const tag = `ledgers ${ed.name} ${size}`;
+  const baseT = size === 'phone' ? await tablesAt(S, 'desktop', ed, await base()) : null;
+  const { A, fr } = await openAs(S, size, ed);
+  try {
+    await withRequest(fr);
+    const want = await tokens(fr, COLORS);
+    let stacked = 0;
+    for (const r of LEDGER_ROUTES) {
+      await go(fr, r);
+      const nm = ROUTE_NAME(r);
+      if (ed.name === 'diy' && ['investors', 'distributions'].indexOf(nm) >= 0) await shots(A, fr, `${ed.name}-${nm}-${size}`);
+      await saveDom(fr, `${ed.name}-${nm}-${size === 'phone' ? '390' : '1280'}`);
+      const m = await fr.evaluate(measureTables, {});
+      const at = `${tag} ${nm}`;
+      if (['console-investors', 'console-offerings', 'console-distributions'].indexOf(r) >= 0) check(`${at}: the page holds its ledger (${m.tables.length})`, m.tables.length >= 1, m.tables.length);
+      for (const t of m.tables) {
+        if (size === 'desktop') {
+          deskLedger(check, at, t, want);
+          continue;
+        }
+        if (t.stack) {
+          phoneStack(check, at, t, want);
+          // W4: the stacked values equal the base's cells, row by row
+          const bt = (baseT[r].tables || []).find((b) => b.headTexts.join('|') === t.headTexts.join('|'));
+          let n = 0;
+          const bad = [];
+          if (!bt) bad.push('no base table with these heads');
+          else
+            t.texts.forEach((row, ri) => {
+              const brow = bt.texts[ri] || [];
+              row.forEach((c, ci) => {
+                const b = brow[ci];
+                if (!b || b.text !== c.text || (c.label && c.label !== bt.headTexts[ci])) bad.push({ row: ri, col: ci, label: c.label, now: X.mask(c.text), base: b ? X.mask(b.text) : null, head: bt.headTexts[ci] });
+                else n++;
+              });
+            });
+          stacked += n;
+          if (!bad.length && n > 0) console.log(`PASS ledgers ${nm} ${ed.name}-${size} stacked cells equal the base: ${n}`);
+          else check(`${at} ${t.id}: stacked cells equal the base`, false, bad.slice(0, 4));
+        } else {
+          const w = t.wrap;
+          check(`${at} ${t.id}: a wide table scrolls in its own box (overflow ${w && w.overflow}; ${w && w.sw} over ${w && w.cw})`, !!w && /auto|scroll/.test(w.overflow) && (t.sw <= w.cw + 1 || w.sw > w.cw), w);
+          check(`${at} ${t.id}: its first column is sticky`, t.firstSticky === 'sticky', t.firstSticky);
+          check(`${at} ${t.id}: a right-edge fade cue (a local cover over a scrolling shade)`, !!w && /linear-gradient/.test(w.bg) && /local/.test(w.attach) && /scroll/.test(w.attach), w);
+        }
+      }
+      if (size === 'phone') check(`${at}: the document is 390px wide`, m.sw === 390, m.sw);
+    }
+    if (size === 'phone') check(`${tag}: stacked cells compared with the base (${stacked})`, stacked > 0, stacked);
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+}
+
+/* ---------- forms (Task 2) ---------- */
+function measureForms() {
+  const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const squash = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const edge = (s, k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`;
+  const id = (el) => el.id || el.getAttribute('name') || el.tagName + '.' + String(el.className).split(' ')[0];
+  const labels = Array.from(document.querySelectorAll('#main .cs-field > span:first-child, #main .cs-field > legend')).filter(vis).map((l) => {
+    const s = getComputedStyle(l);
+    return { text: squash(l.textContent).slice(0, 30), size: s.fontSize, weight: s.fontWeight, color: s.color };
+  });
+  const TEXT = 'input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], input[type="url"], input:not([type]), select';
+  const fields = Array.from(document.querySelectorAll('#main .cs-field')).flatMap((f) => Array.from(f.querySelectorAll(TEXT))).filter(vis).map((el) => {
+    const s = getComputedStyle(el);
+    return { id: id(el), h: Math.round(el.getBoundingClientRect().height * 10) / 10, size: s.fontSize, border: ['top', 'right', 'bottom', 'left'].map((k) => edge(s, k)), radius: s.borderTopLeftRadius };
+  });
+  const checks = Array.from(document.querySelectorAll('#main .cs-check input')).filter(vis).map((el) => ({ id: id(el), accent: getComputedStyle(el).accentColor }));
+  const nested = Array.from(document.querySelectorAll('#main .cs-panel .cs-panel')).filter(vis).map((el) => {
+    const s = getComputedStyle(el);
+    return { id: id(el), border: ['top', 'right', 'bottom', 'left'].filter((k) => k !== 'top').map((k) => edge(s, k)), shadow: s.boxShadow };
+  });
+  const btns = Array.from(document.querySelectorAll('#main .cs-btn')).filter(vis).map((b) => {
+    const s = getComputedStyle(b);
+    const r = b.getBoundingClientRect();
+    const af = getComputedStyle(b, '::after');
+    const ext = af.content !== 'none' && af.position === 'absolute' ? -(parseFloat(af.top) || 0) - (parseFloat(af.bottom) || 0) : 0;
+    return { text: squash(b.textContent).slice(0, 30), primary: b.classList.contains('cs-btn-primary'), danger: b.classList.contains('cs-btn-danger'), small: b.classList.contains('cs-btn-small'), bg: s.backgroundColor, border: edge(s, 'top'), hit: Math.round((r.height + Math.max(0, ext)) * 10) / 10, transition: s.transitionProperty };
+  });
+  const badges = Array.from(document.querySelectorAll('#main .cs-badge, #main .cs-flag')).filter(vis).map((b) => {
+    const s = getComputedStyle(b);
+    return { text: squash(b.textContent), border: edge(s, 'top'), bg: s.backgroundColor, color: s.color };
+  });
+  return { labels, fields, checks, nested, btns, badges, sw: document.documentElement.scrollWidth };
+}
+async function formsPart(check, S, size, ed) {
+  const tag = `forms ${ed.name} ${size}`;
+  const { A, fr } = await openAs(S, size, ed);
+  try {
+    const want = await tokens(fr, COLORS);
+    const off = await fr.evaluate(() => window.CVPortal.state.ws.offerings[0].id);
+    let badgesSeen = 0;
+    for (const r of [`console-offering-${off}`, 'console-brand', 'console-investors']) {
+      await go(fr, r);
+      const nm = ROUTE_NAME(r);
+      if (nm !== 'investors') await shots(A, fr, `${ed.name}-${nm === 'offering' ? 'one-offering' : nm}-${size}`);
+      await saveDom(fr, `${ed.name}-${nm}-${size === 'phone' ? '390' : '1280'}`);
+      const m = await fr.evaluate(measureForms);
+      const at = `${tag} ${nm}`;
+      badgesSeen += m.badges.length;
+      if (nm !== 'investors') {
+        const badL = m.labels.filter((l) => !(l.size === '14px' && l.weight === '600' && l.color === want['--color-ink-2']));
+        check(`${at}: field labels (${m.labels.length}) 14px 600 --color-ink-2`, m.labels.length >= 1 && badL.length === 0, badL.slice(0, 3));
+        const hh = size === 'phone' ? 44 : 40;
+        const edge1 = `1px solid ${want['--color-edge']}`;
+        const badF = m.fields.filter((f) => !(Math.abs(f.h - hh) < 0.6 && f.size === '16px' && f.border.every((b) => b === edge1) && f.radius === want.radiusInner));
+        check(`${at}: text fields (${m.fields.length}) ${hh}px tall, 16px text, 1px --color-edge border, --radius-inner`, m.fields.length >= 1 && badF.length === 0, badF.slice(0, 3));
+        const badC = m.checks.filter((c) => c.accent !== want['--color-night']);
+        check(`${at}: checkboxes and radios (${m.checks.length}) accent --color-night`, badC.length === 0, badC.slice(0, 3));
+      }
+      const badN = m.nested.filter((n) => !(n.border.every(isNone) && n.shadow === 'none'));
+      check(`${at}: no panel inside a panel draws a box`, badN.length === 0, badN.slice(0, 3));
+      const prim = m.btns.filter((b) => b.primary);
+      check(`${at}: primary buttons (${prim.length}) fill --color-night`, prim.every((b) => b.bg === want['--color-night']), prim.filter((b) => b.bg !== want['--color-night']).slice(0, 3));
+      const sec = m.btns.filter((b) => !b.primary && !b.danger);
+      const ink1 = `1px solid ${want['--color-ink']}`;
+      check(`${at}: secondary buttons (${sec.length}) have a 1px ink border`, sec.every((b) => b.border === ink1), sec.filter((b) => b.border !== ink1).slice(0, 3));
+      const small = m.btns.filter((b) => b.small && b.hit < 44 - 0.05);
+      check(`${at}: small buttons have a 44px hit area`, small.length === 0, small.slice(0, 3));
+      const tr = m.btns.filter((b) => /\ball\b|transform/.test(b.transition));
+      check(`${at}: buttons move colour and background only`, tr.length === 0, tr.slice(0, 2));
+      const badB = m.badges.filter((b) => !(b.text && /^1px solid /.test(b.border) && b.bg !== 'rgba(0, 0, 0, 0)' && b.bg !== b.color));
+      check(`${at}: badges and flags (${m.badges.length}) show their word with a 1px border and a tint`, badB.length === 0, badB.slice(0, 3));
+      if (size === 'phone') check(`${at}: the document is 390px wide`, m.sw === 390, m.sw);
+    }
+    check(`${tag}: badges or flags were measured (${badgesSeen})`, badgesSeen > 0, badgesSeen);
+    // a required field left empty: the invitation form on Investors (self-serve) shows its error under the field
+    if (ed.name === 'diy') {
+      await go(fr, 'console-investors');
+      await fr.evaluate(() => document.querySelector('[data-action="invite-toggle"]').click());
+      await fr.waitForSelector('form[data-form="invite-one"]', { timeout: 5000 });
+      await fr.evaluate(() => document.querySelector('form[data-form="invite-one"]').requestSubmit());
+      await fr.waitForTimeout(400);
+      const e = await fr.evaluate(() => {
+        const inp = document.getElementById('iv-last');
+        const er = document.getElementById('iv-err-name');
+        if (!inp || !er) return null;
+        const s = getComputedStyle(er);
+        const b = getComputedStyle(er, '::before');
+        return { invalid: inp.getAttribute('aria-invalid'), border: getComputedStyle(inp).borderTopColor, color: s.color, under: er.getBoundingClientRect().top >= inp.getBoundingClientRect().bottom - 0.5, icon: (b.content !== 'none' && /url\(/.test(b.maskImage || b.webkitMaskImage || '')) || !!er.querySelector('svg'), text: er.textContent };
+      });
+      check(`${tag}: a required field left empty shows its error under it in --color-bad with the alert icon, aria-invalid true ("${e && e.text}")`, !!e && e.invalid === 'true' && e.color === want['--color-bad'] && e.border === want['--color-bad'] && e.under && e.icon, e);
+      // keyboard focus: Tab from the start of the form reaches a control with a 2px outline offset 2px
+      await fr.evaluate(() => {
+        const sp = document.createElement('span');
+        sp.id = 'look-start';
+        sp.tabIndex = -1;
+        document.querySelector('form[data-form="invite-one"]').prepend(sp);
+        sp.focus();
+      });
+      await A.page.keyboard.press('Tab');
+      await fr.waitForTimeout(100);
+      const ring = await fr.evaluate(() => {
+        const s = getComputedStyle(document.activeElement);
+        return { el: document.activeElement.id, style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset };
+      });
+      check(`${tag}: a keyboard-focused control shows a 2px outline offset 2px (${ring.el})`, ring.style === 'solid' && ring.width === '2px' && ring.offset === '2px', ring);
+    }
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+}
+
 const parts = {
   async overview({ check, S }) {
     for (const ed of EDITIONS) for (const size of SIZES) await overviewPart(check, S, size, ed);
+  },
+  async ledgers({ check, S }) {
+    for (const ed of EDITIONS) for (const size of SIZES) await ledgersPart(check, S, size, ed);
+  },
+  async forms({ check, S }) {
+    for (const ed of EDITIONS) for (const size of SIZES) await formsPart(check, S, size, ed);
   }
 };
 
