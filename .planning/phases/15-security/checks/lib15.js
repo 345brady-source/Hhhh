@@ -83,6 +83,8 @@ async function servedPortal({ env } = {}) {
     const id = sha(cookie.split('=')[1]);
     server.store.put('sessions', { id, authAt: new Date(Date.now() - 11 * 60 * 1000).toISOString() });
   }
+  /** The firm's email confirmed (C-16) as the confirmation link would mark it: the workspace record's confirmedAt. */
+  const confirmEmail = (workspace) => server.store.put('workspaces', { id: workspace, confirmedAt: new Date().toISOString() });
   const cookieOf = (cookie) => {
     const i = cookie.indexOf('=');
     return { name: cookie.slice(0, i), value: cookie.slice(i + 1), url: base, httpOnly: true, sameSite: 'Strict' };
@@ -106,7 +108,7 @@ async function servedPortal({ env } = {}) {
     await new Promise((r) => server.close(r));
     fs.rmSync(dir, { recursive: true, force: true });
   }
-  return { base, server, call, signUp, person, fullSession, stale, context, open, opened, close, letters };
+  return { base, server, call, signUp, person, fullSession, stale, confirmEmail, context, open, opened, close, letters };
 }
 
 module.exports = { servedPortal, letters, ROOT };

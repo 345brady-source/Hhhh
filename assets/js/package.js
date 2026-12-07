@@ -50,7 +50,7 @@
     // The server's own sentence and code when it refuses (403 account_required: this token is not a sponsor account's).
     const refused = (data) => done('none', null, data && typeof data.error === 'string' && data.error ? data.error : NOT_OFFERED, data && typeof data.code === 'string' ? data.code : '');
     const s = IV().ensure(ws).server;
-    mine.promise = fetch(`${IV().serverUrl(ws)}/v1/billing`, { method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${s.token}` } }).then(
+    mine.promise = fetch(`${IV().serverUrl(ws)}/v1/billing`, { method: 'GET', headers: Object.assign({ Accept: 'application/json' }, s.token ? { Authorization: `Bearer ${s.token}` } : {}) }).then(
       (res) =>
         res.json().then(
           (data) => (res.ok && data && typeof data === 'object' ? done('ok', data, '') : refused(data)),
@@ -210,7 +210,7 @@
     const s = IV().ensure(ws).server;
     let res;
     try {
-      res = await fetch(`${IV().serverUrl(ws)}${path}`, { method, headers: { Accept: 'application/json', Authorization: `Bearer ${s.token}` } });
+      res = await fetch(`${IV().serverUrl(ws)}${path}`, { method, headers: Object.assign({ Accept: 'application/json' }, s.token ? { Authorization: `Bearer ${s.token}` } : {}) });
     } catch (e) {
       throw new Error(UNREACHABLE);
     }

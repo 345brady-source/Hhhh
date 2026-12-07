@@ -183,8 +183,8 @@ const consoleChange = (page, fn, arg) => page.evaluate(({ src, arg }) => {
 }, { src: fn, arg });
 const toastsOf = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#toasts .toast')).map((n) => n.innerText.trim()));
 /** The Owner's workspace with the Kestrel Bay sample's offerings and one investor with a bank account, saved by the console. */
-async function seedFirm(page) {
-  await page.evaluate(({ routing, account }) => {
+async function seedFirm(page, bank) {
+  await page.evaluate(({ routing, account, bank }) => {
     const NS = window.CVPortal;
     const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
     const ws = NS.state.ws;
@@ -192,10 +192,10 @@ async function seedFirm(page) {
     ws.tenant.postalAddress = '1 Harbor Way, Boston, MA 02110';
     // One of the sample's investors (a complete record), with the check's bank account.
     const inv = JSON.parse(JSON.stringify(seed.investors[0]));
-    inv.payment = { method: 'ach', bank: { holder: inv.title, routing, account, type: 'checking' } };
+    if (bank) inv.payment = { method: 'ach', bank: { holder: inv.title, routing, account, type: 'checking' } };
     ws.investors.push(inv);
     NS.app.save(true);
-  }, { routing: ROUTING, account: ACCOUNT });
+  }, { routing: ROUTING, account: ACCOUNT, bank: bank !== false });
 }
 /** Wait until the server's stored workspace satisfies fn (polled), or give up. */
 async function stored(srv, wid, fn, ms) {
@@ -386,7 +386,8 @@ async function minimizationPart({ check, S }) {
     A = o.A;
     const cp = A.page;
     check('the console opens from the server', o.open);
-    await seedFirm(cp);
+    srv.confirmEmail(o.up.workspace); // C-16: invitations go out once the firm's address is confirmed
+    await seedFirm(cp, false); // no bank fixture here: its account number holds the taxpayer number's digits
     // The raising offering with its agreement and fields (as phase 6's setupPortal makes it), in the firm's own workspace.
     const offName = await cp.evaluate(() => {
       const ws = window.CVPortal.state.ws;
@@ -420,13 +421,25 @@ async function minimizationPart({ check, S }) {
     check('the offering’s agreement is ready and the console sends invitations to its own server', off.ready && off.serverOn, off);
     const who = { first: 'Dana', last: 'Whitfield', email: 'dana.whitfield@investor.example' };
     const inv = await Lib.inviteFromConsole(cp, { first: who.first, last: who.last, email: who.email, offeringId: off.offeringId });
-    check('the invitation is held by the server (no local token)', /^ivt_/.test(inv.serverId) && inv.token === '' && inv.link.indexOf(srv.base) === 0, { serverId: inv.serverId, token: !!inv.token, link: inv.link.slice(0, srv.base.length) === srv.base });
+    check('the invitation is held by the server (no local token)', /^ivt_/.test(inv.serverId) && inv.token === '' && inv.link.indexOf(srv.base) === 0, { serverId: inv.serverId, token: !!inv.token, link: inv.link.slice(0, srv.base.length) === srv.base, emailStatus: inv.emailStatus, emailError: inv.emailError });
 
+    if (!inv.link) return;
     // The investor's device: no cookie, the invitation link as emailed.
     B = await srv.open(S, '', {});
     const ip = B.page;
+    const DBG = [];
+    ip.on('console', (m) => DBG.push('console ' + m.type() + ': ' + m.text().slice(0, 200)));
+    ip.on('requestfailed', (r) => DBG.push('failed ' + r.url().slice(0, 120)));
+    ip.on('response', (r) => r.status() >= 400 && DBG.push('status ' + r.status() + ' ' + r.url().slice(0, 120)));
     await ip.goto(inv.link);
-    const w = await Lib.walk(ip, { acc: 'no', exp: 'Six years of private fund commitments', edu: 'Architect', rep: 'no', amount: 60000, tin: SSN, name: 'Dana Whitfield' });
+    let w = null;
+    try {
+      w = await Lib.walk(ip, { acc: 'no', exp: 'Six years of private fund commitments', edu: 'Architect', rep: 'no', amount: 60000, tin: SSN, name: 'Dana Whitfield' });
+    } catch (e) {
+      const seen = await ip.evaluate(() => (document.querySelector('.ivf-form') || document.body).innerText.slice(0, 600)).catch(() => '');
+      check('the investor’s onboarding runs to the agreement', false, { error: String(e.message).split('\n')[0], screen: seen, errors: B.errors.slice(0, 5), external: B.net.external.slice(0, 5), dbg: DBG.slice(-15) });
+      return;
+    }
     check('the investor reaches the agreement with no field error', w.reached && w.errors.length === 0, { seen: w.seen.slice(-4), errors: w.errors });
     await Lib.finishAgreement(ip);
     let row = null;

@@ -161,6 +161,7 @@
     if (old) old.remove();
     const n = document.createElement('div');
     n.className = 'toast toast-session';
+    n.style.pointerEvents = 'auto'; // the toasts let clicks through; this one has a button
     const p = document.createElement('span');
     p.textContent = CONFLICT;
     const b = document.createElement('button');

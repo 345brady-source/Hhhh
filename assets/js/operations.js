@@ -388,7 +388,7 @@
   }
 
   /* ---------- Published documents (files kept in this browser's file store in the demo) ---------- */
-  const files = (() => {
+  const localFiles = (() => {
     let dbp = null;
     // Files this browser would not keep (private browsing, a full disk, or the portal shown inside another page) are
     // held here for as long as the page is open, so an upload and a signing still work; the person is told (app.js).
@@ -525,6 +525,16 @@
       refused: () => refused
     };
   })();
+  // On a page the integration server serves, the signed-in console's files go to the server's sealed file store and none
+  // is kept in this browser (session.js, plan 15-17, SE-07). An investor's invitation page there has no console session:
+  // its files stay on the device as before.
+  const onServer = () => !!(NS.session && NS.session.on && NS.session.workspaceId());
+  const files = {
+    put: (id, blob) => (onServer() ? NS.session.files.put(id, blob, { name: (blob && blob.name) || String(id), type: (blob && blob.type) || '' }).then(() => undefined) : localFiles.put(id, blob)),
+    get: (id) => (onServer() ? NS.session.files.get(id).then((b) => b || undefined) : localFiles.get(id)),
+    del: (id) => (onServer() ? NS.session.files.del(id) : localFiles.del(id)),
+    refused: () => (onServer() ? false : localFiles.refused())
+  };
   function docsFor(ws, inv) {
     const held = (oid) => inv.positions.some((p) => p.offeringId === oid);
     return (ws.docs || []).filter((d) => !d.hidden && (d.audience === 'investors' ? (d.investors || []).indexOf(inv.id) >= 0 : d.offeringId ? held(d.offeringId) : true));

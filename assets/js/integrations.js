@@ -91,6 +91,8 @@
       a.results = [{ connection: b || '', via: b ? BUILTIN[b].name : PREVIOUS, how: b || 'server', status: a.status, hits: Array.isArray(a.hits) ? a.hits : [], ref: a.ref || a.id || '', screenedAt: a.status === 'pending' ? '' : a.screenedAt || '' }];
     }
   }
+  /** A page the integration server serves (session.js): the portal's server is its own origin, reached with the session cookie. */
+  const SERVED = () => !!(NS.session && NS.session.on);
   /** Settings in place (older single-provider settings are migrated), with the built-in connections always present. */
   function ensure(ws) {
     let c = ws.integrations;
@@ -100,6 +102,7 @@
     }
     fill(c, { use: {}, server: {}, rules: {}, configured: false });
     fill(c.server, { url: '', token: '', status: '', checkedAt: '', connectors: [] });
+    if (SERVED()) c.server.token = ''; // a served page signs in on its own server: no access token is kept (W-03)
     fill(c.rules, { autoApprove: true, accreditationFor: '506c', rescreenDays: 30, validDays: 90, holdOnPep: true });
     BUILTINS.forEach((b, i) => {
       let x = c.connections.find((y) => y.id === b.id);
@@ -118,7 +121,7 @@
   /** Automated verification runs in the DIY edition (the managed edition keeps Carrow & Vale's own process). */
   const active = (ws) => !!(E && E.integrations && ws);
   const ready = (ws) => !!(ws && ws.integrations && ws.integrations.configured);
-  const serverUrl = (ws) => String(ensure(ws).server.url || '').replace(/\/+$/, '');
+  const serverUrl = (ws) => (SERVED() ? location.origin : String(ensure(ws).server.url || '').replace(/\/+$/, ''));
   const conn = (ws, id) => ensure(ws).connections.find((x) => x.id === id) || null;
   /** 'sandbox' | 'manual' | 'team' | 'self' | 'ofac' | 'server' | 'link' */
   const howOf = (x) => (!x ? '' : x.type === 'builtin' ? x.builtin : x.type);
@@ -295,8 +298,8 @@
     const s = ensure(ws).server;
     const headers = {};
     if (body) headers['Content-Type'] = 'application/json';
-    if (s.token) headers.Authorization = `Bearer ${s.token}`;
-    const res = await fetch(serverUrl(ws) + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    if (s.token && !SERVED()) headers.Authorization = `Bearer ${s.token}`;
+    const res = await fetch(serverUrl(ws) + path, { method, headers, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
     if (!res.ok) {
       // The server's own sentence (plan 08-07): its refusals are written for the person reading them; the status and
       // code travel with it. The two older sentences remain for a reply without one.
@@ -1500,10 +1503,10 @@
         ${K.panel(
           'Integration server',
           `<p class="cs-hint">Connectors run on a small server you deploy (the <code>server/</code> folder; see its README). It holds your providers’ keys, starts each check, receives results and screens the U.S. sanctions lists. Provider keys never go in the browser.</p>
-          <div class="cs-grid">
+          ${SERVED() ? '<p class="cs-hint">This portal signs you in on its own server; no access token is needed.</p>' : `<div class="cs-grid">
             <label class="cs-field" for="iv-server"><span>Server address</span><input id="iv-server" type="url" placeholder="https://verify.yourfirm.example" data-bind="ivserver:url" value="${h(c.server.url)}" spellcheck="false" autocomplete="off"></label>
             <label class="cs-field" for="iv-token"><span>Access token <em>Optional</em></span><input id="iv-token" type="password" data-bind="ivserver:token" value="${h(c.server.token)}" spellcheck="false" autocomplete="off"><span class="cs-hint">The server’s <code>API_TOKEN</code>, if you set one. Sent with each request from the portal; it is not a provider key.</span></label>
-          </div>
+          </div>`}
           <div class="cs-row iv-check-row"><button class="cs-btn" type="button" data-action="iv-check"${st.checking ? ' disabled' : ''}>${st.checking ? 'Checking…' : 'Check connection'}</button>${c.server.status ? `<span class="cs-hint" id="iv-server-status">${h(c.server.status)}${c.server.checkedAt ? `, ${h(date(c.server.checkedAt.slice(0, 10)))}` : ''}</span>` : ''}</div>
           ${list.length ? `<ul class="cs-list iv-connectors">${list.map((x) => `<li><strong>${h(x.name || x.id)}</strong> <code>${h(x.id)}</code> · ${h(checkList(x.checks))}${x.builtin ? ' · built in' : ''} · ${x.configured ? 'ready' : `<span class="cs-error">missing ${x.missing.map((m) => h(m)).join(', ') || 'settings'}</span>`}</li>`).join('')}</ul>` : ''}`
         )}
