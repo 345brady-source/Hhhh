@@ -565,11 +565,7 @@
     const digits = (s) => String(s || '').replace(/\D/g, '');
     if (step === 'login') {
       personErrors(e, d.loginFirst, d.loginLast, 'loginFirst', 'loginLast', 'your');
-      // Plan 15-09 changes the self-serve edition only; the managed edition's typed activation stays as it was.
-      const common = ED.diy && NS.signin && NS.signin.common ? NS.signin.common.problem(d.password) : '';
-      if (!ED.diy && String(d.password).length < 10) e.password = 'Use at least 10 characters.';
-      else if (ED.diy && Array.from(String(d.password).normalize('NFKC')).length < PW_MIN) e.password = `Use at least ${PW_MIN} characters.`;
-      else if (common) e.password = common;
+      if (String(d.password).length < 10) e.password = 'Use at least 10 characters.';
       else if (d.password !== d.password2) e.password2 = 'The passwords do not match.';
     }
     if (step === 'profile') {
@@ -1756,6 +1752,14 @@
   }
   function fLogin(c) {
     const i = c.inv;
+    if (!ED.diy)
+      return `${ivfH1(FL.login)}
+      <div class="form-grid">
+        ${loginNames(ob().d, i)}
+        <label class="field" for="ob-email"><span>Email</span><input id="ob-email" type="email" value="${h(i.email)}" readonly autocomplete="username"></label>
+        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: c.fl.loginAt ? 'Your login is set up. Enter a new password only to change it.' : 'At least 10 characters' })}
+        ${input('password2', 'Confirm password', { type: 'password', auto: 'new-password' })}
+      </div>`;
     if (NS.signin && NS.signin.common) NS.signin.common.load();
     // Plan 15-09 (SE-03, W-10): once the sign-in is made it is changed from the Account page, not here.
     const fields = c.fl.loginAt
@@ -2890,6 +2894,16 @@
   }
 
   /* ---------- Validation ---------- */
+  /** Plan 15-09 (C-08), self-serve only: the investor's password as the server checks it (15 characters, not a common one). */
+  function selfServePassword(e, d) {
+    delete e.password;
+    delete e.password2;
+    const common = NS.signin && NS.signin.common ? NS.signin.common.problem(d.password) : '';
+    if (Array.from(String(d.password).normalize('NFKC')).length < PW_MIN) e.password = `Use at least ${PW_MIN} characters.`;
+    else if (common) e.password = common;
+    else if (d.password !== d.password2) e.password2 = 'The passwords do not match.';
+    return e;
+  }
   function validateFlow(c, key) {
     const d = ob().d;
     const t = c.ws.tenant;
@@ -2898,7 +2912,8 @@
       if (!d.esignConsent) e.esignConsent = 'Agree to electronic records and signatures to continue.';
       if (t.onboarding.esign && !d.edelivery && !c.it.coSign) e.edelivery = 'Electronic delivery is required for this portal.';
     }
-    if (key === 'login' && !c.fl.loginAt) Object.assign(e, validate('login'));
+    if (key === 'login' && !ED.diy && !(c.fl.loginAt && !d.password && !d.password2)) Object.assign(e, validate('login'));
+    else if (key === 'login' && ED.diy && !c.fl.loginAt) Object.assign(e, selfServePassword(validate('login'), d));
     else if (key === 'login') personErrors(e, d.loginFirst, d.loginLast, 'loginFirst', 'loginLast', 'your');
     if (key === 'profile') {
       const us = d.country === US;
@@ -3054,7 +3069,13 @@
       i.esignConsent = { at: fl.consentAt, scope: `Electronic records and signatures (ESIGN Act, UETA)${d.edelivery ? ' and electronic delivery' : ''}` };
       log('Electronic records consent given', `agreed to use electronic records and signatures${d.edelivery ? ', and to electronic delivery of documents' : ''}`);
     }
-    if (key === 'login') {
+    if (key === 'login' && !ED.diy) {
+      applyLoginNames(d, i);
+      if (!fl.loginAt) log('Investor login created', `${i.contact} <${i.email}>`);
+      else if (d.password) log('Investor password changed', i.contact);
+      fl.loginAt = fl.loginAt || nowIso();
+      d.password = d.password2 = '';
+    } else if (key === 'login') {
       // Plan 15-09 (SE-03, SE-13, W-10): the investor's own sign-in. Server mode: made on the server with the invitation's
       // token (POST /v1/invite/login) before the password is cleared; a refusal keeps the step with the server's sentence.
       // The preview: kept on this device only (NS.signin.demo) and logged as such.

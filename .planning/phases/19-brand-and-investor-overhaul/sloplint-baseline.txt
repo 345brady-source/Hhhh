@@ -1,0 +1,147 @@
+assets/css/console.css
+  FAIL 24a :1 +3 more raw spacing lengths with a matching --space-* token in this file | fix: Use the tokens
+  FAIL 24a :49 padding: var(--space-2xs) max(20px, … on .op where --space-5 exists | fix: Use var(--space-5)
+  FAIL 24a :72 padding: var(--space-2xs) max(20px, … on .pvbar where --space-5 exists
+  FAIL 24a :290 padding-left: 20px on .cs-warnbox ul where --space-5 exists
+  FAIL 24a :291 padding-left: 20px on .cs-errors where --space-5 exists
+  FAIL 24a :327 gap: var(--space-sm) 20px on .cs-kv where --space-5 exists
+  FAIL 24a :372 gap: var(--space-md) 20px on .cs-grid where --space-5 exists
+  FAIL 24a :518 padding: 20px on .pv-portal where --space-5 exists
+  FAIL 24a :548 padding: var(--space-md) var(--space… on .pv-in where --space-5 exists
+  FAIL 48 :614 colour literal #000 outside tokens (-webkit-mask-image on .cs-nav nav) | fix: Lift the value into the token block
+  FAIL 48 :614 colour literal #000 outside tokens (mask-image on .cs-nav nav)
+  WARN 40 :194 2.13:1 < 4.5:1 on .cs-bar .cs-bell-n | fix: Raise the contrast to threshold
+  ANSWERED F7 :62 the pill radius on 17 non-control selectors (.op-modes, .op-modes a, .demo-role, .cs-icon)
+  ANSWERED F7 :379 same container recipe on 34 selectors (.cs-field input[type="text"], .cs-field input[t…...)
+  ANSWERED F7 :771 same container recipe on 6 selectors (.ik-tbl input[type="text"], .ik-tbl input[type=…...)
+  DISMISSED 41 :31 --cv-accent-ink ~ --bg on :root:not([data-theme="light"])
+  DISMISSED 41 :38 --cv-accent-ink ~ --bg on :root[data-theme="dark"]
+  DISMISSED 41 :552 dark surface (L 23%) on .pv-card sets no text colour
+  NOTE 24b :208 padding: 0 var(--space-6) 0 calc(var… (off the 4px scale) on .cs-nav a | fix: Use the 4px spacing scale
+assets/css/diy.css
+  FAIL 24a :1 +4 more raw spacing lengths with a matching --space-* token in this file
+  FAIL 24a :19 padding: var(--space-xl) var(--space… on .sd-main where --space-14 exists | fix: Use var(--space-14)
+  FAIL 24a :23 margin-top: 20px on .sd-card + .sd-card where --space-5 exists
+  FAIL 24a :84 padding: 20px on .iv-dlg where --space-5 exists
+  FAIL 24a :90 padding-left: 20px on .iv-steps where --space-5 exists
+  FAIL 24a :136 padding-left: 20px on .iv-results where --space-5 exists
+  FAIL 24a :172 margin: 20px 0 0 on .ivf-note where --space-5 exists
+  FAIL 24a :176 padding-left: 20px on .ivf-need where --space-5 exists
+  FAIL 24a :177 margin-top: 20px on .ivf-consent where --space-5 exists
+  ANSWERED F7 :72 same container recipe on 10 selectors (.iv-panel, .iv-sandbox, .sd-link, .ivf-note...)
+  DISMISSED 41 :22 dark surface (L 23%) on .sd-card sets no text colour
+  DISMISSED 41 :72 dark surface (L 22%) on .iv-panel sets no text colour
+assets/css/esign.css
+  FAIL 24a :1 +2 more raw spacing lengths with a matching --space-* token in this file
+  FAIL 24a :181 gap: 20px on .es-editor where --space-5 exists
+  FAIL 24a :213 gap: 20px on .es-sign where --space-5 exists
+  FAIL 24a :213 padding: var(--space-xs) 0 32px on .es-sign where --space-8 exists | fix: Use var(--space-8)
+  FAIL 24a :231 padding-left: 20px on .es-card ul where --space-5 exists
+  FAIL 24a :237 padding: var(--space-xs) var(--space… on .es-bar where --space-5 exists
+  FAIL 24a :248 padding: 20px on .dlg-es .dlg-body where --space-5 exists
+  FAIL 24a :263 padding: var(--space-xs) 20px on .es-type-preview where --space-5 exists
+  FAIL 24a :504 margin-block: max(20px, calc((100vh - 820… on .sg-dlg where --space-5 exists
+  REFLEX 37 :263 4 font families: brygada 1918, ysabeau office, ysabeau sc, caveat | fix: Drop the extra family; three is the ceiling
+  WARN F24 :504 a hairline border under a wide soft shadow on .sg-dlg | fix: Commit to one: a defined edge, or elevation by shadow
+  DISMISSED 41 :228 dark surface (L 23%) on .es-card sets no text colour
+  NOTE 24b :81 padding: 0 3px (off the 4px scale) on .es-fld
+  NOTE 24b :96 padding: 0 3px (off the 4px scale) on .es-f
+  NOTE 24b :119 padding: 0 3px (off the 4px scale) on .es-f-input
+  NOTE 24b :301 padding: 6px (off the 4px scale) on .es-doc-sign
+assets/css/inbox.css
+  FAIL 24a :1 +31 more raw spacing lengths with a matching --space-* token in this file
+  FAIL 24a :11 gap: 2px on .msg-rows where --space-3xs exists | fix: Use var(--space-3xs)
+  FAIL 24a :12 gap: 2px on .msg-row, .msg-pick where --space-3xs exists
+  FAIL 24a :21 margin: 2px 0 0 on .msg-thread-head p where --space-3xs exists
+  FAIL 24a :25 margin: 0 0 4px on .msg-meta where --space-1 exists | fix: Use var(--space-1)
+  FAIL 24a :29 margin-top: 8px on .msg-fix where --space-2 exists | fix: Use var(--space-2)
+  FAIL 24a :33 padding: 8px 10px on .msg-compose textarea, .msg-sea… where --space-2 exists
+  FAIL 24a :37 margin: 4px 0 0 on .msg-error where --space-1 exists
+  FAIL 24a :39 gap: 2px on .msg-picks where --space-3xs exists
+  FAIL 48 :18 colour literal #cfe6ee outside tokens (background on .msg-new-mark)
+  FAIL 48 :18 colour literal #0f2742 outside tokens (color on .msg-new-mark)
+  FAIL 48 :37 colour literal #b42318 outside tokens (color on .msg-error)
+  FAIL 48 :58 colour literal #b54708 outside tokens (border on .msg-warn)
+  FAIL 48 :99 colour literal #cfe6ee outside tokens (background on .dr-tbc)
+  FAIL 48 :99 colour literal #0f2742 outside tokens (color on .dr-tbc)
+  FAIL 48 :109 colour literal #475467 outside tokens (color on .dr-legend)
+  FAIL 48 :113 colour literal #d0d5dd outside tokens (border on .dr-nda-box)
+  FAIL 48 :113 colour literal #fff outside tokens (background on .dr-nda-box)
+  FAIL 48 :116 colour literal #b54708 outside tokens (border on .dr-again)
+  FAIL 48 :117 colour literal #d0d5dd outside tokens (border on .dr-rdoc)
+  FAIL 48 :119 colour literal #475467 outside tokens (color on .dr-muted, .dr-privacy)
+  WAIVED 3 :29 side stripe border-left: 3px solid var(--cv-accent, var(… on .msg-fix
+  ANSWERED F7 :12 same container recipe on 7 selectors (.msg-row, .msg-pick, .msg-item, .msg-file...)
+  NOTE 24b :18 margin-left: 6px (off the 4px scale) on .msg-new-mark
+  NOTE 24b :18 padding: 0 6px (off the 4px scale) on .msg-new-mark
+  NOTE 24b :28 margin: 6px 0 0 (off the 4px scale) on .msg-read
+  NOTE 24b :29 padding-left: 10px (off the 4px scale) on .msg-fix
+  NOTE 24b :31 gap: 6px (off the 4px scale) on .msg-compose
+  NOTE 24b :33 padding: 8px 10px (off the 4px scale) on .msg-compose textarea, .msg-search, .msg-select
+  NOTE 24b :35 margin-top: 6px (off the 4px scale) on .msg-compose-foot
+  NOTE 24b :41 gap: 6px (off the 4px scale) on .msg-new
+  NOTE 24b :42 margin-left: 6px (off the 4px scale) on .pt-nav .cs-nav-count
+  NOTE 24b :55 gap: 6px (off the 4px scale) on .msg-file
+  NOTE 24b :55 padding: 6px 10px (off the 4px scale) on .msg-file
+  NOTE 24b :58 margin-top: 6px (off the 4px scale) on .msg-warn
+  NOTE 24b :58 padding: 10px 12px (off the 4px scale) on .msg-warn
+  NOTE 24b :59 margin: 0 0 6px (off the 4px scale) on .msg-warn p
+  NOTE 24b :65 gap: 6px (off the 4px scale) on .msg-review
+  NOTE 24b :76 gap: 10px (off the 4px scale) on .dr-form
+  NOTE 24b :93 gap: 6px (off the 4px scale) on .dr-kv
+  NOTE 24b :98 padding-left: 18px (off the 4px scale) on .dr-activity ul
+  NOTE 24b :99 padding: 0 6px (off the 4px scale) on .dr-tbc
+  NOTE 24b :110 gap: 10px (off the 4px scale) on .dr-sec
+  NOTE 24b :114 gap: 10px (off the 4px scale) on .dr-tick
+  NOTE 24b :116 padding: 10px 12px (off the 4px scale) on .dr-again
+  NOTE 24b :117 padding: 10px 12px (off the 4px scale) on .dr-rdoc
+assets/css/portal.css
+  FAIL 24a :1 +3 more raw spacing lengths with a matching --space-* token in this file
+  FAIL 24a :319 padding: 0 32px 0 var(--space-3) on .filters select where --space-8 exists
+  FAIL 24a :347 gap: 20px var(--space-6) on .form-grid where --space-5 exists
+  FAIL 24a :392 gap: 32px on .auth.has-art where --space-8 exists
+  FAIL 24a :438 padding: 32px on .pt-wrap.ob-done where --space-8 exists
+  FAIL 24a :508 padding: var(--space-2xl) 0 80px on .paper-cover where --space-20 exists | fix: Use var(--space-20)
+  FAIL 24a :514 padding: var(--space-sm) 20px on .toast where --space-5 exists
+  FAIL 24a :550 padding-left: 20px on .doc-list where --space-5 exists
+  FAIL 24a :561 padding: 20px var(--space-lg) on .doc-text where --space-5 exists
+  FAIL 48 :558 colour literal #fff outside tokens (background on .doc-page)
+  WARN 40 :476 2.13:1 < 4.5:1 on #dlg :is([data-action="dist-cancel-go"], [data-action="co-remove-yes"], [data-action="es-agreement-re…
+  WAIVED 3 :373 side stripe border-left: 4px solid var(--brand-fill) on .notices
+  NOTE 24b :223 padding-top: 3px (off the 4px scale) on .post-date
+assets/css/reports.css
+  FAIL 24a :130 padding: 2px on .rb-accent input[type="color"] where --space-3xs exists
+  FAIL 48 :60 colour literal #FFFFFF outside tokens (background on .rb-doc)
+  FAIL 48 :60 colour literal #1A1D21 outside tokens (color on .rb-doc)
+  FAIL 48 :63 colour literal #FFFFFF outside tokens (color on .rb-cover)
+  FAIL 48 :64 colour literal #1A1D21 outside tokens (color on .rb-cover-plain)
+  FAIL 48 :65 colour literal #1A1D21 outside tokens (color on .rb-cover-photo)
+  FAIL 48 :70 colour literal #5E646B outside tokens (color on .rb-note)
+  FAIL 48 :71 colour literal #D5D8DC outside tokens (border-top on .rb-break)
+  FAIL 48 :73 colour literal #D5D8DC outside tokens (border on .rb-tile)
+  FAIL 48 :74 colour literal #5E646B outside tokens (color on .rb-tile-l)
+  FAIL 48 :79 colour literal #E5E7EA outside tokens (border-bottom on .rb-tbl th, .rb-tbl td)
+  FAIL 48 :80 colour literal #5E646B outside tokens (color on .rb-tbl th)
+  FAIL 48 :82 colour literal #1A1D21 outside tokens (border-top on .rb-tbl tfoot td)
+  FAIL 48 :94 colour literal #FFFFFF outside tokens (background on .rb-tblwrap:has(> .rb-tbl th:…)
+  FAIL 48 :94 colour literal rgba(26, 29, 33, 0.18) outside tokens (background on .rb-tblwrap:has(> .rb-tbl th:…)
+  FAIL 48 :98 colour literal #FFFFFF outside tokens (background on .rb-tbl:has(th:nth-child(4)) …)
+  FAIL 48 :98 colour literal #E5E7EA outside tokens (box-shadow on .rb-tbl:has(th:nth-child(4)) …)
+  FAIL 48 :103 colour literal #5E646B outside tokens (color on .rb-legend)
+  FAIL 48 :107 colour literal #5E646B outside tokens (color on .rb-photo figcaption)
+  FAIL 48 :109 colour literal #EEF0F2 outside tokens (background on .rb-photo .rb-photo-wait)
+  FAIL 48 :116 colour literal #FFFFFF outside tokens (background on .rb-pdf .doc-page)
+assets/css/signin.css
+  FAIL 24a :26 padding: 32px on .sg-investor .sg-card where --space-8 exists
+  FAIL 24a :32 padding: var(--space-2xs) max(20px, … on .sg-bar where --space-5 exists
+  DISMISSED 41 :26 dark surface (L 19%) on .sg-investor .sg-card sets no text colour
+assets/css/filings.css
+  FAIL 56 :9 two sticky top:0 elements: .es-bar + .fl-bar + .rb-bar + .tx-bar | fix: Offset the second sticky by banner height
+assets/css/base.css
+  ANSWERED F7 :42 same container recipe on 23 selectors ((.panel, .cs-panel, .sec, .sheet)...)
+  ANSWERED F7 :44 same container recipe on 7 selectors ((.panel, .cs-panel, .sec, .sheet) (.panel...)
+  DISMISSED 41 :42 dark surface (L 23%) on :where(.panel, .cs-panel, .sec, .sheet) sets no text colour
+  NOTE waive :1 5 reflex gates waived (7b, 3, 24b, 39b, 49b): that is a house style, no… | fix: Lock it into a design.md so later pages inherit it instead of re-arguing it
+assets/css/books.css
+  ANSWERED F7 :40 same container recipe on 6 selectors (.bk-tag, .cs-badge, , .cs) .cs-badge...)
+sloplint: 84 FAIL, 1 REFLEX, 3 WARN, 2 WAIVED, 8 ANSWERED, 8 DISMISSED, 30 NOTE across 12 file(s).
