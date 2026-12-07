@@ -275,6 +275,7 @@ async function walk(check, S, size, visit) {
   // the e-sign step: a 506(c) room set to e-signature
   const tplId = await seedTemplate(fr);
   await T.go(fr, 'console-dataroom', '.dr');
+  if (!(await fr.locator(`[data-action="dr-open-form"][data-id="${off[1].id}"]`).count())) await T.press(fr, '[data-action="dr-list"]');
   await T.press(fr, `[data-action="dr-open-form"][data-id="${off[1].id}"]`);
   await fr.waitForSelector('#dr-nda-text', { timeout: 10000 });
   await T.press(fr, '[data-action="dr-open"]');
@@ -366,10 +367,10 @@ async function waysView(check, fr, label) {
     await fr.evaluate((y) => window.scrollTo(0, y), before);
   }
 }
-/** Controls labelled Delete or Remove on the view as it is now. */
+/** Controls labelled Delete or Remove on the view as it is now (with a dialog open, the dialog is the view). */
 const deleteControls = (fr) =>
   fr.evaluate(() =>
-    Array.from(document.querySelectorAll('#view button, #view a, #view [role=button], #view input[type=button], #dlg button, #dlg a'))
+    Array.from(document.querySelectorAll(document.getElementById('dlg') && document.getElementById('dlg').open ? '#dlg button, #dlg a, #dlg [role=button], #dlg input[type=button]' : '#view button, #view a, #view [role=button], #view input[type=button]'))
       .filter((el) => el.offsetParent)
       .map((el) => `${el.innerText || el.value || ''} ${el.getAttribute('aria-label') || ''}`.trim())
       .filter((t) => /\b(delete|remove)\b/i.test(t))
