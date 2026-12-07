@@ -163,7 +163,10 @@ test('commercial: offering invitations without a commitment and offering news ca
     ['invitation', 'subscribe-tax'],
     ['invitation_resent', 'subscribe'],
     ['invitation_resent', 'subscribe-tax'],
-    ['notice', 'offeringNews']
+    ['notice', 'offeringNews'],
+    // Plan 14-13: a data room invitation to a prospect is an offering invitation too.
+    ['room_invite', 'personal'],
+    ['room_invite', 'open']
   ];
   const key = (k, v) => `${k} ${v}`;
   const commercial = new Set(COMMERCIAL.map(([k, v]) => key(k, v)));

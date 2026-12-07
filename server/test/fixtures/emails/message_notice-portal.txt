@@ -1,0 +1,18 @@
+Subject: Harbor Ridge Capital: you have a new message
+Preheader: A message is waiting in your investor portal.
+
+Dear Anita,
+
+Harbor Ridge Capital sent you a message in your investor portal.
+
+Open your messages:
+https://portal.example/portal.html#messages
+
+Sign in to read it. For your privacy, the message itself is not in this email.
+
+Questions? Contact Investor Relations at ir@harborridge.example or +1 212 555 0100.
+
+--
+Harbor Ridge Capital Management LLC
+
+This message is not an offer to sell securities.
