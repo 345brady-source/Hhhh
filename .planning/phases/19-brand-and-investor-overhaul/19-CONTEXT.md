@@ -50,7 +50,6 @@ Settled by it:
 
 > complete customibillity of the client facing parts of the portfolio
 
-(owner, 2026-12-07, verbatim) Read as: every client-facing (investor-facing) part of the portal is customisable through
-the page creator and brand system, not only Home, offering pages and sign-in. The orchestrator told the owner this
-reading so he can correct it. One limit is stated to the owner, not assumed: the figures, documents, required steps and
+(owner, 2026-12-07, verbatim; he then corrected "portfolio" to "portal") Meaning: every client-facing (investor-facing) part of the portal is customisable through
+the page creator and brand system, not only Home, offering pages and sign-in. One limit is stated to the owner, not assumed: the figures, documents, required steps and
 legal text an investor relies on can be moved and restyled but not removed or altered.
