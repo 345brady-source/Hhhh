@@ -229,3 +229,6 @@ Nothing is running. Every piece of work is committed and pushed:
   - 15-09 (4): sample investors get Off rows with no buttons.
   - SAME SCREENS: rows for the two server-only dialogs name the server-backed check part that opens them (wip/dialog-rows, in progress).
 - 21:16 14-09 merged (aeced58c): merged-tree INBOX MODEL 12, SERVER FLOW 6, MESSAGES 7, DATAROOM 8, ROLES 7 PASS; server 676/676. 14-10 started in cloud.
+- 01.4-30, 15-10, 18-11 merged. Merged-tree checks (cfcaeb72): PAGES 5, ROLES 7, INVESTOR SIGNIN 7, INVESTOR VIEW 3, SECTIONS 2, SERVED PORTAL 2, ROLES TABLE 3, PORTAL MAIL 9 PASS; SECURITY FLOW FAIL idle.
+- Cause found by bisect (pass 4ab23937, fail after 14-09): 14-09's minute-by-minute Messages server check counted as activity, so an idle console was never asked and never signed out (a real security defect). Fix ef6ec901: background calls do not move session.js's idle clock. SECURITY FLOW 7/7 twice after; one run had security-page "Change password" 429 (rate limit) - flake, on the owner list. Server still slides seenAt on background polls; the client's sign-out at 60 minutes ends the session.
+- Started: 14-10 (cloud), 15-11 (cloud, from wip/main-next), 01.4-32 (in the 01.4-30 training session), esign.js#7 focus diagnosis (18-11 session). Dialog rows agent told the count is 50.

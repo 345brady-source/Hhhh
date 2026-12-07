@@ -24,7 +24,7 @@
   const toast = (msg) => U().toast && U().toast(msg);
 
   /** One same-origin JSON call with the session cookie. Rejects with the server's sentence (err.status, err.code). */
-  async function api(method, path, body) {
+  async function api(method, path, body, how) {
     const opts = { method, credentials: 'same-origin', headers: {} };
     if (body !== undefined) {
       opts.headers['Content-Type'] = 'application/json';
@@ -36,7 +36,9 @@
     } catch (e) {
       throw Object.assign(new Error(UNREACHABLE), { status: 0, code: 'network' });
     }
-    lastAt = Date.now();
+    // A background call (the Messages page's minute-by-minute check) is not the person's activity: it does not move the
+    // idle question's clock (plan 15-16), or a console left open would never be signed out.
+    if (!(how && how.background)) lastAt = Date.now();
     const text = await res.text();
     let json = null;
     try {
