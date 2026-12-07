@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The reference gate: the debug finish-notfound-safari gate grown by later fixes: HELP CHAT (10), REAL FIRM (9), SIGNING
-# DOCUMENTS (8), PHONE LAYOUT (8), BANK STEP TYPING (2), RECORD AND LOST AGREEMENT (7), SCREEN EDGES (5), WALK3 FIXES (9), TITLES AND EDITOR (4), PRESS AND CO-INVESTOR (10), CO-INVESTOR SERVER (5), HELP PREVIEW (6), REPORTS FLOW (8), EMAILS PARITY (3), EMAILS HONEST (8), DELIVER FLOW (8), INDEPENDENT READER (6), NACHA BUILD (11), RETURNS MATCH (12), ACH FLOW (11), RETURNS FLOW (7), INVESTOR FLOW (6), PAYOUTS FLOW (7). The server test count is exact when GATE_SERVER_TESTS is given.
+# DOCUMENTS (8), PHONE LAYOUT (8), BANK STEP TYPING (2), RECORD AND LOST AGREEMENT (7), SCREEN EDGES (5), WALK3 FIXES (9), TITLES AND EDITOR (4), PRESS AND CO-INVESTOR (10), CO-INVESTOR SERVER (5), HELP PREVIEW (6), REPORTS FLOW (8), EMAILS PARITY (3), EMAILS HONEST (8), DELIVER FLOW (8), INDEPENDENT READER (6), NACHA BUILD (11), RETURNS MATCH (12), ACH FLOW (11), RETURNS FLOW (7), INVESTOR FLOW (6), PAYOUTS FLOW (7), SIGNIN FLOW (6), ROLES FLOW (7), INVESTOR SIGNIN (7), PHASE15 HONEST (6). The server test count is exact when GATE_SERVER_TESTS is given.
 # two persons, owner walks and leak search, the owner's folder, phase-4 signing and phase-5 record checks on the base tree
 # and on this tree) plus email-dialog, agreement-name, tax-request-leave and this plan's ways-out. Every step runs, but a
 # rerun into the same output folder keeps each step that passed under exactly the same key (.planning/checks/gate-lib.sh:
@@ -73,6 +73,12 @@ gate_run achflow $O/achflow.txt 'ACH FLOW (11)' "grep -qx 'ACH FLOW: PASS (parts
 gate_run retflow $O/retflow.txt 'RETURNS FLOW (7)' "grep -qx 'RETURNS FLOW: PASS (parts run: 7)' $O/retflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/returns-flow.js
 gate_run invflow $O/invflow.txt 'INVESTOR FLOW (6)' "grep -qx 'INVESTOR FLOW: PASS (parts run: 6)' $O/invflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/investor-flow.js
 gate_run payflow $O/payflow.txt 'PAYOUTS FLOW (7)' "grep -qx 'PAYOUTS FLOW: PASS (parts run: 7)' $O/payflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/payouts-flow.js
+# Phase 15 (plan 15-11): the phase's browser flows: console sign-in, the roles, the investors' sign-in and the honesty and
+# white-label sweep of every no-server path.
+gate_run p15signin $O/p15signin.txt 'SIGNIN FLOW (6)' "grep -qx 'SIGNIN FLOW: PASS (parts run: 6)' $O/p15signin.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/signin-flow.js
+gate_run p15roles $O/p15roles.txt 'ROLES FLOW (7)' "grep -qx 'ROLES FLOW: PASS (parts run: 7)' $O/p15roles.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/roles-flow.js
+gate_run p15invsignin $O/p15invsignin.txt 'INVESTOR SIGNIN (7)' "grep -qx 'INVESTOR SIGNIN: PASS (parts run: 7)' $O/p15invsignin.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/investor-signin.js
+gate_run p15honest $O/p15honest.txt 'PHASE15 HONEST (6)' "grep -qx 'PHASE15 HONEST: PASS (parts run: 6)' $O/p15honest.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/phase15-honest.js
 BASE=$(cat $O/base-commit.txt)
 HEADC=$(git rev-parse HEAD)
 ok 'base is an ancestor of HEAD and HEAD moved' "git merge-base --is-ancestor $BASE HEAD && test '$BASE' != '$HEADC'"
