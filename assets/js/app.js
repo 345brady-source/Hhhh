@@ -471,7 +471,7 @@
   const READ_ONLY_SAFE = Object.freeze([
     // actions
     'close-dialog', 'nav-toggle', 'diy-start-over', 'help-open',
-    'signin-firm', 'signin-restart', 'signin-copy-key', 'signin-codes-download', 'signin-codes-copy', 'signin-codes-done', 'signin-out', 'signin-code-mode',
+    'signin-firm', 'signin-restart', 'signin-copy-key', 'signin-codes-download', 'signin-codes-copy', 'signin-codes-done', 'signin-out', 'signin-code-mode', 'session-reload',
     'open-doc', 'doc-download', 'up-download', 'toggle-pays', 'dist-all', 'inv-filter', 'invite-tab', 'hist-all', 'nacha-line', 'prenote-line',
     'rep-tab', 'rep-csv', 'call-back', 'call-open', 'req-tab', 'kyc-tab', 'kyc-open', 'aud-tab', 'aud-zip', 'aud-csv', 'bk-more',
     'es-tab', 'es-preview', 'es-dl-signed', 'es-dl-cert', 'es-dl-orig', 'es-open-doc', 'es-open-mine', 'es-sign-exit',

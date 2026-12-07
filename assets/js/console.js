@@ -917,7 +917,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
             <th scope="row"><span class="strong">${h(i.title)}</span>${personal() ? `<span class="sub">${h(i.contact)} · ${h(i.email)}</span>` : ''}${NS.coInvestor ? NS.coInvestor.statusHTML(w, i) : ''}</th>
             <td data-label="Type">${h(typeLabel(i))}</td>
             <td class="num" data-label="Invested">${usd(invested)}<span class="sub">${committed > Math.round(invested * 100) ? `${usd(committed / 100)} committed · ` : ''}${i.positions.length} investment${i.positions.length === 1 ? '' : 's'}</span></td>
-            <td data-label="Activation">${activation(i)}${taxLine(w, i)}</td>
+            <td data-label="Activation">${activation(i)}${taxLine(w, i)}${signInLine(i)}</td>
             <td data-label="Paid by">${payLabel(i)}</td>
             <td class="cs-row-actions">${NS.coInvestor ? NS.coInvestor.recordButton(i) : ''}${
               done
@@ -1013,6 +1013,62 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     audit('Investor invited', `${inv.title} (${inv.email}): ${usd(r.amount)}`, r.offering, inv.id);
     return inv;
   }
+  /* ---------- An investor's portal sign-in (served console only; plan 15-08, SE-05) ----------
+   * Who has a sign-in comes from GET /v1/team?kind=investor (needs 'personal'); 'Send sign-in invitation' (operate) asks the
+   * server to invite the investor (POST /v1/team/invite, or the invitation sent again while it is not yet accepted). The
+   * server emails the link when it can; otherwise it answers with the link once, shown here with Copy until the page closes.
+   */
+  const servedConsole = () => E.diy && !!(NS.session && NS.session.on);
+  const signIns = { list: null, busy: false, link: null };
+  function loadSignIns() {
+    if (signIns.busy) return;
+    signIns.busy = true;
+    NS.session
+      .api('GET', '/v1/team?kind=investor')
+      .then(
+        (l) => (signIns.list = Array.isArray(l) ? l : []),
+        () => (signIns.list = signIns.list || [])
+      )
+      .then(() => {
+        signIns.busy = false;
+        if (NS.app.state.route === 'console-investors') NS.app.render();
+      });
+  }
+  const signInOf = (id) => (signIns.list || []).find((p) => p.investorId === id && p.status !== 'removed') || null;
+  function signInLine(i) {
+    if (!servedConsole() || !personal()) return '';
+    if (!signIns.list) {
+      loadSignIns();
+      return '';
+    }
+    const p = signInOf(i.id);
+    if (p && p.status === 'active') return '<span class="sub">Portal sign-in: Set up</span>';
+    const link = signIns.link && signIns.link.investorId === i.id ? signIns.link.url : '';
+    return `<span class="sub">Portal sign-in: Not set up</span>${NS.app.can('operate') ? ` <button class="link-btn" type="button" data-action="inv-signin-invite" data-id="${h(i.id)}">Send sign-in invitation</button>` : ''}${
+      link ? `<span class="sub">The server cannot send email yet. Copy this link and send it to the investor yourself; it works for 7 days.</span><code class="sub">${h(link)}</code> <button class="link-btn" type="button" data-action="inv-signin-copy">Copy</button>` : ''
+    }`;
+  }
+  NS.actions['inv-signin-invite'] = (el) => {
+    const inv = W().investors.find((x) => x.id === el.getAttribute('data-id'));
+    if (!inv || !servedConsole()) return;
+    const p = signInOf(inv.id);
+    el.disabled = true;
+    const ask = p && p.status === 'invited' ? NS.session.api('POST', `/v1/team/${encodeURIComponent(p.id)}/resend`, {}) : NS.session.api('POST', '/v1/team/invite', { kind: 'investor', investorId: inv.id, name: inv.contact || inv.title, email: inv.email });
+    ask.then(
+      (r) => {
+        if (r && r.person) signIns.list = (signIns.list || []).filter((x) => x.id !== r.person.id).concat([r.person]);
+        signIns.link = r && !r.sent && r.link ? { investorId: inv.id, url: String(r.link) } : null;
+        NS.app.render();
+        if (r && r.sent) U.toast(`Sign-in invitation emailed to ${inv.email}.`);
+      },
+      (e) => {
+        el.disabled = false;
+        U.toast(e.message);
+      }
+    );
+  };
+  NS.actions['inv-signin-copy'] = (el) => signIns.link && U.copy(signIns.link.url, el);
+
   NS.actions['invite-toggle'] = () => {
     S().ui.inviteOpen = !S().ui.inviteOpen;
     NS.app.render();
