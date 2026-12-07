@@ -65,3 +65,8 @@ as they are.
 
 (owner, 2026-12-07, verbatim) "Integration" means customisability of the portal: the Brand Studio is the place where the
 sponsor customises the whole client-facing portal (brand assets, theme, the page creator, preview).
+
+> use ui/ux pro max so it doesent look cheap
+
+(owner, 2026-12-07, verbatim) UI UX Pro Max is required for the look (styles, palettes, type, UX guidelines), with its
+recommendations recorded in the UI-SPEC and the mockups reviewed against it before the owner sees them.
