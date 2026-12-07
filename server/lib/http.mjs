@@ -43,20 +43,45 @@ export function parseJson(raw) {
   }
 }
 
+/** Headers every answer carries (W-07), unless the caller set its own value. */
+export const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'same-site' };
+/** The policy of a JSON or plain-text answer: nothing in it may run or be framed. */
+export const DATA_POLICY = "default-src 'none'; frame-ancestors 'none'";
+
+/** Merge header objects with names compared case-insensitively; a later object wins. */
+function mergeHeaders(...objs) {
+  const out = {};
+  const names = {};
+  for (const o of objs) for (const [k, v] of Object.entries(o || {})) {
+    const low = k.toLowerCase();
+    if (names[low] && names[low] !== k) delete out[names[low]];
+    names[low] = k;
+    out[k] = v;
+  }
+  return out;
+}
+
 export function send(res, status, body, headers = {}) {
   const data = typeof body === 'string' ? body : JSON.stringify(body);
-  res.writeHead(status, Object.assign({ 'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store' }, headers));
+  const h = mergeHeaders({ 'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store' }, SECURITY_HEADERS, headers);
+  const get = (name) => Object.keys(h).find((k) => k.toLowerCase() === name);
+  if (/^(application\/json|text\/plain)\b/i.test(String(h[get('content-type')] || '')) && !get('content-security-policy')) h['Content-Security-Policy'] = DATA_POLICY;
+  res.writeHead(status, h);
   res.end(data);
 }
 
-/** Allow the portal's origin(s) to call the API from the browser. */
-export function cors(req, res, allowed) {
+/**
+ * CORS (W-04): no Origin → true. An Origin listed in `allowed` (exact; '*' is ignored), or equal to ownOrigin when nothing
+ * is listed, is reflected with Vary: Origin. Never '*', never Access-Control-Allow-Credentials (the cookie is first-party
+ * only). Anything else → false (the caller answers 403).
+ */
+export function cors(req, res, allowed, ownOrigin) {
   const origin = req.headers.origin;
   if (!origin) return true;
-  const list = String(allowed || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const ok = !list.length || list.includes('*') || list.includes(origin);
+  const list = String(allowed || '').split(',').map((s) => s.trim()).filter((s) => s && s !== '*');
+  const ok = list.length ? list.includes(origin) : !!ownOrigin && origin === ownOrigin;
   if (ok) {
-    res.setHeader('Access-Control-Allow-Origin', list.includes('*') || !list.length ? '*' : origin);
+    res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Invite-Token, X-Doc-Token');
