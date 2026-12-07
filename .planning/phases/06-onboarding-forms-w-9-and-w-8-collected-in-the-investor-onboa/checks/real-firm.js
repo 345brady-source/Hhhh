@@ -644,8 +644,10 @@ function contactPart(vp) {
     // This firm is in the self-serve edition (checked at sign-up), whose help (plan 07-03) is one header .help-entry named
     // Ask me anything since 18-09 (C2); the managed part checks that edition's footer has none.
     const footer = (s) => s.foot.replace(/\s+/g, ' ').trim();
+    // Plan 15-10 (commit d4c21a3d, SE-12): the legal line ends with the link to the firm's Security page.
+    const LEGAL_END = ' · Security';
     const hasHelp = (s) => s.headAsk.length === 1 && s.headAsk[0].head && s.headAsk[0].entry && s.headAsk[0].name === 'Ask me anything';
-    check('the footer holds nothing else (team, email, the legal line) and the header holds the one Ask me anything', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`), feet.length ? { foot: footer(feet[0]), help: feet[0].headAsk, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
+    check('the footer holds nothing else (team, email, the legal line) and the header holds the one Ask me anything', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC${LEGAL_END}`), feet.length ? { foot: footer(feet[0]), help: feet[0].headAsk, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
     // the done screen
     check('the done screen says who to ask, with no phone', !placeholders(seen.done.text) && /Questions\? Investor Relations at investors@harborridge\.example\./.test(seen.doneText), placeholders(seen.done.text) || seen.doneText.slice(-300));
     // the investor's Home, Account and sign-in pages
@@ -690,7 +692,7 @@ function contactPart(vp) {
     await fr.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await fr.waitForTimeout(300);
     await J.shot('footer-entered');
-    check('and the investor’s footer shows exactly what the sponsor entered (and the header the one Ask me anything)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`, { foot: footer(home), help: home.headAsk });
+    check('and the investor’s footer shows exactly what the sponsor entered (and the header the one Ask me anything)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC${LEGAL_END}`, { foot: footer(home), help: home.headAsk });
     await J.go('account', '.pt-title');
     const line2 = ((await screen(fr)).text.match(/To change these details[^\n]*/) || [''])[0];
     check('the Account page then gives the phone the sponsor entered', line2 === `To change these details, contact Investor Relations at ${ENTERED.phone}.`, line2);
