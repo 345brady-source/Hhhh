@@ -17,6 +17,7 @@
   let who = null; // GET /v1/auth/me
   let held = null; // { version, ws } of the session's own workspace, in memory only
   let fresh = false; // the firm's first workspace, built here and not yet saved
+  let lastAt = Date.now(); // the time of the last answer from the server (plan 15-16: the idle question counts from it)
   let first = null; // the firm's first workspace as the sign-up form built it (plan 15-16), until the session is full
 
   const U = () => NS.ui || {};
@@ -35,6 +36,7 @@
     } catch (e) {
       throw Object.assign(new Error(UNREACHABLE), { status: 0, code: 'network' });
     }
+    lastAt = Date.now();
     const text = await res.text();
     let json = null;
     try {
@@ -280,6 +282,8 @@
     load,
     save,
     unsaved: () => fresh,
+    /** The time (ms) of the last answer from the server: the server's idle limit counts from the last call. */
+    lastCall: () => lastAt,
     /** The firm's first workspace as the sign-up built it: it is the one saved (version 0) once the session is full. */
     first: (ws) => {
       first = ws || null;
