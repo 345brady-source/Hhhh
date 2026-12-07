@@ -5,7 +5,7 @@
  * and judges the investor's PUT with INVESTOR_WRITES: the stored part and the sent part are compared, and every
  * difference must be one line's. The Node check (.planning/phases/15-security/checks/investor-view.js) renders every
  * investor page from the part to prove it is enough. This file is pure: it touches nothing when it loads, and loads in a
- * page (window.CVPortal.investorView) and under Node (module.exports).
+ * page (window.CVPortal.investorPart: CVPortal.investorView is data.js's own) and under Node (module.exports).
  *
  *   PROJECT          one line per top-level section of the workspace; a section without a line is left out of the part
  *                    (books, achLog, audit, team, integrations, invitationRules, amlProgram, esignTemplates, setup,
@@ -24,8 +24,9 @@
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else {
+    // window.CVPortal.investorView is data.js's view model of an investor (NS.investorView), so the part is named investorPart
     root.CVPortal = root.CVPortal || {};
-    root.CVPortal.investorView = api;
+    root.CVPortal.investorPart = api;
   }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
