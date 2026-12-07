@@ -239,3 +239,8 @@ Nothing is running. Every piece of work is committed and pushed:
 - Owner answered phase 19 questions: recorded verbatim in 19-CONTEXT.md. Defaults Q1, Q6/Q9, Q10, Q12/Q13 accepted; NEW scope: a drag-and-drop page creator so the sponsor places their own photos and sections. esign7-focus merged (c54e17fa; check artifact, not product).
 - STATUS FLOW lean fix merged (093a72ef): per-edition items (16-10 payment lede, 15-09 hint) plus a managed walk; STATUS FLOW 26/26 on the merged tree; wrong cases fail. Owner phase 19 notes recorded verbatim (page creator, every client-facing part customizable, Brand Studio = customizability of the portal, UI UX Pro Max).
 - Merged check fixes: dialog rows 51/51 (b9ebafdb), sign-up two-step checks (6c399ea6: TWO PERSONS, AGREEMENT NAME, TITLES AND EDITOR, REAL FIRM 9 with 15-10 footer ' · Security', SERVER MODE 16), SCREEN EDGES strip swipe + guide 'under an offering' restored (3589934f). Owner list: keep footer 'Security' link? (15-10, reversible); Team hint now carries '(simulated in this demo)' (15-11). Phase 19 mockups published privately: https://claude.ai/artifact/6pnWVRtrPQKjxjUjGUXdht (owner chooses A or B).
+
+## 01.4-32 failed (2026-12-07)
+- model-v1 wiring FAILED the plan's own gates; NOT merged (d68adc51, d15e06cf, 34eaa2ce stay on wip/01.4-32). SUMMARY merged.
+- EXACT GATE gold: found 2920 -> 1692; held-out A found 1914 -> 1326; whole-set fields 23455 -> 12027; MILESTONE wave2 51.8% -> 35.9%; owner GATE differs on 52 of 241.
+- Cause: model-v1 out-of-fold recall 2.7%; under D-19 unsure proposals without a model place are dropped. The reader on main is unchanged. Retraining is plan 01.4-35.
