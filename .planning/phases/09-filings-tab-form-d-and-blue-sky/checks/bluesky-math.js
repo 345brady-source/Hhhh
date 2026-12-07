@@ -18,8 +18,15 @@
 //            that state's line
 //   partly   an order for two states with a result for one is not filed: it reads "Partly filed (1 of 2)" with the
 //            state still open named; the second result makes it filed (a fee still open), and the last fee makes it done
+//   matrix   (plan 09-10) the table as read from the official fee matrix: the rule for every row; the header's address and
+//            SHA-256; asOf a date; every confirmed row cites the matrix and its page; the rows left unconfirmed named (MT,
+//            WV); no deadline and only New York's renewal period; three orders worked by hand (fixed fees; fees on the
+//            amount offered; a state needing no notice) against fees() and orderLines(); fees on the amount offered in the
+//            state give no amount; the kind fixedPlusPercent; a state reminder dated only where a row gives days. With
+//            --matrix-text <pdftotext -layout of the matrix>: asOf is the date printed on it, and every confirmed amount,
+//            tier, minimum, maximum and rate is on its state's line or block of the text, on its page
 //   selfcheck an unknown --case name and an empty list exit 1 with FAIL; the gate markers
-//   node bluesky-math.js [--case name1,name2]
+//   node bluesky-math.js [--case name1,name2] [--matrix-text file]
 // One PASS or FAIL line per check; the last line is "BLUESKY MATH: PASS (cases run: N)" or
 // "BLUESKY MATH: FAIL (cases run: N) - <failed cases>". The two marker lines above are read by gate9.sh.
 const fs = require('fs');
@@ -98,6 +105,17 @@ function feeFound(fee, b, what, bad) {
 /* ---------- Sample data ---------- */
 const J = (x) => JSON.stringify(x);
 const copy = (x) => JSON.parse(J(x));
+/**
+ * Plan 09-10: a copy of the table with every row, the as-of date and the filing system's fee set back to unconfirmed, for
+ * the cases that prove what an unconfirmed table does (the shipped table now holds the rows read from the matrix).
+ */
+function blank(D) {
+  const d = copy(D);
+  Object.keys(d.table).forEach((k) => Object.assign(d.table[k], { confirmed: false, noticeRequired: null, online: null, fee: null, days: null, renewal: null, source: '', readOn: '' }));
+  d.asOf = '';
+  Object.assign(d.systemFee, { confirmed: false, cents: null, appliesTo: null, source: '', readOn: '' });
+  return d;
+}
 const off = (id, exemption, more) => Object.assign({ id, name: `Fund ${id}`, minimum: 50000, structure: { exemption } }, more || {});
 const inv = (id, address, more) => Object.assign({ id, title: `Investor ${id}`, address, positions: [] }, more || {});
 const sub = (id, investorId, offeringId, status, cents, decided) => ({ id, type: 'subscription', investorId, offeringId, status, cents, decided, submitted: decided });
@@ -154,7 +172,7 @@ const cases = {
     check('as shipped, the filing system\'s fee is unconfirmed and has no amount (no official source for it was read)', D.systemFee && D.systemFee.confirmed === false && D.systemFee.cents === null && D.systemFee.source === '', D.systemFee);
     // The rule, broken one way at a time on a copy.
     const broken = (fn) => {
-      const d = copy(D);
+      const d = blank(D);
       fn(d);
       return B.problems(d);
     };
@@ -200,10 +218,10 @@ const cases = {
     const B = NS.bluesky;
     const ws = sample();
     const f = NS.filings.facts(ws, ws.offerings[0]);
-    const shipped = B.fees(NS.blueskyData, ['CA', 'NY'], f);
+    const shipped = B.fees(blank(NS.blueskyData), ['CA', 'NY'], f);
     check('with the shipped table every ticked state gives a line with no amount, the filing system\'s fee is its own line with none, and open is true', shipped.lines.length === 3 && shipped.lines.every((l) => l.cents === null && l.passThrough === true) && shipped.lines[0].state === 'CA' && /California/.test(shipped.lines[0].label) && shipped.lines[1].state === 'NY' && !shipped.lines[2].state && /Filing system fee/.test(shipped.lines[2].label) && shipped.open === true, shipped);
     // A table the check passes in: every row a test row with an invented source.
-    const T = copy(NS.blueskyData);
+    const T = blank(NS.blueskyData);
     const mark = (code, more) => Object.assign(T.table[code], { confirmed: true, noticeRequired: true, source: 'test row, invented for this check', readOn: '2026-11-01' }, more);
     mark('NY', { fee: { kind: 'fixed', cents: 30000 } });
     mark('CA', { fee: { kind: 'tiered', basis: 'offered', tiers: [{ upTo: 1000000, cents: 30000 }, { upTo: null, cents: 120000 }] } });
@@ -271,7 +289,7 @@ const cases = {
     const o = ws.offerings[0];
     F.recordFiled(ws, 'o1', { type: 'D', filedOn: '2026-10-20', accession: '0001234567-26-000111', source: 'self' });
     // A test row for New York (invented source); California stays unconfirmed.
-    const T = copy(NS.blueskyData);
+    const T = blank(NS.blueskyData);
     Object.assign(T.table.NY, { confirmed: true, noticeRequired: true, fee: { kind: 'fixed', cents: 30000 }, renewal: { months: 12, fee: { kind: 'fixed', cents: 25000 } }, source: 'test row, invented for this check', readOn: '2026-11-01' });
     const ord = B.placeOrder(ws, o, ['CA', 'NY'], { by: 'Ann Admin', data: T });
     const pass = ((ord && ord.lines) || []).filter((l) => l.passThrough);

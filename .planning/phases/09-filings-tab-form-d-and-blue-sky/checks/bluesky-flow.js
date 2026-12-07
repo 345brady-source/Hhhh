@@ -17,7 +17,13 @@
 //                   the paid fee are both shown with the difference; a renewal date 20 days ahead shows a renewal reminder
 //                   in the tab with its date; "Order renewal" records an order of kind bluesky-renewal with "$50 due";
 //                   silencing the renewal reminder takes it off the count and keeps it listed
-//   NODE_PATH=$(npm root -g) node bluesky-flow.js [--only order-phone,order-desktop,results-phone,results-desktop]
+//   (plan 09-10: the four parts above run against the shipped table set back to unconfirmed before the page uses it)
+//   fees-phone      the fees read from the official matrix: an order for Alabama shows its fee as a dollar amount, "Fees as
+//                   of <the matrix's date>" beside the total, the service fee plus the amounts known due
+//   fees-desktop    Arizona, California, Illinois (fixed), Florida (no notice) and Montana (unconfirmed): each fee, the filing
+//                   system's fee line, the total, "Fees as of", Florida shown as needing no notice, Montana with no amount
+//                   and the note; the order holds the four states needing a notice
+//   NODE_PATH=$(npm root -g) node bluesky-flow.js [--only order-phone,order-desktop,results-phone,results-desktop,fees-phone,fees-desktop]
 // The last line is "BLUESKY FLOW: PASS (parts run: N)" or "BLUESKY FLOW: FAIL (parts run: N) - <failed parts>". The two
 // marker lines above are read by gate9.sh.
 const path = require('path');
@@ -31,6 +37,7 @@ Lib.describeShots([
   [/-picker\.png$/, 'State filings for an offering with investors in New York and California, Texas added by hand: the service fee $100, and the state fees and the filing system\'s fee to be confirmed.'],
   [/-ordered\.png$/, 'The same section once the admin ordered: "$100 due" with fees to be confirmed, and the package staff file from by hand.'],
   [/-result\.png$/, 'New York\'s result recorded: filed with its date and filing ID, the fee paid beside the fee quoted with the difference, the renewal date and Order renewal.'],
+  [/-fees\.png$/, 'Plan 09-10: the fees read from the official matrix on the order screen: each state\'s fee, "Fees as of" the matrix\'s date beside the total; on the desktop Florida as needing no notice and Montana (unconfirmed) to be confirmed.'],
   [/-renewal\.png$/, 'The Filings tab once New York renews in 20 days: the renewal reminder with its date, beside California\'s notice still to file.']
 ]);
 
@@ -335,6 +342,7 @@ async function feesShown(size, { check, S }) {
     check('Montana, unconfirmed, shows no amount, and the screen says its fee is confirmed when the order is reviewed', /Montana[^\n]*\n?\s*To be confirmed/.test(fees) && /State fees and the filing system.s fee are confirmed when the order is reviewed/.test(note), { fees, note });
     check('the order control counts the four states needing a notice', /\(4 states\)/.test(await L9.text(F, `${SEC} [data-action="bs-order"]`)));
   }
+  await F.fr.evaluate((sec) => document.querySelector(`${sec} [data-fees]`).scrollIntoView({ block: 'center' }), SEC);
   await F.A.page.screenshot({ path: path.join(OUT, `${size}-fees.png`), fullPage: false });
   await L9.press(F, `${SEC} [data-action="bs-order"]`);
   const fl = await filings(F);
