@@ -3552,6 +3552,65 @@
    */
   const PICTURE_LIMIT_MS = 180000; // words on pages read from their pictures are read for at most this long for one document
   let layoutKept = null;
+  /*
+   * The place model on pages read from their text and drawings (D-19, plan 01.4-32). When an agreement is read
+   * (op.pictures, not the kept reading), each such page that prints a line, a box or a box character is drawn at 96 dpi
+   * (one canvas, reused) and given to NS.placemodel.findVector with the page's own printed rules and boxes; its places
+   * are attached as pg.modelPlaces and the time as pg.modelMs, and NS.placement judges the page's proposals with them.
+   * The model runs in its worker while the next pages are parsed. A page the model could not read keeps no model
+   * places and is read by the rules alone; a model that cannot start is said once, in the console only.
+   */
+  const MODEL_DPI = 96;
+  let modelCanvas = null;
+  let modelRefused = null;
+  async function textModel() {
+    if (modelRefused) throw modelRefused;
+    try {
+      await loadOnce(new URL('assets/js/placemodel.js', document.baseURI).href, () => !!NS.placemodel);
+      if (!NS.placemodel || !NS.placemodel.findVector) throw new Error('the place model is not there');
+      await NS.placemodel.start('text');
+      return NS.placemodel;
+    } catch (e) {
+      modelRefused = e;
+      console.info('Pages are read by the rules alone (' + String((e && (e.detail || e.message)) || e).slice(0, 120) + ').');
+      throw e;
+    }
+  }
+  /** Whether a page prints a line, a box or a box character (the only pages the model reads). */
+  const printsPlace = (raw, pg) => pg.rules.length > 0 || pg.boxes.length > 0 || (raw.rects || []).length > 0 || (raw.segs || []).some((g) => g.o === 'h' && g.a1 - g.a0 >= 18);
+  /** The page's own printed rules and boxes, in points, for snapping the model's places. */
+  function vectorItems(raw, pg) {
+    const rules = pg.rules.map((r) => ({ x0: r.x0, x1: r.x1, y: r.y }));
+    (raw.segs || []).forEach((g) => g.o === 'h' && g.a1 - g.a0 >= 18 && rules.push({ x0: g.a0, x1: g.a1, y: g.c }));
+    const boxes = pg.boxes.map((b) => ({ x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h }));
+    (raw.rects || []).forEach((r) => r.x1 - r.x0 >= 4 && r.x1 - r.x0 <= 20 && r.y1 - r.y0 >= 4 && r.y1 - r.y0 <= 20 && boxes.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1 }));
+    return { rules, boxes };
+  }
+  /** Draws the page at 96 dpi and starts the model on it; resolves, once drawn, to { done } (done: pg has its places). */
+  async function modelPage(page, pg, raw) {
+    const t0 = Date.now();
+    const pm = await textModel();
+    const scale = MODEL_DPI / 72;
+    const vp = page.getViewport({ scale });
+    if (!modelCanvas) modelCanvas = document.createElement('canvas');
+    const canvas = modelCanvas;
+    canvas.width = Math.ceil(vp.width) + 1;
+    canvas.height = Math.ceil(vp.height) + 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const grey = new Uint8Array(canvas.width * canvas.height);
+    for (let k = 0, j = 0; k < grey.length; k++, j += 4) grey[k] = Math.round((rgba[j] * 299 + rgba[j + 1] * 587 + rgba[j + 2] * 114) / 1000);
+    const view = { scale, sy: scale, ox: 0, oy: 0, pw: pg.w, ph: pg.h, grey };
+    const size = { width: canvas.width, height: canvas.height };
+    const done = pm.findVector(size, view, vectorItems(raw, pg)).then((places) => {
+      pg.modelPlaces = places.map((q) => ({ x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1, cls: q.cls, p: q.p }));
+      pg.modelMs = Date.now() - t0;
+    });
+    return { done };
+  }
   async function pageLayout(docId, opts) {
     const op = opts || {};
     if (op.kept && layoutKept && layoutKept.docId === docId) return layoutKept.pages;
@@ -3563,6 +3622,7 @@
     let spent = 0;
     let pictured = false;
     let modelPlaces = 0; // places the place model saw on pages read from their picture, each snapped to what is printed
+    const modelJobs = []; // the text model on pages read from their text and drawings, running while later pages are read
     const limitMs = op.limitMs > 0 ? op.limitMs : PICTURE_LIMIT_MS;
     try {
       for (let i = 1; i <= doc.numPages; i++) {
@@ -3597,16 +3657,26 @@
             }
             spent += Date.now() - t0;
           }
-          out.push(unread ? Object.assign(NS.anchors.page(null, size, []), { scan: true, unread }) : NS.anchors.page(use, size, forms));
+          const pgOut = unread ? Object.assign(NS.anchors.page(null, size, []), { scan: true, unread }) : NS.anchors.page(use, size, forms);
+          out.push(pgOut);
+          if (op.pictures && !op.kept && use === raw && !pgOut.scan && !modelRefused && printsPlace(raw, pgOut)) {
+            // the page is drawn before the next one is read (the canvas is reused); the model's answer comes later
+            const said = (e) => console.info('The place model did not read page ' + i + ' (' + String((e && (e.detail || e.message)) || e).slice(0, 120) + ').');
+            const drawn = await modelPage(page, pgOut, raw).catch((e) => (modelRefused ? null : said(e), null));
+            if (drawn) modelJobs.push(drawn.done.catch(said));
+          }
           page.cleanup();
         } catch (e) {
           console.error('Reading page ' + i + ' of the agreement failed:', e);
           out.push(Object.assign(size, { items: [], rules: [], boxes: [], forms: [], failed: true, reason: String((e && e.message) || e) }));
         }
       }
+      await Promise.all(modelJobs);
     } finally {
       doc.destroy();
       if (NS.textread && op.pictures && !op.kept) NS.textread.stop();
+      if (NS.placemodel && op.pictures && !op.kept) NS.placemodel.stop();
+      modelRefused = null;
     }
     out.modelPlaces = modelPlaces;
     if (!op.kept) layoutKept = pictured ? { docId, pages: out } : null;

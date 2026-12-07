@@ -2659,6 +2659,56 @@
       }
     });
   }
+  /*
+   * The place model on a page read from its text and drawings (D-19, plan 01.4-32). pg.modelPlaces, when esign.js set
+   * it, holds the places the text model saw there, each already snapped to a printed rule or box of the page
+   * ([{ x0, y0, x1, y1, cls, p }], points; an empty list: the model ran and saw no place). A page without it is read
+   * exactly as before.
+   *   - certain(p, pg): a proposal on an underscore run with free room over it, on a box character, or on a drawn
+   *     square (and a form field of the PDF itself) is a certain place: the model never takes it away.
+   *   - Any other proposal stands only where a model place lies on it (the field's centre within the place grown by
+   *     3 pt, or the two overlapping by 40 percent of the smaller): the model saw it above its class threshold.
+   *   - A model place on no printed place the rules read becomes one (a rule for a writing or signature place, a box
+   *     for a tick), so it is named and owned by the same rules as every other place.
+   */
+  const MODEL_GROW = 3;
+  const MODEL_SHARE = 0.4;
+  function onModel(p, q) {
+    const cx = p.x + p.w / 2;
+    const cy = p.y + p.h / 2;
+    if (cx >= q.x0 - MODEL_GROW && cx <= q.x1 + MODEL_GROW && cy >= q.y0 - MODEL_GROW && cy <= q.y1 + MODEL_GROW) return true;
+    const w = Math.min(p.x + p.w, q.x1) - Math.max(p.x, q.x0);
+    const hh = Math.min(p.y + p.h, q.y1) - Math.max(p.y, q.y0);
+    const small = Math.min(p.w * p.h, (q.x1 - q.x0) * (q.y1 - q.y0));
+    return w > 0 && hh > 0 && small > 0 && (w * hh) / small >= MODEL_SHARE;
+  }
+  function certain(p, pg) {
+    const x1 = p.x + p.w;
+    const foot = p.y + p.h;
+    if (p.type === 'checkbox')
+      return (pg.boxes || []).some((b) => (b.made === 'character' || b.made === 'square') && overlap(p.x, x1, b.x, b.x + b.w) >= 0.5 * b.w && overlap(p.y, foot, b.y, b.y + b.h) >= 0.5 * b.h);
+    if ((pg.forms || []).some((f) => overlap(p.x, x1, f.x0, f.x1) >= 0.5 * (f.x1 - f.x0) && overlap(p.y, foot, f.y0, f.y1) >= 0.5 * (f.y1 - f.y0))) return true;
+    return (pg.rules || []).some((r) => r.made === 'underscores' && r.clear >= 10 && overlap(p.x, x1, r.x0, r.x1) >= 0.5 * (r.x1 - r.x0) && Math.abs(foot - r.y) <= 4);
+  }
+  /** The page with the model's places that no printed place of the rules lies on, added as places of their kind. */
+  function withModel(pg) {
+    const rules = (pg.rules || []).slice();
+    const boxes = (pg.boxes || []).slice();
+    pg.modelPlaces.forEach((q) => {
+      if (q.cls === 'writing' || q.cls === 'signature') {
+        if (rules.some((r) => overlap(r.x0, r.x1, q.x0, q.x1) > 0.5 * Math.min(r.x1 - r.x0, q.x1 - q.x0) && Math.abs(r.y - q.y1) <= 3)) return;
+        rules.push({ x0: q.x0, x1: q.x1, y: q.y1, low: q.y1 + 0.5, clear: Math.max(0, q.y1 - q.y0), made: 'model', cut: false, cell: false, table: false, bracketed: false, model: true });
+      } else if (q.cls === 'tick' || q.cls === 'letterbox') {
+        if (boxes.some((b) => overlap(b.x, b.x + b.w, q.x0, q.x1) > 0.5 * Math.min(b.w, q.x1 - q.x0) && overlap(b.y, b.y + b.h, q.y0, q.y1) > 0.5 * Math.min(b.h, q.y1 - q.y0))) return;
+        boxes.push({ x: q.x0, y: q.y0, w: q.x1 - q.x0, h: q.y1 - q.y0, made: 'model', model: true });
+      }
+    });
+    return Object.assign({}, pg, { rules, boxes });
+  }
+  /** The proposals of a page the model judged: certain ones stay, any other stands only on a model place. */
+  function modelJudged(pg, mine) {
+    return mine.filter((p) => certain(p, pg) || pg.modelPlaces.some((q) => onModel(p, q)));
+  }
   const SIG_PAGE_SAID = /\bsignature pages?\b|\bsignature blocks?\b[^.]{0,60}\b(attached|below|hereto|follows|following)\b|\b(attached|below|hereto)\b[^.]{0,30}\bsignature blocks?\b/;
   function read(pages, ctx) {
     const cx = ctx || {};
@@ -2669,9 +2719,11 @@
       if (!pg) return;
       if (pg.scan) return res.scanned.push(pg.page);
       if (pg.failed || !(pg.w > 0) || !(pg.h > 0)) return res.failed.push(pg.page);
-      const mine = [];
+      let mine = [];
+      const judged = Array.isArray(pg.modelPlaces) && !pg.pictured;
       try {
-        pageFields(pg, c, mine);
+        pageFields(judged ? withModel(pg) : pg, c, mine);
+        if (judged) mine = modelJudged(pg, mine);
       } catch (e) {
         res.errors.push({ page: pg.page, reason: String((e && e.message) || e) });
         return res.failed.push(pg.page);
