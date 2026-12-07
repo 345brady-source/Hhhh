@@ -37,6 +37,7 @@
   let firms = null; // 'choose': the firms the email and password match
   let typed = null; // { email, password } while a firm is being chosen
   let audience = 'console';
+  let firmName = ''; // the firm as the set-up names it (the authenticator app's issuer), for the codes file's name
 
   /* ---------- where the person is ---------- */
   const me = () => (served() && NS.session.me ? NS.session.me() : null);
@@ -229,6 +230,7 @@
     try {
       const r = served() ? await api('POST', '/v1/auth/two-step/confirm', { code }) : await demo.confirm(demoHolder(), code);
       shown = r.recoveryCodes || [];
+      firmName = issuerOf(pending);
       pending = null;
       stageNow = served() ? 'full' : stageNow;
       go('signin-codes');
@@ -242,10 +244,19 @@
   };
 
   /* ---------- the recovery codes, shown once ---------- */
+  /** The issuer of an otpauth address (the firm's name), or ''. */
+  function issuerOf(p) {
+    const m = p && /[?&]issuer=([^&]*)/.exec(String(p.otpauth || ''));
+    try {
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (e) {
+      return '';
+    }
+  }
   function firmShort() {
     const w = NS.app.ws ? NS.app.ws() : null;
     if (w && w.tenant) return w.tenant.shortName || w.tenant.name || '';
-    return (me() && me().workspace && me().workspace.name) || 'Portal';
+    return firmName || (me() && me().workspace && me().workspace.name) || 'Portal';
   }
   NS.views['signin-codes'] = {
     standalone: true,
