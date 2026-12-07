@@ -1,0 +1,422 @@
+// gate: browser
+// last "CONSOLE PAGES LOOK: PASS (parts run: 5)"
+// Plan 18-10 (UI-01, UI-07, UI-09, UI-10, UI-11; D-02, D-06, D-09, D-15; 18-UI-SPEC §7.1-§7.7, §7.10, §11 console rows):
+// every console page in the regal look, measured in the portal itself, in the sandboxed frame that refuses every connection
+// (lib18.framedAt), Kestrel Bay as the sample (lib10 sample: diy.html as its admin, index.html as Carrow & Vale staff),
+// clock 2026-11-27 with the seeded random numbers (lib18.freeze). Chromium with the iPhone 13 profile stands in for WebKit
+// on the phone (the NOTE line says so). The base tree (P18_BASE, else P18_BASE_COMMIT) gives the words the restyle keeps.
+// Parts (each at 1280x800 and on the iPhone profile, diy.html admin and index.html staff unless named):
+//   overview the console Overview: h1 40px Brygada 1918 500 (32px on the phone), its sub-line italic Brygada 16px; the Setup
+//            agenda (open steps: the number in Brygada 24px with oldstyle-nums; done steps: the check icon in --color-good;
+//            rows on 1px dotted --color-rule-dot rules, the last without); the figures one complete panel of four cells
+//            divided by 1px --color-rule hairlines (2x2 on the phone), each figure Brygada 1918 between 20 and 40px on one
+//            line, their text boxes pairwise disjoint, labels Ysabeau SC 14px; the Funds ledger (heads Ysabeau SC on a 1px
+//            --color-ink rule, row names Brygada 500 with italic sub-lines, figures right-aligned, tabular, nowrap, totals
+//            600 over a 3px double --color-ink rule); Needs attention rows on dotted rules, the last without. Phone: the
+//            Funds and Recent distributions tables statement blocks (each labelled cell's ::before equal to its data-label,
+//            every body and total cell labelled, no cell cut), the document 390 wide
+//   ledgers  Investors, Offerings, Distributions, Requests, Documents and Capital calls: every visible .cs-tbl in the
+//            ledger look (desktop); on the phone every .cs-stack table (the Offerings table among them) statement blocks
+//            with their row actions 44px tall; every other table scrolls in its own box (wrapper scrollWidth over
+//            clientWidth) with its first column sticky and a right-edge fade; W4: each stacked table's label and value
+//            pairs equal the base tree's header and cell texts row by row ("PASS ledgers <page> <size> stacked cells equal
+//            the base: <n>")
+//   forms    One offering and Portal and brand: labels 14px 600 --color-ink-2, text fields 40px (44px on the phone), 16px
+//            text, 1px --color-edge border, --radius-inner; New client's required name left empty shows its error under
+//            it in --color-bad with the alert icon and aria-invalid true; checkboxes accent --color-night; no panel inside
+//            a panel; primary buttons --color-night, secondary a 1px ink border, small ones a 44px hit area; every
+//            .cs-badge and .cs-flag its word with a 1px border and a tint; a keyboard-focused control a 2px outline offset 2px
+//   pages    every menu page in both editions: no .cs-panel inside another draws a border or shadow; every top-level panel
+//            passes lib18.panelOk; the document as wide as the window; on the phone the Tax documents and Accounting
+//            sticky bars stop under the pinned menu (their top equals --cs-nav-pin)
+//   studio   diy.html Portal and brand: the preview shows the firm's lockup centred over a tab row with a 3px double ink
+//            bottom border, a panel and the 4px hold rule; every option, label and contrast report row equals the base's
+// LOOK18_DOM=<folder>: each part saves page.content() of every screen it measures there, at its size (sloplint18 reads it).
+// Screenshots: P6_OUT/look-console-pages (and the owner's set, P6_SHOTS).
+//   P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node look-console-pages.js [--only overview,ledgers,forms,pages,studio]
+// The last line is "CONSOLE PAGES LOOK: PASS (parts run: N)" or "CONSOLE PAGES LOOK: FAIL (parts run: N) - <parts>".
+const fs = require('fs');
+const path = require('path');
+const X = require('./lib18.js');
+
+const L = X.L;
+const T = X.T;
+const DAY = '2026-11-27';
+const SIZES = ['desktop', 'phone'];
+const EDITIONS = [
+  { page: 'diy.html', role: 'admin', name: 'diy' },
+  { page: 'index.html', role: 'staff', name: 'managed' }
+];
+const OUT = () => {
+  const d = path.join(L.OUT, 'look-console-pages');
+  fs.mkdirSync(d, { recursive: true });
+  return d;
+};
+
+L.describeShots([
+  [/^(diy|managed)-[a-z0-9-]+-(desktop|phone)\.png$/, 'A console page in the regal look (this tree); desktop 1280x800, phone 390x844 (the top of the page)'],
+  [/^(diy|managed)-[a-z0-9-]+-(desktop|phone)-full\.png$/, 'A console page in the regal look, the whole length (this tree); desktop 1280 wide, phone 390 wide']
+]);
+
+/* ---------- trees ---------- */
+let baseP = null;
+const made = [];
+function base() {
+  if (!baseP)
+    baseP = (async () => {
+      const t = X.baseRoot();
+      made.push(t);
+      const srv = await X.serveDir(t.dir);
+      return { name: 'base tree', dir: t.dir, origin: srv.origin, srv };
+    })();
+  return baseP;
+}
+const here = (S) => ({ name: 'this tree', dir: X.ROOT, origin: S.origin });
+
+/* ---------- the walk ---------- */
+/** The sample signed in on the console of `ed` in `tree`, at `size`. */
+async function openAs(S, size, ed, tree) {
+  tree = tree || here(S);
+  const { A, fr } = await X.framedAt(S, size, { page: ed.page, root: tree.dir, origin: tree.origin, freeze: DAY });
+  await T.sample(fr, { role: ed.role });
+  return { A, fr };
+}
+/** Opens `route` and waits for the console frame and the fonts. */
+async function go(fr, route) {
+  await fr.evaluate((r) => window.CVPortal.app.go(r), route);
+  await fr.waitForFunction((r) => window.CVPortal.state.route === r && !!document.querySelector('.cs > .cs-nav nav a'), route, { timeout: 15000 });
+  await fr.evaluate(() => document.fonts.ready);
+  await fr.evaluate(() => window.scrollTo(0, 0));
+  await fr.waitForTimeout(400);
+}
+/** The viewport, then the whole frame's length, as two screenshots. */
+async function shots(A, fr, name) {
+  await fr.evaluate(() => window.scrollTo(0, 0));
+  await fr.waitForTimeout(150);
+  await A.page.screenshot({ path: path.join(OUT(), `${name}.png`) });
+  const vp = A.page.viewportSize();
+  const h = await fr.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+  await A.page.setViewportSize({ width: vp.width, height: Math.min(Math.max(h, vp.height), 8000) });
+  await fr.waitForTimeout(300);
+  await A.page.screenshot({ path: path.join(OUT(), `${name}-full.png`) });
+  await A.page.setViewportSize(vp);
+  await fr.waitForTimeout(300);
+}
+async function saveDom(fr, name) {
+  const dir = process.env.LOOK18_DOM;
+  if (!dir) return;
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `console-${name}.html`);
+  fs.writeFileSync(file, await fr.content());
+}
+const ROUTE_NAME = (r) => r.replace(/^console-?/, '').replace(/-[a-z0-9]{6,}$/i, '') || 'overview';
+
+/* ---------- measures ---------- */
+/** Computed colours of tokens inside .cs-main, plus the inner radius. */
+const tokens = (fr, names) =>
+  fr.evaluate((names) => {
+    const host = document.querySelector('.cs-main') || document.body;
+    const p = document.createElement('i');
+    host.appendChild(p);
+    const out = {};
+    for (const n of names) {
+      p.style.color = '';
+      p.style.color = `var(${n})`;
+      out[n] = getComputedStyle(p).color;
+    }
+    p.style.borderRadius = 'var(--radius-inner)';
+    out.radiusInner = getComputedStyle(p).borderTopLeftRadius;
+    p.remove();
+    return out;
+  }, names);
+const COLORS = ['--color-ink', '--color-ink-2', '--color-ink-3', '--color-rule', '--color-rule-dot', '--color-panel', '--color-band', '--color-edge', '--color-good', '--color-warn', '--color-bad', '--color-night', '--color-on-night', '--color-steel', '--color-focus'];
+const SERIF = /^"?Brygada 1918"?(,|$)/;
+const SC = /^"?Ysabeau SC"?(,|$)/;
+
+/** The page head: h1 and its sub-line. */
+function measureHead() {
+  const h1 = document.querySelector('.cs-main .cs-head h1');
+  const p = document.querySelector('.cs-main .cs-head h1 + p');
+  const s = h1 ? getComputedStyle(h1) : null;
+  const ps = p ? getComputedStyle(p) : null;
+  return {
+    h1: s ? { family: s.fontFamily, size: s.fontSize, weight: s.fontWeight, text: h1.textContent } : null,
+    sub: ps ? { family: ps.fontFamily, size: ps.fontSize, style: ps.fontStyle } : null
+  };
+}
+
+/**
+ * A table's measures (arg.sel: a selector for its panel or the table, arg.all: every visible .cs-tbl in #main). Each
+ * cell: its tag, label, ::before content and family, borders, alignment, numerals, white-space, whether cut.
+ */
+function measureTables(arg) {
+  const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const squash = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const edge = (s, k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`;
+  let tables;
+  if (arg.panel) {
+    const sec = Array.from(document.querySelectorAll('#main .cs-panel')).find((p) => squash((p.querySelector('.cs-panel-head h2') || {}).textContent).indexOf(arg.panel) === 0);
+    tables = sec ? Array.from(sec.querySelectorAll('table.cs-tbl')) : [];
+  } else tables = Array.from(document.querySelectorAll('#main table.cs-tbl'));
+  tables = tables.filter(vis);
+  const cell = (c) => {
+    const s = getComputedStyle(c);
+    const bs = getComputedStyle(c, '::before');
+    const as = getComputedStyle(c, '::after');
+    const kids = Array.from(c.childNodes).filter((k) => (k.nodeType === 1 && vis(k)) || (k.nodeType === 3 && k.data.trim()));
+    let right = null;
+    let lines = 0;
+    if (kids.length) {
+      const rg = document.createRange();
+      rg.setStartBefore(kids[0]);
+      rg.setEndAfter(kids[kids.length - 1]);
+      right = rg.getBoundingClientRect().right;
+    }
+    const cr = c.getBoundingClientRect();
+    const sub = c.querySelector('.sub');
+    const ss = sub ? getComputedStyle(sub) : null;
+    return {
+      tag: c.tagName,
+      num: c.classList.contains('num'),
+      label: c.getAttribute('data-label'),
+      before: bs.content,
+      beforeFamily: bs.fontFamily,
+      leader: `${as.borderBottomWidth} ${as.borderBottomStyle} ${as.borderBottomColor}`,
+      display: s.display,
+      flush: right === null ? null : Math.round((cr.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight) - right) * 10) / 10,
+      family: s.fontFamily,
+      weight: s.fontWeight,
+      top: edge(s, 'top'),
+      bottom: edge(s, 'bottom'),
+      align: s.textAlign,
+      nums: s.fontVariantNumeric,
+      white: s.whiteSpace,
+      sub: ss ? { family: ss.fontFamily, style: ss.fontStyle } : null,
+      cut: c.scrollWidth > c.clientWidth + 1,
+      empty: !squash(c.textContent) && !c.querySelector('button, a, input, select, svg'),
+      text: squash(c.textContent).slice(0, 60),
+      lines
+    };
+  };
+  return {
+    sw: document.documentElement.scrollWidth,
+    w: innerWidth,
+    tables: tables.map((t, ti) => {
+      const wrap = t.parentElement && t.parentElement.classList.contains('tbl-scroll') ? t.parentElement : null;
+      const ws = wrap ? getComputedStyle(wrap) : null;
+      const first = t.querySelector('tbody tr > :first-child');
+      const heads = Array.from(t.querySelectorAll('thead th')).map((th) => ({ text: squash(th.textContent), shown: vis(th), family: getComputedStyle(th).fontFamily, bottom: edge(getComputedStyle(th), 'bottom') }));
+      const rows = Array.from(t.querySelectorAll('tbody tr')).filter(vis);
+      return {
+        id: `table ${ti + 1} (${squash((t.querySelector('thead') || {}).textContent).slice(0, 40)})`,
+        stack: t.classList.contains('cs-stack'),
+        heads,
+        rows: rows.map((tr, ri) => {
+          const trs = getComputedStyle(tr);
+          return {
+            last: ri === rows.length - 1,
+            display: trs.display,
+            bottom: edge(trs, 'bottom'),
+            cells: Array.from(tr.children).filter(vis).map(cell),
+            actions: Array.from(tr.querySelectorAll('button, a.cs-btn')).filter(vis).map((b) => {
+              const r = b.getBoundingClientRect();
+              const af = getComputedStyle(b, '::after');
+              const extra = af.content !== 'none' && af.position === 'absolute' ? -(parseFloat(af.top) || 0) - (parseFloat(af.bottom) || 0) : 0;
+              return { text: squash(b.textContent), h: Math.round(r.height * 10) / 10, hit: Math.round((r.height + Math.max(0, extra)) * 10) / 10 };
+            })
+          };
+        }),
+        foot: Array.from(t.querySelectorAll('tfoot tr')).filter(vis).map((tr) => ({ bottom: edge(getComputedStyle(tr), 'bottom'), top: edge(getComputedStyle(tr), 'top'), cells: Array.from(tr.children).filter(vis).map(cell) })),
+        footAll: Array.from(t.querySelectorAll('tfoot td')).map((c) => ({ label: c.getAttribute('data-label'), text: squash(c.textContent) })),
+        bodyAll: rows.flatMap((tr) => Array.from(tr.children).filter((c) => c.tagName === 'TD').map((c) => ({ label: c.getAttribute('data-label'), text: squash(c.textContent), act: !!c.querySelector('button, a.cs-btn') }))),
+        sw: t.scrollWidth,
+        cw: t.clientWidth,
+        wrap: wrap ? { sw: wrap.scrollWidth, cw: wrap.clientWidth, overflow: ws.overflowX, mask: ws.maskImage || ws.webkitMaskImage || '', after: getComputedStyle(wrap, '::after').backgroundImage } : null,
+        firstSticky: first ? getComputedStyle(first).position : ''
+      };
+    })
+  };
+}
+
+/** The Setup agenda, the figures panel and the Needs attention list. */
+function measureOverview() {
+  const vis = (el) => el.getClientRects().length > 0;
+  const edge = (s, k) => `${s.getPropertyValue(`border-${k}-width`)} ${s.getPropertyValue(`border-${k}-style`)} ${s.getPropertyValue(`border-${k}-color`)}`;
+  const box = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height });
+  const steps = Array.from(document.querySelectorAll('#main .cs-steps > li')).map((li, i, all) => {
+    const n = li.querySelector('.cs-step-n');
+    const ns = n ? getComputedStyle(n) : null;
+    const svg = n ? n.querySelector('svg') : null;
+    return {
+      done: li.classList.contains('is-done'),
+      last: i === all.length - 1,
+      n: ns ? { family: ns.fontFamily, size: ns.fontSize, nums: ns.fontVariantNumeric, color: ns.color, text: n.textContent.trim() } : null,
+      icon: svg ? getComputedStyle(svg).color : null,
+      bottom: edge(getComputedStyle(li), 'bottom')
+    };
+  });
+  const figs = document.querySelector('#main .cs-figs');
+  const cells = figs
+    ? Array.from(figs.children).map((d) => {
+        const dd = d.querySelector('dd');
+        const dt = d.querySelector('dt');
+        const ds = getComputedStyle(dd);
+        const ts = getComputedStyle(dt);
+        const rg = document.createRange();
+        rg.selectNodeContents(dd);
+        const rects = Array.from(rg.getClientRects());
+        const lineH = parseFloat(ds.lineHeight) || parseFloat(ds.fontSize) * 1.2;
+        return {
+          box: box(d.getBoundingClientRect()),
+          left: edge(getComputedStyle(d), 'left'),
+          top: edge(getComputedStyle(d), 'top'),
+          dd: { family: ds.fontFamily, size: parseFloat(ds.fontSize), white: ds.whiteSpace, text: dd.textContent, box: box(rg.getBoundingClientRect()), oneLine: dd.getBoundingClientRect().height < lineH * 1.5 && rects.length >= 1 && rects.every((r) => Math.abs(r.top - rects[0].top) < 2), cut: dd.scrollWidth > dd.clientWidth + 1 },
+          dt: { family: ts.fontFamily, size: ts.fontSize }
+        };
+      })
+    : [];
+  const attn = Array.from(document.querySelectorAll('#main .cs-list > li')).filter(vis).map((li, i, all) => ({ last: i === all.length - 1, bottom: edge(getComputedStyle(li), 'bottom') }));
+  return { steps, figs: figs ? cells : null, figsBox: figs ? box(figs.getBoundingClientRect()) : null, attn };
+}
+
+const isNone = (b) => /^0px /.test(b) || / none /.test(b);
+
+/** The ledger look of one table at 1280 (§7.4). */
+function deskLedger(check, at, t, want, o) {
+  o = o || {};
+  const ink1 = `1px solid ${want['--color-ink']}`;
+  const dot = `1px dotted ${want['--color-rule-dot']}`;
+  const hs = t.heads.filter((x) => x.shown && x.text);
+  check(`${at} ${t.id}: heads in Ysabeau SC on a 1px --color-ink rule`, hs.length >= 2 && hs.every((x) => SC.test(x.family) && x.bottom === ink1), hs.filter((x) => !(SC.test(x.family) && x.bottom === ink1)).slice(0, 3));
+  const cells = t.rows.flatMap((r) => r.cells.map((c) => Object.assign({ last: r.last }, c)));
+  const badRule = cells.filter((c) => (c.last ? !isNone(c.bottom) : c.bottom !== dot));
+  check(`${at} ${t.id}: row cells on 1px dotted --color-rule-dot rules, the last row without`, cells.length >= 1 && badRule.length === 0, badRule.slice(0, 3).map((c) => ({ text: c.text, bottom: c.bottom, last: c.last })));
+  const names = cells.filter((c) => c.tag === 'TH');
+  if (names.length) {
+    const badName = names.filter((c) => !(SERIF.test(c.family) && c.weight === '500' && (!c.sub || (SERIF.test(c.sub.family) && c.sub.style === 'italic'))));
+    check(`${at} ${t.id}: row names Brygada 500 with italic Brygada sub-lines`, badName.length === 0, badName.slice(0, 3));
+  }
+  const nums = cells.filter((c) => c.num && c.text);
+  const badNum = nums.filter((c) => !(c.align === 'right' && /tabular-nums/.test(c.nums) && c.white === 'nowrap'));
+  check(`${at} ${t.id}: figures (${nums.length}) right-aligned, tabular, never wrapping`, badNum.length === 0 && (!o.needNums || nums.length > 0), badNum.slice(0, 3));
+  if (t.foot.length) {
+    const fc = t.foot.flatMap((r) => r.cells);
+    const tds = fc.filter((c) => c.tag === 'TD');
+    const badFoot = fc.filter((c) => !(c.top === ink1 && c.bottom === `3px double ${want['--color-ink']}`));
+    check(`${at} ${t.id}: totals in 600 under a 1px ink rule and over a 3px double ink rule ("Total" in Ysabeau SC)`, tds.every((c) => c.weight === '600') && badFoot.length === 0 && fc.filter((c) => c.tag === 'TH').every((c) => SC.test(c.family)), fc.slice(0, 3));
+  }
+}
+/** The statement blocks of one stacked table on the phone (§7.4). */
+function phoneStack(check, at, t, want) {
+  const dot = `1px dotted ${want['--color-rule-dot']}`;
+  const notBlock = t.rows.filter((r) => r.display !== 'block' && r.display !== 'grid' && r.display !== 'flex');
+  check(`${at} ${t.id}: each row is a statement block`, t.rows.length >= 1 && notBlock.length === 0, notBlock.map((r) => r.display));
+  const cells = t.rows.flatMap((r) => r.cells).concat(t.foot.flatMap((r) => r.cells));
+  const labelled = cells.filter((c) => c.label);
+  const badLab = labelled.filter((c) => c.before !== JSON.stringify(c.label) || !SC.test(c.beforeFamily));
+  check(`${at} ${t.id}: each labelled cell (${labelled.length}) shows its data-label before it, in Ysabeau SC`, labelled.length >= 1 && badLab.length === 0, badLab.slice(0, 3).map((c) => ({ label: c.label, before: c.before, family: c.beforeFamily })));
+  const lead = labelled.filter((c) => !c.actOnly);
+  const badLead = lead.filter((c) => !(/^(flex|grid)$/.test(c.display) && c.leader === dot && c.flush !== null && Math.abs(c.flush) <= 1.5));
+  check(`${at} ${t.id}: each labelled cell is one line: label, a dotted leader, then its content at the right`, badLead.length === 0, badLead.slice(0, 3).map((c) => ({ label: c.label, display: c.display, leader: c.leader, flush: c.flush })));
+  const cut = cells.filter((c) => c.cut);
+  check(`${at} ${t.id}: no cell is cut`, cut.length === 0 && t.sw <= t.cw + 1, cut.slice(0, 3).map((c) => c.text));
+  const acts = t.rows.flatMap((r) => r.actions);
+  const small = acts.filter((a) => a.h < 44 - 0.05);
+  check(`${at} ${t.id}: every row action (${acts.length}) is 44px tall`, small.length === 0, small.slice(0, 4));
+}
+
+/* ---------- overview (Task 1) ---------- */
+async function overviewPart(check, S, size, ed) {
+  const tag = `overview ${ed.name} ${size}`;
+  const { A, fr } = await openAs(S, size, ed);
+  try {
+    // two open steps at least: the sample's Setup shows done and open steps (the team step is opened by leaving one member)
+    await T.ws(fr, (w) => {
+      w.team = (w.team || []).slice(0, 1);
+    });
+    await go(fr, 'console');
+    const want = await tokens(fr, COLORS);
+    await shots(A, fr, `${ed.name}-overview-${size}`);
+    await saveDom(fr, `${ed.name}-overview-${size === 'phone' ? '390' : '1280'}`);
+    const hd = await fr.evaluate(measureHead);
+    const px = size === 'phone' ? '32px' : '40px';
+    check(`${tag}: the title is ${px} Brygada 1918 500 ("${hd.h1 && hd.h1.text}")`, !!hd.h1 && SERIF.test(hd.h1.family) && hd.h1.size === px && hd.h1.weight === '500', hd.h1);
+    check(`${tag}: its sub-line is italic Brygada 1918 16px`, !!hd.sub && SERIF.test(hd.sub.family) && hd.sub.style === 'italic' && hd.sub.size === '16px', hd.sub);
+    const m = await fr.evaluate(measureOverview);
+    const dot = `1px dotted ${want['--color-rule-dot']}`;
+    const open = m.steps.filter((s) => !s.done);
+    const done = m.steps.filter((s) => s.done);
+    // the managed sample's Client setup is complete (no agenda is drawn); the agenda is measured where it is shown
+    if (ed.name === 'diy' || m.steps.length) {
+    check(`${tag}: the Setup agenda shows open (${open.length}) and done (${done.length}) steps`, open.length >= 1 && done.length >= 1, m.steps.length);
+    const badOpen = open.filter((s) => !(s.n && SERIF.test(s.n.family) && s.n.size === '24px' && /oldstyle-nums/.test(s.n.nums) && /^\d+$/.test(s.n.text)));
+    check(`${tag}: open steps show their number in Brygada 24px with old-style figures`, open.length >= 1 && badOpen.length === 0, badOpen.slice(0, 2));
+    const badDone = done.filter((s) => s.icon !== want['--color-good'] || (s.n && s.n.text !== ''));
+    check(`${tag}: done steps show the check icon in --color-good (no number)`, done.length >= 1 && badDone.length === 0, badDone.slice(0, 2));
+    const badStep = m.steps.filter((s) => (s.last ? !isNone(s.bottom) : s.bottom !== dot));
+    check(`${tag}: agenda rows on 1px dotted --color-rule-dot rules, the last without`, m.steps.length >= 2 && badStep.length === 0, badStep.slice(0, 2));
+    } else check(`${tag}: no agenda: Client setup complete is shown`, await fr.evaluate(() => !!document.querySelector('#main .cs-setup-done')), '');
+    const F = m.figs || [];
+    check(`${tag}: the figures panel has four cells`, F.length === 4, F.length);
+    const pk = await X.panelOk(fr, '#main .cs-figs');
+    check(`${tag}: the figures are one complete panel`, pk.ok, pk);
+    const rule = `1px solid ${want['--color-rule']}`;
+    if (F.length === 4) {
+      if (size === 'desktop') {
+        const row = F.every((c) => Math.abs(c.box.t - F[0].box.t) < 1);
+        check(`${tag}: four cells in one row, divided by 1px --color-rule hairlines`, row && F.slice(1).every((c) => c.left === rule) && isNone(F[0].left), F.map((c) => ({ t: c.box.t, left: c.left })));
+      } else {
+        const r1 = [F[0], F[1]];
+        const r2 = [F[2], F[3]];
+        const grid = Math.abs(F[0].box.t - F[1].box.t) < 1 && Math.abs(F[2].box.t - F[3].box.t) < 1 && F[2].box.t >= F[0].box.b - 1 && Math.abs(F[0].box.l - F[2].box.l) < 1;
+        check(`${tag}: 2x2 cells divided by 1px --color-rule hairlines`, grid && F[1].left === rule && F[3].left === rule && isNone(F[2].left) && r2.every((c) => c.top === rule) && r1.every((c) => isNone(c.top)), F.map((c) => ({ box: c.box, left: c.left, top: c.top })));
+      }
+      const badFig = F.filter((c) => !(SERIF.test(c.dd.family) && c.dd.size >= 20 && c.dd.size <= 40 && c.dd.white === 'nowrap' && c.dd.oneLine && !c.dd.cut));
+      check(`${tag}: each figure Brygada 1918, 20-40px, on one line, whole (${F.map((c) => c.dd.size).join(', ')})`, badFig.length === 0, badFig.map((c) => c.dd));
+      const hit = [];
+      for (let i = 0; i < F.length; i++)
+        for (let j = i + 1; j < F.length; j++) {
+          const a = F[i].dd.box;
+          const b = F[j].dd.box;
+          if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) hit.push([i, j]);
+        }
+      check(`${tag}: the figures' text boxes are pairwise disjoint`, hit.length === 0, hit);
+      check(`${tag}: figure labels Ysabeau SC 14px`, F.every((c) => SC.test(c.dt.family) && c.dt.size === '14px'), F.map((c) => c.dt));
+    }
+    const at = m.attn;
+    check(`${tag}: Needs attention rows (${at.length}) on 1px dotted rules, the last without`, at.length >= 1 && at.every((r) => (r.last ? isNone(r.bottom) : r.bottom === dot)), at.slice(0, 3));
+    for (const panel of ['Funds', 'Recent distributions']) {
+      const mt = await fr.evaluate(measureTables, { panel });
+      check(`${tag} ${panel}: the panel holds its table`, mt.tables.length === 1, mt.tables.length);
+      if (!mt.tables.length) continue;
+      const t = mt.tables[0];
+      if (size === 'desktop') {
+        if (panel === 'Funds') deskLedger(check, `${tag} ${panel}`, t, want, { needNums: true });
+        if (panel === 'Funds') check(`${tag} Funds: the totals row is there`, t.foot.length === 1, t.foot.length);
+      } else {
+        check(`${tag} ${panel}: the table is stacked (cs-stack)`, t.stack, t.stack);
+        const unl = t.bodyAll.filter((c) => !c.label && !c.act).concat(t.footAll.filter((c) => !c.label));
+        check(`${tag} ${panel}: every body and total cell carries its data-label`, unl.length === 0, unl.slice(0, 3));
+        phoneStack(check, `${tag} ${panel}`, t, want);
+      }
+    }
+    if (size === 'phone') {
+      const sw = await fr.evaluate(() => document.documentElement.scrollWidth);
+      check(`${tag}: the document is 390px wide`, sw === 390, sw);
+    }
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+}
+
+const parts = {
+  async overview({ check, S }) {
+    for (const ed of EDITIONS) for (const size of SIZES) await overviewPart(check, S, size, ed);
+  }
+};
+
+process.on('exit', () => made.forEach((t) => X.removeTree(t)));
+X.notePhone();
+L.runParts(parts, { name: 'CONSOLE PAGES LOOK', unit: 'parts', flag: '--only', browser: true });
