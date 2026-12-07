@@ -890,3 +890,4 @@ signin-code: the two-step code screen of a sign-in, shown before the console or 
 signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
 signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
 console-security: Sign-in and security, the person's own password, two-step and sign-ins; its entry is written by plan 15-10 when the sponsor guide has room
+console-closed: the page a closed portal shows instead of the console or the portal: the closed sentence, with Reopen and the download for the Owner and Sign out for everyone, where Help is not offered

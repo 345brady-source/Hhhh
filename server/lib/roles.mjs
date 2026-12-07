@@ -141,6 +141,10 @@ export const ROUTES = Object.freeze([
   investor('PUT', { path: '/v1/workspace' }),
   investor('GET', { source: WORKSPACE_FILE }),
   other('GET', { path: '/v1/workspace/brand' }, 'public', 'the sign-in page shows the firm before anyone signs in'),
+  /* --- the Owner's way out (lib/closing.mjs, plan 15-20): all of the firm's data, closing and reopening the portal --- */
+  team('GET', { path: '/v1/workspace/export' }, 'account', false),
+  team('POST', { path: '/v1/workspace/close' }, 'account', false),
+  team('POST', { path: '/v1/workspace/reopen' }, 'account', false),
 
   /* --- portal messages and the data room (lib/inbox.mjs, lib/dataroom.mjs; mounted by phase 14's 14-08) --- */
   team('POST', { path: '/v1/inbox/messages' }, 'operate', false),
