@@ -833,3 +833,6 @@ onboarding/identity: a step of the typed activation; a self-serve investor activ
 onboarding/accreditation: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/review: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 unsubscribe: the page an unsubscribe link in an offering email opens; one button to stop invitations to new offerings and a link back to the portal
+signin: the console's sign-in page, shown before the console opens, where Help is not offered
+signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
+signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered

@@ -1,0 +1,312 @@
+/*
+ * The sign-in screens (plan 15-07, SE-01, SE-02, SE-04, SE-13): sign-in, the two-step set-up with the typed key, the
+ * recovery codes shown once, and the code at every later sign-in; the boot gate that keeps the console closed until the
+ * person's session is full. Self-serve pages only (diy.html, portal.html); loaded after session.js and totp.js.
+ *
+ * On a page the integration server serves (NS.session.on) every password and code is checked by the server and its own
+ * sentences are shown as sent. In the no-server preview the same screens check on this device only, for a portal whose
+ * Owner was enrolled here (NS.signin.demo), and each such screen says so; nothing is sent anywhere.
+ *
+ *   NS.signin.gate(route)   the route to show instead, or '' when the person may go on
+ *   NS.signin.bar()         the person bar of a console page ('' when there is no signed-in person)
+ *   NS.signin.setup(aud), NS.signin.code(aud)   the set-up and code screens for an audience ('console' | 'investor')
+ */
+(function (NS) {
+  'use strict';
+  const E = NS.EDITION || {};
+  if (!E.diy) return;
+  const U = NS.ui;
+  const h = U.h;
+
+  /** The only sentences these screens add; every refusal is the server's own. */
+  const SAY = {
+    demo: 'Demo: sign-in and two-step codes are checked on this device only.',
+    fields: 'Fill in every field.',
+    wrong: 'The email or password is not right.'
+  };
+  const SIGNIN_VIEWS = ['signin', 'signin-code', 'signin-setup', 'signin-codes'];
+  const OPEN = ['reset', 'accept', 'confirm'];
+
+  const served = () => !!(NS.session && NS.session.on);
+  const api = (m, p, b) => NS.session.api(m, p, b);
+  const go = (r) => NS.app.go(r);
+
+  let stageNow = null; // served: the stage after this page's own calls (null: the session's as NS.session.start() read it)
+  let shown = null; // the ten recovery codes, held only until 'I have saved them'
+  let pending = null; // the set-up's { key, otpauth }
+  let firms = null; // 'choose': the firms the email and password match
+  let typed = null; // { email, password } while a firm is being chosen
+  let audience = 'console';
+
+  /* ---------- where the person is ---------- */
+  const me = () => (served() && NS.session.me ? NS.session.me() : null);
+  function stage() {
+    if (served()) return stageNow !== null ? stageNow : me() ? me().stage : '';
+    return '';
+  }
+  function home() {
+    if (served()) return NS.session.role() === 'investor' ? 'overview' : 'console';
+    return 'console';
+  }
+  /** The route for a stage: the set-up, the code, or the sign-in page; '' once the session is full. */
+  function want(st, key) {
+    if (st === 'full') {
+      if (key === 'signin-codes' && shown) return '';
+      return SIGNIN_VIEWS.indexOf(key) >= 0 || key === 'diy-start' ? home() : '';
+    }
+    const to = st === 'setup' ? 'signin-setup' : st === 'code' ? 'signin-code' : 'signin';
+    return key === to ? '' : to;
+  }
+  function gate(key) {
+    if (OPEN.indexOf(key) >= 0) return '';
+    const v = NS.views[key];
+    const mine = SIGNIN_VIEWS.indexOf(key) >= 0;
+    if (served()) {
+      // Pages a link opens on its own (an investor's invitation, a signing link) keep their own checks.
+      if (!mine && v && v.standalone && key !== 'diy-start') return '';
+      return want(stage(), key);
+    }
+    return mine ? home() : '';
+  }
+
+  /** After the session is full: the session and the firm's workspace, then the console (or the investor's portal). */
+  function finish() {
+    if (!served()) return go(home());
+    NS.session.start().then(
+      (s) => {
+        stageNow = null;
+        NS.app.state.role = NS.session.role();
+        if (s.ws) NS.app.setClient(NS.session.workspaceId(), home());
+        else go(want(s.stage, ''));
+      },
+      () => {
+        stageNow = null;
+        go('signin');
+      }
+    );
+  }
+  function toStage(st) {
+    stageNow = st;
+    if (st === 'full') return finish();
+    go(st === 'setup' ? 'signin-setup' : st === 'code' ? 'signin-code' : 'signin');
+  }
+
+  /* ---------- the page around each screen ---------- */
+  const wordmark = () => `<span class="sd-brand">${NS.CV_MARK}<span class="sd-word">Carrow &amp; Vale</span></span>`;
+  const demoLine = () => (served() ? '' : `<p class="sg-demo">${SAY.demo}</p>`);
+  const errLine = () => '<p class="sg-error" id="sg-error" role="alert" hidden></p>';
+  function page(inner, out) {
+    if (audience === 'investor') {
+      const w = NS.app.ws ? NS.app.ws() : null;
+      const t = w ? w.tenant : null;
+      const logo = t && NS.brand ? NS.brand.lockup(t) : h((me() && me().workspace && me().workspace.name) || '');
+      return `<div class="pt pt-auth sg sg-investor"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="sg-solo"><div class="sg-card">${demoLine()}${inner}</div></div></main></div>`;
+    }
+    return `<div class="sd sg"><header class="sd-head"><div class="sd-head-in">${wordmark()}${out || ''}</div></header><main class="sd-main" id="main" tabindex="-1"><div class="sd-solo"><div class="sd-card sg-card">${demoLine()}${inner}</div></div></main></div>`;
+  }
+  const outBtn = () => '<button class="sd-signin sg-out" type="button" data-action="signin-out">Sign out</button>';
+  function showErr(msg) {
+    const n = document.getElementById('sg-error');
+    if (!n) return U.toast(msg);
+    n.textContent = msg;
+    n.hidden = false;
+  }
+  function busy(form, on) {
+    const b = form && form.querySelector('button[type=submit]');
+    if (b) b.disabled = !!on;
+  }
+  const val = (id) => {
+    const n = document.getElementById(id);
+    return n ? n.value : '';
+  };
+
+  /* ---------- sign-in ---------- */
+  NS.views.signin = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Sign in',
+    render() {
+      if (firms) {
+        return page(`<h1 class="sd-h">Sign in to your console</h1>
+          <p class="sg-lede">Which firm do you want to sign in to?</p>
+          ${errLine()}
+          <div class="sg-firms">${firms.map((f) => `<button class="btn sg-firm" type="button" data-action="signin-firm" data-id="${h(f.id)}">${h(f.name || f.id)}</button>`).join('')}</div>
+          <p class="sg-links"><button class="link-btn" type="button" data-action="signin-restart">Back</button></p>`);
+      }
+      return page(`<form class="sd-form" data-form="signin" novalidate>
+          <h1 class="sd-h">Sign in to your console</h1>
+          <label class="field" for="sg-email"><span>Email</span><input id="sg-email" type="email" autocomplete="username" required></label>
+          <label class="field" for="sg-password"><span>Password</span><input id="sg-password" type="password" autocomplete="current-password" required></label>
+          ${errLine()}
+          <button class="btn btn-primary sd-submit" type="submit">Sign in</button>
+          ${served() ? '<p class="sg-links"><a class="sg-link" id="sg-forgot" href="#reset">Forgot your password?</a></p>' : ''}
+        </form>`);
+    }
+  };
+  async function signInWith(form, email, password, workspace) {
+    busy(form, true);
+    try {
+      const r = await api('POST', '/v1/auth/signin', workspace ? { email, password, workspace } : { email, password });
+      if (r.stage === 'choose') {
+        firms = r.firms || [];
+        typed = { email, password };
+        return NS.app.render();
+      }
+      firms = null;
+      typed = null;
+      toStage(r.stage);
+    } catch (e) {
+      showErr(e.message);
+    } finally {
+      busy(form, false);
+    }
+  }
+  NS.forms.signin = (form) => {
+    const email = val('sg-email').trim();
+    const password = val('sg-password');
+    if (!email || !password) return showErr(SAY.fields);
+    if (served()) return signInWith(form, email, password);
+    return demoSignIn(email, password);
+  };
+  NS.actions['signin-firm'] = (el) => {
+    if (!typed) return;
+    signInWith(null, typed.email, typed.password, el.getAttribute('data-id'));
+  };
+  NS.actions['signin-restart'] = () => {
+    firms = null;
+    typed = null;
+    NS.app.render();
+  };
+
+  /* ---------- two-step set-up ---------- */
+  NS.views['signin-setup'] = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Two-step sign-in',
+    render() {
+      if (!pending) return page('<p class="cs-loading">Loading…</p>', outBtn());
+      return page(`<h1 class="sd-h">Two-step sign-in</h1>
+        <ol class="sg-steps">
+          <li>1. Open your authenticator app.</li>
+          <li>2. Add an account and type this key:
+            <span class="sg-keyrow"><code class="sg-key" id="sg-key">${h(pending.key)}</code><button class="btn btn-sm" type="button" data-action="signin-copy-key">Copy key</button></span></li>
+          <li>3. Enter the 6-digit code the app shows.</li>
+        </ol>
+        <form class="sd-form" data-form="signin-setup" novalidate>
+          <label class="field" for="sg-code"><span>6-digit code</span><input id="sg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+          ${errLine()}
+          <button class="btn btn-primary sd-submit" type="submit">Turn on two-step sign-in</button>
+        </form>`, outBtn());
+    },
+    after() {
+      if (!pending) startSetup();
+    }
+  };
+  let starting = false;
+  async function startSetup() {
+    if (starting) return;
+    starting = true;
+    try {
+      pending = served() ? await api('POST', '/v1/auth/two-step/start', {}) : await demo.startSetup(demoHolder());
+      NS.app.render();
+    } catch (e) {
+      if (e.status === 401) {
+        stageNow = null;
+        go('signin');
+      } else showErr(e.message);
+    } finally {
+      starting = false;
+    }
+  }
+  NS.actions['signin-copy-key'] = () => {
+    const el = document.getElementById('sg-key');
+    if (el) U.copy(el.textContent.replace(/\s+/g, ''), el);
+  };
+  NS.forms['signin-setup'] = async (form) => {
+    const code = val('sg-code').replace(/\s+/g, '');
+    if (!code) return showErr(SAY.fields);
+    busy(form, true);
+    try {
+      const r = served() ? await api('POST', '/v1/auth/two-step/confirm', { code }) : await demo.confirm(demoHolder(), code);
+      shown = r.recoveryCodes || [];
+      pending = null;
+      stageNow = served() ? 'full' : stageNow;
+      go('signin-codes');
+    } catch (e) {
+      if (e.code === 'start') pending = null;
+      showErr(e.message);
+      if (!pending) startSetup();
+    } finally {
+      busy(form, false);
+    }
+  };
+
+  /* ---------- the recovery codes, shown once ---------- */
+  function firmShort() {
+    const w = NS.app.ws ? NS.app.ws() : null;
+    if (w && w.tenant) return w.tenant.shortName || w.tenant.name || '';
+    return (me() && me().workspace && me().workspace.name) || 'Portal';
+  }
+  NS.views['signin-codes'] = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Save your recovery codes',
+    render() {
+      const list = shown || [];
+      return page(`<h1 class="sd-h">Save your recovery codes</h1>
+        <ul class="sg-codes" id="sg-codes">${list.map((c) => `<li>${h(c)}</li>`).join('')}</ul>
+        <div class="sg-row"><button class="btn" type="button" data-action="signin-codes-download">Download</button><button class="btn" type="button" data-action="signin-codes-copy">Copy</button></div>
+        <button class="btn btn-primary sd-submit" type="button" data-action="signin-codes-done">I have saved them</button>`);
+    }
+  };
+  NS.actions['signin-codes-download'] = () => {
+    if (shown) U.download(`${firmShort()} recovery codes.txt`, shown.join('\n') + '\n');
+  };
+  NS.actions['signin-codes-copy'] = () => {
+    if (shown) U.copy(shown.join('\n'), document.getElementById('sg-codes'));
+  };
+  NS.actions['signin-codes-done'] = () => {
+    shown = null;
+    finish();
+  };
+
+  /* ---------- sign out and the person bar ---------- */
+  NS.actions['signin-out'] = () => {
+    stageNow = null;
+    pending = null;
+    shown = null;
+    if (served()) return NS.session.signOut();
+    demo.signOut();
+  };
+  function bar() {
+    let name = '';
+    if (served()) {
+      const p = NS.session.person();
+      if (!p || stage() !== 'full' || p.kind === 'investor') return '';
+      name = p.name || p.email || '';
+    } else return '';
+    const sec = NS.views['console-security'] ? '<a class="sg-bar-link" href="#console-security">Sign-in and security</a>' : '';
+    return `<div class="sg-bar" role="region" aria-label="${h(name)}"><span class="sg-bar-name">${h(name)}</span>${sec}<button class="sg-bar-link" type="button" data-action="signin-out">Sign out</button></div>`;
+  }
+
+  /* ---------- the preview's on-device check (plan 15-07 Task 3) ---------- */
+  const demo = {};
+  const demoHolder = () => null;
+  function demoSignIn() {
+    showErr(SAY.wrong);
+  }
+
+  NS.signin = {
+    gate,
+    bar,
+    demo,
+    setup(aud) {
+      audience = aud === 'investor' ? 'investor' : 'console';
+      go('signin-setup');
+    },
+    code(aud) {
+      audience = aud === 'investor' ? 'investor' : 'console';
+      go('signin-code');
+    }
+  };
+})(window.CVPortal);
