@@ -162,4 +162,313 @@ async function firstSignInPart({ check, S }) {
   }
 }
 
-Lib.runParts({ 'first-sign-in': firstSignInPart }, { name: 'SIGNIN FLOW', unit: 'parts', flag: '--part', browser: true });
+const CODE_WRONG = 'That code is not right. Check the time on your phone and try the newest code.';
+const RESET_SENT = 'If an account uses that address, we emailed a link to choose a new password. It works for 30 minutes.';
+const PLATFORM_FROM = 'notices@platform-mail.example';
+
+/** A firm whose Owner set up two-step through the API (the key and the codes kept here, as the Owner's phone and paper would). */
+async function ownerWithTwoStep(srv, firm, email, password) {
+  const up = await srv.signUp(firm, email, password);
+  const st = await srv.call('POST', '/v1/auth/two-step/start', { body: {}, cookie: up.cookie });
+  const code = await codeFor(st.body.key);
+  const cf = await srv.call('POST', '/v1/auth/two-step/confirm', { body: { code }, cookie: up.cookie });
+  if (cf.status !== 200) throw new Error('two-step confirm: ' + cf.status);
+  return { workspace: up.workspace, key: st.body.key, codes: cf.body.recoveryCodes, cookie: cf.cookie, password };
+}
+/** The code screen is on screen. */
+const codeShown = (page) => until(page, () => !!document.querySelector('form[data-form=signin-code] #sg-code'));
+async function enterCode(page, code) {
+  await page.fill('#sg-code', code);
+  await page.click('form[data-form=signin-code] button[type=submit]');
+}
+
+async function codePart({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  try {
+    const password = letters(16);
+    const o = await ownerWithTwoStep(srv, FIRM, OWNER, password);
+    A = await srv.open(S, null);
+    const page = A.page;
+    await page.goto(srv.base + '/#console');
+    await signinShown(page);
+    await signIn(page, OWNER, password);
+    const cs = await codeShown(page);
+    check('the right password of a person with two-step leads to the code screen', cs, await viewText(page));
+    if (!cs) return;
+    const text = await viewText(page);
+    check('the code screen says "Enter the 6-digit code from your authenticator app." and offers "Use a recovery code"', text.includes('Enter the 6-digit code from your authenticator app.') && text.includes('Use a recovery code'), text.slice(0, 300));
+    const field = await page.evaluate(() => {
+      const i = document.getElementById('sg-code');
+      return { inputmode: i.getAttribute('inputmode'), autocomplete: i.getAttribute('autocomplete') };
+    });
+    check('the code field is numeric with autocomplete one-time-code', field.inputmode === 'numeric' && field.autocomplete === 'one-time-code', field);
+    await shot(page, 'code');
+    await page.evaluate(() => (location.hash = 'console'));
+    await page.waitForTimeout(800);
+    check('the console stays closed before the code', await page.evaluate(() => !!document.querySelector('#sg-code') && !document.querySelector('.cs-main')));
+    await enterCode(page, await codeFor(o.key, 300));
+    check('a wrong code shows the server’s sentence', await hasError(page, CODE_WRONG), await errorText(page));
+    await enterCode(page, await nextCode(o.key));
+    check('the next code opens the console', await consoleOpen(page, o.workspace), await page.evaluate(() => location.hash));
+    await page.click('.sg-bar [data-action=signin-out]');
+    await signinShown(page);
+
+    // A recovery code instead of the app.
+    await signIn(page, OWNER, password);
+    await codeShown(page);
+    await page.click('[data-action=signin-code-mode]');
+    const rec = await page.evaluate(() => ({ label: ((document.querySelector('label[for=sg-code] span') || {}).innerText || '').trim(), inputmode: document.getElementById('sg-code').getAttribute('inputmode') }));
+    check('"Use a recovery code" switches the field', /recovery code/i.test(rec.label) && rec.inputmode !== 'numeric', rec);
+    await enterCode(page, o.codes[0]);
+    check('a recovery code opens the console', await consoleOpen(page, o.workspace), await page.evaluate(() => location.hash));
+    await page.click('.sg-bar [data-action=signin-out]');
+    await signinShown(page);
+
+    // The same email and password in two firms: the sign-in asks which firm.
+    const FIRM2 = 'Larkspur Point Partners';
+    await srv.signUp(FIRM2, OWNER, password);
+    await signIn(page, OWNER, password);
+    const choose = await until(page, () => document.querySelectorAll('[data-action=signin-firm]').length === 2);
+    const names = await page.evaluate(() => Array.from(document.querySelectorAll('[data-action=signin-firm]')).map((b) => b.innerText.trim()));
+    check('an email and password of two firms is asked which firm', choose && names.includes(FIRM) && names.includes(FIRM2), names);
+    await shot(page, 'choose');
+    if (choose) {
+      await page.click(`[data-action=signin-firm]:has-text("${FIRM}")`);
+      check('choosing the firm leads to its code screen', await codeShown(page), await viewText(page));
+    }
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+    check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+/** The served portal with the SMTP stand-in: the platform's address sends the team's links (13-03). */
+async function servedWithMail() {
+  const { fakeSmtp } = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+  const relay = await fakeSmtp();
+  const srv = await servedPortal({ env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: PLATFORM_FROM } });
+  const { parts } = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+  /** The token of the newest message to an address holding '#<prefix>-<token>', after every message the server started went out. */
+  async function token(email, prefix) {
+    for (let i = 0; i < 50; i++) {
+      await srv.server.signin.settled();
+      const re = new RegExp('#' + prefix + '-([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])');
+      const m = relay.messages.filter((x) => x.to.includes(email) && re.test(parts(x.data).text || '')).pop();
+      if (m) return re.exec(parts(m.data).text)[1];
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return '';
+  }
+  return { srv, relay, token, close: async () => { await srv.close(); await relay.close(); } };
+}
+
+async function resetPart({ check, S }) {
+  const M = await servedWithMail();
+  const srv = M.srv;
+  let A = null;
+  try {
+    const password = letters(16);
+    const o = await ownerWithTwoStep(srv, FIRM, OWNER, password);
+    A = await srv.open(S, null);
+    const page = A.page;
+
+    // The sign-up's confirmation link.
+    const ct = await M.token(OWNER, 'confirm');
+    check('the sign-up’s message holds a #confirm- link', !!ct);
+    await page.goto(srv.base + '/#confirm-' + ct);
+    const confirmed = await until(page, () => /Your email address is confirmed\./.test(document.getElementById('view').innerText));
+    check('#confirm-<token> says "Your email address is confirmed."', confirmed, await viewText(page));
+    await shot(page, 'confirm');
+    check('the confirmation has a way on', await page.evaluate(() => !!document.querySelector('#view a[href^="#"], #view [data-action]')));
+    await page.goto(srv.base + '/#confirm-' + ct);
+    check('the same link again shows the server’s sentence', await until(page, () => /This link is not valid or has expired\. Ask for a new one\./.test(document.getElementById('view').innerText)), await viewText(page));
+
+    await page.goto(srv.base + '/#console');
+    await signinShown(page);
+    await page.click('#sg-forgot');
+    const req = await until(page, () => !!document.querySelector('form[data-form=reset-request] #sg-email'));
+    check('"Forgot your password?" opens the request page', req, await viewText(page));
+    if (!req) return;
+    await shot(page, 'reset-request');
+    await page.fill('#sg-email', 'nobody.' + letters(5).toLowerCase() + '@harborridge.example');
+    await page.click('form[data-form=reset-request] button[type=submit]');
+    const unknown = await until(page, (t) => document.getElementById('view').innerText.includes(t), RESET_SENT);
+    check('an unknown address gets the server’s sentence', unknown, await viewText(page));
+    await page.goto(srv.base + '/#reset');
+    await until(page, () => !!document.querySelector('form[data-form=reset-request] #sg-email'));
+    await page.fill('#sg-email', OWNER);
+    await page.click('form[data-form=reset-request] button[type=submit]');
+    check('the Owner’s address gets the same sentence', await until(page, (t) => document.getElementById('view').innerText.includes(t), RESET_SENT), await viewText(page));
+
+    const rt = await M.token(OWNER, 'reset');
+    check('the SMTP stand-in received a #reset- link', !!rt);
+    if (!rt) return;
+    await page.goto(srv.base + '/#reset-' + rt);
+    const form = await until(page, () => !!document.querySelector('form[data-form=reset-confirm] #sg-code'));
+    const text = await viewText(page);
+    check('the link opens the new-password page with the code (the Owner has two-step)', form && ['New password', 'Confirm password', 'Code from your authenticator app', 'Use a recovery code'].every((s) => text.includes(s)), text.slice(0, 300));
+    if (!form) return;
+    await shot(page, 'reset-new');
+    const fresh = letters(18);
+    await page.fill('#sg-new', 'password1234');
+    await page.fill('#sg-again', 'password1234');
+    await page.fill('#sg-code', await codeFor(o.key));
+    await page.click('form[data-form=reset-confirm] button[type=submit]');
+    check('a common password is refused with the server’s sentence', await hasError(page, 'That password is too common. Choose another.'), await errorText(page));
+    await page.fill('#sg-new', fresh);
+    await page.fill('#sg-again', fresh);
+    await page.fill('#sg-code', await nextCode(o.key));
+    await page.click('form[data-form=reset-confirm] button[type=submit]');
+    check('the new password is saved and the sign-in page follows', await signinShown(page), await viewText(page));
+    await signIn(page, OWNER, password);
+    check('the old password no longer works', await hasError(page, WRONG), await errorText(page));
+    await signIn(page, OWNER, fresh);
+    check('the new password leads to the code screen', await codeShown(page), await viewText(page));
+    await enterCode(page, await nextCode(o.key));
+    check('the code opens the console', await consoleOpen(page, o.workspace), await page.evaluate(() => location.hash));
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+    check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await M.close();
+  }
+}
+
+async function acceptPart({ check, S }) {
+  const M = await servedWithMail();
+  const srv = M.srv;
+  let A = null;
+  try {
+    const o = await ownerWithTwoStep(srv, FIRM, OWNER, letters(16));
+    const email = 'sam.' + letters(5).toLowerCase() + '@harborridge.example';
+    const inv = await srv.call('POST', '/v1/team/invite', { body: { name: 'Sam Admin', email, role: 'admin' }, cookie: o.cookie });
+    check('the Owner invites an Admin (15-05’s route)', inv.status === 201, inv.status + ' ' + String(inv.text).slice(0, 200));
+    const at = inv.body && inv.body.link ? inv.body.link.split('#accept-')[1] : await M.token(email, 'accept');
+    check('the invitation link reached the SMTP stand-in', !!at);
+    if (!at) return;
+    A = await srv.open(S, null);
+    const page = A.page;
+    await page.goto(srv.base + '/#accept-' + at);
+    const shown = await until(page, () => !!document.querySelector('form[data-form=accept] #sg-new'));
+    const text = await viewText(page);
+    check('the link opens the invitation page with the firm, the name and the role', shown && text.includes(FIRM) && text.includes('Sam Admin') && text.includes('Admin') && ['Password', 'Confirm password', 'Accept and continue'].every((s) => text.includes(s)), text.slice(0, 300));
+    if (!shown) return;
+    await shot(page, 'accept');
+    const pw = letters(18);
+    await page.fill('#sg-new', pw);
+    await page.fill('#sg-again', pw);
+    await page.click('form[data-form=accept] button[type=submit]');
+    const setup = await until(page, () => !!document.querySelector('#sg-key'));
+    check('"Accept and continue" leads to the two-step set-up', setup, await viewText(page));
+    if (!setup) return;
+    const key = await page.evaluate(() => document.getElementById('sg-key').innerText.trim());
+    await page.fill('#sg-code', await codeFor(key));
+    await page.click('form[data-form=signin-setup] button[type=submit]');
+    const codes = await until(page, () => document.querySelectorAll('#sg-codes li').length === 10);
+    check('the recovery codes follow', codes);
+    if (codes) await page.click('button[data-action=signin-codes-done]');
+    check('the console opens for the new Admin', await consoleOpen(page, o.workspace), await page.evaluate(() => location.hash));
+    const bar = await page.evaluate(() => ((document.querySelector('.sg-bar') || {}).innerText || '').replace(/\s+/g, ' '));
+    check('the person bar names the new Admin', bar.includes('Sam Admin'), bar);
+    await page.goto(srv.base + '/#accept-' + at);
+    check('the used link shows the server’s sentence', await until(page, () => /This invitation link is not valid or has expired\./.test(document.getElementById('view').innerText)), await viewText(page));
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+    check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await M.close();
+  }
+}
+
+// The owner's device as phase 6's checks stand in for it (safari-finish.js IPHONE): an iPhone in the Claude app.
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' };
+/** WebKit when it can start here; else null (Chromium with the iPhone profile stands in). */
+async function webkitBrowser() {
+  try {
+    const { webkit } = require('playwright');
+    return await webkit.launch();
+  } catch (e) {
+    if (/Executable doesn't exist/.test(String((e && e.message) || e))) return null;
+    throw e;
+  }
+}
+/**
+ * One phone screen judged: no sideways scroll; the way out (a selector) visible and not covered at the top of the page; the
+ * page scrolls to its end and the primary control (a selector) is then on screen and not covered.
+ */
+async function phoneScreen(check, page, name, out, primary) {
+  const r = await page.evaluate(({ out, primary }) => {
+    window.scrollTo(0, 0);
+    const vis = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el || !(el.offsetWidth || el.offsetHeight)) return false;
+      const b = el.getBoundingClientRect();
+      if (b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth) return false;
+      const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return !!hit && (hit === el || el.contains(hit));
+    };
+    const top = vis(out);
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const end = primary ? vis(primary) : true;
+    window.scrollTo(0, 0);
+    return { top, end, wide: document.documentElement.scrollWidth > innerWidth + 1 };
+  }, { out, primary });
+  check(`phone ${name}: the way out is on screen, the page fits the width and its button is reachable`, r.top && r.end && !r.wide, r);
+  await shot(page, 'phone-' + name);
+}
+
+async function phonePart({ check, S }) {
+  const srv = await servedPortal();
+  let wk = null;
+  let ctx = null;
+  try {
+    wk = await webkitBrowser();
+    if (!wk) console.log('NOTE WebKit not installed here: Chromium with the iPhone profile stands in; the owner’s iPhone check covers WebKit');
+    const browser = wk || S.browser;
+    const password = letters(16);
+    const up = await srv.signUp(FIRM, OWNER, password);
+    ctx = await browser.newContext(PHONE);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(srv.base + '/#console');
+    await signinShown(page);
+    await phoneScreen(check, page, 'signin', '#sg-forgot', 'form[data-form=signin] button[type=submit]');
+    await page.locator('#sg-email').tap();
+    await page.fill('#sg-email', OWNER);
+    await page.locator('#sg-password').tap();
+    await page.fill('#sg-password', password);
+    await page.locator('form[data-form=signin] button[type=submit]').tap();
+    await until(page, () => !!document.querySelector('#sg-key'));
+    await phoneScreen(check, page, 'setup', '.sg-out', 'form[data-form=signin-setup] button[type=submit]');
+    const key = await page.evaluate(() => document.getElementById('sg-key').innerText.trim());
+    await page.locator('#sg-code').tap();
+    await page.fill('#sg-code', await codeFor(key));
+    await page.locator('form[data-form=signin-setup] button[type=submit]').tap();
+    await until(page, () => document.querySelectorAll('#sg-codes li').length === 10);
+    await phoneScreen(check, page, 'codes', '[data-action=signin-codes-download]', '[data-action=signin-codes-done]');
+    await page.locator('[data-action=signin-codes-done]').tap();
+    check('phone: the console opens after the codes', await consoleOpen(page, up.workspace));
+    await page.locator('.sg-bar [data-action=signin-out]').tap();
+    await signinShown(page);
+    await page.fill('#sg-email', OWNER);
+    await page.fill('#sg-password', password);
+    await page.locator('form[data-form=signin] button[type=submit]').tap();
+    await codeShown(page);
+    await phoneScreen(check, page, 'code', '.sg-out', 'form[data-form=signin-code] button[type=submit]');
+    await page.locator('#sg-code').tap();
+    await page.fill('#sg-code', await nextCode(key));
+    await page.locator('form[data-form=signin-code] button[type=submit]').tap();
+    check('phone: the code opens the console', await consoleOpen(page, up.workspace));
+    check('phone: no page error', !errors.length, errors.slice(0, 5));
+  } finally {
+    if (ctx) await ctx.close().catch(() => {});
+    if (wk) await wk.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+Lib.runParts({ 'first-sign-in': firstSignInPart, code: codePart, reset: resetPart, accept: acceptPart, phone: phonePart }, { name: 'SIGNIN FLOW', unit: 'parts', flag: '--part', browser: true });
