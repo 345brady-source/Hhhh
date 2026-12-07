@@ -224,6 +224,17 @@ async function managedNotices(S, origin) {
   }
 }
 
+/**
+ * A fund that can call capital (fixture: the sample's funds are fully paid in): the first closed-end fund with holders gets
+ * every holder's commitment set to twice what they paid in. Resolves to the fund's id.
+ */
+const callableFund = (fr) =>
+  L10.ws(fr, (w, arg, NS) => {
+    const o = w.offerings.find((x) => !NS.ops.isOpen(x) && !(x.exit && x.exit.basis === 'exited') && w.investors.some((i) => i.positions.some((p) => p.offeringId === x.id)));
+    w.investors.forEach((i) => i.positions.filter((p) => p.offeringId === o.id).forEach((p) => (p.commitment = Math.round(p.amount * 2))));
+    return o.id;
+  });
+
 const parts = {
   'send-server': async ({ check, S }) => {
     const sc = await T.serverConsole(S);
@@ -456,6 +467,7 @@ const parts = {
     try {
       const fr = sc.page;
       await watchToasts(fr);
+      await callableFund(fr);
       await go(fr, 'console-calls', '#view');
       const can = await fr.evaluate(() => window.CVPortal.ops.callable(window.CVPortal.state.ws).length);
       check('the sample has a fund that can call capital', can > 0, can);
@@ -520,6 +532,7 @@ const parts = {
     try {
       await L10.proveRefused(check, A, fr);
       await watchToasts(fr);
+      await callableFund(fr);
       await go(fr, 'console-calls', '#view');
       await L10.press(fr, '[data-action=call-new]');
       await fr.waitForSelector('[data-action=call-issue]', { timeout: 10000 });
