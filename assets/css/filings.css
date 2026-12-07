@@ -3,42 +3,44 @@
  * and the sizes of tokens.css; one column at phone width; every control at least the console's control height there.
  */
 .fl { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
-.fl h3 { margin: 0; font-family: var(--cv-font); font-size: var(--text-sm); font-weight: 500; color: var(--cv-ink-2); }
+.fl h3 { margin: 0; font: 500 var(--type-m)/1.3 var(--cv-font-display); color: var(--color-ink); }
 
 /* The bar stays on screen at every scroll position: it holds the way out of the view. */
 .fl-bar { position: sticky; top: 0; z-index: var(--z-raised); display: flex; align-items: center; gap: var(--space-md); min-height: 56px; margin-top: calc(var(--space-xs) * -1); padding: var(--space-xs) 0; background: var(--cv-bg); border-bottom: 1px solid var(--cv-line); }
-.fl-bar h1, .fl-bar-title { min-width: 0; margin: 0; font-family: var(--cv-font-display); font-size: var(--text-xl); font-weight: 400; letter-spacing: var(--cv-tracking); line-height: 1.15; color: var(--cv-ink); overflow-wrap: anywhere; }
-.fl-bar-title { font-size: var(--text-lg); }
+/* The bar's title is the page head (§7.1): 40px serif (32px on phones). */
+.fl-bar h1, .fl-bar-title { min-width: 0; margin: 0; font-family: var(--cv-font-display); font-size: var(--type-xl); font-weight: 500; letter-spacing: 0; line-height: 1.1; color: var(--color-ink); overflow-wrap: anywhere; }
+.fl-bar-title { font-size: var(--type-l); }
 /* A section's bar: its name as the heading, the offering's name in a smaller line under it. */
 .fl-bar-head { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
-.fl-bar-head .fl-bar-title { font-family: var(--cv-font); font-size: var(--text-sm); font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--cv-ink-2); }
-.fl-back, .cs a.fl-back { flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--control-h); padding: 0 var(--space-md) 0 var(--space-sm); border: 1px solid var(--cv-line); border-radius: var(--cv-r-pill); background: var(--cv-panel); color: var(--cv-ink); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
-.fl-back:hover, .cs a.fl-back:hover { border-color: var(--cv-line-strong); background: var(--cv-panel-2); color: var(--cv-ink); }
+.fl-bar-head .fl-bar-title { font: italic 400 var(--type-m)/1.4 var(--cv-font-display); letter-spacing: 0; color: var(--color-ink-2); }
+.fl-back, .cs a.fl-back { flex: none; display: inline-flex; align-items: center; gap: var(--space-xs); min-height: var(--control-h); padding: 0 var(--space-md) 0 var(--space-sm); border: 1px solid var(--color-ink); border-radius: var(--radius-inner); background: var(--cv-panel); color: var(--cv-ink); font-size: var(--text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.fl-back:hover, .cs a.fl-back:hover { border-color: var(--color-ink); background: var(--color-band); color: var(--cv-ink); }
 .fl-back:active, .cs a.fl-back:active { background: var(--cv-panel-3); }
 
 /* A one-line notice: its words and links run on as one sentence. */
-.fl-note { margin: 0; padding: var(--space-sm); border-radius: var(--cv-r-sm); background: var(--cv-panel-2); color: var(--cv-ink-2); font-size: var(--text-sm); line-height: 1.6; }
+.fl-note { margin: 0; padding: var(--space-sm); border-radius: var(--radius-inner); background: var(--color-band); color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.6; }
 .fl-note a { font-weight: 500; }
 .fl-note .cs-btn { margin-left: var(--space-xs); vertical-align: middle; }
 
 /* Rows: what, when (status and date), actions. */
 .fl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, auto); align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--cv-line); }
+.fl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, auto); align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--space-4) 0; border-top: 1px dotted var(--color-rule-dot); }
 .fl-what { display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; }
-.fl-title { font-weight: 500; color: var(--cv-ink); }
-.fl-detail { color: var(--cv-ink-3); font-size: var(--text-sm); }
+.fl-title { font: 500 var(--type-m)/1.35 var(--cv-font-display); color: var(--color-ink); }
+.fl-detail { color: var(--color-ink-3); font-size: var(--text-sm); }
 .fl-when { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-sm); }
-.fl-date { color: var(--cv-ink-2); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-date { color: var(--color-ink-3); font: 500 var(--type-s)/1.3 var(--font-label); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .fl-date:empty { display: none; }
 .fl-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 .fl-acts:empty { display: none; }
 .fl-ask { font-size: var(--text-sm); font-weight: 500; color: var(--cv-ink); }
 .fl-row.is-off > .fl-what, .fl-row.is-off > .fl-when { opacity: 0.55; }
-.fl-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-sm); border-radius: var(--cv-r-pill); background: var(--cv-panel-3); color: var(--cv-ink-2); font-size: var(--text-xs); font-weight: 500; white-space: nowrap; }
-.fl-pill.is-overdue { background: var(--cv-bad-soft); color: var(--cv-bad); }
-.fl-pill.is-due { background: var(--cv-warn-soft); color: var(--cv-warn); }
-.fl-pill.is-soon { background: var(--cv-accent-soft); color: var(--cv-ink); }
-.fl-pill.is-later, .fl-pill.is-off { background: var(--cv-panel-3); color: var(--cv-ink-2); }
+/* Status (§7.7): the word, its colour, a 1px border of it and its tint. */
+.fl-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-sm); border: 1px solid currentColor; border-radius: var(--radius-inner); background: var(--color-band); color: var(--color-ink-2); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.fl-pill.is-overdue { background: var(--cv-bad-soft); color: var(--color-bad); }
+.fl-pill.is-due { background: var(--cv-warn-soft); color: var(--color-warn); }
+.fl-pill.is-soon { background: var(--color-band-2); color: var(--color-steel); }
+.fl-pill.is-later, .fl-pill.is-off { background: var(--color-band); color: var(--color-ink-2); }
 
 /* One row that opens to its rows (an offering's states). */
 .fl-group { display: block; padding: 0; }
@@ -64,27 +66,30 @@
 /* Orders, and any list of fee lines with a total. */
 .fl-orders, .fl-onfile, .fl-options { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; }
 .fl-options { margin-top: var(--space-md); gap: var(--space-md); }
-.fl-order { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border: 1px solid var(--cv-line); border-radius: var(--cv-r-inner); }
+/* An order inside a panel is a ruled section, never a box of its own (one level, D-15). */
+.fl-order { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-4) 0 0; border-top: 1px solid var(--color-rule); }
 .fl-fees { display: flex; flex-direction: column; font-size: var(--text-sm); }
 .fl-fees > div { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-2xs) 0; }
-.fl-fees > div > span:last-child { flex: none; font-variant-numeric: tabular-nums; }
-.fl-fees > .fl-total { margin-top: var(--space-2xs); padding-top: var(--space-xs); border-top: 1px solid var(--cv-line); font-weight: 500; color: var(--cv-ink); }
+.fl-fees > div > span:last-child { flex: none; font-variant-numeric: lining-nums tabular-nums; }
+/* The total of fee lines (§7.4): 600 between a 1px ink rule and the 3px double ink rule. */
+.fl-fees > .fl-total { margin-top: var(--space-2xs); padding: var(--space-xs) 0; border-top: 1px solid var(--color-ink); border-bottom: 3px double var(--color-ink); font-weight: 600; color: var(--color-ink); }
 .fl-onfile ul { list-style: none; margin: 0; padding: 0; }
-.fl-onfile li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); padding: var(--space-2xs) 0; border-top: 1px solid var(--cv-line-soft); font-size: var(--text-sm); }
+.fl-onfile li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); padding: var(--space-2) 0; border-top: 1px dotted var(--color-rule-dot); font-size: var(--text-sm); }
 
 /* For the sections other files add: a numbered block, a two-column grid, a list of errors, label and value rows,
    steps, an answer sheet with a copy control, a grid of states to tick. */
-.fl-item { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) 0; border-top: 1px solid var(--cv-line); counter-increment: fl-item; }
+.fl-item { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) 0; border-top: 1px solid var(--color-rule); counter-increment: fl-item; }
 .fl-item > h3::before { content: counter(fl-item) ". "; color: var(--cv-ink-3); }
 .fl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
-.fl-errors { margin: 0; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xl); border-radius: var(--cv-r-sm); background: var(--cv-bad-soft); color: var(--cv-bad); font-size: var(--text-sm); }
+.fl-errors { margin: 0; padding: var(--space-sm) var(--space-md) var(--space-sm) var(--space-xl); border: 1px solid var(--color-bad); border-radius: var(--radius-inner); background: var(--cv-bad-soft); color: var(--color-bad); font-size: var(--text-sm); }
 .fl-review { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-2xs) var(--space-md); margin: 0; font-size: var(--text-sm); }
-.fl-review dt { color: var(--cv-ink-3); }
+.fl-review dt { color: var(--color-ink-3); font: 500 var(--type-s)/1.4 var(--font-label); }
 .fl-review dd { margin: 0; color: var(--cv-ink); overflow-wrap: anywhere; }
 .fl-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; counter-reset: fl-step; }
-.fl-steps > li { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) 0 var(--space-sm) var(--space-xl); border-top: 1px solid var(--cv-line); position: relative; counter-increment: fl-step; }
-.fl-steps > li::before { content: counter(fl-step); position: absolute; left: 0; top: var(--space-sm); width: 24px; height: 24px; border-radius: var(--cv-r-pill); background: var(--cv-panel-3); color: var(--cv-ink-2); font-size: var(--text-xs); font-weight: 500; line-height: 24px; text-align: center; }
-.fl-steps > li.is-done::before { background: var(--cv-ok-soft); color: var(--cv-ok); }
+.fl-steps > li { display: flex; flex-direction: column; gap: var(--space-xs); padding: var(--space-sm) 0 var(--space-sm) var(--space-xl); border-top: 1px dotted var(--color-rule-dot); position: relative; counter-increment: fl-step; }
+/* Steps (§7.10): the number in the serif's old-style figures, a done step's in --color-good. */
+.fl-steps > li::before { content: counter(fl-step); position: absolute; left: 0; top: var(--space-sm); width: 24px; height: 24px; color: var(--color-ink-3); font: 500 20px/24px var(--cv-font-display); font-variant-numeric: oldstyle-nums; text-align: left; }
+.fl-steps > li.is-done::before { color: var(--color-good); }
 .fl-sheet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; align-items: center; gap: var(--space-2xs) var(--space-md); font-size: var(--text-sm); }
 .fl-sheet > :nth-child(3n + 1) { color: var(--cv-ink-3); }
 .fl-sheet > :nth-child(3n + 2) { color: var(--cv-ink); overflow-wrap: anywhere; }
@@ -98,6 +103,7 @@
 }
 @media (max-width: 640px) {
   .fl { gap: var(--space-md); }
+  .fl-bar h1 { font-size: 32px; }
   .fl-row, .fl-group-head { grid-template-columns: minmax(0, 1fr) auto; }
   .fl-row > .fl-what, .fl-row > .fl-acts { grid-column: 1 / -1; }
   .fl-row > .fl-when { grid-column: 1 / -1; grid-row: 2; }

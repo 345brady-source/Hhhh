@@ -371,8 +371,12 @@
     ['co-', 'co'],
     ['reset-', 'reset'],
     ['accept-', 'accept'],
-    ['confirm-', 'confirm']
+    ['confirm-', 'confirm'],
+    ['room-', 'room'] // plan 14-12: a prospect's personal link (#room-<token>); the preview's room page stays at #room
   ];
+  // Plan 14-12: the data room's page loads after the page (inbox.js PARTS). Until it has, a prospect's link waits on this
+  // line instead of falling back to another page, which would lose the link's token.
+  if (E.diy && !NS.views.room) NS.views.room = { standalone: true, edition: 'diy', title: 'Documents', render: () => '<div class="pt pt-auth"><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap"><p class="lede" role="status">Opening the documents…</p></div></main></div>' };
   function parseHash() {
     const raw = (location.hash || '').replace(/^#/, '');
     // A page's own name wins over a prefix: "sign-in" is the sign-in page, not the signing page for a document called "in".
@@ -861,6 +865,15 @@
     document.addEventListener('click', (e) => {
       const a = e.target.closest('[data-action]');
       if (a && NS.actions[a.getAttribute('data-action')] && !refused(a.getAttribute('data-action'), e)) NS.actions[a.getAttribute('data-action')](a, e);
+    });
+    // The open menu closes when the page already shown is tapped in it: that link changes no hash, so onRoute does not run
+    // and the menu would stay open over the page.
+    document.addEventListener('click', (e) => {
+      const a = state.navOpen && e.target.closest && e.target.closest('#pt-nav a[href^="#"]');
+      if (a && a.getAttribute('href') === location.hash) {
+        state.navOpen = false;
+        render();
+      }
     });
     document.addEventListener('input', (e) => {
       const el = e.target;

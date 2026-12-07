@@ -1,5 +1,5 @@
 // gate: node
-// last "DATAROOM MODEL: PASS (cases run: 14)"
+// last "DATAROOM MODEL: PASS (cases run: 15)"
 // The data room as pure functions (14-02, D-02, MS-10 to MS-14, MS-08): assets/js/dataroom.js (NS.dataroom) loaded into
 // the self-serve portal in Node (P11 load11.js, edition 'diy', today 2027-01-20) on the sample firm Kestrel Bay. No browser.
 //   node dataroom-model.js [--case tracer,exempt,...]
@@ -560,6 +560,51 @@ const cases = {
     t.rooms.find((r) => r.id === room.id).ndaVersions[1].templateId = 'tpl-other';
     const tv = X.D.verify(t, room.id);
     check("a changed template id on an e-signed version is caught: 'The NDA versions differ from the record.'", tv.ok === false && tv.reason === 'The NDA versions differ from the record.', tv);
+    untouched(check, X);
+  },
+
+  /**
+   * Plan 14-12 (MS-15, T-14-44): the server's activity merged into the console's room. Items as GET /v1/rooms/:id/activity
+   * answers them (order, seq, kind, prospectId and docId the server's ids, at, data): the room, the prospect and the document
+   * carry the server's ids (serverId); an assent with the address and browser, two views (served, then in the page) and an
+   * indication are applied through the model's own functions once; verify stays ok; the same items again change nothing.
+   */
+  async merge({ check }) {
+    const X = fresh();
+    const { D, ws } = X;
+    const room = D.open(ws, X.off['506b'].id, { ndaText: NDA, by: 'Pat Admin', at: AT(9) });
+    room.serverId = 'rm_srv1';
+    const doc = D.addDoc(ws, room.id, { title: 'Memorandum', fileName: 'Memorandum.pdf', type: 'application/pdf', size: 2048, sha256: sha('memo'), pages: 2, by: 'Pat Admin', at: AT(9, 1) });
+    doc.serverId = 'rd_srv1';
+    const p = D.addProspect(ws, room.id, { name: ONE.name, email: ONE.email, basis: KNOWN, by: 'Pat Admin', at: AT(9, 2) }).prospect;
+    p.serverId = 'rp_srv1';
+    const before = room.events.length;
+    const items = [
+      { type: 'event', order: 3, seq: 3, kind: 'doc_added', prospectId: '', docId: 'rd_srv1', at: '2027-01-20T09:01:00.120Z', data: { title: 'Memorandum', by: 'Pat Admin' } },
+      { type: 'event', order: 4, seq: 4, kind: 'prospect_invited', prospectId: 'rp_srv1', docId: '', at: '2027-01-20T09:02:00.300Z', data: { name: ONE.name, email: ONE.email, by: 'Pat Admin' } },
+      { type: 'event', order: 5, seq: 5, kind: 'assent', prospectId: 'rp_srv1', docId: '', at: '2027-01-20T10:00:00.250Z', data: { version: sha(Buffer.from(NDA, 'utf8')), mode: 'click', name: 'Prospect One', email: ONE.email, ip: '198.51.100.7', agent: 'Phone browser', envelopeId: '' } },
+      { type: 'event', order: 6, seq: 6, kind: 'view', prospectId: 'rp_srv1', docId: 'rd_srv1', at: '2027-01-20T10:01:00.000Z', data: { seconds: 0, pages: 2, viewId: 'srvA', how: 'served', copy: 'srvA' } },
+      { type: 'event', order: 7, seq: 7, kind: 'view', prospectId: 'rp_srv1', docId: 'rd_srv1', at: '2027-01-20T10:02:00.000Z', data: { seconds: 31, pages: 2, viewId: 'srvA', how: 'page' } },
+      { type: 'event', order: 8, seq: 8, kind: 'interest', prospectId: 'rp_srv1', docId: '', at: '2027-01-20T10:03:00.000Z', data: { kind: 'indicated', cents: 25000000, cls: '', note: '' } }
+    ];
+    const r1 = D.merge(ws, room.id, items);
+    check('merge answers { added: 4 } (the assent, two views, the indication; the console\'s own events are not applied twice)', r1 && r1.added === 4, r1);
+    const a = p.assents[p.assents.length - 1];
+    check('the assent is applied with the server\'s time, address and browser', p.assents.length === 1 && a.ip === '198.51.100.7' && a.agent === 'Phone browser' && a.at === '2027-01-20T10:00:00.250Z' && D.agreed(room, p), a);
+    check('two views are applied, served then in the page, on the console\'s document id', p.views.length === 2 && p.views[0].how === 'served' && p.views[1].how === 'page' && p.views[1].seconds === 31 && p.views.every((v) => v.docId === doc.id), p.views);
+    const c = D.current(p);
+    check('the indication is applied (250,000)', !!c && c.cents === 25000000 && c.kind === 'indicated', c);
+    check('the room records the server order merged up to (sync.order 8)', room.sync && room.sync.order === 8, room.sync);
+    check('the room\'s chain grew by four entries', room.events.length === before + 4, room.events.length - before);
+    let ver = D.verify(ws, room.id);
+    check('verify is ok after the merge', ver.ok === true, ver);
+    const snap = JSON.stringify(room);
+    const r2 = D.merge(ws, room.id, items);
+    check('the same items again add nothing and change nothing', r2.added === 0 && JSON.stringify(room) === snap, r2);
+    const r3 = D.merge(ws, room.id, [{ type: 'event', order: 9, seq: 9, kind: 'doc_hidden', prospectId: '', docId: 'rd_srv1', at: '2027-01-20T11:00:00.000Z', data: { by: 'Sam Staff', why: 'Superseded' } }]);
+    check('a document hidden on the server is hidden here with who and why', r3.added === 1 && doc.hiddenAt === '2027-01-20T11:00:00.000Z' && doc.hiddenBy === 'Sam Staff' && doc.hiddenWhy === 'Superseded', doc);
+    ver = D.verify(ws, room.id);
+    check('verify is ok after the hide', ver.ok === true, ver);
     untouched(check, X);
   },
 

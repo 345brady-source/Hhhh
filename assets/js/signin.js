@@ -213,7 +213,8 @@
         <ol class="sg-steps">
           <li>1. Open your authenticator app.</li>
           <li>2. Add an account and type this key:
-            <span class="sg-keyrow"><code class="sg-key" id="sg-key">${h(pending.key)}</code><button class="btn btn-sm" type="button" data-action="signin-copy-key">Copy key</button></span></li>
+            <span class="sg-keyrow"><code class="sg-key" id="sg-key">${h(pending.key)}</code><button class="btn btn-sm" type="button" data-action="signin-copy-key">Copy key</button></span>
+            ${qrWanted() ? '' : `<span class="sg-keyrow"><button class="btn btn-sm" type="button" data-action="signin-show-qr">${QR_SHOW}</button></span>`}<span id="sg-qr"></span></li>
           <li>3. Enter the 6-digit code the app shows.</li>
         </ol>
         <form class="sd-form" data-form="signin-setup" novalidate>
@@ -224,7 +225,77 @@
     },
     after() {
       if (!pending) startSetup();
+      else if (qrWanted()) drawQr();
     }
+  };
+
+  /* ---------- the set-up QR code (plan 15-19, SE-02) ---------- */
+  // At a desk (641 px wide or more) the set-up address is also shown as a QR code next to the typed key, so the phone scans
+  // it; on a phone the typed key stays first and the code is drawn only when asked. The encoder is shipped with the portal
+  // (assets/vendor/qr, pinned by SHA-256) and loaded on first use by a script element; nothing is fetched. When it cannot
+  // load, the typed key remains and the screen says nothing more.
+  const QR_SCAN = 'Scan this code with your authenticator app, or type the key.';
+  const QR_SHOW = 'Show a QR code instead';
+  const QR_SRC = (() => {
+    const here = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
+    try {
+      return here ? new URL('../vendor/qr/qr.js', here).href : 'assets/vendor/qr/qr.js';
+    } catch (e) {
+      return 'assets/vendor/qr/qr.js';
+    }
+  })();
+  let qrAsked = false; // a phone's 'Show a QR code instead'
+  let qrLoading = null;
+  const qrWanted = () => qrAsked || !!(window.matchMedia && window.matchMedia('(min-width: 641px)').matches);
+  function loadQr() {
+    if (typeof window.qrcode === 'function') return Promise.resolve(window.qrcode);
+    if (!qrLoading)
+      qrLoading = new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = QR_SRC;
+        s.async = true;
+        s.onload = () => (typeof window.qrcode === 'function' ? res(window.qrcode) : rej(new Error('no encoder')));
+        s.onerror = () => {
+          s.remove();
+          rej(new Error('load failed'));
+        };
+        document.head.appendChild(s);
+      }).catch((e) => {
+        qrLoading = null; // a later set-up screen tries again
+        throw e;
+      });
+    return qrLoading;
+  }
+  /** The QR code of an address as an SVG: error correction M, type number automatic, a quiet zone of 4 modules. */
+  function qrSvg(make, text) {
+    const q = make(0, 'M');
+    q.addData(text);
+    q.make();
+    const n = q.getModuleCount();
+    const w = n + 8;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${w} ${w}" width="168" height="168" role="img" aria-label="QR code of the set-up key" shape-rendering="crispEdges"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  let qrDrawn = { text: '', svg: '' };
+  function drawQr() {
+    const p = pending;
+    if (!p || !p.otpauth) return;
+    loadQr().then(
+      (make) => {
+        const box = document.getElementById('sg-qr');
+        if (!box || pending !== p) return;
+        if (qrDrawn.text !== p.otpauth) qrDrawn = { text: p.otpauth, svg: qrSvg(make, p.otpauth) };
+        box.innerHTML = `<span class="sg-keyrow">${qrDrawn.svg}<span>${QR_SCAN}</span></span>`;
+      },
+      () => {}
+    );
+  }
+  NS.actions['signin-show-qr'] = (el) => {
+    qrAsked = true;
+    const row = el.closest('.sg-keyrow');
+    if (row) row.remove();
+    drawQr();
   };
   let starting = false;
   async function startSetup() {
@@ -255,6 +326,8 @@
       shown = r.recoveryCodes || [];
       firmName = issuerOf(pending);
       pending = null;
+      qrAsked = false;
+      qrDrawn = { text: '', svg: '' };
       rephone = false;
       stageNow = served() ? 'full' : stageNow;
       go('signin-codes');
@@ -413,6 +486,13 @@
     <label class="field" for="sg-again"><span>Confirm password</span><input id="sg-again" type="password" autocomplete="new-password" required></label>`;
 
   /* ---------- a forgotten password ---------- */
+  function tenantOfPage() {
+    try {
+      return new URLSearchParams(location.search).get('tenant') || '';
+    } catch (e) {
+      return '';
+    }
+  }
   let resetSent = '';
   let resetInfo = null; // { token, firm, twoStep } or { token, error }
   NS.views.reset = {
@@ -420,6 +500,8 @@
     edition: 'diy',
     title: 'Forgot your password?',
     render(token) {
+      // Plan 15-09: an investor's emailed link names the firm's portal page (?tenant=); it opens in the firm's look.
+      if (token && served() && tenantOfPage()) audience = 'investor';
       if (!token) {
         if (resetSent) return page(`<h1 class="sd-h">Forgot your password?</h1><p class="sg-lede" id="sg-sent">${h(resetSent)}</p>${backLink()}`);
         return page(`<form class="sd-form" data-form="reset-request" novalidate>

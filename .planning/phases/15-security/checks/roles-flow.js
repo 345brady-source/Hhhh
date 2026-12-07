@@ -28,7 +28,8 @@
 //                   with no mail server the answer gives the link once with 'Copy'; afterwards the record says whether
 //                   the investor has a sign-in
 //   managed-same    index.html (the managed edition): the menus and pages of staff, sponsor and investor and the toast of
-//                   'signed in as' are byte-identical to the base tree's (P15_BASE, or O/base-commit.txt extracted)
+//                   'signed in as' are byte-identical to the base tree's (P15_BASE, or O/base-commit.txt extracted); a page
+//                   whose markup differs passes only when equal under screens18's compare (phase 18 restyled the pages)
 //   NODE_PATH=$(npm root -g) node roles-flow.js [--part menus,refused,masked,accountant,served,invite-investor,managed-same]
 //                                               [--role owner,admin,team,readonly,accountant]
 // The last line is "ROLES FLOW: PASS (parts run: N)" or "ROLES FLOW: FAIL (parts run: N) - <failed parts>".
@@ -517,6 +518,10 @@ async function inviteInvestor({ check, S }) {
 }
 
 /* ---------- managed-same ---------- */
+// phase 18's screen reader and rules (18-10 restyled the console's pages, 18-09 the investor frame): a page whose markup
+// differs passes only when its screens18 record equals the base's under screens18's compare, as PORTAL MAIL managed-same does
+const L18 = () => require('../../18-ui-overhaul/checks/lib18.js');
+const S18 = () => require('../../18-ui-overhaul/checks/screens18.js');
 /** The base tree: P15_BASE, or index.html and assets/ of O/base-commit.txt extracted into a temporary folder. */
 function baseTree() {
   if (process.env.P15_BASE) return { dir: process.env.P15_BASE, done: () => {} };
@@ -545,6 +550,7 @@ async function managedWalk(S, origin) {
   const A = await Lib.open({ browser: S.browser, origin }, { context: DESK });
   const page = A.page;
   const out = {};
+  const recs = {};
   try {
     await page.goto(origin + '/index.html');
     await page.evaluate(() => Object.keys(localStorage).forEach((k) => localStorage.removeItem(k)));
@@ -566,12 +572,14 @@ async function managedWalk(S, origin) {
         await page.evaluate((h) => (location.hash = h), k);
         await wait(page, 350);
         out[`${role} ${k}`] = await page.evaluate(() => document.getElementById('view').innerHTML.replace(/\b(id|for|aria-controls|aria-labelledby|aria-describedby)="[^"]*\d{6,}[^"]*"/g, '$1=""'));
+        recs[`${role} ${k}`] = S18().normalize(await page.evaluate(L18().readScreen, { root: '' }));
       }
     }
     out.errors = A.errors.join(' | ');
   } finally {
     await A.context.close();
   }
+  Object.defineProperty(out, 'recs', { value: recs, enumerable: false });
   return out;
 }
 async function managedSame({ check, S }) {
@@ -581,8 +589,13 @@ async function managedSame({ check, S }) {
     const base = await managedWalk(S, `http://127.0.0.1:${server.address().port}`);
     const now = await managedWalk(S, S.origin);
     const keys = Array.from(new Set(Object.keys(base).concat(Object.keys(now))));
-    const diff = keys.filter((k) => base[k] !== now[k]);
-    check(`the managed edition's toasts, menus and pages (${keys.length - 1}) are byte-identical to the base tree's`, keys.length > 10 && diff.length === 0, diff.slice(0, 8));
+    const differs = keys.filter((k) => base[k] !== now[k]);
+    const diff = differs.filter((k) => {
+      const res = base.recs[k] && now.recs[k] ? S18().compare(base.recs[k], now.recs[k]) : null;
+      if (res) console.log(`NOTE managed-same: ${k}'s markup differs; record ${S18().line('managed-same', k, res)}`);
+      return !(res && res.ok);
+    });
+    check(`the managed edition's toasts, menus and pages (${keys.length - 1}) are byte-identical to the base tree's (a page's markup may differ only by phase 18's screen rules)`, keys.length > 10 && diff.length === 0, diff.slice(0, 8));
     check('staff, sponsor and investor each had a menu', ['staff', 'sponsor', 'investor'].every((r) => (now[r + ' menu'] || '').length > 0), { staff: now['staff menu'], investor: now['investor menu'] });
     check('no page error in the managed console', !now.errors, now.errors);
   } finally {

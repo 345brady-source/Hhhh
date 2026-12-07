@@ -271,12 +271,12 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         tot.paid += paid;
         tot.dist += dist;
         tot.unf += unf;
-        return `<tr><th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(NS.audit.settings(o).label)}${o.status === 'Raising' ? ' · raising' : o.exit && o.exit.basis === 'exited' ? ' · exited' : ''}</span></th><td class="num">${usdc(nav)}</td><td class="num">${holders}</td><td class="num">${usdc(paid)}</td><td class="num">${usdc(dist)}</td><td class="num">${unf ? usdc(unf) : '—'}</td></tr>`;
+        return `<tr><th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(NS.audit.settings(o).label)}${o.status === 'Raising' ? ' · raising' : o.exit && o.exit.basis === 'exited' ? ' · exited' : ''}</span></th><td class="num" data-label="Net assets">${usdc(nav)}</td><td class="num" data-label="Investors">${holders}</td><td class="num" data-label="Contributed">${usdc(paid)}</td><td class="num" data-label="Distributed and redeemed">${usdc(dist)}</td><td class="num" data-label="Unfunded">${unf ? usdc(unf) : '—'}</td></tr>`;
       })
       .join('');
     return panel(
       `Funds <span class="cs-count">Net asset value as of ${date(end)}</span>`,
-      `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Fund</th><th scope="col" class="num">Net assets</th><th scope="col" class="num">Investors</th><th scope="col" class="num">Contributed</th><th scope="col" class="num">Distributed and redeemed</th><th scope="col" class="num">Unfunded</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td class="num">${usdc(tot.nav)}</td><td class="num"></td><td class="num">${usdc(tot.paid)}</td><td class="num">${usdc(tot.dist)}</td><td class="num">${tot.unf ? usdc(tot.unf) : '—'}</td></tr></tfoot></table></div>`,
+      `<div class="tbl-scroll"><table class="cs-tbl cs-stack"><thead><tr><th scope="col">Fund</th><th scope="col" class="num">Net assets</th><th scope="col" class="num">Investors</th><th scope="col" class="num">Contributed</th><th scope="col" class="num">Distributed and redeemed</th><th scope="col" class="num">Unfunded</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td class="num" data-label="Net assets">${usdc(tot.nav)}</td><td class="num" data-label="Investors"></td><td class="num" data-label="Contributed">${usdc(tot.paid)}</td><td class="num" data-label="Distributed and redeemed">${usdc(tot.dist)}</td><td class="num" data-label="Unfunded">${tot.unf ? usdc(tot.unf) : '—'}</td></tr></tfoot></table></div>`,
       '<a class="cs-link" href="#console-audit">Audit schedules</a>'
     );
   }
@@ -443,13 +443,13 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         const x = NS.exitInfo(o);
         return `<tr>
           <th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(o.summary || '')}</span></th>
-          <td>${h(o.type)}</td>
-          <td class="nowrap">${date(o.closeDate)}</td>
-          <td class="num">${usd(raised(o.id))}</td>
-          <td class="num">${holdersCount(o.id)}</td>
-          <td>${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
-          <td>${h(x.value)}<span class="sub">${h(x.label)}</span></td>
-          <td>${badge('adj', o.status)}</td>
+          <td data-label="Type">${h(o.type)}</td>
+          <td class="nowrap" data-label="Closed">${date(o.closeDate)}</td>
+          <td class="num" data-label="Raised">${usd(raised(o.id))}</td>
+          <td class="num" data-label="Investors">${holdersCount(o.id)}</td>
+          <td data-label="Distributions">${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
+          <td data-label="Exit">${h(x.value)}<span class="sub">${h(x.label)}</span></td>
+          <td data-label="Status">${badge('adj', o.status)}</td>
         </tr>`;
       })
       .join('');
@@ -460,7 +460,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       ${panel(
         '',
         w.offerings.length
-          ? `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="tbl-scroll"><table class="cs-tbl cs-stack"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<p class="cs-muted">${canConfigure() ? 'No offerings yet. Add the first one to start inviting investors.' : (E.managed ? 'No offerings yet. Carrow &amp; Vale adds each offering for you.' : 'No offerings yet. An admin on your team adds each offering.')}</p>`
       )}${ik}`,
       'console-offerings'
@@ -1189,7 +1189,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
   /* ---------- Distributions and NACHA ---------- */
   function runsTable(runs, withFile) {
     const name = (id) => (W().offerings.find((o) => o.id === id) || {}).shortName || id;
-    return `<div class="tbl-scroll"><table class="cs-tbl${withFile ? ' cs-stack' : ''}"><thead><tr><th scope="col">Payment date</th><th scope="col">Offering</th><th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Investors</th><th scope="col">Status</th>${withFile ? '<th scope="col"><span class="sr-only">ACH file</span></th>' : ''}</tr></thead><tbody>${runs
+    return `<div class="tbl-scroll"><table class="cs-tbl cs-stack"><thead><tr><th scope="col">Payment date</th><th scope="col">Offering</th><th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Investors</th><th scope="col">Status</th>${withFile ? '<th scope="col"><span class="sr-only">ACH file</span></th>' : ''}</tr></thead><tbody>${runs
       .map((r) => {
         const n = NS.data.runRows(W(), r).filter((a) => a.cents > 0).length;
         const st = NS.data.runState(r, today());

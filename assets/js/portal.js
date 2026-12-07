@@ -769,7 +769,7 @@
         const reqs = myRequests(inv).length ? `<section class="sec">${sec('Your requests')}${requestsHTML(inv, null, true)}</section>` : '';
         const resume = setup ? `<div class="done-box"><p class="lede">Finish setting up your account. Your progress so far is saved.</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">Continue account setup</a></div>` : '';
         return shell(
-          `${head('')}<div class="hm-grid"><div class="hm-main">${resume}${NS.runHooks('investmentsTop', inv)}${reqs}${open}<p class="empty">${open ? 'You have no investments yet. Offerings open for investment are listed above.' : 'No investments are recorded for this account yet. Your investments will appear here once your subscription is accepted and funded.'}</p></div><aside class="hm-side">${overviewHTML()}</aside></div>`,
+          `${head('')}<div class="hm-grid"><div class="hm-main">${offerHTML(inv)}${resume}${NS.runHooks('investmentsTop', inv)}${reqs}${open}<p class="empty">${open ? 'You have no investments yet. Offerings open for investment are listed above.' : 'No investments are recorded for this account yet. Your investments will appear here once your subscription is accepted and funded.'}</p></div><aside class="hm-side">${overviewHTML()}</aside></div>`,
           'overview',
           { banner }
         );
@@ -779,7 +779,7 @@
         `${head(`As of ${date(todayIso(), 'long')}`)}
         <div class="hm-grid">
           <div class="hm-main">
-            ${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}
+            ${offerHTML(inv)}${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}
             ${portfolioHTML(v, x)}
             ${investmentsHTML(v, x)}
             ${updatesHTML(inv, v)}
@@ -1055,8 +1055,10 @@
     return `<div class="tbl-scroll"><table class="tbl tbl-mid tbl-stack tbl-docs">
       <thead><tr><th scope="col">Date</th><th scope="col">Document</th>${showOffering ? '<th scope="col">Investment</th>' : ''}<th scope="col">Type</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
       <tbody>${docs
-        .map(
-          (d) => `<tr><td class="nowrap td-meta">${date(d.date)}</td><td class="td-lead"><button class="link-btn doc-link" type="button" data-action="open-doc" data-id="${h(d.id)}">${h(d.title)}</button></td>${showOffering ? `<td class="td-meta td-sep">${h(name(d.offeringId))}</td>` : ''}<td class="td-meta td-sep">${h(d.cat)}</td><td class="num td-action"><button class="btn btn-small" type="button" data-action="open-doc" data-id="${h(d.id)}">View</button>${d.uploaded && NS.record ? NS.record.downloadButton(d) : ''}</td></tr>`
+        .map((d) =>
+          d.taxFormOnFile
+            ? `<tr><td class="nowrap td-meta">${d.date ? date(d.date) : '—'}</td><td class="td-lead">${h(d.title)}</td>${showOffering ? '<td class="td-meta td-sep"></td>' : ''}<td class="td-meta td-sep">${h(d.cat)}</td><td class="num td-action"></td></tr>`
+            : `<tr><td class="nowrap td-meta">${date(d.date)}</td><td class="td-lead"><button class="link-btn doc-link" type="button" data-action="open-doc" data-id="${h(d.id)}">${h(d.title)}</button></td>${showOffering ? `<td class="td-meta td-sep">${h(name(d.offeringId))}</td>` : ''}<td class="td-meta td-sep">${h(d.cat)}</td><td class="num td-action"><button class="btn btn-small" type="button" data-action="open-doc" data-id="${h(d.id)}">View</button>${d.uploaded && NS.record ? NS.record.downloadButton(d) : ''}</td></tr>`
         )
         .join('')}</tbody>
     </table></div>`;
@@ -1109,7 +1111,11 @@
   };
   /** Generated statements and reports plus files the manager published (operations.js). */
   function allDocs(v) {
-    const up = NS.ops ? NS.ops.docsFor(W(), v.investor).map((d) => ({ id: d.id, title: d.title, date: d.date, cat: d.cat, offeringId: d.offeringId, uploaded: true, fileName: d.fileName, type: d.type, size: d.size })) : [];
+    // Plan 15-09 (D-03, C-14, W-18): the co-investor sees the main investor's signed tax form only as on file.
+    const co = coViewer();
+    const up = NS.ops
+      ? NS.ops.docsFor(W(), v.investor).map((d) => (d.taxFormOnFile || (co && signedTaxDoc(d)) ? { taxFormOnFile: true, title: 'Tax form on file', date: d.taxFormOnFile ? '' : d.date, cat: 'Tax', offeringId: '' } : { id: d.id, title: d.title, date: d.date, cat: d.cat, offeringId: d.offeringId, uploaded: true, fileName: d.fileName, type: d.type, size: d.size }))
+      : [];
     return NS.investorDocs(W(), v)
       .concat(up)
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -1232,6 +1238,273 @@
     if (c.state !== 'returned') return '';
     return `<div class="iv-banner" role="status">${icon('alert')}<span>Your bank returned a payment on ${date(c.date)}. Update your bank account so it can be sent again.</span></div>`;
   }
+  /* ---------- Two-step sign-in and the password, as the investor sets them (plan 15-09: SE-03, D-30, C-03, W-10) ---------- */
+  // Served: the server's own state (GET /v1/auth/me) and routes; a change it asks the password again for opens 'Enter your
+  // password again' first. The preview: an investor who chose a password at the login step, on this device only
+  // (NS.signin.demo); a sample investor has no sign-in here, so nothing is offered. Never required in the preview.
+  const AC = { me: null, loading: false, pw: false, busy: false };
+  /** The co-investor of the account: the preview's choice, or a served part that carries the main investor's tax form as on file. */
+  function coViewer() {
+    if (!SELF()) return false; // the managed edition stays as it was
+    if (S().co) return true;
+    return SERVED() && (W().docs || []).some((d) => d && d.taxFormOnFile);
+  }
+  /** A document that is a signed tax form (a Tax document from a tax envelope), as investor-view.js names it. */
+  function signedTaxDoc(d) {
+    if (!d || !/^tax$/i.test(String(d.cat || '')) || !d.envelopeId) return false;
+    const e = (W().envelopes || []).find((x) => x && x.id === d.envelopeId);
+    return !e || e.kind === 'tax';
+  }
+  const demoOf = (inv) => (!SERVED() && NS.signin && inv && inv.demoAuth && inv.demoAuth.hash ? inv.demoAuth : null);
+  /** { can, on, required } for the viewer: can is false where the investor has no sign-in to protect. */
+  function twoStepOf(inv) {
+    if (SERVED()) {
+      const m = AC.me || (NS.session.me && NS.session.me()) || null;
+      const p = m && m.person;
+      if (!p || p.kind !== 'investor') return { can: false, on: false, required: false };
+      return { can: true, on: !!m.twoStep, required: !!(m.firm && m.firm.investorTwoStep) };
+    }
+    const a = demoOf(inv);
+    return a ? { can: true, on: !!a.key, required: false } : { can: false, on: false, required: false };
+  }
+  function signInRows(inv, row) {
+    if (coViewer() && !SERVED()) return '';
+    const st = twoStepOf(inv);
+    // A sample investor in the preview has no sign-in on this device: the rows say so, with nothing to press (orchestrator, 15-09).
+    if (!st.can && !SERVED() && NS.signin) return `${row('Two-step sign-in', 'Off')}${row('Password', '—')}`;
+    if (!st.can) return '';
+    const two = st.on
+      ? st.required
+        ? `On, required by ${h(T().shortName || T().name)}`
+        : 'On <button class="link-btn" type="button" data-action="ts-off">Turn off</button>'
+      : 'Off <button class="link-btn" type="button" data-action="ts-on">Turn on</button>';
+    return `${row('Two-step sign-in', two)}${row('Password', '<button class="link-btn" type="button" data-action="pw-open" aria-expanded="' + (AC.pw ? 'true' : 'false') + '">Change password</button>')}`;
+  }
+  /** A sample investor in the self-serve preview: no sign-in on this device (and not the co-investor's view). */
+  const sampleNoSignin = (inv) => !SERVED() && !!NS.signin && !coViewer() && !twoStepOf(inv).can;
+  function passwordForm(inv) {
+    if (!AC.pw || !twoStepOf(inv).can) return '';
+    return `<form class="auth-form pw-form" data-form="pw-change" novalidate>
+      <label class="field" for="pw-current"><span>Current password</span><input id="pw-current" type="password" autocomplete="current-password"></label>
+      <label class="field" for="pw-new"><span>New password</span><input id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-hint"><span class="hint" id="pw-hint">At least 15 characters</span></label>
+      <label class="field" for="pw-again"><span>Confirm new password</span><input id="pw-again" type="password" autocomplete="new-password"></label>
+      <p class="field-error" id="pw-error" role="alert" hidden></p>
+      <div class="ob-actions"><button class="btn" type="button" data-action="pw-cancel">Cancel</button><button class="btn btn-primary" type="submit"${AC.busy ? ' disabled' : ''}>Change password</button></div>
+    </form>`;
+  }
+  /** Served: the person's sign-in state again (after a change). */
+  function loadMe() {
+    if (!SERVED() || AC.loading) return Promise.resolve();
+    AC.loading = true;
+    return NS.session.api('GET', '/v1/auth/me').then(
+      (m) => {
+        AC.loading = false;
+        AC.me = m;
+        if (NS.app.state.route === 'account' || NS.app.state.route === 'overview') NS.app.render();
+      },
+      () => {
+        AC.loading = false;
+      }
+    );
+  }
+  /** A served call the server may ask the password again for: the password, then the same call once more. */
+  async function withFresh(fn) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e.status === 401 && e.code === 'fresh' && (await NS.session.confirmPassword())) return fn();
+      throw e;
+    }
+  }
+  NS.actions['pw-open'] = () => {
+    AC.pw = !AC.pw;
+    NS.app.render();
+    const f = document.getElementById('pw-current');
+    if (f) f.focus();
+  };
+  NS.actions['pw-cancel'] = () => {
+    AC.pw = false;
+    NS.app.render();
+  };
+  NS.forms['pw-change'] = async (form) => {
+    const inv = viewer();
+    const err = (m) => {
+      const n = document.getElementById('pw-error');
+      if (!n) return U.toast(m);
+      n.textContent = m;
+      n.hidden = false;
+    };
+    const cur = form.querySelector('#pw-current').value;
+    const next = form.querySelector('#pw-new').value;
+    const again = form.querySelector('#pw-again').value;
+    if (!cur || !next || !again) return err('Fill in every field.');
+    if (next !== again) return err('The two passwords are not the same.');
+    if (Array.from(String(next).normalize('NFKC')).length < 15) return err('Use at least 15 characters.');
+    const common = NS.signin && NS.signin.common ? NS.signin.common.problem(next) : '';
+    if (common) return err(common);
+    AC.busy = true;
+    try {
+      if (SERVED()) await NS.session.api('POST', '/v1/auth/password', { current: cur, next });
+      else await NS.signin.demo.changePassword(inv, cur, next);
+    } catch (e) {
+      AC.busy = false;
+      return err(e.message);
+    } finally {
+      AC.busy = false;
+    }
+    AC.pw = false;
+    NS.app.render();
+    U.toast('Your new password is saved.');
+  };
+  NS.actions['ts-on'] = () => NS.investorTwoStep.start('account');
+  NS.actions['ts-off'] = async () => {
+    const inv = viewer();
+    if (SERVED()) {
+      try {
+        await withFresh(() => NS.session.api('POST', '/v1/auth/two-step/off', {}));
+      } catch (e) {
+        return U.toast(e.message);
+      }
+      AC.me = null;
+      return loadMe();
+    }
+    const a = demoOf(inv);
+    if (!a) return;
+    inv.demoAuth = Object.assign({}, a, { key: '', lastStep: -1, recovery: [] });
+    NS.app.save(true);
+    NS.app.render();
+  };
+
+  /* The set-up screen: the key to type into the authenticator app, the code, then the recovery codes shown once. */
+  const TS = { back: '', key: '', codes: null, busy: false, loading: false, err: '' };
+  NS.views['two-step'] = {
+    standalone: true,
+    title: 'Two-step sign-in',
+    render() {
+      const t = siFirm();
+      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${t ? B.lockup(t) : ''}</span></div></header>`;
+      const out = `<p class="auth-links"><a class="link-btn" href="#${h(TS.back || 'account')}">Cancel</a></p>`;
+      const demo = SERVED() ? '' : '<p class="meta">Demo: sign-in and two-step codes are checked on this device only.</p>';
+      let inner;
+      if (TS.codes) {
+        inner = `<h1>Save your recovery codes</h1>${demo}
+          <ul class="sg-codes" id="ts-codes">${TS.codes.map((c) => `<li>${h(c)}</li>`).join('')}</ul>
+          <div class="ob-actions"><button class="btn" type="button" data-action="ts-copy">Copy</button><button class="btn btn-primary" type="button" data-action="ts-done">I have saved them</button></div>`;
+      } else if (!TS.key) {
+        inner = `<h1>Two-step sign-in</h1>${demo}${TS.err ? `<p class="field-error" role="alert">${h(TS.err)}</p>` : '<p class="cs-loading">Loading…</p>'}${out}`;
+      } else {
+        inner = `<form class="auth-form" data-form="ts-confirm" novalidate>
+          <h1>Two-step sign-in</h1>${demo}
+          <ol class="sg-steps">
+            <li>1. Open your authenticator app.</li>
+            <li>2. Add an account and type this key: <code class="sg-key" id="ts-key">${h(TS.key)}</code></li>
+            <li>3. Enter the 6-digit code the app shows.</li>
+          </ol>
+          <label class="field" for="ts-code"><span>6-digit code</span><input id="ts-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+          <p class="field-error" id="ts-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit"${TS.busy ? ' disabled' : ''}>Turn on two-step sign-in</button>
+          ${out}
+        </form>`;
+      }
+      return `<div class="pt pt-auth">${head}<main class="pt-main" id="main" tabindex="-1"><div class="auth"><div class="auth-card">${inner}</div></div></main></div>`;
+    },
+    after() {
+      if (TS.key || TS.codes || TS.loading || TS.err) return;
+      TS.loading = true;
+      const inv = W() ? viewer() : null;
+      const go = SERVED() ? withFresh(() => NS.session.api('POST', '/v1/auth/two-step/start', {})) : NS.signin.demo.startSetup(inv);
+      go.then(
+        (r) => {
+          TS.loading = false;
+          TS.key = r.key;
+          NS.app.render();
+        },
+        (e) => {
+          TS.loading = false;
+          TS.err = e.message;
+          NS.app.render();
+        }
+      );
+    }
+  };
+  NS.forms['ts-confirm'] = async () => {
+    const code = String((document.getElementById('ts-code') || {}).value || '').replace(/\s+/g, '');
+    const err = (m) => {
+      const n = document.getElementById('ts-error');
+      if (!n) return U.toast(m);
+      n.textContent = m;
+      n.hidden = false;
+    };
+    if (!code) return err('Fill in every field.');
+    TS.busy = true;
+    try {
+      const r = SERVED() ? await NS.session.api('POST', '/v1/auth/two-step/confirm', { code }) : await NS.signin.demo.confirm(viewer(), code);
+      TS.codes = r.recoveryCodes || [];
+      TS.key = '';
+    } catch (e) {
+      TS.busy = false;
+      if (e.code === 'start') {
+        TS.key = '';
+        TS.loading = false;
+      }
+      return err(e.message);
+    }
+    TS.busy = false;
+    NS.app.render();
+  };
+  NS.actions['ts-copy'] = () => {
+    const el = document.getElementById('ts-codes');
+    if (el && TS.codes) U.copy(TS.codes.join('\n'), el);
+  };
+  NS.actions['ts-done'] = () => {
+    const back = TS.back || 'account';
+    Object.assign(TS, { back: '', key: '', codes: null, busy: false, loading: false, err: '' });
+    AC.me = null;
+    // Served with the workspace open: the session again (the server gave this page a new one), then the page it came from.
+    if (SERVED() && W()) {
+      NS.session.start().then(
+        () => NS.app.setClient(NS.session.workspaceId(), back),
+        () => NS.app.go('sign-in')
+      );
+      return;
+    }
+    NS.app.go(back);
+  };
+  NS.investorTwoStep = {
+    /** Opens the set-up; back is the route to return to after the recovery codes. */
+    start(back) {
+      Object.assign(TS, { back: back || 'account', key: '', codes: null, busy: false, loading: false, err: '' });
+      NS.app.go('two-step');
+    }
+  };
+
+  /** The once-only offer on Home: after a sign-in without two-step, until the investor turns it on or says not now (this device). */
+  const offerKey = (inv) => 'twostep-offer:' + inv.id;
+  function offerHTML(inv) {
+    if (!inv || coViewer()) return '';
+    const st = twoStepOf(inv);
+    if (!st.can || st.on) return '';
+    if (!SERVED() && !signedHere[inv.id]) return '';
+    let said = null;
+    try {
+      said = NS.store.get(offerKey(inv), null);
+    } catch (e) {
+      said = null;
+    }
+    if (said) return '';
+    return `<div class="done-box ts-offer" role="region" aria-label="Two-step sign-in"><p class="lede">Protect your account with two-step sign-in.</p><div class="ob-actions"><button class="btn" type="button" data-action="ts-later">Not now</button><button class="btn btn-primary" type="button" data-action="ts-on">Turn on</button></div></div>`;
+  }
+  NS.actions['ts-later'] = () => {
+    const inv = viewer();
+    try {
+      if (inv) NS.store.set(offerKey(inv), 'not-now');
+    } catch (e) {
+      /* a preference only */
+    }
+    NS.app.render();
+  };
+  NS.portalSignin = { offerHTML, loadMe };
+
   NS.views.account = {
     mode: 'portal',
     render() {
@@ -1273,7 +1546,7 @@
         </div>
         <div class="cols">
           <section class="sec">${sec('Tax and accreditation')}<dl class="terms">
-            ${row('Tax form', `${!inv.taxForm ? 'Not provided' : NS.inviteFlow.taxOnFile(inv) ? `${h(inv.taxForm)} on file` : `${h(inv.taxForm)} not signed`}${taxAsk ? ` <a class="link-btn" href="${h(taxAsk)}">Complete your tax form</a>` : ''}`)}
+            ${row('Tax form', coViewer() ? (NS.inviteFlow.taxOnFile(inv) ? 'Tax form on file' : 'Not provided') : `${!inv.taxForm ? 'Not provided' : NS.inviteFlow.taxOnFile(inv) ? `${h(inv.taxForm)} on file` : `${h(inv.taxForm)} not signed`}${taxAsk ? ` <a class="link-btn" href="${h(taxAsk)}">Complete your tax form</a>` : ''}`)}
             ${row('Taxpayer ID', inv.tinLast4 ? `ending ${h(inv.tinLast4)}` : 'Not provided')}
             ${row('Accreditation', (() => {
               const IVN = NS.integrations;
@@ -1289,15 +1562,19 @@
           </dl></section>
           <section class="sec">${sec('Sign-in and delivery')}<dl class="terms">
             ${row('Electronic delivery', inv.edelivery ? 'Consented. Documents are delivered to this portal.' : 'Paper delivery')}
-            ${row('Two-step verification', 'On')}
+            ${SELF() ? signInRows(inv, row) : row('Two-step verification', 'On')}
             ${row('Activated', inv.onboarding.completed ? date(inv.onboarding.completed) : '—')}
-          </dl></section>
+          </dl>${SELF() ? passwordForm(inv) : ''}${SELF() && sampleNoSignin(inv) ? `<p class="meta">${DEMO_SIGNIN}</p>` : ''}</section>
         </div>
         ${SELF() ? emailPrefsHTML(inv) : ''}
         ${appearanceHTML()}`,
         'account'
       );
     }
+  };
+  NS.views.account.after = () => {
+    if (SERVED() && !AC.me) loadMe();
+    if (AC.pw && NS.signin && NS.signin.common) NS.signin.common.load();
   };
   NS.actions['update-bank'] = () => NS.startOnboarding(viewer().id, 'bank');
 
@@ -1381,15 +1658,45 @@
     U.toast(`Appearance set to ${el.value === 'system' ? 'match this device' : el.value}`);
   };
 
-  /* ---------- Sign-in ---------- */
-  NS.views['sign-in'] = {
-    mode: 'portal',
-    render() {
-      const t = T();
-      const inv = viewer();
-      const pending = W().investors.find((x) => x.onboarding.status !== 'complete');
-      const art = B.safeImage((t.home || {}).hero);
-      return `<div class="pt pt-auth">
+  /* ---------- Sign-in (plan 15-09: SE-03, SE-04, SE-13, W-08) ---------- */
+  // On a page the integration server serves the password (and the code, or the set-up the firm requires) is checked by the
+  // server, through signin.js's investor screens; the page shows the firm from GET /v1/workspace/brand before anyone signs
+  // in. In the preview an investor who chose a password at the login step is checked on this device (NS.signin.demo); a
+  // sample investor signs in with any password, and the page says so. Nothing is ever prefilled in the password.
+  const SERVED = () => !!(NS.session && NS.session.on);
+  const DEMO_SIGNIN = 'Demo: sample investors sign in with any password here; a live portal checks it on its server.';
+  const SI = { tenant: '', brand: null, brandFor: '', loading: false, code: '', busy: false, leaving: false };
+  /** The firm this sign-in page is for: the page's ?tenant=, else the workspace last shown. */
+  function siTenant() {
+    let q = '';
+    try {
+      q = new URLSearchParams(location.search).get('tenant') || '';
+    } catch (e) {
+      q = '';
+    }
+    return q || SI.tenant || (W() ? W().tenant.id : '') || '';
+  }
+  /** The firm as the sign-in page shows it: the workspace in memory, else the brand the server gave. */
+  function siFirm() {
+    if (W()) return W().tenant;
+    if (!SI.brand) return null;
+    return Object.assign({}, NS.TENANT_TEMPLATE, SI.brand, { signin: Object.assign({}, NS.TENANT_TEMPLATE.signin, SI.brand.signin), support: Object.assign({}, SI.brand.support), home: {} });
+  }
+  function siError(msg) {
+    const n = document.getElementById('si-error');
+    if (!n) return U.toast(msg);
+    n.textContent = msg;
+    n.hidden = false;
+  }
+  /** Signed in here (the preview's demo, this tab only): the once-only two-step offer reads it. */
+  const signedHere = {};
+  /** The managed edition's sign-in page, as it was (plan 15-09 changes the self-serve edition only; index.html stays the same). */
+  function managedSignIn() {
+    const t = T();
+    const inv = viewer();
+    const pending = W().investors.find((x) => x.onboarding.status !== 'complete');
+    const art = B.safeImage((t.home || {}).hero);
+    return `<div class="pt pt-auth">
         <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${askEntry(t)}</div></header>
         <main class="pt-main" id="main" tabindex="-1"><div class="auth has-art">
           <div class="auth-card">
@@ -1410,25 +1717,201 @@
         </div></main>
         ${footer()}
       </div>`;
+  }
+  NS.views['sign-in'] = {
+    mode: 'portal',
+    // Served: the page opens before any session (signin.js lets a standalone page through), with no workspace in memory.
+    standalone: SERVED(),
+    title: 'Sign in',
+    render() {
+      if (!SELF()) return managedSignIn();
+      const t = siFirm();
+      const served = SERVED();
+      const inv = !served && W() ? viewer() : null;
+      const pending = !served && W() ? W().investors.find((x) => x.onboarding.status !== 'complete') : null;
+      const art = t ? B.safeImage((t.home || {}).hero) : '';
+      const demo = !served && !(inv && inv.demoAuth && inv.demoAuth.hash) ? `<p class="meta si-demo">${DEMO_SIGNIN}</p>` : '';
+      const sup = t ? t.support || {} : {};
+      if (SI.code && !served) {
+        return `<div class="pt pt-auth">
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${t ? B.lockup(t) : ''}</span></div></header>
+        <main class="pt-main" id="main" tabindex="-1"><div class="auth"><div class="auth-card">
+          <form class="auth-form" data-form="si-code" novalidate>
+            <h1>Two-step sign-in</h1>
+            <p class="lede">Enter the 6-digit code from your authenticator app.</p>
+            <label class="field" for="si-code"><span>6-digit code</span><input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+            <p class="field-error" id="si-error" role="alert" hidden></p>
+            <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+            <div class="auth-links"><button class="link-btn" type="button" data-action="si-restart">Back to sign-in</button></div>
+          </form></div></div></main>
+        ${W() ? footer() : ''}
+      </div>`;
+      }
+      return `<div class="pt pt-auth">
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${t ? B.lockup(t) : ''}</span>${t ? askEntry(t) : ''}</div></header>
+        <main class="pt-main" id="main" tabindex="-1"><div class="auth has-art">
+          <div class="auth-card">
+          <form class="auth-form" data-form="sign-in" novalidate>
+            <h1>${t ? h(t.signin.headline || t.portalName) : ''}</h1>
+            ${t && t.signin.sub ? `<p class="lede">${h(t.signin.sub)}</p>` : ''}
+            ${demo}
+            <label class="field" for="si-email"><span>Email</span><input id="si-email" name="email" type="email" autocomplete="username" value="${inv ? h(inv.email) : ''}"></label>
+            <label class="field" for="si-pass"><span>Password</span><input id="si-pass" name="password" type="password" autocomplete="current-password"></label>
+            <p class="field-error" id="si-error" role="alert" hidden>Enter your email address and password.</p>
+            <button class="btn btn-primary btn-block" type="submit"${SI.busy || SI.leaving ? ' disabled' : ''}>Sign in</button>
+            <div class="auth-links"><button class="link-btn" type="button" data-action="forgot">Forgot your password?</button>${
+              pending ? `<button class="link-btn" type="button" data-action="activate" data-id="${h(pending.id)}">First time here? Activate your account</button>` : ''
+            }</div>
+          </form>
+          <aside class="auth-help"><h2>Need help signing in?</h2>${[sup.team, sup.phone, sup.email, sup.hours].filter(Boolean).map((x) => `<p>${h(x)}</p>`).join('')}</aside>
+          </div>
+          <div class="auth-art" aria-hidden="true">${art ? `<img src="${art}" alt="">` : '<canvas class="auth-engrave" aria-hidden="true"></canvas>'}</div>
+        </div></main>
+        ${W() ? footer() : ''}
+      </div>`;
     },
     after() {
       // Decoration only: the engraved ground is drawn once the page is in place (engrave.js).
       const c = document.querySelector('.auth-engrave');
-      if (c && NS.engrave) NS.engrave(c, T().id || T().name);
+      const t = siFirm();
+      if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
+      if (!SERVED()) return;
+      // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
+      if (NS.session.person() && !SI.leaving) {
+        SI.tenant = siTenant();
+        SI.leaving = true; // the form waits until the session has ended
+        const btn = document.querySelector('form[data-form="sign-in"] button[type=submit]');
+        if (btn) btn.disabled = true;
+        NS.session
+          .api('POST', '/v1/auth/signout', {})
+          .catch(() => {})
+          .then(() => NS.session.start())
+          .catch(() => {})
+          .then(() => {
+            SI.leaving = false;
+            AC.me = null;
+            NS.app.setClient(null, 'sign-in');
+          });
+        return;
+      }
+      const id = siTenant();
+      if (!W() && SI.brand && SI.brandFor === id) B.apply(siFirm());
+      if (id && !SI.loading && (!SI.brand || SI.brandFor !== id)) {
+        SI.loading = true;
+        NS.session.api('GET', '/v1/workspace/brand?workspace=' + encodeURIComponent(id)).then(
+          (b) => {
+            SI.loading = false;
+            SI.brand = b;
+            SI.brandFor = id;
+            SI.tenant = id;
+            const t = siFirm();
+            if (t && !W()) B.apply(t);
+            if (NS.app.state.route === 'sign-in') NS.app.render();
+          },
+          () => {
+            SI.loading = false;
+            SI.brandFor = id;
+          }
+        );
+      }
     }
   };
-  NS.forms['sign-in'] = (f) => {
-    const ok = f.email.value.trim() && f.password.value;
-    document.getElementById('si-error').hidden = !!ok;
-    if (!ok) return;
-    const inv = W().investors.find((x) => x.email.toLowerCase() === f.email.value.trim().toLowerCase());
-    if (inv) S().viewer = inv.id;
+  /** Served: the server checks the password; then the code, the set-up the firm requires, or the investor's own portal. */
+  async function servedSignIn(email, password) {
+    const ws = siTenant();
+    SI.busy = true;
+    let r = null;
+    try {
+      r = await NS.session.api('POST', '/v1/auth/signin', ws ? { email, password, workspace: ws } : { email, password });
+    } catch (e) {
+      SI.busy = false;
+      const b = document.querySelector('form[data-form="sign-in"] button[type=submit]');
+      if (b) b.disabled = false;
+      return siError(e.message);
+    }
+    SI.busy = false;
+    const s = await NS.session.start();
+    NS.app.state.role = NS.session.role();
+    const stage = s.stage || r.stage;
+    if (stage === 'code') return NS.signin.code('investor');
+    if (stage === 'setup') return NS.signin.setup('investor');
+    if (s.ws) NS.app.setClient(NS.session.workspaceId(), 'overview');
+    else NS.app.render();
+  }
+  /** The preview: an investor with a sign-in on this device is checked here; a sample investor gets in with any password. */
+  async function previewSignIn(email, password) {
+    const inv = W().investors.find((x) => String(x.email || '').toLowerCase() === email.toLowerCase());
+    if (inv && inv.demoAuth && inv.demoAuth.hash && NS.signin) {
+      try {
+        await NS.signin.demo.signIn(inv, password);
+      } catch (e) {
+        return siError(e.message);
+      }
+      if (inv.demoAuth.key) {
+        SI.code = inv.id;
+        NS.app.render();
+        const c = document.getElementById('si-code');
+        if (c) c.focus();
+        return;
+      }
+    }
+    enterPortal(inv);
+  }
+  function enterPortal(inv) {
+    S().co = false;
+    if (inv) {
+      S().viewer = inv.id;
+      signedHere[inv.id] = true;
+    }
     if (inv && inv.onboarding.status !== 'complete') NS.startOnboarding(inv.id);
     else NS.app.go('overview');
+  }
+  NS.forms['sign-in'] = (f) => {
+    if (!SELF()) {
+      const ok = f.email.value.trim() && f.password.value;
+      document.getElementById('si-error').hidden = !!ok;
+      if (!ok) return;
+      const inv = W().investors.find((x) => x.email.toLowerCase() === f.email.value.trim().toLowerCase());
+      if (inv) S().viewer = inv.id;
+      if (inv && inv.onboarding.status !== 'complete') NS.startOnboarding(inv.id);
+      else NS.app.go('overview');
+      return;
+    }
+    const email = f.email.value.trim();
+    const password = f.password.value;
+    const ok = email && password;
+    document.getElementById('si-error').hidden = !!ok;
+    if (!ok) return siError('Enter your email address and password.');
+    if (SERVED()) return SI.leaving ? null : servedSignIn(email, password);
+    return previewSignIn(email, password);
   };
-  // Self-serve (plan 13-08, EM-12, C-03): no reset email is sent until sign-in accounts are on the server.
-  NS.actions.forgot = () =>
+  NS.forms['si-code'] = async () => {
+    const inv = W() && W().investors.find((x) => x.id === SI.code);
+    const code = String((document.getElementById('si-code') || {}).value || '').replace(/\s+/g, '');
+    if (!inv || !code) return siError('Fill in every field.');
+    try {
+      await NS.signin.demo.check(inv, code);
+    } catch (e) {
+      return siError(e.message);
+    }
+    SI.code = '';
+    enterPortal(inv);
+  };
+  NS.actions['si-restart'] = () => {
+    SI.code = '';
+    NS.app.render();
+  };
+  // Served: the firm's own request page (signin.js, investor audience). The preview keeps 13-08's sentence (no email is sent).
+  NS.actions.forgot = () => {
+    if (SERVED() && NS.signin) {
+      SI.tenant = siTenant();
+      if (SI.tenant) NS.app.state.clientId = SI.tenant; // the request names the firm (signin.js reset-request)
+      NS.signin.code('investor'); // sets the investor audience; the next line replaces the route at once
+      NS.app.go('reset');
+      return;
+    }
     U.toast(SELF() ? `Password reset email ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}. If you cannot sign in, contact ${T().support.team || T().name}.` : 'A password reset link would be emailed to the address on file.');
+  };
   NS.actions.activate = (el) => NS.startOnboarding(el.getAttribute('data-id'));
 
   /* ---------- Stop invitations to new offerings (plan 13-08, EM-11, C-02 "To be confirmed with counsel") ---------- */

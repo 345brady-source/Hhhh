@@ -1003,7 +1003,8 @@ export function createAuth({ env = {}, store, vault, now = () => Date.now(), cli
       const token = randomBytes(32).toString('base64url');
       const until = iso(now() + RESET_MS);
       people.update(p.id, { reset: { hash: sha256(token), until, tries: 0 } }); // any earlier link stops working
-      const link = `${publicUrl}/#reset-${token}`;
+      // An investor's link opens the firm's own portal page (plan 15-09): the new-password page shows the firm, not the platform.
+      const link = audienceOf(p) === 'investor' ? `${publicUrl}/?tenant=${encodeURIComponent(p.workspace)}#reset-${token}` : `${publicUrl}/#reset-${token}`;
       const r = recipientOf(p);
       later(() => mailOne(r, 'password_reset', { variant: r.audience, person: { name: r.name }, link, expiresAt: until }, link));
     }
