@@ -1049,6 +1049,42 @@ const SETUP = {
     await route(W, 'console-requests', 700);
     if (!(await W.fr.locator(`#red-pay [data-action="red-again"][data-id="${c.red}"]`).count())) throw new Error('the downloaded redemption file offers no Build again');
   },
+  // a message the firm sends from the console's Messages (typed and Send, as messages-flow sends one): in the preview the
+  // investor's email notice is simulated, nothing leaves the page, and the line under it offers 'See the email'
+  messageMail: async (W, c) => {
+    await asRole(W, 'admin');
+    await ev(W, async () => {
+      const NS = window.CVPortal;
+      if (NS.inbox && NS.inbox.ready) await NS.inbox.ready;
+      NS.state.ui.msg = null;
+    });
+    if (!c.thread) c.thread = await T.ws(W.fr, (w, inv, NS) => NS.inbox.threadFor(w, { kind: 'investor', id: inv }, '').id, c.inv);
+    await route(W, 'console-messages', 700);
+    if (!(await press(W, `[data-action="msg-open"][data-id="${c.thread}"]`))) throw new Error('no conversation to open');
+    await W.fr.fill('#msg-body', 'The capital account statements are on the Documents page.');
+    if (!(await press(W, '[data-action="msg-send"]', { wait: 900 }))) throw new Error('no Send');
+    if (!(await W.fr.locator('[data-action="msg-see-mail"]').count())) throw new Error('no See the email after the message was sent');
+  },
+  // a prospect invited from the console's Data room (the invite form filled as dataroom-flow fills it, and Invite): in
+  // the preview the invitation email is simulated, and the line under it offers 'See the email'
+  roomInviteMail: async (W, c) => {
+    if (!c.room) await SETUP.roomDoc(W, c);
+    await asRole(W, 'admin');
+    await route(W, 'console-dataroom', 700);
+    if (!(await W.fr.locator('.dr-room').count())) await press(W, `[data-action="dr-room"][data-id="${c.room}"]`);
+    if (!(await W.fr.locator('#dr-p-name').count())) await press(W, '[data-action="dr-invite-form"]');
+    await W.fr.waitForSelector('#dr-p-name', { timeout: 10000 });
+    await W.fr.fill('#dr-p-name', 'Prospect Two');
+    await W.fr.fill('#dr-p-email', 'prospect.two@example.com');
+    if (await W.fr.locator('#dr-p-how').count()) {
+      await W.fr.selectOption('#dr-p-how', 'relationship');
+      await W.fr.fill('#dr-p-since', '2024-03-01');
+      await W.fr.setChecked('#dr-p-enough', true);
+    }
+    await W.fr.waitForTimeout(200);
+    if (!(await press(W, '[data-action="dr-invite"]', { wait: 900 }))) throw new Error('no Invite');
+    if (!(await W.fr.locator('[data-action="dr-see-mail"]').count())) throw new Error('no See the email after the invitation');
+  },
   // closing-flow preview's state: a portal signed up on this device and its Owner enrolled with two-step (the code worked
   // out in the page from the key it shows, on the page's clock): the console, with the Owner's section 'Your portal'
   ownerPortal: async (W) => {

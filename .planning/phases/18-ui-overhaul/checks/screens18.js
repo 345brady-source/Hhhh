@@ -318,7 +318,7 @@ function line(part, key, res) {
 
 /* ---------- the dialogs ---------- */
 /*
- * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e; same-screens.js compares the rows with `grep -o "U.dialog("` at run
+ * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e, 50 at 42989bce; same-screens.js compares the rows with `grep -o "U.dialog("` at run
  * time, per file, so a dialog added later fails the dialogs parts until it has a row). file: the script; nth: which call in
  * that file, in file order (line: where it stood at d36521b; the run prints today's line); what: the dialog; editions: the
  * pages it is recorded on ('diy' = diy.html, 'managed' = index.html), both where its opener exists on index.html; role: the
@@ -376,15 +376,19 @@ const DIALOGS = [
   D('ach-ui.js', 3, 405, 'Pay by check (a returned payment under Owed again)', ['diy'], 'returnedLine', [{ route: 'console-distributions' }, { press: '#ar-owed [data-action="ar-repay-check"]' }]),
   D('ach-ui.js', 2, 371, 'Reject the bank change (a change waiting for an admin)', ['diy'], 'bankChange', [{ route: 'console-distributions' }, { press: '#ar-pending [data-action="ar-noc-no"][data-id="{nocInv}"]' }]),
   D('dataroom-ui.js', 3, 1333, 'A data room document (the prospect\'s room page, Open as this prospect)', ['diy'], 'roomDoc', [{ route: 'console-dataroom' }, { press: '[data-action="dr-room"][data-id="{room}"]' }, { press: '[data-action="dr-as"][data-id="{prospect}"]' }, { press: '[data-action="dr-doc-open"][data-id="{roomDoc}"]' }]),
-  D('inbox-ui.js', 1, 571, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
-  D('inbox-ui.js', 2, 578, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
+  D('inbox-ui.js', 2, 908, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
+  D('inbox-ui.js', 3, 915, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
+  // rows added at 42989bce (line: where it stands there), placed after the rows whose state they build on: the preview's simulated emails of 14-09 and 14-12
+  D('dataroom-ui.js', 1, 131, 'See the email (the simulated invitation of a prospect, the console\'s Data room)', ['diy'], 'roomInviteMail', [{ press: '[data-action="dr-see-mail"]' }]),
+  D('inbox-ui.js', 1, 699, 'See the email (the simulated notice of a message the firm sent, the console\'s Messages)', ['diy'], 'messageMail', [{ press: '[data-action="msg-see-mail"]' }]),
   D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
   D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
   D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }]),
   // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
   // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
   { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
-  { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } }
+  { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } },
+  { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
 module.exports = { normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
