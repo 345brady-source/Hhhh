@@ -21,7 +21,7 @@ Not done until the owner has checked it (human check below). Research, not legal
 
 ## Failures and blockers first
 
-- **Task 3's verify (the full phase-8 gate) was not run.** Orchestrator's order for this build: no full reference gate. It cannot reach `GATE_EXIT=0` on this machine in any case: the steps TWO PERSONS, AGREEMENT NAME and the owner MEASURE need `real-agreement/agreement.pdf` — **missing owner file**. The gate line it greps for, `FREE METHODS: PASS (parts run: 8)`, was produced by running the check directly (below).
+- **Task 3's verify (the full phase-8 gate) was not run**, per the orchestrator's order for this build (no full reference gate; one full gate on the merged tree). The orchestrator later reported that the owner's agreement is on origin/reader-data, so the gate can run there. The gate line it greps for, `FREE METHODS: PASS (parts run: 8)`, was produced by running the check directly (below).
 - **Task 3 acceptance "git diff --stat shows only this plan's four files" fails**: `assets/js/console.js` is also changed (4 lines). See deviation 1. The orchestrator decides whether to keep it.
 - **One commit for all three tasks**, not one per task: the code for the three tasks was written together before the check was split into parts. RED was still run first against the base commit for every part (red.txt, red2.txt, red3.txt below), but red2 and red3 ran against the base, not against Task 1's and Task 2's commits.
 
@@ -50,7 +50,14 @@ FREE METHODS: PASS (parts run: 8)
 (173 PASS lines, 0 FAIL.) Regression guards run on the same commit (phase-8 checks, nothing published in them):
 ```
 REVERIFY: PASS (parts run: 9)
-P8_OTHERS_PLACEHOLDER
+AML RECORD: PASS (parts run: 7)
+MONITORING: PASS (parts run: 9)
+PACKAGE CONSOLE: PASS (parts run: 7)
+PACKAGE FLOW: PASS (parts run: 10)
+PACKAGE INVITE: PASS (parts run: 12)
+PACKAGE NAMES: PASS (parts run: 4)
+PACKAGE PANEL: PASS (parts run: 7)
+SMALL FIXES: PASS (parts run: 2)
 ```
 
 RED (the check against base commit 007ea0c2, in a temporary worktree, deleted after):
