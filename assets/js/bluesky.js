@@ -35,19 +35,26 @@
   const isCents = (v) => Number.isInteger(v) && v >= 0;
 
   /* ---------- The table's rule ---------- */
+  /** What a fee is worked out on: the offering's total, the amount sold in the state, or the amount offered in the state (not held). */
+  const BASES = ['offered', 'soldInState', 'stateOffering'];
   function feeProblem(fee) {
     if (!fee || typeof fee !== 'object') return 'no fee';
-    if (fee.kind === 'fixed') return isCents(fee.cents) ? '' : 'a fixed fee in whole cents';
+    if (fee.kind === 'fixed') {
+      if (!isCents(fee.cents)) return 'a fixed fee in whole cents';
+      if (fee.parts === undefined) return '';
+      return Array.isArray(fee.parts) && fee.parts.length && fee.parts.every(isCents) && fee.parts.reduce((a, c) => a + c, 0) === fee.cents ? '' : 'a fixed fee\'s parts are whole cents adding up to it';
+    }
     if (fee.kind === 'tiered') {
       const tiers = Array.isArray(fee.tiers) ? fee.tiers : [];
-      if (fee.basis !== 'offered' && fee.basis !== 'soldInState') return 'a tiered fee names its basis';
+      if (BASES.indexOf(fee.basis) < 0) return 'a tiered fee names its basis';
       if (!tiers.length || !tiers.every((t) => t && isCents(t.cents) && (t.upTo === null || (typeof t.upTo === 'number' && t.upTo >= 0)))) return 'every tier has whole cents and an upper limit (null for the last)';
       return tiers[tiers.length - 1].upTo === null ? '' : 'the last tier has no upper limit';
     }
-    if (fee.kind === 'percent') {
-      if (fee.basis !== 'offered' && fee.basis !== 'soldInState') return 'a percent fee names its basis';
+    if (fee.kind === 'percent' || fee.kind === 'fixedPlusPercent') {
+      if (BASES.indexOf(fee.basis) < 0) return 'a percent fee names its basis';
       if (!(typeof fee.rate === 'number' && fee.rate >= 0 && fee.rate < 1)) return 'a percent fee has a rate between 0 and 1';
-      return [fee.minCents, fee.maxCents].every((c) => c === null || c === undefined || isCents(c)) ? '' : 'a percent fee\'s minimum and maximum are whole cents';
+      if (fee.kind === 'fixedPlusPercent' && !isCents(fee.cents)) return 'a fixed-plus-percent fee has its fixed part in whole cents';
+      return [fee.minCents, fee.maxCents, fee.maxRateCents].every((c) => c === null || c === undefined || isCents(c)) ? '' : 'a percent fee\'s minimum and maximum are whole cents';
     }
     return 'an unknown kind of fee';
   }
@@ -85,12 +92,15 @@
   const nameOf = (code) => (NS && NS.blueskyData && NS.blueskyData.table[code] && NS.blueskyData.table[code].name) || (NS && NS.filings && NS.filings.stateName(code)) || code;
   /**
    * A fee's amount for a state, or null when it cannot be worked out from what the table and the facts give: a fee on the
-   * amount offered of an Indefinite offering, or any amount of an offering in another currency.
+   * amount offered of an Indefinite offering, any amount of an offering in another currency, or a fee on the amount offered
+   * in the state (stateOffering), which the portal does not hold.
+   * fixedPlusPercent: the fixed part plus the rate on the basis (the rate's part at most maxRateCents), at most maxCents.
    */
   function amount(fee, facts, code) {
     if (!fee || feeProblem(fee)) return null;
     if (fee.kind === 'fixed') return fee.cents;
     const by = (facts && facts.byState) || {};
+    if (fee.basis === 'stateOffering') return null;
     const base = fee.basis === 'offered' ? facts && facts.total : own(by, code) ? by[code].sold : 0;
     if (typeof base !== 'number' || !isFinite(base)) return null;
     if (fee.kind === 'tiered') {
@@ -99,6 +109,10 @@
       return t ? t.cents : null;
     }
     let c = Math.round(base * 100 * fee.rate);
+    if (fee.kind === 'fixedPlusPercent') {
+      if (isCents(fee.maxRateCents)) c = Math.min(c, fee.maxRateCents);
+      c += fee.cents;
+    }
     if (isCents(fee.minCents)) c = Math.max(c, fee.minCents);
     if (isCents(fee.maxCents)) c = Math.min(c, fee.maxCents);
     return c;
@@ -282,10 +296,11 @@
     return `<div class="fl-fees" data-fees>
         <div><span>${h(service.label)}</span><span>${money(service.cents)}</span></div>
         ${q.lines.map((l) => `<div><span>${h(l.label)}</span><span>${l.cents == null ? 'To be confirmed' : money(l.cents)}</span></div>`).join('')}
+        ${q.none.map((c) => `<div data-none="${h(c)}"><span>${h(DATA().table[c].name)}</span><span>No notice filing required</span></div>`).join('')}
         <div class="fl-total"><span>Due</span><span class="fl-due">${money(service.cents + known)}${q.open ? ', fees to be confirmed' : ''}</span></div>
       </div>
       ${q.open ? '<p class="fl-note" data-fees-note>State fees and the filing system’s fee are confirmed when the order is reviewed.</p>' : ''}
-      ${known && DATA().asOf ? `<p class="cs-muted">State fees as of ${date(DATA().asOf)}</p>` : ''}`;
+      ${DATA().asOf && q.lines.some((l) => l.state && l.cents !== null) ? `<p class="cs-muted" data-asof>Fees as of ${date(DATA().asOf)}</p>` : ''}`;
   }
   /** The Form D the notices are filed from; with none on record (or none with its number), the form that records it. */
   function formDHTML(ws, o) {
@@ -384,12 +399,14 @@
     const f = FL().facts(ws, o);
     const n = latestNotice(stored(ws, o.id));
     const codes = ticked(ws, o, f);
+    // The states the order holds: those ticked, less any the table says need no notice.
+    const need = fees(DATA(), codes, f).lines.filter((l) => l.state).map((l) => l.state);
     const canOrder = NS.app.can('configure') && n && n.accession;
     return `${unplacedHTML(f)}
       ${formDHTML(ws, o)}
       ${pickerHTML(ws, o, f)}
       ${codes.length ? feesHTML(ws, o, f, codes) : ''}
-      ${canOrder && codes.length ? `<div class="fl-acts">${btn('bs-order', `Order state filings (${plural(codes.length, 'state')})`, ` data-id="${h(o.id)}"`, 'cs-btn-primary')}</div>` : ''}
+      ${canOrder && need.length ? `<div class="fl-acts">${btn('bs-order', `Order state filings (${plural(need.length, 'state')})`, ` data-id="${h(o.id)}"`, 'cs-btn-primary')}</div>` : ''}
       ${doneHTML(ws, o)}
       ${ordersHTML(ws, o)}`;
   }

@@ -17,6 +17,8 @@
   let who = null; // GET /v1/auth/me
   let held = null; // { version, ws } of the session's own workspace, in memory only
   let fresh = false; // the firm's first workspace, built here and not yet saved
+  let lastAt = Date.now(); // the time of the last answer from the server (plan 15-16: the idle question counts from it)
+  let first = null; // the firm's first workspace as the sign-up form built it (plan 15-16), until the session is full
 
   const U = () => NS.ui || {};
   const toast = (msg) => U().toast && U().toast(msg);
@@ -34,6 +36,7 @@
     } catch (e) {
       throw Object.assign(new Error(UNREACHABLE), { status: 0, code: 'network' });
     }
+    lastAt = Date.now();
     const text = await res.text();
     let json = null;
     try {
@@ -47,11 +50,11 @@
 
   const person = () => (who && who.person) || null;
   const kind = () => (person() ? person().kind : '');
-  /** The console's role for the person: the server's Owner and Admin are the console's admin; Staff, Read-only and Accountant its team. */
+  /** The console's role for the person: the server's role, one of roles.js's five (plan 15-08); an unknown one only reads. */
   function role() {
     const p = person();
     if (!p || p.kind === 'investor') return 'investor';
-    return p.role === 'owner' || p.role === 'admin' ? 'admin' : 'team';
+    return NS.roles && NS.roles.ROLES.indexOf(p.role) >= 0 ? p.role : 'readonly';
   }
   const workspaceId = () => (who && who.workspace && who.workspace.id) || '';
 
@@ -78,7 +81,9 @@
       fresh = false;
     } catch (e) {
       if (!(e.status === 404 && e.code === 'empty')) throw e;
-      held = { version: 0, ws: NS.workspace.blank((who.workspace && who.workspace.name) || 'New Client', workspaceId()) };
+      const built = first && first.tenant && first.tenant.id === workspaceId() ? first : null;
+      held = { version: 0, ws: built || NS.workspace.blank((who.workspace && who.workspace.name) || 'New Client', workspaceId()) };
+      first = null;
       fresh = true;
     }
     return held;
@@ -277,6 +282,12 @@
     load,
     save,
     unsaved: () => fresh,
+    /** The time (ms) of the last answer from the server: the server's idle limit counts from the last call. */
+    lastCall: () => lastAt,
+    /** The firm's first workspace as the sign-up built it: it is the one saved (version 0) once the session is full. */
+    first: (ws) => {
+      first = ws || null;
+    },
     files,
     api,
     confirmPassword,

@@ -1,5 +1,5 @@
 // gate: node
-// last "DATAROOM MODEL: PASS (cases run: 13)"
+// last "DATAROOM MODEL: PASS (cases run: 14)"
 // The data room as pure functions (14-02, D-02, MS-10 to MS-14, MS-08): assets/js/dataroom.js (NS.dataroom) loaded into
 // the self-serve portal in Node (P11 load11.js, edition 'diy', today 2027-01-20) on the sample firm Kestrel Bay. No browser.
 //   node dataroom-model.js [--case tracer,exempt,...]
@@ -509,6 +509,57 @@ const cases = {
     check("a name that looks like a formula is written as text in the CSV ('=1+1 Test' quoted with ')", Z.prospects.indexOf("'=1+1 Test") >= 0 && !/(^|,)=1\+1/m.test(Z.prospects));
     check("the change log holds 'Data room record exported'", actions(ws).indexOf('Data room record exported') >= 0);
     check('the record is verified', rec.chain && rec.chain.ok === true);
+    untouched(check, X);
+  },
+
+  /**
+   * Plan 14-07 (C-04, MS-12): a room's NDA e-signed with one of the firm's E-sign templates. The envelopes here are what
+   * NS.esign keeps in ws.envelopes (esign.js is not loaded in Node): an id, a status, the room and prospect it is for, and
+   * the SHA-256 of the template it was made from.
+   */
+  async esign({ check }) {
+    const X = fresh();
+    const { D, ws, off } = X;
+    const room = D.open(ws, off['506c'].id, { ndaText: NDA, by: 'Pat Admin', at: AT(9) });
+    const p = D.addProspect(ws, room.id, Object.assign({}, ONE, { by: 'Pat Admin', at: AT(9, 5) })).prospect;
+    const q = D.addProspect(ws, room.id, Object.assign({}, TWO, { by: 'Pat Admin', at: AT(9, 6) })).prospect;
+    D.addDoc(ws, room.id, { title: 'Memorandum', fileName: 'memorandum.pdf', type: 'application/pdf', size: 1000, sha256: sha('memo'), pages: 2, by: 'Pat Admin', at: AT(9, 7) });
+    D.agree(ws, room.id, p.id, { name: 'Prospect One', ticked: true, at: AT(10) });
+    check('the click-through assent opens the documents', D.docsFor(ws, room.id, p.id).length === 1);
+    const TPL = sha('an NDA template PDF');
+    const r1 = refusal(() => D.setNda(ws, room.id, { mode: 'esign', templateId: '', title: 'Mutual NDA', version: TPL, by: 'Pat Admin', at: AT(10, 30) }));
+    check("an e-signed NDA with no template is refused: 'Choose the NDA template to be signed.'", r1 === 'Choose the NDA template to be signed.', r1);
+    D.setNda(ws, room.id, { mode: 'esign', templateId: 'tpl-nda', title: 'Mutual NDA', version: TPL, by: 'Pat Admin', at: AT(11) });
+    check("setNda with mode esign is a new version: the template's SHA-256, mode esign, the template's id", room.nda.mode === 'esign' && room.nda.version === TPL && room.nda.templateId === 'tpl-nda' && room.ndaVersions.length === 2, room.nda);
+    check('the earlier click-through assent no longer opens the documents', D.agreed(room, p) === false && D.docsFor(ws, room.id, p.id).length === 0);
+    const rc = refusal(() => D.agree(ws, room.id, p.id, { name: 'Prospect One', ticked: true, at: AT(11, 1) }));
+    check("a click-through assent to an e-signed NDA is refused: 'This NDA is signed with e-signature.'", rc === 'This NDA is signed with e-signature.', rc);
+    ws.envelopes = ws.envelopes || [];
+    const envP = { id: 'env-nda-p', status: 'sent', room: { id: room.id, prospectId: p.id }, sha256Original: TPL };
+    const envQ = { id: 'env-nda-q', status: 'completed', room: { id: room.id, prospectId: q.id }, sha256Original: TPL };
+    ws.envelopes.push(envP, envQ);
+    const ra = refusal(() => D.agree(ws, room.id, p.id, { mode: 'esign', envelopeId: envP.id, name: 'Prospect One', at: AT(11, 2) }));
+    check("an envelope not completed is refused: 'The NDA is not signed yet.'", ra === 'The NDA is not signed yet.' && p.assents.length === 1, ra);
+    const rb = refusal(() => D.agree(ws, room.id, p.id, { mode: 'esign', envelopeId: envQ.id, name: 'Prospect One', at: AT(11, 3) }));
+    check("another prospect's completed envelope is refused: 'This is not the prospect's signed NDA.'", rb === "This is not the prospect's signed NDA." && p.assents.length === 1, rb);
+    const rn = refusal(() => D.agree(ws, room.id, p.id, { mode: 'esign', envelopeId: 'env-none', name: 'Prospect One', at: AT(11, 4) }));
+    check('an envelope that does not exist is refused', rn === "This is not the prospect's signed NDA.", rn);
+    envP.status = 'completed';
+    const a = D.agree(ws, room.id, p.id, { mode: 'esign', envelopeId: envP.id, name: 'Prospect One', at: AT(11, 5) });
+    check('the completed envelope is recorded: mode esign, the envelope id, the version', a.mode === 'esign' && a.envelopeId === envP.id && a.version === TPL && D.agreed(room, p) && D.docsFor(ws, room.id, p.id).length === 1, a);
+    check("the change log holds 'NDA signed'", actions(ws).indexOf('NDA signed') >= 0);
+    let ver = D.verify(ws, room.id);
+    check('verify is ok', ver.ok === true, ver);
+    D.setNda(ws, room.id, { text: NDA, by: 'Pat Admin', at: AT(12) });
+    check('back to click-through with the first text is a third version that asks again', room.nda.mode === 'click' && room.ndaVersions.length === 3 && room.nda.version === sha(Buffer.from(NDA, 'utf8')) && D.agreed(room, p) === false, room.ndaVersions.map((v) => v.mode || 'click'));
+    const re = refusal(() => D.agree(ws, room.id, p.id, { mode: 'esign', envelopeId: envP.id, name: 'Prospect One', at: AT(12, 1) }));
+    check("an e-signed assent to a click-through NDA is refused: 'This NDA is agreed by clicking, not signed.'", re === 'This NDA is agreed by clicking, not signed.', re);
+    ver = D.verify(ws, room.id);
+    check('verify is ok after the switch back', ver.ok === true, ver);
+    const t = JSON.parse(JSON.stringify(ws));
+    t.rooms.find((r) => r.id === room.id).ndaVersions[1].templateId = 'tpl-other';
+    const tv = X.D.verify(t, room.id);
+    check("a changed template id on an e-signed version is caught: 'The NDA versions differ from the record.'", tv.ok === false && tv.reason === 'The NDA versions differ from the record.', tv);
     untouched(check, X);
   },
 

@@ -517,8 +517,9 @@ async function previewDemo({ check, S }) {
     await fr.fill('#sd-email', OWNER);
     await fr.fill('#sd-password', letters(14));
     await fr.click('form[data-form=diy-signup] button[type=submit]');
-    const up = await until(fr, () => !!(window.CVPortal.state.ws && /console/.test(location.hash) && document.querySelector('.cs-main')));
-    check('the preview’s sign-up opens the console', up);
+    // Plan 15-16: the preview's sign-up now leads into the demo set-up (before, the console); this part then enrolls again.
+    const up = await until(fr, () => !!(window.CVPortal.state.ws && ((/console/.test(location.hash) && document.querySelector('.cs-main')) || document.querySelector('#sg-key'))));
+    check('the preview’s sign-up opens the console or (plan 15-16) the two-step set-up', up);
     if (!up) return;
     const password = letters(16);
     const enrolled = await fr.evaluate(async (pw) => {

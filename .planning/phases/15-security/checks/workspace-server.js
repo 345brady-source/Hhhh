@@ -556,7 +556,8 @@ async function previewSignUp(S, root, plant) {
       await fr.fill('#sd-email', OWNER);
       await fr.fill('#sd-password', 'preview-pass-1234');
       await fr.click('form[data-form=diy-signup] button[type=submit]');
-      await fr.waitForFunction(() => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant && /console/.test(location.hash)), null, { timeout: 15000 });
+      // Plan 15-16: this tree's preview sign-up leads into the demo two-step set-up (the base tree's into the console).
+      await fr.waitForFunction(() => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant && /console|signin-setup/.test(location.hash)), null, { timeout: 15000 });
     } catch (e) {
       signedUp = String(e.message).split('\n')[0];
     }
