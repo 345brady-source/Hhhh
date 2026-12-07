@@ -13,7 +13,14 @@
 //              the page) is disabled with REFUSALS.operate and, reached anyway, shows that sentence with nothing changed
 //              in the workspace; Staff: the payment file's download (REFUSALS.pay) and an offering edit
 //              (REFUSALS.configure); the Admin: billing's card (REFUSALS.account); the Owner: Investors' first action runs
-//   NODE_PATH=$(npm root -g) node roles-flow.js [--part menus,refused] [--role owner,admin,team,readonly,accountant]
+//   masked     Staff, Read-only and the Accountant see the investor's account as '****6789' on the Investors page and in
+//              the distribution's payment preview, and no page holds '000123456789'; the Owner builds the payment file and
+//              its preview shows the full number
+//   accountant the Accountant's menu is Overview, Offerings, Investors, Capital calls, Distributions, Documents, Tax
+//              documents, Accounting, Reports, Audit and Filings; the Investors page shows no investor's email or phone; a
+//              hidden page reached by its address shows REFUSALS.view
+//   (refused, masked and accountant also run once at 390 x 844 with touch)
+//   NODE_PATH=$(npm root -g) node roles-flow.js [--part menus,refused,masked,accountant] [--role owner,admin,team,readonly,accountant]
 // The last line is "ROLES FLOW: PASS (parts run: N)" or "ROLES FLOW: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const path = require('path');
@@ -208,18 +215,19 @@ async function planted(page, check, label, key, sentence) {
   }, key);
   await forced(page, check, label, sentence, '[data-rf-plant]');
 }
-async function refusedFor(S, check, role) {
-  const A = await preview(S, DESK);
+async function refusedFor(S, check, role, ctx, tag) {
+  tag = tag || '';
+  const A = await preview(S, ctx || DESK);
   const page = A.page;
   try {
     await asRole(page, role);
     const now = await page.evaluate(() => window.CVPortal.app.state.role);
-    check(`${role}: signed in as ${R.LABELS[role]}`, now === role, now);
+    check(`${tag}${role}: signed in as ${R.LABELS[role]}`, now === role, now);
     if (role === 'readonly' || role === 'accountant') {
       for (const k of ['console-investors', 'console-notices', 'console-offerings']) {
         if (R.pageAccess(role, k) === 'hidden') continue;
         await openPage(page, k);
-        await firstRefused(page, check, `${role} ${k}`, R.REFUSALS.operate, k === 'console-offerings' ? 'off-add' : '');
+        await firstRefused(page, check, `${tag}${role} ${k}`, R.REFUSALS.operate, k === 'console-offerings' ? 'off-add' : '');
       }
     } else if (role === 'team') {
       await openPage(page, 'console-distributions');
@@ -244,13 +252,105 @@ async function refusedFor(S, check, role) {
       const t = await toasts(page);
       check(`owner: Investors' first action '${key}' runs with no refusal`, !!key && !/disabled/.test(key) && !t.some((x) => SENTENCES.indexOf(x) >= 0), { key, t });
     }
-    check(`${role}: no page error`, A.errors.length === 0, A.errors);
+    check(`${tag}${role}: no page error`, A.errors.length === 0, A.errors);
   } finally {
     await A.context.close();
   }
 }
 async function refused({ check, S }) {
-  for (const role of ROLES) await refusedFor(S, check, role);
+  for (const role of ROLES) await refusedFor(S, check, role, DESK);
+  await refusedFor(S, check, ROLES.indexOf('readonly') >= 0 ? 'readonly' : ROLES[0], PHONE, 'phone ');
 }
 
-Lib.runParts({ menus, refused }, { name: 'ROLES FLOW', unit: 'parts', flag: '--part', browser: true });
+/* ---------- masked ---------- */
+const MASKED = '****' + ACCOUNT.slice(-4);
+const html = (page) => page.evaluate(() => document.documentElement.outerHTML);
+/** The text of the table row naming the investor on the current page. */
+const rowOf = (page, title) =>
+  page.evaluate((t) => {
+    const rows = Array.from(document.querySelectorAll('#view tr')).filter((r) => r.innerText.indexOf(t) >= 0);
+    return (rows.find((r) => r.querySelector('[data-label="Paid by"]')) || rows[0] || { innerText: '' }).innerText;
+  }, title);
+async function maskedFor(S, check, role, ctx, tag) {
+  const A = await preview(S, ctx);
+  const page = A.page;
+  try {
+    await asRole(page, role);
+    await openPage(page, 'console-investors');
+    const row = await rowOf(page, A.inv.title);
+    check(`${tag}${role}: the investor's row on Investors shows ${MASKED}`, row.indexOf(MASKED) >= 0, row);
+    check(`${tag}${role}: the Investors page holds no full account number`, (await html(page)).indexOf(ACCOUNT) < 0);
+    if (ctx === DESK) {
+      await openPage(page, 'console-distributions');
+      const r2 = await rowOf(page, A.inv.title);
+      check(`${tag}${role}: the distribution's payment preview shows ${MASKED}`, r2.indexOf(MASKED) >= 0, r2);
+      check(`${tag}${role}: the Distributions page holds no full account number`, (await html(page)).indexOf(ACCOUNT) < 0);
+      const b = await page.evaluate(() => {
+        const el = document.querySelector('#view [data-action="nacha-build"]');
+        return el ? { off: el.disabled || el.getAttribute('aria-disabled') === 'true', title: el.getAttribute('title') || '' } : null;
+      });
+      check(`${tag}${role}: Build file is disabled with "${R.REFUSALS[role === 'team' ? 'pay' : 'operate']}"`, !!b && b.off && b.title === R.REFUSALS[role === 'team' ? 'pay' : 'operate'], b);
+    }
+    check(`${tag}${role}: no page error`, A.errors.length === 0, A.errors);
+  } finally {
+    await A.context.close();
+  }
+}
+async function maskedOwner(S, check) {
+  const A = await preview(S, DESK);
+  const page = A.page;
+  try {
+    await asRole(page, 'owner');
+    await openPage(page, 'console-investors');
+    const row = await rowOf(page, A.inv.title);
+    check(`owner: the investor's row on Investors shows the last four (not masked as ${MASKED})`, row.indexOf('6789') >= 0 && row.indexOf(MASKED) < 0, row);
+    await openPage(page, 'console-distributions');
+    await page.fill('#view [data-bind="dist:total"]', '10000');
+    await wait(page, 400);
+    await page.click('#view [data-action="nacha-build"]');
+    await until(page, () => !!document.querySelector('#view .nacha-wrap'), null, 8000);
+    check("owner: the payment file's preview shows the full account number", (await html(page)).indexOf(ACCOUNT) >= 0);
+    check('owner: no page error', A.errors.length === 0, A.errors);
+  } finally {
+    await A.context.close();
+  }
+}
+async function masked({ check, S }) {
+  for (const role of ROLES.filter((r) => ['team', 'readonly', 'accountant'].indexOf(r) >= 0)) await maskedFor(S, check, role, DESK, '');
+  if (ROLES.indexOf('owner') >= 0) await maskedOwner(S, check);
+  await maskedFor(S, check, ROLES.indexOf('team') >= 0 ? 'team' : 'readonly', PHONE, 'phone ');
+}
+
+/* ---------- accountant ---------- */
+const ACCOUNTANT_MENU = ['console', 'console-offerings', 'console-investors', 'console-calls', 'console-distributions', 'console-docs', 'console-taxdocs', 'console-books', 'console-reports', 'console-audit', 'console-filings'];
+async function accountantIn(S, check, ctx, tag) {
+  const A = await preview(S, ctx);
+  const page = A.page;
+  try {
+    const people = await page.evaluate(() => window.CVPortal.state.ws.investors.map((i) => ({ email: i.email, phone: i.phone || '' })));
+    await asRole(page, 'accountant');
+    await openPage(page, 'console');
+    const menu = await menuKeys(page);
+    check(`${tag}the Accountant's menu is Overview, the report pages, Audit, Documents, Tax documents, Capital calls, Distributions, Offerings, Investors and Filings`, JSON.stringify(menu.slice().sort()) === JSON.stringify(ACCOUNTANT_MENU.slice().sort()), menu);
+    await openPage(page, 'console-investors');
+    const text = await html(page);
+    const shown = people.filter((p) => (p.email && text.indexOf(p.email) >= 0) || (p.phone && text.indexOf(p.phone) >= 0));
+    check(`${tag}the Investors page shows no investor's email or phone (${people.length} investors)`, shown.length === 0, shown.length);
+    const row = await rowOf(page, A.inv.title);
+    check(`${tag}the Investors page still names the investor`, row.indexOf(A.inv.title) >= 0, row);
+    await page.evaluate(() => (location.hash = 'console-kyc'));
+    await wait(page, 600);
+    const v = await page.evaluate(() => document.getElementById('view').innerText);
+    check(`${tag}AML/KYC reached by its address shows "${R.REFUSALS.view}"`, v.indexOf(R.REFUSALS.view) >= 0, v.slice(0, 200));
+    await page.screenshot({ path: path.join(OUT, `accountant-${tag.trim() || 'desk'}.png`) });
+    check(`${tag}no page error`, A.errors.length === 0, A.errors);
+  } finally {
+    await A.context.close();
+  }
+}
+async function accountant({ check, S }) {
+  await accountantIn(S, check, DESK, '');
+  await accountantIn(S, check, PHONE, 'phone ');
+}
+
+Lib.runParts({ menus, refused, masked, accountant }, { name: 'ROLES FLOW', unit: 'parts', flag: '--part', browser: true });
