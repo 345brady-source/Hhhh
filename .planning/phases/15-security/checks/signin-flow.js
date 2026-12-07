@@ -471,4 +471,130 @@ async function phonePart({ check, S }) {
   }
 }
 
-Lib.runParts({ 'first-sign-in': firstSignInPart, code: codePart, reset: resetPart, accept: acceptPart, phone: phonePart }, { name: 'SIGNIN FLOW', unit: 'parts', flag: '--part', browser: true });
+/* ---------- the no-server preview (SE-13) ---------- */
+const DEMO_LINE = 'Demo: sign-in and two-step codes are checked on this device only.';
+const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
+const CSP = "connect-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob:";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+/** diy.html of this tree in the artifact host's sandboxed frame, every connection refused (as phase 6's no-network.js). */
+async function previewFrame(S) {
+  const A = await Lib.open(S, { context: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } });
+  const seen = [];
+  A.page.on('request', (r) => ['fetch', 'xhr', 'eventsource', 'websocket'].indexOf(r.resourceType()) >= 0 && seen.push(`${r.method()} ${r.url().replace(/[?#].*$/, '')}`));
+  await A.context.addInitScript(() => {
+    window.__cspv = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__cspv.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await A.context.route(
+    (u) => u.origin === S.origin,
+    (route) => {
+      const u = new URL(route.request().url());
+      if (u.pathname === '/__frame-host.html')
+        return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><meta charset="utf-8"><title>host</title></head><body style="margin:0"><iframe id="art" sandbox="${SANDBOX}" src="${S.origin}/diy.html" style="border:0;width:100vw;height:100vh;display:block"></iframe></body></html>` });
+      const file = path.join(ROOT, decodeURIComponent(u.pathname));
+      if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return route.fulfill({ status: 404, body: '' });
+      const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' };
+      if (u.pathname === '/diy.html') headers['content-security-policy'] = CSP;
+      return route.fulfill({ status: 200, headers, body: fs.readFileSync(file) });
+    }
+  );
+  await A.page.goto(`${S.origin}/__frame-host.html`);
+  const fr = await (await A.page.waitForSelector('#art')).contentFrame();
+  return { A, fr, seen };
+}
+/** The demo sentence appears exactly once on the screen. */
+const demoOnce = (fr) => fr.evaluate((t) => document.getElementById('view').innerText.split(t).length - 1, DEMO_LINE);
+
+async function previewDemo({ check, S }) {
+  const T = await previewFrame(S);
+  const { A, fr } = T;
+  try {
+    // A portal signed up in this browser (the preview's own sign-up form).
+    await fr.waitForSelector('#sd-firm', { timeout: 20000 });
+    await fr.fill('#sd-firm', FIRM);
+    await fr.fill('#sd-name', 'Pat');
+    await fr.fill('#sd-last', 'Owner');
+    await fr.fill('#sd-email', OWNER);
+    await fr.fill('#sd-password', letters(14));
+    await fr.click('form[data-form=diy-signup] button[type=submit]');
+    const up = await until(fr, () => !!(window.CVPortal.state.ws && /console/.test(location.hash) && document.querySelector('.cs-main')));
+    check('the preview’s sign-up opens the console', up);
+    if (!up) return;
+    const password = letters(16);
+    const enrolled = await fr.evaluate(async (pw) => {
+      const NS = window.CVPortal;
+      const o = NS.state.ws.team.find((m) => m.owner);
+      await NS.signin.demo.enroll(o, { email: o.email, password: pw });
+      NS.app.render();
+      return !!(o.demoAuth && o.demoAuth.hash);
+    }, password);
+    check('the Owner entry is enrolled on this device through NS.signin.demo.enroll', enrolled);
+    const bar = await until(fr, () => !!document.querySelector('.sg-bar [data-action=signin-out]'));
+    check('the enrolled portal’s console shows the person bar with Sign out', bar, await fr.evaluate(() => ((document.querySelector('.sg-bar') || {}).innerText || '')));
+    if (!bar) return;
+    await fr.click('.sg-bar [data-action=signin-out]');
+    const si = await signinShown(fr);
+    check('Sign out leads to the sign-in page', si);
+    if (!si) return;
+    check('the sign-in page says the demo sentence once', (await demoOnce(fr)) === 1, await demoOnce(fr));
+    await shot(A.page, 'preview-signin');
+    await signIn(fr, OWNER, letters(16));
+    check('a wrong password gets the same sentence as the server’s', await hasError(fr, WRONG), await errorText(fr));
+    await signIn(fr, OWNER, password);
+    const setup = await until(fr, () => !!document.querySelector('#sg-key'));
+    check('the password leads to the set-up screen', setup, await viewText(fr));
+    if (!setup) return;
+    check('the set-up screen says the demo sentence once', (await demoOnce(fr)) === 1);
+    await shot(A.page, 'preview-setup');
+    const key = await fr.evaluate(() => document.getElementById('sg-key').innerText.trim());
+    const issuer = await fr.evaluate(() => window.CVPortal.state.ws.tenant.name);
+    check('the key is shown in groups of four', /^([A-Z2-7]{4} )+[A-Z2-7]{1,4}$/.test(key));
+    await fr.fill('#sg-code', await codeFor(key, 300));
+    await fr.click('form[data-form=signin-setup] button[type=submit]');
+    check('a wrong code is refused on the device', await hasError(fr, CODE_WRONG), await errorText(fr));
+    await fr.fill('#sg-code', await codeFor(key));
+    await fr.click('form[data-form=signin-setup] button[type=submit]');
+    const codes = await until(fr, () => document.querySelectorAll('#sg-codes li').length === 10);
+    check('the code computed from the typed key turns two-step on and shows ten recovery codes', codes, await viewText(fr));
+    if (!codes) return;
+    check('the codes screen says the demo sentence once', (await demoOnce(fr)) === 1);
+    await shot(A.page, 'preview-codes');
+    const list = await fr.evaluate(() => Array.from(document.querySelectorAll('#sg-codes li')).map((n) => n.innerText.trim()));
+    await fr.click('button[data-action=signin-codes-done]');
+    check('"I have saved them" opens the console', await until(fr, () => !!document.querySelector('.cs-main') && !!document.querySelector('.sg-bar')));
+    const stored = await fr.evaluate(() => {
+      const out = [];
+      for (let i = 0; i < localStorage.length; i++) out.push(localStorage.getItem(localStorage.key(i)));
+      const o = window.CVPortal.state.ws.team.find((m) => m.owner);
+      return { all: out.join('\n'), keys: Object.keys(o.demoAuth || {}).sort(), recovery: (o.demoAuth.recovery || []).length };
+    });
+    check('this device’s storage holds no plain password and no recovery code', !stored.all.includes(password) && list.every((c) => !stored.all.includes(c)));
+    check('the stored demoAuth holds the salt, hash and iteration count, the two-step key and the recovery hashes only', stored.keys.every((k) => ['salt', 'hash', 'iter', 'kdf', 'key', 'lastStep', 'recovery'].includes(k)) && stored.recovery === 10, stored.keys);
+    await fr.click('.sg-bar [data-action=signin-out]');
+    await signinShown(fr);
+    await signIn(fr, OWNER, password);
+    const cs = await codeShown(fr);
+    check('the next sign-in asks for the code', cs, await viewText(fr));
+    if (!cs) return;
+    check('the code screen says the demo sentence once', (await demoOnce(fr)) === 1);
+    await shot(A.page, 'preview-code');
+    await enterCode(fr, await nextCode(key));
+    check('the app’s next code opens the console', await until(fr, () => !!document.querySelector('.cs-main') && !!document.querySelector('.sg-bar')));
+    check('the authenticator app’s issuer is the firm’s name', !!issuer && !/carrow|vale/i.test(issuer), issuer);
+    // No sample portal shows a sign-in page.
+    const samples = [];
+    for (const id of ['kestrel-bay', 'ashwell-ridge', 'pellbrook']) {
+      await fr.evaluate((id) => window.CVPortal.app.setClient(id, 'console'), id);
+      await fr.waitForTimeout(600);
+      samples.push(await fr.evaluate(() => ({ signin: !!document.querySelector('#sg-email'), console: !!document.querySelector('.cs-main'), bar: !!document.querySelector('.sg-bar') })));
+    }
+    check('no sample portal shows a sign-in page or a person bar', samples.every((x) => !x.signin && x.console && !x.bar), samples);
+    const refused = (await fr.evaluate(() => window.__cspv.slice())).filter((v) => /^connect-src/.test(v));
+    check('no request was made (none sent, none refused)', T.seen.length === 0 && refused.length === 0, { sent: T.seen.slice(0, 5), refused: refused.slice(0, 5) });
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+  } finally {
+    await A.context.close().catch(() => {});
+  }
+}
+
+Lib.runParts({ 'first-sign-in': firstSignInPart, code: codePart, reset: resetPart, accept: acceptPart, phone: phonePart, 'preview-demo': previewDemo }, { name: 'SIGNIN FLOW', unit: 'parts', flag: '--part', browser: true });
