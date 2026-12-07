@@ -12,6 +12,8 @@
  * nav: a stone side rail (phone: a top bar and a bottom tab bar) · signature: the sponsor's photograph over a statement figure row · states: default, hover, focus, active, disabled, current, picture not set
  * axes: light/old-style-serif/chromatic-red · posture: restrained · imagery: sponsor photographs (labelled stand-ins until uploaded) · data: sample · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a prospectus page could carry any sponsor; the sponsor's own pictures, figures and words are what make it theirs, and every stand-in is labelled for the upload that replaces it */
+/* Hallmark · dismissed 3 · the three company figures under Company overview are text figures in a ruled row with labels, not icon tiles */
+/* Hallmark · answered F18 · the labelled stand-ins are deliberate: the sponsor uploads its own photographs in the Brand Studio, so the portal carries no slot script */
 
 @font-face { font-family: "Brygada 1918"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-normal.woff2) format("woff2-variations"); }
 @font-face { font-family: "Brygada 1918"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-italic.woff2) format("woff2-variations"); }
@@ -24,8 +26,8 @@
   --color-rule: oklch(88% 0.006 250); --color-edge: oklch(57% 0.012 250); --color-photo-line: oklch(21% 0.015 255 / 0.08);
   --color-good: oklch(46% 0.1 155); --color-warn: oklch(49% 0.11 70); --color-bad: oklch(48% 0.17 27);
   /* the sponsor's brand (sample: Ashwell Ridge), as brand.js derives it: --brand-fill, --brand-fill-ink, the accent */
-  --color-brand: #7A2E3A; --color-brand-ink: #FFFFFF; --color-brand-2: #B38B59; --color-brand-tint: oklch(92% 0.03 15);
-  --color-focus: #7A2E3A; --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: #FFFFFF;
+  --color-brand: #7A2E3A; --color-brand-ink: oklch(99.3% 0.004 250); --color-brand-2: #B38B59; --color-brand-tint: oklch(92% 0.03 15);
+  --color-focus: #7A2E3A; --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: oklch(99.3% 0.004 250);
   --font-display: "Brygada 1918", Georgia, serif;
   --font-body: "Ysabeau Office", "Segoe UI", system-ui, sans-serif;
   --text-xs: 0.75rem; --text-s: 0.875rem; --text-m: 1rem; --text-l: 1.5rem; --text-xl: 2.75rem; --text-xl-phone: 2rem;
@@ -104,6 +106,7 @@ svg { display: block; }
 .si-links { display: grid; gap: var(--space-1); }
 .si-links a { min-height: 44px; display: inline-flex; align-items: center; justify-self: start; }
 .help { display: grid; gap: var(--space-1); padding-top: var(--space-6); border-top: 1px solid var(--color-rule); font-size: var(--text-s); max-width: 400px; }
+.help a { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
 .help h2 { font-size: var(--text-m); font-family: var(--font-body); font-weight: 600; }
 .si-foot { margin-top: auto; font-size: var(--text-xs); color: var(--color-muted); display: grid; gap: var(--space-2); max-width: 480px; }
 @media (max-width: 56.25rem) {

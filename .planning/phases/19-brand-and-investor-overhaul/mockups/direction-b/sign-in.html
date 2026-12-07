@@ -12,6 +12,8 @@
  * nav: a graphite band with the tabs in it (phone: the band and a tab strip that scrolls in its own box) · signature: the total value set large on the band beside the sponsor's photograph · states: default, hover, focus, active, disabled, current, picture not set
  * axes: light/old-style-serif/chromatic-red · posture: committed (the graphite band is a declared surface) · imagery: sponsor photographs (labelled stand-ins until uploaded) · data: sample · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: S, a dark band over plates is a known banking shape; the sponsor's photograph beside its investor's own total and the plates led by the sponsor's own buildings make it this sponsor's */
+/* Hallmark · dismissed 3 · the three company figures under Company overview are text figures in a ruled row with labels, not icon tiles */
+/* Hallmark · answered F18 · the labelled stand-ins are deliberate: the sponsor uploads its own photographs in the Brand Studio, so the portal carries no slot script */
 
 @font-face { font-family: "Bona Nova"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/bona-nova-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Bona Nova"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/bona-nova-latin-400-italic.woff2) format("woff2"); }
@@ -28,9 +30,9 @@
   --color-on-band: oklch(96% 0.006 80); --color-on-band-2: oklch(83% 0.01 80); --color-band-photo: oklch(34% 0.01 60);
   --color-good: oklch(46% 0.1 155); --color-warn: oklch(49% 0.11 70); --color-bad: oklch(48% 0.17 27);
   /* the sponsor's brand (sample: Ashwell Ridge) as brand.js derives it; on the band the mark and markers use the dark-mode step */
-  --color-brand: #7A2E3A; --color-brand-ink: #FFFFFF; --color-brand-2: #B38B59; --color-brand-on-band: #C48A90; --color-brand-tint: oklch(92% 0.03 15);
+  --color-brand: #7A2E3A; --color-brand-ink: oklch(99.3% 0.004 80); --color-brand-2: #B38B59; --color-brand-on-band: #C48A90; --color-brand-tint: oklch(92% 0.03 15);
   --color-focus: #7A2E3A; --color-focus-band: #C48A90;
-  --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: #FFFFFF;
+  --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: oklch(99.3% 0.004 80);
   --font-display: "Bona Nova", Georgia, serif;
   --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
   --text-xs: 0.75rem; --text-s: 0.875rem; --text-m: 1rem; --text-l: 1.5rem; --text-xl: 3.5rem; --text-xl-phone: 2.5rem;
@@ -114,7 +116,7 @@ svg { display: block; }
 .si-links a { min-height: 44px; display: inline-flex; align-items: center; justify-self: start; color: var(--color-brand); }
 .help { display: grid; gap: var(--space-1); font-size: var(--text-s); color: var(--color-on-band-2); }
 .help h2 { font-family: var(--font-body); font-size: var(--text-m); font-weight: 600; color: var(--color-on-band); }
-.help a { color: var(--color-on-band); }
+.help a { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; color: var(--color-on-band); }
 .si-foot { margin-top: auto; display: grid; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-on-band-2); max-width: 480px; }
 @media (max-width: 56.25rem) {
   .si { grid-template-columns: minmax(0, 1fr); }
