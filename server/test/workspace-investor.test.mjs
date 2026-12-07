@@ -214,6 +214,8 @@ async function team(base, server, ws = WORKSPACE()) {
   const { o, one } = await firm(base, server, ws);
   const admin = await person(base, server, o.ws, { role: 'admin', email: 'sam.admin@harborridge.example', name: 'Sam Admin' });
   const staff = await person(base, server, o.ws, { role: 'team', email: 'sky.staff@harborridge.example', name: 'Sky Staff' });
+  // The firm's own sending address is ready (13-03's senders record, as its check leaves it), so investors can be emailed.
+  server.store.put('senders', { id: o.ws, workspace: o.ws, address: 'notices@harborridge.example', domain: 'harborridge.example', status: 'ready', records: [] });
   return { o, one, admin, staff };
 }
 const withRelay = async (fn) => {
