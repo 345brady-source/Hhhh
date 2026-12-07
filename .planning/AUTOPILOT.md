@@ -214,3 +214,18 @@ Nothing is running. Every piece of work is committed and pushed:
 - NDA ESIGN managed fails on main, and already did before 14-12. The investor signing page markup changed with phase 18's look against 14-07's base dee9a266. Agent wip/nda-esign-18 is comparing it under screens18's rules.
 - 15-19 used owner decision D-05 (15-CONTEXT, 2026-11-26) for the vendored qrcode-generator 2.0.4. The owner still has to scan the QR with his authenticator app.
 - Note for runs: P14_BASE must be a folder holding the base tree. Give a commit through SCRATCH/exec-14-04 or exec-14-07/base-commit.txt instead.
+- Dec 7 (night, cont.): main pushed at ba6e4f9b. It contains 15-09 (with the follow-up: a sample investor's Account in the self-serve preview shows Two-step sign-in Off and Password, no buttons), 18-10, wip/phone-owner and wip/nda-esign-18.
+  - wip/phone-owner: the open phone menu closes when the page already shown is tapped. The PHONE LAYOUT owner part follows 15-16's sign-up through two-step set-up to the console. The check leaves the menu by a tap, and without the fix it fails.
+  - wip/nda-esign-18: the NDA ESIGN signing page is compared under screens18.
+  - ROLES FLOW managed-same: page markup may differ only under screens18's rules. Wrong case: "Recent distributions" changed to "Latest distributions" fails.
+  - Checks on 5efae26d: ROLES 7, SECURITY 7, INVESTOR SIGNIN 7, SIGNIN 6, PORTAL MAIL 9, MESSAGES 7, NDA ESIGN 5, PHONE LAYOUT 8, all PASS.
+- Owner asked for an artifact. Private artifact https://claude.ai/artifact/6cRRq4nYpEQMKu23q3tbP6 (slug 2d6fc793), version 1796677628-2f4c, from ba6e4f9b's preview build.
+  - Capabilities sample and downloads; 342 files.
+  - Opened in the viewer at 1280x800 and 390x844; the only console line is the known focus-policy line.
+  - The public link 7ca457b6 is unchanged.
+  - Owner's iPhone check is pending.
+- Orchestrator choices:
+  - 15-09 (3): the managed edition stays byte-identical, so the plan's greps count 1 there.
+  - 15-09 (4): sample investors get Off rows with no buttons.
+  - SAME SCREENS: rows for the two server-only dialogs name the server-backed check part that opens them (wip/dialog-rows, in progress).
+- 21:16 14-09 merged (aeced58c): merged-tree INBOX MODEL 12, SERVER FLOW 6, MESSAGES 7, DATAROOM 8, ROLES 7 PASS; server 676/676. 14-10 started in cloud.

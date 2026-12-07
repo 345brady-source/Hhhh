@@ -113,7 +113,7 @@
     return `<footer class="pt-foot"><div class="pt-wrap">
       <div class="pt-foot-row">${[t.support.team, t.support.phone, t.support.email, t.support.hours].filter(Boolean).map((x) => `<span>${h(x)}</span>`).join('')}</div>
       ${t.disclaimer ? `<p>${h(t.disclaimer)}</p>` : ''}
-      <p class="pt-foot-legal">© ${new Date().getFullYear()} ${h(t.legalName)}${NS.EDITION.poweredBy && t.showPoweredBy ? ` · Powered by ${h(NS.EDITION.poweredBy)}` : ''}</p>
+      <p class="pt-foot-legal">© ${new Date().getFullYear()} ${h(t.legalName)}${NS.EDITION.poweredBy && t.showPoweredBy ? ` · Powered by ${h(NS.EDITION.poweredBy)}` : ''}${NS.views.security ? ' · <a href="#security">Security</a>' : ''}</p>
     </div></footer>`;
   }
   NS.portalFooter = footer;
@@ -1643,6 +1643,39 @@
           <p class="meta">Saved in this browser.</p>
         </section>`;
   }
+  /* ---------- Security (plan 15-10, SE-12, C-12, SE-14) ---------- */
+  // The investors' page, built from assets/js/security-facts.js (loaded by diy.html and portal.html only, so the managed
+  // edition has neither the page nor its footer link): the firm's name only, the claims for both audiences, the records
+  // investors care about, and the firm's own support address for reports. No platform name.
+  if (NS.securityFacts) {
+    NS.views.security = {
+      mode: 'portal',
+      render() {
+        const F = NS.securityFacts;
+        const t = T();
+        const short = t.shortName || t.name;
+        const email = (t.support || {}).email || '';
+        const claims = F.CLAIMS.filter((c) => c.audience === 'both')
+          .map((c) => `<li>${h(c.text)}</li>`)
+          .join('');
+        const row = (k, v) => `<div><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`;
+        const kept = F.RETENTION.filter((r) => r.investor)
+          .map((r) => row(r.record, `${r.kept}. ${r.then.replace(/\.$/, '')}.`))
+          .join('');
+        const report = email ? `To report a security problem, contact <a href="mailto:${h(email)}">${h(email)}</a>.` : `To report a security problem, contact ${h(t.name)}.`;
+        return shell(
+          `${title(`How ${h(short)} protects your account`)}
+          <div class="sec-page">
+            <section class="sec">${sec('What we do')}<ul class="sec-claims">${claims}</ul></section>
+            <section class="sec">${sec('How long records are kept')}<dl class="terms">${kept}</dl></section>
+            <section class="sec">${sec('Report a security problem')}<p>${report}</p></section>
+          </div>`,
+          ''
+        );
+      }
+    };
+  }
+
   NS.views.preferences = {
     mode: 'portal',
     render() {
