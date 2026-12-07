@@ -629,6 +629,8 @@ a.cs-link::after { content: ""; position: absolute; inset: -12px 0; }
   /* Phone statement blocks (§7.4): no header row; each row a block, its name first, then one line per column: the
      column's label (data-label), a dotted leader and the figure at the right; empty cells left out; the row's actions
      follow as a wrapping row, each 44px tall; the total block between a 1px ink rule and the double rule. */
+  /* On a narrower screen a ledger's cells keep 12px sides, as before the restyle, so a table is no wider than it was. */
+  .cs-tbl th, .cs-tbl td { padding-left: var(--space-3); padding-right: var(--space-3); }
   .tbl-scroll:has(> .cs-stack) { overflow-x: visible; }
   /* A table that does not stack scrolls sideways in its own box (the 12-CONTEXT pattern): its first column stays in place,
      a shade on the box's right edge shows that columns remain, and a white end that scrolls with the table covers it. */
@@ -677,8 +679,8 @@ a.cs-link::after { content: ""; position: absolute; inset: -12px 0; }
   .cs-hint code { overflow-wrap: anywhere; }
   /* Small links get a touch area at least 24px high laid over them, as .cs-link already has (nothing moves); the lines of
      an ACH file, which touch one another, are 24px high. */
-  .cs-list a:not([class]), .cs-muted a:not([class]), .cs-hint a:not([class]), .cs-tbl td > a:not([class]), .aud-check summary { position: relative; }
-  .cs-list a:not([class])::after, .cs-muted a:not([class])::after, .cs-hint a:not([class])::after, .cs-tbl td > a:not([class])::after { content: ""; position: absolute; inset: -5px 0; }
+  .cs-list a:not([class]), .cs-muted a:not([class]), .cs-hint a:not([class]), .cs-tbl td > a:not([class]), .cs-tbl th > a:not([class]), .aud-check summary { position: relative; }
+  .cs-list a:not([class])::after, .cs-muted a:not([class])::after, .cs-hint a:not([class])::after, .cs-tbl td > a:not([class])::after, .cs-tbl th > a:not([class])::after { content: ""; position: absolute; inset: -5px 0; }
   .aud-check summary::after { content: ""; position: absolute; inset: -2px 0; }
   .nl { line-height: 2; }
 }
