@@ -105,52 +105,62 @@ async function typeSignIn(page, email, password) {
 }
 
 /* ---------- login-step ---------- */
-async function loginStep({ check, S }) {
+/** The Owner's console with a raising offering and its agreement; an invitation sent from the console to Dana Whitfield. */
+async function serverInvite(S, srv, check) {
   if (!process.env.SIGN_OUT) process.env.SIGN_OUT = path.join(Lib.OUT, 'p4');
   const P4 = require(path.join(ROOT, '.planning/phases/04-signing-inside-onboarding/checks/lib.js'));
+  const o = await ownerConsole(S, srv, { acceptDownloads: true });
+  const A = o.A;
+  const cp = A.page;
+  check('the console opens from the server', o.open);
+  srv.confirmEmail(o.up.workspace);
+  await seedFirm(cp, 0);
+  const offName = await cp.evaluate(() => {
+    const ws = window.CVPortal.state.ws;
+    return (ws.offerings.find((x) => x.status === 'Raising') || ws.offerings[0]).name;
+  });
+  const b64 = await P4.agreementPdf(A.context, offName);
+  const off = await cp.evaluate(
+    async ({ b64, fields }) => {
+      const NS = window.CVPortal;
+      const ws = NS.state.ws;
+      let of = ws.offerings.find((x) => x.status === 'Raising');
+      if (!of) {
+        of = ws.offerings[0];
+        of.status = 'Raising';
+      }
+      of.structure = Object.assign({}, of.structure, { exemption: 'Rule 506(b)' });
+      of.minimum = 50000;
+      NS.integrations.ensure(ws).configured = true;
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      await NS.ops.files.put('tpl-doc-test', new Blob([u8], { type: 'application/pdf' }));
+      const size = { w: 612, h: 792 };
+      ws.esignTemplates = (ws.esignTemplates || []).filter((t) => t.offeringId !== of.id);
+      ws.esignTemplates.push({ id: 'tpl-sub-test', title: 'Subscription Agreement', fileName: 'Subscription_Agreement.pdf', docId: 'tpl-doc-test', pages: 3, pageSizes: [size, size, size], sha256: NS.audit.sha256(u8), roles: ['Investor', 'Sponsor'], message: 'Please sign your subscription agreement.', subscription: true, offeringId: of.id, createdAt: new Date().toISOString(), fields });
+      NS.app.save(true);
+      return { offeringId: of.id, ready: NS.esign.templateReady(ws, of.id), serverOn: NS.invitations.serverOn(ws) };
+    },
+    { b64, fields: P4.TEMPLATE_FIELDS }
+  );
+  check('the offering’s agreement is ready and invitations go to the firm’s own server', off.ready && off.serverOn, off);
+  const who = { first: 'Dana', last: 'Whitfield', email: 'dana.whitfield@investor.example' };
+  const inv = await Lib.inviteFromConsole(cp, { first: who.first, last: who.last, email: who.email, offeringId: off.offeringId });
+  check('the invitation is held by the server', /^ivt_/.test(inv.serverId) && inv.link.indexOf(srv.base) === 0, { serverId: inv.serverId, emailStatus: inv.emailStatus });
+  return { o, A, inv, who };
+}
+
+async function loginStep({ check, S }) {
   const srv = await servedPortal();
   let A = null;
   let B = null;
   try {
-    const o = await ownerConsole(S, srv, { acceptDownloads: true });
-    A = o.A;
-    const cp = A.page;
-    check('the console opens from the server', o.open);
-    srv.confirmEmail(o.up.workspace);
-    await seedFirm(cp, 0);
-    const offName = await cp.evaluate(() => {
-      const ws = window.CVPortal.state.ws;
-      return (ws.offerings.find((x) => x.status === 'Raising') || ws.offerings[0]).name;
-    });
-    const b64 = await P4.agreementPdf(A.context, offName);
-    const off = await cp.evaluate(
-      async ({ b64, fields }) => {
-        const NS = window.CVPortal;
-        const ws = NS.state.ws;
-        let of = ws.offerings.find((x) => x.status === 'Raising');
-        if (!of) {
-          of = ws.offerings[0];
-          of.status = 'Raising';
-        }
-        of.structure = Object.assign({}, of.structure, { exemption: 'Rule 506(b)' });
-        of.minimum = 50000;
-        NS.integrations.ensure(ws).configured = true;
-        const bin = atob(b64);
-        const u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        await NS.ops.files.put('tpl-doc-test', new Blob([u8], { type: 'application/pdf' }));
-        const size = { w: 612, h: 792 };
-        ws.esignTemplates = (ws.esignTemplates || []).filter((t) => t.offeringId !== of.id);
-        ws.esignTemplates.push({ id: 'tpl-sub-test', title: 'Subscription Agreement', fileName: 'Subscription_Agreement.pdf', docId: 'tpl-doc-test', pages: 3, pageSizes: [size, size, size], sha256: NS.audit.sha256(u8), roles: ['Investor', 'Sponsor'], message: 'Please sign your subscription agreement.', subscription: true, offeringId: of.id, createdAt: new Date().toISOString(), fields });
-        NS.app.save(true);
-        return { offeringId: of.id, ready: NS.esign.templateReady(ws, of.id), serverOn: NS.invitations.serverOn(ws) };
-      },
-      { b64, fields: P4.TEMPLATE_FIELDS }
-    );
-    check('the offering’s agreement is ready and invitations go to the firm’s own server', off.ready && off.serverOn, off);
-    const who = { first: 'Dana', last: 'Whitfield', email: 'dana.whitfield@investor.example' };
-    const inv = await Lib.inviteFromConsole(cp, { first: who.first, last: who.last, email: who.email, offeringId: off.offeringId });
-    check('the invitation is held by the server', /^ivt_/.test(inv.serverId) && inv.link.indexOf(srv.base) === 0, { serverId: inv.serverId, emailStatus: inv.emailStatus });
+    const got = await serverInvite(S, srv, check);
+    const o = got.o;
+    A = got.A;
+    const inv = got.inv;
+    const who = got.who;
     if (!inv.link) return;
 
     B = await srv.open(S, '', {});
@@ -652,5 +662,164 @@ async function coinvestor({ check, S }) {
   }
 }
 
+
+/* ---------- honest: no false sentence, a way out at 390 x 844 ---------- */
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' };
+const FALSE = [/sample-password/, /would be emailed/i, /text message/i, /Two-step verification/i];
+/** One screen judged: no false sentence or platform name; a way out (a link or button other than the form's submit) on screen; no sideways scroll. */
+async function judge(page, check, name, opts) {
+  const o = opts || {};
+  await page.waitForTimeout(300);
+  const got = await page.evaluate(() => {
+    const view = document.getElementById('view') || document.body;
+    const vis = (n) => {
+      const r = n.getBoundingClientRect();
+      const st = getComputedStyle(n);
+      return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && r.bottom > 0 && r.top < window.innerHeight && r.left >= 0 && r.right <= window.innerWidth + 1;
+    };
+    const outs = Array.from(document.querySelectorAll('a[href], button')).filter((n) => n.type !== 'submit' && vis(n)).map((n) => n.innerText.trim() || n.getAttribute('aria-label') || '');
+    return { text: view.innerText, html: document.documentElement.outerHTML, outs, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
+  });
+  const said = FALSE.filter((re) => re.test(got.html) || re.test(got.text)).map(String);
+  const vendor = Lib.stripLinkTokens(got.text);
+  const named = (Lib.VENDORS.test(vendor) ? vendor.match(Lib.VENDORS)[0] : '') || (Lib.VENDOR_RE.test(vendor) ? vendor.match(Lib.VENDOR_RE)[0] : '');
+  check(`${name}: no false sentence and no platform name`, !said.length && !named, { said, named });
+  check(`${name}: a way out is on screen and the page fits the width`, got.outs.length > 0 && !got.wide, { outs: got.outs.slice(0, 4), wide: got.wide });
+  if (o.shot) {
+    try {
+      await page.screenshot({ path: path.join(Lib.OWNER_SHOTS || Lib.OUT, `investor-signin-phone-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`), fullPage: false });
+    } catch (e) {
+      /* a picture for the owner only */
+    }
+  }
+}
+
+async function honest({ check, S }) {
+  console.log('NOTE WebKit is not installed here: the screens run in Chromium with the iPhone profile (390 x 844, touch); the owner’s iPhone check covers Safari');
+  const srv = await servedPortal();
+  const X = [];
+  try {
+    // The served onboarding's login step.
+    const got = await serverInvite(S, srv, check);
+    X.push(got.A);
+    const o = got.o;
+    const D = await srv.open(S, '', { context: PHONE });
+    X.push(D);
+    await D.page.goto(got.inv.link);
+    const w = await Lib.walk(D.page, { until: /Create your login/ });
+    if (w.reached) await judge(D.page, check, 'served login step', { shot: true });
+    else check('served login step reached', false, w.seen.slice(-3));
+    // An investor of the firm: sign-in, the offer, Account, set-up, codes, sign out, the code screen.
+    const [one] = await seedFirm(got.A.page, 1);
+    await stored(srv, o.up.workspace, (ws) => (ws.investors || []).some((i) => i.id === one.id));
+    await withSignedW9(got.A.page, one.id);
+    await stored(srv, o.up.workspace, (ws) => (ws.docs || []).some((d) => d.id === W9_DOC));
+    const me = await investorPerson(srv, o.up.workspace, one);
+    const sp = await signInPage(S, srv, o.up.workspace, PHONE);
+    X.push(sp.B);
+    const page = sp.B.page;
+    await judge(page, check, 'served sign-in', { shot: true });
+    await typeSignIn(page, one.email, me.password);
+    await overviewOpen(page);
+    await judge(page, check, 'served Home with the offer', { shot: true });
+    await page.evaluate(() => (location.hash = 'account'));
+    await accountOpen(page);
+    await until(page, () => /Two-step sign-in/.test(document.getElementById('view').innerText), null, 8000);
+    await judge(page, check, 'served Account', { shot: true });
+    await page.click('#view [data-action=pw-open]');
+    await until(page, () => !!document.querySelector('#pw-current'), null, 5000);
+    await judge(page, check, 'served Change password');
+    await page.click('#view [data-action=ts-on]');
+    await until(page, () => !!document.querySelector('#ts-key'), null, 15000);
+    await judge(page, check, 'served set-up', { shot: true });
+    const key = await page.evaluate(() => document.getElementById('ts-key').innerText.trim());
+    await page.fill('#ts-code', await codeFor(key));
+    await page.click('form[data-form=ts-confirm] button[type=submit]');
+    await until(page, () => document.querySelectorAll('#ts-codes li').length === 10, null, 15000);
+    await judge(page, check, 'served recovery codes', { shot: true });
+    await page.click('[data-action=ts-done]');
+    await accountOpen(page);
+    await page.evaluate(() => (location.hash = 'sign-in'));
+    await until(page, () => !!document.querySelector('#si-pass') && !window.CVPortal.state.ws && !document.querySelector('form[data-form="sign-in"] button[type=submit][disabled]'), null, 15000);
+    await typeSignIn(page, one.email, me.password);
+    await until(page, () => !!document.querySelector('form[data-form=signin-code] #sg-code'), null, 15000);
+    await judge(page, check, 'served code screen', { shot: true });
+    await page.click('[data-action=forgot]').catch(() => {});
+    // The co-investor's Documents.
+    const co = await investorPerson(srv, o.up.workspace, { id: one.id, email: 'sam.rivers@investor.example', contact: 'Sam Rivers' }, { co: true });
+    const sp2 = await signInPage(S, srv, o.up.workspace, PHONE);
+    X.push(sp2.B);
+    await typeSignIn(sp2.B.page, 'sam.rivers@investor.example', co.password);
+    await overviewOpen(sp2.B.page);
+    await sp2.B.page.evaluate(() => (location.hash = 'documents'));
+    await until(sp2.B.page, () => /Tax form on file/.test(document.getElementById('view').innerText), null, 10000);
+    await judge(sp2.B.page, check, 'served co-investor Documents', { shot: true });
+    // The investor request page (Forgot your password?).
+    const sp3 = await signInPage(S, srv, o.up.workspace, PHONE);
+    X.push(sp3.B);
+    await sp3.B.page.click('[data-action=forgot]');
+    await until(sp3.B.page, () => !!document.querySelector('form[data-form=reset-request]'), null, 10000);
+    await judge(sp3.B.page, check, 'served Forgot your password?', { shot: true });
+    check('served: no page error', !X.some((x) => x.errors.length), [].concat(...X.map((x) => x.errors)).slice(0, 5));
+  } finally {
+    for (const x of X) await x.context.close().catch(() => {});
+    await srv.close();
+  }
+  // The preview: sign-in, the login step, Account, the code screen.
+  const T = await previewFrame(S, PHONE);
+  try {
+    const fr = T.fr;
+    await sampleAsInvestor(fr);
+    await fr.evaluate(() => (location.hash = 'sign-in'));
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    await judge(fr, check, 'preview sign-in', { shot: true });
+    const pending = await fr.evaluate(() => {
+      const b = document.querySelector('[data-action=activate]');
+      const i = window.CVPortal.state.ws.investors.find((x) => x.id === b.getAttribute('data-id'));
+      return { id: i.id, email: i.email };
+    });
+    await fr.click('[data-action=activate]');
+    const w = await Lib.walk(fr, { until: /Create your login/ });
+    if (w.reached) await judge(fr, check, 'preview login step', { shot: true });
+    const pw = letters(16);
+    await fr.fill('#ob-password', pw);
+    await fr.fill('#ob-password2', pw);
+    await Lib.submit(fr);
+    await fr.evaluate((id) => {
+      const NS = window.CVPortal;
+      const inv = NS.state.ws.investors.find((x) => x.id === id);
+      inv.onboarding = Object.assign({}, inv.onboarding, { status: 'complete', completed: NS.dates.today() });
+      NS.app.save(true);
+      location.hash = 'sign-in';
+    }, pending.id);
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    await typeSignIn(fr, pending.email, pw);
+    await overviewOpen(fr);
+    await judge(fr, check, 'preview Home with the offer', { shot: true });
+    await fr.evaluate(() => (location.hash = 'account'));
+    await accountOpen(fr);
+    await judge(fr, check, 'preview Account', { shot: true });
+    await fr.click('#view [data-action=ts-on]');
+    await until(fr, () => !!document.querySelector('#ts-key'), null, 10000);
+    await judge(fr, check, 'preview set-up', { shot: true });
+    const key = await fr.evaluate(() => document.getElementById('ts-key').innerText.trim());
+    await fr.fill('#ts-code', await codeFor(key));
+    await fr.click('form[data-form=ts-confirm] button[type=submit]');
+    await until(fr, () => document.querySelectorAll('#ts-codes li').length === 10, null, 10000);
+    await fr.click('[data-action=ts-done]');
+    await accountOpen(fr);
+    await fr.click('.pt-menu').catch(() => {});
+    await fr.evaluate(() => (location.hash = 'sign-in'));
+    await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
+    await typeSignIn(fr, pending.email, pw);
+    await until(fr, () => !!document.querySelector('#si-code'), null, 10000);
+    await judge(fr, check, 'preview code screen', { shot: true });
+    check('preview: no request was made', T.seen.length === 0, T.seen.slice(0, 5));
+    check('preview: no page error', !T.A.errors.length, T.A.errors.slice(0, 5));
+  } finally {
+    await T.A.context.close().catch(() => {});
+  }
+}
+
 module.exports = { until, textOf, htmlOf, ownerConsole, seedFirm, stored, investorPerson, signInPage, typeSignIn, codeFor, previewFrame, sampleAsInvestor };
-if (require.main === module) Lib.runParts({ 'login-step': loginStep, 'served-signin': servedSignin, 'two-step': twoStep, forgot, preview, coinvestor }, { name: 'INVESTOR SIGNIN', unit: 'parts', flag: '--part', browser: true });
+if (require.main === module) Lib.runParts({ 'login-step': loginStep, 'served-signin': servedSignin, 'two-step': twoStep, forgot, preview, coinvestor, honest }, { name: 'INVESTOR SIGNIN', unit: 'parts', flag: '--part', browser: true });
