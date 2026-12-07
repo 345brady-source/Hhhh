@@ -223,6 +223,7 @@
     return `<section class="msg-thread" aria-label="Conversation">
       <div class="msg-thread-head">${backHTML(side)}<div><h2>${h(name)}</h2><p>${h(offeringShort(ws, offeringId))}</p></div></div>
       ${shown.length ? `<ol class="msg-items">${shown.map((m) => itemHTML(ws, m, side, all)).join('')}</ol>` : '<p class="msg-empty">No messages yet.</p>'}
+      ${side === 'firm' ? mailLineHTML() : ''}
       ${composerHTML(st, side)}
     </section>`;
   }
@@ -359,6 +360,7 @@
     return `<section class="msg-thread msg-bc-view" aria-label="Broadcast">
       <div class="msg-thread-head">${backHTML('firm')}<div><h2>Broadcast</h2><p>Read by ${r.read} of ${r.total}</p></div></div>
       <ol class="msg-items"><li class="msg-item is-mine" data-from="firm" data-id="${h(m.id)}"><p class="msg-meta"><strong>${h(m.author)}</strong> <time datetime="${h(m.at)}">${h(shortWhen(m.at))}</time></p>${textHTML(m.body)}${filesHTML(m)}</li></ol>
+      ${mailLineHTML()}
       <p class="msg-label">Replies come in each investor's own conversation.</p>
       <ul class="msg-rows">${rows}</ul>
     </section>`;
@@ -542,6 +544,7 @@
   const draw = () => NS.app.render();
   const fresh = { compose: null, broadcast: null, error: '', warn: '', draft: '', correcting: '', attach: [] };
   NS.actions['msg-open'] = (el) => {
+    lastMail = null;
     const st = ui(sideNow());
     Object.assign(st, fresh, { threadId: el.getAttribute('data-id'), bcId: '' });
     draw();
@@ -552,6 +555,7 @@
     draw();
   };
   NS.actions['msg-back'] = () => {
+    lastMail = null;
     const st = ui(sideNow());
     Object.assign(st, fresh, { threadId: '', bcId: '' });
     draw();
@@ -641,9 +645,29 @@
     }
     return out;
   }
+  /*
+   * Plan 14-09 (MS-06): each simulated notice is the phase 13 email rendered for that investor (NS.emails, marked
+   * simulated) and logged in the sent log with status 'simulated'; 'See the email' shows it while the page is open.
+   */
+  const shownMail = {};
+  let lastMail = null; // { ids: [log ids], line } of the last send, shown under the conversation
+  function simulateNotice(ws, inv) {
+    const E = NS.emails;
+    if (!E || !E.render || !E.log) return '';
+    try {
+      const m = E.render('message_notice', { firm: E.firmFromTenant(ws.tenant), investor: inv, link: '#messages' }, { preview: true });
+      const rec = E.log(ws, { kind: 'message_notice', subject: m.subject, to: inv.email || inv.title, investorId: inv.id, status: 'simulated', text: m.text, link: '#messages' });
+      shownMail[rec.id] = { m, to: inv.email || inv.title };
+      return rec.id;
+    } catch (e) {
+      if (window.console) console.error(e);
+      return '';
+    }
+  }
   /** Email notices for the firm's messages (C-06, preview): simulated where due, off where the investor turned them off. */
   function notices(ws, list) {
     let n = 0;
+    const ids = [];
     const at = new Date().toISOString();
     list.forEach((m) => {
       const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
@@ -652,10 +676,31 @@
       else if (I.noticeDue(ws, m)) {
         I.setNotice(ws, m.id, { status: 'simulated', at });
         n++;
+        if (inv) {
+          const id = simulateNotice(ws, inv);
+          if (id) ids.push(id);
+        }
       }
     });
-    if (n) U.toast(`Email to ${n} investor${n === 1 ? '' : 's'} that a message is waiting (simulated in this demo).`);
+    lastMail = null;
+    if (!n) return;
+    const line = `Email to ${n} investor${n === 1 ? '' : 's'} that a message is waiting (simulated in this demo).`;
+    U.toast(line);
+    if (ids.length) lastMail = { ids, line };
   }
+  /** The last send's simulated notice line with 'See the email' (the first investor's email). */
+  const mailLineHTML = () => (lastMail && shownMail[lastMail.ids[0]] ? `<p class="msg-mail" role="status">${h(lastMail.line)} <button class="link-btn" type="button" data-action="msg-see-mail" data-id="${h(lastMail.ids[0])}">See the email</button></p>` : '');
+  NS.actions['msg-see-mail'] = (el) => {
+    const x = shownMail[el.getAttribute('data-id')];
+    if (!x) return;
+    const b = /<body style="([^"]*)">([\s\S]*)<\/body>/.exec(x.m.html);
+    const inner = b ? b[2].replace(/(<a\b[^>]*?)\s+href="[^"]*"/g, '$1') : '';
+    const btn = sideNow() === 'firm' ? 'cs-btn cs-btn-small' : 'btn btn-small';
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(x.m.subject)}</h2><p>To ${h(x.to)} · ${h(NS.emails.SIMULATED)}</p></div><div class="dlg-actions"><button class="${btn}" type="button" data-action="close-dialog">Close</button></div></div><div class="dlg-body" style="overflow-y:auto"><div class="eml-frame" style="${b ? b[1] : ''};max-width:100%;box-sizing:border-box;border:1px solid #e2e5e9;border-radius:6px;overflow-wrap:anywhere">${inner}</div></div>`,
+      'msg-mail-dlg'
+    );
+  };
   async function sendNow(anyway) {
     const side = sideNow();
     const st = ui(side);
@@ -949,6 +994,7 @@
     const ws = W();
     if (!b) return;
     st.error = '';
+    if (firmOn(ws)) return sendBroadcast(ws, st, b);
     try {
       precheck(st, 'firm', false);
       const r = bcRecipients(ws, b);
@@ -962,6 +1008,49 @@
     }
     draw();
   };
+
+  /** A broadcast through the server first (one message per recipient there); recorded only once the server stored it. */
+  async function sendBroadcast(ws, st, b) {
+    let r;
+    let rc;
+    try {
+      precheck(st, 'firm', false, true);
+      rc = bcRecipients(ws, b);
+      if (!rc.to.length) throw new Error('No investors match this audience.');
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+      return draw();
+    }
+    if (!st.clientId) st.clientId = clientId();
+    const body = { clientId: st.clientId, firm: firmBody(ws), author: author('firm'), body: st.draft, attachments: (st.attach || []).map((a) => ({ name: a.name, base64: b64(a.bytes) })), recipients: rc.to.map((inv) => recipient(ws, inv, rc.offeringId)) };
+    try {
+      r = await api('POST', '/v1/inbox/messages', body);
+    } catch (e) {
+      if (!e || e.status !== 0) st.clientId = '';
+      st.error = sendError(e);
+      return draw();
+    }
+    st.clientId = '';
+    const got = new Map(((r && r.messages) || []).map((m) => [m.party && m.party.id, m]));
+    try {
+      const serverIds = {};
+      got.forEach((m, id) => (serverIds[id] = m.id));
+      const attachments = await storeFiles(st);
+      const out = I.broadcast(ws, { audience: rc.audience, offeringId: rc.offeringId, investors: b.investors, author: author('firm'), body: st.draft, attachments, serverIds });
+      out.messages.forEach((m) => {
+        const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
+        const g = t ? got.get(t.party.id) : null;
+        if (!g) return;
+        if (g.threadId && !t.serverId) t.serverId = g.threadId;
+        if (g.notice && g.notice.status) I.setNotice(ws, m.id, { status: I.NOTICE.indexOf(g.notice.status) >= 0 ? g.notice.status : 'unknown' });
+      });
+      Object.assign(st, fresh, { threadId: '', bcId: out.broadcastId });
+      NS.app.save(true);
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+    }
+    draw();
+  }
 
   /* ---------- the investor's email setting ---------- */
   NS.changes['msg-email'] = (el) => {
