@@ -135,6 +135,12 @@ export const ROUTES = Object.freeze([
   team('GET', { source: WORKSPACE_FILE }, 'view', false),
   team('PUT', { source: WORKSPACE_FILE }, 'operate', false),
   team('DELETE', { source: WORKSPACE_FILE }, 'operate', false),
+  team('POST', { path: '/v1/workspace/bank/confirm' }, 'pay', false), // D-04: an account the investor changed becomes payable (plan 15-15)
+  /* --- the signed-in investor's own part of the workspace (lib/workspace.mjs investor(), plan 15-15) --- */
+  investor('GET', { path: '/v1/workspace' }),
+  investor('PUT', { path: '/v1/workspace' }),
+  investor('GET', { source: WORKSPACE_FILE }),
+  other('GET', { path: '/v1/workspace/brand' }, 'public', 'the sign-in page shows the firm before anyone signs in'),
 
   /* --- portal messages and the data room (lib/inbox.mjs, lib/dataroom.mjs; mounted by phase 14's 14-08) --- */
   team('POST', { path: '/v1/inbox/messages' }, 'operate', false),
