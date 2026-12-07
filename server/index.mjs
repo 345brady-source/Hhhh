@@ -1021,6 +1021,8 @@ export function createServer(opts = {}) {
     if (/^\/v1\/admin(\/|$)/.test(path)) return admin(req, res, path);
     if (/^\/v1\/filings\/staff(\/|$)/.test(path)) return filings.staff(req, res, url);
 
+    if (req.method === 'GET' && path === '/v1/workspace/brand') return workspaces.brand(req, res, url); // the firm on the sign-in page (plan 15-15)
+    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && signin.investor(req)) return workspaces.investor(req, res, url, guards.guardInvestor(req, path));
     const auth = path.startsWith('/v1/') && !scope ? sponsorAuth(req) : null;
     if (path.startsWith('/v1/') && !scope && !auth) return send(res, 401, { error: 'Not authorized' });
     // A sponsor account's calls are pinned to its workspace: what it writes is stored there whatever the request says, and
