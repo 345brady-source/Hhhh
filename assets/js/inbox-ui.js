@@ -2,8 +2,15 @@
  * The Messages pages of the self-serve edition (plan 14-04, D-01): the console's Messages page under Operate and the
  * investor's Messages page in the portal, over NS.inbox (inbox.js). Loaded by inbox.js after the page (its PARTS).
  *
- * Every write goes through NS.inbox and is saved with NS.app.save(true); nothing here calls a server. Message bodies and
- * file names are drawn as text only. No screen offers editing or deleting a sent message: 'Correct' sends a new message
+ * Every write goes through NS.inbox and is saved with NS.app.save(true). Message bodies and file names are drawn as text
+ * only.
+ *
+ * Plan 14-09 (MS-07, C-06; 15-CONTEXT C-15): on a page the integration server serves, with a team person signed in, the
+ * console sends every message through POST /v1/inbox/messages first and records it only once the server stored it; a
+ * 60-second timer of its own (and opening the page) merges the investors' replies, read times and notice statuses from
+ * GET /v1/inbox/updates into the workspace's record once each. An investor signed in to the portal on their own device
+ * reads and writes through /v1/my-inbox, kept in memory only (never in browser storage). In the preview nothing here
+ * calls a server: a firm message's notice is the phase 13 email rendered for the investor, marked simulated. No screen offers editing or deleting a sent message: 'Correct' sends a new message
  * linked to the original. The page's own state is S().ui.msg and is never saved in the workspace.
  */
 (function (NS) {
@@ -38,6 +45,112 @@
     return m;
   }
   const serverOn = (ws) => !!(NS.invitations && typeof NS.invitations.serverOn === 'function' && NS.invitations.serverOn(ws));
+
+  /* ---------- plan 14-09: the server ---------- */
+  const UNREACHED = 'Not sent: the server could not be reached. Try again.';
+  const MISMATCH = 'This file does not match its record.';
+  /** A page the server serves with a person signed in (phase 15's session). */
+  const served = () => !!(NS.session && NS.session.on && typeof NS.session.workspaceId === 'function' && NS.session.workspaceId());
+  /** The investor signed in to the portal on their own device. */
+  const mineOn = () => served() && S().role === 'investor';
+  /** The console connected: a team person signed in on a served page. */
+  const firmOn = (ws) => served() && S().role !== 'investor' && serverOn(ws);
+  const api = (method, path, body) => NS.session.api(method, path, body);
+  /** The role may write (phase 15's 'operate'); the preview's roles and the managed edition's are checked the same way. */
+  const canWrite = () => !NS.roles || S().role === 'investor' || NS.roles.allows(S().role, 'operate');
+  const sendError = (e) => (e && e.status === 0 ? UNREACHED : String((e && e.message) || e));
+  function b64(u8) {
+    let out = '';
+    for (let i = 0; i < u8.length; i += 0x8000) out += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(out);
+  }
+  const clientId = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  /** A file's bytes from the server (same origin, the session cookie). */
+  async function bytesFrom(path) {
+    let res;
+    try {
+      res = await fetch(location.origin + path, { credentials: 'same-origin' });
+    } catch (e) {
+      throw Object.assign(new Error('The server could not be reached. Try again.'), { status: 0 });
+    }
+    if (!res.ok) throw Object.assign(new Error('This file could not be opened.'), { status: res.status });
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  /** The firm as the server keeps it for notices: its name, where replies are announced, its support address. */
+  function firmBody(ws) {
+    const t = ws.tenant;
+    const me = NS.session && typeof NS.session.person === 'function' ? NS.session.person() : null;
+    const support = (t.support && t.support.email) || '';
+    return { name: t.name, notifyEmail: (me && me.email) || support, supportEmail: support };
+  }
+  /** One recipient as the server takes it: the investor, their address and the offerings they hold. */
+  function recipient(ws, inv, offeringId) {
+    const offs = [];
+    (inv.positions || []).forEach((p) => {
+      const o = offeringOf(ws, p.offeringId);
+      if (o && !offs.some((x) => x.id === o.id)) offs.push({ id: o.id, name: o.name });
+    });
+    return { party: { kind: 'investor', id: inv.id }, name: inv.title, email: inv.email || '', offeringId: offeringId || '', offerings: offs };
+  }
+  const NOTICE_WORDS = {
+    sent: 'Email notice sent',
+    outbox: 'Email notice saved in the server outbox (no SMTP settings yet)',
+    held: 'Email notice held: the sending domain is not ready',
+    failed: 'Email notice not sent',
+    suppressed: 'Email notice not sent: this address does not take email',
+    off: 'No email notice: the investor turned them off',
+    coalesced: 'No email notice: an earlier one is still unread',
+    none: 'No email notice: no email address',
+    unknown: 'Email notice: status not known',
+    simulated: 'Email notice simulated in this demo'
+  };
+
+  /* ---------- plan 14-09: the investor's own device (GET /v1/my-inbox, in memory only) ---------- */
+  const mine = { data: null, loading: null, ws: null, files: {}, reading: {} };
+  /** The answer of GET /v1/my-inbox shaped as a workspace's inbox, so the same screens draw it. */
+  function mineWs() {
+    const real = W();
+    const d = mine.data || { threads: [], messages: [], offerings: [], prefs: { notices: true } };
+    if (mine.ws && mine.ws.src === d && mine.ws.tenant === real.tenant) return mine.ws;
+    const offerings = (real.offerings || []).slice();
+    (d.offerings || []).forEach((o) => {
+      if (o && o.id && !offerings.some((x) => x.id === o.id)) offerings.push({ id: o.id, name: o.name });
+    });
+    const inbox = {
+      v: 1,
+      threads: (d.threads || []).map((t) => ({ id: t.id, party: t.party, offeringId: t.offeringId || '', roomId: t.roomId || '', createdAt: t.createdAt })),
+      messages: (d.messages || []).map((m) => ({ id: m.id, seq: m.seq, threadId: m.threadId, from: m.from, author: m.author, at: m.at, body: m.body, attachments: (m.attachments || []).map((a) => ({ id: a.id, name: a.name, type: a.kind, size: a.size, sha256: a.sha256 })), broadcastId: m.broadcastId || '', correctionOf: m.correctionOf || '', readAt: m.readAt || '', notice: null, serverId: m.id }))
+    };
+    mine.ws = { src: d, tenant: real.tenant, offerings, investors: real.investors, inbox };
+    return mine.ws;
+  }
+  /** The record a side reads: the investor's in-memory answer on their own device, else the workspace. */
+  const DW = (side) => (side === 'party' && mineOn() ? mineWs() : W());
+  const quiet = () => {
+    const a = document.activeElement;
+    const dlg = document.getElementById('dlg');
+    return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(dlg && dlg.open);
+  };
+  /** GET /v1/my-inbox into memory; the page drawn again when it changed and nothing is being typed. */
+  function refreshMine(force) {
+    if (!mineOn()) return Promise.resolve();
+    if (mine.loading) return mine.loading;
+    const was = JSON.stringify(mine.data);
+    mine.loading = api('GET', '/v1/my-inbox')
+      .then(
+        (d) => {
+          mine.data = d || null;
+        },
+        () => {
+          /* the next refresh tries again */
+        }
+      )
+      .then(() => {
+        mine.loading = null;
+        if ((force || JSON.stringify(mine.data) !== was) && S().route === 'messages' && (force || quiet())) NS.app.render();
+      });
+    return mine.loading;
+  }
 
   /* ---------- words ---------- */
   function longWhen(iso) {
@@ -86,13 +199,15 @@
     const mine = (side === 'firm' && m.from === 'firm') || (side === 'party' && m.from === 'party');
     const fixes = all.filter((x) => x.correctionOf === m.id);
     const read = mine && m.readAt ? `<p class="msg-read">${side === 'firm' ? `Read ${h(longWhen(m.readAt))}` : 'Read'}</p>` : '';
+    const notice = mine && side === 'firm' && m.notice && firmOn(ws) && NOTICE_WORDS[m.notice.status] ? `<p class="msg-notice">${h(NOTICE_WORDS[m.notice.status])}</p>` : '';
     return `<li class="msg-item${mine ? ' is-mine' : ''}" data-from="${h(m.from)}" data-id="${h(m.id)}">
       <p class="msg-meta"><strong>${h(m.author)}</strong> <time datetime="${h(m.at)}">${h(shortWhen(m.at))}</time></p>
       ${textHTML(m.body)}
       ${filesHTML(m)}
       ${fixes.map((c) => `<div class="msg-fix"><p class="msg-fix-label">Correction:</p>${textHTML(c.body)}${filesHTML(c)}<p class="msg-meta"><time datetime="${h(c.at)}">${h(shortWhen(c.at))}</time>${mine && c.readAt && side === 'firm' ? ` · Read ${h(longWhen(c.readAt))}` : mine && c.readAt ? ' · Read' : ''}</p></div>`).join('')}
       ${read}
-      ${side === 'firm' && m.from === 'firm' ? `<p class="msg-item-acts"><button class="cs-btn cs-btn-small" type="button" data-action="msg-correct" data-id="${h(m.id)}">Correct</button></p>` : ''}
+      ${notice}
+      ${side === 'firm' && m.from === 'firm' && canWrite() ? `<p class="msg-item-acts"><button class="cs-btn cs-btn-small" type="button" data-action="msg-correct" data-id="${h(m.id)}">Correct</button></p>` : ''}
     </li>`;
   }
   /** The open thread (or the pair about to be written to): its messages oldest first, then the composer. */
@@ -104,10 +219,11 @@
     if (!party || (side === 'party' && !t && party.id !== st.viewer)) return '';
     const all = t ? I.messagesOf(ws, t.id) : [];
     const shown = all.filter((m) => !m.correctionOf);
-    const name = side === 'firm' ? partyName(ws, party) : NS.state.ws.tenant.name;
+    const name = side === 'firm' ? partyName(ws, party) : ws.tenant.name;
     return `<section class="msg-thread" aria-label="Conversation">
       <div class="msg-thread-head">${backHTML(side)}<div><h2>${h(name)}</h2><p>${h(offeringShort(ws, offeringId))}</p></div></div>
       ${shown.length ? `<ol class="msg-items">${shown.map((m) => itemHTML(ws, m, side, all)).join('')}</ol>` : '<p class="msg-empty">No messages yet.</p>'}
+      ${side === 'firm' ? mailLineHTML() : ''}
       ${composerHTML(st, side)}
     </section>`;
   }
@@ -115,9 +231,10 @@
     return `<button class="${side === 'firm' ? 'cs-btn cs-btn-small' : 'btn btn-small'} msg-back" type="button" data-action="msg-back">All messages</button>`;
   }
   function composerHTML(st, side, sendAction, sendLabel) {
+    if (!canWrite()) return `<p class="msg-note msg-refused">${h(NS.roles.REFUSALS.operate)}</p>`;
     const btn = side === 'firm' ? 'cs-btn' : 'btn';
     const n = (st.draft || '').length;
-    const fixing = st.correcting ? I.ensure(W()).messages.find((m) => m.id === st.correcting) : null;
+    const fixing = st.correcting ? I.ensure(DW(side)).messages.find((m) => m.id === st.correcting) : null;
     const attached = (st.attach || []).length
       ? `<ul class="msg-attached">${st.attach.map((a, i) => `<li><span class="msg-file-name">${h(a.name)}</span> <span class="msg-file-size">${h(sizeText(a.size))}</span> <button class="${btn} ${btn}-small" type="button" data-action="msg-unattach" data-i="${i}" aria-label="Take ${h(a.name)} off">Take off</button></li>`).join('')}</ul>`
       : '';
@@ -243,6 +360,7 @@
     return `<section class="msg-thread msg-bc-view" aria-label="Broadcast">
       <div class="msg-thread-head">${backHTML('firm')}<div><h2>Broadcast</h2><p>Read by ${r.read} of ${r.total}</p></div></div>
       <ol class="msg-items"><li class="msg-item is-mine" data-from="firm" data-id="${h(m.id)}"><p class="msg-meta"><strong>${h(m.author)}</strong> <time datetime="${h(m.at)}">${h(shortWhen(m.at))}</time></p>${textHTML(m.body)}${filesHTML(m)}</li></ol>
+      ${mailLineHTML()}
       <p class="msg-label">Replies come in each investor's own conversation.</p>
       <ul class="msg-rows">${rows}</ul>
     </section>`;
@@ -301,9 +419,10 @@
   function bodyHTML(ws, st, side, threads) {
     const pane = paneHTML(ws, st, side);
     const inv = side === 'party' ? PK().viewer() : null;
-    const email = inv ? `<label class="msg-email" for="msg-email"><input type="checkbox" id="msg-email" data-change="msg-email"${inv.emailPrefs && inv.emailPrefs.messages === false ? '' : ' checked'}><span>Email me when a message arrives</span></label>` : '';
+    const off = mineOn() ? !!(mine.data && mine.data.prefs && mine.data.prefs.notices === false) : !!(inv && inv.emailPrefs && inv.emailPrefs.messages === false);
+    const email = inv ? `<label class="msg-email" for="msg-email"><input type="checkbox" id="msg-email" data-change="msg-email"${off ? '' : ' checked'}><span>Email me when a message arrives</span></label>` : '';
     const held = side === 'firm' ? heldMB(ws) : 0;
-    return `${serverOn(ws) ? '' : `<p class="msg-note">${h(NO_SERVER)}</p>`}${held > 200 ? `<p class="msg-note">This browser holds ${held} MB of message files.</p>` : ''}${email}
+    return `${serverOn(ws) || served() ? '' : `<p class="msg-note">${h(NO_SERVER)}</p>`}${held > 200 ? `<p class="msg-note">This browser holds ${held} MB of message files.</p>` : ''}${email}
       <div class="msg${pane ? ' is-open' : ''}" data-side="${side}">${listHTML(ws, st, side, threads)}<div class="msg-pane">${pane || '<p class="msg-empty msg-pane-empty">Choose a conversation.</p>'}</div></div>`;
   }
   NS.views['console-messages'] = {
@@ -312,10 +431,14 @@
     render() {
       const ws = W();
       const st = ui('firm');
-      const actions = '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button>';
+      const actions = canWrite() ? '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button>' : '';
       return CK().shell(`${CK().head('Messages', HEAD_LINE, actions)}${bodyHTML(ws, st, 'firm', firmThreads(ws))}`, 'console-messages');
     },
     after() {
+      if (opened !== 'console-messages') {
+        opened = 'console-messages';
+        mergeNow();
+      }
       markOpen('firm');
     }
   };
@@ -326,14 +449,25 @@
       const inv = PK().viewer();
       const st = ui('party');
       if (!inv) return PK().shell(`${PK().title('Messages')}<p class="empty">No account is open.</p>`, 'messages');
-      const threads = I.threadsFor(ws, { kind: 'investor', id: inv.id });
+      if (mineOn() && !mine.data) return PK().shell(`${PK().title('Messages')}<p class="msg-empty">Loading…</p>`, 'messages');
+      const data = DW('party');
+      const threads = I.threadsFor(data, { kind: 'investor', id: inv.id });
       const actions = '<div class="msg-actions"><button class="btn" type="button" data-action="msg-new">New message</button></div>';
-      return PK().shell(`${PK().title('Messages')}${actions}${bodyHTML(ws, st, 'party', threads)}`, 'messages');
+      return PK().shell(`${PK().title('Messages')}${actions}${bodyHTML(data, st, 'party', threads)}`, 'messages');
     },
     after() {
+      if (opened !== 'messages') {
+        opened = 'messages';
+        refreshMine(true);
+      }
       markOpen('party');
     }
   };
+  // The page the person is on, so opening Messages merges (or refreshes) at once.
+  let opened = '';
+  window.addEventListener('hashchange', () => {
+    if (S().route !== opened) opened = '';
+  });
   /** The open thread read by the viewer's side; saved, and the menus' counts drawn again. */
   function markOpen(side) {
     const ws = W();
@@ -341,10 +475,68 @@
     if (!ws || !st || st.side !== side || !st.threadId) return;
     const pane = document.querySelector('.msg-thread');
     if (!pane || !pane.offsetParent) return;
+    if (side === 'party' && mineOn()) {
+      // On the investor's own device the server records the read (POST /v1/my-inbox/read), then the page reads it back.
+      const d = mineWs();
+      const unreadHere = I.messagesOf(d, st.threadId).some((m) => m.from === 'firm' && !m.readAt);
+      if (!unreadHere || mine.reading[st.threadId]) return;
+      mine.reading[st.threadId] = true;
+      const id = st.threadId;
+      api('POST', '/v1/my-inbox/read', { threadId: id })
+        .then(() => refreshMine(true), () => {})
+        .then(() => {
+          mine.reading[id] = false;
+        });
+      return;
+    }
+    if (side === 'firm' && !canWrite()) return;
     if (I.markRead(ws, st.threadId, side)) {
+      const t = I.ensure(ws).threads.find((x) => x.id === st.threadId);
+      if (side === 'firm' && firmOn(ws) && t && t.serverId) api('POST', '/v1/inbox/read', { threadId: t.serverId }).catch(() => {});
       NS.app.save(true);
       NS.app.render();
     }
+  }
+
+  /* ---------- plan 14-09: the console's merge, every 60 seconds and when Messages opens ---------- */
+  let merging = false;
+  /** GET /v1/inbox/updates since the last order merged (looping while more), merged through NS.inbox.merge, saved. */
+  async function mergeNow() {
+    const ws = W();
+    if (merging || !ws || !firmOn(ws)) return;
+    merging = true;
+    let changed = 0;
+    let moved = false;
+    try {
+      for (let n = 0; n < 50; n++) {
+        const b = I.ensure(ws);
+        const since = (b.sync && b.sync.order) || 0;
+        const r = await api('GET', `/v1/inbox/updates?since=${since}`);
+        const o = I.merge(ws, (r && r.items) || []);
+        changed += o.added + o.read + o.notices;
+        if (!b.sync) b.sync = { order: 0 };
+        if (r && typeof r.order === 'number' && r.order > b.sync.order) b.sync.order = r.order;
+        if (b.sync.order !== since) moved = true;
+        if (!r || !r.more) break;
+      }
+    } catch (e) {
+      /* the next tick tries again */
+    } finally {
+      merging = false;
+    }
+    if (W() !== ws) return;
+    if ((changed || moved) && canWrite()) NS.app.save(true);
+    if (changed && NS.app.modeOf(S().route) === 'console' && quiet()) NS.app.render();
+  }
+  if (NS.session && NS.session.on) {
+    setInterval(() => {
+      if (!W() || S().remote) return;
+      if (mineOn()) {
+        if (S().route === 'messages') refreshMine();
+        return;
+      }
+      if (NS.app.modeOf(S().route) === 'console') mergeNow();
+    }, 60000);
   }
 
   /* ---------- actions ---------- */
@@ -352,6 +544,7 @@
   const draw = () => NS.app.render();
   const fresh = { compose: null, broadcast: null, error: '', warn: '', draft: '', correcting: '', attach: [] };
   NS.actions['msg-open'] = (el) => {
+    lastMail = null;
     const st = ui(sideNow());
     Object.assign(st, fresh, { threadId: el.getAttribute('data-id'), bcId: '' });
     draw();
@@ -362,6 +555,7 @@
     draw();
   };
   NS.actions['msg-back'] = () => {
+    lastMail = null;
     const st = ui(sideNow());
     Object.assign(st, fresh, { threadId: '', bcId: '' });
     draw();
@@ -399,7 +593,7 @@
     if (!c || !c.investorId) return;
     const sel = document.getElementById('msg-about');
     c.offeringId = sel ? sel.value : '';
-    const t = I.ensure(W()).threads.find((x) => x.party.kind === 'investor' && x.party.id === c.investorId && x.offeringId === c.offeringId);
+    const t = I.ensure(DW(side)).threads.find((x) => x.party.kind === 'investor' && x.party.id === c.investorId && x.offeringId === c.offeringId);
     if (t) Object.assign(st, { threadId: t.id, compose: null });
     else c.ready = true;
     draw();
@@ -422,12 +616,14 @@
    * The rules NS.inbox.send applies, checked before any file is stored or a new conversation's thread is made: true when
    * the message may go; a refusal throws its sentence; an investor's warned message sets st.warn and returns false.
    */
-  function precheck(st, side, anyway) {
+  function precheck(st, side, anyway, server) {
     const body = String(st.draft || '');
     if (!body.trim() && !(st.attach || []).length) throw new Error('Write a message or attach a file.');
     if (body.length > I.LIMITS.body) throw new Error('A message can be at most 4,000 characters.');
     const files = I.checkFiles((st.attach || []).map((a) => ({ name: a.name, size: a.size, type: a.kind })), side);
     if (files) throw new Error(files);
+    // Connected, the server screens the text and answers in its own words (MS-09).
+    if (server) return true;
     for (const text of [body].concat((st.attach || []).map((a) => a.name))) {
       const sc = I.screen(text, side);
       if (!sc) continue;
@@ -449,9 +645,29 @@
     }
     return out;
   }
+  /*
+   * Plan 14-09 (MS-06): each simulated notice is the phase 13 email rendered for that investor (NS.emails, marked
+   * simulated) and logged in the sent log with status 'simulated'; 'See the email' shows it while the page is open.
+   */
+  const shownMail = {};
+  let lastMail = null; // { ids: [log ids], line } of the last send, shown under the conversation
+  function simulateNotice(ws, inv) {
+    const E = NS.emails;
+    if (!E || !E.render || !E.log) return '';
+    try {
+      const m = E.render('message_notice', { firm: E.firmFromTenant(ws.tenant), investor: inv, link: '#messages' }, { preview: true });
+      const rec = E.log(ws, { kind: 'message_notice', subject: m.subject, to: inv.email || inv.title, investorId: inv.id, status: 'simulated', text: m.text, link: '#messages' });
+      shownMail[rec.id] = { m, to: inv.email || inv.title };
+      return rec.id;
+    } catch (e) {
+      if (window.console) console.error(e);
+      return '';
+    }
+  }
   /** Email notices for the firm's messages (C-06, preview): simulated where due, off where the investor turned them off. */
   function notices(ws, list) {
     let n = 0;
+    const ids = [];
     const at = new Date().toISOString();
     list.forEach((m) => {
       const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
@@ -460,10 +676,31 @@
       else if (I.noticeDue(ws, m)) {
         I.setNotice(ws, m.id, { status: 'simulated', at });
         n++;
+        if (inv) {
+          const id = simulateNotice(ws, inv);
+          if (id) ids.push(id);
+        }
       }
     });
-    if (n) U.toast(`Email to ${n} investor${n === 1 ? '' : 's'} that a message is waiting (simulated in this demo).`);
+    lastMail = null;
+    if (!n) return;
+    const line = `Email to ${n} investor${n === 1 ? '' : 's'} that a message is waiting (simulated in this demo).`;
+    U.toast(line);
+    if (ids.length) lastMail = { ids, line };
   }
+  /** The last send's simulated notice line with 'See the email' (the first investor's email). */
+  const mailLineHTML = () => (lastMail && shownMail[lastMail.ids[0]] ? `<p class="msg-mail" role="status">${h(lastMail.line)} <button class="link-btn" type="button" data-action="msg-see-mail" data-id="${h(lastMail.ids[0])}">See the email</button></p>` : '');
+  NS.actions['msg-see-mail'] = (el) => {
+    const x = shownMail[el.getAttribute('data-id')];
+    if (!x) return;
+    const b = /<body style="([^"]*)">([\s\S]*)<\/body>/.exec(x.m.html);
+    const inner = b ? b[2].replace(/(<a\b[^>]*?)\s+href="[^"]*"/g, '$1') : '';
+    const btn = sideNow() === 'firm' ? 'cs-btn cs-btn-small' : 'btn btn-small';
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(x.m.subject)}</h2><p>To ${h(x.to)} · ${h(NS.emails.SIMULATED)}</p></div><div class="dlg-actions"><button class="${btn}" type="button" data-action="close-dialog">Close</button></div></div><div class="dlg-body" style="overflow-y:auto"><div class="eml-frame" style="${b ? b[1] : ''};max-width:100%;box-sizing:border-box;border:1px solid #e2e5e9;border-radius:6px;overflow-wrap:anywhere">${inner}</div></div>`,
+      'msg-mail-dlg'
+    );
+  };
   async function sendNow(anyway) {
     const side = sideNow();
     const st = ui(side);
@@ -472,6 +709,11 @@
     if (box) st.draft = box.value;
     st.error = '';
     st.warn = '';
+    if (side === 'party' && mineOn()) return sendMine(st, anyway);
+    if (side === 'firm' && firmOn(ws)) {
+      const t0 = st.threadId ? I.ensure(ws).threads.find((x) => x.id === st.threadId) : null;
+      if (!t0 || t0.party.kind === 'investor') return sendFirm(ws, st, t0);
+    }
     try {
       if (!precheck(st, side, anyway)) return draw();
       let t = st.threadId ? I.ensure(ws).threads.find((x) => x.id === st.threadId) : null;
@@ -488,6 +730,77 @@
       if (e && e.warn) st.warn = e.message;
       else st.error = String((e && e.message) || e);
     }
+    draw();
+  }
+  /**
+   * The console, connected: POST /v1/inbox/messages first (its clientId kept until the server answers, so a retry is not
+   * sent twice); only a stored message is recorded in the workspace, with the server's ids and notice status.
+   */
+  async function sendFirm(ws, st, t0) {
+    try {
+      precheck(st, 'firm', false, true);
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+      return draw();
+    }
+    const investorId = t0 ? t0.party.id : st.compose && st.compose.ready ? st.compose.investorId : '';
+    const offeringId = t0 ? t0.offeringId : st.compose ? st.compose.offeringId : '';
+    const inv = (ws.investors || []).find((i) => i.id === investorId);
+    if (!inv) return;
+    const orig = st.correcting ? I.ensure(ws).messages.find((m) => m.id === st.correcting) : null;
+    if (!st.clientId) st.clientId = clientId();
+    const body = { clientId: st.clientId, firm: firmBody(ws), author: author('firm'), body: st.draft, attachments: (st.attach || []).map((a) => ({ name: a.name, base64: b64(a.bytes) })), recipients: [recipient(ws, inv, offeringId)] };
+    if (orig && orig.serverId) body.correctionOf = orig.serverId;
+    let r;
+    try {
+      r = await api('POST', '/v1/inbox/messages', body);
+    } catch (e) {
+      if (!e || e.status !== 0) st.clientId = '';
+      st.error = sendError(e);
+      return draw();
+    }
+    st.clientId = '';
+    const got = (r && r.messages && r.messages[0]) || null;
+    try {
+      const t = t0 || I.threadFor(ws, { kind: 'investor', id: inv.id }, offeringId);
+      if (got && got.threadId) t.serverId = got.threadId;
+      const attachments = await storeFiles(st);
+      const o = { author: author('firm'), body: st.draft, attachments, serverId: got ? got.id : '' };
+      const m = st.correcting ? I.correct(ws, st.correcting, o) : I.send(ws, Object.assign({ threadId: t.id, from: 'firm' }, o));
+      if (got && got.notice && got.notice.status) I.setNotice(ws, m.id, { status: I.NOTICE.indexOf(got.notice.status) >= 0 ? got.notice.status : 'unknown' });
+      Object.assign(st, fresh, { threadId: t.id });
+      NS.app.save(true);
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+    }
+    draw();
+  }
+  /** The investor's own device: POST /v1/my-inbox/messages; a warning comes back with 'Send anyway' (anyway true). */
+  async function sendMine(st, anyway) {
+    try {
+      precheck(st, 'party', anyway, true);
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+      return draw();
+    }
+    const d = mineWs();
+    const t = st.threadId ? I.ensure(d).threads.find((x) => x.id === st.threadId) : null;
+    if (!t && !(st.compose && st.compose.ready)) return;
+    if (!st.clientId) st.clientId = clientId();
+    const body = { clientId: st.clientId, body: st.draft, attachments: (st.attach || []).map((a) => ({ name: a.name, base64: b64(a.bytes) })), anyway: !!anyway };
+    if (t) body.threadId = t.id;
+    else body.offeringId = st.compose.offeringId || '';
+    let r;
+    try {
+      r = await api('POST', '/v1/my-inbox/messages', body);
+    } catch (e) {
+      if (!e || e.status !== 0) st.clientId = '';
+      if (e && e.body && e.body.warn) st.warn = e.message;
+      else st.error = sendError(e);
+      return draw();
+    }
+    Object.assign(st, fresh, { threadId: (r && r.message && r.message.threadId) || (t && t.id) || '', clientId: '' });
+    await refreshMine(true);
     draw();
   }
   NS.actions['msg-send'] = () => sendNow(false);
@@ -547,14 +860,14 @@
     return Math.round(n / MB);
   }
   /** A file of a message: a PDF drawn in the page, an image in a dialog, anything else downloaded. */
-  NS.actions['msg-file'] = async (el) => {
-    const ws = W();
-    const m = I.ensure(ws).messages.find((x) => x.id === el.getAttribute('data-mid'));
-    const a = m && m.attachments.find((x) => x.id === el.getAttribute('data-aid'));
-    if (!a) return;
-    if (sideNow() === 'party') {
-      const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
-      if (!t || t.party.id !== ui('party').viewer) return;
+  /** A message file's bytes: kept in the browser, or (connected) fetched from the server and checked against its record. */
+  async function fileBytes(ws, m, a, side) {
+    if (side === 'party' && mineOn()) {
+      if (mine.files[a.id]) return mine.files[a.id];
+      const b = await bytesFrom(`/v1/my-inbox/attachments/${encodeURIComponent(a.id)}`);
+      if (NS.audit.sha256(b) !== a.sha256) throw new Error(MISMATCH);
+      mine.files[a.id] = b; // in memory only, for as long as the page is open
+      return b;
     }
     let blob = null;
     try {
@@ -562,8 +875,32 @@
     } catch (e) {
       blob = null;
     }
-    if (!blob) return U.toast(NS.esign && NS.esign.lostText ? NS.esign.lostText('this file') : 'This browser did not keep this file.');
-    const bytes = new Uint8Array(await blob.arrayBuffer());
+    if (blob) return new Uint8Array(await blob.arrayBuffer());
+    if (side === 'firm' && firmOn(ws) && m.serverId && m.from === 'party') {
+      const b = await bytesFrom(`/v1/inbox/attachments/${encodeURIComponent(a.id)}`);
+      if (NS.audit.sha256(b) !== a.sha256) throw new Error(MISMATCH);
+      await NS.ops.files.put(a.id, new Blob([b], { type: MIME[a.type] || 'application/octet-stream' }));
+      return b;
+    }
+    return null;
+  }
+  NS.actions['msg-file'] = async (el) => {
+    const side = sideNow();
+    const ws = DW(side);
+    const m = I.ensure(ws).messages.find((x) => x.id === el.getAttribute('data-mid'));
+    const a = m && m.attachments.find((x) => x.id === el.getAttribute('data-aid'));
+    if (!a) return;
+    if (side === 'party') {
+      const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
+      if (!t || t.party.id !== ui('party').viewer) return;
+    }
+    let bytes = null;
+    try {
+      bytes = await fileBytes(ws, m, a, side);
+    } catch (e) {
+      return U.toast(String((e && e.message) || e));
+    }
+    if (!bytes) return U.toast(NS.esign && NS.esign.lostText ? NS.esign.lostText('this file') : 'This browser did not keep this file.');
     const typed = new Blob([bytes], { type: MIME[a.type] || 'application/octet-stream' });
     const btnc = sideNow() === 'firm' ? 'cs-btn cs-btn-small' : 'btn btn-small';
     const head = `<div class="dlg-head"><div><h2>${h(a.name)}</h2><p>${h(sizeText(a.size))}</p></div><div class="dlg-actions"><button class="${btnc}" type="button" data-action="msg-file-dl" data-mid="${h(m.id)}" data-aid="${h(a.id)}">Download</button><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div>`;
@@ -581,10 +918,12 @@
     U.download(a.name, bytes, { mime: MIME[a.type] || 'application/octet-stream' });
   };
   NS.actions['msg-file-dl'] = async (el) => {
-    const m = I.ensure(W()).messages.find((x) => x.id === el.getAttribute('data-mid'));
+    const side = sideNow();
+    const ws = DW(side);
+    const m = I.ensure(ws).messages.find((x) => x.id === el.getAttribute('data-mid'));
     const a = m && m.attachments.find((x) => x.id === el.getAttribute('data-aid'));
-    const blob = a ? await NS.ops.files.get(a.id).catch(() => null) : null;
-    if (blob) U.download(a.name, new Uint8Array(await blob.arrayBuffer()), { mime: MIME[a.type] || 'application/octet-stream' });
+    const bytes = a ? await fileBytes(ws, m, a, side).catch(() => null) : null;
+    if (bytes) U.download(a.name, bytes, { mime: MIME[a.type] || 'application/octet-stream' });
   };
 
   /* ---------- broadcasts ---------- */
@@ -655,6 +994,7 @@
     const ws = W();
     if (!b) return;
     st.error = '';
+    if (firmOn(ws)) return sendBroadcast(ws, st, b);
     try {
       precheck(st, 'firm', false);
       const r = bcRecipients(ws, b);
@@ -669,10 +1009,64 @@
     draw();
   };
 
+  /** A broadcast through the server first (one message per recipient there); recorded only once the server stored it. */
+  async function sendBroadcast(ws, st, b) {
+    let r;
+    let rc;
+    try {
+      precheck(st, 'firm', false, true);
+      rc = bcRecipients(ws, b);
+      if (!rc.to.length) throw new Error('No investors match this audience.');
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+      return draw();
+    }
+    if (!st.clientId) st.clientId = clientId();
+    const body = { clientId: st.clientId, firm: firmBody(ws), author: author('firm'), body: st.draft, attachments: (st.attach || []).map((a) => ({ name: a.name, base64: b64(a.bytes) })), recipients: rc.to.map((inv) => recipient(ws, inv, rc.offeringId)) };
+    try {
+      r = await api('POST', '/v1/inbox/messages', body);
+    } catch (e) {
+      if (!e || e.status !== 0) st.clientId = '';
+      st.error = sendError(e);
+      return draw();
+    }
+    st.clientId = '';
+    const got = new Map(((r && r.messages) || []).map((m) => [m.party && m.party.id, m]));
+    try {
+      const serverIds = {};
+      got.forEach((m, id) => (serverIds[id] = m.id));
+      const attachments = await storeFiles(st);
+      const out = I.broadcast(ws, { audience: rc.audience, offeringId: rc.offeringId, investors: b.investors, author: author('firm'), body: st.draft, attachments, serverIds });
+      out.messages.forEach((m) => {
+        const t = I.ensure(ws).threads.find((x) => x.id === m.threadId);
+        const g = t ? got.get(t.party.id) : null;
+        if (!g) return;
+        if (g.threadId && !t.serverId) t.serverId = g.threadId;
+        if (g.notice && g.notice.status) I.setNotice(ws, m.id, { status: I.NOTICE.indexOf(g.notice.status) >= 0 ? g.notice.status : 'unknown' });
+      });
+      Object.assign(st, fresh, { threadId: '', bcId: out.broadcastId });
+      NS.app.save(true);
+    } catch (e) {
+      st.error = String((e && e.message) || e);
+    }
+    draw();
+  }
+
   /* ---------- the investor's email setting ---------- */
   NS.changes['msg-email'] = (el) => {
     const inv = PK().viewer();
     if (!inv) return;
+    if (mineOn()) {
+      const on = !!el.checked;
+      api('POST', '/v1/my-inbox/prefs', { notices: on }).then(
+        () => refreshMine(true),
+        (e) => {
+          el.checked = !on;
+          U.toast(String((e && e.message) || e));
+        }
+      );
+      return;
+    }
     if (!inv.emailPrefs || typeof inv.emailPrefs !== 'object') inv.emailPrefs = {};
     inv.emailPrefs.messages = !!el.checked;
     NS.app.save(true);
@@ -684,6 +1078,7 @@
   NS.navCounts['console-messages'] = (ws) => I.unread(ws, 'firm');
   NS.navCounts.messages = (ws) => {
     const inv = PK() && PK().viewer();
+    if (inv && mineOn()) return mine.data ? I.unread(mineWs(), 'party', inv.id) : 0;
     return inv ? I.unread(ws, 'party', inv.id) : 0;
   };
 

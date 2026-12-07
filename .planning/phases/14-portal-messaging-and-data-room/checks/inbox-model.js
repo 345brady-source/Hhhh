@@ -1,5 +1,5 @@
 // gate: node
-// last "INBOX MODEL: PASS (cases run: 11)"
+// last "INBOX MODEL: PASS (cases run: 12)"
 // The message record as pure functions (plan 14-01; D-01, MS-01 to MS-04, MS-08, MS-09): NS.inbox of assets/js/inbox.js
 // over the sample firm Kestrel Bay, loaded with phase 11's Node loader (no browser, no page, no network).
 //   node inbox-model.js [--case thread,...]
@@ -16,6 +16,9 @@
 //   notice    C-06: one notice per unread thread per hour
 //   export    MS-08: the record zip (opened with python3 -I's zipfile), its CSV, README chain line and manifest
 //   nodelete  no edit or delete function, no splice or file removal in the source, earlier messages never change
+//   merge     plan 14-09: the server's updates (two party messages, a read and a notice) merged once by serverId: added 2,
+//             read 1, notices 1; the same items again change nothing; a firm message keeps the serverId it was sent with;
+//             the chain verifies
 //   parts     the part loader: nothing loaded in the inert document, ready a Promise; the managed edition has no NS.inbox
 //   selfcheck an unknown --case name and an empty list each exit 1 with a FAIL line
 // The investors and offerings are read from the sample firm, never typed. Fixture numbers are never-issued ones
@@ -597,6 +600,41 @@ const parts = {
     check('the chain and the change log verify', I.verify(ws).ok === true && NS.audit.verify(ws).ok === true);
   },
 
+  async merge({ check }) {
+    const { NS, ws } = fresh();
+    const I = NS.inbox;
+    check('NS.inbox.merge is a function', typeof I.merge === 'function');
+    if (typeof I.merge !== 'function') return;
+    const { o, inv } = firstHolder(ws);
+    const th = I.threadFor(ws, { kind: 'investor', id: inv.id }, o.id, '2027-01-20T08:00:00Z');
+    const f1 = I.send(ws, { threadId: th.id, from: 'firm', author: 'Pat Admin', body: 'Your statement is ready.', at: '2027-01-20T09:00:00Z', serverId: 'ixm_firm1' });
+    check('send keeps the serverId it is given, outside the hash', f1.serverId === 'ixm_firm1' && I.verify(ws).ok === true, f1.serverId);
+    const h0 = f1.hash;
+    const pdfBytes = Buffer.from('%PDF-1.4\n%\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
+    const items = [
+      { type: 'message', order: 3, id: 'ixm_p1', threadId: 'ixt_1', party: { kind: 'investor', id: inv.id }, offeringId: o.id, roomId: '', from: 'party', at: '2027-01-20T09:05:00Z', author: inv.contact, body: 'Thanks', attachments: [{ id: 'ixa_1', name: 'Scan.pdf', size: pdfBytes.length, sha256: hex(pdfBytes), kind: 'pdf' }], broadcastId: '', correctionOf: '', readAt: '' },
+      { type: 'read', order: 4, messageId: 'ixm_firm1', at: '2027-01-20T09:04:00Z' },
+      { type: 'notice', order: 5, messageId: 'ixm_firm1', status: 'outbox', at: '2027-01-20T09:00:01Z' },
+      { type: 'message', order: 6, id: 'ixm_p2', threadId: 'ixt_2', party: { kind: 'investor', id: inv.id }, offeringId: '', roomId: '', from: 'party', at: '2027-01-20T09:06:00Z', author: inv.contact, body: 'A general question.', attachments: [], broadcastId: '', correctionOf: '', readAt: '' }
+    ];
+    const r1 = I.merge(ws, items);
+    check('merge answers added 2, read 1, notices 1', !!r1 && r1.added === 2 && r1.read === 1 && r1.notices === 1, r1);
+    const party = I.ensure(ws).messages.filter((m) => m.from === 'party');
+    check('the two party messages are appended with their serverId, author, body and time', party.length === 2 && party[0].serverId === 'ixm_p1' && party[0].body === 'Thanks' && party[0].author === inv.contact && party[0].at === '2027-01-20T09:05:00Z' && party[1].serverId === 'ixm_p2', party.map((m) => [m.serverId, m.body]));
+    check("the reply lands in the offering's thread, the other in the General thread", party[0].threadId === th.id && party[1].threadId !== th.id && I.ensure(ws).threads.find((t) => t.id === party[1].threadId).offeringId === '');
+    check("the attachment's name, kind, size and SHA-256 are recorded (no bytes)", party[0].attachments.length === 1 && party[0].attachments[0].name === 'Scan.pdf' && party[0].attachments[0].type === 'pdf' && party[0].attachments[0].sha256 === hex(pdfBytes) && JSON.stringify(ws.inbox).indexOf('"bytes"') < 0, party[0].attachments);
+    check("the firm message's read time and notice are set; its hash is unchanged", f1.readAt === '2027-01-20T09:04:00Z' && f1.notice && f1.notice.status === 'outbox' && f1.hash === h0, [f1.readAt, f1.notice]);
+    check('ws.inbox.sync.order is the last order merged', ws.inbox.sync && ws.inbox.sync.order === 6, ws.inbox.sync);
+    const log = ws.audit.filter((e) => e.action === 'Message received');
+    check("the change log has 'Message received' twice and never a body", log.length === 2 && JSON.stringify(ws.audit).indexOf('A general question.') < 0);
+    const before = JSON.stringify(ws.inbox.messages);
+    const r2 = I.merge(ws, items);
+    check('the same items again change nothing', !!r2 && r2.added === 0 && r2.read === 0 && r2.notices === 0 && JSON.stringify(ws.inbox.messages) === before, r2);
+    const r3 = I.merge(ws, [{ type: 'read', order: 7, messageId: 'ixm_firm1', at: '2027-01-21T00:00:00Z' }]);
+    check('a read time is never changed', r3.read === 0 && f1.readAt === '2027-01-20T09:04:00Z');
+    check('the chain and the change log verify', I.verify(ws).ok === true && NS.audit.verify(ws).ok === true, I.verify(ws));
+  },
+
   async parts({ check }) {
     const { NS } = fresh();
     const I = NS.inbox;
@@ -628,7 +666,7 @@ const parts = {
     check('an unknown --case name exits 1 with a FAIL line', u.status === 1 && /^FAIL unknown case name: nosuchcase/m.test(u.stdout) && /INBOX MODEL: FAIL \(cases run: 0\)/.test(u.stdout), [u.status, u.stdout]);
     const z = spawnSync(process.execPath, [me, '--case', ','], { encoding: 'utf8', env });
     check('an empty list exits 1 with a FAIL line', z.status === 1 && /^FAIL no cases to run/m.test(z.stdout), [z.status, z.stdout]);
-    check('there are eleven cases', Object.keys(parts).length === 11 && Object.keys(parts).join(',') === 'thread,chain,broadcast,correct,attach,screen,notice,export,nodelete,parts,selfcheck', Object.keys(parts));
+    check('there are twelve cases', Object.keys(parts).length === 12 && Object.keys(parts).join(',') === 'thread,chain,broadcast,correct,attach,screen,notice,export,nodelete,merge,parts,selfcheck', Object.keys(parts));
   }
 };
 
