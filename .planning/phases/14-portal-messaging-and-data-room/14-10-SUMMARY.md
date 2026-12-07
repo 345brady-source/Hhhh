@@ -137,3 +137,11 @@ RECORD EXPORT: FAIL (parts run: 4) - room, phone
 - e9fc8eee feat(14-10): 'Download the data room record' on a room, with its chain line (MS-08)
 - d92953d4 docs(14-10): the guide names the two downloads within budget; help module and preview data rebuilt (MS-16)
 - (this summary)
+
+## After merging main e9e51530 (orchestrator's request)
+
+- Merge commit a5a3454d. guide.md merged cleanly. help-guide.mjs and help-data.js conflicted (both generated) and were rebuilt from the merged guide; both --verify pass. Sponsor guide is 47,127 bytes (cap 48,000) and investor 15,738 (cap 20,000). Both download names are still in the sponsor guide.
+- inbox-ui.js merged cleanly with fix ef6ec901's background flag. This plan adds no poll, only the two buttons the person presses.
+- On the merged tree:
+  - record-export: 0 KEPT parts, last line `RECORD EXPORT: PASS (parts run: 5)`
+  - server tests: `# tests 676`, `# pass 676`, `# fail 0`; main e9e51530 alone: `# tests 676`, `# pass 676`. So 676 = base 676 + 0.
