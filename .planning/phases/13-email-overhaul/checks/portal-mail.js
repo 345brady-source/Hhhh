@@ -223,7 +223,7 @@ const DONE = 'Done. Invitations to new offerings will no longer be emailed to yo
 const ONLY = 'This link works only from the email you received.';
 // Plan 15-16 (W-10): the preview's Team hint is one demo line, with or without an integration server set (a served page,
 // where the server sends or gives the link, is checked by 15-16's SECURITY FLOW team-server).
-const TEAM_HINT_SIM = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+const TEAM_HINT_SIM = 'A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo).';
 const TEAM_HINT_SERVER = TEAM_HINT_SIM;
 const VOID_LABEL_SERVER = 'Reason (kept with the envelope, not emailed)';
 const MSG_LABEL_SERVER = 'Message (shown on the signing page)';

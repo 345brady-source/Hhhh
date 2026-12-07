@@ -20,7 +20,8 @@
 //                'You will add a second sign-in step after this.' only on a screen the set-up follows; a sample investor's
 //                Account shows no fixed 'On'
 //   demo-line    each on-device sign-in, set-up, code, security and Team screen carries a demo line ('Demo: ...' or
-//                'Simulated in this demo: ...'), and each demo line it carries appears once
+//                'Simulated in this demo: ...' or a sentence ending '(simulated in this demo).', phase 13's C-18 marker),
+//                and each demo line it carries appears once
 //   no-request   no screen of the walk tried a request (none sent, none refused by the frame's policy)
 //   white-label  every investor screen (the sign-in pages, the login step, Home, Account, set-up, codes, Security page,
 //                Documents) and every investor email kind of 15-14 (assets/js/emails.js security_notice for an investor,
@@ -67,7 +68,8 @@ const BANNED = [
   ['Investor login created', /Investor login created/]
 ];
 const SECOND_STEP = 'You will add a second sign-in step after this.';
-const DEMO_RE = /(Demo: [^.]*\.|Simulated in this demo[^.]*\.)/g;
+// phase 13's C-18 marker counts as a demo line too: '... (simulated in this demo).'
+const DEMO_RE = /(Demo: [^.]*\.|Simulated in this demo[^.]*\.|[A-Z][^.]*\(simulated in this demo\)\.)/g;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function nextCode(key) {
