@@ -365,7 +365,11 @@ async function dialogsPart(check, S, size) {
     );
     const m = await dlgOf(W.fr);
     const safe = key.replace(/[^\w]+/g, '-');
-    if (n < 6 || DESTRUCTIVE.some((re) => re.test((m && m.title) || ''))) await W.A.page.screenshot({ path: path.join(OUT(), `dlg-${size}-${safe}.png`) }).catch(() => {});
+    // scale: 'css' (wave esign7-focus): a screenshot at the device's scale on the emulated phone makes Playwright change the
+    // device metrics while it is taken; done with a text field focused in an open dialog (Help, Subscription agreement), it
+    // left Chromium skipping the dialog's own focus restore on a later dialog (esign.js#7 on the phone, full runs only). The
+    // base tree's pass takes no screenshot, so only this tree was affected: a harness artifact, not the portal's behaviour.
+    if (n < 6 || DESTRUCTIVE.some((re) => re.test((m && m.title) || ''))) await W.A.page.screenshot({ path: path.join(OUT(), `dlg-${size}-${safe}.png`), scale: 'css' }).catch(() => {});
     if (process.env.LOOK18_DOM && n < 8) await saveDom(W.fr, `dlg-${safe}`, size === 'phone' ? 390 : 1280);
     const radius = m && m.console ? '22px' : tk['--radius-panel'];
     const destructive = !!m && DESTRUCTIVE.some((re) => re.test(m.title));
