@@ -482,11 +482,33 @@
     // changes
     'client', 'demo-sponsor', 'demo-role', 'viewer', 'dist-year', 'dist-off', 'doc-off', 'doc-cat', 'bk-fund', 'txw-fund', 'txw-year',
     't99-fund', 't99-year', 'eml-who', 'msg-q', 'fe-zoom', 'fe-page', 'appearance-pref',
+    // bound controls that only choose what a report shows
+    'bind:rep', 'bind:con', 'bind:aud', 'bind:ye',
     // forms
     'signin', 'signin-setup', 'signin-code', 'reset-request', 'reset-confirm', 'accept', 'help-ask'
   ]);
   /** Keys that need one permission of roles.js (data-bind controls as 'bind:<scope>' or 'bind:<scope>:<path>'). */
-  const ACTION_PERMISSION = Object.freeze({});
+  const ACTION_PERMISSION = Object.freeze(
+    Object.assign(
+      {},
+      // pay: build, download, copy or record a payment file; change or correct an investor's bank account (C-10)
+      ...['nacha-build', 'nacha-download', 'nacha-copy', 'nacha-again', 'nacha-again-go', 'dist-record', 'prenote-build', 'prenote-download', 'prenote-copy',
+        'ar-repay-check', 'ar-repay-wire', 'ar-repay-go', 'ar-repay-ach', 'ar-repay-download', 'ar-repay-copy', 'ar-noc-ok', 'update-bank'].map((k) => ({ [k]: 'pay' })),
+      // spend: a filing order, a verification package on an invitation
+      ...['bs-order', 'bs-renew', 'fd-signoff', 'flr-send', 'bind:inv8:package', 'bind:inv8b:package'].map((k) => ({ [k]: 'spend' })),
+      // configure: offerings, intake, brand, integrations, ACH origination, email sending, e-sign templates, the AML program
+      ...['off-add', 'off-del', 'term-add', 'term-defaults', 'term-del', 'term-move', 'struct-edit', 'setup-remove', 'setup-restore', 'mark', 'preset', 'hero-remove', 'cfg-copy', 'cfg-reset',
+        'logo-file', 'hero-file', 'diy-logo', 'ms-setup', 'ms-from', 'aml-add', 'aml-remove', 'aml-save', 'wh-reporting',
+        'es-save-tpl', 'es-tpl-del', 'es-tpl-del-yes', 'es-agreement', 'es-agreement-new', 'es-agreement-edit', 'es-agreement-save', 'es-agreement-remove', 'es-agreement-remove-yes',
+        'bind:off', 'bind:tenant', 'bind:ach', 'bind:ik', 'bind:ikt', 'bind:ika'].map((k) => ({ [k]: 'configure' })),
+      // team: invite, remove, change a role
+      ...['team-invite', 'team-resend', 'team-remove', 'team-role', 'join-link', 'join-copy', 'bind:team'].map((k) => ({ [k]: 'team' })),
+      // account: billing's card
+      ...['pkg-card', 'pkg-card-remove', 'pkg-card-remove-confirm'].map((k) => ({ [k]: 'account' })),
+      // personal (reads): an investor's record, contact list and evidence, and the investor's own portal
+      ...['co-record', 'view-as', 'off-preview', 'kyc-evidence', 'con-csv', 'con-emails'].map((k) => ({ [k]: 'personal' }))
+    )
+  );
   /** Permissions that only read: a key needing one of these is allowed on a page the role only reads. */
   const READS = ['view', 'personal', 'audit', 'reports'];
   const READ_LINE = 'You can look at this page but not change it.';

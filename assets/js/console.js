@@ -163,11 +163,17 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
   /** Plan 16-09 (F-9): an offering's company ID is blank (the default is used) or exactly 10 characters. */
   const companyIdBad = (v) => !!String(v == null ? '' : v) && String(v).length !== 10;
   const COMPANY_ID_BAD = 'Use exactly 10 characters, or leave it blank.';
+  /** Self-serve (plan 15-08, C-10): a role without 'pay' sees a bank number as **** and its last four. */
+  const noPay = () => E.diy && !NS.app.can('pay');
+  const ending = () => (noPay() ? '****' : '••');
+  const bankShown = (x) => (noPay() && x ? '****' + U.last4(x) : x);
+  /** Self-serve: whether the role sees investors' contact details ('personal'; the Accountant does not). */
+  const personal = () => !E.diy || NS.app.can('personal');
   function payLabel(inv) {
     // plan 16-09 (AC-12): a foreign investor paid by international wire, by the last four of the IBAN or account
-    if (E.diy && inv.payment && inv.payment.method === 'wire') return `International wire ••${h(NS.achRecord.wireMasked(inv).ending)}`;
+    if (E.diy && inv.payment && inv.payment.method === 'wire') return `International wire ${ending()}${h(NS.achRecord.wireMasked(inv).ending)}`;
     const b = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
-    return b ? `ACH · ${b.type === 'savings' ? 'Savings' : 'Checking'} ••${h(U.last4(b.account))}` : 'Check';
+    return b ? `ACH · ${b.type === 'savings' ? 'Savings' : 'Checking'} ${ending()}${h(U.last4(b.account))}` : 'Check';
   }
   function activation(inv) {
     // DIY: an invited investor's progress through their invitation link (invitations.js).
@@ -908,7 +914,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
           const done = i.onboarding.status === 'complete';
           // The committed line shows only while some of the commitment is still to be called (compared in cents).
           return `<tr>
-            <th scope="row"><span class="strong">${h(i.title)}</span><span class="sub">${h(i.contact)} · ${h(i.email)}</span>${NS.coInvestor ? NS.coInvestor.statusHTML(w, i) : ''}</th>
+            <th scope="row"><span class="strong">${h(i.title)}</span>${personal() ? `<span class="sub">${h(i.contact)} · ${h(i.email)}</span>` : ''}${NS.coInvestor ? NS.coInvestor.statusHTML(w, i) : ''}</th>
             <td data-label="Type">${h(typeLabel(i))}</td>
             <td class="num" data-label="Invested">${usd(invested)}<span class="sub">${committed > Math.round(invested * 100) ? `${usd(committed / 100)} committed · ` : ''}${i.positions.length} investment${i.positions.length === 1 ? '' : 's'}</span></td>
             <td data-label="Activation">${activation(i)}${taxLine(w, i)}</td>
@@ -932,7 +938,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       return shell(
         `${head('Investors', I8 ? 'Invite investors with one link, follow their progress, and see how each investor is paid.' : 'Activation status and how each investor is paid.', canInvite ? `<button class="cs-btn cs-btn-primary" type="button" data-action="invite-toggle" aria-expanded="${!!ui.inviteOpen}">${ui.inviteOpen ? 'Close' : I8 ? 'Invite an investor' : 'Invite investors'}</button>` : '')}
         ${ui.inviteOpen && canInvite ? (I8 ? I8.invitePanel() : invitePanel()) : ''}
-        ${I8 ? I8.listPanel() : ''}
+        ${I8 && personal() ? I8.listPanel() : ''}
         <div class="cs-tabs" role="group" aria-label="Filter">${tabs.map(([k, l]) => `<button type="button" class="cs-tab" data-action="inv-filter" data-f="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div>
         ${panel(
           '',
@@ -2135,7 +2141,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       head = ['Payment date', 'Offering', 'Investor', 'Account', 'Type', 'Paid by', 'Amount'];
       body = rows.map((x) => [date(x.run.date), h(x.o.shortName || x.o.name), h(x.inv.title), h(x.inv.id), h(x.run.type), payMethod(x.inv), usdc(x.cents)]);
       csvRows = [['Payment date', 'Offering', 'Investor', 'Account', 'Contact', 'Type', 'Status', 'Paid by', 'Amount']].concat(
-        rows.map((x) => [x.run.date, x.o.name, x.inv.title, x.inv.id, x.inv.contact, x.run.type, NS.data.runState(x.run, today()) === 'paid' ? 'Paid' : 'Scheduled', payMethod(x.inv), dollars(x.cents)])
+        rows.map((x) => [x.run.date, x.o.name, x.inv.title, x.inv.id, personal() ? x.inv.contact : '', x.run.type, NS.data.runState(x.run, today()) === 'paid' ? 'Paid' : 'Scheduled', payMethod(x.inv), dollars(x.cents)])
       );
       foot = [`${rows.length} payments`, '', '', '', '', '', usdc(total)];
     } else if (r.view === 'offering') {
@@ -2165,7 +2171,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       head = ['Investor', 'Account', 'Offerings', 'Payments', 'Paid by', 'Amount'];
       body = list.map((g) => [h(g.inv.title), h(g.inv.id), h(Array.from(g.offs).join(', ')), g.n, payMethod(g.inv), usdc(g.cents)]);
       csvRows = [['Investor', 'Account', 'Contact', 'Email', 'Offerings', 'Payments', 'Paid by', 'Amount']].concat(
-        list.map((g) => [g.inv.title, g.inv.id, g.inv.contact, g.inv.email, Array.from(g.offs).join('; '), g.n, payMethod(g.inv), dollars(g.cents)])
+        list.map((g) => [g.inv.title, g.inv.id, personal() ? g.inv.contact : '', personal() ? g.inv.email : '', Array.from(g.offs).join('; '), g.n, payMethod(g.inv), dollars(g.cents)])
       );
       foot = [`${list.length} investors`, '', '', list.reduce((a, g) => a + g.n, 0), '', usdc(total)];
     }
@@ -2225,6 +2231,9 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
           </div>
           ${t.html}`
         );
+      } else if (!personal()) {
+        S().ui.conList = [];
+        body = panel('', `<p class="cs-muted">${h(NS.roles.REFUSALS.personal)}</p>`);
       } else {
         const list = contactRows(c);
         S().ui.conList = list;
@@ -2423,7 +2432,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         <div><dt>Status</dt><dd>${callBadge(st)}</dd></div>
       </dl>
       ${panel('Payments', `<div class="tbl-scroll"><table class="cs-tbl cs-tbl-compact"><thead><tr><th scope="col">Investor</th><th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>${rows}</tbody></table></div><p class="cs-hint">Recording a payment adds the contribution to the investor’s capital account and the audit schedules, and writes a change-log entry.</p>`)}
-      ${wi ? panel('Wire instructions investors see', `<dl class="cs-kv"><div><dt>Bank</dt><dd>${h(wi.bank)}</dd></div><div><dt>ABA routing</dt><dd>${h(wi.aba)}</dd></div><div><dt>Account</dt><dd>${h(wi.account)}</dd></div><div><dt>Beneficiary</dt><dd>${h(wi.beneficiary)}</dd></div><div><dt>Reference</dt><dd>${h(o.shortName || o.name)} call ${c.number}, investor ID</dd></div></dl><p class="cs-hint">The notice tells investors to confirm instructions by phone before wiring and that instructions are never changed by email.</p>`) : ''}`,
+      ${wi ? panel('Wire instructions investors see', `<dl class="cs-kv"><div><dt>Bank</dt><dd>${h(wi.bank)}</dd></div><div><dt>ABA routing</dt><dd>${h(bankShown(wi.aba))}</dd></div><div><dt>Account</dt><dd>${h(bankShown(wi.account))}</dd></div><div><dt>Beneficiary</dt><dd>${h(wi.beneficiary)}</dd></div><div><dt>Reference</dt><dd>${h(o.shortName || o.name)} call ${c.number}, investor ID</dd></div></dl><p class="cs-hint">The notice tells investors to confirm instructions by phone before wiring and that instructions are never changed by email.</p>`) : ''}`,
       'console-calls'
     );
   }

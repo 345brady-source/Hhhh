@@ -100,7 +100,10 @@ function controlsOf(page) {
   return page.evaluate(() => {
     const NS = window.CVPortal;
     const rule = (NS.app && NS.app.roleRule) || null;
-    const safe = rule ? rule.READ_ONLY_SAFE : [];
+    const safe = rule ? rule.READ_ONLY_SAFE.slice() : [];
+    // a key that needs only a permission that reads, which the role has, only looks too
+    const reads = ['view', 'personal', 'audit', 'reports'];
+    if (rule) Object.keys(rule.ACTION_PERMISSION).forEach((k) => reads.indexOf(rule.ACTION_PERMISSION[k]) >= 0 && NS.roles.allows(NS.app.state.role, rule.ACTION_PERMISSION[k]) && safe.push(k));
     const out = [];
     const main = document.querySelector('#view .cs-main') || document.getElementById('view');
     main.querySelectorAll('[data-action],[data-change],[data-input],[data-bind],form[data-form] [type=submit],form[data-form] button:not([type])').forEach((el) => {
