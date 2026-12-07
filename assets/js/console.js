@@ -437,13 +437,13 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         const x = NS.exitInfo(o);
         return `<tr>
           <th scope="row"><a href="#console-offering-${h(o.id)}">${h(o.name)}</a><span class="sub">${h(o.summary || '')}</span></th>
-          <td>${h(o.type)}</td>
-          <td class="nowrap">${date(o.closeDate)}</td>
-          <td class="num">${usd(raised(o.id))}</td>
-          <td class="num">${holdersCount(o.id)}</td>
-          <td>${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
-          <td>${h(x.value)}<span class="sub">${h(x.label)}</span></td>
-          <td>${badge('adj', o.status)}</td>
+          <td data-label="Type">${h(o.type)}</td>
+          <td class="nowrap" data-label="Closed">${date(o.closeDate)}</td>
+          <td class="num" data-label="Raised">${usd(raised(o.id))}</td>
+          <td class="num" data-label="Investors">${holdersCount(o.id)}</td>
+          <td data-label="Distributions">${h((o.distribution || {}).frequency || '')}${nextOf(o) ? `<span class="sub">Next ${date(nextOf(o).date)}</span>` : ''}</td>
+          <td data-label="Exit">${h(x.value)}<span class="sub">${h(x.label)}</span></td>
+          <td data-label="Status">${badge('adj', o.status)}</td>
         </tr>`;
       })
       .join('');
@@ -454,7 +454,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       ${panel(
         '',
         w.offerings.length
-          ? `<div class="tbl-scroll"><table class="cs-tbl"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
+          ? `<div class="tbl-scroll"><table class="cs-tbl cs-stack"><thead><tr><th scope="col">Offering</th><th scope="col">Type</th><th scope="col">Closed</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Investors</th><th scope="col">Distributions</th><th scope="col">Exit</th><th scope="col">Status</th></tr></thead><tbody>${rows}</tbody></table></div>`
           : `<p class="cs-muted">${canConfigure() ? 'No offerings yet. Add the first one to start inviting investors.' : (E.managed ? 'No offerings yet. Carrow &amp; Vale adds each offering for you.' : 'No offerings yet. An admin on your team adds each offering.')}</p>`
       )}${ik}`,
       'console-offerings'

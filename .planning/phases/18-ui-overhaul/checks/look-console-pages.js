@@ -33,6 +33,7 @@
 //            bottom border, a panel and the 4px hold rule; every option, label and contrast report row equals the base's
 // LOOK18_DOM=<folder>: each part saves page.content() of every screen it measures there, at its size (sloplint18 reads it).
 // Screenshots: P6_OUT/look-console-pages (and the owner's set, P6_SHOTS).
+// Without P18_BASE or P18_BASE_COMMIT the base commit is read from base-commit.txt in the folder above P6_OUT.
 //   P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node look-console-pages.js [--only overview,ledgers,forms,pages,studio]
 // The last line is "CONSOLE PAGES LOOK: PASS (parts run: N)" or "CONSOLE PAGES LOOK: FAIL (parts run: N) - <parts>".
 const fs = require('fs');
@@ -61,7 +62,17 @@ L.describeShots([
 /* ---------- trees ---------- */
 let baseP = null;
 const made = [];
+/** The base commit: P18_BASE or P18_BASE_COMMIT, else the plan's own record of it (base-commit.txt beside P6_OUT). */
+function baseEnv() {
+  if (process.env.P18_BASE || process.env.P18_BASE_COMMIT) return;
+  const f = path.join(path.dirname(L.OUT), 'base-commit.txt');
+  if (fs.existsSync(f)) {
+    process.env.P18_BASE_COMMIT = fs.readFileSync(f, 'utf8').trim();
+    console.log(`NOTE base tree: ${process.env.P18_BASE_COMMIT.slice(0, 8)} read from ${f}`);
+  }
+}
 function base() {
+  baseEnv();
   if (!baseP)
     baseP = (async () => {
       const t = X.baseRoot();
