@@ -1,0 +1,67 @@
+direction-a/home.html
+  ANSWERED F18 :234 4 slots and no slot script
+  DISMISSED 3 :194 3 equal icon-tile columns on .ov dl
+  NOTE 19 :288 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 DISMISSED, 1 NOTE across 1 file(s).
+direction-a/home-alt.html
+  ANSWERED F18 :262 3 slots and no slot script
+  NOTE 19 :290 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-a/investment.html
+  ANSWERED F18 :285 11 slots and no slot script
+  NOTE 19 :302 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-a/sign-in.html
+  ANSWERED F18 :122 1 slot and no slot script
+  NOTE 19 :133 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-a/documents.html
+  NOTE 19 :280 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 NOTE across 1 file(s).
+direction-a/documents-alt.html
+  ANSWERED F18 :175 1 slot and no slot script
+  NOTE 19 :185 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-a/about.html
+  ANSWERED F18 :274 18 slots and no slot script
+  NOTE 19 :295 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-b/home.html
+  ANSWERED F18 :248 4 slots and no slot script
+  DISMISSED 3 :200 3 equal icon-tile columns on .ov dl
+  NOTE 19 :297 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 DISMISSED, 1 NOTE across 1 file(s).
+direction-b/home-alt.html
+  ANSWERED F18 :274 3 slots and no slot script
+  NOTE 19 :313 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-b/investment.html
+  ANSWERED F18 :305 11 slots and no slot script
+  NOTE 19 :322 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-b/sign-in.html
+  ANSWERED F18 :134 1 slot and no slot script
+  NOTE 19 :145 dash "–" in copy | fix: A comma, a colon, a full stop or parentheses; never a dash
+sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
+direction-a/brand-studio.html
+  ANSWERED F4 :120 5 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
+  ANSWERED F7 :159 same container recipe on 6 selectors (.mini, .secs a, .tabs4 a, .lands li...)
+  ANSWERED F18 :380 5 slots and no slot script
+sloplint: 0 FAIL, 0 WARN, 3 ANSWERED across 1 file(s).
+direction-a/editor.html
+  ANSWERED F4 :120 8 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
+  ANSWERED F7 :159 same container recipe on 7 selectors (.mini, .secs a, .tabs4 a, .lands li...)
+  ANSWERED F18 :478 13 slots and no slot script
+sloplint: 0 FAIL, 0 WARN, 3 ANSWERED across 1 file(s).
+direction-b/brand-studio.html
+  WAIVED 37 :199 4 font families: brygada 1918, ysabeau office, hanken grotesk, bona nova
+  ANSWERED F4 :124 5 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
+  ANSWERED F7 :163 same container recipe on 6 selectors (.mini, .secs a, .tabs4 a, .lands li...)
+  ANSWERED F18 :380 3 slots and no slot script
+sloplint: 0 FAIL, 0 WARN, 1 WAIVED, 3 ANSWERED across 1 file(s).
+direction-b/editor.html
+  WAIVED 37 :199 4 font families: brygada 1918, ysabeau office, hanken grotesk, bona nova
+  ANSWERED F4 :124 8 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
+  ANSWERED F7 :163 same container recipe on 7 selectors (.mini, .secs a, .tabs4 a, .lands li...)
+  ANSWERED F18 :484 9 slots and no slot script
+sloplint: 0 FAIL, 0 WARN, 1 WAIVED, 3 ANSWERED across 1 file(s).

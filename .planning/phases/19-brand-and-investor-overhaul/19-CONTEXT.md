@@ -35,3 +35,38 @@ Recorded 2026-12-07. The owner's words, verbatim (the only source of scope; noth
 The researcher and planner list every decision the request does not settle (for example: the managed edition; whether
 phase 18-12 still runs before phase 19; where sponsor pictures are stored and their size limits; stock imagery or
 sponsor-supplied only) as questions with a recommended default each.
+
+## Owner's answers (2026-12-07, verbatim)
+
+> go with your choices but give the look of the portal alot of customilaity options for the sponsor, only theyre photos
+> but the abillity to customize where they go, think of a drag and drop web page creator
+
+Settled by it:
+- Q1 managed edition: unchanged (index.html stays as it is); the new look and options are self-serve only.
+- Q6/Q9 pictures: the sponsor's own photos only (no stock library), stored in the portal's own file store (no outside service, no cost).
+- Q10 custom domains: keep the setting; real routing and certificates later as hosting work.
+- Q12/Q13: emails get the header picture and accent colour, layout unchanged; statements and report PDFs unchanged.
+- NEW (owner): "a lot of customizability options" for the look, and the sponsor chooses WHERE their photos go: a drag-and-drop page creator for the investor-facing pages.
+
+> complete customibillity of the client facing parts of the portfolio
+
+(owner, 2026-12-07, verbatim; he then corrected "portfolio" to "portal") Meaning: every client-facing (investor-facing) part of the portal is customisable through
+the page creator and brand system, not only Home, offering pages and sign-in. One limit is stated to the owner, not assumed: the figures, documents, required steps and
+legal text an investor relies on can be moved and restyled but not removed or altered.
+
+> yes it needs to be a brand studio, not nessicarially for logo creation but for integration within the portal
+
+(owner, 2026-12-07, verbatim) Meaning: the Brand Studio is where the sponsor brings in their existing brand (logo files and
+variants, colours, fonts from the self-hosted list, their photos) and integrates it across every client-facing part of
+the portal, with the page creator. No new logo-making tools are added; the existing marks for firms without a logo stay
+as they are.
+
+> and by integratino i mean customibility of the portal
+
+(owner, 2026-12-07, verbatim) "Integration" means customisability of the portal: the Brand Studio is the place where the
+sponsor customises the whole client-facing portal (brand assets, theme, the page creator, preview).
+
+> use ui/ux pro max so it doesent look cheap
+
+(owner, 2026-12-07, verbatim) UI UX Pro Max is required for the look (styles, palettes, type, UX guidelines), with its
+recommendations recorded in the UI-SPEC and the mockups reviewed against it before the owner sees them.

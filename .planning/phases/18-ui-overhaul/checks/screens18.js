@@ -318,16 +318,17 @@ function line(part, key, res) {
 
 /* ---------- the dialogs ---------- */
 /*
- * One row per `U.dialog(` call site (34 at d36521b; same-screens.js compares the rows with `grep -o "U.dialog("` at run
+ * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e, 50 at 42989bce, 51 at 75688c41; same-screens.js compares the rows with `grep -o "U.dialog("` at run
  * time, per file, so a dialog added later fails the dialogs parts until it has a row). file: the script; nth: which call in
  * that file, in file order (line: where it stood at d36521b; the run prints today's line); what: the dialog; editions: the
  * pages it is recorded on ('diy' = diy.html, 'managed' = index.html), both where its opener exists on index.html; role: the
  * role signed in per edition; setup: the named state step (same-screens.js SETUP; never a click that sends, deletes or
  * saves, except the named state helpers listed in the SUMMARY); open: the steps that open it ({ route }, { press: selector
  * by data-action or id }, { fill: [selector, value] }; {inv}, {invited}, {raising}, {plain}, {newInv}, {it}, {draft},
- * {conn} are the ids the setups leave). The rows run in this order in one session per edition and size (rows marked early
+ * {conn}, {wireInv}, {nocInv}, {room}, {prospect}, {roomDoc}, {thread}, {red}, {redWire} are the ids the setups leave). The rows run in this order in one session per edition and size (rows marked early
  * first, on the sample as it is; then the agreement state of P6 setupPortal); each dialog is recorded (root = the open
- * dialog) and closed by its X.
+ * dialog) and closed by its X. A served row { file, nth, what, served: { check, part, words } } is counted with the call sites
+ * and not walked: same-screens.js checks that the check file defines the part and that the part's source holds the words.
  */
 const D = (file, nth, line, what, editions, setup, open) => ({ file, nth, line, what, editions, setup, open });
 const DIALOGS = [
@@ -365,7 +366,31 @@ const DIALOGS = [
   D('signature.js', 1, 673, 'Adopt your signature (the W-9 signing view)', ['diy'], 'w9Consent', [{ press: '#main [data-fid="{sigField}"]' }]),
   D('esign.js', 9, 3465, 'An agreement signed by the investor, waiting for countersignature (the investor\'s Documents)', ['diy'], 'onboarded', [{ route: 'documents' }, { press: '[data-action="es-open-mine"]' }]),
   D('esign.js', 8, 3040, 'A signed document with its certificate (the investor\'s Documents)', ['diy'], 'signedDoc', [{ route: 'documents' }, { press: '[data-action="es-open-doc"]' }]),
-  D('esign.js', 2, 1915, 'Void the agreement? (the sponsor\'s envelope page)', ['diy'], 'asAdminEnvelope', [{ route: 'console-envelope-{agrEnv}' }, { press: '[data-action="es-void"]' }])
+  D('esign.js', 2, 1915, 'Void the agreement? (the sponsor\'s envelope page)', ['diy'], 'asAdminEnvelope', [{ route: 'console-envelope-{agrEnv}' }, { press: '[data-action="es-void"]' }]),
+  // rows added at cf01e44e for the call sites of phases 14, 15 and 16 (line: where it stands at cf01e44e); every opener is in the
+  // self-serve edition only (ach-ui.js, inbox-ui.js, dataroom-ui.js and signin.js do not load on index.html; the redemption payments
+  // and Wires panels are drawn on diy.html only)
+  D('console.js', 6, 3083, 'Mark sent (a wire of a recorded distribution, Distributions\' Wires)', ['diy'], 'wireDue', [{ route: 'console-distributions' }, { press: '#ds-wires [data-action="wire-sent"][data-inv="{wireInv}"]' }]),
+  D('ach-ui.js', 4, 567, 'Enter a return by hand (Distributions\' Returns)', ['diy'], 'recordedRun', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-hand"]' }]),
+  D('ach-ui.js', 1, 341, 'Confirm match (a return entered by hand, found by investor, amount and date)', ['diy'], 'returnByHand', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-confirm"]' }]),
+  D('ach-ui.js', 3, 405, 'Pay by check (a returned payment under Owed again)', ['diy'], 'returnedLine', [{ route: 'console-distributions' }, { press: '#ar-owed [data-action="ar-repay-check"]' }]),
+  D('ach-ui.js', 2, 371, 'Reject the bank change (a change waiting for an admin)', ['diy'], 'bankChange', [{ route: 'console-distributions' }, { press: '#ar-pending [data-action="ar-noc-no"][data-id="{nocInv}"]' }]),
+  D('dataroom-ui.js', 3, 1333, 'A data room document (the prospect\'s room page, Open as this prospect)', ['diy'], 'roomDoc', [{ route: 'console-dataroom' }, { press: '[data-action="dr-room"][data-id="{room}"]' }, { press: '[data-action="dr-as"][data-id="{prospect}"]' }, { press: '[data-action="dr-doc-open"][data-id="{roomDoc}"]' }]),
+  D('inbox-ui.js', 2, 908, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
+  D('inbox-ui.js', 3, 915, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
+  // rows added at 42989bce (line: where it stands there), placed after the rows whose state they build on: the preview's simulated emails of 14-09 and 14-12
+  D('dataroom-ui.js', 1, 131, 'See the email (the simulated invitation of a prospect, the console\'s Data room)', ['diy'], 'roomInviteMail', [{ press: '[data-action="dr-see-mail"]' }]),
+  D('inbox-ui.js', 1, 699, 'See the email (the simulated notice of a message the firm sent, the console\'s Messages)', ['diy'], 'messageMail', [{ press: '[data-action="msg-see-mail"]' }]),
+  // row added at 75688c41 (plan 14-10's message record; line: where it stands there)
+  D('inbox-ui.js', 4, 939, 'Download the message record (the console\'s Messages, from its list)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-record"]' }]),
+  D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
+  D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
+  D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }]),
+  // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
+  // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
+  { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
+  { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } },
+  { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
 module.exports = { normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

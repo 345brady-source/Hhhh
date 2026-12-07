@@ -1,0 +1,60 @@
+a-about-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-about-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-about-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-about-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-brand-studio-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-brand-studio-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-brand-studio-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-brand-studio-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-documents-alt-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-documents-alt-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-documents-alt-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-documents-alt-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-documents-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-documents-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-documents-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-documents-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-editor-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-editor-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-home-alt-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-alt-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-alt-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-alt-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-sign-in-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-sign-in-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-sign-in-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-sign-in-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office
+b-brand-studio-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova
+b-brand-studio-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova
+b-brand-studio-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova
+b-brand-studio-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova
+b-editor-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-editor-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-alt-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-alt-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-alt-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-alt-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-w375: page 375/375 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-w1440: page 1440/1440 wide, outside-edge 0 , targets<24px 0, text wider than its box 0, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk

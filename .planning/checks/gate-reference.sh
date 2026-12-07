@@ -33,7 +33,8 @@ gate_run math $O/math.txt 'STATUS MATH (13)' "grep -qx 'STATUS MATH: PASS (cases
 gate_run maps $O/maps.txt 'FORM MAPS (3)' "grep -qx 'FORM MAPS: PASS (forms run: 3)' $O/maps.txt" -- node $P/checks/form-maps.js
 gate_run forms $O/forms.txt 'FORMS FLOW (34)' "grep -qx 'FORMS FLOW: PASS (cases run: 34)' $O/forms.txt" -- env NODE_PATH=$GN $H node $P/checks/forms-flow.js
 gate_run status $O/status.txt 'STATUS FLOW (26)' "grep -qx 'STATUS FLOW: PASS (parts run: 26)' $O/status.txt" -- env NODE_PATH=$GN $H node $P/checks/status-flow.js
-gate_run srvmode $O/srvmode.txt 'SERVER MODE (15)' "grep -qx 'SERVER MODE: PASS (parts run: 15)' $O/srvmode.txt" -- env NODE_PATH=$GN $H node $P/checks/server-mode.js
+# SERVER MODE: 16 parts since plan 06-14 (commit 8308ba89) added the logo part on purpose (the firm's drawn mark on the investor's device).
+gate_run srvmode $O/srvmode.txt 'SERVER MODE (16)' "grep -qx 'SERVER MODE: PASS (parts run: 16)' $O/srvmode.txt" -- env NODE_PATH=$GN $H node $P/checks/server-mode.js
 gate_run persons $O/persons.txt 'TWO PERSONS' "grep -q '^TWO PERSONS: PASS$' $O/persons.txt" -- env NODE_PATH=$GN $H node $Q/two-persons.js
 # not through the queue: measure.js takes a place in it itself for each browser it starts
 gate_step owner $O/owner.txt -- env NODE_PATH=$GN node $S/owner-set/measure.js --root "$PWD" --run walkA,walkB,walkC,leak

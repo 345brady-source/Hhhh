@@ -2,7 +2,7 @@
 
 **Researched:** 2026-12-07 (tree 32ebf8d6, main after the 14-10 merge)
 **Domain:** white-label brand engine, sponsor pictures (upload, storage, serving), the investor side's look, and the proofs that guard them
-**Confidence:** HIGH for what the code does today (every claim read from the tree, file:line); MEDIUM for picture handling in browsers; LOW for what a "thorough" branding system holds in the market (the parallel market study, 19-MARKET-RESEARCH.md, did not exist when this file was written, see section 5).
+**Confidence:** HIGH for what the code does today (every claim read from the tree, file:line); MEDIUM for picture handling in browsers; MEDIUM for what a "thorough" branding system holds in the market (folded in from the parallel market study 19-MARKET-RESEARCH.md, whose vendor evidence is partly second-hand, see section 5).
 
 <user_constraints>
 ## User Constraints (from 19-CONTEXT.md)
@@ -264,27 +264,57 @@ Only two slots: the Home banner and the sign-in art, both the single hero. Place
 
 ## 5. Gap list
 
-The parallel market study (19-MARKET-RESEARCH.md) **did not exist** when this file was written (checked at the start and the end); its option catalogue is not folded in. The rows below come from the code (what is absent) and two cited vendor pages; each "add" is a candidate for the owner's "all of custom options it can", not a decision.
+Folded in from **19-MARKET-RESEARCH.md** (written in parallel and committed 2026-12-07; its "Option catalogue" table has 41 rows, its section 1.3 the table-stakes/rare split, section 2 the picture evidence, section 4 the pitfalls). Every row below is the market study's option and its evidence, set against what this portal has today (read from the code, section 1). "Missing" options are candidates for the owner's "all of custom options it can", not decisions. The market study's own limits apply: many vendor help centres were read through a search engine, and "not found" there means no public evidence, not absence [CITED: 19-MARKET-RESEARCH.md "How this was researched"].
 
-Market signal found here: vendors advertise logo, palette, typography and domain branding, branded emails sent from the firm's domain, branded LP reports, a track record on the portal [CITED: cashflowportal.com/products/custom-branding; investnext.com/blog/5-key-features-of-best-in-class-real-estate-investor-portals], and deal rooms where "GPs can showcase images, videos, and key offering details alongside metrics" [CITED: investnext.com, same page]. Nothing found confirms galleries or team pages as a market standard (LOW).
+**Headline.** Of the market's 41 options, this portal has 10, has 11 in part and lacks 20 (two of them, full colour roles and dashboard colours, locked on purpose by phase 18's palette; one, embedding, blocked by the page CSP). The lacking ones are nearly all pictures and page content (offering cover and gallery, team photos, images in text, video, gallery mode, section order, focal point, alt text, image-quality warning, dark-mode logo); the market study finds pictures "the weakest area across the market" and the five image and colour tools no investor portal has (focal point, alt text, quality warning, contrast guard, curated palette) "tools a product could compete on" [CITED: 19-MARKET-RESEARCH.md Executive summary 3-4, section 5]. This portal already has one of those five (the automatic contrast guard, `brand.js:243-251`, with the open 4.27:1 shortfall, Q15) and part of another (a full token set derived from two colours, `brand.js:210-421`).
 
-| Area | Today | Candidate options (each needs owner confirmation) |
-|------|-------|----------------------------------------------------|
-| Pictures (the owner's explicit ask) | 1 hero, 1 logo | offering cover + gallery with captions and alt text; property/holding photos (reuse the report photo records); firm gallery; team photos; separate sign-in picture; phone crop or focal point; picture on Updates posts and notices; email header picture |
-| Logo | 24 marks or 1 image, plate | logo for dark backgrounds (dark mode, brand header, navy footer); square icon / favicon upload; logo size; mark drawn in the firm's own display face in the picker (today Manrope) |
-| Colour | primary, accent, 9 presets | footer/frame colour choice; a third (neutral) colour; per-appearance overrides |
-| Type | 7 pairs | more pairs; a custom font upload (licence risk, own-origin serving) |
-| Shape | Square, Rounded | offer the existing "Round" (brand.js:188) |
-| Content | about ≤600 chars, 3 figures | firm story page, team list with bios, track record, contact card, video (needs CSP `frame-src` change; outside host) |
-| Layout | fixed | Home section order and visibility; tab label wording; welcome line |
-| Sign-in | heading, text, hero or engraving | own picture, layout choice; served sign-in honouring the firm's type, corners, header, appearance and picture (today it does not) |
-| Invitations | name, colours, logo/mark | the firm's type, corners, header, pictures on server-opened invitations |
-| Emails | primary + PNG/JPEG/GIF logo | accent use, header picture, WebP/SVG logos rasterised, signature line |
-| Documents | lockup on paper, report covers | letterhead options for statements; cover photo choice reused from the brand pictures |
-| Per-offering branding | none | co-brand per offering (logo, colour, cover) |
-| Custom domain | a text field; the browser matches host to firm (app.js:229) | real host routing, TLS certificates and DNS checks on the server (infrastructure work, not a brand setting) |
-| Mobile app | lockup only | the same pictures in the app |
-| Fixes found | hero hint promises a primary-colour band that is never drawn (console.js:4414 vs portal.js:761-762); "Round" missing; marks picker font | correct within phase 19 if the owner agrees (they are words, D-02 kept them in phase 18) |
+| # | Option (market study) | Market evidence | Here today | Where / what is missing |
+|---|------------------------|-----------------|-----------|--------------------------|
+| 1 | Primary logo | table stakes | Have | 24 marks or upload (section 1, rows 7-11) |
+| 2 | Logo on login and sign-up page | common | Have | sign-in lockup portal.js:1733, 1784; served sign-in via brand endpoint |
+| 3 | Dark-mode logo variant | rare (Tamarac) | Missing | one image only; plate option (brand.js:531) is the only aid on dark grounds |
+| 4 | Favicon | rare (SponsorCloud) | Partial | derived from the logo or mark (brand.js:572-589); no own upload |
+| 5 | Primary brand colour | table stakes | Have | colors.primary |
+| 6 | Secondary colour | rare (AngelList) | Have | colors.accent |
+| 7 | Full colour roles | rare (Tamarac, some locked) | Missing by design | phase 18 locks paper, ink, frame and state colours (18-UI-SPEC "White label", D-07, D-13) |
+| 8 | Dashboard background and font colour | rare (InvestNext) | Missing by design | as 7 |
+| 9 | Light and dark modes | rare (Tamarac) | Have | appearance, the viewer's own choice wins (app.js:346-352) |
+| 10 | Custom fonts | rare, staff-built only | Partial | 7 curated pairs from the portal's own origin (brand.js:126-182); no upload |
+| 11 | Custom portal domain | common, often paid | Partial | a field; the browser matches host to firm (app.js:229); no server routing or certificates (Q10) |
+| 12 | Emails from the sponsor's domain | common | Have | per-workspace sender domains (server/lib/senders.mjs; mail.mjs:382-385) |
+| 13 | Logo in system emails | table stakes | Have, in part | PNG/JPEG/GIF only; WebP and SVG logos become text (emails.js:164-171) |
+| 14 | Advanced email design (header, footer, images, presets) | rare (Anduin) | Missing | one fixed layout, primary colour only (emails.js:159-215); one inline part (mail.mjs:381) |
+| 15 | Notification signature | rare (SponsorCloud) | Missing | an invitation can carry a sender's note (emails.js:221) but there is no firm signature setting |
+| 16 | Branded PDF reports and notices | common | Have | reports-pdf.js:177-202, 582-626; statements documents.js:15 |
+| 17 | Login-page background image | rare | Partial | the hero doubles as it, desktop only (portal.css:651), never on the served sign-in (portal.js:1716) |
+| 18 | Custom login or welcome message | rare | Have, in part | sign-in heading and text (console.js:4440-4441); no welcome line on Home |
+| 19 | Portal home cover or banner | rare | Have | one hero (portal.js:761-762) |
+| 20 | Hero or firm-level metrics | rare (Juniper Square) | Have | three headline figures (console.js:4417-4419) |
+| 21 | Homepage visibility control | rare | Missing | Home sections fixed (portal.js:778-795) |
+| 22 | Offering cover or showcase image | table stakes for offering pages | Missing | offering rows are text (portal.js:244-250) |
+| 23 | Offering photo gallery | common | Missing | no picture on the investment or subscribe page (portal.js:413+, 901-959) |
+| 24 | Gallery display mode | rare (Covercy) | Missing | |
+| 25 | Images inside offering text | rare (Covercy) | Missing | offering summary and update are plain text |
+| 26 | Video on offering | common | Missing | page CSP `frame-src 'self' blob:` (pages.mjs:233) blocks outside players; a change to the CSP is an owner decision |
+| 27 | Team section with photos | rare (Covercy) | Missing | no team list in the tenant |
+| 28 | Section rename, reorder, hide | rare (Covercy) | Missing | |
+| 29 | Offering visibility by investor segment | common | Partial | rule-based, not a setting: holders, raising offerings, invited investors (investor-view.js:126) |
+| 30 | Track-record showcase | rare | Partial | "About your firm" (600 characters) and three figures only |
+| 31 | Multi-language portal | rare (Covercy) | Missing | English only |
+| 32 | Preview as investor before publishing | rare | Have, in part | "View portal" per investor (console.js:924) and the Brand Studio mini preview (console.js:4353-4379); no drafts: changes are live at once |
+| 33 | Configurable dashboards | common | Missing | |
+| 34 | Embedding in the sponsor's own site | rare (Passthrough) | Missing, blocked | `frame-ancestors 'none'` (pages.mjs:235) |
+| 35 | Image focal point or crop | absent in the market | Missing | `object-fit: cover` crops the centre (portal.css:141, 402) |
+| 36 | Image alt text | absent in the market; WCAG 1.1.1 | Missing | hero `alt=""` (portal.js:762) |
+| 37 | Stock-image library | absent | Missing | Q9 |
+| 38 | Image-quality warning | absent in the market | Missing | no size check beyond 20 MB in (console.js:4538) |
+| 39 | Automatic contrast guard | absent in investor portals (Okta has it) | Have | `--brand-fill`, `ensureContrast`, Brand Studio report (brand.js:92-103, 243-251, 411-418); shortfall Q15 |
+| 40 | Curated palette from one brand colour | rare | Partial | full light/dark token set derived from two colours (brand.js:210-421) and 9 presets (console.js:4317-4327) |
+| 41 | Social links and disclaimer or footer as settings | unverified | Partial | footer disclosure and postal address yes; no social links |
+
+**Market reading that bears on the design (findings, not decisions):** the top tier controls the result rather than adding knobs (Tamarac's Starter template, AngelList's staff-built design); "regal" in the evidence means restraint, serif with sans, tabular figures, a muted palette with one action colour and real photography; pitfalls are unreadable brand colours, soft or badly cropped photos, logos lost in dark mode, too many colours and stock photos [CITED: 19-MARKET-RESEARCH.md Executive summary 6-8, section 4]. The market's published picture sizes run from a 16:7 1280x560 cover (InvestNext) to a 1440x1005 login cover (SponsorCloud) and gallery images of 832x400 or more, 6 MB at most (Verivest) [CITED: 19-MARKET-RESEARCH.md section 2.2].
+
+**Fixes found in the code (not market items):** the hero hint promises a primary-colour band that is never drawn (console.js:4414 vs portal.js:761-762, Q16); "Round" corners exist in brand.js:188 but are not offered (console.js:4426); the marks picker draws in Manrope, not the firm's face (console.js:4386); the served sign-in page and server-opened invitations drop the firm's type pair, corners, header style, appearance and hero (sections 1.5, Pitfall 8).
 
 ## 6. Decisions the owner's words do not settle
 
@@ -296,7 +326,7 @@ Each is a question with a recommended default and its reason. None is assumed; t
 | Q2 | Does 18-12 (phase 18's closing walk and iPhone check) run before phase 19? | Run 18-12 now for the console, e-sign sender, reports and dialogs; move its investor-side owner check into phase 19's closing check | The owner would otherwise check an investor look that phase 19 replaces; the console look stays. |
 | Q3 | Does phase 18's D-02 ("only the look changes: no word, flow or data change") bind phase 19? | Yes for everything that exists (words, steps, figures, routes, roles); new options, pictures and their labels are additive and each is named in the proofs; the investor layout may move freely | "look nothing like it does now" asks for layout freedom; new options need new words. |
 | Q4 | Mockups first? | Yes: two clearly different investor directions on Home, an investment page with a gallery, and sign-in, at 390 and 1280, for the owner to choose before any build | Phase 18 needed four rounds (D-09 to D-17); building before approval wastes his time and money. |
-| Q5 | Which new options (section 5 table)? | Pictures (all surfaces in 3.4), dark-background logo, "Round" corners, served sign-in and invitations honouring every brand setting, email header picture; other rows on request | The owner's explicit asks are pictures and thoroughness; the rest is offered, not assumed. |
+| Q5 | Which new options (section 5 table)? | Pictures (all surfaces in 3.4) with the market's open gaps done well (focal point, alt text, quality warning), dark-mode logo, favicon upload, "Round" corners, served sign-in and invitations honouring every brand setting, email header picture; the other "Missing" rows on request | The owner's explicit asks are pictures and thoroughness; the rest is offered, not assumed. |
 | Q6 | Where are pictures stored? | Option B (existing file store, section 3.6) | No new vendor, no key, no cost; proven on the iPhone path. Option C presented with its cost. |
 | Q7 | Picture limits? | Re-encoded to JPEG, long edge 2,400 px for hero/sign-in and 1,600 px for gallery, quality 0.82, refuse inputs over 20 MB; per offering 12, team 24, firm gallery 12; sponsor total 100 MB [ASSUMED numbers] | Matches the existing hero (20 MB input) and report (12 photos, 1,600 px) limits; a full-width picture needs about 2,400 px (Hallmark imagery §2). |
 | Q8 | May the sign-in picture be public (readable without signing in, like the brand endpoint)? | Yes, the sign-in picture only; every other picture needs an investor session | The sign-in page has no session; the brand endpoint already shows logo and colours publicly. |
@@ -401,11 +431,11 @@ body.edition-diy .pt { /* self-serve investor rules only */ }
 | A1 | localStorage holds about 5 MB per origin (Safari, Chrome) | 3.6, Pitfall 1 | the preview might hold more or less; the recommendation (files) stands either way |
 | A2 | Proposed picture limits (2,400/1,600 px, 12/24/12 counts, 100 MB total) | Q7 | owner may want other numbers; they are defaults to confirm |
 | A3 | Older iPhones limit canvas size | Risk 5 | a very large photo may fail to redraw; the 20 MB input cap and a downscale loop mitigate |
-| A4 | Market standard includes galleries and team pages | 5 | only "images and videos" in deal rooms is cited; the market study was not available |
+| A4 | Which options the market offers | 5 | taken from 19-MARKET-RESEARCH.md, whose vendor help pages were partly read through a search engine; "not found" there is not proof of absence |
 
 ## Open Questions
 
-1. The market study's option catalogue (19-MARKET-RESEARCH.md) was not available; the planner should fold it into section 5 when it lands.
+1. 19-MARKET-RESEARCH.md section 6 lists what it could not verify (Juniper Square fields, several custom-domain claims); the gap list carries those rows as evidence, not certainty.
 2. Q1-Q16 above, all for the owner.
 3. Whether HEIC (iPhone camera default) decodes in Chromium-based desktop browsers for sponsors uploading from a Mac: not measured here; Safari decodes it [ASSUMED]. The picture check should test a HEIC input.
 
@@ -490,14 +520,14 @@ UI UX Pro Max queries run this session (raw output not kept): `--domain ux` "ima
 - [InvestNext: 5 key features of investor portals](https://www.investnext.com/blog/5-key-features-of-best-in-class-real-estate-investor-portals/); [Cash Flow Portal custom branding](https://www.cashflowportal.com/products/custom-branding)
 
 ### Tertiary (LOW)
-- Market-wide option catalogue: not researched here (19-MARKET-RESEARCH.md absent).
+- `.planning/phases/19-brand-and-investor-overhaul/19-MARKET-RESEARCH.md` (option catalogue of 41 rows, sections 1.3, 2, 4, 5, 6), folded into section 5; its limits are stated there.
 
 ## Metadata
 
 **Confidence breakdown:**
 - Inventory of options, pictures, screens and checks: HIGH (read from code, cited by line).
 - Picture architecture recommendation: MEDIUM (built on existing proven pipelines; browser limits partly assumed).
-- Gap list against the market: LOW (market study not yet available).
+- Gap list against the market: MEDIUM (the market study, partly second-hand vendor evidence; the "here today" column is HIGH, read from code).
 
 **Research date:** 2026-12-07
 **Valid until:** the next merge touching brand.js, console.js's brand view, portal.js, workspace.mjs or the phase 18 checks; re-measure the server count and guide bytes at plan time.

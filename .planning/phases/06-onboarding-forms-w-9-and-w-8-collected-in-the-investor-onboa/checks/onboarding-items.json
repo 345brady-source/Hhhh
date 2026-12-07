@@ -308,13 +308,18 @@
  },
  {
   "screen": "login",
-  "item": "Password, hint \"At least 10 characters\"",
+  "item": "Password, hint \"At least 10 characters\" (managed edition); \"At least 15 characters\" in the self-serve edition (plan 15-09)",
   "decision": "keep",
-  "reason": "The password, and the rule it must meet to be accepted.",
+  "reason": "The password, and the rule it must meet to be accepted. Plan 15-09 (C-08) made the self-serve rule 15 characters, as its server checks it; the managed edition keeps 10.",
   "text": "At least 10 characters",
   "paths": [
-   "individual-506b"
-  ]
+   "individual-506b",
+   "managed"
+  ],
+  "selfServe": {
+   "plan": "15-09",
+   "text": "At least 15 characters"
+  }
  },
  {
   "screen": "login",
@@ -915,13 +920,18 @@
  },
  {
   "screen": "payment",
-  "item": "Lede \"<firm> pays distributions by direct deposit (ACH) to a U.S. bank account.\"",
+  "item": "Lede \"<firm> pays distributions by direct deposit (ACH) to a U.S. bank account.\" (managed edition); \"Choose how <firm> pays your distributions.\" in the self-serve edition (plan 16-10)",
   "decision": "keep",
-  "reason": "Tells the investor a U.S. bank account is needed; the renderer is shared with the managed edition (C-03).",
+  "reason": "Tells the investor a U.S. bank account is needed in the managed edition (C-03). Plan 16-10 added International wire to the self-serve edition, so its lede asks the investor to choose.",
   "text": "pays distributions by direct deposit (ACH) to a U.S. bank account",
   "paths": [
-   "individual-506b"
-  ]
+   "individual-506b",
+   "managed"
+  ],
+  "selfServe": {
+   "plan": "16-10",
+   "text": "Choose how Kestrel Bay pays your distributions."
+  }
  },
  {
   "screen": "payment",

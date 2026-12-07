@@ -11,8 +11,10 @@
 //                     the bar is neither fixed nor sticky, and at the top of the page it ends above the page's first
 //                     content; the page is scrolled to its end a screen at a time and at every stop no control or text box
 //                     lies under the bar's box and the browser's hit test at each control's middle never lands on the bar;
-//                     the page's last control is tapped where it stands; the bar's controls all lie inside the screen with
-//                     no sideways scroll; Admin to Investor and back with the bar's own select
+//                     the page's last control is tapped where it stands (one off the screen sideways must sit in a box that
+//                     scrolls sideways on its own, as the console's phone menu strip, and is first brought wholly onto the
+//                     screen by a finger's swipe on that box that moves the page neither way); the bar's controls all lie
+//                     inside the screen with no sideways scroll; Admin to Investor and back with the bar's own select
 //   bar-desktop       the desktop bar is as it was: fixed, and its box and the page's bottom padding equal the numbers a run
 //                     on the tree before recorded (SCREEN_EDGES_BAR_BASE, default checks/fixtures/screen-edges-bar-desktop-base.json;
 //                     the first run with no such file records it)
@@ -292,8 +294,10 @@ function sweep() {
     });
   return out;
 }
-/** Arms a one-time catch of the next click on the page's last control on screen; returns where its middle is. */
-function armLast() {
+/** Arms a one-time catch of the next click on the page's last control on screen; returns where its middle is. With peek, arms
+ * nothing and returns where the control lies sideways and the nearest box that scrolls sideways inside itself around it (a
+ * phone's console menu strip, 18-UI-SPEC §6.1), never the page. */
+function armLast(peek) {
   const bar = document.querySelector('.demo-bar');
   const vh = window.innerHeight;
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`;
@@ -311,6 +315,28 @@ function armLast() {
   const el = all.pop();
   if (!el) return null;
   const r = el.getBoundingClientRect();
+  if (peek) {
+    let box = null;
+    for (let n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const ox = getComputedStyle(n).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 1) {
+        box = n;
+        break;
+      }
+    }
+    const b = box && box.getBoundingClientRect();
+    return {
+      s: name(el),
+      t: String(el.innerText || el.value || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 30),
+      left: Math.round(r.left * 10) / 10,
+      right: Math.round(r.right * 10) / 10,
+      vw: document.documentElement.clientWidth,
+      box: box ? { s: name(box), left: b.left, right: b.right, top: b.top, bottom: b.bottom, scrollLeft: Math.round(box.scrollLeft) } : null,
+      pageX: window.scrollX,
+      pageY: window.scrollY,
+      pageW: document.documentElement.scrollWidth
+    };
+  }
   window.__seTap = null;
   const f = (e) => {
     window.__seTap = { reached: e.target === el || el.contains(e.target), by: name(e.target) };
@@ -365,6 +391,47 @@ async function edges(check, W, label, wantBar) {
   check(`${label}: scrolled to its end in ${stops} stops, no control or text box lies under the bar (${n} controls on screen counted)`, !under.length, { n: under.length, first: under.slice(0, 6) });
   check(`${label}: and the hit test at each control’s middle never lands on the bar`, !onBar.length, { n: onBar.length, first: onBar.slice(0, 6) });
   await shot(W, `bar-end-${slug(label)}`);
+  // Since 18-10 (e666b197, the Overview's statement blocks) the console Overview's end shows no control of its own, so its
+  // last control on screen is the pinned menu strip's last item, which 18-06 (3211ebe3, 18-UI-SPEC §6.1) placed in a strip
+  // that scrolls sideways inside its own box. A person swipes the strip to reach it; so does this check: a control off the
+  // screen sideways must sit in such a box (never the page scrolling sideways), and a finger's swipe on that box must bring it
+  // wholly onto the screen without moving the page, before it is tapped where it then stands.
+  let side = await fr.evaluate(armLast, true);
+  if (side && (side.left < -0.5 || side.right > side.vw + 0.5)) {
+    const at = side;
+    check(`${label}: the page’s last control (${at.s} "${at.t}") lies off the screen sideways inside a box that scrolls sideways on its own, not the page`, !!at.box && at.pageW <= at.vw + 1, at);
+    if (at.box) {
+      const cdp = await W.A.context.newCDPSession(W.A.page);
+      const fx = await W.A.page.evaluate(() => {
+        const r = document.querySelector('#art').getBoundingClientRect();
+        return { x: r.left, y: r.top };
+      });
+      let swipes = 0;
+      for (; swipes < 12 && (side.left < -0.5 || side.right > side.vw + 0.5); swipes++) {
+        // a finger on the box's visible part, drawn sideways across 70% of it in ten moves (real touch input; Chromium's
+        // synthetic scroll gesture moves nothing in this headless shell, not even the page)
+        const l = Math.max(side.box.left, 0);
+        const w = Math.min(side.box.right, side.vw) - l;
+        const by = fx.y + (side.box.top + side.box.bottom) / 2;
+        const [x0, x1] = side.right > side.vw ? [l + w * 0.85, l + w * 0.15] : [l + w * 0.15, l + w * 0.85];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fx.x + x0, y: by }] });
+        for (let k = 1; k <= 10; k++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: fx.x + x0 + ((x1 - x0) * k) / 10, y: by }] });
+          await W.A.page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await fr.waitForTimeout(500);
+        side = await fr.evaluate(armLast, true);
+      }
+      await cdp.detach().catch(() => {});
+      const inside = side.left >= -0.5 && side.right <= side.vw + 0.5;
+      check(
+        `${label}: a finger’s swipe on ${at.box.s} brings ${side.s} "${side.t}" wholly onto the screen (${swipes} swipes), and the page itself moved neither down nor sideways`,
+        inside && side.s === at.s && side.t === at.t && side.pageX === at.pageX && side.pageY === at.pageY && side.box && side.box.scrollLeft > at.box.scrollLeft,
+        { before: at, after: side }
+      );
+    }
+  }
   const last = await fr.evaluate(armLast);
   if (!last) {
     check(`${label}: the page has a last control to tap`, false);
