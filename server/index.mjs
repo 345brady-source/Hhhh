@@ -77,6 +77,7 @@ import { createGuards, can } from './lib/roles.mjs';
 import { createTeam } from './lib/team.mjs';
 import { createWorkspaces } from './lib/workspace.mjs';
 import { createClosing } from './lib/closing.mjs';
+const CLOSING_PATHS = ['/v1/workspace/export', '/v1/workspace/close', '/v1/workspace/reopen']; // the Owner's routes, never an investor's (plan 15-20)
 import { createPages } from './lib/pages.mjs';
 import { createBilling } from './lib/billing.mjs';
 import { changedChecks } from './lib/changed.mjs'; // GET /v1/checks/changed (plan 08-08)
@@ -1169,7 +1170,7 @@ export function createServer(opts = {}) {
     if (/^\/v1\/filings\/staff(\/|$)/.test(path)) return filings.staff(req, res, url);
 
     if (req.method === 'GET' && path === '/v1/workspace/brand') return workspaces.brand(req, res, url); // the firm on the sign-in page (plan 15-15)
-    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && signin.investor(req)) {
+    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && !CLOSING_PATHS.includes(path) && signin.investor(req)) {
       const g = guards.guardInvestor(req, path);
       const shut = g.investor ? closing.check(g.investor, req.method, path) : null; // a closed portal (plan 15-20)
       if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
@@ -1190,7 +1191,7 @@ export function createServer(opts = {}) {
     // A closed portal (lib/closing.mjs, plan 15-20): every team request is refused but the Owner's me, export and reopen.
     const shut = auth && !scope && path.startsWith('/v1/') ? closing.check(auth, req.method, path) : null;
     if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
-    if (auth && (path === '/v1/workspace/export' || path === '/v1/workspace/close' || path === '/v1/workspace/reopen')) {
+    if (auth && CLOSING_PATHS.includes(path)) {
       try {
         return await closing.handle(req, res, url, auth); // the Owner's way out (lib/closing.mjs); its refusals reach the change log
       } catch (e) {
@@ -1343,10 +1344,12 @@ export function createServer(opts = {}) {
   server.signin = signin;
   server.audit = auditLog;
   server.workspaces = workspaces;
+  server.closing = closing;
   server.invitations = invites;
   server.taxdocs = taxdocs;
   server.on('close', () => invites.stop());
   server.on('close', () => taxdocs.stop());
+  server.on('close', () => closing.stop());
   return server;
 }
 

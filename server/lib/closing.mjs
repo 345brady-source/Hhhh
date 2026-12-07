@@ -119,14 +119,128 @@ export function createClosing({ store, vault, workspaces, signin, audit = null, 
     return send(res, 200, { ok: true });
   }
 
+  /** The team as the Owner reads it in the workspace. */
+  function team(id) {
+    return signin.people
+      .list(id)
+      .filter((p) => p.kind === 'team')
+      .map((p) => {
+        const o = signin.people.open(p);
+        return { id: p.id, name: o.name, email: o.email, role: p.role, status: p.status, owner: p.role === 'owner', endsOn: p.role === 'accountant' ? p.endsOn || '' : '' };
+      });
+  }
+
+  function exportData(req, res, id, auth) {
+    needFresh(auth);
+    const c = closingOf(id);
+    if (gone(c)) return send(res, 404, { error: SAY.deleted });
+    const rec = recordOf(id) || {};
+    const entries = isObject(rec.files) ? Object.values(rec.files).filter(isObject) : [];
+    if (entries.reduce((n, f) => n + (Number(f.size) || 0), 0) > EXPORT_MAX) return send(res, 413, { error: SAY.big });
+    const got = workspaces.get(id);
+    const ws = got ? mask(got.ws, auth.role) : {};
+    ws.team = team(id);
+    const files = [];
+    for (const f of entries) {
+      const k = fileKey(id, f.id);
+      const buf = store.getBlob(k);
+      if (!buf) continue;
+      const bytes = vault.openBytes(buf, k);
+      const meta = vault.open(f.meta, `workspaces:${id}:file:${f.id}`) || {};
+      files.push({ id: f.id, name: String(meta.name || ''), type: String(meta.type || ''), size: bytes.length, sha256: sha(bytes), base64: bytes.toString('base64') });
+    }
+    const t = now();
+    const { name, shortName } = firmOf(id);
+    const out = Buffer.from(JSON.stringify({ firm: name, exportedAt: iso(t), version: got ? got.version : 0, ws, files }), 'utf8');
+    if (out.length > EXPORT_MAX) return send(res, 413, { error: SAY.big });
+    if (audit) audit.append({ workspace: id, person: personOf(auth), action: 'Firm data exported', detail: `${files.length} files` });
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': out.length,
+      'Content-Disposition': `attachment; filename="${asciiName(`${shortName || name || id} data ${iso(t).slice(0, 10)}`)}.json"`,
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store'
+    });
+    return res.end(out);
+  }
+
+  /* --- deletion after the 30 days --- */
+  /** Blob keys a record of the firm names: invitations' blobs and submissions, a tax document's, messages' attachments, the data room's files. */
+  function blobsOf(kind, r) {
+    const out = [];
+    if (typeof r.blob === 'string') out.push(r.blob);
+    for (const k of ['blobs', 'submissionBlobs']) if (Array.isArray(r[k])) out.push(...r[k].filter((x) => typeof x === 'string'));
+    if (kind === 'inbox' && Array.isArray(r.attachments)) for (const a of r.attachments) if (a && typeof a.id === 'string') out.push(`ixa-${a.id.replace(/^ixa_/, '')}`);
+    if (kind === 'rooms') {
+      const short = String(r.id).slice(3);
+      if (r.type === 'doc') out.push(`rmd-${short}`);
+      if (r.type === 'nda') out.push(`rmn-${short}`);
+      if (r.type === 'event') out.push(`rma-${short}-s`, `rma-${short}-c`);
+    }
+    return out;
+  }
+  /** Every record and blob of one workspace, except the KEPT collections; one event with no personal data. */
+  function remove(id) {
+    const rec = recordOf(id) || { id };
+    const data = store.data();
+    const blobs = new Set();
+    for (const n of Array.isArray(rec.versions) ? rec.versions : []) blobs.add(versionKey(id, n));
+    if (Number.isInteger(rec.version) && rec.version > 0) blobs.add(versionKey(id, rec.version));
+    for (const fid of isObject(rec.files) ? Object.keys(rec.files) : []) blobs.add(fileKey(id, fid));
+    const people = new Set(store.list('people').filter((p) => p.workspace === id).map((p) => p.id));
+    // A prospect's stamped copy of a data room document: one blob per prospect and document of the firm's rooms.
+    const roomRecs = isObject(data.rooms) ? Object.values(data.rooms).filter((r) => isObject(r) && r.workspace === id) : [];
+    for (const p of roomRecs.filter((r) => r.type === 'prospect'))
+      for (const d of roomRecs.filter((r) => r.type === 'doc' && r.roomId === p.roomId)) blobs.add(`rms-${String(p.id).slice(3)}-${String(d.id).slice(3)}`);
+    if (audit) audit.removeWorkspace(id);
+    for (const kind of Object.keys(data)) {
+      const coll = data[kind];
+      if (KEPT.includes(kind) || !isObject(coll)) continue;
+      for (const [k, r] of Object.entries(coll)) {
+        if (!isObject(r)) continue;
+        const mine = r.workspace === id || (kind === 'sessions' && people.has(r.personId)) || (['workspaces', 'auditheads', 'senders'].includes(kind) && k === id);
+        if (!mine) continue;
+        for (const b of blobsOf(kind, r)) blobs.add(b);
+        store.remove(kind, k);
+      }
+    }
+    for (const b of blobs) store.removeBlob(b);
+    store.event({ type: 'portal_deleted', workspace: id });
+  }
+
+  let lastPurge = 0;
+  /** Deletes every closed workspace past its deleteOn; the ids deleted. */
+  function purge(nowMs = now()) {
+    lastPurge = nowMs;
+    const out = [];
+    for (const rec of store.list('workspaces')) {
+      const c = rec && isObject(rec.closing) ? rec.closing : null;
+      if (!c || !(nowMs >= Date.parse(c.deleteOn))) continue;
+      remove(rec.id);
+      out.push(rec.id);
+    }
+    return out;
+  }
+  // On the invitations' purge cadence (lib/invitations.mjs): once an hour.
+  const timer = setInterval(() => {
+    try {
+      purge();
+    } catch (e) {
+      store.event({ type: 'purge_failed', error: String(e.message).slice(0, 200) });
+    }
+  }, 3600e3);
+  if (timer.unref) timer.unref();
+
   async function handle(req, res, url, auth) {
     if (!auth || auth.via !== 'session') throw Object.assign(fail(403, SAY.person, { code: 'person' }), { refused: 'person' });
     const id = auth.person.workspace;
     const path = url.pathname;
+    if (path === '/v1/workspace/export') return req.method === 'GET' ? exportData(req, res, id, auth) : send(res, 405, { error: 'Use GET' });
     if (path === '/v1/workspace/close') return req.method === 'POST' ? close(req, res, id, auth) : send(res, 405, { error: 'Use POST' });
     if (path === '/v1/workspace/reopen') return req.method === 'POST' ? reopen(req, res, id, auth) : send(res, 405, { error: 'Use POST' });
     return send(res, 404, { error: 'Not found' });
   }
 
-  return { handle, check, firmOf };
+  return { handle, check, purge, firmOf, stop: () => clearInterval(timer), lastPurge: () => lastPurge };
 }
