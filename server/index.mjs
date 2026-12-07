@@ -68,6 +68,7 @@ import { createMessages } from './lib/messages.mjs';
 import { createTaxDocs } from './lib/taxdocs.mjs';
 import { createRequire } from 'node:module';
 import { createInbox } from './lib/inbox.mjs'; // portal messages (plan 14-08)
+import { createDataRoom } from './lib/dataroom.mjs'; // the data room (plan 14-08)
 import { createAccounts } from './lib/accounts.mjs';
 import { createAuth } from './lib/auth.mjs';
 import { createAuditLog, SERVER } from './lib/auditlog.mjs';
@@ -281,6 +282,7 @@ export function createServer(opts = {}) {
     return { status: out.emailStatus };
   }
   const inbox = createInbox({ env, store, vault: invites.vault, now, limited, notify }); // portal messages (plan 14-08)
+  const rooms = createDataRoom({ env, store, vault: invites.vault, now, limited, notify, inbox, publicUrl }); // the data room (plan 14-08)
   const pkg = invites.usePackages({ billing, providers: PROVIDERS, identity: env.PACKAGE_IDENTITY_PROVIDER || 'idcheck', accreditation: env.PACKAGE_ACCREDITATION_PROVIDER || 'accredit' }); // the package on invitations (08-05); 08-15 adds its route helpers
   /**
    * Who is calling a sponsor route: null (refuse), { shared: true } (the shared API_TOKEN, or an open server: no API_TOKEN,
@@ -1060,6 +1062,15 @@ export function createServer(opts = {}) {
     }
     if (/^\/v1\/taxdoc(\/|$)/.test(path)) return send(res, 401, { error: 'Not authorized' });
 
+    // A prospect's room link (X-Room-Token, plan 14-08, MS-15) opens the prospect's room calls and nothing else; those
+    // calls open with nothing else (a session or another token is refused). The module rate-limits its POSTs.
+    const roomToken = header(req.headers, 'x-room-token');
+    if (path.startsWith('/v1/') && roomToken !== undefined) {
+      if (!rooms.prospectPath(req.method, path)) return send(res, 401, { error: 'Not authorized' });
+      return rooms.prospect(req, res, path, roomToken);
+    }
+    if (/^\/v1\/room(\/|$)/.test(path)) return send(res, 401, { error: 'Not authorized' });
+
     // Portal messages for the investor (plan 14-08, MS-07): a phase 15 investor session only, scoped to that person's
     // investor in that person's workspace. No session answers 401; a team session or a token answers 403.
     if (inbox.partyPath(req.method, path)) {
@@ -1118,10 +1129,12 @@ export function createServer(opts = {}) {
         throw e;
       }
     }
-    // Portal messages for the firm (plan 14-08, MS-07): the guard above checked the route table's line; people only.
-    if (auth && inbox.sponsorPath(req.method, path)) {
+    // Portal messages and the data room for the firm (plan 14-08, MS-07): the guard above checked the route table's line;
+    // people only, each pinned to the session's workspace.
+    if (auth && (inbox.sponsorPath(req.method, path) || rooms.sponsorPath(req.method, path))) {
       if (auth.via !== 'session') return send(res, 403, { error: 'This needs a person signed in.', code: 'person' });
-      return inbox.sponsor(req, res, url, { workspace: auth.person.workspace, actor: { id: auth.person.id, name: nameOf(auth.person) } });
+      const ctx = { workspace: auth.person.workspace, actor: { id: auth.person.id, name: nameOf(auth.person) } };
+      return inbox.sponsorPath(req.method, path) ? inbox.sponsor(req, res, url, ctx) : rooms.sponsor(req, res, url, ctx);
     }
     if (path.startsWith('/v1/') && ['POST', 'PUT', 'DELETE'].includes(req.method) && limited(req)) return send(res, 429, { error: 'Too many requests' });
     if (auth && (path === '/v1/mail/sender' || path === '/v1/mail/sender/check' || path === '/v1/messages/log')) return mailRoutes(req, res, url, auth); // the sender and the sent log (plan 13-03)
