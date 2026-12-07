@@ -204,5 +204,46 @@ function page(w, h, ground) {
   line(ok, 'the page resampled to 96 to the inch, padded with paper, the same twice', `${a.pw96} x ${a.ph96} in ${a.w} x ${a.h}; print ${a.pixels[0]}, paper ${a.pixels[150]}, padding ${a.pixels[271 * 208 + 5]}; identical ${same}`);
 }
 
+/* ---------- 01.4-32: the model judges proposals on vector pages (made-up pages through placement.read) ---------- */
+{
+  const pctx = { window: { CVPortal: {} }, console };
+  vm.createContext(pctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/placement.js'), 'utf8'), pctx, { filename: 'placement.js' });
+  const PL = pctx.window.CVPortal.placement;
+  const item = (s, x, y) => ({ s, x, y, w: s.length * 5, h: 10 });
+  const vpage = () => ({ page: 1, w: 612, h: 792, items: [], rules: [], boxes: [], forms: [], filled: [], scan: false });
+  const rule = (made, low) => ({ x0: 170, x1: 330, y: 201, low, clear: 14, made, cut: false, cell: false, table: false, bracketed: false });
+  const said = (r) => r.fields.map((f) => `${f.type} "${f.label}" [${Math.round(f.x)}, ${Math.round(f.y)}, ${Math.round(f.x + f.w)}, ${Math.round(f.y + f.h)}]`).join('; ') || 'none';
+  {
+    // a drawn rule the rules propose; the model sees no place there (it ran on the page and found nothing)
+    const pg = vpage();
+    pg.items.push(item('Name of Subscriber:', 72, 200));
+    pg.rules.push(rule('rule', 201.5));
+    const without = PL.read([JSON.parse(JSON.stringify(pg))], {});
+    pg.modelPlaces = [];
+    const got = PL.read([pg], {});
+    line(without.fields.length === 1 && got.fields.length === 0, 'a drawn rule the model rejects gives no field', `without the model: ${said(without)}; with it: ${said(got)} (expected one field without, none with)`);
+  }
+  {
+    // a printed blank the rules do not propose; the model's place, snapped to its drawn rule, gives one field there
+    const pg = vpage();
+    pg.items.push(item('Address:', 72, 300));
+    pg.modelPlaces = [{ x0: 120, y0: 287, x1: 300, y1: 301, cls: 'writing', p: 0.95, src: 'model' }];
+    const got = PL.read([pg], {});
+    const f = got.fields[0];
+    const ok = got.fields.length === 1 && f.type === 'text' && Math.abs(f.x - 120) <= 3 && Math.abs(f.x + f.w - 300) <= 3 && Math.abs(f.y + f.h - 301) <= 3;
+    line(ok, 'a blank the rules miss and the model finds gives one field on its rule', `${said(got)} (expected one text field over 120..300 standing on y 301)`);
+  }
+  {
+    // an underscore run with free room over it is a certain place: it keeps its field whatever the model says
+    const pg = vpage();
+    pg.items.push(item('Name of Subscriber:', 72, 200));
+    pg.rules.push(rule('underscores', 203));
+    pg.modelPlaces = [];
+    const got = PL.read([pg], {});
+    line(got.fields.length === 1 && got.fields[0].x === 170, 'an underscore run with free room keeps its field', `${said(got)} (expected the one field on the underscores)`);
+  }
+}
+
 console.log(`PLACEMODEL UNIT: ${bad ? 'FAIL' : 'PASS'}`);
 process.exit(bad ? 1 : 0);
