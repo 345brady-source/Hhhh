@@ -102,6 +102,7 @@ async function draft(fr, o) {
 }
 /** Send, then Confirm. */
 async function send(fr) {
+  await fr.evaluate(() => (window.__toasts = []));
   await L10.press(fr, '[data-action=notice-send]');
   await fr.waitForTimeout(250);
   await L10.press(fr, '[data-action=notice-send]');
@@ -391,7 +392,7 @@ const parts = {
       const n0 = sc.relay.messages.length;
       await draft(fr2, { kind: 'custom', audience: 'all', subject: 'Kestrel Bay Fund III closes soon', body: 'Dear {first_name},\n\nThe fund closes at the end of the month.\n\n{firm}', news: true });
       await send(fr2);
-      const toast = await waitToast(fr2, /^Notice posted to.*Fund|^Notice posted to/);
+      const toast = await waitToast(fr2, /^Notice posted to/);
       await fr2.waitForTimeout(500);
       const again = sc.relay.messages.slice(n0);
       check('offering news is not emailed to them the second time', again.length === rs.length - 1 && !again.some((m) => m.to.indexOf(target.email) >= 0), { relayed: again.length, recipients: rs.length });
