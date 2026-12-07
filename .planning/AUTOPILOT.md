@@ -244,3 +244,4 @@ Nothing is running. Every piece of work is committed and pushed:
 - model-v1 wiring FAILED the plan's own gates; NOT merged (d68adc51, d15e06cf, 34eaa2ce stay on wip/01.4-32). SUMMARY merged.
 - EXACT GATE gold: found 2920 -> 1692; held-out A found 1914 -> 1326; whole-set fields 23455 -> 12027; MILESTONE wave2 51.8% -> 35.9%; owner GATE differs on 52 of 241.
 - Cause: model-v1 out-of-fold recall 2.7%; under D-19 unsure proposals without a model place are dropped. The reader on main is unchanged. Retraining is plan 01.4-35.
+- Dec 7 23:14 UTC: no owner answer on phase 19 A/B (asked 22:55, push 23:05): default B recorded in 19-CONTEXT.md (B differs most from today; A stays a template). Footer 'Security' link (15-10): default keep (already on main, reversible). Dialog-rows merged-tree check C=b9ebafdb: SAME SCREENS 11, FLOWS LOOK 6, ROOM SERVER FLOW 6 PASS. gsd-planner writing phase 19 plans.

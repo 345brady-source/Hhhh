@@ -70,3 +70,8 @@ sponsor customises the whole client-facing portal (brand assets, theme, the page
 
 (owner, 2026-12-07, verbatim) UI UX Pro Max is required for the look (styles, palettes, type, UX guidelines), with its
 recommendations recorded in the UI-SPEC and the mockups reviewed against it before the owner sees them.
+
+## OQ-1 default taken under the 15-minute rule (2026-12-07 23:14 UTC)
+- Asked 22:55 UTC (artifact + push 23:05); no answer by 23:14. Default: **Direction B, "The Private Bank"**, is the standard template.
+- Why: the owner asked that the investor side "look nothing like it does now"; direction A keeps today's type pair (Brygada 1918 + Ysabeau Office), B changes it (Bona Nova + Hanken Grotesk) and the layout. A ships as a template the sponsor can choose. With B, OQ-4 (phone tab strip ending "Sign out") and OQ-5 (B's type pair as the standard) follow.
+- Reversible: the default template is one stored setting; the owner's later choice replaces it.
