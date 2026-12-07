@@ -297,16 +297,29 @@
     const m = L.byKey[keyOf(r.dealing)];
     return m && m.rows[r.investorId] && m.rows[r.investorId].redeem != null ? m.rows[r.investorId].redeem : null;
   }
-  function markPaid(ws, r) {
+  /** How an investor is paid when nothing else is said: 'ach' with a bank on file, 'wire' for a wire payee, else 'check'. */
+  function payMethodOf(inv) {
+    const p = (inv && inv.payment) || {};
+    if (p.method === 'wire') return 'wire';
+    return p.method === 'ach' && p.bank ? 'ach' : 'check';
+  }
+  const PAID_BY = { ach: 'ACH', wire: 'wire', check: 'check' };
+  /**
+   * Record a redemption as paid. opts (plan 16-12, F-16): on ('YYYY-MM-DD', default today) the day it was paid; method
+   * ('ach' | 'wire' | 'check', default payMethodOf(inv)) how it was paid, named in the change log.
+   */
+  function markPaid(ws, r, opts) {
+    const op = opts || {};
     const amount = redemptionAmount(ws, r);
     const o = ws.offerings.find((x) => x.id === r.offeringId);
     const inv = ws.investors.find((x) => x.id === r.investorId);
     if (r.type !== 'redemption' || r.status !== 'approved' || amount == null || !o || !inv) return false;
+    const method = PAID_BY[op.method] ? op.method : payMethodOf(inv);
     r.paidCents = amount;
-    r.paid = today();
+    r.paid = /^\d{4}-\d{2}-\d{2}$/.test(String(op.on || '')) ? op.on : today();
     r.status = 'paid';
     if (r.full) inv.positions.forEach((p) => p.offeringId === o.id && (p.redeemed = r.dealing));
-    log(ws, { action: 'Redemption paid', fund: o.id, record: r.id, detail: `${inv.title} (${inv.id}): ${money(amount)} by ACH, ${r.full ? 'full' : 'partial'} redemption at ${dateShort(r.dealing)}` });
+    log(ws, { action: 'Redemption paid', fund: o.id, record: r.id, detail: `${inv.title} (${inv.id}): ${money(amount)} by ${PAID_BY[method]}, ${r.full ? 'full' : 'partial'} redemption at ${dateShort(r.dealing)}` });
     save(ws);
     return true;
   }
