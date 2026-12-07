@@ -59,7 +59,32 @@ Nothing here is ready until the owner has checked it on a served portal.
 
 ## Verify lines (verbatim)
 
-(see below, filled in from the heavy.sh runs)
+All three runs went through heavy.sh, from O/verify.txt.
+
+```
+== task 1 verify
+PASS load-save the Integrations page’s calls go to this server with no Authorization header
+PASS load-save no page error
+PASS load-save no request left this machine
+WORKSPACE SERVER: PASS (parts run: 1)
+TASK1_VERIFY_EXIT=0
+== task 2 verify
+PASS minimization the stored workspace (opened) holds no full taxpayer number
+PASS minimization no storage area of either device holds a full taxpayer number
+PASS minimization no page error
+WORKSPACE SERVER: PASS (parts run: 6)
+TASK2_VERIFY_EXIT=0
+== task 3: the gate's WORKSPACE SERVER step (all 7 parts), standalone
+PASS preview-same the managed console’s storage keys equal the base tree’s
+PASS preview-same the managed console makes the same requests as the base tree
+PASS preview-same no page error in the managed console
+WORKSPACE SERVER: PASS (parts run: 7)
+TASK3_WS_EXIT=0
+no node_modules link left
+base-tree temp folders left: 0
+```
+
+`git diff --quiet 3211ebe3 HEAD -- index.html server` passed: index.html and server/ are unchanged.
 
 ## RED runs (kept in O = SCRATCH/exec-15-17)
 
@@ -163,4 +188,5 @@ the owner's iPhone.
 - 337f95e2 test(15-17): RED parts files, refused, conflict, fresh, minimization
 - eae2c8db feat(15-17): files, refusals, conflicts, password, no token (Task 2)
 - 7cf5bf56 test(15-17): RED part preview-same
-- (this summary)
+- 64f5aad3 docs(15-17): summary draft
+- (this commit) docs(15-17): summary with verify lines
