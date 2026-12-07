@@ -153,6 +153,8 @@
   };
 
   /* ---------- Offering sign-up link: prospective investors join on their own ---------- */
+  // Plan 14-07 (C-09): a Rule 506(b) offering's link goes only to people the firm already knows; never posted publicly.
+  const S506B_LINK = 'Send this link only to people your firm already knows, by personal email. Do not post it publicly: for a Rule 506(b) offering that would be general solicitation. For prospects, a data room gives each person their own link. <span class="dr-tbc">To be confirmed</span>';
   const joinUrl = (ws, o) => `${location.origin}${location.pathname}?tenant=${encodeURIComponent(ws.tenant.id)}#join-${o.id}`;
   NS.actions['join-link'] = (el) => {
     const ws = W();
@@ -162,7 +164,7 @@
     U.dialog(
       `<div class="dlg-head"><div><h2>Investor sign-up link</h2><p>${h(o.name)}</p></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
       <div class="dlg-body iv-dlg">
-        <p class="hint">Share this link in your offering emails or on your website. Prospective investors create an account, are verified automatically (identity, sanctions screening${NS.integrations && NS.integrations.needsAccreditation(ws, null, o) ? ' and accreditation' : ''}), and can then review the documents and subscribe.</p>
+        <p class="hint">${NS.eligibility && NS.eligibility.regime && NS.eligibility.regime(o) === '506b' ? S506B_LINK : 'Share this link in your offering emails or on your website.'} Prospective investors create an account, are verified automatically (identity, sanctions screening${NS.integrations && NS.integrations.needsAccreditation(ws, null, o) ? ' and accreditation' : ''}), and can then review the documents and subscribe.</p>
         <code class="sd-link" id="join-url">${h(url)}</code>
         <div class="ob-actions"><button class="btn" type="button" data-action="close-dialog">Close</button><button class="btn btn-primary" type="button" data-action="join-copy">Copy link</button></div>
       </div>`,

@@ -9,6 +9,8 @@
  *     opened is kept with a warning (C-03).
  *   - The click-through NDA records the text's SHA-256 version, the name typed, the box ticked, the time and (given by
  *     the server) the address and browser; documents are listed only after the current version is agreed (C-04).
+ *     A room may instead have its NDA e-signed (plan 14-07): the version is the E-sign template's SHA-256 and the assent
+ *     names the completed envelope; a change of mode is a new version, so prospects agree again.
  *   - Nothing in a room is ever deleted: a document is hidden, an access is ended; no function here removes anything
  *     (C-05).
  *   - An indication of interest is an optional amount, class and note, changed or withdrawn by new entries; the
@@ -22,6 +24,7 @@
  *   allowed(o)                                   { ok: true, regime } | { ok: false, reason }
  *   open(ws, offeringId, { ndaText, ndaTitle, ndaMode, download, by, at })                  → room
  *   setNda(ws, roomId, { text, title, by, at })                                            → room
+ *   setNda(ws, roomId, { mode: 'esign', templateId, title, version, by, at })              → room (14-07)
  *   addDoc(ws, roomId, { id, title, fileName, type, size, sha256, pages, by, at })         → doc (bytes: the caller's)
  *   hideDoc(ws, roomId, docId, { by, why, at })                                            → doc
  *   addProspect(ws, roomId, { name, email, basis, days, by, at })                          → { prospect, warning }
@@ -30,6 +33,7 @@
  *   endAccess(ws, roomId, prospectId, { by, at })                                          → prospect
  *   access(ws, roomId, prospectId, at)                                                     → { ok } | { ok: false, reason }
  *   agree(ws, roomId, prospectId, { name, ticked, at, ip, agent, envelopeId })             → assent
+ *   agree(ws, roomId, prospectId, { mode: 'esign', envelopeId, name, at })                 → assent (14-07)
  *   agreed(room, prospect)                                                                 → true | false
  *   docsFor(ws, roomId, prospectId, at)                                                    → [doc]
  *   view(ws, roomId, prospectId, { docId, at, seconds, pages, viewId, how })               → view
@@ -156,20 +160,39 @@
     logIt(ws, room, 'Data room opened', room.id, `${ok.regime}; download ${download}`, by);
     return room;
   }
+  /**
+   * A new NDA version. Click-through (mode 'click' or none): { text, title }, the version is the text's SHA-256. E-signed
+   * (mode 'esign', plan 14-07): { templateId, title, version }, the version is the E-sign template's own SHA-256; the
+   * prospect signs it in the room page (NS.esign.prospectEnvelope). A change of mode is always a new version.
+   */
   function setNda(ws, roomId, opts) {
     const o = opts || {};
     const room = roomOf(ws, roomId);
     const by = str(o.by);
     if (!by) fail('Name the person changing the NDA.');
-    const text = String(o.text == null ? '' : o.text);
-    if (!text.trim()) fail('Add the NDA text.');
-    const version = sha(text);
-    if (version === room.nda.version) fail('This is the NDA already in use.');
+    const mode = o.mode == null || o.mode === '' ? 'click' : o.mode;
+    if (mode !== 'click' && mode !== 'esign') fail('Choose how the NDA is agreed: click-through or e-signed.');
+    let text = '';
+    let version = '';
+    let templateId = '';
+    if (mode === 'esign') {
+      templateId = str(o.templateId);
+      if (!templateId) fail('Choose the NDA template to be signed.');
+      version = str(o.version).toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(version)) fail("The NDA template has no SHA-256.");
+    } else {
+      text = String(o.text == null ? '' : o.text);
+      if (!text.trim()) fail('Add the NDA text.');
+      version = sha(text);
+    }
+    if (version === room.nda.version && mode === (room.nda.mode || 'click')) fail('This is the NDA already in use.');
     const at = when(o.at);
     const title = str(o.title) || room.nda.title;
-    room.ndaVersions.push({ version, title, text, at, by });
-    room.nda = { mode: room.nda.mode, title, text, version, templateId: room.nda.templateId || '' };
-    record(room, at, 'nda_text', '', '', { version, title, by });
+    const v = { version, title, text, at, by };
+    if (mode === 'esign') Object.assign(v, { mode, templateId });
+    room.ndaVersions.push(v);
+    room.nda = { mode, title, text, version, templateId };
+    record(room, at, 'nda_text', '', '', mode === 'esign' ? { version, title, by, mode, templateId } : { version, title, by });
     logIt(ws, room, 'NDA changed', room.id, `version ${room.ndaVersions.length}`, by);
     return room;
   }
@@ -330,23 +353,40 @@
   }
 
   /* ---------- The NDA agreed ---------- */
+  /** The last assent is to the NDA in use, given after it was put in use (a room switched back to an earlier NDA asks again). */
   function agreed(room, prospect) {
     const last = prospect && prospect.assents && prospect.assents[prospect.assents.length - 1];
-    return !!(room && last && last.version === room.nda.version);
+    const cur = room && room.ndaVersions && room.ndaVersions[room.ndaVersions.length - 1];
+    return !!(room && last && last.version === room.nda.version && (!cur || Date.parse(last.at) >= Date.parse(cur.at)));
   }
+  /**
+   * The prospect's assent. Click-through: { name, ticked: true }. E-signed (plan 14-07): { mode: 'esign', envelopeId,
+   * name }, accepted only when that envelope (ws.envelopes, NS.esign's) is completed, is this room's and this prospect's,
+   * and was made from the NDA in use.
+   */
   function agree(ws, roomId, prospectId, opts) {
     const o = opts || {};
     const room = roomOf(ws, roomId);
     const p = prospectOf(room, prospectId);
     const at = when(o.at);
     mustAccess(ws, roomId, prospectId, at);
-    if (o.ticked !== true) fail('Tick the box to agree.');
+    const mode = room.nda.mode || 'click';
+    const esign = o.mode === 'esign';
+    if (esign !== (mode === 'esign')) fail(mode === 'esign' ? 'This NDA is signed with e-signature.' : 'This NDA is agreed by clicking, not signed.');
+    let envelopeId = '';
+    if (esign) {
+      envelopeId = str(o.envelopeId);
+      const env = (ws.envelopes || []).find((e) => e.id === envelopeId);
+      if (!env || !env.room || env.room.id !== room.id || env.room.prospectId !== p.id) fail("This is not the prospect's signed NDA.");
+      if (env.status !== 'completed') fail('The NDA is not signed yet.');
+      if (env.sha256Original !== room.nda.version) fail('This signed NDA is not the version in use.');
+    } else if (o.ticked !== true) fail('Tick the box to agree.');
     const name = str(o.name);
     if (!name) fail('Type your full name.');
-    const a = { version: room.nda.version, mode: room.nda.mode, name, email: p.email, at, ip: str(o.ip), agent: str(o.agent), envelopeId: str(o.envelopeId) };
+    const a = { version: room.nda.version, mode, name, email: p.email, at, ip: str(o.ip), agent: str(o.agent), envelopeId: esign ? envelopeId : str(o.envelopeId) };
     p.assents.push(a);
     record(room, at, 'assent', p.id, '', { version: a.version, mode: a.mode, name, email: a.email, ip: a.ip, agent: a.agent, envelopeId: a.envelopeId });
-    logIt(ws, room, 'NDA accepted', p.id, `room ${room.id}; version ${room.ndaVersions.length}`, `Prospect ${p.id}`);
+    logIt(ws, room, esign ? 'NDA signed' : 'NDA accepted', p.id, `room ${room.id}; version ${room.ndaVersions.length}${esign ? `; envelope ${envelopeId}` : ''}`, `Prospect ${p.id}`);
     return a;
   }
   function docsFor(ws, roomId, prospectId, at) {
@@ -489,7 +529,7 @@
           E.ndaVersions.push({ version: d.version, title: d.title, at: e.at, by: d.by });
           break;
         case 'nda_text':
-          E.ndaVersions.push({ version: d.version, title: d.title, at: e.at, by: d.by });
+          E.ndaVersions.push(Object.assign({ version: d.version, title: d.title, at: e.at, by: d.by }, d.mode === 'esign' ? { mode: d.mode, templateId: d.templateId } : {}));
           break;
         case 'doc_added':
           E.docs.push({ id: e.docId, title: d.title, fileName: d.fileName, type: 'application/pdf', size: d.size, sha256: d.sha256, pages: d.pages, addedAt: e.at, addedBy: d.by, hiddenAt: '', hiddenBy: '', hiddenWhy: '' });
@@ -549,10 +589,11 @@
     if (!same(room, E.room, ['offeringId', 'regime', 'openedAt', 'openedBy', 'download'])) return bad("The room's opening details differ from the record.");
     if (room.openLink !== E.openLink) return bad("The room's open link differs from the record.");
     const nv = room.ndaVersions || [];
-    if (nv.length !== E.ndaVersions.length || nv.some((v, i) => !same(v, E.ndaVersions[i], ['version', 'title', 'at', 'by']) || sha(String(v.text)) !== v.version))
+    const textOk = (v) => (v.mode === 'esign' ? v.text === '' && /^[0-9a-f]{64}$/.test(String(v.version)) : sha(String(v.text)) === v.version);
+    if (nv.length !== E.ndaVersions.length || nv.some((v, i) => !same(v, E.ndaVersions[i], ['version', 'title', 'at', 'by', 'mode', 'templateId']) || !textOk(v)))
       return bad('The NDA versions differ from the record.');
     const lastV = nv[nv.length - 1];
-    if (!room.nda || room.nda.version !== lastV.version || room.nda.text !== lastV.text) return bad('The NDA in use is not the latest recorded version.');
+    if (!room.nda || room.nda.version !== lastV.version || room.nda.text !== lastV.text || (lastV.mode === 'esign' && (room.nda.mode !== 'esign' || room.nda.templateId !== lastV.templateId))) return bad('The NDA in use is not the latest recorded version.');
     if (room.docs.length !== E.docs.length) return bad('The documents differ from the record.');
     for (let i = 0; i < room.docs.length; i++) if (!same(room.docs[i], E.docs[i], DOC_KEYS)) return bad(`Document ${room.docs[i].id} differs from the record.`);
     if (room.prospects.length !== E.prospects.length) return bad('The prospects differ from the record.');

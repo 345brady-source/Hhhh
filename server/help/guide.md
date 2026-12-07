@@ -189,6 +189,9 @@ menu: Operate, then Distributions
 anchor: Allocate a payment pro rata by amount invested, then generate the NACHA file for the bank.
 anchor: Generate NACHA file
 anchor: Record distribution
+anchor: Build again
+anchor: Held from this file
+anchor: Mark sent
 
 Allocate a payment to an offering's investors pro rata by amount invested, then make the NACHA file for the bank.
 
@@ -200,7 +203,11 @@ Under "New distribution":
 5. Check the table: each investor's share, amount and how they are paid (ACH or check).
 6. "Generate NACHA file" builds the bank's file; "Record distribution" records the payment.
 
-"History" lists past distributions; "ACH file" beside one builds its file again. The file's bank details come from the ACH origination page.
+"History" lists past distributions; its "ACH file" shows the file sent, or builds one. "Build again" makes a second file, with a reason: a second upload pays everyone again.
+
+"Held from this file" lists who is left out: an account awaiting its pre-note or new details, or a foreign investor, paid under "Wires" with "Mark sent".
+
+"Returns" reads the bank's return or change file, or one typed in. A returned payment goes under "Owed again"; a change waits for an admin.
 
 Under the table, "Tax withheld" lists each proposed line (investor, reason, rate, amount): backup withholding at 24% when the offering's "Tax reporting" is notes or a corporation or REIT, and for a foreign investor 30% of the "Amount subject to withholding" you enter, or the "Rate from your CPA (%)". Nothing is withheld until you choose "Confirm"; "Remove" takes a line off. "Add tax withheld" enters a figure your CPA gives for other kinds, with a reason. The two buttons wait until every line is confirmed or removed; the file then pays each investor the amount less tax withheld. Changing the offering, date or amount clears the decisions.
 
@@ -214,12 +221,15 @@ menu: Operate, then Requests
 anchor: Investor requests
 anchor: Approve
 anchor: Decline
+anchor: Redemption payments
 
 Headed "Investor requests": the redemptions and subscriptions investors submit and e-sign in their portal. The number beside Requests in the menu counts those waiting.
 
 1. Filter with Open or All above the list.
 2. Choose "Approve" or "Decline" beside a request.
 3. After approving, the row has "Record payment" for a redemption or "Record funding" for a subscription to an open-ended fund: choose it once the money has moved. For a commitment whose subscription agreement still waits for the firm's signature, it has "Countersign", which opens the agreement to sign as the firm; once signed, the commitment goes on the investor register. The register, capital accounts and audit schedules then update automatically.
+
+"Redemption payments" builds the NACHA file for approved redemptions; "Record payment" records each paid by ACH, wire or check.
 
 Redemptions are paid at net asset value on the dealing date, which follows the fund's notice period and lock-up; the payment can be recorded once that month's valuation is final.
 
@@ -480,6 +490,7 @@ title: ACH origination
 menu: Settings, then ACH origination
 anchor: Bank details used to build NACHA files for distributions.
 anchor: Paying entity by offering
+anchor: Pre-notes
 
 The bank details used to build NACHA files for distributions, copied from the bank's ACH origination agreement. The page says "Ready to generate files" once they are complete.
 - "Originating bank (ODFI)": "Bank name" and "Routing number".
@@ -488,6 +499,7 @@ The bank details used to build NACHA files for distributions, copied from the ba
 - "SEC codes": PPD for individuals, joint accounts and trusts; CCD for entities and IRA custodians. Files get one batch per code.
 - "Balanced files": adds an offsetting debit to each batch; some banks require this, most do not.
 - "Paying entity by offering": the company name and ID each offering pays under, changed with "ACH originator for this offering" on the offering's page.
+- "Pre-notes": a $0 file checking new accounts, paid from the third banking day after unless returned.
 
 ## console-team
 audience: sponsor
@@ -640,7 +652,7 @@ anchor: Update bank account
 anchor: Sign-in and delivery
 
 - "Investor": account title, type, primary contact, email, phone and mailing address, not editable here: to change them, contact the firm's team named there.
-- "Distribution payments": the payment method and the bank account on file; to change the account, choose "Update bank account", enter the new one and choose "Save bank account".
+- "Distribution payments": the payment method and the bank account on file; to change the account, choose "Update bank account", enter the new one and choose "Save bank account". A payment your bank returns is sent again once you give new details.
 - "Tax and accreditation": the tax form, the last digits of the taxpayer ID and the accreditation on file. When a verification has expired, "Verify again" starts a new one.
 - "Sign-in and delivery": electronic delivery, two-step verification and the activation date.
 - "Appearance": "Light", "Dark" or "Match this device", saved in this browser.
@@ -793,8 +805,9 @@ kind: step
 title: Distribution payments
 anchor: Routing number
 anchor: Confirm account number
+anchor: International wire
 
-The bank account distributions are paid to, by direct deposit (ACH) to a U.S. bank account.
+The bank account distributions are paid to, by direct deposit (ACH) to a U.S. bank account; for one outside the United States, choose "International wire".
 1. Enter the account holder's first and last name, exactly as the bank has it.
 2. Enter the "Routing number": nine digits, printed at the bottom left of a check.
 3. Choose the "Account type", "Checking" or "Savings", and enter the "Account number" twice.

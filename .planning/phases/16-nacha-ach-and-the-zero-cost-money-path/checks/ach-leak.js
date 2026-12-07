@@ -1,8 +1,8 @@
 // gate: node
-// last "ACH LEAK: PASS (cases run: 4)"
+// last "ACH LEAK: PASS (cases run: 8)"
 // AC-13 (F-13, C-09): no tracked file of the portal's product, its server tests or any phase's checks holds a routing
 // number a bank can have. No browser.
-//   [P16_BASE=<base tree>] node ach-leak.js [--case product,checks,packages,selfcheck]
+//   [P16_BASE=<base tree>] [P16_GATE_OUT=<gate folder>] node ach-leak.js [--case product,checks,packages,records,outputs,guide,whitelabel,selfcheck]
 // The scan rule: in a tracked file under assets/, mobile/src/, server/test/, server/lib/ or .planning/phases/*/checks/,
 // a run of exactly 9 digits on a line that also matches ROUTING_WORD, passing the ABA check digit, with a prefix a
 // routing number can have (00-12, 21-32, 61-72, 80). Not scanned (named in the NOTE lines): assets/vendor/ and
@@ -20,6 +20,18 @@
 //   selfcheck: the scan rule, the copy rule and PREFIX_SWAP proven on planted files in a temporary tree (the planted
 //     number is assembled at run time from its parts, so no line of this file holds it); the package rules proven on
 //     a copy of this tree; an unknown --case exits 1.
+// Plan 16-13 (AC-14, AC-15), each with a planted fault proven found on a copy (ACH_LEAK_PLANT=1 plants it in the
+// real subject instead, so the case FAILs: the RED run):
+//   records: the Pellbrook sample taken through phase 16's functions (a distribution file recorded, a pre-note file
+//     recorded and sent, a return applied and paid again, a change applied and confirmed, a wire marked sent, a
+//     redemption file recorded and paid): outside investor.payment.bank and .wire the workspace holds no bank-like
+//     routing number, no account number after the word account (lib16.leaks), no fixture account number, not the IBAN.
+//   outputs: every .txt output under the gate folder (P16_GATE_OUT, else the parent of P6_OUT when that is a gate's
+//     checks-out folder; with neither, the case FAILs) holds none of them.
+//   guide: GUIDE.sponsor and GUIDE.investor hold no run of 8 or more digits and no white-label word.
+//   whitelabel: the string literals of achrecord.js, achreturns.js, achmatch.js and ach-ui.js, the lines added to
+//     console.js, portal.js, onboarding.js and operations.js since 8d70da8, and the guide name no provider, vendor,
+//     library or tool, and never the forbidden word (P6/lib.js WORD_RE).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -425,6 +437,337 @@ parts.packages = async function ({ check }) {
   if (!moved) console.log('NOTE the base holds no number PREFIX_SWAP moves: its packages are compared as they are');
 };
 
+/* ---------- records, outputs, guide, whitelabel (plan 16-13: AC-14, AC-15) ---------- */
+// ACH_LEAK_PLANT=1 puts each case's planted fault into the subject it judges (the RED run of 16-13): every one of the
+// four cases must then FAIL. Without it, each case still proves on a copy that its scan finds the planted fault.
+const PLANT = process.env.ACH_LEAK_PLANT === '1';
+const L16 = () => require('./lib16.js');
+const FUND = 'pb-long-short';
+const BY = 'Pat Admin';
+const atOf = (d) => `${d}T15:00:00.000Z`;
+/** The never-issued IBAN this check gives its wire payee: a valid mod-97 check, assembled at run time. */
+function madeIban() {
+  const body = 'ZZZZ' + '9900' + '00' + '7766' + '5544';
+  const moved = (body + 'GB00').replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let m = 0;
+  for (const ch of moved) m = (m * 10 + Number(ch)) % 97;
+  return 'GB' + String(98 - m).padStart(2, '0') + body;
+}
+/** A fixture account number of lib16 (account(n): '99' and 8 digits), wherever it is. */
+const FIXTURE_ACCOUNT = /(?<!\d)99\d{8}(?!\d)/g;
+const masked4 = (s) => String(s).replace(/[0-9A-Z](?=[0-9A-Z]{4})/g, '#');
+/** What a text holds that must never be shown: lib16.leaks, fixture account numbers, the made IBAN (plain or spaced). */
+function findings(text) {
+  const L = L16();
+  const t = String(text);
+  const out = L.leaks(t).map((x) => `leak ${masked4(x)}`);
+  (t.match(FIXTURE_ACCOUNT) || []).forEach((x) => out.push(`fixture account ${ending(x)}`));
+  const ib = madeIban();
+  if (t.indexOf(ib) >= 0 || t.indexOf(ib.replace(/(.{4})/g, '$1 ').trim()) >= 0) out.push(`IBAN ${ending(ib)}`);
+  return out;
+}
+
+/**
+ * The Pellbrook sample taken through phase 16's pure functions, on pb-long-short (edition diy, today 2026-11-19):
+ * fixture banks (never-issued routing numbers, accounts 99...) on PBP-1001, 1005, 1007 and 1012, international wire
+ * details on PBP-1009; a distribution recorded and its file recorded on it; a pre-note file recorded and prenotesSent; a
+ * return (R03) applied and paid again by check; a change (C01) applied and confirmed; the wire marked sent; a redemption
+ * file recorded and the request paid by ACH. Returns { ws, steps: [[label, ok, detail]] }.
+ */
+function phaseWorkspace() {
+  const L = L16();
+  const TODAY16 = '2026-11-19';
+  const NS = L.loadPortal(undefined, { today: TODAY16, edition: 'diy', extra: ['achreturns.js', 'achmatch.js'] });
+  const ws = L.sampleWorkspaces(NS).find((w) => w.tenant.id === 'pellbrook');
+  if (!ws) throw new Error('the Pellbrook sample did not load');
+  const R = NS.achRecord;
+  const M = NS.achMatch;
+  const steps = [];
+  const step = (label, ok, detail) => steps.push([label, !!ok, detail]);
+  const ODFI = L.NEVER.odfi;
+  const ORIGIN = '1990000001';
+  const TENANT = { ach: { immediateOrigin: ORIGIN, destinationRouting: ODFI, odfiRouting: ODFI } };
+  const inv = (id) => ws.investors.find((x) => x.id === id);
+  const banks = { 'PBP-1001': 1, 'PBP-1005': 2, 'PBP-1007': 4, 'PBP-1012': 5 };
+  Object.keys(banks).forEach((id, k) => {
+    inv(id).payment = { method: 'ach', bank: { holder: `Check Holder ${k + 1}`, routing: L.NEVER.rdfi[k % 3], account: L.account(banks[id]), type: 'checking' } };
+  });
+  inv('PBP-1009').payment = { method: 'wire', bank: null, wire: { beneficiary: 'Wire Check', address: '1 Check Street, London', bankName: 'Check Bank', country: 'GB', bic: 'ZZZZGB2L', iban: madeIban(), account: '', intermediary: null, at: atOf('2026-11-01') } };
+  const build = (entries, eff, modifier) => {
+    const f = NS.nacha.build({ origin: { destinationRouting: ODFI, destinationName: 'CHECK ORIGIN BANK', immediateOrigin: ORIGIN, originName: 'CHECK FUND LLC', odfiRouting: ODFI }, company: { name: 'CHECK FUND LLC', id: ORIGIN }, entries, effectiveDate: eff, description: 'DISTRIB', modifier, now: new Date(2026, 10, 19, 10, 0) });
+    const bad = f.checks.filter((c) => !c.ok).map((c) => c.label);
+    if (bad.length) throw new Error(`the builder's own checks fail: ${bad.join('; ')}`);
+    f.filename = `CHECK_FUND_LLC_${eff.replace(/-/g, '')}_${modifier}.ach`;
+    f.modifier = modifier;
+    return f;
+  };
+  const meta = (o) => Object.assign({ for: 'distribution', runId: '', offeringId: FUND, effective: '2026-11-20', how: 'download', by: BY, at: atOf(TODAY16), again: null, tenant: TENANT, refs: {} }, o);
+  const traceOf = (f, id) => f.lines.find((l) => l[0] === '6' && l.slice(39, 54).trim() === id).slice(79, 94);
+  // a distribution and its file
+  const run = NS.data.recordRun(ws, { offeringId: FUND, date: '2026-11-20', type: 'Distribution', total: 2000000 }, { by: BY, today: TODAY16, id: 'leak-run-1' });
+  const fe = R.fileEntries(ws, run.lines.map((l) => ({ investor: inv(l.investorId), cents: l.netCents })), { today: TODAY16, effective: '2026-11-20' });
+  const f = build(fe.entries, '2026-11-20', 'A');
+  const rec = R.recordFile(ws, f, meta({}));
+  R.attach(ws, rec.id, run.id);
+  step(`a distribution file recorded on its run (${rec.entries.length} entries, ${fe.held.length} held)`, rec.entries.length > 0 && fe.held.some((h) => h.kind === 'wire'));
+  // a pre-note
+  R.markNew(inv('PBP-1007'), atOf(TODAY16));
+  const pf = build(R.prenoteEntries(ws, TODAY16), '2026-11-20', 'B');
+  const prec = R.recordFile(ws, pf, meta({ for: 'prenote' }));
+  R.prenotesSent(ws, prec, { by: BY, at: atOf(TODAY16) });
+  step('a pre-note file recorded and sent: PBP-1007 is prenote-sent', R.checkOf(ws, inv('PBP-1007'), TODAY16).state === 'prenote-sent');
+  // a return applied and paid again
+  const line1 = run.lines.find((l) => l.investorId === 'PBP-1001');
+  const p = M.propose(ws, [NS.achReturns.byHand({ code: 'R03', date: '2026-11-24', investorId: 'PBP-1001', cents: line1.netCents, trace: traceOf(f, 'PBP-1001') })], { today: '2026-11-24' })[0] || {};
+  M.apply(ws, p, { by: BY, at: atOf('2026-11-24'), confirmed: true });
+  M.payAgain(ws, p.target, { how: 'check', on: '2026-11-30', by: BY, at: atOf('2026-11-30') });
+  step('a return (R03) applied and paid again by check', line1.ach && line1.ach.status === 'repaid', line1.ach && line1.ach.status);
+  // a change applied and confirmed
+  const q = M.propose(ws, [NS.achReturns.byHand({ code: 'C01', date: '2026-11-24', investorId: 'PBP-1005', cents: 0, trace: traceOf(f, 'PBP-1005'), corrected: L.account(21) })], { today: '2026-11-24' })[0] || {};
+  M.apply(ws, q, { by: BY, at: atOf('2026-11-24'), confirmed: true });
+  M.confirmNoc(ws, 'PBP-1005', { by: BY, at: atOf('2026-11-25') });
+  step('a change (C01) applied and confirmed', inv('PBP-1005').payment.bank.account === L.account(21) && !inv('PBP-1005').payment.bank.pending);
+  // the wire marked sent
+  R.markWireSent(ws, run.id, 'PBP-1009', { by: BY, sentOn: '2026-11-20', at: atOf('2026-11-20') });
+  step('the wire to PBP-1009 marked sent', !!run.lines.find((l) => l.investorId === 'PBP-1009').wire && R.wiresDue(ws).length === 0);
+  // a redemption file recorded and the request paid
+  ws.requests = ws.requests || [];
+  ws.requests.push({ id: 'leak-red-1', type: 'redemption', offeringId: FUND, investorId: 'PBP-1012', submitted: '2026-09-01', dealing: '2026-10-31', full: false, cents: 500000, status: 'approved', decided: '2026-09-03' });
+  const rq = ws.requests.find((x) => x.id === 'leak-red-1');
+  const rp = R.redemptionPayees(ws, [rq], { today: TODAY16 });
+  const rf = build(rp.entries, '2026-11-20', 'C');
+  const refs = {};
+  rp.entries.forEach((e) => (refs[traceOf(rf, e.id)] = e.ref));
+  R.recordFile(ws, rf, meta({ for: 'redemption', refs }));
+  step('a redemption file recorded and the request paid by ACH', rp.entries.length === 1 && NS.ops.markPaid(ws, rq, { on: '2026-11-20', method: 'ach' }) && rq.status === 'paid');
+  return { ws, steps };
+}
+/**
+ * The workspace as one JSON text, without investor.payment.bank and investor.payment.wire (where full numbers are kept
+ * on purpose), the change log's hash chain and an upload's SHA-256 (hexadecimal digests hold digit runs that can pass
+ * the routing check digit by chance, as returns-match.js), and tenant.ach.offset.account: the firm's own offsetting
+ * account, typed on the ACH origination page and needed in full to build a balanced file (named in a NOTE).
+ */
+function recordsText(ws) {
+  const c = JSON.parse(JSON.stringify(ws, (k, v) => (k === 'hash' || k === 'sha256' ? undefined : v)));
+  (c.investors || []).forEach((i) => {
+    if (i.payment) {
+      delete i.payment.bank;
+      delete i.payment.wire;
+    }
+  });
+  if (c.tenant && c.tenant.ach && c.tenant.ach.offset) delete c.tenant.ach.offset.account;
+  return JSON.stringify(c);
+}
+
+parts.records = async function ({ check }) {
+  console.log('NOTE not scanned: investor.payment.bank and investor.payment.wire (kept in full on purpose), the change log\'s hash chain and SHA-256 digests, and tenant.ach.offset.account (the firm\'s own offsetting account from ACH origination)');
+  const { ws, steps } = phaseWorkspace();
+  steps.forEach(([label, ok, detail]) => check(label, ok, detail));
+  const L = L16();
+  // the planted fault, proven on a copy: a full account number written into a change-log entry
+  const copy = JSON.parse(JSON.stringify(ws));
+  const plant = (w) => (w.audit = w.audit || []).push({ action: 'ACH return', detail: `R03 for PBP-1001, account ${L.account(1)}`, actor: BY });
+  plant(copy);
+  const pf = findings(recordsText(copy));
+  check(`a full account number planted in a change-log entry is found (${pf.join(', ')})`, pf.length > 0);
+  if (PLANT) plant(ws);
+  const f = findings(recordsText(ws));
+  f.forEach((x) => console.log(`  found: ${x}`));
+  check('outside investor.payment.bank and investor.payment.wire, the workspace holds no bank-like routing number, no account number after the word account, no fixture account number and not the IBAN', !f.length, f.length ? `${f.length} found (listed above)` : undefined);
+};
+
+/** The gate folder outputs scans: P16_GATE_OUT, else the parent of P6_OUT when that is a gate's checks-out folder. */
+function gateFolder() {
+  if (process.env.P16_GATE_OUT) return { dir: path.resolve(process.env.P16_GATE_OUT), from: 'P16_GATE_OUT' };
+  const o = process.env.P6_OUT;
+  if (o && path.basename(path.resolve(o)) === 'checks-out' && fs.existsSync(path.join(path.dirname(path.resolve(o)), 'base-commit.txt'))) return { dir: path.dirname(path.resolve(o)), from: 'the parent of P6_OUT' };
+  return { why: 'neither P16_GATE_OUT nor a gate\'s P6_OUT (<gate>/checks-out beside base-commit.txt) is set' };
+}
+/** Every .txt file under dir, but the base tree (the base commit's own files, not an output). */
+function txtFiles(dir) {
+  const out = [];
+  const walk = (d) =>
+    fs.readdirSync(d, { withFileTypes: true }).forEach((x) => {
+      const p = path.join(d, x.name);
+      if (x.isDirectory()) {
+        if (x.name !== 'base-tree' && x.name !== 'node_modules') walk(p);
+      } else if (x.isFile() && /\.txt$/.test(x.name)) out.push(p);
+    });
+  walk(dir);
+  return out;
+}
+function scanOutputs(files, root) {
+  const hits = [];
+  files.forEach((file) => {
+    const text = fs.readFileSync(file, 'utf8');
+    text.split('\n').forEach((l, i) => findings(l).forEach((x) => hits.push(`${path.relative(root, file)}:${i + 1} ${x}`)));
+  });
+  return hits;
+}
+parts.outputs = async function ({ check }) {
+  const g = gateFolder();
+  if (!g.dir) return check(`a gate folder to scan: ${g.why}`, false);
+  if (!fs.existsSync(g.dir)) return check(`the gate folder ${g.dir} (${g.from}) exists`, false);
+  console.log('NOTE not scanned: base-tree/ (the base commit\'s files, not an output)');
+  const T = fs.mkdtempSync(path.join(os.tmpdir(), 'ach-leak-out-'));
+  try {
+    // the planted fault: a stand-in output file holding a fixture account number
+    const stand = path.join(T, 'standin.txt');
+    fs.writeFileSync(stand, `PASS stand-in paid ${L16().account(3)}\n`);
+    const ph = scanOutputs([stand], T);
+    check(`a fixture account number planted in a stand-in output file is found (${ph.join(', ')})`, ph.length === 1);
+    const files = txtFiles(g.dir).concat(PLANT ? [stand] : []);
+    const hits = scanOutputs(files, g.dir);
+    hits.forEach((x) => console.log(`  found: ${x}`));
+    check(`every .txt output in ${g.dir} (${g.from}; ${files.length} files) holds no fixture account number, not the IBAN, and nothing lib16.leaks finds`, files.length > 0 && !hits.length, hits.length ? `${hits.length} found (listed above)` : undefined);
+  } finally {
+    fs.rmSync(T, { recursive: true, force: true });
+  }
+};
+
+/** The white-label words (16-CONTEXT, AC-14): a provider, vendor, library or tool phase 16 could name. */
+const WHITE = /\bmoov\b|achcli|stripe|dwolla|plaid|\bwise\b|modern treasury|github|golang/i;
+const banned = (s) => WHITE.test(s) || L6.WORD_RE.test(s);
+async function guideTexts() {
+  const m = await import(require('url').pathToFileURL(path.join(ROOT, 'server/lib/help-guide.mjs')).href);
+  return { sponsor: m.GUIDE.sponsor, investor: m.GUIDE.investor };
+}
+const guideFaults = (text) =>
+  String(text)
+    .split('\n')
+    .filter((l) => /\d{8,}/.test(l) || banned(l))
+    .map((l) => l.trim().slice(0, 100).replace(/\d{5,}/g, (d) => '#'.repeat(d.length - 4) + d.slice(-4)));
+parts.guide = async function ({ check }) {
+  const G = await guideTexts();
+  const copy = G.sponsor + '\nA planted line: call 1' + '23456789.';
+  check('a nine-digit run planted in a copy of the sponsor guide is found', guideFaults(copy).length === 1);
+  if (PLANT) G.sponsor = copy;
+  ['sponsor', 'investor'].forEach((a) => {
+    const f = guideFaults(G[a]);
+    f.forEach((x) => console.log(`  found: ${x}`));
+    check(`GUIDE.${a} (${Buffer.byteLength(G[a])} bytes) holds no run of 8 or more digits and no white-label word`, !f.length, f.length ? `${f.length} lines (listed above)` : undefined);
+  });
+};
+
+/**
+ * Every string literal of a script (quotes, template text with its ${...} left out), comments and regular expressions
+ * skipped. A plain scanner: enough for the portal's own scripts.
+ */
+function literals(src) {
+  const out = [];
+  let i = 0;
+  let prev = '';
+  const n = src.length;
+  const regexAfter = (p) => p === '' || /[(,=:[!&|?{};+\-*%<>~^]$/.test(p) || /\b(return|typeof|case|in|of|delete|void|throw|new)$/.test(p);
+  while (i < n) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '/') {
+      while (i < n && src[i] !== '\n') i++;
+      continue;
+    }
+    if (c === '/' && src[i + 1] === '*') {
+      const e = src.indexOf('*/', i + 2);
+      i = e < 0 ? n : e + 2;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      let s = '';
+      while (j < n && src[j] !== c && src[j] !== '\n') {
+        if (src[j] === '\\') {
+          s += src[j + 1];
+          j += 2;
+        } else s += src[j++];
+      }
+      out.push(s);
+      i = j + 1;
+      prev = 'x';
+      continue;
+    }
+    if (c === '`') {
+      let j = i + 1;
+      let s = '';
+      let depth = 0;
+      while (j < n) {
+        if (depth === 0 && src[j] === '`') break;
+        if (src[j] === '\\') {
+          if (!depth) s += src[j + 1];
+          j += 2;
+          continue;
+        }
+        if (src[j] === '$' && src[j + 1] === '{' && !depth) {
+          depth = 1;
+          s += ' ';
+          j += 2;
+          continue;
+        }
+        if (depth) {
+          if (src[j] === '{') depth++;
+          else if (src[j] === '}') depth--;
+          j++;
+          continue;
+        }
+        s += src[j++];
+      }
+      out.push(s);
+      i = j + 1;
+      prev = 'x';
+      continue;
+    }
+    if (c === '/' && regexAfter(prev)) {
+      let j = i + 1;
+      let cls = false;
+      while (j < n && src[j] !== '\n') {
+        if (src[j] === '\\') j += 2;
+        else if (src[j] === '[') (cls = true), j++;
+        else if (src[j] === ']') (cls = false), j++;
+        else if (src[j] === '/' && !cls) break;
+        else j++;
+      }
+      i = j + 1;
+      prev = 'x';
+      continue;
+    }
+    if (!/\s/.test(c)) prev = (prev + c).slice(-12);
+    i++;
+  }
+  return out;
+}
+const PHASE16_JS = ['achrecord.js', 'achreturns.js', 'achmatch.js', 'ach-ui.js'];
+const CHANGED_JS = ['console.js', 'portal.js', 'onboarding.js', 'operations.js'];
+const PHASE16_FROM = '8d70da8';
+parts.whitelabel = async function ({ check }) {
+  // the planted fault, proven on a stand-in: the tool's name in a string
+  const stand = `const note = 'Checked by ' + "ach" + 'cli';\nconst t = \`Read by achcli \${x}\`;\n`;
+  const sl = literals(stand).filter(banned);
+  check(`the word achcli in a stand-in string is found (${sl.length} literal)`, sl.length === 1 && literals('// achcli in a comment\nconst r = /achcli/;\n').filter(banned).length === 0);
+  const bad = [];
+  let n = 0;
+  PHASE16_JS.forEach((f) => {
+    const lits = literals(fs.readFileSync(path.join(ROOT, 'assets/js', f), 'utf8'));
+    n += lits.length;
+    lits.filter(banned).forEach((s) => bad.push(`assets/js/${f}: '${s.slice(0, 80)}'`));
+  });
+  if (PLANT) literals(stand).filter(banned).forEach((s) => bad.push(`stand-in: '${s}'`));
+  check(`the string literals of ${PHASE16_JS.join(', ')} were read (${n})`, n > 100);
+  let added = [];
+  try {
+    added = execFileSync('git', ['-C', ROOT, 'diff', '-U0', PHASE16_FROM, 'HEAD', '--'].concat(CHANGED_JS.map((f) => `assets/js/${f}`)), { encoding: 'utf8', maxBuffer: 1 << 28 })
+      .split('\n')
+      .filter((l) => /^\+(?!\+\+)/.test(l))
+      .map((l) => l.slice(1));
+  } catch (e) {
+    return check(`the lines added to ${CHANGED_JS.join(', ')} since ${PHASE16_FROM}: git diff failed (${String(e.message).split('\n')[0]})`, false);
+  }
+  check(`the lines added to ${CHANGED_JS.join(', ')} since ${PHASE16_FROM} were read (${added.length})`, added.length > 100);
+  added.filter(banned).forEach((l) => bad.push(`added line: ${l.trim().slice(0, 100)}`));
+  const G = await guideTexts();
+  ['sponsor', 'investor'].forEach((a) => G[a].split('\n').filter(banned).forEach((l) => bad.push(`GUIDE.${a}: ${l.trim().slice(0, 100)}`)));
+  bad.forEach((x) => console.log(`  found: ${x}`));
+  check('no provider, vendor, library or tool name and never the forbidden word in those strings, those lines or the guide', !bad.length, bad.length ? `${bad.length} found (listed above)` : undefined);
+};
+
 /* ---------- selfcheck ---------- */
 parts.selfcheck = async function ({ check }) {
   const u = child(['--case', 'nosuchcase']);
@@ -570,5 +913,17 @@ if (require.main === module) {
   // its diy.html and assets/js go on the command line the key is made from, so a result is kept only for that base.
   const B = baseTree();
   if (B.root) process.argv.push('--p16-base', `${fs.realpathSync(B.root)}:${baseHash(B.root)}`);
+  // The outputs case reads the gate folder and ACH_LEAK_PLANT changes every new case: both go on the command line the
+  // kept-part key is made from (the folder by its .txt files' names, sizes and times).
+  if (PLANT) process.argv.push('--plant');
+  const g = gateFolder();
+  if (g.dir && fs.existsSync(g.dir)) {
+    const h = crypto.createHash('sha256');
+    txtFiles(g.dir).forEach((f) => {
+      const st = fs.statSync(f);
+      h.update(`${f}\0${st.size}\0${st.mtimeMs}\n`);
+    });
+    process.argv.push('--gate-out', `${g.dir}:${h.digest('hex')}`);
+  }
   L6.runParts(parts, { name: 'ACH LEAK', unit: 'cases', flag: '--case' });
 }

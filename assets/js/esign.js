@@ -62,7 +62,7 @@
     text: { label: 'Text', w: 170, h: 20 },
     checkbox: { label: 'Checkbox', w: 16, h: 16 }
   };
-  const ROLE_LABEL = { investor: 'Investor', countersigner: 'Countersigner' };
+  const ROLE_LABEL = { investor: 'Investor', countersigner: 'Countersigner', prospect: 'Prospect' };
   /** The second investor on an account is the co-investor, on every screen and on the record. */
   const roleLabel = (s) => (s && s.co ? 'Co-investor' : ROLE_LABEL[s.role]);
   const AGR_CO = '__co_investor__'; // the placeholder signer for an account's co-investor on an offering's agreement
@@ -185,7 +185,7 @@
   function email(env, to, subject) {
     addEvent(env, 'System', 'Email sent', `To ${to.name} <${to.email}>: ${subject}`);
   }
-  const actorFor = (s) => `${s.name} (${s.co ? 'co-investor' : s.role === 'investor' ? 'investor' : 'countersigner'})`;
+  const actorFor = (s) => `${s.name} (${s.co ? 'co-investor' : s.role === 'investor' ? 'investor' : s.role === 'prospect' ? 'prospect' : 'countersigner'})`;
   /*
    * E-sign emails in the self-serve edition (plan 13-08, EM-09, EM-13, C-04, C-09, C-12); the managed edition keeps its own
    * words (C-05). With an integration server connected, each investor signer is emailed by it a notice with a link to
@@ -2706,7 +2706,7 @@
     const t = T();
     const con = opts.ctx === 'console';
     const btn = (p) => (con ? `cs-btn${p ? ' cs-btn-primary' : ''}` : `btn${p ? ' btn-primary' : ''}`);
-    const preview = !con && S().role !== 'investor';
+    const preview = !con && S().role !== 'investor' && !prospectHere(s);
     const st = signingState(env, s.id);
     const flow = opts.ctx === 'flow';
     const back = con ? `<button class="${btn()} es-back" type="button" data-action="es-sign-exit">${icon('back')}Back to envelope</button>` : flow ? '' : `<a class="es-back-link" href="#documents">${icon('back')}Documents</a>`;
@@ -2798,6 +2798,7 @@
   function mayAct(env, s) {
     if (!env || !s || !isTurn(env, s)) return false;
     if (s.role === 'countersigner') return canOperate() && S().route === 'console-envelope';
+    if (s.role === 'prospect') return prospectHere(s);
     const inv = PK().viewer();
     return S().role === 'investor' && inv && inv.id === s.investorId && !!s.co === asCo();
   }
@@ -3223,6 +3224,52 @@
     const s = flowSigner(env, investorId);
     stickBar();
     signAfter(env, s, 'portal');
+    focusPending();
+    NS.signflow.sync();
+  }
+  /* ---------- Plan 14-07: a data room's prospect signs the room's NDA inside the room page (C-04, MS-12) ---------- */
+  // The prospect has no investor record: their signer carries prospectId and roomId instead, with role 'prospect' (it
+  // takes the template's first Investor role). The envelope carries room: { id, prospectId }. Completing it publishes
+  // nothing to Documents (no signer has an investor id) and changes no investor record.
+  /** True when the room page in this browser is open as this signer's prospect, in this signer's room. */
+  function prospectHere(s) {
+    const a = S().ui && S().ui.roomAs;
+    return !!s && s.role === 'prospect' && S().route === 'room' && !!a && a.roomId === s.roomId && a.prospectId === s.prospectId;
+  }
+  /** The envelope for one prospect from one of the firm's E-sign templates, sent quietly; throws when it cannot be sent. */
+  function prospectEnvelope(ws, o) {
+    o = o || {};
+    const p = o.prospect || {};
+    const tpl = tpls(ws).find((t) => t.id === o.templateId);
+    if (!tpl) throw new Error('The NDA template is not on the E-sign page.');
+    const env = makeEnvelope({ title: tpl.title, message: tpl.message || '', fileName: tpl.fileName, docId: tpl.docId, pages: tpl.pages, pageSizes: tpl.pageSizes, sha256Original: tpl.sha256, templateId: tpl.id, sequential: true });
+    env.room = { id: o.roomId, prospectId: p.id };
+    const s = makeSigner(env, { name: p.name, email: p.email });
+    Object.assign(s, { role: 'prospect', prospectId: p.id, roomId: o.roomId });
+    applyTemplateFields(env, tpl);
+    addEvent(env, o.by || staffActor(), 'Created', `From template ${tpl.title} for ${p.name}, a prospect in a data room`);
+    envs(ws).push(env);
+    const sent = send(ws, env.id, { quiet: true });
+    if (!sent.ok) {
+      envs(ws).splice(envs(ws).indexOf(env), 1);
+      throw new Error(sent.error);
+    }
+    return env;
+  }
+  const roomSigner = (env, signerId) => (env ? env.signers.find((x) => x.id === signerId) || null : null);
+  /** As embed, for the signer with this id. */
+  function embedSigner(envId, signerId, back) {
+    const env = envById(W(), envId);
+    const s = roomSigner(env, signerId);
+    if (!env || !s) return `<section class="es-card"><h2>This document is not available</h2><p>Contact ${h(T().support.team)} at ${h(T().support.email)}.</p></section>`;
+    return signHTML(env, s, { ctx: 'flow', back });
+  }
+  /** As embedAfter, for the signer with this id. */
+  function embedSignerAfter(envId, signerId) {
+    const env = envById(W(), envId);
+    const s = roomSigner(env, signerId);
+    stickBar();
+    if (prospectHere(s)) signAfter(env, s, 'room');
     focusPending();
     NS.signflow.sync();
   }
@@ -4509,7 +4556,7 @@
   };
   NS.esignKit = Object.assign(NS.esignKit || {}, { pageLayout, readNote, agreementTodo, fileRefusal, firmOnly });
   NS.coSigning = { coOf, coPlaces, coAttach, coDetach, coUpdate, coHolding, coEnvelopes, coTask, mySigner };
-  NS.esign = { retire, fileLost, reissueLost, saveAgreement, pendingFor, createFromTemplate, send, statusLabel, signedBlob, remind, void: voidEnvelope, currentSigners, subscriptionTemplate, templateReady, embed, embedAfter, recordConsent, onSigned, coCopy, importSignature, refreshSubscription, canResign, resign, viewPdf, lostText, countersign, investorDocsHTML, agreementPanel, agreementDraft, autoFields, agreementTodo, pageLayout, fieldsOf, readNote };
+  NS.esign = { retire, fileLost, reissueLost, saveAgreement, pendingFor, createFromTemplate, send, statusLabel, signedBlob, remind, void: voidEnvelope, currentSigners, subscriptionTemplate, templateReady, embed, embedAfter, prospectEnvelope, embedSigner, embedSignerAfter, recordConsent, onSigned, coCopy, importSignature, refreshSubscription, canResign, resign, viewPdf, lostText, countersign, investorDocsHTML, agreementPanel, agreementDraft, autoFields, agreementTodo, pageLayout, fieldsOf, readNote };
   // How long the upload waits for the reading server before the in-page reading stands (a check may shorten it).
   NS.esign.createFromPdf = createFromPdf;
   NS.esign.SERVER_LIMIT_MS = 330000;

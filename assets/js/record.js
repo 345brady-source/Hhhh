@@ -26,7 +26,7 @@
   const envOf = (id) => ((W() && W().envelopes) || []).find((e) => e.id === id) || null;
   const slug = (s) => String(s || 'document').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'document';
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-  const ROLE = { investor: 'Investor', countersigner: 'Countersigner' };
+  const ROLE = { investor: 'Investor', countersigner: 'Countersigner', prospect: 'Prospect' };
   const CONSENT = 'Agreed to use electronic records and signatures (ESIGN Act, UETA)';
 
   /** A time as the record prints it: always UTC, and it says so. */
@@ -145,7 +145,7 @@
   /** The kinds the certificate prints, in the words it uses. */
   const PRINTED = ['sent', 'viewed', 'consented', 'signed', 'countersigned', 'completed'];
   function signerOf(env, actor) {
-    const m = /^(.*) \((investor|co-investor|countersigner)\)$/.exec(String(actor || ''));
+    const m = /^(.*) \((investor|co-investor|countersigner|prospect)\)$/.exec(String(actor || ''));
     if (!m) return null;
     // The co-investor is an investor signer of their own: their events are theirs, not the investor's.
     const same = env.signers.filter((s) => (m[2] === 'co-investor' ? !!s.co : s.role === m[2] && !s.co));
