@@ -166,6 +166,33 @@ async function makePdf(h, css, html, opts) {
   return { expect, bytes: Array.from(bytes) };
 }
 
+// The app's own two-step code module (RFC 6238), so the code a check types is computed exactly as the app checks it.
+const TOTP = require(path.join(ROOT, 'assets/js/totp.js'));
+const HMAC = (k, m) => crypto.createHmac('sha1', Buffer.from(k)).update(Buffer.from(m)).digest();
+
+/**
+ * Plan 15-16 (SE-01, owner-approved): in the self-serve preview "Create my portal" leads into the two-step set-up
+ * (#signin-setup) before the console. On page (a page or a frame): read the key shown in #sg-key, type the code computed
+ * from it here in Node, submit, wait for the ten recovery codes, press "I have saved them". Options: press (how a control
+ * is pressed, default page.click), timeout (ms per step, default 15000). Throws, saying which step and where the page
+ * was, when the set-up screen or the ten codes do not appear; it never skips a step. The caller then waits for the console.
+ */
+async function twoStepSetup(page, opts) {
+  const o = opts || {};
+  const press = o.press || ((sel) => page.click(sel));
+  const timeout = o.timeout || 15000;
+  const where = () => page.evaluate(() => location.hash).catch(() => '(page gone)');
+  const step = async (what, wait) => {
+    if (!(await wait.then(() => true, () => false))) throw new Error(`two-step set-up: ${what} did not appear (at ${await where()})`);
+  };
+  await step('the set-up screen with its key (#sg-key)', page.waitForSelector('#sg-key', { timeout }));
+  const key = await page.evaluate(() => document.getElementById('sg-key').innerText.trim());
+  await page.fill('#sg-code', await TOTP.totp({ key: TOTP.base32Decode(key), time: Date.now(), hmac: HMAC }));
+  await press('form[data-form=signin-setup] button[type=submit]');
+  await step('the ten recovery codes', page.waitForFunction(() => document.querySelectorAll('#sg-codes li').length === 10, null, { timeout }));
+  await press('button[data-action=signin-codes-done]');
+}
+
 /** A new firm in the self-serve edition with one offering; resolves to the page showing its console. */
 async function signUp(h, firm) {
   const page = await h.context.newPage();
@@ -177,6 +204,7 @@ async function signUp(h, firm) {
   await page.fill('#sd-email', 'priya@northgate-example.com');
   await page.fill('#sd-password', 'a-long-password-1');
   await page.click('.sd-submit');
+  await twoStepSetup(page);
   await page.waitForFunction(() => /^#console/.test(location.hash));
   await page.evaluate(() => (location.hash = 'console-offerings'));
   await page.waitForSelector('[data-action=off-add]');
@@ -517,4 +545,4 @@ async function picture(page, bytes, expect, j, fields, dir, name) {
   });
 }
 
-module.exports = { ROOT, start, makePdf, drawPdf, signUp, cropPdf, upload, run, on, sits, covers, wrong, judge, picture };
+module.exports = { ROOT, start, makePdf, drawPdf, signUp, twoStepSetup, cropPdf, upload, run, on, sits, covers, wrong, judge, picture };

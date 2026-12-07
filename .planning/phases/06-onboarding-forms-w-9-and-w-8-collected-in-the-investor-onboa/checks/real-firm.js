@@ -32,6 +32,8 @@ const Lib = require('./lib.js');
 // Phase 4's three-page agreement (the PDF the sponsor uploads here), from the same module lib.js uses.
 if (!process.env.SIGN_OUT) process.env.SIGN_OUT = path.join(Lib.OUT, 'p4');
 const P4 = require(path.join(Lib.ROOT, '.planning/phases/04-signing-inside-onboarding/checks/lib.js'));
+// The shared two-step set-up a new sign-up passes through first (plan 15-16), from the phase 1 harness.
+const H = require(path.join(Lib.ROOT, '.planning/phases/01-accurate-field-placement/checks/harness.js'));
 
 const OUT = path.join(Lib.OUT, 'real-firm');
 fs.mkdirSync(OUT, { recursive: true });
@@ -168,6 +170,8 @@ async function signUp(J) {
   await fr.fill('#sd-email', FIRM.email);
   await fr.fill('#sd-password', 'harbor-ridge-pass-1');
   await press('.sd-submit');
+  // plan 15-16 (SE-01): the two-step set-up (key, code, the ten recovery codes) comes before the console
+  await H.twoStepSetup(fr, { press });
   await fr.waitForFunction(() => window.CVPortal.state.ws && location.hash === '#console', null, { timeout: 20000 });
   await fr.waitForTimeout(400);
   return fr.evaluate(() => {
