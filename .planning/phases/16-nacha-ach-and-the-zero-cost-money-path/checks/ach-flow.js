@@ -1,5 +1,5 @@
 // gate: browser
-// last "ACH FLOW: PASS (parts run: 10)"
+// last "ACH FLOW: PASS (parts run: 11)"
 // One file per payment on screen (plan 16-02: F-7, F-4's console part, F-6, F-8's record; C-02, C-05; phase 15 C-10), the
 // way the owner sees it: the portal inside a sandboxed iframe that refuses every connection (phase 10's lib10), at
 // 390x844 with touch and at 1280x800, on the Kestrel Bay sample with the page's clock on 19 November 2026 (a Thursday).
@@ -651,7 +651,8 @@ const parts = {
     check('"Check new bank accounts with a $0 pre-note before paying them" is on by default', !!p0 && p0.box === 'on' && p0.text.indexOf('Check new bank accounts with a $0 pre-note before paying them') >= 0, p0 && p0.box);
     const before = await logs(fr);
     await T.press(fr, '#ach-prenotes input[data-bind="ach:prenotes"]');
-    await fr.waitForTimeout(300);
+    // settings changes are written to the change log after 1.5 seconds without another change (audit.js coalesce)
+    await fr.waitForTimeout(1800);
     const p1 = await prePanel(fr);
     const after = await logs(fr);
     const added = after.audit.slice(before.audit.length);

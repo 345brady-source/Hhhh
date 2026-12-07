@@ -141,11 +141,23 @@
   }
   function achReady() {
     const a = T().ach;
-    return NS.nacha.abaValid(a.odfiRouting) && NS.nacha.abaValid(a.destinationRouting || a.odfiRouting) && /^.{10}$/.test(a.companyId || '') && !!a.companyName && !!a.immediateOrigin;
+    // plan 16-09 (F-5): a balanced file needs the settlement account its offsetting debit draws on
+    const off = a.offset || {};
+    const offsetOk = !a.balanced || (NS.nacha.abaValid(off.routing) && /^\d{1,17}$/.test(String(off.account == null ? '' : off.account).replace(/\s/g, '')));
+    return NS.nacha.abaValid(a.odfiRouting) && NS.nacha.abaValid(a.destinationRouting || a.odfiRouting) && /^.{10}$/.test(a.companyId || '') && !!a.companyName && !!a.immediateOrigin && offsetOk;
   }
+  /** Plan 16-09 (F-11): a bank statement description the ACH rules keep for other payments (the builder's own rule). */
+  function descReserved(v) {
+    const c = NS.nacha.clean(v || 'DISTRIB');
+    return NS.nacha.RESERVED_DESCRIPTIONS.indexOf(c) >= 0 || NS.nacha.RESERVED_DESCRIPTIONS.indexOf(c.slice(0, 10).trim()) >= 0;
+  }
+  const DESC_RESERVED = 'This word is kept by the ACH rules for other payments.';
+  /** Plan 16-09 (F-9): an offering's company ID is blank (the default is used) or exactly 10 characters. */
+  const companyIdBad = (v) => !!String(v == null ? '' : v) && String(v).length !== 10;
+  const COMPANY_ID_BAD = 'Use exactly 10 characters, or leave it blank.';
   function payLabel(inv) {
     // plan 16-09 (AC-12): a foreign investor paid by international wire, by the last four of the IBAN or account
-    if (inv.payment && inv.payment.method === 'wire') return `International wire ••${h(NS.achRecord.wireMasked(inv).ending)}`;
+    if (E.diy && inv.payment && inv.payment.method === 'wire') return `International wire ••${h(NS.achRecord.wireMasked(inv).ending)}`;
     const b = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
     return b ? `ACH · ${b.type === 'savings' ? 'Savings' : 'Checking'} ••${h(U.last4(b.account))}` : 'Check';
   }
@@ -482,7 +494,7 @@
         .join('')}</select>${opts.hint ? `<span class="cs-hint">${opts.hint}</span>` : ''}</label>`;
     }
     if (opts.textarea) return `<label class="cs-field cs-wide" for="${id}"><span>${label}</span><textarea id="${id}" rows="${opts.rows || 3}" data-bind="off:${path}" maxlength="${opts.max || 600}">${h(v)}</textarea>${opts.hint ? `<span class="cs-hint">${opts.hint}</span>` : ''}</label>`;
-    return `<label class="cs-field${opts.wide ? ' cs-wide' : ''}" for="${id}"><span>${label}</span><input id="${id}" type="${opts.type || 'text'}" data-bind="off:${path}" value="${h(v == null ? '' : v)}"${opts.placeholder ? ` placeholder="${h(opts.placeholder)}"` : ''}${opts.step ? ` step="${opts.step}"` : ''}${opts.max ? ` maxlength="${opts.max}"` : ''}${opts.upper ? ' data-upper' : ''}${opts.spell === false ? ' spellcheck="false"' : ''}>${opts.hint ? `<span class="cs-hint">${opts.hint}</span>` : ''}</label>`;
+    return `<label class="cs-field${opts.wide ? ' cs-wide' : ''}" for="${id}"><span>${label}</span><input id="${id}" type="${opts.type || 'text'}" data-bind="off:${path}" value="${h(v == null ? '' : v)}"${opts.placeholder ? ` placeholder="${h(opts.placeholder)}"` : ''}${opts.step ? ` step="${opts.step}"` : ''}${opts.max ? ` maxlength="${opts.max}"` : ''}${opts.upper ? ' data-upper' : ''}${opts.spell === false ? ' spellcheck="false"' : ''}>${opts.error ? `<span class="cs-error" id="${id}-e">${h(opts.error)}</span>` : ''}${opts.hint ? `<span class="cs-hint">${opts.hint}</span>` : ''}</label>`;
   }
   /** Exemptions offered on the offering page; a value read from documents that is not in the list stays selectable. */
   const EXEMPTIONS = [
@@ -744,7 +756,7 @@
               'ACH originator for this offering',
               `<div class="cs-grid">
                 ${offField('Company name (16)', 'achOverride.companyName', { max: 16, upper: true, hint: `Appears on investors' bank statements. Blank uses ${h(T().ach.companyName || `the ${DEF.toLowerCase()}`)}.` })}
-                ${offField('Company ID (10)', 'achOverride.companyId', { max: 10, spell: false, hint: 'Usually 1 followed by the paying entity’s EIN. Blank uses the ' + DEF.toLowerCase() + '.' })}
+                ${offField('Company ID (10)', 'achOverride.companyId', { max: 10, spell: false, hint: 'Usually 1 followed by the paying entity’s EIN. Blank uses the ' + DEF.toLowerCase() + '.', error: companyIdBad((o.achOverride || {}).companyId) ? COMPANY_ID_BAD : '' })}
               </div>`
             )}
             ${n ? '' : panel('Remove offering', `<p class="cs-muted">This offering has no investors yet, so it can be removed.</p><button class="cs-btn cs-btn-danger" type="button" data-action="off-del">${S().ui.offDel ? 'Click again to remove' : 'Remove offering'}</button>`)}
@@ -790,6 +802,16 @@
     } else {
       const pv = document.getElementById('off-preview');
       if (pv) pv.innerHTML = offPreview(o);
+    }
+    if (path === 'achOverride.companyId') {
+      // plan 16-09 (F-9): the company ID's error follows it as it is typed
+      const id = 'of-achOverride-companyId';
+      const er = document.getElementById(id + '-e');
+      if (er && !companyIdBad(v)) er.remove();
+      else if (!er && companyIdBad(v)) {
+        const el = document.getElementById(id);
+        if (el) el.insertAdjacentHTML('afterend', `<span class="cs-error" id="${id}-e">${COMPANY_ID_BAD}</span>`);
+      }
     }
   };
   NS.actions['term-add'] = staffGuard(() => {
@@ -1317,7 +1339,7 @@
   }
 
   /** Why "Generate NACHA file" cannot be pressed yet, shown beside it ('' when it can). */
-  const distWhy = (d, total, ach, reason) => (!achReady() ? 'Complete ACH origination first.' : !total ? 'Enter an amount.' : !ach.length ? 'No investors in this offering have a bank account on file.' : reason ? `The payment date ${reason}.` : d.date < today() ? 'The payment date is in the past.' : '');
+  const distWhy = (d, total, ach, reason) => (!achReady() ? 'Complete ACH origination first.' : descReserved(d.desc) ? 'Choose another bank statement description.' : !total ? 'Enter an amount.' : !ach.length ? 'No investors in this offering have a bank account on file.' : reason ? `The payment date ${reason}.` : d.date < today() ? 'The payment date is in the past.' : '');
   NS.views['console-distributions'] = {
     mode: 'console',
     render() {
@@ -1339,7 +1361,7 @@
       const invested = NS.data.investedAt(w.investors, o.id, d.date);
       const annualized = invested && months ? (total / 100 / invested) * (12 / months) : 0;
       const taxWait = distTaxWait(o, d, rows); // plan 10-07: a proposed tax withheld line not yet decided
-      const canFile = ach.length && total > 0 && achReady() && !reason && d.date >= today() && !taxWait;
+      const canFile = ach.length && total > 0 && achReady() && !descReserved(d.desc) && !reason && d.date >= today() && !taxWait;
       const why = taxWait || distWhy(d, total, ach, reason);
       const history = ui.histAll ? w.runs : w.runs.slice(0, 12);
       return shell(
@@ -1359,7 +1381,7 @@
                 ? `<label class="cs-field" for="ds-rate"><span>Rate (% per year)</span><input id="ds-rate" type="text" inputmode="decimal" data-bind="dist:rate" value="${h(d.rate)}"><span class="cs-hint" id="ds-calc">${usdc(total)} for this ${h(o.distribution.frequency.toLowerCase())} period</span></label>`
                 : `<label class="cs-field" for="ds-total"><span>Total to distribute ($)</span><input id="ds-total" type="text" inputmode="decimal" data-bind="dist:total" value="${h(d.total)}"><span class="cs-hint" id="ds-calc">${annualized ? `Equivalent to ${(annualized * 100).toFixed(2)}% annualized` : '&nbsp;'}</span></label>`
             }
-            <label class="cs-field" for="ds-desc"><span>Bank statement description (10)</span><input id="ds-desc" type="text" maxlength="10" data-upper data-bind="dist:desc" value="${h(d.desc)}" spellcheck="false"></label>
+            <label class="cs-field" for="ds-desc"><span>Bank statement description (10)</span><input id="ds-desc" type="text" maxlength="10" data-upper data-bind="dist:desc" value="${h(d.desc)}" spellcheck="false">${descReserved(d.desc) ? `<span class="cs-error" id="ds-desc-e">${DESC_RESERVED}</span>` : ''}</label>
           </div>
           ${wfPreview(o, d)}
           <div id="ds-alloc">${allocTable(rows, ach, chk, total)}${heldBlock(d)}</div>
@@ -1371,11 +1393,38 @@
           </div>`
         )}
         <div id="ds-file">${fileSection(d)}</div>
-        ${panel('History', w.runs.length ? runsTable(history, true) + (w.runs.length > history.length ? `<button class="cs-link link-btn" type="button" data-action="hist-all">Show all ${w.runs.length}</button>` : '') : '<p class="cs-muted">No distributions recorded yet.</p>')}`,
+        ${panel('History', w.runs.length ? runsTable(history, true) + (w.runs.length > history.length ? `<button class="cs-link link-btn" type="button" data-action="hist-all">Show all ${w.runs.length}</button>` : '') : '<p class="cs-muted">No distributions recorded yet.</p>')}
+        ${achUIBlocks(d)}`,
         'console-distributions'
       );
+    },
+    after() {
+      // plan 16-09: ach-ui.js's own wiring after the page is drawn (self-serve only); its fault never takes the page down
+      const X = achUI();
+      if (X && typeof X.after === 'function') {
+        try {
+          X.after();
+        } catch (e) {
+          /* the page stays as drawn */
+        }
+      }
     }
   };
+  /*
+   * Plan 16-09: the hook for ach-ui.js (16-11), the withholding-ui.js pattern: drawn only when that file is loaded and only in
+   * the self-serve edition (the managed edition and a page without it are unchanged). blocks(ws, { offeringId, draft })
+   * returns the HTML of its blocks, drawn after the History; a block that throws is left out and the page stays whole.
+   */
+  const achUI = () => (E.diy && NS.achUI ? NS.achUI : null);
+  function achUIBlocks(d) {
+    const X = achUI();
+    if (!X || typeof X.blocks !== 'function') return '';
+    try {
+      return String(X.blocks(W(), { offeringId: d.offeringId, draft: d }) || '');
+    } catch (e) {
+      return '';
+    }
+  }
   /**
    * Plan 16-09 (AC-03, T-16-34): every investor held from the draft's file, with the reason and, for a pre-note, the day it
    * can be paid (self-serve edition; the managed edition's file panel lists the builder's exclusions as before).
@@ -1448,7 +1497,14 @@
       const file = document.querySelector('[data-action="nacha-build"]');
       const rec = document.querySelector('[data-action="dist-record"]');
       const reason = NS.nacha.bankingDayReason(d.date);
-      if (file) file.disabled = !(ach.length && total > 0 && achReady() && !reason && d.date >= today());
+      if (file) file.disabled = !(ach.length && total > 0 && achReady() && !descReserved(d.desc) && !reason && d.date >= today());
+      // plan 16-09 (F-11): the description's error follows it as it is typed
+      const de = document.getElementById('ds-desc-e');
+      if (de && !descReserved(d.desc)) de.remove();
+      else if (!de && descReserved(d.desc)) {
+        const di = document.getElementById('ds-desc');
+        if (di) di.insertAdjacentHTML('afterend', `<span class="cs-error" id="ds-desc-e">${DESC_RESERVED}</span>`);
+      }
       if (rec) rec.disabled = !(total > 0 && rows.length);
       // The reason beside the buttons follows the amount as it is typed ("Enter an amount." goes once there is one)
       const why = distWhy(d, total, ach, reason);
