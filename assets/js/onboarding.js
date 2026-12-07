@@ -325,10 +325,9 @@
       <div class="form-grid">
         ${loginNames(ob().d, i)}
         <label class="field" for="ob-email"><span>Email</span><input id="ob-email" type="email" value="${h(i.email)}" readonly></label>
-        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: 'At least 10 characters' })}
+        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: PW_HINT })}
         ${input('password2', 'Confirm password', { type: 'password', auto: 'new-password' })}
-      </div>
-      <p class="meta">Each time you sign in from a new device you will also enter a 6-digit code from an authenticator app or a text message.</p>`;
+      </div>`;
   }
   /** A beneficial owner's name from its first and last name fields (a full name typed in the first field also counts). */
   const ownerName = (d, n) => [d['owner' + n], d['owner' + n + 'Last']].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
@@ -565,7 +564,9 @@
     const digits = (s) => String(s || '').replace(/\D/g, '');
     if (step === 'login') {
       personErrors(e, d.loginFirst, d.loginLast, 'loginFirst', 'loginLast', 'your');
-      if (String(d.password).length < 10) e.password = 'Use at least 10 characters.';
+      const common = NS.signin && NS.signin.common ? NS.signin.common.problem(d.password) : '';
+      if (Array.from(String(d.password).normalize('NFKC')).length < PW_MIN) e.password = `Use at least ${PW_MIN} characters.`;
+      else if (common) e.password = common;
       else if (d.password !== d.password2) e.password2 = 'The passwords do not match.';
     }
     if (step === 'profile') {
@@ -875,6 +876,16 @@
   const E8_OWNER_TINS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `e8Owner${n}Tin`);
   const SECRET = ['password', 'password2', 'tin', 'ftin', 'w8UsTin', 'ownerTin', 'e8UsTin', 'routing', 'account', 'account2', 'iban', 'iban2'].concat(E8_OWNER_TINS);
   const MAX_FILES = 25 * 1024 * 1024;
+  /** Plan 15-09 (C-08): an investor's password, as the server checks it. */
+  const PW_MIN = 15;
+  const PW_HINT = 'At least 15 characters';
+  // The login step's server answer: a refusal to show on the step, the firm's two-step rule, the set-up still to come.
+  const LOGIN = { refused: null, required: false, setupNext: false };
+  /** The firm's sign-in page on this served portal ('Sign in instead'). */
+  function signInHref(ws) {
+    const id = ws && ws.invite && ws.invite.workspace;
+    return `${location.pathname}${id ? `?tenant=${encodeURIComponent(id)}` : ''}#sign-in`;
+  }
 
   /** 32 random bytes, base64url: an invitation token (local mode). */
   function newToken() {
@@ -1134,7 +1145,7 @@
     const v = snap.verification || {};
     ws.integrations = { connections: Array.isArray(v.connections) ? clone(v.connections) : [], use: v.use && typeof v.use === 'object' ? clone(v.use) : {}, rules: v.rules && typeof v.rules === 'object' ? clone(v.rules) : {}, server: { url: server, token: '' }, configured: true };
     if (NS.integrations) NS.integrations.ensure(ws);
-    ws.invite = { mode: 'server', key, token, server, loadedAt: nowIso() };
+    ws.invite = { mode: 'server', key, token, server, loadedAt: nowIso(), workspace: str(snap.workspace, 200) };
     // The console's own answer, worked out on all its offerings and this investor's holdings (absent from an older console).
     if (typeof v.accreditationRequired === 'boolean') ws.invite.accRequired = v.accreditationRequired;
     alignAccreditation(ws);
@@ -1742,13 +1753,21 @@
   }
   function fLogin(c) {
     const i = c.inv;
+    if (NS.signin && NS.signin.common) NS.signin.common.load();
+    // Plan 15-09 (SE-03, W-10): once the sign-in is made it is changed from the Account page, not here.
+    const fields = c.fl.loginAt
+      ? '<p class="meta">Your login is set up.</p>'
+      : `${input('password', 'Password', { type: 'password', auto: 'new-password', hint: PW_HINT })}
+        ${input('password2', 'Confirm password', { type: 'password', auto: 'new-password' })}`;
+    const refused = LOGIN.refused && LOGIN.refused.flow === c.fl.itId ? LOGIN.refused : null;
     return `${ivfH1(FL.login)}
       <div class="form-grid">
         ${loginNames(ob().d, i)}
         <label class="field" for="ob-email"><span>Email</span><input id="ob-email" type="email" value="${h(i.email)}" readonly autocomplete="username"></label>
-        ${input('password', 'Password', { type: 'password', auto: 'new-password', hint: c.fl.loginAt ? 'Your login is set up. Enter a new password only to change it.' : 'At least 10 characters' })}
-        ${input('password2', 'Confirm password', { type: 'password', auto: 'new-password' })}
-      </div>`;
+        ${fields}
+      </div>
+      ${refused ? `<p class="field-error" role="alert" id="ob-login-refused">${h(refused.msg)}${refused.signIn ? ` <a class="link-btn" href="${h(signInHref(c.ws))}">Sign in instead</a>` : ''}</p>` : ''}
+      ${c.fl.loginAt ? '' : `<p class="meta">${LOGIN.required ? 'Next you set up two-step sign-in with an authenticator app.' : 'You can turn on two-step sign-in later from your Account page.'}</p>`}`;
   }
   function countrySelect(k, label, opts) {
     opts = opts || {};
@@ -2876,7 +2895,7 @@
       if (!d.esignConsent) e.esignConsent = 'Agree to electronic records and signatures to continue.';
       if (t.onboarding.esign && !d.edelivery && !c.it.coSign) e.edelivery = 'Electronic delivery is required for this portal.';
     }
-    if (key === 'login' && !(c.fl.loginAt && !d.password && !d.password2)) Object.assign(e, validate('login'));
+    if (key === 'login' && !c.fl.loginAt) Object.assign(e, validate('login'));
     else if (key === 'login') personErrors(e, d.loginFirst, d.loginLast, 'loginFirst', 'loginLast', 'your');
     if (key === 'profile') {
       const us = d.country === US;
@@ -3033,11 +3052,35 @@
       log('Electronic records consent given', `agreed to use electronic records and signatures${d.edelivery ? ', and to electronic delivery of documents' : ''}`);
     }
     if (key === 'login') {
-      applyLoginNames(d, i);
-      if (!fl.loginAt) log('Investor login created', `${i.contact} <${i.email}>`);
-      else if (d.password) log('Investor password changed', i.contact);
-      fl.loginAt = fl.loginAt || nowIso();
-      d.password = d.password2 = '';
+      // Plan 15-09 (SE-03, SE-13, W-10): the investor's own sign-in. Server mode: made on the server with the invitation's
+      // token (POST /v1/invite/login) before the password is cleared; a refusal keeps the step with the server's sentence.
+      // The preview: kept on this device only (NS.signin.demo) and logged as such.
+      if (!fl.loginAt && isRemote(ws)) {
+        let r = null;
+        try {
+          r = await remoteCall(ws.invite.server, ws.invite.token, 'POST', '/v1/invite/login', { password: d.password });
+        } catch (e) {
+          d.password = d.password2 = '';
+          LOGIN.refused = { flow: fl.itId, msg: e.message, signIn: e.status === 409 };
+          return true;
+        }
+        LOGIN.refused = null;
+        LOGIN.required = !!(r && r.stage === 'setup');
+        applyLoginNames(d, i);
+        log('Investor login created', `${i.contact} <${i.email}>`);
+        fl.loginAt = nowIso();
+        d.password = d.password2 = '';
+        if (LOGIN.required) LOGIN.setupNext = true;
+      } else if (!fl.loginAt) {
+        applyLoginNames(d, i);
+        if (NS.signin && NS.signin.demo) await NS.signin.demo.enroll(i, { email: i.email, password: d.password });
+        log('Investor sign-in set up on this device (demo)', `${i.contact} <${i.email}>`);
+        fl.loginAt = nowIso();
+        d.password = d.password2 = '';
+      } else {
+        applyLoginNames(d, i);
+        d.password = d.password2 = '';
+      }
     }
     if (key === 'profile') {
       const us = d.country === US;
@@ -3784,6 +3827,11 @@
     const at = next[next.indexOf(key) + 1] || 'done';
     moveTo(c2, at);
     if (at === 'done') completeFlow(fctx());
+    // Plan 15-09: the firm requires two-step sign-in, so it is set up now; then this flow's next step.
+    if (LOGIN.setupNext && NS.investorTwoStep) {
+      LOGIN.setupNext = false;
+      NS.investorTwoStep.start(location.hash.replace(/^#/, ''));
+    }
   };
   // D-09: the one plain line correcting the investor type the sponsor chose (U.S. person or not) for the tax form.
   /** Plan 08-10: the investor confirms the method's sentences with their typed name; stored for this flow's request only. */

@@ -413,6 +413,13 @@
     <label class="field" for="sg-again"><span>Confirm password</span><input id="sg-again" type="password" autocomplete="new-password" required></label>`;
 
   /* ---------- a forgotten password ---------- */
+  function tenantOfPage() {
+    try {
+      return new URLSearchParams(location.search).get('tenant') || '';
+    } catch (e) {
+      return '';
+    }
+  }
   let resetSent = '';
   let resetInfo = null; // { token, firm, twoStep } or { token, error }
   NS.views.reset = {
@@ -420,6 +427,8 @@
     edition: 'diy',
     title: 'Forgot your password?',
     render(token) {
+      // Plan 15-09: an investor's emailed link names the firm's portal page (?tenant=); it opens in the firm's look.
+      if (token && served() && tenantOfPage()) audience = 'investor';
       if (!token) {
         if (resetSent) return page(`<h1 class="sd-h">Forgot your password?</h1><p class="sg-lede" id="sg-sent">${h(resetSent)}</p>${backLink()}`);
         return page(`<form class="sd-form" data-form="reset-request" novalidate>

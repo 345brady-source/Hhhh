@@ -1,4 +1,4 @@
-// gate: tests 6
+// gate: tests 7
 // "Forgot your password?" on the server (plan 15-14, SE-04, Pitfall 2): one answer for every address, a 30-minute
 // single-use link emailed with phase 13's password_reset message (only the SHA-256 of its token kept), the app code or a
 // recovery code still needed when the person has two-step, and no link ever kept readable: with no way to send email the
@@ -344,6 +344,36 @@ test('no readable link', async () => {
     for (const k of Object.keys(kept)) console[k] = kept[k];
     store.close();
     rmSync(dir, { recursive: true, force: true });
+    await relay.close();
+  }
+});
+
+// Plan 15-09 (SE-04, SE-14): an investor's link opens the firm's own portal page (?tenant=<workspace>), so the page that
+// chooses the new password shows the firm and no platform mark; a team person's link stays as it was.
+test('investor link names the firm', async () => {
+  const relay = await fakeSmtp({});
+  const c = clock();
+  try {
+    await withServer({ env: env(relay), now: c.now }, async (base, server) => {
+      const o = await ownerWithTwoStep(base, c);
+      server.store.put('senders', { id: o.workspace, workspace: o.workspace, address: 'notices@harborridge.example', domain: 'harborridge.example', status: 'ready', records: [] });
+      const INV = 'dana.whitfield@investor.example';
+      await server.signin.people.create({ workspace: o.workspace, kind: 'investor', role: 'investor', investorId: 'HR-1001', email: INV, name: 'Dana Whitfield', password: letters(16) });
+      await server.signin.settled();
+      const r1 = await post(base, '/v1/auth/reset/request', { email: INV, workspace: o.workspace });
+      assert.equal(r1.status, 200, r1.text);
+      const r2 = await post(base, '/v1/auth/reset/request', { email: OWNER });
+      assert.equal(r2.status, 200, r2.text);
+      await server.signin.settled();
+      const linkTo = (email) => {
+        const m = relay.messages.filter((x) => x.to.includes(email) && /#reset-/.test(mail(x).text)).pop();
+        return m ? (/(https?:\/\/\S*?)#reset-[A-Za-z0-9_-]{43}/.exec(mail(m).text) || [])[1] || '' : '';
+      };
+      assert.ok(await waitFor(() => !!linkTo(INV) && !!linkTo(OWNER)), 'both reset emails reached the stand-in');
+      assert.equal(linkTo(INV), `${ORIGIN}/?tenant=${encodeURIComponent(o.workspace)}`, 'the investor’s link opens the firm’s portal page');
+      assert.equal(linkTo(OWNER), `${ORIGIN}/`, 'the team’s link is as before');
+    });
+  } finally {
     await relay.close();
   }
 });
