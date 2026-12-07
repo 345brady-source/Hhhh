@@ -310,4 +310,4 @@ PARTS.txt = async ({ check }) => {
   check('still no .well-known/security.txt in the tree', !fs.existsSync(path.join(ROOT, '.well-known/security.txt')));
 };
 
-Lib.runParts(PARTS, { name: 'PAGES', unit: 'parts', flag: '--part', browser: true });
+Lib.runParts({ sync: PARTS.sync, evidence: PARTS.evidence, banned: PARTS.banned, open: PARTS.open, txt: PARTS.txt }, { name: 'PAGES', unit: 'parts', flag: '--part', browser: true });
