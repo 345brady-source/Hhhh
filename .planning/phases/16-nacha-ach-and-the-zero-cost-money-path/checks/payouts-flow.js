@@ -9,6 +9,23 @@
 //                    independent reader, credit the amount once, the description reads REDEMPTION; the record is for
 //                    'redemption' with refs naming the request; the row reads "In file <name>"; it is in no new file;
 //                    Record payment: paid on the file's effective date, the change log says "by ACH"
+//   payees-desktop   a wire payee's Record payment: a dialog with the details masked, Copy details (the full IBAN, read
+//                    through the page's copy stand-in) and Date sent, recorded "by wire"; a check payee's "by check"; a
+//                    held payee (a new account waiting for its pre-note) shows its reason and is in no file
+//   again-phone      Build again beside a request in a sent file: an empty reason refused, the new file's record names
+//                    the reason and the first file; a team member: Generate open, Download, Build again and Record
+//                    payment of a file payee closed with the admin sentences, and refused through the actions
+//   wires-phone      (Kestrel Bay) a recorded distribution with a wire payee: "Wires" lists it; Copy details gives the
+//                    nine lines; Mark sent disabled for a team member; the admin marks it sent with the date: it leaves
+//                    the list, the line's wire block is stored, "Wire marked sent" is logged with no IBAN, and the
+//                    line reads "Paid by wire to the account ending NNNN" (lineStatus, what the portal reads)
+//   csv-desktop      (Kestrel Bay) Download list: <firm>_wires_20261119.csv, text/csv, wireCsv's header, a beneficiary
+//                    '=1+1' guarded with a leading quote; "Wire list downloaded" with the count
+//   returned-desktop a redemption payment the bank returned reads "Returned by the bank (R02)" and is in no new file
+//   managed-phone    index.html: no "Redemption payments" and no "Wires"; Record payment as before, its log names the method
+// Every part: no request left the frame, no full account number or IBAN on the page outside the NACHA preview (nor in
+// the change log or the file records), no vendor name or forbidden word (lib10.leak), a way out on screen (lib10.wayOut);
+// every dialog has a way out and fits the screen, scrolling inside.
 // No file's text and no full account number or IBAN is printed by this check.
 //   NODE_PATH=$(npm root -g) node payouts-flow.js [--only part1,part2]
 // The last line is "PAYOUTS FLOW: PASS (parts run: N)" or "PAYOUTS FLOW: FAIL (parts run: N) - <failed parts>".
@@ -208,6 +225,97 @@ async function finish(check, A, fr) {
   await A.context.close();
 }
 
+/* ---------- plan 16-12 Task 2: wire and check payees, Build again, Wires, roles, returns, the managed edition ---------- */
+const REASON = 'The bank rejected the first file';
+const KB_WIRE = 'KBC-1004';
+/** An IBAN made by the check: 'ZZ' (no country has it), its mod 97 check digits, then the body (as payees.js makes it). */
+function makeIban(body) {
+  const num = (x) => x.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  const mod = (x) => x.split('').reduce((a, d) => (a * 10 + Number(d)) % 97, 0);
+  return 'ZZ' + String(98 - mod(num(body + 'ZZ00'))).padStart(2, '0') + body;
+}
+const IBAN = makeIban('CHKB9912345678904417');
+/** An investor made a wire payee (16-07's shape), through the page; saved. */
+const wirePayee = (fr, id, beneficiary) =>
+  T.ws(
+    fr,
+    (w, a) => {
+      const inv = w.investors.find((i) => i.id === a.id);
+      inv.payment = { method: 'wire', bank: null, wire: { beneficiary: a.beneficiary || inv.title, address: '1 Check Street, Testville', bankName: 'Check Test Bank', country: 'Germany', bic: 'ZZBKZZ22', iban: a.iban, account: '', intermediary: null, at: '2026-11-01T15:00:00.000Z' } };
+    },
+    { id, iban: IBAN, beneficiary: beneficiary || '' }
+  );
+/** One investor's bank set to never-issued numbers (lib16) and marked new (waits for a pre-note), through the page. */
+const newAccount = (fr, id, n) =>
+  T.ws(
+    fr,
+    (w, a, NS) => {
+      const inv = w.investors.find((i) => i.id === a.id);
+      inv.payment = { method: 'ach', bank: { holder: inv.title, routing: a.routing, account: a.account, type: 'checking' } };
+      NS.achRecord.markNew(inv);
+    },
+    { id, routing: L16.NEVER.rdfi[0], account: L16.account(n) }
+  );
+/** The page's copy stand-in: what Copy hands the clipboard is kept in the frame, never shown. */
+const copyStandIn = (fr) =>
+  fr.evaluate(() => {
+    window.__copied = [];
+    window.CVPortal.ui.copy = (text) => window.__copied.push(String(text));
+  });
+const copied = (fr) => fr.evaluate(() => (window.__copied || []).slice(-1)[0] || null);
+/** The open dialog: its text, its controls, a way out, and whether it fits the screen and scrolls inside. */
+const dlgState = (fr) =>
+  fr.evaluate(() => {
+    const d = document.getElementById('dlg');
+    if (!d || !d.open) return null;
+    const r = d.getBoundingClientRect();
+    const body = d.querySelector('.dlg-body');
+    const over = (el) => !!el && /auto|scroll/.test(getComputedStyle(el).overflowY);
+    const fits = (el) => !el || el.scrollHeight <= el.clientHeight + 1;
+    return {
+      text: d.innerText,
+      copy: !!d.querySelector('[data-action=red-wire-copy]'),
+      date: !!d.querySelector('input[type=date]'),
+      close: !!d.querySelector('[data-action=close-dialog]'),
+      inView: r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1,
+      scrolls: (fits(d) && fits(body)) || over(body) || over(d)
+    };
+  });
+/** The Wires panel: { title, text, items: [{ inv, text, sent }] } (null when there is none). */
+const wiresList = (fr) =>
+  fr.evaluate(() => {
+    const box = document.getElementById('ds-wires');
+    if (!box) return null;
+    const t = box.querySelector('h2');
+    return {
+      title: t ? t.innerText.trim() : '',
+      text: box.innerText.replace(/\s+/g, ' ').trim(),
+      items: Array.from(box.querySelectorAll('li[data-inv]')).map((li) => {
+        const b = li.querySelector('[data-action=wire-sent]');
+        return { inv: li.getAttribute('data-inv'), text: li.innerText.replace(/\s+/g, ' ').trim(), sent: b ? (b.disabled ? 'disabled' : 'enabled') : 'none' };
+      })
+    };
+  });
+/** The Kestrel Bay sample's role, switched in place (lib10's sample() keeps the open firm). */
+const firm2 = (fr, role) => T.sample(fr, { role });
+/** A $10,000.00 distribution of the default offering paid today, recorded through the Distributions page; resolves to the run. */
+async function recordDistribution(fr) {
+  await go(fr, 'console-distributions', '[data-action=dist-record]');
+  if (!(await fr.evaluate(() => !!document.getElementById('ds-total')))) await T.press(fr, 'input[name=ds-mode][value=total]');
+  await fr.waitForSelector('#ds-total');
+  await fr.fill('#ds-date', TODAY);
+  await fr.waitForFunction((day) => (document.getElementById('ds-date') || {}).value === day && !!document.getElementById('ds-total'), TODAY);
+  await fr.fill('#ds-total', '10000.00');
+  await fr.waitForFunction(() => !document.querySelector('[data-action=dist-record]').disabled);
+  const before = await fr.evaluate(() => window.CVPortal.state.ws.runs.map((r) => r.id));
+  await T.press(fr, '[data-action=dist-record]');
+  await fr.waitForTimeout(500);
+  return fr.evaluate((before) => {
+    const r = window.CVPortal.state.ws.runs.find((x) => before.indexOf(x.id) < 0);
+    return r ? { id: r.id, date: r.date } : null;
+  }, before);
+}
+
 const parts = {
   async 'redemption-phone'({ check, S }) {
     const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
@@ -259,6 +367,279 @@ const parts = {
     const paidLog = l2.audit.filter((e) => e.action === 'Redemption paid').slice(-1)[0];
     check('the change log\'s "Redemption paid" says "by ACH"', !!paidLog && paidLog.detail.indexOf(`$25,000.00 by ACH`) >= 0 && paidLog.detail.indexOf(q.investorId) >= 0, paidLog);
     await finish(check, A, fr);
+  }  ,
+  async 'payees-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await firm(fr, 'admin');
+    await copyStandIn(fr);
+    const w = await approved(fr, 'req-wire-1', 1500000, { n: 1 });
+    const c = await approved(fr, 'req-check-1', 1200000, { n: 2 });
+    const n = await approved(fr, 'req-held-1', 1100000, { n: 3 });
+    await wirePayee(fr, w.investorId);
+    await T.ws(fr, (ws, id) => (ws.investors.find((i) => i.id === id).payment = { method: 'check', bank: null }), c.investorId);
+    await newAccount(fr, n.investorId, 61);
+    await go(fr, 'console-requests', '#red-pay');
+    const p = await redPanel(fr);
+    const rowOf = (id) => (p && p.rows.find((r) => r.id === id)) || { text: '' };
+    check(`the wire payee reads "International wire ••${IBAN.slice(-4)}"`, rowOf(w.id).text.indexOf(`International wire ••${IBAN.slice(-4)}`) >= 0, rowOf(w.id).text);
+    check('the check payee reads "Check"', /Paid by ?Check|Check$/.test(rowOf(c.id).text) || rowOf(c.id).text.indexOf('Check') >= 0, rowOf(c.id).text);
+    check('the held payee (a new account waiting for its pre-note) shows its reason', rowOf(n.id).text.indexOf('A pre-note checks this account first') >= 0, rowOf(n.id).text);
+    check('and is in no file: Generate waits with "No redemption is due to be paid by ACH."', !!p && p.build === 'disabled' && p.why === 'No redemption is due to be paid by ACH.', p && { build: p.build, why: p.why });
+    // the wire payee: the details to copy and the day the wire was sent
+    await T.press(fr, `[data-action=req-paid][data-id="${w.id}"]`);
+    await fr.waitForSelector('#dlg[open] [data-action=red-wire-go]', { timeout: 8000 }).catch(() => {});
+    const dl = await dlgState(fr);
+    check(`Record payment opens a dialog with the details masked (••${IBAN.slice(-4)}), Copy details and Date sent`, !!dl && dl.text.indexOf(`••${IBAN.slice(-4)}`) >= 0 && dl.text.indexOf(IBAN) < 0 && dl.copy && dl.date, dl && { copy: dl.copy, date: dl.date, masked: dl.text.indexOf(`••${IBAN.slice(-4)}`) >= 0, full: dl.text.indexOf(IBAN) >= 0 });
+    check('the dialog has a way out and fits the screen, scrolling inside', !!dl && dl.close && dl.inView && dl.scrolls, dl && { close: dl.close, inView: dl.inView, scrolls: dl.scrolls });
+    await T.press(fr, '#dlg [data-action=red-wire-copy]');
+    const cp = await copied(fr);
+    check('Copy details gives the nine lines with the full IBAN', !!cp && cp.split('\n').length === 9 && cp.indexOf(IBAN) >= 0 && /^Beneficiary: /.test(cp) && /\nReference: /.test(cp), cp ? { lines: cp.split('\n').map((l) => l.split(':')[0]), iban: cp.indexOf(IBAN) >= 0 } : null);
+    await fr.fill('#red-wire-date', '2026-11-18');
+    await T.press(fr, '#dlg [data-action=red-wire-go]');
+    await fr.waitForTimeout(400);
+    const rw = await reqOf(fr, w.id);
+    const l1 = await logs(fr);
+    const pw = l1.audit.filter((e) => e.action === 'Redemption paid' && e.detail.indexOf(`(${w.investorId})`) >= 0).slice(-1)[0];
+    check('with a date it records the payment "by wire" on that date', !!rw && rw.status === 'paid' && rw.paid === '2026-11-18' && !!pw && pw.detail.indexOf('$15,000.00 by wire') >= 0, { status: rw && rw.status, paid: rw && rw.paid, log: pw && pw.detail.replace(/\(.*?\)/, '()') });
+    // the check payee: as today, "by check"
+    await T.press(fr, `[data-action=req-paid][data-id="${c.id}"]`);
+    await fr.waitForTimeout(400);
+    const rc = await reqOf(fr, c.id);
+    const pc = (await logs(fr)).audit.filter((e) => e.action === 'Redemption paid' && e.detail.indexOf(`(${c.investorId})`) >= 0).slice(-1)[0];
+    check('the check payee\'s Record payment records "by check" today', !!rc && rc.status === 'paid' && rc.paid === TODAY && !!pc && pc.detail.indexOf('$12,000.00 by check') >= 0, { status: rc && rc.status, paid: rc && rc.paid, log: pc && pc.detail.replace(/\(.*?\)/, '()') });
+    const rn = await reqOf(fr, n.id);
+    check('the held payee is still approved and in no file record', !!rn && rn.status === 'approved' && !l1.ach.some((x) => Object.values(x.refs || {}).indexOf(n.id) >= 0));
+    await finish(check, A, fr);
+  },
+
+  async 'again-phone'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await firm(fr, 'admin');
+    const q = await approved(fr, 'req-again-1', 2000000);
+    await go(fr, 'console-requests', '#red-pay');
+    await generate(fr);
+    const d1 = await grab(A, fr, '#red-pay [data-action=red-download]');
+    const rec1 = (await logs(fr)).ach.filter((x) => x.kind === 'file').slice(-1)[0];
+    check('the first file is downloaded and recorded', !!d1 && !!rec1 && rec1.for === 'redemption', rec1 && rec1.name);
+    await fr.evaluate(() => window.CVPortal.app.render());
+    await fr.waitForTimeout(300);
+    const b = await fr.evaluate((id) => {
+      const x = document.querySelector(`#red-pay [data-action=red-again][data-id="${id}"]`);
+      return x ? (x.disabled ? 'disabled' : 'enabled') : 'none';
+    }, q.id);
+    check('"Build again" is beside the request in the sent file', b === 'enabled', b);
+    await T.press(fr, `#red-pay [data-action=red-again][data-id="${q.id}"]`);
+    await fr.waitForSelector('#dlg[open] #red-again-why');
+    const dl = await dlgState(fr);
+    check('its dialog has a way out and fits the phone screen, scrolling inside', !!dl && dl.close && dl.inView && dl.scrolls, dl && { close: dl.close, inView: dl.inView, scrolls: dl.scrolls });
+    await T.press(fr, '#dlg [data-action=red-again-go]');
+    await fr.waitForTimeout(300);
+    const e1 = await fr.evaluate(() => ((document.querySelector('#dlg[open] .cs-error') || {}).innerText || '').trim());
+    check('an empty reason is refused with "Enter the reason a second file is needed."', e1 === 'Enter the reason a second file is needed.', e1);
+    await fr.fill('#red-again-why', REASON);
+    await T.press(fr, '#dlg [data-action=red-again-go]');
+    await fr.waitForTimeout(400);
+    const f2 = await redFile(fr);
+    check('the request is offered for a new file built again with the reason', !!f2 && f2.refs.indexOf(q.id) >= 0 && !!f2.again && f2.again.why === REASON, f2);
+    const d2 = await grab(A, fr, '#red-pay [data-action=red-download]');
+    const v2 = d2 ? L16.validate(d2.text) : { ok: false, out: 'no download' };
+    const rec2 = (await logs(fr)).ach.filter((x) => x.kind === 'file').slice(-1)[0];
+    check('the new file passes the independent reader', v2.ok, v2.out);
+    check('its record names the reason and the first file', !!rec2 && !!rec1 && rec2.id !== rec1.id && !!rec2.again && rec2.again.why === REASON && rec2.again.of === rec1.id && Object.values(rec2.refs).indexOf(q.id) >= 0, rec2 && { again: rec2.again, first: rec1 && rec1.id });
+    // a team member: Generate stays open; Download, Build again and Record payment of a file payee are not
+    const q2 = await approved(fr, 'req-again-2', 1000000, { n: 1 });
+    await firm(fr, 'team');
+    await fr.evaluate(() => window.CVPortal.state.ui.red && (window.CVPortal.state.ui.red.file = null));
+    await go(fr, 'console-requests', '#red-pay');
+    const g = await generate(fr);
+    const p = await redPanel(fr);
+    check('as a team member Generate builds the file for the new request', !!g && g.refs.indexOf(q2.id) >= 0, g);
+    check(`Download and Copy are not open, with "${ADMIN}"`, !!p && p.download !== 'enabled' && p.copy !== 'enabled' && p.text.indexOf(ADMIN) >= 0, p && { download: p.download, copy: p.copy });
+    const again = await fr.evaluate((id) => {
+      const x = document.querySelector(`#red-pay [data-action=red-again][data-id="${id}"]`);
+      const tr = x && x.closest('tr');
+      return { btn: x ? (x.disabled ? 'disabled' : 'enabled') : 'none', text: tr ? tr.innerText : '' };
+    }, q.id);
+    check(`Build again is disabled with "${ADMIN_DO}"`, again.btn === 'disabled' && again.text.indexOf(ADMIN_DO) >= 0, again.btn);
+    const row = await reqRow(fr, q.id);
+    check(`Record payment of the file payee is disabled with "${ADMIN_DO}"`, !!row && row.paid === 'disabled' && row.text.indexOf(ADMIN_DO) >= 0, row && row.paid);
+    const before = (await logs(fr)).ach.length;
+    await fr.evaluate((id) => {
+      const NS = window.CVPortal;
+      NS.actions['red-download']();
+      NS.actions['red-copy']();
+      const el = document.createElement('button');
+      el.setAttribute('data-id', id);
+      NS.actions['req-paid'](el);
+    }, q.id);
+    await fr.waitForTimeout(300);
+    const rq = await reqOf(fr, q.id);
+    check('pressed through the actions, nothing leaves and the request is not recorded as paid', (await logs(fr)).ach.length === before && !!rq && rq.status === 'approved', { files: (await logs(fr)).ach.length - before, status: rq && rq.status });
+    await finish(check, A, fr);
+  },
+
+  async 'wires-phone'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    await copyStandIn(fr);
+    await wirePayee(fr, KB_WIRE);
+    const run = await recordDistribution(fr);
+    const due = await fr.evaluate(() => window.CVPortal.achRecord.wiresDue(window.CVPortal.state.ws).map((x) => ({ runId: x.runId, investorId: x.investorId, cents: x.cents, reference: x.reference })));
+    const mine = due.find((x) => x.investorId === KB_WIRE && run && x.runId === run.id);
+    check('the recorded distribution has an unsent wire for the wire payee', !!mine && mine.cents > 0, due.length);
+    await go(fr, 'console-distributions', '#ds-wires');
+    const wl = await wiresList(fr);
+    const item = wl && wl.items.find((x) => x.inv === KB_WIRE);
+    const money = mine ? '$' + (mine.cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '?';
+    check('"Wires" lists it with the investor, the net amount and the reference', !!wl && /Wires/.test(wl.title) && !!item && !!mine && item.text.indexOf(money) >= 0 && item.text.indexOf(mine.reference) >= 0, wl && { title: wl.title, item: item && item.text, money });
+    check('the IBAN is not on the page', !(await fr.evaluate((x) => document.body.innerText.indexOf(x) >= 0, IBAN)));
+    await T.press(fr, `#ds-wires [data-action=wire-copy][data-inv="${KB_WIRE}"]`);
+    const cp = await copied(fr);
+    const lines = cp ? cp.split('\n') : [];
+    const heads = ['Beneficiary', 'Address', 'Bank', 'Country', 'SWIFT/BIC', 'IBAN or account', 'Intermediary', 'Amount', 'Reference'];
+    check('Copy details gives the nine lines: Beneficiary, Address, Bank, Country, SWIFT/BIC, IBAN or account, Intermediary, Amount, Reference', lines.length === 9 && heads.every((x, k) => lines[k].indexOf(x + ': ') === 0) && lines[5] === 'IBAN or account: ' + IBAN && lines[4] === 'SWIFT/BIC: ZZBKZZ22' && lines[7] === 'Amount: ' + money && !!mine && lines[8] === 'Reference: ' + mine.reference, lines.map((l) => l.split(':')[0]));
+    // a team member: Mark sent disabled
+    await firm2(fr, 'team');
+    await go(fr, 'console-distributions', '#ds-wires');
+    const tw = await wiresList(fr);
+    const ti = tw && tw.items.find((x) => x.inv === KB_WIRE);
+    check(`as a team member Mark sent is disabled, with "${ADMIN_DO}"`, !!ti && ti.sent === 'disabled' && tw.text.indexOf(ADMIN_DO) >= 0, ti && ti.sent);
+    await fr.evaluate((inv) => {
+      const el = document.querySelector(`#ds-wires [data-action=wire-sent][data-inv="${inv}"]`);
+      window.CVPortal.actions['wire-sent'](el);
+    }, KB_WIRE);
+    await fr.waitForTimeout(300);
+    check('pressed through the action, no dialog opens', !(await fr.evaluate(() => !!document.querySelector('#dlg[open]'))));
+    // the admin marks it sent with the date
+    await firm2(fr, 'admin');
+    await go(fr, 'console-distributions', '#ds-wires');
+    const start = await logs(fr);
+    await T.press(fr, `#ds-wires [data-action=wire-sent][data-inv="${KB_WIRE}"]`);
+    await fr.waitForSelector('#dlg[open] #wire-sent-date');
+    const dl = await dlgState(fr);
+    check('Mark sent opens a dialog with "Date sent" (default today), a way out, fitting the phone screen', !!dl && dl.close && dl.inView && dl.scrolls && (await fr.evaluate(() => document.getElementById('wire-sent-date').value)) === TODAY, dl && { close: dl.close, inView: dl.inView, scrolls: dl.scrolls });
+    await T.press(fr, '#dlg [data-action=wire-sent-go]');
+    await fr.waitForTimeout(400);
+    const after = await fr.evaluate((a) => {
+      const NS = window.CVPortal;
+      const w = NS.state.ws;
+      const run = w.runs.find((r) => r.id === a.run);
+      const line = run && run.lines.find((l) => l.investorId === a.inv);
+      return { left: NS.achRecord.wiresDue(w).some((x) => x.investorId === a.inv && x.runId === a.run), wire: line && line.wire ? { sentOn: line.wire.sentOn, by: !!line.wire.by } : null, status: NS.achRecord.lineStatus(w, a.run, a.inv, a.today), panel: !!document.querySelector(`#ds-wires [data-inv="${a.inv}"]`) };
+    }, { run: run && run.id, inv: KB_WIRE, today: TODAY });
+    check('it leaves the list and the line\'s wire block is stored', !after.left && !after.panel && !!after.wire && after.wire.sentOn === TODAY && after.wire.by, after);
+    const added = (await logs(fr)).audit.slice(start.audit.length);
+    const ws1 = added.find((e) => e.action === 'Wire marked sent');
+    check('the change log says "Wire marked sent" with the investor, the amount and the distribution, no IBAN', !!ws1 && ws1.detail === `${KB_WIRE}, ${money}, distribution ${longDay(TODAY)}` && ws1.detail.indexOf(IBAN) < 0, ws1);
+    check(`that investor's line reads "Paid by wire to the account ending ${IBAN.slice(-4)}" (NS.achRecord.lineStatus, what the portal reads)`, !!after.status && after.status.words === `Paid by wire to the account ending ${IBAN.slice(-4)}`, after.status && after.status.words);
+    await finish(check, A, fr);
+  },
+
+  async 'csv-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    await wirePayee(fr, KB_WIRE, '=1+1');
+    await recordDistribution(fr);
+    await fr.evaluate(() => {
+      const U = window.CVPortal.ui;
+      const real = U.download;
+      window.__dl = [];
+      U.download = (name, data, opts) => {
+        window.__dl.push({ name, mime: (opts && opts.mime) || '' });
+        return real(name, data, opts);
+      };
+    });
+    await go(fr, 'console-distributions', '#ds-wires');
+    const start = await logs(fr);
+    const d = await grab(A, fr, '#ds-wires [data-action=wire-list]');
+    const meta = await fr.evaluate(() => window.__dl.slice(-1)[0] || null);
+    const want = await fr.evaluate(() => window.CVPortal.achRecord.wireCsv([]));
+    const rows = d ? d.text.split(/\r?\n/) : [];
+    check('"Download list" gives <firm slug>_wires_20261119.csv as text/csv', !!d && /^[a-z0-9-]+_wires_20261119\.csv$/.test(d.name) && !!meta && meta.mime === 'text/csv', { name: d && d.name, mime: meta && meta.mime });
+    check("its header is wireCsv's", rows[0] === want, rows[0]);
+    const row = rows.find((r) => r.indexOf(KB_WIRE) >= 0) || '';
+    check("the beneficiary '=1+1' is guarded with a leading quote", row.indexOf(",'=1+1,") >= 0 && row.indexOf(',=1+1,') < 0, row.split(',').slice(3, 4));
+    check('and the row holds the full IBAN for the bank', row.indexOf(IBAN) >= 0);
+    const added = (await logs(fr)).audit.slice(start.audit.length);
+    const e = added.find((x) => x.action === 'Wire list downloaded');
+    check('the change log says "Wire list downloaded" with the count and no numbers', !!e && /^\d+ wires?$/.test(e.detail) && e.detail.indexOf(IBAN) < 0, e);
+    await finish(check, A, fr);
+  },
+
+  async 'returned-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await firm(fr, 'admin');
+    const q = await approved(fr, 'req-ret-1', 1800000);
+    await T.ws(
+      fr,
+      (w, id) => {
+        const r = w.requests.find((x) => x.id === id);
+        Object.assign(r, { status: 'paid', paid: '2026-11-16', paidCents: r.cents, ach: { status: 'returned', code: 'R02', date: '2026-11-18', cents: r.cents, trace: '', by: 'check', at: '2026-11-18T15:00:00.000Z', source: '', repaid: null } });
+      },
+      q.id
+    );
+    await go(fr, 'console-requests', '.cs-head');
+    await T.press(fr, '[data-action=req-tab][data-t=all]');
+    await fr.waitForTimeout(300);
+    const row = await fr.evaluate((id) => {
+      const tr = Array.from(document.querySelectorAll('tbody tr')).find((r) => !r.closest('#red-pay') && r.innerText.indexOf(id) >= 0);
+      return tr ? tr.innerText.replace(/\s+/g, ' ').trim() : '';
+    }, q.investorId);
+    check('the returned redemption reads "Returned by the bank (R02)" on its row', row.indexOf('Returned by the bank (R02)') >= 0, row);
+    const p = await redPanel(fr);
+    const payees = await fr.evaluate((id) => {
+      const NS = window.CVPortal;
+      const out = NS.achRecord.redemptionPayees(NS.state.ws, NS.state.ws.requests, { today: NS.dates.today(), effective: '2026-11-20' });
+      return [].concat(out.entries.map((e) => e.ref), out.held.map((x) => x.request.id), out.wires.map((x) => x.request.id), out.checks.map((x) => x.request.id)).indexOf(id) >= 0;
+    }, q.id);
+    check('it is not offered for a new file', !payees && (!p || !p.rows.some((r) => r.id === q.id)), { payees, panel: !!p });
+    await finish(check, A, fr);
+  },
+
+  async 'managed-phone'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'phone', { page: 'index.html', clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await firm(fr, 'staff');
+    const a = await approved(fr, 'req-m-1', 1000000);
+    const c = await approved(fr, 'req-m-2', 1300000, { n: 1 });
+    await T.ws(fr, (ws, id) => (ws.investors.find((i) => i.id === id).payment = { method: 'check', bank: null }), c.investorId);
+    await go(fr, 'console-requests', '.cs-head');
+    const pg = await fr.evaluate(() => ({ panel: !!document.getElementById('red-pay'), words: /Redemption payments/.test(document.body.innerText) }));
+    check('Investor requests: no "Redemption payments" panel', !pg.panel && !pg.words, pg);
+    await T.press(fr, `[data-action=req-paid][data-id="${a.id}"]`);
+    await fr.waitForTimeout(400);
+    await T.press(fr, `[data-action=req-paid][data-id="${c.id}"]`);
+    await fr.waitForTimeout(400);
+    const ra = await reqOf(fr, a.id);
+    const rc = await reqOf(fr, c.id);
+    const l = (await logs(fr)).audit.filter((e) => e.action === 'Redemption paid');
+    const la = l.filter((e) => e.detail.indexOf(`(${a.investorId})`) >= 0).slice(-1)[0];
+    const lc = l.filter((e) => e.detail.indexOf(`(${c.investorId})`) >= 0).slice(-1)[0];
+    check('Record payment records as before (paid today) and the log says "by ACH" for the ACH payee', !!ra && ra.status === 'paid' && ra.paid === TODAY && !!la && la.detail.indexOf('$10,000.00 by ACH') >= 0, { paid: ra && ra.paid, log: la && la.detail.replace(/\(.*?\)/, '()') });
+    check('and "by check" for the check payee', !!rc && rc.status === 'paid' && rc.paid === TODAY && !!lc && lc.detail.indexOf('$13,000.00 by check') >= 0, { paid: rc && rc.paid, log: lc && lc.detail.replace(/\(.*?\)/, '()') });
+    // a wire payee with a recorded distribution: no Wires panel in the managed edition
+    const run = await T.ws(fr, (w, a, NS) => {
+      const inv = w.investors.find((i) => i.id === a.inv);
+      inv.payment = { method: 'wire', bank: null, wire: { beneficiary: inv.title, address: '1 Check Street, Testville', bankName: 'Check Test Bank', country: 'Germany', bic: 'ZZBKZZ22', iban: a.iban, account: '', intermediary: null, at: '2026-11-01T15:00:00.000Z' } };
+      const o = w.offerings.find((x) => inv.positions.some((p) => p.offeringId === x.id && p.date <= a.today));
+      return NS.data.recordRun(w, { offeringId: o.id, date: a.today, type: o.distribution.type, total: 1000000 }, { by: 'check', today: a.today }).id;
+    }, { inv: c.investorId, iban: IBAN, today: TODAY });
+    const due = await fr.evaluate(() => window.CVPortal.achRecord.wiresDue(window.CVPortal.state.ws).length);
+    await go(fr, 'console-distributions', '.cs-head');
+    const dp = await fr.evaluate(() => ({ panel: !!document.getElementById('ds-wires'), words: /\bWires\b|Mark sent|Download list/.test(document.body.innerText) }));
+    check('Distributions: no "Wires" panel (a wire is due in the record)', !!run && due > 0 && !dp.panel && !dp.words, { due, dp });
+    await noAccounts(check, fr, 'at the end');
+    await T.wayOut(check, fr);
+    const text = await fr.evaluate(() => document.body.innerText);
+    const hits = text.split('\n').map((l) => l.replace(/Carrow\s*&\s*Vale/gi, '')).filter((l) => Lib.VENDORS.test(l) || Lib.VENDOR_RE.test(l) || Lib.WORD_RE.test(l));
+    check('no vendor, model or library name other than the managed firm’s own, and no forbidden word, on screen', hits.length === 0, hits.map((l) => l.trim().slice(0, 160)));
+    await T.quiet(check, A, fr);
+    await A.context.close();
   }
 };
 // What a failed check prints never holds a long number from the page: runs of nine or more digits are cut to their last four.
