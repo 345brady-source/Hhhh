@@ -228,3 +228,4 @@ Nothing is running. Every piece of work is committed and pushed:
   - 15-09 (3): the managed edition stays byte-identical, so the plan's greps count 1 there.
   - 15-09 (4): sample investors get Off rows with no buttons.
   - SAME SCREENS: rows for the two server-only dialogs name the server-backed check part that opens them (wip/dialog-rows, in progress).
+- 21:16 14-09 merged (aeced58c): merged-tree INBOX MODEL 12, SERVER FLOW 6, MESSAGES 7, DATAROOM 8, ROLES 7 PASS; server 676/676. 14-10 started in cloud.
