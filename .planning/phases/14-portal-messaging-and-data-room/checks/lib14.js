@@ -23,7 +23,7 @@ async function asInvestor(fr, investorId) {
     NS.state.viewer = id;
     NS.app.go('overview');
   }, investorId);
-  await fr.waitForSelector('.pt-nav', { timeout: 20000 });
+  await fr.waitForSelector('.pt-nav', { state: 'attached', timeout: 20000 });
   await fr.waitForTimeout(300);
 }
 

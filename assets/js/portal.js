@@ -55,6 +55,7 @@
     ['distributions', 'Distributions'],
     ['documents', 'Documents'],
     ['updates', 'Updates'],
+    ['messages', 'Messages'], // the self-serve Messages page (inbox-ui.js, plan 14-04); drawn only where the page exists
     ['account', 'Account']
   ];
   /** The frame of every signed-in page. `opts.banner` is a full-width band shown above the page content (Home). */
@@ -64,7 +65,14 @@
     // The person signed in: the investor, or the account's co-investor under their own name.
     const me = inv ? (S().co && inv.coInvestor ? inv.coInvestor.name : inv.contact) : '';
     const banner = (opts && opts.banner) || '';
-    const links = NAV.map(([k, label]) => `<a href="#${k}"${active === k ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    // An entry is drawn only when its page exists (the managed edition has no Messages page); a count from NS.navCounts[k] is
+    // shown beside it with the console menu's markup.
+    const count = (k) => {
+      const f = NS.navCounts && NS.navCounts[k];
+      const n = f ? f(W()) || 0 : 0;
+      return n > 0 ? ` <span class="cs-nav-count" aria-label="${n} need attention">${n}</span>` : '';
+    };
+    const links = NAV.filter(([k]) => NS.views[k]).map(([k, label]) => `<a href="#${k}"${active === k ? ' aria-current="page"' : ''}>${label}${count(k)}</a>`).join('');
     return `<div class="pt${S().navOpen ? ' nav-open' : ''}">
       <header class="pt-head">
         <div class="pt-head-in">

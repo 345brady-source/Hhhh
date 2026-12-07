@@ -66,6 +66,8 @@
   ];
   NAV_SECTIONS.find((g) => g[0] === 'Report')[1].push('console-filings'); // Filings (filings-ui.js) closes the Report section; kept on its own line
   NAV.splice(NAV.findIndex((n) => n[0] === 'console-docs') + 1, 0, ['console-taxdocs', 'Tax documents']); NAV_SECTIONS.find((g) => g[0] === 'Operate')[1].push('console-taxdocs'); // Tax documents (taxdocs-ui.js) after Documents; kept on its own line
+NAV.splice(NAV.findIndex((n) => n[0] === 'console-notices') + 1, 0, ['console-messages', 'Messages']); NAV_SECTIONS.find((g) => g[0] === 'Operate')[1].splice(NAV_SECTIONS.find((g) => g[0] === 'Operate')[1].indexOf('console-notices') + 1, 0, 'console-messages'); // Messages (inbox-ui.js) after Notices; plan 14-04, kept on its own line
+NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-dataroom', 'Data room']); NAV_SECTIONS.find((g) => g[0] === 'Raise')[1].splice(NAV_SECTIONS.find((g) => g[0] === 'Raise')[1].indexOf('console-esign') + 1, 0, 'console-dataroom'); // Data room (plan 14-06's page) after E-sign; plan 14-04, kept on its own line
   NAV.splice(NAV.findIndex((n) => n[0] === 'console-taxdocs') + 1, 0, ['console-books', 'Accounting']); NAV_SECTIONS.find((g) => g[0] === 'Operate')[1].push('console-books'); // Accounting (books-ui.js) after Tax documents; kept on its own line
   NAV.splice(NAV.findIndex((n) => n[0] === 'console-brand') + 1, 0, ['console-emails', 'Emails']); NAV_SECTIONS.find((g) => g[0] === 'Settings')[1].push('console-emails'); // Emails (emails-ui.js) after Portal and brand; kept on its own line
   const NAV_GROUPS = NAV_SECTIONS.map(([label, keys], i) => [label, i < NAV_SECTIONS.length - 1 ? keys : keys.concat(NAV.map(([k]) => k).filter((k) => !NAV_SECTIONS.some((g) => g[1].indexOf(k) >= 0)))]);
