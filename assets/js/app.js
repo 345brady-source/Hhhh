@@ -371,8 +371,12 @@
     ['co-', 'co'],
     ['reset-', 'reset'],
     ['accept-', 'accept'],
-    ['confirm-', 'confirm']
+    ['confirm-', 'confirm'],
+    ['room-', 'room'] // plan 14-12: a prospect's personal link (#room-<token>); the preview's room page stays at #room
   ];
+  // Plan 14-12: the data room's page loads after the page (inbox.js PARTS). Until it has, a prospect's link waits on this
+  // line instead of falling back to another page, which would lose the link's token.
+  if (E.diy && !NS.views.room) NS.views.room = { standalone: true, edition: 'diy', title: 'Documents', render: () => '<div class="pt pt-auth"><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap"><p class="lede" role="status">Opening the documents…</p></div></main></div>' };
   function parseHash() {
     const raw = (location.hash || '').replace(/^#/, '');
     // A page's own name wins over a prefix: "sign-in" is the sign-in page, not the signing page for a document called "in".
