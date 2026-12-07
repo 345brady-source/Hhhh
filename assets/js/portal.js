@@ -1638,7 +1638,7 @@
   // sample investor signs in with any password, and the page says so. Nothing is ever prefilled in the password.
   const SERVED = () => !!(NS.session && NS.session.on);
   const DEMO_SIGNIN = 'Demo: sample investors sign in with any password here; a live portal checks it on its server.';
-  const SI = { tenant: '', brand: null, loading: false, code: '', busy: false };
+  const SI = { tenant: '', brand: null, brandFor: '', loading: false, code: '', busy: false, leaving: false };
   /** The firm this sign-in page is for: the page's ?tenant=, else the workspace last shown. */
   function siTenant() {
     let q = '';
@@ -1702,7 +1702,7 @@
             <label class="field" for="si-email"><span>Email</span><input id="si-email" name="email" type="email" autocomplete="username" value="${inv ? h(inv.email) : ''}"></label>
             <label class="field" for="si-pass"><span>Password</span><input id="si-pass" name="password" type="password" autocomplete="current-password"></label>
             <p class="field-error" id="si-error" role="alert" hidden>Enter your email address and password.</p>
-            <button class="btn btn-primary btn-block" type="submit"${SI.busy ? ' disabled' : ''}>Sign in</button>
+            <button class="btn btn-primary btn-block" type="submit"${SI.busy || SI.leaving ? ' disabled' : ''}>Sign in</button>
             <div class="auth-links"><button class="link-btn" type="button" data-action="forgot">Forgot your password?</button>${
               pending ? `<button class="link-btn" type="button" data-action="activate" data-id="${h(pending.id)}">First time here? Activate your account</button>` : ''
             }</div>
@@ -1721,13 +1721,21 @@
       if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
       if (!SERVED()) return;
       // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
-      if (NS.session.person()) {
+      if (NS.session.person() && !SI.leaving) {
         SI.tenant = siTenant();
+        SI.leaving = true; // the form waits until the session has ended
+        const btn = document.querySelector('form[data-form="sign-in"] button[type=submit]');
+        if (btn) btn.disabled = true;
         NS.session
           .api('POST', '/v1/auth/signout', {})
           .catch(() => {})
           .then(() => NS.session.start())
-          .then(() => NS.app.setClient(null, 'sign-in'));
+          .catch(() => {})
+          .then(() => {
+            SI.leaving = false;
+            AC.me = null;
+            NS.app.setClient(null, 'sign-in');
+          });
         return;
       }
       const id = siTenant();
@@ -1808,7 +1816,7 @@
     const ok = email && password;
     document.getElementById('si-error').hidden = !!ok;
     if (!ok) return siError('Enter your email address and password.');
-    if (SERVED()) return servedSignIn(email, password);
+    if (SERVED()) return SI.leaving ? null : servedSignIn(email, password);
     return previewSignIn(email, password);
   };
   NS.forms['si-code'] = async () => {

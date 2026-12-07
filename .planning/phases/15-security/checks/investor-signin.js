@@ -319,11 +319,12 @@ async function twoStep({ check, S }) {
     check('back on Account the row says On with Turn off', !!key && (await accountOpen(page)) && (await until(page, () => /Two-step sign-in On Turn off/.test(document.getElementById('view').innerText.replace(/\s+/g, ' ')), null, 15000)), await signinRows(page));
     const p1 = srv.server.store.get('people', me.id);
     check('the server has two-step on for the investor', !!(p1 && p1.twoStep && p1.twoStep.key));
+    const had = (await B.context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
     await page.click('.pt-signout');
-    const back = await until(page, () => location.hash === '#sign-in' && !!document.querySelector('#si-pass'), null, 15000);
-    check('Sign out leads to the firm’s sign-in page', back);
-    const gone = await srv.call('GET', '/v1/auth/me', { cookie: '' });
-    check('the session has ended (no session)', gone.status === 401);
+    const back = await until(page, () => location.hash === '#sign-in' && !!document.querySelector('#si-pass') && !window.CVPortal.state.ws && !document.querySelector('form[data-form="sign-in"] button[type=submit][disabled]'), null, 15000);
+    check('Sign out leads to the firm’s sign-in page with nothing of the portal left in memory', back);
+    const gone = await srv.call('GET', '/v1/auth/me', { cookie: had });
+    check('the session it had has ended on the server', gone.status === 401, gone.status);
     await typeSignIn(page, one.email, me.password);
     const codeScreen = await until(page, () => !!document.querySelector('form[data-form=signin-code] #sg-code'), null, 15000);
     const cs = await textOf(page);
