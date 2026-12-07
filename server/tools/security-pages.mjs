@@ -1,14 +1,19 @@
 // Writes the public security pages from assets/js/security-facts.js (plan 15-10, SE-12, D-01, W-20, C-13).
-//   node server/tools/security-pages.mjs              writes security.html at the checkout's root
-//   node server/tools/security-pages.mjs --verify     exits 1 when a page differs from what it would write
+//   node server/tools/security-pages.mjs              writes security.html and disclosure.html at the checkout's root
+//   node server/tools/security-pages.mjs --verify     exits 1 when either page differs from what it would write
+//   node server/tools/security-pages.mjs --txt --contact <mailto:|https:> --expires <ISO date> --url <https base>
+//                   writes .well-known/security.txt with the server's own builder (15-13's buildSecurityTxt, the same
+//                   text its /.well-known/security.txt route serves); refuses (exit 1, nothing written) unless all three
+//                   are given and valid. Run it only once the owner has given the security contact (plan 15-11).
 //   --facts <file>  build from another copy of the facts (the check's proof that --verify fails on a change)
 //   --root <dir>    read and write the pages under <dir> instead of the checkout's root
 // The pages are static (no script), in the platform's own brand (they are read by sponsors and their counsel before
 // they sign up), and link the design tokens' stylesheets. Every claim shown is a CLAIMS row; LATER rows are not shown.
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildSecurityTxt } from '../lib/pages.mjs';
 
 const CHECKOUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(import.meta.url);
@@ -39,6 +44,7 @@ const STYLE = `
   .sp-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--surface); }
   .sp-table th, .sp-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--line); }
   .sp-table th { color: var(--fg-3); font-weight: 600; }
+  .sp-status { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border: 1px solid var(--line-strong); border-radius: 4px; font-size: var(--text-xs); color: var(--fg-2); }
   .sp-nav { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xl) 0 0; padding: var(--space-md) 0 0; border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
     .sp h1 { font-size: var(--text-2xl); }
@@ -98,24 +104,61 @@ ${claims}
 ${rows}
       </tbody>
     </table>
-    <h2>Security contact</h2>
-    <p>Email: ${h(F.CONTACT.email)}</p>`;
+    <h2>Report a security problem</h2>
+    <p>Security contact: ${h(F.CONTACT.email)}. The <a href="disclosure.html">disclosure page</a> says what to include and what we promise.</p>`;
   return frame({
     title: `${PRODUCT} · Security`,
     description: `How ${PRODUCT} protects your portal and your investors’ information.`,
     body,
-    nav: [['portal.html', 'Create your portal']]
+    nav: [
+      ['disclosure.html', 'Report a security problem'],
+      ['portal.html', 'Create your portal']
+    ]
+  });
+}
+
+/** disclosure.html from the facts (15-RESEARCH 6.3). */
+export function disclosurePage(F) {
+  const parts = F.DISCLOSURE.map((d) => {
+    const status = d.status ? ` <span class="sp-status">${h(d.status)}</span>` : '';
+    const text = d.text ? `\n    <p>${h(d.text)}${status}</p>` : '';
+    const contact = d.id === 'how' ? `\n    <p>Security contact: ${h(F.CONTACT.email)}</p>` : '';
+    const items = d.items ? `\n    <ul>${d.items.map((x) => `<li>${h(x)}</li>`).join('')}</ul>` : '';
+    return `    <h2>${h(d.title)}</h2>${d.id === 'how' ? contact + text : text}${items}`;
+  }).join('\n');
+  const body = `    <h1>Report a security problem</h1>
+    <p class="sp-lead">If you find a security problem in ${h(PRODUCT)}, please tell us. This page says how, and what we promise in return.</p>
+${parts}`;
+  return frame({
+    title: `${PRODUCT} · Report a security problem`,
+    description: `How to report a security problem in ${PRODUCT}, and what we promise in return.`,
+    body,
+    nav: [
+      ['security.html', 'Security'],
+      ['portal.html', 'Create your portal']
+    ]
   });
 }
 
 /** Every page this tool writes: file name -> text. */
 export function buildPages(F) {
-  return { 'security.html': securityPage(F) };
+  return { 'security.html': securityPage(F), 'disclosure.html': disclosurePage(F) };
 }
 
 function main(argv) {
   const opt = (name) => (argv.indexOf(name) >= 0 ? String(argv[argv.indexOf(name) + 1] || '') : '');
   const root = resolve(opt('--root') || CHECKOUT);
+  if (argv.includes('--txt')) {
+    const body = buildSecurityTxt({ contact: opt('--contact'), expires: opt('--expires'), publicUrl: opt('--url') });
+    if (!body) {
+      console.log('REFUSED: give --contact (mailto: or https:), --expires (a future ISO date) and --url (the https address); nothing written');
+      return 1;
+    }
+    mkdirSync(join(root, '.well-known'), { recursive: true });
+    writeFileSync(join(root, '.well-known/security.txt'), body);
+    console.log('wrote .well-known/security.txt');
+    return 0;
+  }
   const factsFile = resolve(opt('--facts') || join(CHECKOUT, 'assets/js/security-facts.js'));
   delete require.cache[factsFile];
   const F = require(factsFile);

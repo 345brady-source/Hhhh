@@ -25,6 +25,48 @@
       audience: 'sponsor',
       text: 'Everyone who uses the console signs in with a password and a code from an authenticator app.',
       evidence: ['server/test/auth-twostep.test.mjs::side doors', 'server/test/auth-twostep.test.mjs::set up and sign in', 'server/test/auth-reset.test.mjs::two-step not skipped']
+    },
+    {
+      id: 'investor-twostep',
+      audience: 'both',
+      text: 'Investors can turn on two-step sign-in: a code from an authenticator app after the password.',
+      evidence: ['server/test/auth-twostep.test.mjs::investors', '.planning/phases/15-security/checks/investor-signin.js:two-step']
+    },
+    {
+      id: 'roles',
+      audience: 'both',
+      text: 'Each person has their own sign-in and a role, and the server checks the role on every request.',
+      evidence: ['server/test/roles.test.mjs::walk', 'server/test/roles.test.mjs::each role', 'server/test/workspace-investor.test.mjs::nobody else']
+    },
+    {
+      id: 'encryption',
+      audience: 'both',
+      text: 'Investors’ bank account and taxpayer numbers are encrypted at rest (AES-256-GCM), and the key is kept apart from the data.',
+      evidence: ['server/test/workspace.test.mjs::tracer', 'server/test/invitations.test.mjs::encryption at rest', 'server/test/workspace.test.mjs::minimization', 'server/test/backup.test.mjs::keys apart']
+    },
+    {
+      id: 'change-log',
+      audience: 'both',
+      text: 'Every change is written to a change log that shows any later alteration.',
+      evidence: ['server/test/auditlog.test.mjs::chain', 'server/test/auditlog.test.mjs::tamper', 'server/test/workspace.test.mjs::log only grows']
+    },
+    {
+      id: 'retention',
+      audience: 'both',
+      text: 'How long each kind of record is kept is set out below.',
+      evidence: ['server/test/invitations.test.mjs::automatic purge', 'server/test/auth.test.mjs::timeouts', 'server/test/workspace.test.mjs::versions', 'server/test/closing.test.mjs::purge']
+    },
+    {
+      id: 'no-email',
+      audience: 'both',
+      text: 'We never send taxpayer numbers, bank numbers or passwords by email.',
+      evidence: ['server/test/emails-security.test.mjs::guard', 'server/test/emails-guard.test.mjs::no sensitive data in any render']
+    },
+    {
+      id: 'report',
+      audience: 'sponsor',
+      text: 'Anyone can report a security problem to us. The disclosure page says how, and what we promise in return.',
+      evidence: ['server/test/pages.test.mjs::security.txt', '.planning/phases/15-security/checks/pages.js:txt']
     }
   ];
 
@@ -122,8 +164,55 @@
     }
   ];
 
+  /** The disclosure page (15-RESEARCH 6.3): seven parts. Each part has text and/or items. */
+  const DISCLOSURE = [
+    {
+      id: 'scope',
+      title: 'What to report',
+      text: 'Security problems in the portal’s pages, its server, and anything listed in our security.txt file.'
+    },
+    {
+      id: 'how',
+      title: 'How to report',
+      text: 'Email our security contact. Please include:',
+      items: ['the steps that show the problem;', 'what you were able to reach or change;', 'how we can reach you.']
+    },
+    {
+      id: 'promise',
+      title: 'What we promise',
+      text: 'This is our own promise to anyone who reports a problem:',
+      items: ['an answer within 3 business days;', 'updates until the problem is fixed;', 'credit for the report, if you ask for it.']
+    },
+    {
+      id: 'rules',
+      title: 'Rules for researchers',
+      items: [
+        'Test only with accounts you own.',
+        'Stop and report as soon as you reach someone else’s data. Do not keep, share or change it.',
+        'No denial of service, social engineering, spam or physical tests.',
+        'Give us 90 days before you publish anything about the problem.'
+      ]
+    },
+    {
+      id: 'good-faith',
+      title: 'Research in good faith',
+      text: 'We will not take legal action against research done in good faith within these rules.',
+      status: 'To be confirmed with counsel'
+    },
+    {
+      id: 'out-of-scope',
+      title: 'Not in scope',
+      items: ['missing headers with no shown effect;', 'script injection that affects only yourself;', 'reports from automated scanners with no proof;', 'services run by other companies.']
+    },
+    {
+      id: 'no-reward',
+      title: 'No reward money',
+      text: 'We do not pay for reports. We will thank you, and credit you if you ask.'
+    }
+  ];
+
   /** The security contact and the portal's domain: owner inputs, given at plan 15-11 (C-13). */
   const CONTACT = { email: 'To be confirmed', domain: 'To be confirmed' };
 
-  return { CLAIMS, LATER, RETENTION, CONTACT };
+  return { CLAIMS, LATER, RETENTION, DISCLOSURE, CONTACT };
 });

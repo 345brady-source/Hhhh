@@ -74,7 +74,7 @@
             </form>
           </div>
         </main>
-        <footer class="sd-foot">Your investors see only your firm’s brand. Prefer Carrow &amp; Vale to run your portal for you? Ask about the managed service.</footer>
+        <footer class="sd-foot">Your investors see only your firm’s brand. Prefer Carrow &amp; Vale to run your portal for you? Ask about the managed service.<br><a href="security.html">Security</a> · <a href="disclosure.html">Report a security problem</a></footer>
       </div>`;
     },
     after() {

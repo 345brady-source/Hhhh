@@ -67,7 +67,9 @@ function evidenceProblem(ev) {
   if (c) {
     const file = path.join(ROOT, c[1]);
     if (!fs.existsSync(file)) return `${ev}: no file ${c[1]}`;
-    const declares = new RegExp(`(^|[\\s{,])(['"]?)${c[2]}\\2\\s*:\\s*(async\\s*)?\\(`, 'm').test(fs.readFileSync(file, 'utf8'));
+    // a part is a key of the object the check gives runParts: 'name': fn, name: async (...) => or the shorthand { name }
+    const src = fs.readFileSync(file, 'utf8');
+    const declares = /\bLib\.runParts\(|\brunParts\(/.test(src) && (new RegExp(`(^|[\\s{,])(['"]?)${c[2]}\\2\\s*:`, 'm').test(src) || new RegExp(`[{,]\\s*${c[2]}\\s*[,}]`).test(src));
     return declares ? '' : `${ev}: ${c[1]} declares no part ${c[2]}`;
   }
   return `${ev}: neither server/test/<file>.test.mjs::<test> nor .planning/phases/<phase>/checks/<file>.js:<part>`;

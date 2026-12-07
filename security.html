@@ -24,6 +24,7 @@
   .sp-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--surface); }
   .sp-table th, .sp-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--line); }
   .sp-table th { color: var(--fg-3); font-weight: 600; }
+  .sp-status { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border: 1px solid var(--line-strong); border-radius: 4px; font-size: var(--text-xs); color: var(--fg-2); }
   .sp-nav { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xl) 0 0; padding: var(--space-md) 0 0; border-top: 1px solid var(--line); }
   @media (max-width: 640px) {
     .sp h1 { font-size: var(--text-2xl); }
@@ -42,6 +43,13 @@
     <h2>What we do</h2>
     <ul class="sp-claims">
       <li><p class="sp-claim">Everyone who uses the console signs in with a password and a code from an authenticator app.</p><p class="sp-ev">Proved by: server test auth-twostep, “side doors”; server test auth-twostep, “set up and sign in”; server test auth-reset, “two-step not skipped”.</p></li>
+      <li><p class="sp-claim">Investors can turn on two-step sign-in: a code from an authenticator app after the password.</p><p class="sp-ev">Proved by: server test auth-twostep, “investors”; check investor-signin, part “two-step”.</p></li>
+      <li><p class="sp-claim">Each person has their own sign-in and a role, and the server checks the role on every request.</p><p class="sp-ev">Proved by: server test roles, “walk”; server test roles, “each role”; server test workspace-investor, “nobody else”.</p></li>
+      <li><p class="sp-claim">Investors’ bank account and taxpayer numbers are encrypted at rest (AES-256-GCM), and the key is kept apart from the data.</p><p class="sp-ev">Proved by: server test workspace, “tracer”; server test invitations, “encryption at rest”; server test workspace, “minimization”; server test backup, “keys apart”.</p></li>
+      <li><p class="sp-claim">Every change is written to a change log that shows any later alteration.</p><p class="sp-ev">Proved by: server test auditlog, “chain”; server test auditlog, “tamper”; server test workspace, “log only grows”.</p></li>
+      <li><p class="sp-claim">How long each kind of record is kept is set out below.</p><p class="sp-ev">Proved by: server test invitations, “automatic purge”; server test auth, “timeouts”; server test workspace, “versions”; server test closing, “purge”.</p></li>
+      <li><p class="sp-claim">We never send taxpayer numbers, bank numbers or passwords by email.</p><p class="sp-ev">Proved by: server test emails-security, “guard”; server test emails-guard, “no sensitive data in any render”.</p></li>
+      <li><p class="sp-claim">Anyone can report a security problem to us. The disclosure page says how, and what we promise in return.</p><p class="sp-ev">Proved by: server test pages, “security.txt”; check pages, part “txt”.</p></li>
     </ul>
     <h2>How long records are kept</h2>
     <table class="sp-table">
@@ -58,9 +66,9 @@
         <tr><td data-label="Record">A closed portal</td><td data-label="Kept">30 days, to change one’s mind, with an export</td><td data-label="Then">Deleted. Backups age out within 12 months.</td><td data-label="Setting">Fixed</td></tr>
       </tbody>
     </table>
-    <h2>Security contact</h2>
-    <p>Email: To be confirmed</p>
-    <nav class="sp-nav" aria-label="More"><a href="portal.html">Create your portal</a></nav>
+    <h2>Report a security problem</h2>
+    <p>Security contact: To be confirmed. The <a href="disclosure.html">disclosure page</a> says what to include and what we promise.</p>
+    <nav class="sp-nav" aria-label="More"><a href="disclosure.html">Report a security problem</a><a href="portal.html">Create your portal</a></nav>
   </main>
 </body>
 </html>
