@@ -1,5 +1,5 @@
 // gate: browser
-// last "ACH FLOW: PASS (parts run: 5)"
+// last "ACH FLOW: PASS (parts run: 10)"
 // One file per payment on screen (plan 16-02: F-7, F-4's console part, F-6, F-8's record; C-02, C-05; phase 15 C-10), the
 // way the owner sees it: the portal inside a sandboxed iframe that refuses every connection (phase 10's lib10), at
 // 390x844 with touch and at 1280x800, on the Kestrel Bay sample with the page's clock on 19 November 2026 (a Thursday).
@@ -15,6 +15,17 @@
 //   team-phone       a team member: Generate works, the preview shows accounts by their last four, no Download, Copy or
 //                    Build again, and the actions refuse with the admin sentence
 //   managed-desktop  index.html as Carrow & Vale staff: Download records the file and the History shows the record
+// Plan 16-09 (AC-02..AC-05, AC-07, AC-12, AC-14 on screen):
+//   held-phone       a new account (never-issued numbers) is held from the draft's file with the pre-note reason; the
+//                    ACH origination page's Pre-notes panel builds its $0 pre-note file (read by the independent reader),
+//                    Download records it and the account can be paid three banking days later; on that day it is paid
+//   fields-desktop   Balanced files with a bad settlement routing: Incomplete, Generate waits; an offering's Company ID of
+//                    9 characters shows its error; the description PAYROLL shows its error and Generate waits; a same-day
+//                    file with one payment above the same-day limit shows the amber line and may be downloaded
+//   setting-phone    the pre-note setting turned off (logged): a new account is paid; turned on again it is held
+//   wire-desktop     a wire payee reads "International wire ••NNNN" and is held with "see Wires"
+//   hook-phone       a stand-in NS.achUI draws its blocks after the History; one that throws leaves the page whole
+//   managed-desktop2 index.html: no Pre-notes panel, no held list, no hook; the file is built as before
 // Every part: no request left the frame, no vendor name or forbidden word on screen (lib10.leak), no full bank account
 // number on the page (for a person who may release the file, outside the file's own records, which they may read), and a
 // way out on screen (lib10.wayOut). No file's text and no full account number is printed by this check.
@@ -245,6 +256,54 @@ const filePays = (fr) => fr.evaluate(() => {
   const f = window.CVPortal.state.ui.dist && window.CVPortal.state.ui.dist.file;
   return f ? f.paid.map((e) => e.id) : null;
 });
+
+/** An IBAN made by the check: 'ZZ' (no country has it), its mod 97 check digits, then the body (as payees.js makes it). */
+function makeIban(body) {
+  const num = (x) => x.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  const mod = (x) => x.split('').reduce((a, d) => (a * 10 + Number(d)) % 97, 0);
+  return 'ZZ' + String(98 - mod(num(body + 'ZZ00'))).padStart(2, '0') + body;
+}
+const IBAN = makeIban('CHKB9912345678904417');
+/** An investor made a wire payee (16-07's shape), through the page; saved. */
+const wirePayee = (fr, id) =>
+  fr.evaluate(
+    ({ id, iban }) => {
+      const NS = window.CVPortal;
+      const inv = NS.state.ws.investors.find((i) => i.id === id);
+      inv.payment = { method: 'wire', bank: null, wire: { beneficiary: inv.title, address: '1 Check Street, Testville', bankName: 'Check Test Bank', country: 'Germany', bic: 'ZZBKZZ22', iban, account: '', intermediary: null, at: '2026-11-01T15:00:00.000Z' } };
+      NS.app.save(true);
+      return NS.achRecord.checkOf(NS.state.ws, inv).state;
+    },
+    { id, iban: IBAN }
+  );
+/** The reason beside Generate NACHA file and whether Generate is open. */
+const genState = (fr) =>
+  fr.evaluate(() => {
+    const b = document.querySelector('[data-action=nacha-build]');
+    const bar = b && b.parentElement;
+    const hint = bar && bar.querySelector(':scope > .cs-hint');
+    return { open: !!b && !b.disabled, why: hint ? hint.innerText.trim() : '' };
+  });
+/** The error under a field ('' when none). */
+const fieldError = (fr, id) =>
+  fr.evaluate((id) => {
+    const el = document.getElementById(id);
+    const f = el && el.closest('.cs-field');
+    const e = f && f.querySelector('.cs-error');
+    return e ? e.innerText.trim() : '';
+  }, id);
+const flagText = (fr) => fr.evaluate(() => ((document.querySelector('.cs-head .cs-flag') || {}).innerText || '').trim());
+/** The investors and cents a managed file pays by the rule before 16-09: every ACH payee of the draft with an amount. */
+const plainPays = (fr) =>
+  fr.evaluate(() => {
+    const NS = window.CVPortal;
+    const d = NS.state.ui.dist;
+    const total = Math.round(Number(String(d.total).replace(/[$,\s]/g, '')) * 100);
+    return NS.data
+      .allocate(NS.state.ws, { id: 'draft', offeringId: d.offeringId, date: d.date, total })
+      .filter((a) => a.amount > 0 && a.cents > 0 && a.investor.payment && a.investor.payment.method === 'ach' && a.investor.payment.bank)
+      .map((a) => ({ id: a.investor.id, cents: a.cents }));
+  });
 
 const parts = {
   async 'history-phone'({ check, S }) {
@@ -534,9 +593,180 @@ const parts = {
     check('no vendor, model or library name other than the managed firm’s own, and no forbidden word, on screen', hits.length === 0, hits.map((l) => l.trim().slice(0, 160)));
     await T.quiet(check, A, fr);
     await A.context.close();
+  },
+  async 'fields-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    // Balanced files with a settlement routing number that fails
+    await go(fr, 'console-ach', '#ach-balanced');
+    if (!(await fr.evaluate(() => document.getElementById('ach-balanced').checked))) await T.press(fr, '#ach-balanced');
+    await fr.waitForSelector('#ach-offset-routing');
+    await fr.fill('#ach-offset-routing', '123');
+    await fr.waitForTimeout(300);
+    const f1 = await flagText(fr);
+    check('Balanced files with settlement routing "123": ACH origination reads "Incomplete"', f1 === 'Incomplete', f1);
+    await fillDraft(fr, '5000.00', NEXT);
+    const g1 = await genState(fr);
+    check('Generate NACHA file waits with "Complete ACH origination first."', !g1.open && g1.why === 'Complete ACH origination first.', g1);
+    await go(fr, 'console-ach', '#ach-balanced');
+    await T.press(fr, '#ach-balanced');
+    await fr.waitForTimeout(300);
+    const f2 = await flagText(fr);
+    check('Balanced files off again: "Ready to generate files"', f2 === 'Ready to generate files', f2);
+    // an offering's Company ID of 9 characters
+    await go(fr, 'console-offering-kb-fund-ii', '#of-achOverride-companyId');
+    await fr.fill('#of-achOverride-companyId', '123456789');
+    await fr.waitForTimeout(300);
+    const e1 = await fieldError(fr, 'of-achOverride-companyId');
+    check('Company ID "123456789" shows "Use exactly 10 characters, or leave it blank."', e1 === 'Use exactly 10 characters, or leave it blank.', e1);
+    await fr.fill('#of-achOverride-companyId', '');
+    await fr.waitForTimeout(300);
+    const e2 = await fieldError(fr, 'of-achOverride-companyId');
+    check('blank again: no error', e2 === '', e2);
+    // a reserved bank statement description
+    await fillDraft(fr, '5000.00', NEXT);
+    await fr.fill('#ds-desc', 'PAYROLL');
+    await fr.waitForTimeout(300);
+    const e3 = await fieldError(fr, 'ds-desc');
+    const g2 = await genState(fr);
+    check('the description "PAYROLL" shows "This word is kept by the ACH rules for other payments."', e3 === 'This word is kept by the ACH rules for other payments.', e3);
+    check('and Generate waits with "Choose another bank statement description."', !g2.open && g2.why === 'Choose another bank statement description.', g2);
+    await fr.evaluate(() => (window.CVPortal.state.ui.dist = null));
+    // a same-day file with one payment above the same-day limit: amber, not held
+    await fillDraft(fr, '20000000.00', TODAY);
+    await generate(fr);
+    const s = await section(fr);
+    check('a same-day file with a payment above the same-day limit shows the amber line', s.amber >= 2 && /above the same-day limit/.test(s.text) && s.red === 0, { amber: s.amber, red: s.red });
+    check('and Download and Copy stay open', s.download === 'enabled' && s.copy === 'enabled', s);
+    await finish(check, A, fr, false);
+  },
+
+  async 'setting-phone'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    await go(fr, 'console-ach', '#ach-prenotes');
+    const p0 = await prePanel(fr);
+    check('"Check new bank accounts with a $0 pre-note before paying them" is on by default', !!p0 && p0.box === 'on' && p0.text.indexOf('Check new bank accounts with a $0 pre-note before paying them') >= 0, p0 && p0.box);
+    const before = await logs(fr);
+    await T.press(fr, '#ach-prenotes input[data-bind="ach:prenotes"]');
+    await fr.waitForTimeout(300);
+    const p1 = await prePanel(fr);
+    const after = await logs(fr);
+    const added = after.audit.slice(before.audit.length);
+    check('turned off, the change log has "ACH settings updated" for it', !!p1 && p1.box === 'off' && added.some((e) => e.action === 'ACH settings updated' && /prenotes/.test(e.detail)), added);
+    await newAccount(fr, NEW_INV, 43);
+    await fillDraft(fr, '10000.00', NEXT);
+    const h1 = await heldList(fr);
+    await generate(fr);
+    const pays = await filePays(fr);
+    check('with pre-notes off a new account is in the file and nothing is held', !h1 && !!pays && pays.indexOf(NEW_INV) >= 0, { h1, pays: pays && pays.length });
+    await go(fr, 'console-ach', '#ach-prenotes');
+    await T.press(fr, '#ach-prenotes input[data-bind="ach:prenotes"]');
+    await fr.waitForTimeout(300);
+    const p2 = await prePanel(fr);
+    check('turned on again, the account waits for a pre-note', !!p2 && p2.box === 'on' && p2.text.indexOf('1 account waits for a pre-note.') >= 0, p2 && p2.text.slice(0, 200));
+    await fr.evaluate(() => (window.CVPortal.state.ui.dist = null));
+    await fillDraft(fr, '10000.00', NEXT);
+    const h2 = await heldList(fr);
+    check('and it is held from the file again', !!h2 && h2.items.length === 1 && h2.items[0].indexOf(`(${NEW_INV})`) >= 0, h2);
+    await finish(check, A, fr, false);
+  },
+
+  async 'wire-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const st = await wirePayee(fr, NEW_INV);
+    check('the investor is a wire payee', st === 'wire', st);
+    await fillDraft(fr, '10000.00', NEXT);
+    const row = await fr.evaluate((id) => {
+      const tr = Array.from(document.querySelectorAll('#ds-alloc tbody tr')).find((r) => r.innerText.indexOf(id) >= 0);
+      return tr ? tr.innerText.replace(/\s+/g, ' ').trim() : '';
+    }, NEW_INV);
+    check(`the allocation table reads "International wire ••${IBAN.slice(-4)}"`, row.indexOf(`International wire ••${IBAN.slice(-4)}`) >= 0, row);
+    const h = await heldList(fr);
+    check('it is held from the file with "Paid by international wire: see "Wires"."', !!h && h.items.length === 1 && h.items[0].indexOf(`(${NEW_INV})`) >= 0 && h.items[0].indexOf('Paid by international wire: see "Wires".') >= 0, h);
+    await generate(fr);
+    const pays = await filePays(fr);
+    check('and it has no entry in the file', !!pays && pays.length > 0 && pays.indexOf(NEW_INV) < 0, pays && pays.length);
+    const iban = await fr.evaluate((x) => document.body.innerText.indexOf(x) >= 0, IBAN);
+    check('the IBAN is not on the page', !iban);
+    await finish(check, A, fr, false);
+  },
+
+  async 'hook-phone'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      window.__achAfter = 0;
+      NS.achUI = {
+        blocks: (w, ctx) => `<section class="cs-panel" id="achui-stand"><p>Stand-in block for ${ctx.offeringId}</p></section>`,
+        after: () => (window.__achAfter += 1)
+      };
+    });
+    await go(fr, 'console-distributions', '#achui-stand');
+    const at = await fr.evaluate(() => {
+      const hist = Array.from(document.querySelectorAll('.cs-panel h2')).find((x) => x.innerText.trim() === 'History');
+      const b = document.getElementById('achui-stand');
+      return { after: !!hist && !!b && !!(hist.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING), text: b ? b.innerText.trim() : '', ran: window.__achAfter, off: window.CVPortal.state.ui.dist && window.CVPortal.state.ui.dist.offeringId };
+    });
+    check('the stand-in blocks are drawn after the History with the draft’s offering', at.after && at.text === `Stand-in block for ${at.off}`, at);
+    check('and its after() ran', at.ran >= 1, at.ran);
+    await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      NS.achUI.blocks = () => {
+        throw new Error('stand-in fault');
+      };
+      NS.achUI.after = () => {
+        throw new Error('stand-in fault');
+      };
+      NS.app.render();
+    });
+    await fr.waitForTimeout(400);
+    const pg = await fr.evaluate(() => ({ page: !!document.querySelector('[data-action=dist-record]') && !!Array.from(document.querySelectorAll('.cs-panel h2')).find((x) => x.innerText.trim() === 'History'), block: !!document.getElementById('achui-stand'), dlg: !!document.querySelector('dialog[open], #dlg[open]') }));
+    check('with blocks that throw the page still draws, without the block and with no error dialog', pg.page && !pg.block && !pg.dlg, pg);
+    await fr.evaluate(() => delete window.CVPortal.achUI);
+    await finish(check, A, fr, false);
+  },
+
+  async 'managed-desktop2'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { page: 'index.html', clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'staff' });
+    await fr.evaluate(() => (window.CVPortal.achUI = { blocks: () => '<section class="cs-panel" id="achui-stand"><p>Stand-in block</p></section>' }));
+    await go(fr, 'console-ach', '.cs-head');
+    const ach = await fr.evaluate(() => ({ panel: !!document.getElementById('ach-prenotes'), words: /pre-note/i.test(document.body.innerText) }));
+    check('ACH origination: no Pre-notes panel and no pre-note words', !ach.panel && !ach.words, ach);
+    await fillDraft(fr, '10000.00', NEXT);
+    await generate(fr);
+    const want = await plainPays(fr);
+    const got = await fr.evaluate(() => {
+      const f = window.CVPortal.state.ui.dist.file;
+      return { paid: f.paid, credit: f.totals.credit, excluded: f.excluded.length };
+    });
+    check('the file is built as before: the same entries and totals', want.length > 0 && JSON.stringify(got.paid) === JSON.stringify(want) && got.credit === want.reduce((a, x) => a + x.cents, 0) && got.excluded === 0, { want: want.length, got: got.paid.length, excluded: got.excluded });
+    // a new account and a wire payee: no held list, no wire words, no hook
+    await newAccount(fr, NEW_INV, 44);
+    await wirePayee(fr, 'KBC-1009');
+    await fr.evaluate(() => (window.CVPortal.state.ui.dist = null));
+    await fillDraft(fr, '10000.00', NEXT);
+    await generate(fr);
+    const pg = await fr.evaluate(() => ({ held: !!document.getElementById('ds-held'), wire: /International wire|see "Wires"|pre-note/i.test(document.body.innerText), hook: !!document.getElementById('achui-stand'), paid: window.CVPortal.state.ui.dist.file.paid.map((e) => e.id) }));
+    check('Distributions: no held list, no wire or pre-note words, no hook block', !pg.held && !pg.wire && !pg.hook, pg);
+    check('the new account is paid (pre-notes are self-serve only)', pg.paid.indexOf(NEW_INV) >= 0, pg.paid.length);
+    await noAccounts(check, fr, false, 'at the end');
+    await T.wayOut(check, fr);
+    const text = await fr.evaluate(() => document.body.innerText);
+    const hits = text.split('\n').map((l) => l.replace(/Carrow\s*&\s*Vale/gi, '')).filter((l) => Lib.VENDORS.test(l) || Lib.VENDOR_RE.test(l) || Lib.WORD_RE.test(l));
+    check('no vendor, model or library name other than the managed firm’s own, and no forbidden word, on screen', hits.length === 0, hits.map((l) => l.trim().slice(0, 160)));
+    await T.quiet(check, A, fr);
+    await A.context.close();
   }
 };
-
 // What a failed check prints never holds a long number from the page (a company ID, a trace, an account): runs of nine or
 // more digits are cut to their last four.
 const scrub = (x) => (x === undefined ? x : (typeof x === 'string' ? x : JSON.stringify(x)).replace(/\d{9,}/g, (m) => '…' + m.slice(-4)));
