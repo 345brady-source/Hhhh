@@ -34,8 +34,8 @@
 //            setting present, choice rows bordered (--color-edge), 44px or taller, --radius-inner, the selected one ringed
 //            in --brand-fill; sign-in: the form in one panel (the only one), the plate at its right on the desktop; the
 //            tax document link (#taxdoc-<token>) and the co-investor link (#co-<token>), no server: the message a panel;
-//            sign-in, taxdoc and co: words and actions equal the base tree's (lib18.record, screens18.compare with no
-//            rule). index.html: subscribe-<id> (the first offering set to raising, as SAME SCREENS does): terms,
+//            sign-in, taxdoc and co: words and actions equal the base tree's (lib18.record, screens18.compare with rule
+//            C2 only: 18-09 moved the footer Help into the header as Ask me anything; nothing else may differ). index.html: subscribe-<id> (the first offering set to raising, as SAME SCREENS does): terms,
 //            documents and the form each a panel; fields 40px (44px on the phone) with 16px text; labels 14px 600.
 //            Phone: the document 390px wide. Screenshots also at 768x1024 (Home, Investments, Distributions, Documents,
 //            Account, sign-in; not measured)
@@ -786,7 +786,7 @@ async function pagesPart(check, S, size) {
       if (m.msg) check(`${at}: the message is a panel (.ivf-msg)`, m.msg.panel, m.msg);
       if (WORDS.indexOf(sc) >= 0) {
         const rec = await recordAt(fr, sc, size);
-        const res = X.S18.compare(baseRec[sc], rec, { rules: [] });
+        const res = X.S18.compare(baseRec[sc], rec, { rules: ['C2'] });
         check(`${at}: words and actions equal the base tree's${res.ok ? '' : ` :: ${X.S18.line('pages', sc, res)}`}`, res.ok, res.ok ? null : res.diffs.slice(0, 3));
       }
       if (size === 'phone') check(`${at}: the document is 390px wide`, m.sw === 390, m.sw);

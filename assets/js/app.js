@@ -435,6 +435,12 @@
   function can(what, role) {
     role = role || state.role;
     if (role === 'investor') return what === 'portal';
+    // Self-serve (plan 15-08, SE-06): the five roles of roles.js; 'console' is its 'view', every other word its permission.
+    if (E.diy && NS.roles) {
+      if (what === 'clients') return false;
+      if (what === 'portal') return true;
+      return NS.roles.allows(role, what === 'console' ? 'view' : what);
+    }
     if (what === 'configure') return role === E.owner;
     if (what === 'clients') return E.managed && role === E.owner;
     return what === 'portal' || what === 'console' || what === 'operate';
@@ -447,10 +453,147 @@
     if (v && v.standalone) return true;
     if (state.role === 'investor') return modeOf(key) === 'portal';
     if (key === 'console-new-client') return can('clients');
+    // Self-serve: a console page by roles.js's page table; the investor preview shows investors' details ('personal').
+    if (E.diy && NS.roles) return modeOf(key) === 'console' ? NS.roles.pageAccess(state.role, key) !== 'hidden' : NS.roles.allows(state.role, 'personal');
     if (OWNER_ONLY.indexOf(key) >= 0) return can('configure');
     return true;
   }
   const homeFor = (role) => (role === 'investor' ? 'overview' : 'console');
+
+  /* ---------- The self-serve console by role (plan 15-08, SE-06) ----------
+   * Every action, form and change goes through the one dispatcher below (boot), so the rule is here and nowhere else: a
+   * key on READ_ONLY_SAFE only looks (navigate, filter, open, view, download a document or report, close a dialog, the demo
+   * controls, Help, sign-in and one's own security); a key in ACTION_PERMISSION needs that permission; any other key needs
+   * 'operate', and on a page the role only reads it is refused (fail closed: a module added later is guarded by default).
+   * A refused control is disabled with the table's sentence; reached anyway, it shows the sentence and does not run.
+   * The managed edition never runs any of this. The server refuses the same (15-05).
+   */
+  const READ_ONLY_SAFE = Object.freeze([
+    // actions
+    'close-dialog', 'nav-toggle', 'diy-start-over', 'help-open',
+    'signin-firm', 'signin-restart', 'signin-copy-key', 'signin-codes-download', 'signin-codes-copy', 'signin-codes-done', 'signin-out', 'signin-code-mode', 'session-reload',
+    'open-doc', 'doc-download', 'up-download', 'toggle-pays', 'dist-all', 'inv-filter', 'invite-tab', 'hist-all', 'nacha-line', 'prenote-line',
+    'rep-tab', 'rep-csv', 'call-back', 'call-open', 'req-tab', 'kyc-tab', 'kyc-open', 'aud-tab', 'aud-zip', 'aud-csv', 'bk-more',
+    'es-tab', 'es-preview', 'es-dl-signed', 'es-dl-cert', 'es-dl-orig', 'es-open-doc', 'es-open-mine', 'es-sign-exit',
+    'sf-zoom', 'sf-doc-zoom', 'fe-zoom-in', 'fe-zoom-out', 'fe-prev', 'fe-next', 'fe-props-close',
+    'eml-show', 'fl-open', 'fl-form-close', 'bs-form-close', 'ea-form-close', 'tx-view', 'tx-row-close',
+    'rb-back', 'rb-pdf', 'rb-pdf-close', 'rb-dl-pdf', 'rb-dl-xlsx', 'ye-view', 'ye-dl', 'rd-open', 'rd-dl', 'wh-add-close',
+    'msg-open', 'msg-open-bc', 'msg-back', 'msg-filter', 'msg-file-dl', 'inv8-filter', 'inv8-bell', 'inv8-ntf-filter',
+    // changes
+    'client', 'demo-sponsor', 'demo-role', 'viewer', 'dist-year', 'dist-off', 'doc-off', 'doc-cat', 'bk-fund', 'txw-fund', 'txw-year',
+    't99-fund', 't99-year', 'eml-who', 'msg-q', 'fe-zoom', 'fe-page', 'appearance-pref',
+    // bound controls that only choose what a report shows
+    'bind:rep', 'bind:con', 'bind:aud', 'bind:ye',
+    // forms
+    'signin', 'signin-setup', 'signin-code', 'reset-request', 'reset-confirm', 'accept', 'help-ask'
+  ]);
+  /** Keys that need one permission of roles.js (data-bind controls as 'bind:<scope>' or 'bind:<scope>:<path>'). */
+  const ACTION_PERMISSION = Object.freeze(
+    Object.assign(
+      {},
+      // pay: build, download, copy or record a payment file; change or correct an investor's bank account (C-10)
+      ...['nacha-build', 'nacha-download', 'nacha-copy', 'nacha-again', 'nacha-again-go', 'dist-record', 'prenote-build', 'prenote-download', 'prenote-copy',
+        'ar-repay-check', 'ar-repay-wire', 'ar-repay-go', 'ar-repay-ach', 'ar-repay-download', 'ar-repay-copy', 'ar-noc-ok', 'update-bank'].map((k) => ({ [k]: 'pay' })),
+      // spend: a filing order, a verification package on an invitation
+      ...['bs-order', 'bs-renew', 'fd-signoff', 'flr-send', 'bind:inv8:package', 'bind:inv8b:package'].map((k) => ({ [k]: 'spend' })),
+      // configure: offerings, intake, brand, integrations, ACH origination, email sending, e-sign templates, the AML program
+      ...['off-add', 'off-del', 'term-add', 'term-defaults', 'term-del', 'term-move', 'struct-edit', 'setup-remove', 'setup-restore', 'mark', 'preset', 'hero-remove', 'cfg-copy', 'cfg-reset',
+        'logo-file', 'hero-file', 'diy-logo', 'ms-setup', 'ms-from', 'aml-add', 'aml-remove', 'aml-save', 'wh-reporting',
+        'es-save-tpl', 'es-tpl-del', 'es-tpl-del-yes', 'es-agreement', 'es-agreement-new', 'es-agreement-edit', 'es-agreement-save', 'es-agreement-remove', 'es-agreement-remove-yes',
+        'bind:off', 'bind:tenant', 'bind:ach', 'bind:ik', 'bind:ikt', 'bind:ika'].map((k) => ({ [k]: 'configure' })),
+      // team: invite, remove, change a role
+      ...['team-invite', 'team-resend', 'team-remove', 'team-role', 'join-link', 'join-copy', 'bind:team'].map((k) => ({ [k]: 'team' })),
+      // account: billing's card
+      ...['pkg-card', 'pkg-card-remove', 'pkg-card-remove-confirm'].map((k) => ({ [k]: 'account' })),
+      // personal (reads): an investor's record, contact list and evidence, and the investor's own portal
+      ...['co-record', 'view-as', 'off-preview', 'kyc-evidence', 'con-csv', 'con-emails'].map((k) => ({ [k]: 'personal' }))
+    )
+  );
+  /** Permissions that only read: a key needing one of these is allowed on a page the role only reads. */
+  const READS = ['view', 'personal', 'audit', 'reports'];
+  const READ_LINE = 'You can look at this page but not change it.';
+  const roleGuarded = () => E.diy && !!NS.roles && state.role !== 'investor' && !(NS.views[state.route] && NS.views[state.route].standalone);
+  /** 'act' | 'read': what the current role does on a page (the current one when no key is given). */
+  function pageMode(key) {
+    key = key || state.route;
+    if (!E.diy || !NS.roles || state.role === 'investor' || (NS.views[key] && NS.views[key].standalone)) return 'act';
+    if (modeOf(key) === 'console') return NS.roles.pageAccess(state.role, key) === 'read' ? 'read' : 'act';
+    return NS.roles.allows(state.role, 'operate') ? 'act' : 'read';
+  }
+  /** The permission a key is refused for on the current page, or '' when the current role may use it. */
+  function refusalOf(key, need) {
+    if (!roleGuarded()) return '';
+    const R = NS.roles;
+    const role = state.role;
+    const p = need || ACTION_PERMISSION[key] || '';
+    if (p && READS.indexOf(p) >= 0) return R.allows(role, p) ? '' : p;
+    if (READ_ONLY_SAFE.indexOf(key) >= 0) return '';
+    if (!R.allows(role, 'operate')) return 'operate';
+    if (pageMode() === 'read') return p && R.allows(role, p) ? '' : p || 'configure';
+    return p && !R.allows(role, p) ? p : '';
+  }
+  /** Refuses the key with the table's sentence; true when refused (the handler must not run). */
+  function refused(key, e, need) {
+    const p = refusalOf(key, need);
+    if (!p) return false;
+    if (e && e.preventDefault) e.preventDefault();
+    NS.ui.toast(NS.roles.REFUSALS[p]);
+    return true;
+  }
+  /** A bound control's key and the permission named for its scope or path. */
+  const bindKey = (el) => {
+    const spec = el.getAttribute('data-bind') || '';
+    const i = spec.indexOf(':');
+    const scope = spec.slice(0, i);
+    return { key: 'bind:' + scope, need: ACTION_PERMISSION['bind:' + spec] || ACTION_PERMISSION['bind:' + scope] || '' };
+  };
+  function offControl(el, p) {
+    const say = NS.roles.REFUSALS[p];
+    if (/^(BUTTON|INPUT|SELECT|TEXTAREA|FIELDSET)$/.test(el.tagName)) {
+      if (!el.disabled) el.disabled = true;
+    } else {
+      if (el.getAttribute('aria-disabled') !== 'true') el.setAttribute('aria-disabled', 'true');
+      if (el.getAttribute('tabindex') !== '-1') el.setAttribute('tabindex', '-1');
+    }
+    if (el.getAttribute('title') !== say) el.setAttribute('title', say);
+  }
+  /** Disables what the role may not use in the view and the dialog, and puts the read-only line in a read page's head. */
+  function markRefused() {
+    if (!roleGuarded()) return;
+    ['view', 'dlg'].forEach((id) => {
+      const root = document.getElementById(id);
+      if (!root) return;
+      root.querySelectorAll('[data-action],[data-change],[data-input],[data-bind],form[data-form]').forEach((el) => {
+        if (el.tagName === 'FORM') {
+          const p = refusalOf(el.getAttribute('data-form'));
+          if (p) el.querySelectorAll('[type=submit],button:not([type])').forEach((b) => offControl(b, p));
+          return;
+        }
+        const k = el.getAttribute('data-action') || el.getAttribute('data-change') || el.getAttribute('data-input');
+        let p = '';
+        if (k) p = refusalOf(k);
+        else {
+          const b = bindKey(el);
+          p = refusalOf(b.key, b.need);
+        }
+        if (p) offControl(el, p);
+      });
+    });
+    if (pageMode() !== 'read' || modeOf(state.route) !== 'console') return;
+    const main = document.querySelector('#view .cs-main');
+    if (!main || main.querySelector('.cs-read-line')) return;
+    const hd = main.querySelector('.cs-head > div');
+    const line = document.createElement('p');
+    line.className = 'cs-read-line';
+    line.textContent = READ_LINE;
+    if (hd) hd.appendChild(line);
+    else main.insertBefore(line, main.firstChild);
+  }
+  /** A console page the role does not open, reached by its address: the table's sentence in the console. */
+  const NOT_ALLOWED = {
+    mode: 'console',
+    render: () => (NS.consoleKit ? NS.consoleKit.shell(`<section class="cs-panel"><p>${h(NS.roles.REFUSALS.view)}</p><p><a class="cs-btn" href="#console">Overview</a></p></section>`, '') : `<p>${h(NS.roles.REFUSALS.view)}</p>`)
+  };
 
   /* ---------- Operator bar (Carrow & Vale only; investors never see it) ---------- */
   function viewerSelect(id) {
@@ -486,7 +629,7 @@
     if (!co) state.co = false;
     const opt = (v, label) => `<option value="${v}"${state.role === v && !(v === 'investor' && state.co) ? ' selected' : ''}>${label}</option>${v === 'investor' && co ? `<option value="co-investor"${state.role === 'investor' && state.co ? ' selected' : ''}>Co-investor · ${h(co.name)}</option>` : ''}`;
     const labels = E.diy
-      ? { admin: `Admin · ${h(w.tenant.shortName)}`, team: `Team member · ${h(w.tenant.shortName)}`, investor: `Investor · ${inv ? h(inv.title) : 'none yet'}` }
+      ? Object.assign(ROLES.filter((r) => r !== 'investor').reduce((o, r) => Object.assign(o, { [r]: `${h(E.roleLabel[r])} · ${h(w.tenant.shortName)}` }), {}), { investor: `Investor · ${inv ? h(inv.title) : 'none yet'}` })
       : { staff: 'Carrow &amp; Vale staff', sponsor: `Sponsor staff · ${h(w.tenant.shortName)}`, investor: `Investor · ${inv ? h(inv.title) : 'none yet'}` };
     return `<div class="demo-bar">${sponsorPickHTML(w.tenant.id)}<label class="demo-role" for="demo-role"><span>${E.diy ? 'Signed in as' : 'Demo · signed in as'}</span><select id="demo-role" data-change="demo-role" title="${state.role === 'investor' && state.co && co ? `Co-investor · ${h(co.name)}` : labels[state.role] || ''}">
       ${ROLES.map((r) => opt(r, labels[r])).join('')}
@@ -620,11 +763,13 @@
       else if (E.diy) go('diy-start');
       return;
     }
-    if (!allowed(key)) {
+    // Self-serve: a console page the role does not open shows the table's sentence (plan 15-08); otherwise home.
+    const barred = !allowed(key) && E.diy && !!NS.roles && state.role !== 'investor' && !!NS.views[key] && modeOf(key) === 'console';
+    if (!allowed(key) && !barred) {
       go(homeFor(state.role));
       return;
     }
-    const view = NS.views[key] || NS.views.investments;
+    const view = barred ? NOT_ALLOWED : NS.views[key] || NS.views.investments;
     const mode = standalone ? 'standalone' : modeOf(key);
     ROLES.forEach((r) => document.body.classList.toggle('role-' + r, state.role === r));
     document.body.classList.toggle('edition-diy', E.diy);
@@ -640,6 +785,7 @@
     const el = document.getElementById('view');
     drawKeeping(el, view.render(state.param));
     if (view.after) view.after(state.param);
+    markRefused();
   }
   /**
    * Walkthrough 3 failure 7 (N4 again): a redraw that comes just before a press (the W-8BEN's page drawn as its Finish
@@ -688,6 +834,12 @@
     if (el.type === 'color') {
       if (evtType !== 'input') return;
     } else if (isTextual(el) ? evtType !== 'input' : evtType !== 'change') return;
+    const bk = bindKey(el);
+    if (refusalOf(bk.key, bk.need)) {
+      refused(bk.key, null, bk.need);
+      render();
+      return;
+    }
     let v;
     if (el.type === 'checkbox') v = el.checked;
     else if (el.type === 'radio') {
@@ -705,30 +857,44 @@
     const app = document.getElementById('app');
     pressWatch();
     app.innerHTML = `<div id="notes"></div><div id="opbar"></div><div id="view"></div><dialog id="dlg" class="dlg"></dialog><div id="toasts" class="toasts" role="status" aria-live="polite"></div><div id="demo"></div>`;
+    // The one dispatcher: every handler runs only after the role rule above (refused: the sentence, nothing runs).
     document.addEventListener('click', (e) => {
       const a = e.target.closest('[data-action]');
-      if (a && NS.actions[a.getAttribute('data-action')]) NS.actions[a.getAttribute('data-action')](a, e);
+      if (a && NS.actions[a.getAttribute('data-action')] && !refused(a.getAttribute('data-action'), e)) NS.actions[a.getAttribute('data-action')](a, e);
     });
     document.addEventListener('input', (e) => {
       const el = e.target;
       if (el.hasAttribute && el.hasAttribute('data-bind')) onBind(el, 'input');
       const k = el.getAttribute && el.getAttribute('data-input');
-      if (k && NS.changes[k]) NS.changes[k](el, e);
+      if (k && NS.changes[k] && !refused(k, e)) NS.changes[k](el, e);
     });
     document.addEventListener('change', (e) => {
       const el = e.target;
       if (el.hasAttribute && el.hasAttribute('data-bind')) onBind(el, 'change');
       const k = el.getAttribute && el.getAttribute('data-change');
-      if (k && NS.changes[k]) NS.changes[k](el, e);
+      if (k && NS.changes[k] && !refused(k, e)) NS.changes[k](el, e);
     });
     document.addEventListener('submit', (e) => {
       const f = e.target;
       const k = f.getAttribute('data-form');
       if (k && NS.forms[k]) {
         e.preventDefault();
-        NS.forms[k](f, e);
+        if (!refused(k)) NS.forms[k](f, e);
       }
     });
+    // Parts of a page some modules draw again without a full render, and dialogs, get the same marks.
+    if (E.diy && typeof MutationObserver === 'function') {
+      let queued = false;
+      const mark = () => {
+        if (queued) return;
+        queued = true;
+        Promise.resolve().then(() => {
+          queued = false;
+          markRefused();
+        });
+      };
+      ['view', 'dlg'].forEach((id) => new MutationObserver(mark).observe(document.getElementById(id), { childList: true, subtree: true }));
+    }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.navOpen) {
         state.navOpen = false;
@@ -830,8 +996,10 @@
     if (E.managed) return state.role === 'staff' ? 'Carrow & Vale staff' : `${firm || 'Sponsor'} staff`;
     // The person signed in with this role (in the demo, switching to "team" acts as a team member, not the admin flagged current).
     const team = (w && w.team) || [];
-    const me = team.find((m) => m.current && m.role === state.role) || team.find((m) => m.role === state.role && m.status !== 'invited') || null;
-    const what = state.role === 'admin' ? 'admin' : 'team';
+    // The Owner is the team's member marked owner (saved before plan 15-08 with the role 'admin'), named as an admin as before.
+    const mine = (m) => (state.role === 'owner' ? m.owner || m.role === 'owner' : m.role === state.role);
+    const me = team.find((m) => m.current && mine(m)) || team.find((m) => mine(m) && m.status !== 'invited') || null;
+    const what = state.role === 'admin' || state.role === 'owner' ? 'admin' : 'team';
     return me ? `${me.name} (${firm} ${what})` : `${firm} ${what}`;
   }
 
@@ -842,7 +1010,7 @@
     setClient(null, 'diy-start');
   };
 
-  NS.app = { state, config, allowed, can, actor, render, go, setClient, useWorkspace, publishedServer, save, applyTenant, applyAppearance, setAppearance, setPath, getPath, ws, modeOf, storageNote };
+  NS.app = { state, config, allowed, can, pageMode, roleRule: Object.freeze({ READ_ONLY_SAFE, ACTION_PERMISSION, refusalOf }), actor, render, go, setClient, useWorkspace, publishedServer, save, applyTenant, applyAppearance, setAppearance, setPath, getPath, ws, modeOf, storageNote };
 
   // Views register after this file loads, so boot once every script has run.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

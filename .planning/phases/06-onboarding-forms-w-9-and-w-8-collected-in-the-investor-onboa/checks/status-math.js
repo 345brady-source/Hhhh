@@ -45,6 +45,13 @@ function consoleExemptions() {
  * 06-01's base 414fd9a2. [file, first line, base hash, one line only, closing line, accepted expression]. The accepted
  * expression is what substituteW9() replaced in that slice (plan 06-24); any other change fails.
  */
+// 18-09 (C2, D-04): the activation and bank update page's header gains the help entry on its done page only (the one
+// branch that draws the footer); NS.portalKit.askEntry() is '' outside the self-serve edition, so the managed edition's
+// page is unchanged. Exactly these two texts are read back as they were before the hash is taken; any other change fails.
+const HEADER_18_09 = [
+  ["      const headWith = (ask) => `<header class=\"pt-head\"><div class=\"pt-head-in\"><span class=\"pt-logo\">${B.lockup(t)}</span><span class=\"ob-note\">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span>${ask}</div></header>`;\n      const head = headWith('');", "      const head = `<header class=\"pt-head\"><div class=\"pt-head-in\"><span class=\"pt-logo\">${B.lockup(t)}</span><span class=\"ob-note\">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span></div></header>`;"],
+  ["${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}<main class=\"pt-main\" id=\"main\" tabindex=\"-1\"><div class=\"pt-wrap ob-done\">", "${head}<main class=\"pt-main\" id=\"main\" tabindex=\"-1\"><div class=\"pt-wrap ob-done\">"]
+];
 const MANAGED_SLICES = [
   ['assets/js/onboarding.js', '  const LABELS = {', '4fa6f6fc0b8759be', false, '  };'],
   ['assets/js/onboarding.js', '  function stepsFor(mode) {', '0fa03c54b5cc28dd'],
@@ -52,13 +59,13 @@ const MANAGED_SLICES = [
   ['assets/js/onboarding.js', '  function stepReview() {', '3f94f46405a65dfa', false, '  }', 't.onboarding.taxForm'],
   ['assets/js/onboarding.js', '  function validate(step) {', '756467c16d196fc5', false, '  }', 't.onboarding.taxForm'],
   ['assets/js/onboarding.js', '  function applyToInvestor(final) {', '291d584733d767df', false, '  }', 'T().onboarding.taxForm'],
-  ['assets/js/onboarding.js', '  NS.views.onboarding = {', '777c8ec499ced579', false, '  };'],
+  ['assets/js/onboarding.js', '  NS.views.onboarding = {', '777c8ec499ced579', false, '  };', null, HEADER_18_09],
   ['assets/js/data.js', '  const ACCRED = ', 'c5ec1b6df6b607c1', true]
 ];
 const MANAGED_DEF = '  const substituteW9 = () => !!(NS.EDITION && NS.EDITION.diy) || !!T().onboarding.taxForm;';
 function managedSlices(onboardingSrc, dataSrc) {
   const hash = (s) => require('crypto').createHash('sha256').update(s).digest('hex').slice(0, 16);
-  const out = MANAGED_SLICES.map(([file, start, want, single, end, accept]) => {
+  const out = MANAGED_SLICES.map(([file, start, want, single, end, accept, undo]) => {
     const lines = (file === 'assets/js/data.js' ? dataSrc : onboardingSrc).split('\n');
     const a = lines.findIndex((l) => l.startsWith(start));
     const z = a < 0 ? -1 : single ? a : lines.findIndex((l, i) => i > a && l === (end || '  }'));
@@ -66,9 +73,10 @@ function managedSlices(onboardingSrc, dataSrc) {
     if (!got) {
       let body = lines.slice(a, z + 1).join('\n');
       if (accept) body = body.split('substituteW9()').join(accept);
+      (undo || []).forEach(([now, was]) => (body = body.split(now).join(was)));
       got = hash(body);
     }
-    return { file: path.basename(file), start: start.trim(), want, got, accept: accept || '' };
+    return { file: path.basename(file), start: start.trim(), want, got, accept: accept || '', undo: undo ? '18-09 header' : '' };
   });
   out.def = onboardingSrc.split('\n').find((l) => l.startsWith('  const substituteW9 = ')) || 'missing';
   return out;
@@ -339,7 +347,7 @@ const cases = {
     // t.onboarding.taxForm (T().onboarding.taxForm) read through substituteW9(), which in the managed edition returns
     // exactly that setting. A slice is compared after turning substituteW9() back into the expression it replaced there.
     const r = managedSlices(SRC('assets/js/onboarding.js'), SRC('assets/js/data.js'));
-    r.forEach((x) => check(`managed edition unchanged: ${x.file} "${x.start}" hashes as at the base commit${x.accept ? ` (with ${x.accept} read through substituteW9())` : ''}`, x.got === x.want, { got: x.got, want: x.want }));
+    r.forEach((x) => check(`managed edition unchanged: ${x.file} "${x.start}" hashes as at the base commit${x.accept ? ` (with ${x.accept} read through substituteW9())` : ''}${x.undo ? ` (with the ${x.undo}'s help entry read back)` : ''}`, x.got === x.want, { got: x.got, want: x.want }));
     check('substituteW9() in the managed edition is the firm setting t.onboarding.taxForm (always on only in the self-serve edition)', r.def === MANAGED_DEF, r.def);
     // The guard notices a change: a copy of the sources with one character altered in a slice, a second substituteW9() in an
     // accepted slice, or substituteW9() made to answer otherwise in the managed edition, each fails.

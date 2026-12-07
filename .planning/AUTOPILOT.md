@@ -183,3 +183,27 @@ Nothing is running. Every piece of work is committed and pushed:
 - Dec 7 ~19:05 UTC: merged 16-10+16-11, 15-07, 15-18 (CSP PAGES WebKit parts NOT RUN: no WebKit here; same decision as 15-06, Safari covered by the owner's iPhone check; auth tests adjusted for CORS refusing unlisted origins first), 06-14 (Task 1 dropped per owner D-07), 01.4-31 (keep model 86.82% vs rules 86.99%; picture gate's 52/241 owner difference is the same on main before it). Server 669/669. Build-session instructions now in .planning/tools/build-session.md.
 - Dec 7 ~19:10 UTC: merged 16-12 (PAYOUTS FLOW 7/7; owner choices in its SUMMARY: Wires copy/download open to team, redemption file uses firm's default company ID; audit.js:1083 seeded 'paid by ACH' left) and 14-06 (+ INBOX MODEL PARTS line; guide entries console-dataroom 324 B and room 246 B from 14-10's spec, Raise menu list gains Data room). Server 669/669, INBOX MODEL 11/11.
 - Dec 7 ~19:30 UTC: merged 18-07 (251bfd7e) and 14-07 (d0498c9a; signing 75/0 and record 40/0 on base and merged tree, no new FAIL). PORTAL MAIL managed-same's Team step (on index.html it reads the investor Home) now passes when byte-identical or equal under screens18's normalize/chartsSame/rules (18-07's ladder labels): GREEN vs pre-18-07 main PASS; wrong case (base Home heading 'Valued as of') FAIL. Owner questions sent 19:09 (09-08: EDGAR filing-agent account with two technical admins; 08-03: VerifyInvestor) unanswered after 15 min: default recorded = both stay waiting on the owner (neither can be assumed); everything else continues.
+- Dec 7 (evening): merged and pushed to main b479c3f8:
+  - 15-16 (672b8e1d) and 15-08 (98e9e8a8). On the combined tree: ROLES FLOW 7/7 (base 672b8e1d, the main commit before the 15-08 merge), SECURITY FLOW 7/7 (base 713ab45d, 15-16's base), SIGNIN FLOW 6/6, WORKSPACE SERVER 7/7, HELP SCREENS 4/4, OFFERINGS PAGE 5/5, PORTAL MAIL 9/9.
+  - 13-10 Tasks 1-2 together with guide trim 2. Sponsor guide is 46,267 bytes after the merge (cap 48,000). Server tests 669/669.
+- Guide trim 2 went past its brief (owner list):
+  - It also trimmed the investor guide, from 15,529 to 15,131 bytes.
+  - It folded the Overview entry's full console menu list into one line naming the four groups. Each page's menu place is still in its "In the menu" line.
+  - The facts-kept proof passes. Answer quality on the shorter wording is not measured, because no paid calls are made.
+- 18-02 SUMMARY written from the Dec 5 merge record (b8657310); no check was rerun.
+- Dec 7 (evening, cont.): merged and pushed:
+  - 15-20 (b7ecb9bc): CLOSING 3/3, SIGNIN 6/6, SECURITY 7/7, ROLES 7/7, WORKSPACE SERVER 7/7, server 675/675.
+  - 18-09 (cf01e44e): PORTAL MAIL 9/9, STATUS MATH 13/13, INVESTOR FRAME 5/5, INVESTOR PAGES LOOK 5/5.
+  - PORTAL MAIL's account step is now compared under screens18's rules: frame lines are a multiset, content lines stay in order. Wrong case: "Primary contact" changed to "Main contact" fails.
+- Orchestrator choices (technical, recorded here):
+  - 18-10 option (a): SAME SCREENS counts a stacked table's phone-hidden thead as present, but only when every cell carries the column label.
+  - 15-09 option A: an investor's reset link carries ?tenant=, so the reset page opens in the firm's look.
+  - 14-12 told to fix:
+    - the blanks on the phone consent screen (roomView gives the support email and the prospect's email);
+    - invitations rules() writing on read, which makes a Staff member's first save get a 403;
+    - opening #console-dataroom directly showing the investor overview.
+- Pre-existing PHONE LAYOUT failures on main, not from 18-09:
+  - owner-phone/desktop: "Create my portal" lands on #signin-setup (since 15-16/15-08).
+  - The 21 px "Update bank account" and "Verify now" targets (already failing before 18-07).
+  - Both are with agent wip/phone-owner.
+- SAME SCREENS dialogs (34 rows for 44 call sites, from phases 14 and 16): with agent wip/dialog-rows.
