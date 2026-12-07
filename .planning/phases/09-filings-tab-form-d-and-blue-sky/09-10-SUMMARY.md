@@ -55,13 +55,16 @@ BLUESKY MATH: PASS (cases run: 1)
 MATRIX_ALL_EXIT=0
 ```
 
-gate9 phase-only step (each check run in full, last line compared with its marker):
+gate9 phase-only step (each check run in full, GATE_FRESH=1, last line compared with its marker), all 8 ok:
 ```
 GATE ok   BLUESKY MATH: PASS (cases run: 8)
 GATE ok   BLUESKY FLOW: PASS (parts run: 6)
 GATE ok   FILINGS MATH: PASS (cases run: 10)
 GATE ok   FORMD XML: PASS (cases run: 9)
-(still running at this commit: filings-flow, filings-server, formd-flow, access-flow)
+GATE ok   FILINGS FLOW: PASS (parts run: 9)
+GATE ok   FILINGS SERVER: PASS (parts run: 7)
+GATE ok   FORMD FLOW: PASS (parts run: 6)
+GATE ok   ACCESS FLOW: PASS (parts run: 4)
 ```
 
 RED runs, kept in SCRATCH/exec-09-10:
@@ -95,7 +98,8 @@ fees() and orderLines() give exactly these.
 | Task 1 (Alabama, header, "Fees as of") | 2d829ab0 |
 | Task 2 RED (hand orders, fixedPlusPercent, fees-desktop, unconfirmed table for the old parts) | 4f3628f6 |
 | Task 2 (all rows, fee kinds, no-notice line) | bde4ef7e |
-| Screenshot scroll + SUMMARY | (this commit) |
+| SUMMARY draft | 1aaa4517 |
+| SUMMARY with the phase-9 results | (this commit) |
 
 ## Deviations
 
