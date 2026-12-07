@@ -28,8 +28,9 @@
 //            NS.inbox, NS.dataroom and NS.watermark are undefined there
 //   same     in the page, NS.inbox.PATTERNS' sources and flags equal NS.emails.PATTERNS'; NS.inbox.LIMITS equals the
 //            server module's LIMITS (read from server/lib/inbox.mjs's text) for the keys they share
-// P14_BASE is the tree before phase 14 (a folder); unset, the commit in SCRATCH/exec-14-11/p14-base.txt is unpacked into
-// a folder removed at exit.
+// P14_BASE is the base tree (a folder). Unset, the commit in SCRATCH/exec-14-04/base-commit.txt (the orchestrator's base
+// for the phase 14 checks, as messages-flow.js reads it) is unpacked into a folder removed at exit. Plan 14-11's own run
+// sets P14_BASE to the tree before phase 14 (SCRATCH/exec-14-11/p14-base.txt).
 //   P14_BASE=<folder> NODE_PATH=$(npm root -g) node phase14-honest.js [--only part1,part2]
 // The last line is "HONEST 14: PASS (parts run: N)" or "HONEST 14: FAIL (parts run: N) - <parts>".
 const T = require('./lib14.js');
@@ -384,8 +385,8 @@ function baseTree() {
   if (process.env.P14_BASE) return process.env.P14_BASE;
   if (baseDir) return baseDir;
   const { execSync } = require('child_process');
-  const file = path.join(SCRATCH_DIR, 'exec-14-11', 'p14-base.txt');
-  if (!fs.existsSync(file)) throw new Error('set P14_BASE (the tree before phase 14) or write exec-14-11/p14-base.txt');
+  const file = path.join(SCRATCH_DIR, 'exec-14-04', 'base-commit.txt');
+  if (!fs.existsSync(file)) throw new Error('set P14_BASE (the base tree) or write exec-14-04/base-commit.txt');
   const commit = fs.readFileSync(file, 'utf8').trim();
   baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p14-base-'));
   process.on('exit', () => fs.rmSync(baseDir, { recursive: true, force: true }));
