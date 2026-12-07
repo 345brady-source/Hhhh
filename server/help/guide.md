@@ -258,7 +258,7 @@ menu: Operate, then Messages
 anchor: New message
 anchor: New broadcast
 
-One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all or chosen investors, each reply coming in that investor's own conversation. "Read" shows under a message once opened. Messages cannot be changed or deleted; "Correct" adds a correction.
+One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all or some, each reply in that investor's conversation. "Read" shows once opened. Messages cannot be changed or deleted; "Correct" adds a correction. "Download the message record" saves them.
 
 ## console-dataroom
 audience: sponsor
@@ -268,7 +268,7 @@ menu: Raise, then Data room
 anchor: Invite a prospect
 anchor: Invite to subscribe
 
-A room for an offering under Rule 506(b) or Rule 506(c), opened with "Open a data room". Prospects agree to the NDA before seeing the documents; "Change NDA" asks them to agree again. Under Rule 506(b), record how you know each person before "Invite". "Activity" shows views and indications; "Invite to subscribe" follows.
+A room for a Rule 506(b) or 506(c) offering, opened with "Open a data room". Prospects agree to the NDA to see the documents; "Change NDA" asks again. Under Rule 506(b), record how you know each person before "Invite". "Activity" shows views and indications, then "Invite to subscribe". "Download the data room record" saves it all.
 
 ## console-docs
 audience: sponsor
