@@ -54,19 +54,46 @@ completed: 2026-12-07 (owner check pending)
 
 ## Failures first
 
-The closing gate ended **GATE_EXIT=1**. Its four GATE FAIL lines:
+**Now (head after merging main a758da09), measured against main's tip as the base (the tree differs from it only in this
+plan's files):**
 
-| GATE FAIL | Cause | Whose |
-|-----------|-------|-------|
-| STATUS MATH (13) | `status-math.js` (phase 06, outside this plan's files) pins a sha256 of the whole `NS.views.onboarding = {` slice of onboarding.js to plan 06-01's base (`777c8ec499ced579`). This plan edits that slice on purpose (the activation/bank-update header, plan line onboarding.js:612): `const head = ...` became `const headWith = (ask) => ...${ask}...; const head = headWith('');` and the done page's `${head}` became `${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}`. Hash now `20884c19ab6c160b`. The managed edition's output is unchanged (askEntry returns '' there). On the start tree 1f56c0a7: STATUS MATH: PASS (cases run: 13). | Intended change of this plan breaks a check outside its list: not edited, for the orchestrator to assign |
-| PORTAL MAIL | `portal-mail.js` managed-same (phase 13, outside the list) wants the managed investor Account and Team (Home) pages byte-identical to the base. The lines are the same set (26 = 26 and 19 = 19, nothing added, nothing gone); only their order: the base reads `Kestrel Bay, Capital, Home … Account, Jordan Davis, Davis Family Trust, Sign out`, this tree reads `Jordan Davis, Davis Family Trust, Sign out, Kestrel Bay, Capital, Home … Account`, because the spec's top row (the person signed in, Sign out) now comes first in the frame, above the masthead (§6.2, the mockup's DOM order; focus order follows it). | Intended change breaks a check outside the list: not edited |
-| INVESTOR PAGES LOOK | `look-investor-pages.js` (18-07's check, outside this list) part pages compares sign-in and `#co-<token>` words with the base tree "with no rule"; at 1280 and on the phone each shows exactly one difference: frame line `Help` -> `Ask me anything` and frame action `{button, help-open, "Help"}` -> `{button, help-open, "Ask me anything"}`, which is rule C2 (SAME SCREENS applies C2 and passes these same screens). | Intended change (C2) breaks a check outside the list: not edited |
-| MEASURE | `pins.json (pinned values, without the explained list) differs from its recorded hash (now 8eae05dacb15)` | Known, not this plan's: stale backup of pins.json (missing owner file); never faked |
+| Check | Result | Cause |
+|-------|--------|-------|
+| PORTAL MAIL --only managed-same | **FAIL** (8 PASS, 1 FAIL) | Not fixed here (the orchestrator owns portal-mail.js; its Team step was fixed on main 84dc81f1). The **account** step still compares byte-for-byte. Record line: `FAIL managed-same managed: the account page is byte-identical to the base tree's :: {"here":"Jordan Davis\nDavis Family Trust\nSign out\nKestrel Bay\nCapital\nHome\n…","base":"Kestrel Bay\nCapital\nHome\n…\nAccount\nJordan Davis\nDavis Family Trust\nSign out\nAccount\n…"}`. The same lines as a set (26 = 26 in the first gate; nothing added or removed); only the frame's order differs: the regal frame puts the top row (the person signed in, Sign out) above the masthead (§6.2). screens18 already compares frame lines as a multiset; the account step needs the same frame rule. |
+| SAME SCREENS | **FAIL** (parts run: 11; 354 PASS, 4 FAIL) - dialogs-desktop, dialogs-phone | Not 18-09's: `the DIALOGS table names every call site: 34 rows for 44 call sites` (ach-ui.js 4, console.js 3 more, dataroom-ui.js 1, inbox-ui.js 2: phases 14 and 16, merged into main). 18-09 adds no `U.dialog(` (diff against main: 0); main's tip has 44 call sites, so main fails the same way. Every 18-09 screen passes (sign-in, co-<token>, join, invitation steps, activation with C2; the unsubscribe screens). |
+| STATUS MATH | PASS (cases run: 13), 118 PASS / 0 FAIL | Fixed in the check (below) |
+| INVESTOR PAGES LOOK | PASS (parts run: 5), 291 PASS / 0 FAIL | Fixed in the check (below) |
+| INVESTOR FRAME | PASS (parts run: 5), 100 PASS / 0 FAIL; after the a758da09 merge `--only invitation` PASS (32 PASS) | Its tab list now follows portal.js NAV (main added Messages, 14-04) |
+| MEASURE | not rerun | Known: stale pins.json backup; never faked |
 
-TWO PERSONS and AGREEMENT NAME ran and passed in this gate. WALK3 FIXES passed (9) after merging main 3211ebe3 (18-06).
-sloplint18 (Task 3 step 0) was **not run**: the owner has not installed Hallmark/sloplint. The DOM files it would read
-were saved (19 files) in `/tmp/claude-0/s/873681407571/scratchpad/exec-18-09/dom/` by `LOOK18_DOM=... look-investor-frame.js`
-(`INVESTOR FRAME: PASS (parts run: 5)`, `/tmp/claude-0/s/873681407571/scratchpad/exec-18-09/look-dom.txt`).
+sloplint18 was **not run** (Hallmark/sloplint not installed; the owner decides). The 19 DOM files it would read are in
+`/tmp/claude-0/s/873681407571/scratchpad/exec-18-09/dom/`.
+
+### The first closing gate (on 3ea877cd, base 1f56c0a7): GATE_EXIT=1
+
+GATE FAIL lines: STATUS MATH (13), MEASURE, PORTAL MAIL, INVESTOR PAGES LOOK. Everything else passed, including TWO
+PERSONS, AGREEMENT NAME, WALK3 FIXES (9), SAME SCREENS (11, 347 PASS / 0 FAIL), INVESTOR FRAME, HELP CHAT (10), WAYS OUT
+(7), SCREEN EDGES (5), HELP PREVIEW (6), REAL FIRM (9), PHONE LAYOUT DESKTOP vs base, server tests 623 = base 623 + 0
+declared. Per the orchestrator, the full gate was not rerun; only the failed steps, SAME SCREENS and INVESTOR FRAME.
+
+### Check fixes (orchestrator's instruction (b)), RED / GREEN / wrong case
+
+1. STATUS MATH (status-math.js, phase 06): it hashes the whole `NS.views.onboarding = {` slice against plan 06-01's
+   base (`777c8ec499ced579`). This plan's header edit is inside it. Base tree 1f56c0a7: `STATUS MATH: PASS (cases run:
+   13)`. RED (gate): `FAIL managed managed edition unchanged: onboarding.js "NS.views.onboarding = {" hashes as at the base
+   commit :: {"got":"20884c19ab6c160b","want":"777c8ec499ced579"}`. Fix: HEADER_18_09, the two exact texts this plan
+   wrote (`headWith`/`head = headWith('')` and the done page's `${headWith(NS.portalKit ? …askEntry(t) : '')}`), are
+   read back to the original before hashing; nothing else is accepted. GREEN: `PASS managed managed edition unchanged:
+   onboarding.js "NS.views.onboarding = {" hashes as at the base commit (with the 18-09 header's help entry read back)`,
+   `STATUS MATH: PASS (cases run: 13)`. Wrong case (one class added to the done page's button, then restored): `FAIL …
+   {"got":"047361d013b1aa22","want":"777c8ec…"}`, `STATUS MATH: FAIL (cases run: 1) - managed`.
+2. INVESTOR PAGES LOOK (look-investor-pages.js, 18-07): part pages compared sign-in and co-<token> with no rule. RED
+   (gate): `FAIL pages pages desktop sign-in: … frame lines 1 gone, 1 added: base "Help" plan "Ask me anything"` (and
+   co, and both on the phone). Fix: `screens18.compare(…, { rules: ['C2'] })`, C2 only (fires only where the base
+   shows exactly one footer Help). GREEN: `INVESTOR PAGES LOOK: PASS (parts run: 5)`. Wrong case: C2's own self-test
+   in SAME SCREENS (c1-help control) and the same diff seen in RED with no rule.
+3. PORTAL MAIL: this plan's own edit of portal-mail.js was reverted when the orchestrator fixed the Team step on main;
+   the account step's remaining FAIL is reported above.
 
 ## Server tests
 
@@ -109,7 +136,7 @@ and keys already passed on the Task 1 tree: see deviation 4.
 - Task 2: `INVESTOR FRAME: PASS (parts run: 5)`, `NOTE WebKit not run` present, `PASS invitation join not raising: 0 help
   entries (1280; no footer: true)` (and 390), `HELP CHAT: PASS (parts run: 1)`, B1 greps, askEntry in onboarding.js and
   diy.js: VERIFY2=0 (the W5 line was reworded to the plan's words after this run; the gate's run prints it)
-- Task 3: the DOM run passed; sloplint not run (above); gate GATE_EXIT=1 (above). Named gate steps that passed:
+- Task 3: the DOM run passed; sloplint not run (above); first gate GATE_EXIT=1; reruns above. Named gate steps that passed:
   `SAME SCREENS` (11), `INVESTOR FRAME`, `HELP CHAT (10)`, `WAYS OUT (7)`, `SCREEN EDGES (5)`, `HELP PREVIEW (6)`,
   `REAL FIRM (9)`, `PHONE LAYOUT DESKTOP vs base`, server tests 623 = 623 + 0.
 
@@ -169,13 +196,15 @@ selected it as a button. It stays a link; the desktop part asserts both are A el
 5. help-chat.js `controls()` gained four read-only fields used by the investor part.
 6. The brand header option: frame rows on --nav-bg, the current tab on --nav-marker, the Ask control on the header's
    text colours (4.54:1 measured on Kestrel Bay's brand header).
-7. Merged main 3211ebe3 (18-06) before the closing gate, as the orchestrator asked (3ea877cd).
+7. Merged main 3211ebe3 (18-06) before the closing gate (3ea877cd), then c1bcb59e (bc19887d), 84dc81f1 with 18-07 (85204dc8) and a758da09 (c7591046), as the orchestrator asked.
+8. [Rule 1] look-investor-frame.js: the tabs are read from portal.js NAV (filtered by the pages loaded) with the six of §6.2 required in order; main added Messages (14-04).
+9. status-math.js and look-investor-pages.js edited on the orchestrator's instruction (outside the plan's list): above.
 
 ## Screenshots (this tree)
 
 `/tmp/claude-0/s/873681407571/scratchpad/exec-18-09/screens-18-09/`: home-1280.png, home-1280-scrolled.png,
 brand-header-1280.png, home-1024.png, home-768.png, home-768-menu.png, home-390.png, home-390-menu.png, invite-1280.png,
 invite-390.png, invite-message-*, join-*, sign-in-*, bank-*, bank-done-*, activation-*, activation-done-*, co-message-*,
-managed-activation-1280.png, keys-1280.png (28 files).
+managed-activation-1280.png, keys-1280.png (28 files, taken before the merges; the Messages tab added by main is not in them).
 
 Owner check pending.
