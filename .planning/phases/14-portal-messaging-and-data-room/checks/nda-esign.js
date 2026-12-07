@@ -316,6 +316,61 @@ async function signupDialog(S, origin, exemption) {
   return out;
 }
 
+/** index.html (managed edition) of one tree, sponsor staff then an investor: the screens part managed compares. */
+async function managedLook(S, origin) {
+  const { A, fr } = await openTree(S, origin, 'index.html');
+  const asked = [];
+  A.context.on('request', (r) => asked.push(r.url()));
+  await T.sample(fr, { role: 'sponsor' });
+  await fr.waitForTimeout(500);
+  const blobs = (x) => x.replace(/blob:[^"')\s]+/g, 'BLOB');
+  await T.go(fr, 'console-esign', '.cs-nav');
+  const esign = blobs(await fr.evaluate(() => document.getElementById('view').innerHTML));
+  const offId = await fr.evaluate(() => (window.CVPortal.state.ws.offerings.find((o) => o.status === 'Raising') || window.CVPortal.state.ws.offerings[0]).id);
+  await T.go(fr, `console-offering-${offId}`, '.cs-nav');
+  const offering = blobs(await fr.evaluate(() => document.getElementById('view').innerHTML));
+  const joinLink = await fr.locator('[data-action="join-link"]').count();
+  // The sample has no envelope out for an investor: one is made from the NDA template with createFromTemplate, the same
+  // way on both trees, and its random ids replaced by fixed ones so the two pages can be compared byte for byte.
+  await seedTemplate(fr);
+  const pick = await fr.evaluate(() => {
+    const NS = window.CVPortal;
+    const w = NS.state.ws;
+    const inv = w.investors.find((i) => i.onboarding && i.onboarding.status === 'complete' && i.positions.length) || w.investors[0];
+    const e = NS.esign.createFromTemplate(w, 'tpl-nda-test', { investorId: inv.id, quiet: true });
+    if (!e) return null;
+    const ids = {};
+    e.id = 'env-managed-check';
+    e.signers.forEach((sg, i) => {
+      ids[sg.id] = `sg-check-${i + 1}`;
+      sg.id = ids[sg.id];
+    });
+    e.fields.forEach((f, i) => {
+      f.id = `fd-check-${i + 1}`;
+      f.signerId = ids[f.signerId] || f.signerId;
+    });
+    NS.app.save(true);
+    return { env: e.id, inv: inv.id, status: e.status };
+  });
+  let sign = '';
+  if (pick) {
+    await T.sample(fr, { role: 'investor', investor: pick.inv });
+    await T.go(fr, `sign-${pick.env}`, '.es-sign');
+    await fr.waitForFunction(() => !document.querySelector('.es-loading'), null, { timeout: 30000 });
+    await fr.waitForTimeout(300);
+    sign = blobs(await fr.evaluate(() => document.getElementById('view').innerHTML));
+  }
+  const look = await fr.evaluate(() => ({
+    exports: Object.keys(window.CVPortal.esign),
+    embedSigner: typeof window.CVPortal.esign.embedSigner,
+    room: typeof window.CVPortal.views.room,
+    dataroom: typeof window.CVPortal.dataroom
+  }));
+  const errors = A.errors.slice();
+  await A.context.close();
+  return Object.assign(look, { esign, offering, joinLink, sign, signWhat: pick ? `${pick.env}, ${pick.status}` : '', asked: asked.filter((u) => /\/assets\/js\/dataroom(-ui)?\.js/.test(u)), errors });
+}
+
 const parts = {
   async template({ check, S }) {
     const { A, fr, off } = await start(check, S, 'desktop', 'Rule 506(c)');
@@ -444,6 +499,34 @@ const parts = {
       const now = await signupDialog(S, S.origin, 'Rule 506(c)');
       check("506(c): the dialog's markup equals the base tree's byte for byte", now.html === was.html && now.html.length > 200, { now: now.text, was: was.text });
       check('506(c): no script error on either tree', now.errors.length === 0 && was.errors.length === 0, now.errors.concat(was.errors));
+    } finally {
+      server.close();
+    }
+  },
+
+  async managed({ check, S }) {
+    const base = baseTree();
+    const server = await serveDir(base);
+    const baseOrigin = `http://127.0.0.1:${server.address().port}`;
+    try {
+      const now = await managedLook(S, S.origin);
+      const was = await managedLook(S, baseOrigin);
+      check('index.html: the E-sign page equals the base tree\'s byte for byte', now.esign === was.esign && now.esign.length > 200, { now: now.esign.length, was: was.esign.length });
+      check(`index.html: an investor's signing page (${now.signWhat}) equals the base tree's byte for byte`, !!now.signWhat && now.sign === was.sign && now.sign.length > 200, { now: now.sign.length, was: was.sign.length, what: [now.signWhat, was.signWhat] });
+      check("index.html: the offering page (the sign-up surface it has) equals the base tree's byte for byte", now.offering === was.offering && now.offering.length > 200, { now: now.offering.length, was: was.offering.length });
+      check('index.html: no sign-up link control (self-serve only)', now.joinLink === 0 && was.joinLink === 0, [now.joinLink, was.joinLink]);
+      const added = now.exports.filter((k) => was.exports.indexOf(k) < 0);
+      const gone = was.exports.filter((k) => now.exports.indexOf(k) < 0);
+      check("NS.esign's export names differ from the base tree's only by prospectEnvelope, embedSigner and embedSignerAfter", JSON.stringify(added.sort()) === JSON.stringify(['embedSigner', 'embedSignerAfter', 'prospectEnvelope']) && gone.length === 0, { added, gone });
+      check('index.html: NS.esign.embedSigner exists', now.embedSigner === 'function', now.embedSigner);
+      check('index.html: no data room page and no NS.dataroom (nothing there calls embedSigner)', now.room === 'undefined' && now.dataroom === 'undefined', now);
+      check('index.html: dataroom.js and dataroom-ui.js are not requested', now.asked.length === 0, now.asked);
+      const callers = fs
+        .readdirSync(path.join(Lib.ROOT, 'assets', 'js'))
+        .filter((f) => /\.js$/.test(f) && f !== 'esign.js')
+        .filter((f) => /embedSigner(After)?\(/.test(fs.readFileSync(path.join(Lib.ROOT, 'assets', 'js', f), 'utf8')));
+      check('the only page that calls NS.esign.embedSigner is the room page (dataroom-ui.js)', JSON.stringify(callers) === JSON.stringify(['dataroom-ui.js']), callers);
+      check('no script error on either tree', now.errors.length === 0 && was.errors.length === 0, now.errors.concat(was.errors));
     } finally {
       server.close();
     }
