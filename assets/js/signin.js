@@ -26,7 +26,8 @@
     common: 'That password is too common. Choose another.',
     differ: 'The two passwords are not the same.',
     saved: 'Your new password is saved. Sign in with it.',
-    confirmed: 'Your email address is confirmed.'
+    confirmed: 'Your email address is confirmed.',
+    changed: 'Your new password is saved.'
   };
   const SIGNIN_VIEWS = ['signin', 'signin-code', 'signin-setup', 'signin-codes'];
   const OPEN = ['reset', 'accept', 'confirm'];
@@ -42,6 +43,8 @@
   let typed = null; // { email, password } while a firm is being chosen
   let audience = 'console';
   let firmName = ''; // the firm as the set-up names it (the authenticator app's issuer), for the codes file's name
+  let rephone = false; // a full session setting up two-step again ('Set up on a new phone', plan 15-16)
+  let returnTo = ''; // where 'I have saved them' leads when the codes were asked for from Sign-in and security
 
   /* ---------- where the person is ---------- */
   const me = () => (served() && NS.session.me ? NS.session.me() : null);
@@ -58,6 +61,7 @@
   function want(st, key) {
     if (st === 'full') {
       if (key === 'signin-codes' && shown) return '';
+      if (key === 'signin-setup' && rephone) return ''; // 'Set up on a new phone' (plan 15-16)
       return SIGNIN_VIEWS.indexOf(key) >= 0 || key === 'diy-start' ? home() : '';
     }
     const to = st === 'setup' ? 'signin-setup' : st === 'code' ? 'signin-code' : 'signin';
@@ -70,6 +74,8 @@
     if (served()) {
       // Pages a link opens on its own (an investor's invitation, a signing link) keep their own checks.
       if (!mine && v && v.standalone && key !== 'diy-start') return '';
+      // The sign-up form is open to a visitor with no session (plan 15-16: it signs up through the server).
+      if (key === 'diy-start' && !stage()) return '';
       return want(stage(), key);
     }
     // The preview: only a portal whose Owner was enrolled on this device signs in; sample portals keep the demo bar.
@@ -81,12 +87,15 @@
 
   /** After the session is full: the session and the firm's workspace, then the console (or the investor's portal). */
   function finish() {
-    if (!served()) return go(home());
+    const back = returnTo; // Sign-in and security, when the codes or the new phone were asked for there
+    returnTo = '';
+    if (!served()) return go(back || home());
     NS.session.start().then(
       (s) => {
         stageNow = null;
         NS.app.state.role = NS.session.role();
-        if (s.ws) NS.app.setClient(NS.session.workspaceId(), home());
+        // home() only now: the person (console or investor) is known once the session is read
+        if (s.ws) NS.app.setClient(NS.session.workspaceId(), back && NS.session.role() !== 'investor' ? back : home());
         else go(want(s.stage, ''));
       },
       () => {
@@ -243,6 +252,7 @@
       shown = r.recoveryCodes || [];
       firmName = issuerOf(pending);
       pending = null;
+      rephone = false;
       stageNow = served() ? 'full' : stageNow;
       go('signin-codes');
     } catch (e) {
@@ -297,6 +307,8 @@
     stageNow = null;
     pending = null;
     shown = null;
+    rephone = false;
+    returnTo = '';
     if (served()) return NS.session.signOut();
     demo.signOut();
   };
@@ -657,6 +669,27 @@
       demoSess.stage = 'full';
       return { stage: 'full' };
     },
+    /** Sign-in and security in the preview: the current password checked here, the new one kept as a hash. */
+    async changePassword(holder, current, next) {
+      const a = holder && holder.demoAuth;
+      if (!a || !same(await derive(String(current || ''), unb64(a.salt), a.iter, a.kdf), unb64(a.hash))) throw new Error(SAY.wrong);
+      // The same salt: the recovery codes' hashes are salted with it (the demo protects nothing real; SAY.demo says so).
+      const hash = await derive(String(next || ''), unb64(a.salt), a.iter, a.kdf);
+      holder.demoAuth = Object.assign({}, a, { hash: b64(hash) });
+      saveWs();
+      return true;
+    },
+    /** New recovery codes in the preview: a current code from the app first; the old codes stop working. */
+    async newCodes(holder, code) {
+      await demo.check(holder, code);
+      const a = holder.demoAuth;
+      const codes = TT.newRecoveryCodes(rand);
+      const recovery = [];
+      for (const c of codes) recovery.push({ hash: b64(await derive(TT.normalRecovery(c), unb64(a.salt), 1, a.kdf)), used: '' });
+      holder.demoAuth = Object.assign({}, a, { recovery });
+      saveWs();
+      return { recoveryCodes: codes };
+    },
     signOut() {
       demoSess = { ws: '', stage: '' };
       demoKey = '';
@@ -674,10 +707,248 @@
     }
   }
 
+
+  /* ---------- Sign-in and security (plan 15-16, SE-02, SE-09, C-03) ---------- */
+  // Every console person's own password, two-step and sign-ins; the Owner also sets the firm's rule for investors. On a
+  // served page each change goes to the server (a change it asks the password again for opens 'Enter your password again'
+  // first) and its sentences are shown as sent; in the preview the same page works on this device and says so.
+  let sec = null; // served: { me, sessions } as the server last answered; preview: unused
+  let secCode = false; // 'New recovery codes' is asking for a current code
+  const owner = () => (served() ? !!(NS.session.person() && NS.session.person().role === 'owner') : !!demoHolder());
+  /** A served call that needs a fresh sign-in: the password again, then the same call once more. */
+  async function withFresh(fn) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e.status === 401 && e.code === 'fresh' && (await NS.session.confirmPassword())) return fn();
+      throw e;
+    }
+  }
+  function secErr(id, msg) {
+    const n = document.getElementById(id);
+    if (!n) return U.toast(msg);
+    n.textContent = msg;
+    n.hidden = false;
+  }
+  const clock = (iso) => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  };
+  const day = (iso) => (iso ? U.date(String(iso).slice(0, 10)) : '');
+  function secState() {
+    if (served()) {
+      const m = (sec && sec.me) || me() || {};
+      return { twoStep: !!m.twoStep, left: m.recoveryLeft || 0, rule: !!(m.firm && m.firm.investorTwoStep), sessions: sec && sec.sessions ? sec.sessions : null };
+    }
+    const a = (demoHolder() || {}).demoAuth || {};
+    const w = wsOf();
+    return { twoStep: !!a.key, left: (a.recovery || []).filter((r) => !r.used).length, rule: !!(w && w.setup && w.setup.investorTwoStep), sessions: [{ device: '', current: true }] };
+  }
+  async function loadSec() {
+    if (!served()) return;
+    try {
+      const [m, list] = await Promise.all([api('GET', '/v1/auth/me'), api('GET', '/v1/auth/sessions')]);
+      sec = { me: m, sessions: list };
+    } catch (e) {
+      sec = sec || { me: null, sessions: [] };
+      U.toast(e.message);
+    }
+    if (NS.app.state.route === 'console-security') NS.app.render();
+  }
+  NS.views['console-security'] = {
+    mode: 'console',
+    edition: 'diy',
+    render() {
+      const K = NS.consoleKit;
+      const st = secState();
+      const pw = `<form class="cs-grid cs-grid-3" data-form="sec-password" novalidate>
+          <label class="cs-field" for="sec-current"><span>Current password</span><input id="sec-current" type="password" autocomplete="current-password"></label>
+          <label class="cs-field" for="sec-new"><span>New password</span><input id="sec-new" type="password" autocomplete="new-password"></label>
+          <label class="cs-field" for="sec-again"><span>Confirm new password</span><input id="sec-again" type="password" autocomplete="new-password"></label>
+          <p class="cs-error cs-wide" id="sec-pw-error" role="alert" hidden></p>
+          <div class="cs-row cs-wide"><button class="cs-btn cs-btn-primary" type="submit">Change password</button></div>
+        </form>`;
+      const ask = secCode
+        ? `<form class="cs-grid cs-grid-3" data-form="sec-codes" novalidate>
+            <label class="cs-field" for="sec-code"><span>6-digit code</span><input id="sec-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+            <p class="cs-error cs-wide" id="sec-code-error" role="alert" hidden></p>
+            <div class="cs-row cs-wide"><button class="cs-btn cs-btn-primary" type="submit">New recovery codes</button></div>
+          </form>`
+        : '';
+      const two = `<p>${st.twoStep ? 'On' : 'Off'}${st.twoStep ? ` · ${st.left} recovery codes left` : ''}</p>
+        <div class="cs-row"><button class="cs-btn" type="button" data-action="sec-phone">Set up on a new phone</button>${st.twoStep ? '<button class="cs-btn" type="button" data-action="sec-codes">New recovery codes</button>' : ''}</div>
+        <p class="cs-error" id="sec-two-error" role="alert" hidden></p>${ask}`;
+      const rows = st.sessions
+        ? st.sessions
+            .map((x) => `<li class="sec-session">${served() ? `${h(x.device || '')} · Signed in ${h(day(x.createdAt))} · Last seen ${h(clock(x.seenAt))}` : ''}${x.current ? `${served() ? ' · ' : ''}<strong>This device</strong>` : ''}</li>`)
+            .join('')
+        : '<li class="cs-loading">Loading…</li>';
+      const others = st.sessions && st.sessions.length > 1 ? '<div class="cs-row"><button class="cs-btn" type="button" data-action="sec-end-others">Sign out everywhere else</button></div>' : '';
+      const where = `<ul class="sec-sessions">${rows}</ul>${others}`;
+      const rule = owner()
+        ? K.panel(
+            'Investors’ two-step sign-in',
+            `<fieldset class="cs-field choice"><legend class="sr-only">Investors’ two-step sign-in</legend>
+              <label class="choice-row"><input type="radio" name="sec-investor" value="offered" data-change="sec-investor"${st.rule ? '' : ' checked'}><span>Offered: each investor chooses</span></label>
+              <label class="choice-row"><input type="radio" name="sec-investor" value="required" data-change="sec-investor"${st.rule ? ' checked' : ''}><span>Required for every investor</span></label>
+            </fieldset><p class="cs-error" id="sec-rule-error" role="alert" hidden></p>`
+          )
+        : '';
+      return K.shell(
+        `${K.head('Sign-in and security')}${served() ? '' : `<p class="sg-demo">${SAY.demo}</p>`}
+        ${K.panel('Password', pw)}
+        ${K.panel('Two-step sign-in', two)}
+        ${K.panel('Where you are signed in', where)}
+        ${rule}`,
+        'console-security'
+      );
+    },
+    after() {
+      loadCommon();
+      if (served() && !sec) loadSec();
+    }
+  };
+  /** Leaving the page forgets what it loaded, so it is read again the next time it opens. */
+  window.addEventListener('hashchange', () => {
+    if (!/^#console-security/.test(location.hash)) {
+      sec = null;
+      secCode = false;
+    }
+  });
+  NS.forms['sec-password'] = async (form) => {
+    const cur = val('sec-current');
+    const next = val('sec-new');
+    if (!cur) return secErr('sec-pw-error', SAY.fields);
+    const problem = passwordProblem(next, val('sec-again'));
+    if (problem) return secErr('sec-pw-error', problem);
+    busy(form, true);
+    try {
+      if (served()) await api('POST', '/v1/auth/password', { current: cur, next });
+      else await demo.changePassword(demoHolder(), cur, next);
+      form.reset();
+      U.toast(SAY.changed);
+      if (served()) loadSec();
+    } catch (e) {
+      secErr('sec-pw-error', e.message);
+    } finally {
+      busy(form, false);
+    }
+  };
+  NS.actions['sec-codes'] = () => {
+    secCode = true;
+    NS.app.render();
+    const i = document.getElementById('sec-code');
+    if (i) i.focus();
+  };
+  NS.forms['sec-codes'] = async (form) => {
+    const code = val('sec-code').replace(/\s+/g, '');
+    if (!code) return secErr('sec-code-error', SAY.fields);
+    busy(form, true);
+    try {
+      const r = served() ? await api('POST', '/v1/auth/recovery-codes', { code }) : await demo.newCodes(demoHolder(), code);
+      shown = r.recoveryCodes || [];
+      secCode = false;
+      sec = null;
+      returnTo = 'console-security';
+      go('signin-codes');
+    } catch (e) {
+      secErr('sec-code-error', e.message);
+    } finally {
+      busy(form, false);
+    }
+  };
+  NS.actions['sec-phone'] = async () => {
+    try {
+      pending = served() ? await withFresh(() => api('POST', '/v1/auth/two-step/start', {})) : await demo.startSetup(demoHolder());
+    } catch (e) {
+      return secErr('sec-two-error', e.message);
+    }
+    rephone = true;
+    returnTo = 'console-security';
+    sec = null;
+    audience = 'console';
+    go('signin-setup');
+  };
+  NS.actions['sec-end-others'] = async () => {
+    if (!served()) return;
+    try {
+      await api('POST', '/v1/auth/sessions/end-others', {});
+    } catch (e) {
+      return U.toast(e.message);
+    }
+    loadSec();
+  };
+  NS.changes['sec-investor'] = async (el) => {
+    const required = el.value === 'required';
+    if (!served()) {
+      const w = wsOf();
+      w.setup = Object.assign({}, w.setup, { investorTwoStep: required });
+      saveWs();
+      return NS.app.render();
+    }
+    try {
+      await withFresh(() => api('POST', '/v1/auth/firm/investor-two-step', { required }));
+    } catch (e) {
+      secErr('sec-rule-error', e.message);
+    }
+    loadSec();
+  };
+
+  /* ---------- the idle question (plan 15-16, SE-09, C-08) ---------- */
+  // The server ends a session after its idle minutes with no call (GET /v1/auth/me gives them). Two minutes before, the
+  // page asks; 'Stay signed in' is one call; at the limit the sign-in page.
+  const IDLE_Q = 'You will be signed out in 2 minutes. Stay signed in?';
+  let asking = false;
+  function idleTick() {
+    if (!served() || stage() !== 'full' || !NS.session.lastCall) return;
+    const m = me();
+    const limit = ((m && m.idleMinutes) || 60) * 60000;
+    const quiet = Date.now() - NS.session.lastCall();
+    if (quiet >= limit) {
+      if (asking) U.closeDialog();
+      asking = false;
+      stageNow = null;
+      return NS.session.signOut();
+    }
+    if (quiet >= limit - 2 * 60000) {
+      if (asking) return;
+      asking = true;
+      U.dialog(
+        `<div class="dlg-head"><div><h2>${IDLE_Q}</h2></div></div>
+        <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="idle-out">Sign out</button><button class="cs-btn cs-btn-primary" type="button" data-action="idle-stay" autofocus>Stay signed in</button></div></div>`,
+        'dlg-ntf dlg-session'
+      );
+      return;
+    }
+    if (asking) {
+      asking = false;
+      U.closeDialog();
+    }
+  }
+  NS.actions['idle-stay'] = async () => {
+    asking = false;
+    U.closeDialog();
+    try {
+      await api('GET', '/v1/auth/me');
+    } catch (e) {
+      stageNow = null;
+      go('signin');
+    }
+  };
+  NS.actions['idle-out'] = () => {
+    asking = false;
+    U.closeDialog();
+    stageNow = null;
+    NS.session.signOut();
+  };
+  if (served()) setInterval(idleTick, 15000);
+
   NS.signin = {
     gate,
     bar,
     demo,
+    /** The common-password list for the preview's sign-up (plan 15-16): load() it, then problem(pw) is the server's sentence or ''. */
+    common: { load: loadCommon, problem: (pw) => (isCommon(pw) ? SAY.common : '') },
     setup(aud) {
       audience = aud === 'investor' ? 'investor' : 'console';
       go('signin-setup');

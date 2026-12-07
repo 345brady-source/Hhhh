@@ -74,6 +74,8 @@
     'console-esign': row('act', 'act', 'read', 'hidden'),
     'console-envelope': row('act', 'act', 'read', 'hidden'), // one envelope, opened from E-sign
     'console-notices': row('act', 'act', 'read', 'hidden'),
+    'console-messages': row('act', 'act', 'read', 'hidden'), // Messages (14-04): server roles.mjs /v1/inbox posts 'operate', reads 'personal'
+    'console-dataroom': row('act', 'act', 'read', 'hidden'), // Data room (14-06): server roles.mjs /v1/rooms posts 'operate', reads 'personal'
     'console-requests': row('act', 'act', 'read', 'hidden'),
     'console-kyc': row('act', 'act', 'read', 'hidden'),
     'console-calls': row('act', 'act', 'read', 'read'),
