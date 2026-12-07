@@ -1113,12 +1113,13 @@
       const at = isoNow();
       const tpl = { id: `${key}-tpl`, title: t.title || i.nda.title, fileName: 'NDA.pdf', docId, pages: t.pages, pageSizes: t.pageSizes, sha256: NS.audit.sha256(u8), roles: t.roles, message: '', fields: t.fields, createdAt: at };
       const room = { id: 'rm-1', offeringId: '', regime: '', openedAt: at, openedBy: firm, nda: { mode: 'esign', title: tpl.title, text: '', version: tpl.sha256, templateId: tpl.id }, ndaVersions: [{ version: tpl.sha256, title: tpl.title, text: '', at, by: firm, mode: 'esign', templateId: tpl.id }], download: 'off', openLink: false, docs: [], prospects: [], events: [] };
-      room.prospects.push({ id: 'pr-1', name: R.signName, email: '', basis: null, invitedAt: at, invitedBy: '', expiresAt: i.expiresAt, endedAt: '', endedBy: '', assents: [], views: [], interest: [], subscribeInvitedAt: '' });
-      const tenant = NS.workspace.merge(NS.TENANT_TEMPLATE, { id: key, name: firm, shortName: firm, legalName: firm, support: { team: firm, email: '', phone: '', hours: '' } });
+      const email = String((i.prospect && i.prospect.email) || '');
+      room.prospects.push({ id: 'pr-1', name: R.signName, email, basis: null, invitedAt: at, invitedBy: '', expiresAt: i.expiresAt, endedAt: '', endedBy: '', assents: [], views: [], interest: [], subscribeInvitedAt: '' });
+      const tenant = NS.workspace.merge(NS.TENANT_TEMPLATE, { id: key, name: firm, shortName: firm, legalName: firm, support: { team: firm, email: String(i.firm.supportEmail || ''), phone: '', hours: '' } });
       const ws = { v: 2, opsV: 1, tenant, offerings: [], investors: [], runs: [], notices: [], audit: [], calls: [], requests: [], docs: [], envelopes: [], esignTemplates: [tpl], notifications: [], invitations: [], rooms: [room] };
       NS.state.ws = ws;
       S().ui.roomAs = { roomId: room.id, prospectId: 'pr-1' };
-      const env = NS.esign.prospectEnvelope(ws, { templateId: tpl.id, prospect: { id: 'pr-1', name: R.signName, email: '' }, roomId: room.id, by: R.signName });
+      const env = NS.esign.prospectEnvelope(ws, { templateId: tpl.id, prospect: { id: 'pr-1', name: R.signName, email }, roomId: room.id, by: R.signName });
       R.esign = { envId: env.id, signerId: env.signers[0].id, docId };
     } catch (e) {
       R.agreeErr = errText(e);

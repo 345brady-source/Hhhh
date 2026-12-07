@@ -633,7 +633,9 @@ export function createDataRoom({ env = {}, store, vault, now = () => Date.now(),
     const agreed = agreedNow(st, p.id);
     const nda = st.nda.mode === 'esign' ? { mode: 'esign', title: n.title || '', template: n.template || null, version: st.nda.version } : { mode: 'click', title: n.title || '', text: n.text || '', version: st.nda.version };
     return {
-      firm: { name: firm.name || '' },
+      // Plan 14-12: the support address and the prospect's own email, for the e-sign consent screen on their device.
+      firm: { name: firm.name || '', supportEmail: firm.supportEmail || '' },
+      prospect: { email: (unseal(p) || {}).email || '' },
       offering: { name: s.offeringName || '' },
       legend: s.legend || '',
       nda,
