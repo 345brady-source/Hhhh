@@ -491,10 +491,10 @@ Admin only; a team member asks an admin. Who can sign in to the console, with ea
 
 To add a person, under "Invite someone":
 1. Enter "First name", "Last name" and "Email".
-2. Choose the "Role": "Admin" or "Team member".
+2. Choose the "Role".
 3. Choose "Send invitation". They get an email to set a password and turn on two-step sign-in.
 
-An admin has everything: offerings, brand, integrations and team, plus all operations. A team member has operations: investors, e-sign, capital calls, distributions, requests, documents, notices, reports, audit and AML/KYC review; offerings, brand and integrations are read-only.
+Roles: "Owner" has everything, including billing. "Admin" has everything but billing. "Staff" runs day-to-day work; an Admin or the Owner releases payments. "Read-only" sees everything and changes nothing. "Accountant" sees reports, the audit file and tax documents until the date set.
 
 ## diy-start
 audience: sponsor
@@ -859,3 +859,4 @@ signin: the console's sign-in page, shown before the console opens, where Help i
 signin-code: the two-step code screen of a sign-in, shown before the console or the portal opens, where Help is not offered
 signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
 signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
+console-security: Sign-in and security, the person's own password, two-step and sign-ins; its entry is written by plan 15-10 when the sponsor guide has room
