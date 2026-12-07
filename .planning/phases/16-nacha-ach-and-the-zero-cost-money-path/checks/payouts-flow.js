@@ -1,5 +1,5 @@
 // gate: browser
-// last "PAYOUTS FLOW: PASS (parts run: 6)"
+// last "PAYOUTS FLOW: PASS (parts run: 7)"
 // Money out besides distribution files (plan 16-12: D-04, D-06, AC-05, AC-12, AC-14, AC-16, F-16; phase 15 C-10), the way
 // the owner sees it: the portal inside a sandboxed iframe that refuses every connection (phase 10's lib10), at 390x844 with
 // touch and at 1280x800, with the page's clock on 19 November 2026 (a Thursday). The sample firm is Pellbrook (it has
@@ -40,7 +40,9 @@ const OUT = path.join(Lib.OUT, 'payouts-flow');
 fs.mkdirSync(OUT, { recursive: true });
 Lib.describeShots([
   [/-redemptions\.png$/, 'Investor requests, "Redemption payments": the payees of the redemption file and the file built for them.'],
-  [/-infile\.png$/, 'Investor requests after the file was downloaded: the request reads "In file <name>".']
+  [/-infile\.png$/, 'Investor requests after the file was downloaded: the request reads "In file <name>".'],
+  [/-wiredialog\.png$/, 'Record payment of a wire payee: the details masked, Copy details and Date sent.'],
+  [/-wires\.png$/, 'Distributions, "Wires": the unsent wire with Copy details, Mark sent and Download list.']
 ]);
 
 const TODAY = '2026-11-19';
@@ -78,7 +80,7 @@ async function go(fr, route, sel) {
 }
 /**
  * An approved redemption at the 2026-10-31 dealing date (final on 2026-11-19) for the n-th ACH holder of the fund who
- * held it before 2025-10 (or the investor given), through the page's workspace; resolves to { id, investorId, title }.
+ * held it before 2025-10 and has not redeemed it in full (or the investor given), through the page's workspace; resolves to { id, investorId, title }.
  */
 const approved = (fr, id, cents, pick) =>
   T.ws(
@@ -86,7 +88,7 @@ const approved = (fr, id, cents, pick) =>
     (w, a) => {
       const inv = a.investorId
         ? w.investors.find((i) => i.id === a.investorId)
-        : w.investors.filter((i) => i.onboarding.status === 'complete' && i.payment && i.payment.method === 'ach' && i.payment.bank && i.positions.some((p) => p.offeringId === a.fund && p.date < '2025-10-01'))[a.n || 0];
+        : w.investors.filter((i) => i.onboarding.status === 'complete' && i.payment && i.payment.method === 'ach' && i.payment.bank && i.positions.some((p) => p.offeringId === a.fund && p.date < '2025-10-01' && !p.redeemed))[a.n || 0];
       w.requests.push({ id: a.id, type: 'redemption', offeringId: a.fund, investorId: inv.id, submitted: '2026-09-01', dealing: '2026-10-31', full: false, cents: a.cents, status: 'approved', decided: '2026-09-03', signedBy: inv.contact, signedAt: '2026-09-01T15:12:00Z' });
       return { id: a.id, investorId: inv.id, title: inv.title };
     },
@@ -392,6 +394,7 @@ const parts = {
     const dl = await dlgState(fr);
     check(`Record payment opens a dialog with the details masked (••${IBAN.slice(-4)}), Copy details and Date sent`, !!dl && dl.text.indexOf(`••${IBAN.slice(-4)}`) >= 0 && dl.text.indexOf(IBAN) < 0 && dl.copy && dl.date, dl && { copy: dl.copy, date: dl.date, masked: dl.text.indexOf(`••${IBAN.slice(-4)}`) >= 0, full: dl.text.indexOf(IBAN) >= 0 });
     check('the dialog has a way out and fits the screen, scrolling inside', !!dl && dl.close && dl.inView && dl.scrolls, dl && { close: dl.close, inView: dl.inView, scrolls: dl.scrolls });
+    await shot(A, fr, 'desktop-wiredialog.png');
     await T.press(fr, '#dlg [data-action=red-wire-copy]');
     const cp = await copied(fr);
     check('Copy details gives the nine lines with the full IBAN', !!cp && cp.split('\n').length === 9 && cp.indexOf(IBAN) >= 0 && /^Beneficiary: /.test(cp) && /\nReference: /.test(cp), cp ? { lines: cp.split('\n').map((l) => l.split(':')[0]), iban: cp.indexOf(IBAN) >= 0 } : null);
@@ -496,6 +499,7 @@ const parts = {
     const money = mine ? '$' + (mine.cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '?';
     check('"Wires" lists it with the investor, the net amount and the reference', !!wl && /Wires/.test(wl.title) && !!item && !!mine && item.text.indexOf(money) >= 0 && item.text.indexOf(mine.reference) >= 0, wl && { title: wl.title, item: item && item.text, money });
     check('the IBAN is not on the page', !(await fr.evaluate((x) => document.body.innerText.indexOf(x) >= 0, IBAN)));
+    await shot(A, fr, 'phone-wires.png', '#ds-wires');
     await T.press(fr, `#ds-wires [data-action=wire-copy][data-inv="${KB_WIRE}"]`);
     const cp = await copied(fr);
     const lines = cp ? cp.split('\n') : [];
@@ -587,8 +591,8 @@ const parts = {
     await T.press(fr, '[data-action=req-tab][data-t=all]');
     await fr.waitForTimeout(300);
     const row = await fr.evaluate((id) => {
-      const tr = Array.from(document.querySelectorAll('tbody tr')).find((r) => !r.closest('#red-pay') && r.innerText.indexOf(id) >= 0);
-      return tr ? tr.innerText.replace(/\s+/g, ' ').trim() : '';
+      const rows = Array.from(document.querySelectorAll('tbody tr')).filter((r) => !r.closest('#red-pay') && r.innerText.indexOf(id) >= 0 && /Long\/Short/.test(r.innerText) && /\$18,000\.00/.test(r.innerText));
+      return rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()).join(' | ');
     }, q.investorId);
     check('the returned redemption reads "Returned by the bank (R02)" on its row', row.indexOf('Returned by the bank (R02)') >= 0, row);
     const p = await redPanel(fr);
