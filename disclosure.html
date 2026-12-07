@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carrow &amp; Vale · Report a security problem</title>
+  <meta name="description" content="How to report a security problem in Carrow &amp; Vale, and what we promise in return.">
+  <link rel="stylesheet" href="assets/fonts/brygada-1918.css">
+  <link rel="stylesheet" href="assets/fonts/ysabeau-office.css">
+  <link rel="stylesheet" href="assets/fonts/ysabeau-sc.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/diy.css">
+  <style>
+  .sp { max-width: 760px; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-2xl); }
+  .sp h1 { font-size: var(--text-3xl); margin-bottom: var(--space-sm); }
+  .sp h2 { font-size: var(--text-xl); margin: var(--space-xl) 0 var(--space-sm); }
+  .sp p, .sp li { color: var(--fg-2); }
+  .sp-lead { font-size: var(--text-lg); }
+  .sp-claims { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-md); }
+  .sp-claims li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: var(--space-md); }
+  .sp-claim { margin: 0; color: var(--fg); }
+  .sp-ev { margin: var(--space-xs) 0 0; font-size: var(--text-sm); color: var(--fg-3); }
+  .sp-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); background: var(--surface); }
+  .sp-table th, .sp-table td { text-align: left; vertical-align: top; padding: var(--space-xs) var(--space-sm); border-bottom: 1px solid var(--line); }
+  .sp-table th { color: var(--fg-3); font-weight: 600; }
+  .sp-status { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border: 1px solid var(--line-strong); border-radius: 4px; font-size: var(--text-xs); color: var(--fg-2); }
+  .sp-nav { display: flex; flex-wrap: wrap; gap: var(--space-md); margin: var(--space-xl) 0 0; padding: var(--space-md) 0 0; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) {
+    .sp h1 { font-size: var(--text-2xl); }
+    .sp-table thead { display: none; }
+    .sp-table tr { display: block; border-bottom: 1px solid var(--line); padding: var(--space-xs) 0; }
+    .sp-table td { display: block; border: 0; padding: var(--space-3xs) var(--space-sm); }
+    .sp-table td::before { content: attr(data-label) ": "; color: var(--fg-3); font-weight: 600; }
+  }
+  </style>
+</head>
+<body>
+  <header class="sd-head"><div class="sd-head-in"><a class="sd-brand" href="portal.html"><span class="sd-word">Carrow &amp; Vale</span></a></div></header>
+  <main class="sp" id="main">
+    <h1>Report a security problem</h1>
+    <p class="sp-lead">If you find a security problem in Carrow &amp; Vale, please tell us. This page says how, and what we promise in return.</p>
+    <h2>What to report</h2>
+    <p>Security problems in the portal’s pages, its server, and anything listed in our security.txt file.</p>
+    <h2>How to report</h2>
+    <p>Security contact: To be confirmed</p>
+    <p>Email our security contact. Please include:</p>
+    <ul><li>the steps that show the problem;</li><li>what you were able to reach or change;</li><li>how we can reach you.</li></ul>
+    <h2>What we promise</h2>
+    <p>This is our own promise to anyone who reports a problem:</p>
+    <ul><li>an answer within 3 business days;</li><li>updates until the problem is fixed;</li><li>credit for the report, if you ask for it.</li></ul>
+    <h2>Rules for researchers</h2>
+    <ul><li>Test only with accounts you own.</li><li>Stop and report as soon as you reach someone else’s data. Do not keep, share or change it.</li><li>No denial of service, social engineering, spam or physical tests.</li><li>Give us 90 days before you publish anything about the problem.</li></ul>
+    <h2>Research in good faith</h2>
+    <p>We will not take legal action against research done in good faith within these rules. <span class="sp-status">To be confirmed with counsel</span></p>
+    <h2>Not in scope</h2>
+    <ul><li>missing headers with no shown effect;</li><li>script injection that affects only yourself;</li><li>reports from automated scanners with no proof;</li><li>services run by other companies.</li></ul>
+    <h2>No reward money</h2>
+    <p>We do not pay for reports. We will thank you, and credit you if you ask.</p>
+    <nav class="sp-nav" aria-label="More"><a href="security.html">Security</a><a href="portal.html">Create your portal</a></nav>
+  </main>
+</body>
+</html>

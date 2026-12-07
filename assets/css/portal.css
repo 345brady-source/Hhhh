@@ -403,8 +403,10 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
 
 /* Onboarding and the invitation wizard */
 .ob-note { margin-left: auto; align-self: center; font-size: var(--text-sm); font-weight: 500; color: var(--nav-muted); }
-.ob { display: grid; grid-template-columns: 220px minmax(0, 700px); gap: var(--space-xl); align-items: start; }
-.ob-form { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--edge-light), var(--shadow-card); padding: 32px; min-width: 0; }
+/* Plan 18-11 (18-UI-SPEC §7.10, §11 onboarding row): the step list in a 240px column, the form in one panel (40px padding,
+   16px on phones), the actions on a hairline with Back at the left and the primary at the right. */
+.ob { display: grid; grid-template-columns: 240px minmax(0, 700px); gap: var(--space-8); align-items: start; }
+.ob-form { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: var(--panel-edge), var(--shadow-panel); padding: var(--space-10); min-width: 0; }
 /* The public sign-up page has no steps list: its form takes the whole row, not the steps column. */
 .ob > .ob-form:only-child { grid-column: 1 / -1; max-width: 700px; }
 .ob-form > .lede + .terms { margin-top: var(--space-md); }
@@ -412,16 +414,18 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
 .ob-form.sub-form, .pt-auth .ivf-msg { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: var(--panel-edge), var(--shadow-panel); padding: var(--space-6); }
 .pt-auth .ivf-msg { max-width: 760px; width: calc(100% - 2 * var(--gutter)); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-3); }
 .ob-steps { list-style: none; margin: var(--space-xs) 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; position: sticky; top: 96px; align-self: start; }
-.ob-steps li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) 0; font-size: var(--text-sm); color: var(--fg-3); }
-.ob-steps li.current { color: var(--fg); font-weight: 500; }
-.ob-steps li.done { color: var(--fg-2); }
-.ob-num { width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: var(--r-pill); font-size: var(--text-xs); font-weight: 500; background: var(--surface); color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.ob-steps li.current .ob-num { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); }
-.ob-steps li.done .ob-num { border-color: transparent; background: var(--brand-soft); color: var(--brand-text); }
+.ob-steps li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--type-s); color: var(--color-ink-3); }
+.ob-steps li.current { color: var(--color-ink); font-weight: 600; }
+.ob-steps li.done { color: var(--color-ink); }
+.ob-num { width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-rule); border-radius: 999px; font-family: var(--font-display); font-size: var(--type-m); font-weight: 500; font-variant-numeric: oldstyle-nums proportional-nums; background: var(--color-panel); color: var(--color-ink-3); }
+.ob-steps li.current .ob-num { border: 2px solid var(--brand-fill); background: var(--color-panel); color: var(--color-ink); }
+.ob-steps li.done .ob-num { border-color: var(--color-ink); background: var(--color-panel); color: var(--color-ink); }
 .ob-steps .i { width: 14px; height: 14px; stroke-width: 2.25; }
 .ob-form h1 { font-family: var(--font-display); font-size: var(--text-display); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.1; margin: var(--space-2xs) 0 var(--space-sm); }
 .ob-count { font-size: var(--text-sm); font-weight: 500; color: var(--fg-3); }
-.ob-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); margin-top: 32px; padding-top: var(--space-lg); border-top: 1px solid var(--line); }
+.ob-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-rule); }
+/* Back (a secondary button first in the row) at the left edge, the primary at the right */
+.ob-actions > .btn:first-child:not(.btn-primary) { margin-right: auto; }
 .ob-form .meta { margin-top: var(--space-md); font-size: var(--text-sm); }
 .review { margin: var(--space-lg) 0 0; border-top: 1px solid var(--line); font-size: var(--text-sm); }
 .review > div { display: grid; grid-template-columns: 150px 1fr auto; gap: var(--space-md); padding: var(--space-xs) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
@@ -456,12 +460,21 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
 .c-tip span { font: 500 var(--type-s)/1.3 var(--font-label); color: var(--color-ink-3); }
 
 /* Dialog and document paper */
-.dlg { padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface-2); color: var(--fg); box-shadow: var(--edge-light), var(--shadow); width: min(880px, calc(100% - 32px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); font-family: var(--font-body); }
-.dlg::backdrop { background: var(--scrim); }
+/* Plan 18-11 (18-UI-SPEC §7.8): the one shared dialog is a panel at elevation 2; widths and phone geometry are unchanged. */
+.dlg { padding: 0; border: 1px solid var(--color-rule); border-radius: var(--radius-panel); background: var(--color-panel); color: var(--color-ink); box-shadow: var(--shadow-pop); width: min(880px, calc(100% - 32px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); font-family: var(--font-body); }
+.dlg::backdrop { background: color-mix(in oklab, var(--color-night) 55%, transparent); }
+/* Opened from the console: the standard 22px (the console never takes the firm's corner style) */
+body.mode-console .dlg { border-radius: 22px; }
 .dlg[open] { display: flex; flex-direction: column; }
-.dlg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--surface); border-bottom: 1px solid var(--line); }
-.dlg-head h2 { font-family: var(--font-display); font-size: var(--text-section); font-weight: var(--display-weight); letter-spacing: var(--tracking-display); line-height: 1.2; }
-.dlg-head p { font-size: var(--text-xs); color: var(--fg-3); margin-top: var(--space-2xs); }
+.dlg-head { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: var(--space-sm) var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-panel); border-bottom: 1px solid var(--color-rule); }
+/* The title (or its block) takes the room and wraps; the close X stays on the title's row at every width */
+.dlg-head > :first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.dlg-head > :not(:first-child) { flex: none; }
+.dlg-head h2 { font-family: var(--font-display); font-size: var(--type-l); font-weight: 500; letter-spacing: 0; line-height: 1.2; color: var(--color-ink); }
+.dlg-head p { font-size: var(--type-s); color: var(--color-ink-3); margin-top: var(--space-2xs); }
+/* The confirming button of each destructive dialog of the spec's list, filled in the destructive colour (§7.5, §7.8) */
+#dlg :is([data-action="dist-cancel-go"], [data-action="co-remove-yes"], [data-action="es-agreement-remove-yes"], [data-action="iv-conn-remove-confirm"], [data-action="inv8-cancel-yes"], [data-action="es-tpl-del-yes"], [data-action="es-reread-yes"], [data-action="es-delete-yes"]), #dlg form:is([data-form="es-void"], [data-form="es-decline"]) [type="submit"] { background: var(--color-bad); border-color: var(--color-bad); color: var(--color-on-bad); }
+#dlg :is([data-action="dist-cancel-go"], [data-action="co-remove-yes"], [data-action="es-agreement-remove-yes"], [data-action="iv-conn-remove-confirm"], [data-action="inv8-cancel-yes"], [data-action="es-tpl-del-yes"], [data-action="es-reread-yes"], [data-action="es-delete-yes"]):is(:hover, :active), #dlg form:is([data-form="es-void"], [data-form="es-decline"]) [type="submit"]:is(:hover, :active) { background: color-mix(in oklab, var(--color-bad) 86%, var(--color-ink)); border-color: color-mix(in oklab, var(--color-bad) 86%, var(--color-ink)); color: var(--color-on-bad); }
 .dlg-actions { display: flex; gap: var(--space-xs); align-items: center; }
 .dlg-body { padding: var(--space-lg); overflow: auto; }
 .paper {
@@ -497,7 +510,8 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
 
 /* Toasts */
 .toasts { position: fixed; z-index: var(--z-toast); left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: var(--space-xs); align-items: center; pointer-events: none; width: max-content; max-width: calc(100% - 32px); }
-.toast { padding: var(--space-sm) 20px; background: var(--fg); color: var(--bg); font-size: var(--text-sm); font-weight: 500; box-shadow: var(--shadow); border-radius: var(--r-inner); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+/* Plan 18-11 (§7.9): toasts on the navy frame colour; timing unchanged (app.js) */
+.toast { padding: var(--space-sm) 20px; background: var(--color-night); color: var(--color-on-night); font-size: var(--type-s); font-weight: 500; box-shadow: var(--shadow-pop); border-radius: var(--radius-inner); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .toast.out { opacity: 0; transform: translateY(8px); }
 
 /* Capital calls, capital account, liquidity requests, subscriptions, published documents */
@@ -664,7 +678,10 @@ a.list-title:active, .link-btn.list-title:active, a:active > .list-title { color
   .filters label { max-width: 100%; }
   .filters select { max-width: 100%; }
   .filters-sum { margin-left: 0; width: 100%; padding-bottom: 0; }
-  .ob-form { padding: 20px var(--space-md); }
+  .ob-form { padding: var(--space-4); }
+  /* Phones: the actions stacked full width, 44px tall, in the order of the page (Back first where it is first today) */
+  .ob-actions { flex-direction: column; align-items: stretch; }
+  .ob-actions > .btn { width: 100%; min-height: 44px; margin-right: 0; }
   .pt-wrap.ob-done { width: calc(100% - 32px); padding: var(--space-lg) var(--space-md); }
   .req-form { padding: var(--space-md); }
   .dlg-head { padding: var(--space-sm) var(--space-md); }
