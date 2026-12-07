@@ -1,5 +1,5 @@
 // gate: node
-// last "BLUESKY MATH: PASS (cases run: 7)"
+// last "BLUESKY MATH: PASS (cases run: 8)"
 // Pure checks for plan 09-07 (no browser): the state table (assets/js/bluesky-data.js) and NS.bluesky (assets/js/bluesky.js)
 // with data.js, eligibility.js and filings.js in one sandbox, the way the browser loads them (window.CVPortal).
 //   table    the table's codes are the 52 of the pinned SEC schema; every row has a name; the rule holds for every row
@@ -384,7 +384,7 @@ const cases = {
     const src = fs.readFileSync(__filename, 'utf8').split('\n');
     check('the gate markers are the first two lines, and the second gives the last line of a full run', src[0] === '// gate: node' && src[1] === `// last "BLUESKY MATH: PASS (cases run: ${Object.keys(cases).length})"`, src.slice(0, 2));
     const flow = fs.readFileSync(path.join(__dirname, 'bluesky-flow.js'), 'utf8').split('\n');
-    check('the flow check\'s markers say a browser check of four parts', flow[0] === '// gate: browser' && flow[1] === '// last "BLUESKY FLOW: PASS (parts run: 4)"', flow.slice(0, 2));
+    check('the flow check\'s markers say a browser check of five parts', flow[0] === '// gate: browser' && flow[1] === '// last "BLUESKY FLOW: PASS (parts run: 5)"', flow.slice(0, 2));
   }
 };
 

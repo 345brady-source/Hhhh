@@ -285,7 +285,7 @@
         <div class="fl-total"><span>Due</span><span class="fl-due">${money(service.cents + known)}${q.open ? ', fees to be confirmed' : ''}</span></div>
       </div>
       ${q.open ? '<p class="fl-note" data-fees-note>State fees and the filing system’s fee are confirmed when the order is reviewed.</p>' : ''}
-      ${known && DATA().asOf ? `<p class="cs-muted">State fees as of ${date(DATA().asOf)}</p>` : ''}`;
+      ${DATA().asOf && q.lines.some((l) => l.state && l.cents !== null) ? `<p class="cs-muted" data-asof>Fees as of ${date(DATA().asOf)}</p>` : ''}`;
   }
   /** The Form D the notices are filed from; with none on record (or none with its number), the form that records it. */
   function formDHTML(ws, o) {
