@@ -240,6 +240,65 @@ function backText(fileText, items, created) {
   if (!v.ok) throw new Error(`the independent reader refused the synthesized bank file: ${v.out}`);
   return text;
 }
+
+/** The open dialog at its size: every part of it scrolled to its end, its last button reachable, with a way out. */
+const dlgState = (fr) =>
+  fr.evaluate(() => {
+    const d = document.getElementById('dlg');
+    if (!d || !(d.open || d.hasAttribute('open'))) return { open: false };
+    [d].concat(Array.from(d.querySelectorAll('*'))).forEach((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY) && (el.scrollTop = el.scrollHeight));
+    const bs = Array.from(d.querySelectorAll('button')).filter((b) => b.offsetWidth || b.offsetHeight);
+    const last = bs[bs.length - 1];
+    const r = last ? last.getBoundingClientRect() : { top: -1, bottom: 1e9 };
+    const err = d.querySelector('.cs-error');
+    return { open: true, text: d.innerText.replace(/\s+/g, ' ').trim(), reach: r.top >= 0 && r.bottom <= innerHeight, out: !!d.querySelector('[data-action=close-dialog]'), err: err ? err.innerText.trim() : '' };
+  });
+async function dlgCheck(check, fr, label) {
+  const d = await dlgState(fr);
+  check(`${label}: the dialog has a way out and its last button can be reached by scrolling`, d.open && d.out && d.reach, { open: d.open, out: d.out, reach: d.reach });
+  return d;
+}
+/** No toast shown in the part held a full account number. */
+async function toastsClean(check, fr, extra) {
+  const accts = (await accountsOf(fr)).concat(extra || []);
+  const seen = await toastsSeen(fr);
+  check(`no toast held a full account number (${seen.length} toasts)`, !accts.some((a) => seen.join('\n').indexOf(a) >= 0) && L16.leaks(seen.join('\n')).length === 0);
+}
+/** The run's line of an investor: its ach block (null when none). */
+const achOf = (fr, runId, id) =>
+  fr.evaluate(({ runId, id }) => {
+    const r = window.CVPortal.state.ws.runs.find((x) => x.id === runId);
+    const l = r && r.lines.find((x) => x.investorId === id);
+    return l && l.ach ? JSON.parse(JSON.stringify(l.ach)) : null;
+  }, { runId, id });
+const bankOf = (fr, id) => fr.evaluate((id) => JSON.parse(JSON.stringify((window.CVPortal.state.ws.investors.find((i) => i.id === id).payment || {}).bank || null)), id);
+/** A row of the Returns block's list holding `text`; press its button with `action`. */
+async function pressIn(fr, list, text, action) {
+  const i = await fr.evaluate(({ list, text }) => Array.from(document.querySelectorAll(`#${list} > li`)).findIndex((li) => li.innerText.indexOf(text) >= 0), { list, text });
+  if (i < 0) throw new Error(`no row of ${list} holds the text asked for`);
+  await T.press(fr, `#${list} > li:nth-child(${i + 1}) [data-action=${action}]`);
+  await fr.waitForTimeout(400);
+}
+/** An investor's bank set to never-issued numbers (lib16) and marked new, as the investor's own update does; saved. */
+const fixAccount = (fr, id, n) =>
+  fr.evaluate(
+    ({ id, routing, account }) => {
+      const NS = window.CVPortal;
+      const inv = NS.state.ws.investors.find((i) => i.id === id);
+      inv.payment = { method: 'ach', bank: { holder: inv.title, routing, account, type: 'checking' } };
+      NS.achRecord.markNew(inv);
+      NS.app.save(true);
+      NS.app.render();
+      return NS.achRecord.checkOf(NS.state.ws, inv).state;
+    },
+    { id, routing: L16.NEVER.rdfi[0], account: L16.account(n) }
+  );
+const heldList = (fr) =>
+  fr.evaluate(() => {
+    const box = document.getElementById('ds-held');
+    return box ? Array.from(box.querySelectorAll('li')).map((l) => l.innerText.replace(/\s+/g, ' ').trim()) : [];
+  });
+const csvOf = (rows) => rows.map((r) => r.join(',')).join('\r\n') + '\r\n';
 const titleOf = (fr, id) => fr.evaluate((id) => (window.CVPortal.state.ws.investors.find((i) => i.id === id) || {}).title || '', id);
 
 const parts = {
@@ -304,6 +363,372 @@ const parts = {
     await go(fr, 'account', '[data-action=update-bank]');
     check('Account shows the returned sentence', (await textOf(fr)).indexOf(`Your bank returned a payment on ${longDay(RET)}. Update your bank account so it can be sent again.`) >= 0);
     await finish(check, A, fr);
+  },
+
+  async 'csv-desktop'({ check, S }) {
+    let { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const { run, file } = await sendDistribution(A, fr, NEXT);
+    const [e1, e2, e3] = file ? entriesOf(file.text) : [];
+    check('a distribution with three or more ACH payees is downloaded and recorded', !!run && !!e3, { run: run && run.id });
+    fr = await A.setClock(RET);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    const trace1 = entryLine(file.text, e1.id).slice(79, 94);
+    const csv = csvOf([
+      ['Settlement Date', 'Return Reason', 'Individual ID', 'Receiver Name', 'Amount', 'Original Trace'],
+      [NEXT, 'R03', e1.id, 'X', (e1.cents / 100).toFixed(2), trace1],
+      [NEXT, 'R03', e2.id, 'X', (e2.cents / 100).toFixed(2), '']
+    ]);
+    await upload(fr, 'returns.csv', csv, 'text/csv');
+    const form = await fr.evaluate(() => {
+      const box = document.getElementById('ar-cols');
+      if (!box) return null;
+      const v = (f) => ((document.getElementById('ar-col-' + f) || {}).value);
+      return { map: ['date', 'code', 'investorId', 'name', 'amount', 'trace', 'corrected'].map(v), rows: box.querySelectorAll('#ar-cols-rows tbody tr').length, go: !!box.querySelector('[data-action=ar-cols-go]'), text: box.innerText.replace(/\s+/g, ' ') };
+    });
+    check('a CSV opens the column form with the guess set and the first rows shown', !!form && form.map.join() === '0,1,2,3,4,5,-1' && form.rows === 2 && form.go && /Use these columns/.test(form.text), form);
+    const b0 = await block(fr);
+    check('nothing is read before the columns are confirmed', !!b0 && b0.items.length === 0, b0 && b0.items.length);
+    await shot(A, fr, 'desktop-columns.png');
+    await T.press(fr, '[data-action=ar-cols-go]');
+    await fr.waitForTimeout(500);
+    const b1 = await block(fr);
+    const n1 = await titleOf(fr, e1.id);
+    const n2 = await titleOf(fr, e2.id);
+    check('the first item is matched by trace and offers Apply', !!b1 && b1.items.length === 2 && b1.items[0].text.indexOf(`${n1} (${e1.id})`) === 0 && b1.items[0].buttons.some((x) => x.a === 'ar-apply' && !x.off), b1 && b1.items);
+    check('the second, found by investor, amount and date, offers Confirm match', !!b1 && b1.items[1] && b1.items[1].text.indexOf(`${n2} (${e2.id})`) === 0 && b1.items[1].buttons.some((x) => x.a === 'ar-confirm' && x.t === 'Confirm match' && !x.off) && !b1.items[1].buttons.some((x) => x.a === 'ar-apply'), b1 && b1.items[1]);
+    await T.press(fr, '#ar-items > li:nth-child(1) [data-action=ar-apply]');
+    await fr.waitForTimeout(400);
+    await T.press(fr, '#ar-items > li:nth-child(2) [data-action=ar-confirm]');
+    await fr.waitForSelector('#dlg [data-action=ar-confirm-go]');
+    const d = await dlgCheck(check, fr, 'Confirm match');
+    check('the dialog names the one candidate: the investor, the distribution and the amount, with Cancel and Confirm', d.text.indexOf(`${n2} (${e2.id})`) >= 0 && d.text.indexOf(`distribution ${longDay(NEXT)}`) >= 0 && d.text.indexOf(usd(e2.cents)) >= 0 && /Cancel/.test(d.text) && /Confirm/.test(d.text), d.text);
+    await T.press(fr, '#dlg [data-action=ar-confirm-go]');
+    await fr.waitForTimeout(500);
+    const b2 = await block(fr);
+    check('both are applied and read "Already applied"', !!b2 && b2.items.length === 2 && b2.items.every((x) => /Already applied/.test(x.text)), b2 && b2.items.map((x) => x.text.slice(-40)));
+    const a1 = await achOf(fr, run.id, e1.id);
+    const a2 = await achOf(fr, run.id, e2.id);
+    check('both lines are marked returned R03', !!a1 && !!a2 && a1.status === 'returned' && a2.status === 'returned' && a1.code === 'R03' && a2.code === 'R03', { a1: a1 && a1.status, a2: a2 && a2.status });
+    check('"Owed again" lists both', !!b2 && b2.owed.length === 2, b2 && b2.owed.length);
+    const up1 = (await logs(fr)).ach.filter((x) => x.kind === 'returns');
+    check('the CSV upload is kept with format csv, two items, two applied', up1.length === 1 && up1[0].format === 'csv' && up1[0].items === 2 && up1[0].applied === 2, up1.map((x) => ({ format: x.format, items: x.items, applied: x.applied })));
+    // a CSV whose guess leaves Amount unset: asked for before anything is read
+    const trace3 = entryLine(file.text, e3.id).slice(79, 94);
+    const csv2 = csvOf([
+      ['Settlement Date', 'Return Reason', 'Individual ID', 'Total', 'Original Trace'],
+      [NEXT, 'R04', e3.id, (e3.cents / 100).toFixed(2), trace3]
+    ]);
+    await upload(fr, 'returns2.csv', csv2, 'text/csv');
+    const amount = await fr.evaluate(() => (document.getElementById('ar-col-amount') || {}).value);
+    check('the second CSV’s Amount column is not set by the guess', amount === '-1', amount);
+    await T.press(fr, '[data-action=ar-cols-go]');
+    await fr.waitForTimeout(400);
+    const ask = await fr.evaluate(() => ({ err: ((document.querySelector('#ar-cols .cs-error') || {}).innerText || '').trim(), form: !!document.getElementById('ar-cols') }));
+    const b3 = await block(fr);
+    check('"Use these columns" asks for it: "Choose which column holds the amount first." and nothing is read', ask.form && ask.err === 'Choose which column holds the amount first.' && !!b3 && b3.items.length === 2 && (await logs(fr)).ach.filter((x) => x.kind === 'returns').length === 1, { ask, items: b3 && b3.items.length });
+    await fr.selectOption('#ar-col-amount', '3');
+    await T.press(fr, '[data-action=ar-cols-go]');
+    await fr.waitForTimeout(400);
+    const b4 = await block(fr);
+    check('with the column chosen the row is read and matched', !!b4 && b4.items.length === 3 && b4.items[2].buttons.some((x) => x.a === 'ar-apply'), b4 && b4.items.length);
+    await toastsClean(check, fr);
+    await finish(check, A, fr);
+  },
+
+  async 'noc-phone'({ check, S }) {
+    let { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const { run, file } = await sendDistribution(A, fr, NEXT);
+    const [e1, e2] = file ? entriesOf(file.text) : [];
+    check('a distribution is downloaded and recorded', !!run && !!e2);
+    const new1 = L16.account(51);
+    const new2 = L16.account(52);
+    const back = backText(file.text, [{ id: e1.id, code: 'C01', data: new1 }, { id: e2.id, code: 'C01', data: new2 }], RET);
+    fr = await A.setClock(RET);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    const old1 = (await bankOf(fr, e1.id)).account;
+    const old2 = (await bankOf(fr, e2.id)).account;
+    await upload(fr, 'NOC_20261124.ach', back);
+    const n1 = await titleOf(fr, e1.id);
+    const n2 = await titleOf(fr, e2.id);
+    const b1 = await block(fr);
+    check(`the change reads "Account ending ${old1.slice(-4)} → ending 0051" and offers Apply`, !!b1 && b1.items.length === 2 && b1.items[0].text.indexOf(`Account ending ${old1.slice(-4)} → ending 0051`) >= 0 && b1.items[0].text.indexOf('C01: ') >= 0 && b1.items[0].buttons.some((x) => x.a === 'ar-apply' && !x.off), b1 && b1.items.map((x) => x.text));
+    await T.press(fr, '#ar-items > li:nth-child(1) [data-action=ar-apply]');
+    await fr.waitForTimeout(400);
+    await T.press(fr, '#ar-items > li:nth-child(2) [data-action=ar-apply]');
+    await fr.waitForTimeout(400);
+    const b2 = await block(fr);
+    check('Apply: both wait for an admin, "<investor> · C01 · ending <old> → ending <new>"', !!b2 && /Waiting for an admin/.test(b2.text) && b2.pending.length === 2 && b2.pending[0].text.indexOf(`${n1} · C01 · ending ${old1.slice(-4)} → ending 0051`) === 0 && b2.pending[1].text.indexOf(`${n2} · C01 · ending ${old2.slice(-4)} → ending 0052`) === 0, b2 && b2.pending.map((x) => x.text));
+    check('the account is not changed yet', (await bankOf(fr, e1.id)).account === old1);
+    await shot(A, fr, 'phone-noc.png', '#ar-pending');
+    // a team member: everything visible, nothing released
+    await T.sample(fr, { role: 'team' });
+    await go(fr, 'console-distributions', '#ach-returns');
+    const bt = await block(fr);
+    const btns = bt ? bt.pending.reduce((a, x) => a.concat(x.buttons), []) : [];
+    check('a team member sees the changes with Confirm change and Reject disabled, and "Only an admin can do this."', !!bt && bt.pending.length === 2 && btns.filter((x) => x.a === 'ar-noc-ok' || x.a === 'ar-noc-no').length === 4 && btns.every((x) => x.off) && bt.text.indexOf(ADMIN_ONLY) >= 0, btns);
+    await fr.evaluate((id) => window.CVPortal.actions['ar-noc-ok']({ getAttribute: () => id }), e1.id);
+    await fr.waitForTimeout(300);
+    check('pressed through the action, the change is not applied', (await bankOf(fr, e1.id)).account === old1);
+    // the admin confirms the first
+    await T.sample(fr, { role: 'admin' });
+    await go(fr, 'console-distributions', '#ach-returns');
+    await pressIn(fr, 'ar-pending', n1, 'ar-noc-ok');
+    const k1 = await bankOf(fr, e1.id);
+    check('Confirm change: the account takes the new number and waits for a pre-note', k1.account === new1 && !k1.pending && k1.check && k1.check.state === 'new', { ending: String(k1.account).slice(-4), state: k1.check && k1.check.state });
+    // the second is rejected with a reason
+    await pressIn(fr, 'ar-pending', n2, 'ar-noc-no');
+    await fr.waitForSelector('#ar-reject-why');
+    await dlgCheck(check, fr, 'Reject');
+    await T.press(fr, '#dlg [data-action=ar-noc-no-go]');
+    await fr.waitForTimeout(300);
+    const empty = await dlgState(fr);
+    check('Reject with no reason: the dialog stays and asks for it', empty.open && !!empty.err, empty.err);
+    await fr.fill('#ar-reject-why', 'The investor did not ask for this change');
+    await T.press(fr, '#dlg [data-action=ar-noc-no-go]');
+    await fr.waitForTimeout(400);
+    const k2 = await bankOf(fr, e2.id);
+    const l = await logs(fr);
+    check('rejected: the account is as it was and the change log has "Bank change not applied" with the reason', k2.account === old2 && !k2.pending && l.audit.some((e) => e.action === 'Bank change not applied' && e.detail.indexOf('The investor did not ask for this change') >= 0), { same: k2.account === old2 });
+    const b3 = await block(fr);
+    check('nothing waits for an admin any more', !!b3 && b3.pending.length === 0, b3 && b3.pending.length);
+    // the Distributions draft holds the changed account with the pre-note reason
+    await fr.evaluate(() => (window.CVPortal.state.ui.dist = null));
+    const pay = await fr.evaluate(() => window.CVPortal.nacha.nextBankingDay(window.CVPortal.dates.today(), 2));
+    await fillDraft(fr, '10000.00', pay);
+    const held = await heldList(fr);
+    check('the next draft holds that investor with the pre-note reason', held.some((x) => x.indexOf(`(${e1.id})`) >= 0 && x.indexOf('A pre-note checks this account first') >= 0), held);
+    await toastsClean(check, fr, [new1, new2]);
+    // the investor sees the new ending
+    await T.sample(fr, { role: 'investor', investor: e1.id });
+    await go(fr, 'account', '[data-action=update-bank]');
+    const acct = await textOf(fr);
+    check('the investor’s Account shows the new ending 0051', acct.indexOf('0051') >= 0, '');
+    await finish(check, A, fr, [new1, new2]);
+  },
+
+  async 'hand-desktop'({ check, S }) {
+    let { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const { run, file } = await sendDistribution(A, fr, NEXT);
+    const [e1] = file ? entriesOf(file.text) : [];
+    check('a distribution is downloaded and recorded', !!run && !!e1);
+    fr = await A.setClock(RET);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    await T.press(fr, '#ach-returns [data-action=ar-hand]');
+    await fr.waitForSelector('#ar-h-code');
+    await fr.selectOption('#ar-h-off', run.offeringId);
+    await fr.waitForTimeout(200);
+    await fr.selectOption('#ar-h-pay', 'run:' + run.id);
+    await fr.waitForTimeout(200);
+    await fr.selectOption('#ar-h-inv', e1.id);
+    await fr.selectOption('#ar-h-code', 'R02');
+    await fr.fill('#ar-h-date', RET);
+    await shot(A, fr, 'desktop-hand.png', '#dlg');
+    await dlgCheck(check, fr, 'Enter a return by hand');
+    const codes = await fr.evaluate(() => Array.from(document.querySelectorAll('#ar-h-code option')).map((o) => o.value));
+    check('the code list holds the return and change codes', codes.indexOf('R02') >= 0 && codes.indexOf('C01') >= 0 && codes.length >= 20, codes.length);
+    await T.press(fr, '#dlg [data-action=ar-hand-go]');
+    await fr.waitForTimeout(400);
+    const n1 = await titleOf(fr, e1.id);
+    const b1 = await block(fr);
+    const it = b1 && b1.items[0];
+    check('Add: the item appears with the investor, the distribution, the amount and "R02: "', !!it && it.text.indexOf(`${n1} (${e1.id})`) === 0 && it.text.indexOf(`distribution ${longDay(NEXT)}`) >= 0 && it.text.indexOf(usd(e1.cents)) >= 0 && it.text.indexOf('R02: The investor closed this bank account.') >= 0, it && it.text);
+    await T.press(fr, '#ar-items > li:nth-child(1) [data-action=ar-confirm]');
+    await fr.waitForSelector('#dlg [data-action=ar-confirm-go]');
+    await T.press(fr, '#dlg [data-action=ar-confirm-go]');
+    await fr.waitForTimeout(400);
+    const a1 = await achOf(fr, run.id, e1.id);
+    const b2 = await block(fr);
+    check('confirmed, it is applied (R02) and owed again', !!a1 && a1.status === 'returned' && a1.code === 'R02' && !!b2 && b2.owed.length === 1, { a1: a1 && a1.status, owed: b2 && b2.owed.length });
+    // refusals: nothing stored
+    const before = await logs(fr);
+    const nItems = b2 ? b2.items.length : -1;
+    await upload(fr, 'statement.pdf', Buffer.from('%PDF-1.4\n%stand-in\n1 0 obj << >> endobj\n%%EOF\n', 'latin1'), 'application/pdf');
+    const r1 = await block(fr);
+    check('a PDF is refused with its sentence', !!r1 && r1.error === 'This is a PDF. Download the returns report from your bank as a CSV or a NACHA file, or enter the return by hand.', r1 && r1.error);
+    const good = backText(file.text, [{ id: e1.id, code: 'R03' }], RET).split('\r\n');
+    good[2] = good[2].slice(0, 93);
+    await upload(fr, 'SHORT.ach', good.join('\r\n'));
+    const r2 = await block(fr);
+    check('a file with a 93-character record is refused with its sentence', !!r2 && r2.error === 'Line 3 has 93 characters; a NACHA file has 94 on every line.', r2 && r2.error);
+    const after = await logs(fr);
+    check('nothing is stored for either: no record, no change-log line, no item', after.ach.length === before.ach.length && after.audit.length === before.audit.length && !!r2 && r2.items.length === nItems, { ach: after.ach.length - before.ach.length, audit: after.audit.length - before.audit.length });
+    await toastsClean(check, fr);
+    await finish(check, A, fr);
+  },
+
+  async 'repay-phone'({ check, S }) {
+    let { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const { run, file } = await sendDistribution(A, fr, NEXT);
+    const [e1, e2] = file ? entriesOf(file.text) : [];
+    check('a distribution is downloaded and recorded', !!run && !!e2);
+    const back = backText(file.text, [{ id: e1.id, code: 'R03' }, { id: e2.id, code: 'R03' }], RET);
+    fr = await A.setClock(RET);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    await upload(fr, 'RETURNS.ach', back);
+    await T.press(fr, '#ar-items > li:nth-child(1) [data-action=ar-apply]');
+    await fr.waitForTimeout(300);
+    await T.press(fr, '#ar-items > li:nth-child(2) [data-action=ar-apply]');
+    await fr.waitForTimeout(400);
+    const n1 = await titleOf(fr, e1.id);
+    const n2 = await titleOf(fr, e2.id);
+    const b1 = await block(fr);
+    check('both returned payments are owed again', !!b1 && b1.owed.length === 2, b1 && b1.owed.map((x) => x.text));
+    // the first paid again by check
+    await pressIn(fr, 'ar-owed', n1, 'ar-repay-check');
+    await fr.waitForSelector('#ar-repay-on');
+    await dlgCheck(check, fr, 'Pay by check');
+    await fr.fill('#ar-repay-on', RET);
+    await T.press(fr, '#dlg [data-action=ar-repay-go]');
+    await fr.waitForTimeout(400);
+    const a1 = await achOf(fr, run.id, e1.id);
+    check('paid by check: the line is paid again by check on that day', !!a1 && a1.status === 'repaid' && a1.repaid && a1.repaid.how === 'check' && a1.repaid.on === RET, a1 && a1.repaid);
+    // the second: the investor gives new details, the pre-note goes, and on its day the account is ready
+    const st = await fixAccount(fr, e2.id, 61);
+    check('the second investor’s new account is waiting for its pre-note', st === 'new', st);
+    await go(fr, 'console-ach', '#ach-prenotes');
+    await T.press(fr, '[data-action=prenote-build]');
+    await fr.waitForSelector('#ach-prenotes [data-action=prenote-download]', { timeout: 10000 }).catch(() => {});
+    const pre = await grab(A, fr, '#ach-prenotes [data-action=prenote-download]');
+    check('its pre-note file is downloaded', !!pre);
+    const until = await fr.evaluate(() => {
+      const N = window.CVPortal.nacha;
+      return N.nextBankingDay(N.nextBankingDay(window.CVPortal.dates.today(), 1), 3);
+    });
+    fr = await A.setClock(until);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    const b2 = await block(fr);
+    check('Owed again lists the second as ready, with one "Pay by ACH"', !!b2 && b2.owed.length === 1 && b2.owed[0].text.indexOf(n2) === 0 && /Ready to pay again/.test(b2.owed[0].text) && b2.owedBar.some((x) => x.a === 'ar-repay-ach' && !x.off), b2 && { owed: b2.owed.map((x) => x.text), bar: b2.owedBar });
+    await T.press(fr, '[data-action=ar-repay-ach]');
+    await fr.waitForSelector('#ar-repay [data-action=ar-repay-download]', { timeout: 10000 }).catch(() => {});
+    const panelOk = await fr.evaluate(() => {
+      const p = document.getElementById('ar-repay');
+      const b = p && p.querySelector('[data-action=ar-repay-download]');
+      return { panel: !!p, download: b ? !b.disabled : false, red: p ? p.querySelectorAll('.cs-checks .is-bad').length : -1, records: p ? p.querySelectorAll('#ar-repay-text .nl').length : 0 };
+    });
+    check('Pay by ACH builds the file in a file panel with its checks, records and Download', panelOk.panel && panelOk.download && panelOk.red === 0 && panelOk.records >= 10, panelOk);
+    await shot(A, fr, 'phone-repay.png', '#ar-repay');
+    const before = await logs(fr);
+    const dl = await grab(A, fr, '#ar-repay [data-action=ar-repay-download]');
+    let v = { ok: false, out: 'no download' };
+    if (dl) {
+      try {
+        v = L16.validate(dl.text);
+      } catch (e) {
+        v = { ok: false, out: String(e.message || e) };
+      }
+    }
+    check('the downloaded file passes the independent reader', v.ok, v.out);
+    const six = dl ? entriesOf(dl.text) : [];
+    check('it pays the second investor the returned amount, and no one else', six.length === 1 && six[0].id === e2.id && six[0].cents === e2.cents, six);
+    const l = await logs(fr);
+    const rec = l.ach.filter((x) => x.kind === 'file').slice(-1)[0];
+    const trace = dl ? entryLine(dl.text, e2.id).slice(79, 94) : '';
+    check('Download records it for "repay" with the trace referring to the distribution', l.ach.length === before.ach.length + 1 && !!rec && rec.for === 'repay' && !!rec.refs && !!rec.refs[trace] && String(rec.refs[trace]).indexOf(run.id) === 0, rec && { for: rec.for, refs: rec.refs });
+    const a2 = await achOf(fr, run.id, e2.id);
+    check('the line is paid again by ACH with that file', !!a2 && a2.status === 'repaid' && a2.repaid.how === 'ach' && !!rec && a2.repaid.fileId === rec.id, a2 && a2.repaid);
+    const b3 = await block(fr);
+    check('"Owed again" is empty', !!b3 && b3.owed.length === 0, b3 && b3.owed.length);
+    await toastsClean(check, fr, [L16.account(61)]);
+    await noAccounts(check, fr, 'the repay file', [L16.account(61)]);
+    // the first investor reads "Paid again on"
+    await T.sample(fr, { role: 'investor', investor: e1.id });
+    await go(fr, 'distributions', '.tbl');
+    check(`the first investor reads "Paid again on ${longDay(RET)}"`, (await textOf(fr)).indexOf(`Paid again on ${longDay(RET)}`) >= 0);
+    await finish(check, A, fr, [L16.account(61)]);
+  },
+
+  async 'email-desktop'({ check, S }) {
+    let { A, fr } = await T.framed(S, 'desktop', { clock: TODAY });
+    // the stand-in hand-off, in place before the page's scripts run: it records what it is given and sends nothing
+    await A.context.addInitScript(() => {
+      window.__dispatched = [];
+      const NS = (window.CVPortal = window.CVPortal || {});
+      let real = null;
+      Object.defineProperty(NS, 'emails', {
+        configurable: true,
+        get: () => real,
+        set: (v) => {
+          real = Object.assign({}, v, {
+            dispatch: async (o) => {
+              window.__dispatched.push(JSON.parse(JSON.stringify({ kind: o.kind, connected: !!o.connected, items: (o.items || []).map((it) => ({ investorId: it.investorId, subject: it.subject, body: it.body, rest: Object.assign({}, it, { inv: undefined }) })) })));
+              return { results: (o.items || []).map((it) => ({ investorId: it.investorId, status: 'simulated', error: '' })), counts: { total: (o.items || []).length, simulated: (o.items || []).length } };
+            }
+          });
+        }
+      });
+    });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    const { run, file } = await sendDistribution(A, fr, NEXT);
+    const [e1, e2] = file ? entriesOf(file.text) : [];
+    check('a distribution is downloaded and recorded', !!run && !!e2);
+    const back = backText(file.text, [{ id: e1.id, code: 'R03' }, { id: e2.id, code: 'R03' }], RET);
+    fr = await A.setClock(RET);
+    await T.sample(fr, { role: 'admin' });
+    await watchToasts(fr);
+    await go(fr, 'console-distributions', '#ach-returns');
+    check('the stand-in hand-off is in place', await fr.evaluate(() => typeof window.CVPortal.emails.dispatch === 'function' && window.__dispatched.length === 0));
+    await upload(fr, 'RETURNS.ach', back);
+    await T.press(fr, '#ar-items > li:nth-child(1) [data-action=ar-apply]');
+    await fr.waitForTimeout(800);
+    const got = await fr.evaluate(() => window.__dispatched.slice());
+    const accts = await accountsOf(fr);
+    check("applying a return that needs new details hands the notice off once, kind 'notice', to that investor", got.length === 1 && got[0].kind === 'notice' && got[0].items.length === 1 && got[0].items[0].investorId === e1.id && /returned by your bank/i.test(got[0].items[0].subject || ''), got.map((x) => ({ kind: x.kind, n: x.items.length, id: x.items[0] && x.items[0].investorId })));
+    check('what it is handed holds no account number', !accts.some((a) => JSON.stringify(got).indexOf(a) >= 0) && L16.leaks(JSON.stringify(got)).length === 0);
+    const want = await fr.evaluate(() => window.CVPortal.emails.summary({ total: 1, simulated: 1 }, false));
+    const seen1 = await toastsSeen(fr);
+    check('the toast repeats the hand-off’s own summary', seen1.some((t) => t.indexOf(want) >= 0), seen1);
+    // without the hand-off: no email is claimed
+    await fr.evaluate(() => {
+      delete window.CVPortal.emails.dispatch;
+    });
+    await T.press(fr, '#ar-items > li:nth-child(2) [data-action=ar-apply]');
+    await fr.waitForTimeout(600);
+    const seen2 = (await toastsSeen(fr)).slice(seen1.length);
+    check('without it the toast reads "The investor sees a notice in the portal." and claims no email', seen2.some((t) => t.indexOf('The investor sees a notice in the portal.') >= 0) && !seen2.some((t) => /email/i.test(t)), seen2);
+    check('and the hand-off was not called again', (await fr.evaluate(() => window.__dispatched.length)) === 1);
+    await toastsClean(check, fr);
+    await finish(check, A, fr);
+  },
+
+  async 'managed-desktop'({ check, S }) {
+    const { A, fr } = await T.framed(S, 'desktop', { page: 'index.html', clock: TODAY });
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'staff' });
+    await go(fr, 'console-distributions', '[data-action=dist-record]');
+    const pg = await fr.evaluate(() => ({
+      block: !!document.getElementById('ach-returns'),
+      ui: typeof window.CVPortal.achUI,
+      history: !!Array.from(document.querySelectorAll('.cs-panel h2')).find((x) => x.innerText.trim() === 'History'),
+      returns: !!Array.from(document.querySelectorAll('.cs-panel h2')).find((x) => x.innerText.trim() === 'Returns'),
+      scripts: Array.from(document.scripts).map((s) => s.getAttribute('src') || '').filter((s) => /ach-ui|achmatch|achreturns/.test(s))
+    }));
+    check('index.html: Distributions has its History and no Returns block; NS.achUI is undefined; the page loads none of the returns scripts', !pg.block && !pg.returns && pg.history && pg.ui === 'undefined' && pg.scripts.length === 0, pg);
+    await noAccounts(check, fr, 'at the end');
+    await T.wayOut(check, fr);
+    const text = await fr.evaluate(() => document.body.innerText);
+    const hits = text.split('\n').map((l) => l.replace(/Carrow\s*&\s*Vale/gi, '')).filter((l) => Lib.VENDORS.test(l) || Lib.VENDOR_RE.test(l) || Lib.WORD_RE.test(l));
+    check('no vendor, model or library name other than the managed firm’s own, and no forbidden word, on screen', hits.length === 0, hits.map((l) => l.trim().slice(0, 160)));
+    await T.quiet(check, A, fr);
+    await A.context.close();
   }
 };
 // What a failed check prints never holds a long number from the page: runs of nine or more digits are cut to their last four.
