@@ -1270,6 +1270,8 @@
   function signInRows(inv, row) {
     if (coViewer() && !SERVED()) return '';
     const st = twoStepOf(inv);
+    // A sample investor in the preview has no sign-in on this device: the rows say so, with nothing to press (orchestrator, 15-09).
+    if (!st.can && !SERVED() && NS.signin) return `${row('Two-step sign-in', 'Off')}${row('Password', '—')}`;
     if (!st.can) return '';
     const two = st.on
       ? st.required
@@ -1278,6 +1280,8 @@
       : 'Off <button class="link-btn" type="button" data-action="ts-on">Turn on</button>';
     return `${row('Two-step sign-in', two)}${row('Password', '<button class="link-btn" type="button" data-action="pw-open" aria-expanded="' + (AC.pw ? 'true' : 'false') + '">Change password</button>')}`;
   }
+  /** A sample investor in the self-serve preview: no sign-in on this device (and not the co-investor's view). */
+  const sampleNoSignin = (inv) => !SERVED() && !!NS.signin && !coViewer() && !twoStepOf(inv).can;
   function passwordForm(inv) {
     if (!AC.pw || !twoStepOf(inv).can) return '';
     return `<form class="auth-form pw-form" data-form="pw-change" novalidate>
@@ -1560,7 +1564,7 @@
             ${row('Electronic delivery', inv.edelivery ? 'Consented. Documents are delivered to this portal.' : 'Paper delivery')}
             ${SELF() ? signInRows(inv, row) : row('Two-step verification', 'On')}
             ${row('Activated', inv.onboarding.completed ? date(inv.onboarding.completed) : '—')}
-          </dl>${SELF() ? passwordForm(inv) : ''}</section>
+          </dl>${SELF() ? passwordForm(inv) : ''}${SELF() && sampleNoSignin(inv) ? `<p class="meta">${DEMO_SIGNIN}</p>` : ''}</section>
         </div>
         ${SELF() ? emailPrefsHTML(inv) : ''}
         ${appearanceHTML()}`,

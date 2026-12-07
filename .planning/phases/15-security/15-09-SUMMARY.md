@@ -289,3 +289,23 @@ co-investor-documents, forgot-your-password-}.png
 - b4db7b68 test(15-09): part honest
 - 1cb193fd feat(15-09): the investor guide's entries (Task 3)
 - (this commit) docs(15-09): summary
+
+## Update 3: orchestrator decisions (3) and (4)
+
+- **(3) accepted.** The managed edition stays byte-identical. The Task 3 greps on non-comment lines count, as they are:
+  - 'sample-password' in portal.js: 1
+  - 'text message' in onboarding.js: 1
+  - `row('Two-step verification', 'On')` in portal.js: 1
+
+  All three are on managed-edition-only paths.
+- **(4) done.** A sample investor's Account in the self-serve preview now shows:
+  - 'Two-step sign-in' 'Off', with no button;
+  - 'Password' '—', with no button;
+  - the existing sample line under them ('Demo: sample investors sign in with any password here; a live portal checks it on
+    its server.'). No new sentence.
+
+  The `preview` part checks this. It is the one added check line.
+- **Reruns:**
+  - `INVESTOR SIGNIN: PASS (parts run: 7)`: 130 PASS, 0 FAIL.
+  - `ROLES FLOW: PASS (parts run: 1)`: managed-same, P15_BASE = 908b57fd.
+  - `PORTAL MAIL: PASS (parts run: 1)`: managed-same, P13_BASE_COMMIT = 908b57fd.

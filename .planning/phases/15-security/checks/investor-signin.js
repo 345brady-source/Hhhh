@@ -500,6 +500,11 @@ async function preview({ check, S }) {
     await typeSignIn(fr, sample.email, 'anything-' + letters(4));
     check('a sample investor signs in with any password', await overviewOpen(fr));
     check('a sample investor is offered nothing to turn on (no sign-in on this device)', !(await fr.evaluate(() => !!document.querySelector('.ts-offer'))));
+    await fr.evaluate(() => (location.hash = 'account'));
+    await accountOpen(fr);
+    const sRows = await signinRows(fr);
+    const sText = await textOf(fr);
+    check('a sample investor’s Account: Two-step sign-in Off and Password, with no button, under the sample line', !!sRows && sRows.includes('Two-step sign-in Off') && sRows.includes('Password —') && !(await fr.evaluate(() => !!document.querySelector('#view [data-action=ts-on], #view [data-action=pw-open]'))) && sText.includes(DEMO_SIGNIN), { rows: sRows, line: sText.includes(DEMO_SIGNIN) });
     // An investor who activates: the login step keeps the password on this device.
     await fr.evaluate(() => (location.hash = 'sign-in'));
     await until(fr, () => !!document.querySelector('[data-action=activate]'), null, 10000);
