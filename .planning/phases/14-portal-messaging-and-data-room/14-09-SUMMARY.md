@@ -18,7 +18,7 @@ Chromium at 390x844 with touch; Safari is covered only by the owner's iPhone che
 
 1. **Task 3's verify fails as written: the full gate14.sh was NOT run** (build-session.md: only the steps the verify greps
    for). `gate.txt` does not exist, so the line `GATE_EXIT=0` does not exist for this build. The four steps it greps for were
-   run on their own (verbatim below): SERVER FLOW 6/6, MESSAGES FLOW __MF__, INBOX MODEL 12/12, server tests 676 = base
+   run on their own (verbatim below): SERVER FLOW 6/6, MESSAGES FLOW 7/7, INBOX MODEL 12/12, server tests 676 = base
    676 + 0. Not run: the reference gate, other phases' checks, SAME SCREENS, PHONE LAYOUT, ROLES FLOW, SECURITY FLOW.
    No check outside phase 14 names the Messages page (grep over every phase's checks for console-messages, msg- and
    inbox: none), so ROLES FLOW and SECURITY FLOW were not run.
@@ -56,7 +56,7 @@ Task 3 (the steps its verify greps for, run on their own, not through gate14.sh)
 ```
 INBOX MODEL: PASS (cases run: 12)                       (O/m1.txt)
 SERVER FLOW: PASS (parts run: 6)                        (O/t2.txt)
-__MFLINE__
+MESSAGES FLOW: PASS (parts run: 7)                      (O/messages-flow.txt, 256 PASS, 0 FAIL, P14_BASE = the base tree d7e804c3 unpacked)
 server tests: # tests 676 / # pass 676 / # fail 0       (O/server.txt); git diff base HEAD -- server: 0 lines → 676 = base 676 + 0
 ```
 
@@ -154,4 +154,13 @@ server-flow-phone-warned.png, server-flow-console-broadcast.png, server-flow-con
 
 ## Commits (wip/14-09)
 
-__COMMITS__
+- 170b770e docs(14-09): summary draft (MESSAGES FLOW result still to fill in)
+- c2ceab42 feat(14-09): broadcasts through the server and the preview's notices as the rendered phase 13 email, marked simulated (MS-04, MS-06, MS-09); SERVER FLOW 6/6
+- 2c8dba3e wip(14-09): broadcast part waits for the tick without pressing the phone-only back button
+- 44107d56 wip(14-09): save broadcasts through the server and the preview's rendered notices before the run
+- 72c0ab13 test(14-09): RED parts scope, screening, broadcast, roles, noserver (broadcast and noserver fail; the other three pass on Task 1's code)
+- 9e6bee0c wip(14-09): save parts scope, screening, broadcast, roles, noserver before the RED run
+- 430ea75e feat(14-09): Messages through the server: console send, 60-second merge, read both ways, fetched files checked by SHA-256; the investor's Messages page on their own device (MS-03, MS-05, MS-07)
+- ca96ed63 wip(14-09): save the server path of the Messages pages before the tracer run
+- a33b69e8 test(14-09): RED INBOX MODEL case merge and SERVER FLOW part tracer
+- (this commit) docs(14-09): summary with the MESSAGES FLOW result
