@@ -19,7 +19,10 @@
 //              for a 506(c) offering the dialog's markup equals the base tree's (P14_BASE) byte for byte
 //   managed    index.html (managed edition): the E-sign page, an investor's signing page and the sign-up surfaces render
 //              byte-identical to the base tree's; NS.esign.embedSigner exists but no page calls it; NS.esign's export
-//              names differ from the base tree's only by the three added
+//              names differ from the base tree's only by the three added. The signing page sits in the investor frame,
+//              which 18-09 (§6.2) redrew (the signed-in person and Sign out moved to a top row above the masthead, the
+//              tabs to their own row): byte-identical, or equal under screens18's compare (frame lines a multiset,
+//              content lines, actions and heads in order), as PORTAL MAIL managed-same does
 //   NODE_PATH=$(npm root -g) node nda-esign.js [--only part1,part2]
 // The last line is "NDA ESIGN: PASS (parts run: N)" or "NDA ESIGN: FAIL (parts run: N) - <parts>".
 const T = require('./lib14.js');
@@ -28,6 +31,10 @@ const F = require('./fixtures/room-pdf.js');
 
 const fs = require('fs');
 const path = require('path');
+
+// plan 18-09 (investor frame, §6.2): phase 18's screen reader and rules, loaded only by managed's signing page step
+const L18 = () => require('../../18-ui-overhaul/checks/lib18.js');
+const S18 = () => require('../../18-ui-overhaul/checks/screens18.js');
 
 const NO_TPL = 'Add an NDA template on the E-sign page first.';
 const L = require(path.join(Lib.ROOT, 'assets', 'vendor', 'pdfwrite', 'write.js'));
@@ -353,12 +360,14 @@ async function managedLook(S, origin) {
     return { env: e.id, inv: inv.id, status: e.status };
   });
   let sign = '';
+  let signRec = null;
   if (pick) {
     await T.sample(fr, { role: 'investor', investor: pick.inv });
     await T.go(fr, `sign-${pick.env}`, '.es-sign');
     await fr.waitForFunction(() => !document.querySelector('.es-loading'), null, { timeout: 30000 });
     await fr.waitForTimeout(300);
     sign = blobs(await fr.evaluate(() => document.getElementById('view').innerHTML));
+    signRec = S18().normalize(await fr.evaluate(L18().readScreen, { root: '' }));
   }
   const look = await fr.evaluate(() => ({
     exports: Object.keys(window.CVPortal.esign),
@@ -368,7 +377,7 @@ async function managedLook(S, origin) {
   }));
   const errors = A.errors.slice();
   await A.context.close();
-  return Object.assign(look, { esign, offering, joinLink, sign, signWhat: pick ? `${pick.env}, ${pick.status}` : '', asked: asked.filter((u) => /\/assets\/js\/dataroom(-ui)?\.js/.test(u)), errors });
+  return Object.assign(look, { esign, offering, joinLink, sign, signRec, signWhat: pick ? `${pick.env}, ${pick.status}` : '', asked: asked.filter((u) => /\/assets\/js\/dataroom(-ui)?\.js/.test(u)), errors });
 }
 
 const parts = {
@@ -512,7 +521,11 @@ const parts = {
       const now = await managedLook(S, S.origin);
       const was = await managedLook(S, baseOrigin);
       check('index.html: the E-sign page equals the base tree\'s byte for byte', now.esign === was.esign && now.esign.length > 200, { now: now.esign.length, was: was.esign.length });
-      check(`index.html: an investor's signing page (${now.signWhat}) equals the base tree's byte for byte`, !!now.signWhat && now.sign === was.sign && now.sign.length > 200, { now: now.sign.length, was: was.sign.length, what: [now.signWhat, was.signWhat] });
+      // 18-09 (§6.2) redrew the investor frame around the signing page: byte-identical, or equal under screens18's compare.
+      const signSame = now.sign === was.sign;
+      const signRes = signSame || !now.signRec || !was.signRec ? null : S18().compare(was.signRec, now.signRec);
+      if (signRes) console.log(`NOTE managed: the signing page's markup differs; record ${S18().line('managed', 'signing page', signRes)}`);
+      check(`index.html: an investor's signing page (${now.signWhat}) equals the base tree's byte for byte (or differs only by phase 18's rules)`, !!now.signWhat && (signSame || (!!signRes && signRes.ok)) && now.sign.length > 200, { now: now.sign.length, was: was.sign.length, what: [now.signWhat, was.signWhat], rules: signRes && (signRes.ok ? signRes.applied : signRes.diffs.slice(0, 2)) });
       check("index.html: the offering page (the sign-up surface it has) equals the base tree's byte for byte", now.offering === was.offering && now.offering.length > 200, { now: now.offering.length, was: was.offering.length });
       check('index.html: no sign-up link control (self-serve only)', now.joinLink === 0 && was.joinLink === 0, [now.joinLink, was.joinLink]);
       const added = now.exports.filter((k) => was.exports.indexOf(k) < 0);
