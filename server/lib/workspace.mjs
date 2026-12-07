@@ -106,8 +106,35 @@ export const SECTIONS = Object.freeze({
   v: Object.freeze({ write: 'operate' }),
   opsV: Object.freeze({ write: 'operate' }),
   audit: Object.freeze({ write: 'operate', grow: true }),
+  inbox: Object.freeze({ write: 'operate', read: 'personal', grow: (stored, next) => inboxGrows(stored, next) }), // portal messages (plan 14-08)
+  rooms: Object.freeze({ write: 'operate', read: 'personal', grow: (stored, next) => roomsGrow(stored, next) }), // the data room (plan 14-08)
   team: Object.freeze({ write: 'server' })
 });
+/* --- portal messages and the data room only grow (plan 14-08): an earlier message or room event is never dropped or changed --- */
+const RECORDS = 'Messages and data room records cannot be changed or removed.';
+const listOf = (x) => (Array.isArray(x) ? x : []);
+/** True when every entry of was is, in order, the same entry at the start of next (keys in `aside` not compared). */
+function prefixOf(was, next, aside = []) {
+  const plain = (e) => (e && typeof e === 'object' && !Array.isArray(e) ? omit(e, aside) : e);
+  return Array.isArray(next) && next.length >= was.length && was.every((e, n) => same(plain(e), plain(next[n])));
+}
+/** The stored inbox.messages must be a prefix of the new one; a message's readAt and notice may be set later. */
+function inboxGrows(stored, next) {
+  const was = listOf(stored && stored.messages);
+  if (!was.length) return '';
+  return isObject(next) && prefixOf(was, next.messages, ['readAt', 'notice']) ? '' : RECORDS;
+}
+/** Every stored room is still there (by id), and its events are a prefix of the new room's. */
+function roomsGrow(stored, next) {
+  const was = listOf(stored);
+  if (!was.length) return '';
+  const now = new Map(listOf(next).filter(isObject).map((r) => [r.id, r]));
+  for (const r of was.filter(isObject)) {
+    const n = now.get(r.id);
+    if (!n || !prefixOf(listOf(r.events), n.events)) return RECORDS;
+  }
+  return '';
+}
 const FRESH = new Set(['pay']);
 const lineOf = (key) => (Object.prototype.hasOwnProperty.call(SECTIONS, key) ? SECTIONS[key] : null);
 

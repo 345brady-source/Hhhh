@@ -66,6 +66,10 @@ import { STATUSES } from './lib/statuses.mjs';
 import { createInvitations, cleanFirm } from './lib/invitations.mjs';
 import { createMessages } from './lib/messages.mjs';
 import { createTaxDocs } from './lib/taxdocs.mjs';
+import { createRequire } from 'node:module';
+import { createInbox } from './lib/inbox.mjs'; // portal messages (plan 14-08)
+import { createDataRoom } from './lib/dataroom.mjs'; // the data room (plan 14-08)
+import { stopHeaders, UNSUBSCRIBED } from './lib/messages.mjs'; // the room invitation's stop line (plan 14-08)
 import { createAccounts } from './lib/accounts.mjs';
 import { createAuth } from './lib/auth.mjs';
 import { createAuditLog, SERVER } from './lib/auditlog.mjs';
@@ -231,6 +235,90 @@ export function createServer(opts = {}) {
   const filings = createFilings({ env, store, vault: invites.vault, mailer: invites.mailer, limited, now, accounts, transport: opts.edgarTransport });
   const messages = createMessages({ env, store, vault: invites.vault, mailer: invites.mailer, log: invites.mailLog, publicUrl, returnTo: (u) => returnTo(u), cleanFirm, limited, now }); // notices, capital calls, e-sign notices (plan 13-04)
   const taxdocs = createTaxDocs({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, vault: invites.vault, mailer: invites.mailer }); // tax documents to the investor's own device (plan 10-12)
+  /*
+   * Portal messages (plan 14-08; MS-06, MS-07). The module is told who calls by the mount below (a phase 15 session); its
+   * notices go out through phase 13's renderer (assets/js/emails.js), mailer and sent log. notify() gets ids, the recipient
+   * and a link only: never a message's text, an attachment's name, an offering's name from a message, an NDA or an amount.
+   */
+  const emailKit = createRequire(import.meta.url)('../assets/js/emails.js');
+  const pageLink = (hash) => `${publicUrl}/portal.html#${hash}`;
+  async function notify(e) {
+    const n = e && typeof e === 'object' ? e : {};
+    const workspace = String(n.workspace || '');
+    const to = n.to && typeof n.to === 'object' ? n.to : {};
+    const party = n.party && typeof n.party === 'object' ? n.party : {};
+    let firm;
+    let data;
+    let link;
+    let toEmail = String(to.email || '');
+    let investorId = '';
+    let refId = '';
+    if (n.kind === 'message_notice') {
+      firm = inbox.firm(workspace);
+      investorId = String(party.id || '');
+      refId = String(n.messageId || '');
+      link = pageLink('messages');
+      data = { variant: 'portal', investor: { id: investorId, contact: to.name }, link };
+    } else if (n.kind === 'message_received') {
+      // A prospect's question (a room thread): the prospect's name and, when the inbox has no firm yet, the room's firm.
+      const thread = n.threadId ? store.get('inbox', String(n.threadId)) : null;
+      const room = thread && thread.workspace === workspace && thread.roomId ? rooms.noticeInfo(thread.roomId, party.kind === 'prospect' ? String(party.id || '') : '') : null;
+      firm = inbox.firm(workspace);
+      if (!firm.name && room) firm = room.firm;
+      if (!toEmail && room) toEmail = room.firm.notifyEmail || '';
+      investorId = party.kind === 'investor' ? String(party.id || '') : '';
+      refId = String(n.messageId || '');
+      link = pageLink('console-messages');
+      data = { variant: party.kind === 'prospect' ? 'prospect' : 'investor', from: { name: (n.from && n.from.name) || (room && room.prospectName) || '' }, link };
+    } else if (n.kind === 'room_invite' || n.kind === 'room_activity') {
+      const room = rooms.noticeInfo(String(n.roomId || ''), String(n.prospectId || ''));
+      if (!room || room.workspace !== workspace) return { status: 'none' };
+      firm = n.kind === 'room_invite' && n.firm && typeof n.firm === 'object' ? n.firm : room.firm;
+      refId = String(n.prospectId || '');
+      if (n.kind === 'room_invite') {
+        link = String(n.link || '');
+        data = { variant: n.variant === 'open' ? 'open' : 'personal', prospect: { name: to.name }, offering: { name: room.offeringName }, link, expiresAt: n.expiresAt };
+      } else {
+        link = pageLink('console-dataroom');
+        data = { variant: n.variant === 'interest' ? 'interest' : 'nda', prospect: { name: (n.from && n.from.name) || room.prospectName }, offering: { name: room.offeringName }, link };
+      }
+    } else return { status: 'none' };
+    if (!toEmail) return { status: 'none' };
+    let m = emailKit.render(n.kind, Object.assign({ firm }, data));
+    if (m.needs.includes('postalAddress')) return { status: 'held' }; // C-06: possibly commercial mail needs the firm's postal address
+    let headers = Object.assign({}, m.headers);
+    if (m.commercial) {
+      // 13-04: the stop line and one-click headers; an address that turned offering news off gets none.
+      const stop = messages.unsubscribeUrl(workspace, refId, toEmail, link, firm.name);
+      m = emailKit.render(n.kind, Object.assign({ firm, unsubscribeUrl: stop.footer }, data));
+      headers = stopHeaders(m, stop.header);
+      if (messages.prefs.offeringOff(workspace, toEmail)) {
+        if (invites.mailLog) invites.mailLog.add({ status: 'unsubscribed', error: UNSUBSCRIBED, kind: n.kind, workspace, refId, investorId, to: toEmail, toName: to.name || '', subject: m.subject, text: m.text, link: stop.footer });
+        return { status: 'unsubscribed' };
+      }
+    }
+    const out = await invites.mailer.send({
+      kind: n.kind,
+      workspace,
+      investorId,
+      refId,
+      to: toEmail,
+      toName: to.name || '',
+      fromName: firm.name,
+      replyTo: firm.supportEmail,
+      subject: m.subject,
+      text: m.text,
+      html: m.html,
+      inline: m.inline.map((x) => ({ cid: x.cid, contentType: x.contentType, data: Buffer.from(x.base64, 'base64') })),
+      headers,
+      link,
+      optional: true,
+      commercial: !!m.commercial
+    });
+    return { status: out.emailStatus };
+  }
+  const inbox = createInbox({ env, store, vault: invites.vault, now, limited, notify }); // portal messages (plan 14-08)
+  const rooms = createDataRoom({ env, store, vault: invites.vault, now, limited, notify, inbox, publicUrl }); // the data room (plan 14-08)
   const pkg = invites.usePackages({ billing, providers: PROVIDERS, identity: env.PACKAGE_IDENTITY_PROVIDER || 'idcheck', accreditation: env.PACKAGE_ACCREDITATION_PROVIDER || 'accredit' }); // the package on invitations (08-05); 08-15 adds its route helpers
   /**
    * Who is calling a sponsor route: null (refuse), { shared: true } (the shared API_TOKEN, or an open server: no API_TOKEN,
@@ -254,6 +342,15 @@ export function createServer(opts = {}) {
     if (!ws || !invites.vault.allowed) return store.event({ type: 'refused', workspace: ws, permission });
     const who = auth.person ? { id: auth.person.id, name: nameOf(auth.person) } : { id: auth.account.id, name: 'Account token' };
     auditLog.append({ workspace: ws, person: who, action: 'Refused', detail: `${req.method} ${path}: ${permission}` });
+  }
+  /** A team session, a sponsor account's token or the shared API_TOKEN: a caller that is not an investor (plan 14-08). */
+  function notInvestor(req) {
+    try {
+      const a = sponsorAuth(req);
+      return !!a && (!!a.account || a.via === 'session' || (!!a.shared && !!env.API_TOKEN));
+    } catch {
+      return false;
+    }
   }
   /** The change log's routes (audit permission, checked by the guard): list, verify, export (every export is logged). */
   function auditRoutes(req, res, url, auth) {
@@ -1001,6 +1098,24 @@ export function createServer(opts = {}) {
     }
     if (/^\/v1\/taxdoc(\/|$)/.test(path)) return send(res, 401, { error: 'Not authorized' });
 
+    // A prospect's room link (X-Room-Token, plan 14-08, MS-15) opens the prospect's room calls and nothing else; those
+    // calls open with nothing else (a session or another token is refused). The module rate-limits its POSTs.
+    const roomToken = header(req.headers, 'x-room-token');
+    if (path.startsWith('/v1/') && roomToken !== undefined) {
+      if (!rooms.prospectPath(req.method, path)) return send(res, 401, { error: 'Not authorized' });
+      return rooms.prospect(req, res, path, roomToken);
+    }
+    if (/^\/v1\/room(\/|$)/.test(path)) return send(res, 401, { error: 'Not authorized' });
+
+    // Portal messages for the investor (plan 14-08, MS-07): a phase 15 investor session only, scoped to that person's
+    // investor in that person's workspace. No session answers 401; a team session or a token answers 403.
+    if (inbox.partyPath(req.method, path)) {
+      const g = guards.guardInvestor(req, path);
+      if (g.investor) return inbox.party(req, res, path, { workspace: g.investor.workspace, party: { kind: 'investor', id: g.investor.investorId } });
+      if (g.status === 401) return notInvestor(req) ? send(res, 403, { error: 'Only an investor signed in to the portal can read these messages.' }) : send(res, 401, { error: 'Sign in to read your messages.' });
+      return send(res, g.status, { error: g.error });
+    }
+
     // An invitation link's token (X-Invite-Token) authorizes the investor's own browser for its
     // onboarding and its own verification and screening calls, never the sponsor's routes.
     const inviteToken = header(req.headers, 'x-invite-token');
@@ -1049,6 +1164,13 @@ export function createServer(opts = {}) {
         if (e.refused) logRefusal(auth, req, path, e.refused);
         throw e;
       }
+    }
+    // Portal messages and the data room for the firm (plan 14-08, MS-07): the guard above checked the route table's line;
+    // people only, each pinned to the session's workspace.
+    if (auth && (inbox.sponsorPath(req.method, path) || rooms.sponsorPath(req.method, path))) {
+      if (auth.via !== 'session') return send(res, 403, { error: 'This needs a person signed in.', code: 'person' });
+      const ctx = { workspace: auth.person.workspace, actor: { id: auth.person.id, name: nameOf(auth.person) } };
+      return inbox.sponsorPath(req.method, path) ? inbox.sponsor(req, res, url, ctx) : rooms.sponsor(req, res, url, ctx);
     }
     if (path.startsWith('/v1/') && ['POST', 'PUT', 'DELETE'].includes(req.method) && limited(req)) return send(res, 429, { error: 'Too many requests' });
     if (auth && (path === '/v1/mail/sender' || path === '/v1/mail/sender/check' || path === '/v1/messages/log')) return mailRoutes(req, res, url, auth); // the sender and the sent log (plan 13-03)

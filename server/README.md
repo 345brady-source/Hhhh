@@ -576,6 +576,61 @@ These routes need a person signed in (an account token or the shared `API_TOKEN`
 
 `GET /health` keeps `ok`, `providers` and `reader` and adds `warnings`, the list above. A closed portal's final deletion and its export come with plan 15-20.
 
+## Portal messages
+
+The firm and its investors write to each other in the portal (`lib/inbox.mjs`, mounted in `index.mjs` by plan 14-08). The investor reads and answers on their own device, signed in to the portal (the sign-in above); the firm writes from the console. There is no separate link or code for messages.
+
+| Route | Who | What it does |
+| --- | --- | --- |
+| `POST /v1/inbox/messages` | Owner, Admin, Staff | `{ recipients: [{ party: { kind: 'investor', id }, name, email, offeringId, offerings: [{ id, name }] }], body, author?, attachments?: [{ name, base64 }], firm?: { name, notifyEmail, supportEmail }, correctionOf?, clientId? }` → `{ broadcastId, messages: [{ id, seq, threadId, party, at, attachments, notice }] }`. At most 500 recipients; more than one is a broadcast. |
+| `GET /v1/inbox/updates?since=` | Owner, Admin, Staff, Read-only | `{ order, items, more }`: the investors' messages, and the reads and notices of the firm's messages, after `since` (at most 500 per answer). |
+| `POST /v1/inbox/read` | Owner, Admin, Staff | `{ threadId }` → `{ marked }`. |
+| `GET /v1/inbox/attachments/:id` | Owner, Admin, Staff, Read-only | The file, as an attachment. |
+| `GET /v1/my-inbox` | the signed-in investor | `{ firm: { name }, prefs, offerings, threads, messages }`: that investor's own threads only. |
+| `POST /v1/my-inbox/messages` | the signed-in investor | `{ threadId?, offeringId?, body, attachments?, anyway?, clientId? }` → `{ message }`. |
+| `POST /v1/my-inbox/read` | the signed-in investor | `{ threadId }` → `{ marked }`. |
+| `POST /v1/my-inbox/prefs` | the signed-in investor | `{ notices: true \| false }` → `{ prefs }`. |
+| `GET /v1/my-inbox/attachments/:id` | the signed-in investor | A file of that investor's own threads. |
+
+The firm's routes need a team person signed in: the route table in `lib/roles.mjs` asks `operate` to write and `personal` to read, so Read-only reads but cannot send, and the Accountant opens neither; a refusal is written to the change log. An account token or the shared `API_TOKEN` is refused (403). The investor's routes need an investor signed in: no sign-in answers 401 `Sign in to read your messages.`, a team person or a token 403. Each call is pinned to the signed-in person's workspace (and, for an investor, to their own investor id); a workspace named in the query or body changes nothing, and another workspace's or investor's thread or file answers 404.
+
+**Limits.** A message is at most 4,000 characters with at most 5 files, 10 MB each and 25 MB together. An investor may attach PDF, PNG or JPEG; the firm also XLSX, CSV or DOCX. The type is read from the file's first bytes, never from its name. A text or file name that holds a taxpayer number, a bank or other long number, or a password is refused (422) with one sentence, the same rules as the browser's (`assets/js/inbox.js`, compared by the tests). Every write is rate limited.
+
+**What is stored.** Threads, messages, reads, notices and the firm's and investors' names and emails are records of the `inbox` collection; the body, the author, the file names, the names and the emails are sealed with `DATA_KEY`, and each file is a sealed file. Messages are hash-chained per workspace on the browser's recipe, so a changed message is found. Nothing is ever deleted or edited: a correction is a new message linked to the earlier one.
+
+**Notices.** A message from the firm sends the investor one email (`message_notice`) saying a message is waiting, with a link to the portal's Messages page; an investor's message sends the firm one (`message_received`) to its notification address, with a link to the console's Messages page. Neither holds the message, a file name or an offering name. While an earlier message from the same side in that thread is unread and less than an hour old, no second notice is sent. An investor who turns notices off on the Messages page gets none. Each email is written by `assets/js/emails.js`, sent by the mailer and kept in the sent log, like every other message of the firm.
+
+## Data room
+
+A sponsor opens a data room for an offering; each prospect reviews its documents on their own device with a personal link (`lib/dataroom.mjs`, mounted in `index.mjs` by plan 14-08).
+
+**The firm's routes** (a team person signed in; writes need `operate`, reads `personal`, so Read-only reads the activity, the Accountant opens nothing, and an account token or `API_TOKEN` is refused):
+
+| Route | What it does |
+| --- | --- |
+| `POST /v1/rooms` | `{ offering: { id, name, exemption }, firm: { name, notifyEmail, supportEmail, postalAddress }, nda: { title, text } (or an e-signed template and form), download: 'off' \| 'watermarked', legend }` → `{ id, regime, version }`. Regulation A offerings and an empty exemption are refused; one room per offering. |
+| `POST /v1/rooms/:id/nda` | A new NDA version; every prospect agrees again. |
+| `POST /v1/rooms/:id/documents` | `{ title, fileName, pdf (base64) }` → `{ id, sha256, pages }`. PDF only, at most 25 MB, at most 30 shown. |
+| `POST /v1/rooms/:id/documents/:doc/hide` | Hidden from prospects; the file and its record are kept. |
+| `POST /v1/rooms/:id/prospects` | `{ name, email, basis, days?, portalUrl }` → `{ prospectId, link, expiresAt, warning, notice }`. |
+| `POST /v1/rooms/:id/prospects/:p/link` | A new personal link; the earlier one stops. |
+| `POST /v1/rooms/:id/prospects/:p/end` | The prospect's access ends. |
+| `POST /v1/rooms/:id/open-link` | A shared link through which a prospect joins (not in a 506(b) room). |
+| `GET /v1/rooms/:id/activity?since=` | Every event of the room after `since`, opened (at most 500 per answer). |
+| `GET /v1/rooms/:id/record` | The room's whole record, opened. |
+
+**The prospect's routes** (`X-Room-Token: <the token from the link>` only; the token opens these calls and nothing else, and a session cookie does not open them): `GET /v1/room`, `GET /v1/room/nda.pdf`, `POST /v1/room/nda`, `GET /v1/room/documents/:doc`, `POST /v1/room/views`, `POST /v1/room/interest`, `GET` and `POST /v1/room/messages` (questions to the firm, kept with the portal messages), `POST /v1/room/join`. A link is 32 random bytes, only its SHA-256 is stored, and it lasts at most 90 days; an unknown, renewed, ended or expired link answers 401 `This link is no longer active.`
+
+**The rules this server applies itself.** In a Rule 506(b) room a prospect is invited only with how the firm knows them (the kind, since when, and that it is enough to judge them); without it the server answers 422 `Record how you know this person before inviting them (Rule 506(b)).` whatever else the request says, and stores nothing. The NDA is agreed with a ticked box, a typed name and the current version; the server's own time, the request's address and the browser are recorded. Each document a prospect opens is stamped on this server with the prospect's name, email, the date and a view id, stamped once per prospect; the clean file never leaves the server. An indication of interest records only an amount, a class and a note.
+
+**What is stored.** Rooms, NDA versions, documents, prospects, links, assents, views and indications are records of the `rooms` collection, each written once; names, emails, the relationship basis, NDA texts, document titles and file names, typed names, addresses, browsers, notes and amounts are sealed with `DATA_KEY`, and files are sealed files. Every change is an event in the room's own hash chain. Nothing is deleted: a hidden document, an ended access and a new link are new events.
+
+**Notices.** An invitation sends the prospect one email (`room_invite`) with their personal link. It may be commercial, so it carries the firm's postal address, a line to stop such emails and the one-click unsubscribe headers; a room whose firm has no postal address still makes the prospect and returns the link, and the email is held (`notice: 'held'`) and not sent. A prospect's NDA agreement and indication of interest send the firm one email each (`room_activity`) with a link to the console's Data room page, never an amount or a note; a view sends nothing. A prospect's question sends the firm a `message_received`.
+
+**On the console's own copy.** With the workspace on this server, the `inbox` and `rooms` sections need Staff or above to change, are not given to a role that does not see personal details, and only grow: a save that drops or changes an earlier message or room event answers 403 `Messages and data room records cannot be changed or removed.`
+
+Messages and data room activity are kept unchanged and can be downloaded with a check that nothing was altered.
+
 ## Portal help
 
 The portal's Help answers questions about using the portal: where a page is, what a button does, how to finish a step. When the workspace has this server's address under Integrations, the portal sends each question here and this server has it answered with `CARROWVALE_API_KEY`, from a guide to the portal's own screens. It answers portal questions only: it gives no investment, legal or tax advice, and it cannot see anyone's account, documents or data. Help is available exactly when reading is (`reader` in `GET /health`): without a key, `POST /v1/help` answers 503 and the portal says help is not available.
