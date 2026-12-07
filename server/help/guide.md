@@ -16,7 +16,7 @@ menu: Overview, at the top
 anchor: Needs attention
 anchor: Recent distributions
 
-The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Messages, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Portal and brand, Integrations and Team (admin only), and the Offerings page shows a team member no Offering intake panel, so a team member asks an admin.
+The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Investors, E-sign, Data room), Operate (Capital calls, Distributions, Requests, Notices, Messages, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Portal and brand, Integrations and Team (admin only), and the Offerings page shows a team member no Offering intake panel, so a team member asks an admin.
 
 Overview shows:
 - "Setup": a new portal's checklist. "Start" or "Review" beside an item opens its page; "Remove" takes it off the list.
@@ -252,6 +252,16 @@ anchor: New message
 anchor: New broadcast
 
 One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all investors or chosen ones, each reply coming in that investor's own conversation. "Read" shows under a message once opened. Messages cannot be changed or deleted; "Correct" adds a correction.
+
+## console-dataroom
+audience: sponsor
+kind: console
+title: Data room
+menu: Raise, then Data room
+anchor: Invite a prospect
+anchor: Invite to subscribe
+
+A room for an offering under Rule 506(b) or Rule 506(c), opened with "Open a data room". Prospects agree to the NDA before they see the documents; "Change NDA" asks them to agree again. Under Rule 506(b), record how you know each person before "Invite". "Activity" shows views and indications; "Invite to subscribe" follows.
 
 ## console-docs
 audience: sponsor
@@ -611,6 +621,14 @@ menu: Messages
 anchor: Email me when a message arrives
 
 Write to the firm about an offering or in general, and add PDF or image files with "Attach files". An email says a message is waiting, without its text; untick "Email me when a message arrives" to stop it.
+
+## room
+audience: investor
+kind: page
+title: Documents
+anchor: Agree and open the documents
+
+Agree to the NDA with "Agree and open the documents" to see the offering's documents; the firm sees which documents are opened. An indication of interest is not a commitment: change or withdraw it at any time. "Ask a question" writes to the firm.
 
 ## account
 audience: investor
