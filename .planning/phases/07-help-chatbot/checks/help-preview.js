@@ -362,7 +362,7 @@ const parts = {
       await samplePortal(fr);
       await signInAs(fr, 'investor');
       await fr.evaluate(() => (location.hash = 'overview'));
-      await fr.waitForFunction(() => window.CVPortal.state.route === 'overview' && !!document.querySelector('.pt-foot [data-action="help-open"]'), null, { timeout: 15000 });
+      await fr.waitForFunction(() => window.CVPortal.state.route === 'overview' && Array.from(document.querySelectorAll('.pt-head .help-entry')).filter((b) => (b.getAttribute('aria-label') || b.textContent).trim() === 'Ask me anything').length === 1 && document.querySelectorAll('.help-entry').length === 1, null, { timeout: 15000 });
       await fr.waitForTimeout(300);
       const sup = await fr.evaluate(() => {
         const s = window.CVPortal.state.ws.tenant.support;

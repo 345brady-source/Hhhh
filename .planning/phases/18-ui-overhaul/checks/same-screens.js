@@ -16,7 +16,8 @@
 //   managed-phone     the same on the phone
 //   investor-desktop  diy.html and index.html as the sample investor: every tab, one investment, portfolio, preferences,
 //                     subscribe-<id> for an open offering, sign-in; on diy.html also taxdoc-<token> (no server: its
-//                     message page) and co-<token> (the sample investor given a co-investor sign-in link) (18-07)
+//                     message page) and co-<token> (the sample investor given a co-investor sign-in link) (18-07), and
+//                     unsubscribe-<token> with no server (its message page) and as the email's link opens it (18-09)
 //   investor-phone    the same on the phone, with the menu opened
 //   flows-desktop     diy-start; join-<id> for an open offering; the field editor on the sample agreement; the report builder
 //                     with a starter template; a new invitation walked step by step (each step recorded before it is
@@ -398,6 +399,17 @@ function investorWalk(page) {
         });
         await route(W, `co-${tok}`, 1500);
         await rec(W, `${ed} co-<token>`);
+        // 18-09 (18-CONTEXT "After 18-01" (a)): the page an unsubscribe link opens (portal.js, self-serve only). With no
+        // integration server: its message page. Then as the link opens it (?server= accepted: state.remote set, here to
+        // the tree's own origin, so nothing leaves the page's origin): the page with its one button, nothing pressed.
+        await route(W, 'unsubscribe-p18UnsubTokenAbc123.p18Sig', 1000);
+        await rec(W, `${ed} unsubscribe-<token>`);
+        await ev(W, (o) => {
+          window.CVPortal.state.remote = { server: o };
+          window.CVPortal.app.render();
+        }, W.tree.origin);
+        await W.fr.waitForTimeout(1000);
+        await rec(W, `${ed} unsubscribe-<token>, from the email`);
       }
     }
   };
