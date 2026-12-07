@@ -551,6 +551,137 @@ async function closeByX(W) {
   await W.fr.waitForTimeout(200);
   return 'no X';
 }
+/* the rows added after phase 16 and 14 (wires, returns, redemption files, the data room, message files): their state */
+let memoB64 = null;
+/** Phase 14's invented two-page memorandum (fixtures/room-pdf.js, the shipped writer, the same bytes every run), base64. */
+async function memoPdf() {
+  if (!memoB64) {
+    const F = require(path.join(X.ROOT, '.planning/phases/14-portal-messaging-and-data-room/checks/fixtures/room-pdf.js'));
+    const Wr = require(path.join(X.ROOT, 'assets/vendor/pdfwrite/write.js'));
+    memoB64 = Buffer.from(await F.memo(Wr, { pages: 2, label: 'Fund II' })).toString('base64');
+  }
+  return memoB64;
+}
+/** A 48x32 one-colour PNG made here (the same bytes every run), base64. */
+function smallPng() {
+  const zlib = require('zlib');
+  const crcT = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (b) => {
+    let c = 0xffffffff;
+    for (const x of b) c = crcT[(c ^ x) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const c = Buffer.alloc(4);
+    c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const w = 48;
+  const hgt = 32;
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(hgt, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8);
+  const raw = Buffer.concat(Array.from({ length: hgt }, () => Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w }, () => [46, 92, 138]).flat())])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]).toString('base64');
+}
+// payouts-flow.js's wire payee shape (16-12) and its never-issued IBAN ('ZZ': no country has it)
+const P18_IBAN = (() => {
+  const body = 'CHKB9912345678904417';
+  const num = (x) => x.replace(/[A-Z]/g, (ch) => String(ch.charCodeAt(0) - 55));
+  const mod = (x) => x.split('').reduce((a, d) => (a * 10 + Number(d)) % 97, 0);
+  return 'ZZ' + String(98 - mod(num(body + 'ZZ00'))).padStart(2, '0') + body;
+})();
+const wirePayee = (W, id) =>
+  T.ws(
+    W.fr,
+    (w, a) => {
+      const inv = w.investors.find((i) => i.id === a.id);
+      inv.payment = { method: 'wire', bank: null, wire: { beneficiary: inv.title, address: '1 Check Street, Testville', bankName: 'Check Test Bank', country: 'Germany', bic: 'ZZBKZZ22', iban: a.iban, account: '', intermediary: null, at: '2026-11-01T15:00:00.000Z' } };
+    },
+    { id, iban: P18_IBAN }
+  );
+/** A distribution recorded today with its lines (NS.data.recordRun, the page's own step; the sample's runs keep none), once. */
+async function recordedRun(W, c) {
+  if (c.p18Run) return;
+  await asRole(W, 'admin');
+  c.p18Run = await T.ws(
+    W.fr,
+    (w, a, NS) => {
+      if (w.runs.some((r) => r.id === a.id)) return a.id;
+      const inv = w.investors.find((i) => i.id === a.inv);
+      const o = w.offerings.find((x) => inv.positions.some((p) => p.offeringId === x.id && p.date <= a.today));
+      return NS.data.recordRun(w, { offeringId: o.id, date: a.today, type: o.distribution.type, total: 1000000 }, { by: NS.app.actor(), today: a.today, id: a.id }).id;
+    },
+    { id: 'kb-p18-run', inv: 'KBC-1004', today: DAY }
+  );
+}
+/** The ACH payees of the recorded run's lines, in line order (the Returns rows each take their own). */
+const runAchPayees = (W, c) =>
+  ev(
+    W,
+    (id) => {
+      const NS = window.CVPortal;
+      const w = NS.state.ws;
+      const run = w.runs.find((r) => r.id === id);
+      return run.lines
+        .map((l) => w.investors.find((i) => i.id === l.investorId))
+        .filter((i) => i && i.payment && i.payment.method !== 'wire' && i.payment.method !== 'check' && i.payment.bank && typeof i.payment.bank === 'object' && !i.payment.bank.pending)
+        .map((i) => i.id);
+    },
+    c.p18Run
+  );
+/** One return or change entered as the hand form makes it (NS.achReturns.byHand) and applied as Apply does after Confirm (NS.achMatch.apply). */
+const applyByHand = (W, spec) =>
+  T.ws(
+    W.fr,
+    (w, s, NS) => {
+      const run = s.runId ? w.runs.find((r) => r.id === s.runId) : null;
+      const line = run ? run.lines.find((l) => l.investorId === s.inv) : null;
+      const it = NS.achReturns.byHand({ code: s.code, date: s.date, investorId: s.inv, cents: line ? line.netCents : 0, runId: s.runId || null, requestId: null, corrected: s.corrected, name: (w.investors.find((i) => i.id === s.inv) || {}).title || '' });
+      const p = NS.achMatch.propose(w, [it], { today: s.date })[0];
+      NS.achMatch.apply(w, p, { by: NS.app.actor(), at: new Date().toISOString(), confirmed: true });
+    },
+    spec
+  );
+/** payouts-flow.js firm(): the Pellbrook sample (open-ended funds: its redemptions are payable), signed in as `role`. */
+async function pellbrook(W, role) {
+  const open = () => ev(W, () => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === 'pellbrook'));
+  if (!(await open())) {
+    await route(W, 'console', 700);
+    await ev(W, () => window.CVPortal.app.setClient('pellbrook', 'console'));
+    await W.fr.waitForFunction(() => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === 'pellbrook'), null, { timeout: 20000 });
+  }
+  await W.fr.waitForSelector('#demo-role', { state: 'attached' });
+  await ev(W, (role) => {
+    const el = document.getElementById('demo-role');
+    el.value = role;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, role);
+  await W.fr.waitForFunction((role) => window.CVPortal.state.role === role, role);
+  await W.fr.waitForTimeout(300);
+}
+/** payouts-flow.js approved(): an approved redemption at the 2026-10-31 dealing date for the n-th ACH holder of pb-long-short (or the investor given). */
+const approvedRedemption = (W, id, cents, pick) =>
+  T.ws(
+    W.fr,
+    (w, a) => {
+      if (w.requests.some((r) => r.id === a.id)) return w.requests.find((r) => r.id === a.id).investorId;
+      const inv = a.investorId
+        ? w.investors.find((i) => i.id === a.investorId)
+        : w.investors.filter((i) => i.onboarding.status === 'complete' && i.payment && i.payment.method === 'ach' && i.payment.bank && i.positions.some((p) => p.offeringId === a.fund && p.date < '2025-10-01' && !p.redeemed))[a.n];
+      w.requests.push({ id: a.id, type: 'redemption', offeringId: a.fund, investorId: inv.id, submitted: '2026-09-01', dealing: '2026-10-31', full: false, cents: a.cents, status: 'approved', decided: '2026-09-03', signedBy: inv.contact, signedAt: '2026-09-01T15:12:00Z' });
+      return inv.id;
+    },
+    { id, cents, fund: 'pb-long-short', n: (pick && pick.n) || 0, investorId: (pick && pick.investorId) || '' }
+  );
 /** The named state steps of the DIALOGS rows (screens18.js); c holds the ids they leave for the rows' steps. */
 const SETUP = {
   none: async () => {},
@@ -753,6 +884,142 @@ const SETUP = {
         const mine = (ws.envelopes || []).filter((e) => e.id !== tax && (e.signers || []).some((s) => s.investorId === id));
         return (mine.pop() || {}).id || '';
       })(), c.who.investorId);
+  },
+  // payouts-flow wires-phone's state: KBC-1004 a wire payee, and a distribution recorded with its lines (its wire unsent)
+  wireDue: async (W, c) => {
+    await asRole(W, 'admin');
+    c.wireInv = 'KBC-1004';
+    await wirePayee(W, c.wireInv);
+    await recordedRun(W, c);
+  },
+  recordedRun: (W, c) => recordedRun(W, c),
+  // the hand form (Returns, Enter a return by hand) filled as it opens on the recorded run's first ACH payee, and Add: the
+  // item is listed, found by investor, amount and date (Confirm match); nothing is applied or saved
+  returnByHand: async (W, c) => {
+    await recordedRun(W, c);
+    const ids = await runAchPayees(W, c);
+    await route(W, 'console-distributions');
+    if (!(await press(W, '#ach-returns [data-action="ar-hand"]'))) throw new Error('no Enter a return by hand');
+    await W.fr.waitForSelector('#dlg[open] #ar-h-off', { timeout: 10000 });
+    const off = await ev(W, (id) => window.CVPortal.state.ws.runs.find((r) => r.id === id).offeringId, c.p18Run);
+    if ((await W.fr.inputValue('#ar-h-off')) !== off) {
+      await W.fr.selectOption('#ar-h-off', off);
+      await W.fr.waitForTimeout(300);
+    }
+    await W.fr.selectOption('#ar-h-pay', `run:${c.p18Run}`);
+    await W.fr.waitForTimeout(300);
+    await W.fr.selectOption('#ar-h-inv', ids[0]);
+    if (!(await press(W, '#dlg [data-action="ar-hand-go"]'))) throw new Error('no Add on the hand form');
+    if (!(await W.fr.locator('#ach-returns [data-action="ar-confirm"]').count())) throw new Error('the item entered by hand offers no Confirm match');
+  },
+  // the run's second ACH payee's payment returned (R02, account closed), as Apply after Confirm match writes it: listed under Owed again
+  returnedLine: async (W, c) => {
+    await recordedRun(W, c);
+    const ids = await runAchPayees(W, c);
+    await applyByHand(W, { code: 'R02', date: DAY, inv: ids[1], runId: c.p18Run });
+  },
+  // a C01 change from the bank on the run's third ACH payee, applied: it waits for an admin under "Waiting for an admin"
+  bankChange: async (W, c) => {
+    await recordedRun(W, c);
+    const ids = await runAchPayees(W, c);
+    c.nocInv = ids[2];
+    await applyByHand(W, { code: 'C01', date: DAY, inv: c.nocInv, corrected: '000123456789' });
+  },
+  // dataroom-flow's state through NS.dataroom (open, add a document, invite, the prospect agrees): a room on the raising
+  // offering with phase 14's invented memorandum, a prospect who agreed to the NDA
+  roomDoc: async (W, c) => {
+    await asRole(W, 'admin');
+    const b64 = await memoPdf();
+    const r = await W.fr.evaluate(
+      async ({ b64, off }) => {
+        const NS = window.CVPortal;
+        if (NS.inbox && NS.inbox.ready) await NS.inbox.ready;
+        const D = NS.dataroom;
+        const ws = NS.state.ws;
+        const by = NS.app.actor();
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        let room = (ws.rooms || []).find((x) => x.offeringId === off);
+        if (!room) room = D.open(ws, off, { by, ndaText: 'The prospect keeps the documents of this data room confidential.', download: 'off' });
+        let doc = room.docs.find((d) => d.id === 'rd-p18-memo');
+        if (!doc) {
+          await NS.ops.files.put('rd-p18-memo', new Blob([u8], { type: 'application/pdf' }));
+          doc = D.addDoc(ws, room.id, { id: 'rd-p18-memo', by, title: 'Private placement memorandum', fileName: 'Memorandum.pdf', type: 'application/pdf', size: u8.length, sha256: NS.audit.sha256(u8), pages: 2 });
+        }
+        let p = room.prospects.find((x) => x.email === 'prospect.one@example.com');
+        if (!p) {
+          D.addProspect(ws, room.id, { by, name: 'Prospect One', email: 'prospect.one@example.com', basis: { kind: 'relationship', since: '2024-03-01', enough: true } });
+          p = room.prospects.find((x) => x.email === 'prospect.one@example.com');
+          D.agree(ws, room.id, p.id, { name: 'Prospect One', ticked: true });
+        }
+        NS.app.save(true);
+        NS.app.render();
+        return { room: room.id, prospect: p.id, doc: doc.id };
+      },
+      { b64, off: c.raising }
+    );
+    c.room = r.room;
+    c.prospect = r.prospect;
+    c.roomDoc = r.doc;
+    await W.fr.waitForTimeout(300);
+  },
+  // a message from the firm to the sample investor carrying a PDF (phase 14's memorandum) and a PNG, sent through
+  // NS.inbox.send (messages-flow's files, made here)
+  messageFiles: async (W, c) => {
+    await asRole(W, 'admin');
+    const r = await W.fr.evaluate(
+      async ({ pdf, png, inv }) => {
+        const NS = window.CVPortal;
+        if (NS.inbox && NS.inbox.ready) await NS.inbox.ready;
+        const I = NS.inbox;
+        const ws = NS.state.ws;
+        const bytes = (b64) => {
+          const bin = atob(b64);
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          return u8;
+        };
+        const t = I.threadFor(ws, { kind: 'investor', id: inv }, '');
+        const files = [
+          { id: 'msg-p18-letter', name: 'Quarterly_letter.pdf', bytes: bytes(pdf), type: 'application/pdf' },
+          { id: 'msg-p18-photo', name: 'Site_photo.png', bytes: bytes(png), type: 'image/png' }
+        ];
+        if (!I.messagesOf(ws, t.id).some((m) => m.attachments.some((a) => a.id === 'msg-p18-letter'))) {
+          for (const f of files) await NS.ops.files.put(f.id, new Blob([f.bytes], { type: f.type }));
+          I.send(ws, { threadId: t.id, from: 'firm', author: NS.app.actor(), body: 'The quarterly letter and a photo of the site.', attachments: files.map((f) => ({ id: f.id, name: f.name, bytes: f.bytes })) });
+        }
+        NS.app.save(true);
+        NS.app.render();
+        return t.id;
+      },
+      { pdf: await memoPdf(), png: smallPng(), inv: c.inv }
+    );
+    c.thread = r;
+    await W.fr.waitForTimeout(300);
+  },
+  // payouts-flow again-phone's state (Pellbrook): an approved redemption of an ACH holder, its file generated and
+  // downloaded (the download records the file as sent: the one state step this dialog needs, as nachaReleased's)
+  redemptionFile: async (W, c) => {
+    await pellbrook(W, 'admin');
+    c.red = 'req-p18-again';
+    await approvedRedemption(W, c.red, 2000000);
+    await route(W, 'console-requests', 700);
+    if (await W.fr.locator(`#red-pay [data-action="red-again"][data-id="${c.red}"]`).count()) return;
+    if (!(await press(W, '#red-pay [data-action=red-build]:not([disabled])', { wait: 900 }))) throw new Error('no Generate NACHA file for the redemption');
+    const got = W.A.page.waitForEvent('download', { timeout: 15000 }).catch(() => null);
+    if (!(await press(W, '#red-pay [data-action=red-download]:not([disabled])', { wait: 700 }))) throw new Error('no Download for the redemption file');
+    await got;
+    await route(W, 'console');
+    await route(W, 'console-requests', 700);
+    if (!(await W.fr.locator(`#red-pay [data-action="red-again"][data-id="${c.red}"]`).count())) throw new Error('the downloaded redemption file offers no Build again');
+  },
+  // payouts-flow payees-desktop's state (Pellbrook): an approved redemption of the fund's second ACH holder, made a wire payee
+  redemptionWire: async (W, c) => {
+    await pellbrook(W, 'admin');
+    c.redWire = 'req-p18-wire';
+    const inv = await approvedRedemption(W, c.redWire, 1500000, { n: 1 });
+    await wirePayee(W, inv);
   }
 };
 /** Every DIALOGS row of `edition`, in the table's order, in one session. */
@@ -788,6 +1055,8 @@ function dialogsWalk(edition, only) {
             }
             const open = await W.fr.waitForSelector('#dlg[open]', { timeout: 10000 }).then(() => true, () => false);
             if (!open) throw new Error(`the dialog did not open (${r.what})`);
+            // a dialog still drawing its file ("Loading…" in its body) is read once it has drawn
+            await W.fr.waitForFunction(() => !Array.from(document.querySelectorAll('#dlg[open] .dlg-body p.empty')).some((p) => p.textContent.trim() === 'Loading…'), null, { timeout: 30000 }).catch(() => {});
             await W.fr.waitForTimeout(r.file === 'taxdocs-ui.js' ? 1500 : 500);
             await rec(W, k);
             const how = await closeByX(W);

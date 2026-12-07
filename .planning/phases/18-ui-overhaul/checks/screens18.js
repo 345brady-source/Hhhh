@@ -318,14 +318,14 @@ function line(part, key, res) {
 
 /* ---------- the dialogs ---------- */
 /*
- * One row per `U.dialog(` call site (34 at d36521b; same-screens.js compares the rows with `grep -o "U.dialog("` at run
+ * One row per `U.dialog(` call site (34 at d36521b, 44 at cf01e44e; same-screens.js compares the rows with `grep -o "U.dialog("` at run
  * time, per file, so a dialog added later fails the dialogs parts until it has a row). file: the script; nth: which call in
  * that file, in file order (line: where it stood at d36521b; the run prints today's line); what: the dialog; editions: the
  * pages it is recorded on ('diy' = diy.html, 'managed' = index.html), both where its opener exists on index.html; role: the
  * role signed in per edition; setup: the named state step (same-screens.js SETUP; never a click that sends, deletes or
  * saves, except the named state helpers listed in the SUMMARY); open: the steps that open it ({ route }, { press: selector
  * by data-action or id }, { fill: [selector, value] }; {inv}, {invited}, {raising}, {plain}, {newInv}, {it}, {draft},
- * {conn} are the ids the setups leave). The rows run in this order in one session per edition and size (rows marked early
+ * {conn}, {wireInv}, {nocInv}, {room}, {prospect}, {roomDoc}, {thread}, {red}, {redWire} are the ids the setups leave). The rows run in this order in one session per edition and size (rows marked early
  * first, on the sample as it is; then the agreement state of P6 setupPortal); each dialog is recorded (root = the open
  * dialog) and closed by its X.
  */
@@ -365,7 +365,20 @@ const DIALOGS = [
   D('signature.js', 1, 673, 'Adopt your signature (the W-9 signing view)', ['diy'], 'w9Consent', [{ press: '#main [data-fid="{sigField}"]' }]),
   D('esign.js', 9, 3465, 'An agreement signed by the investor, waiting for countersignature (the investor\'s Documents)', ['diy'], 'onboarded', [{ route: 'documents' }, { press: '[data-action="es-open-mine"]' }]),
   D('esign.js', 8, 3040, 'A signed document with its certificate (the investor\'s Documents)', ['diy'], 'signedDoc', [{ route: 'documents' }, { press: '[data-action="es-open-doc"]' }]),
-  D('esign.js', 2, 1915, 'Void the agreement? (the sponsor\'s envelope page)', ['diy'], 'asAdminEnvelope', [{ route: 'console-envelope-{agrEnv}' }, { press: '[data-action="es-void"]' }])
+  D('esign.js', 2, 1915, 'Void the agreement? (the sponsor\'s envelope page)', ['diy'], 'asAdminEnvelope', [{ route: 'console-envelope-{agrEnv}' }, { press: '[data-action="es-void"]' }]),
+  // rows added at cf01e44e for the call sites of phases 14 and 16 (line: where it stands at cf01e44e); every opener is in the
+  // self-serve edition only (ach-ui.js, inbox-ui.js and dataroom-ui.js do not load on index.html; the redemption payments
+  // and Wires panels are drawn on diy.html only)
+  D('console.js', 6, 3083, 'Mark sent (a wire of a recorded distribution, Distributions\' Wires)', ['diy'], 'wireDue', [{ route: 'console-distributions' }, { press: '#ds-wires [data-action="wire-sent"][data-inv="{wireInv}"]' }]),
+  D('ach-ui.js', 4, 567, 'Enter a return by hand (Distributions\' Returns)', ['diy'], 'recordedRun', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-hand"]' }]),
+  D('ach-ui.js', 1, 341, 'Confirm match (a return entered by hand, found by investor, amount and date)', ['diy'], 'returnByHand', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-confirm"]' }]),
+  D('ach-ui.js', 3, 405, 'Pay by check (a returned payment under Owed again)', ['diy'], 'returnedLine', [{ route: 'console-distributions' }, { press: '#ar-owed [data-action="ar-repay-check"]' }]),
+  D('ach-ui.js', 2, 371, 'Reject the bank change (a change waiting for an admin)', ['diy'], 'bankChange', [{ route: 'console-distributions' }, { press: '#ar-pending [data-action="ar-noc-no"][data-id="{nocInv}"]' }]),
+  D('dataroom-ui.js', 1, 800, 'A data room document (the prospect\'s room page, Open as this prospect)', ['diy'], 'roomDoc', [{ route: 'console-dataroom' }, { press: '[data-action="dr-room"][data-id="{room}"]' }, { press: '[data-action="dr-as"][data-id="{prospect}"]' }, { press: '[data-action="dr-doc-open"][data-id="{roomDoc}"]' }]),
+  D('inbox-ui.js', 1, 571, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
+  D('inbox-ui.js', 2, 578, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
+  D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
+  D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }])
 ];
 
 module.exports = { normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
