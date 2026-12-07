@@ -1297,9 +1297,9 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     );
   }
 
-  /** kind 'prenote': the ACH origination page's pre-note file (its own actions; plan 16-09). */
+  /** kind 'prenote': the ACH origination page's pre-note file; 'redemption': the Investor requests page's redemption file (their own actions; plans 16-09, 16-12). */
   function fileSection(d, kind) {
-    const act = kind === 'prenote' ? 'prenote' : 'nacha';
+    const act = kind === 'prenote' ? 'prenote' : kind === 'redemption' ? 'red' : 'nacha';
     if (!d.file && d.sentRec) return sentSection(d.sentRec);
     const f = d.file;
     if (!f) return '';
@@ -1411,6 +1411,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         )}
         <div id="ds-file">${fileSection(d)}</div>
         ${panel('History', w.runs.length ? runsTable(history, true) + (w.runs.length > history.length ? `<button class="cs-link link-btn" type="button" data-action="hist-all">Show all ${w.runs.length}</button>` : '') : '<p class="cs-muted">No distributions recorded yet.</p>')}
+        ${wiresPanel()}
         ${achUIBlocks(d)}`,
         'console-distributions'
       );
@@ -1888,9 +1889,94 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       <span class="cs-hint">Choose any investors, in any offering. When investors are chosen, the notice goes only to them.</span>
     </div>`;
   }
+  /* Plan 13-06 (EM-01, EM-09, EM-13, C-05): the self-serve notice is emails.js's message and goes through its dispatch. */
+  const noticeVariant = (n) => (n.kind === 'custom' && n.offeringNews ? 'offeringNews' : n.kind);
+  const noticePortal = () => location.href.split('#')[0].split('?')[0];
+  /** One recipient's notice as emails.js renders it (merge fields filled for them). */
+  function noticeData(n, inv) {
+    const t = T();
+    const o = investmentFor(inv, n);
+    return { variant: noticeVariant(n), firm: NS.emails.firmFromTenant(t), investor: { id: inv.id, contact: inv.contact }, subject: NS.mergeNotice(n.subject, inv, t, n, o), body: NS.mergeNotice(n.body, inv, t, n, o), activated: inv.onboarding.status === 'complete' };
+  }
+  /** The message the server sends, drawn in the page (links inert, as the Emails page draws its previews). */
+  function mailPreview(n, inv) {
+    const m = NS.emails.render('notice', Object.assign({ portalUrl: noticePortal() }, noticeData(n, inv)), { preview: true });
+    const b = /<body style="([^"]*)">([\s\S]*)<\/body>/.exec(m.html);
+    const inner = b ? b[2].replace(/(<a\b[^>]*?)\s+href="[^"]*"/g, '$1') : '';
+    return `<p class="email-subject">To ${h(inv.email)}<br>Subject: ${h(m.subject) || '<em>No subject</em>'}</p><div class="eml-frame nt-mail" style="${b ? b[1] : ''};max-width:100%;box-sizing:border-box;border:1px solid #e2e5e9;border-radius:6px;overflow-wrap:anywhere">${inner}</div>`;
+  }
+  const NOTICE_POSTAL = "Add your firm's postal address under Settings, then Portal and brand, before sending news about a new offering. (To be confirmed with counsel.)";
+  /** Why this notice may not go (screen()'s sentence, or the postal address for offering news), else ''. */
+  function noticeRefusal(n, list) {
+    const M = NS.emails;
+    const texts = [n.subject, n.body];
+    list.forEach((inv) => {
+      const d = noticeData(n, inv);
+      texts.push(d.subject, d.body);
+    });
+    for (const s of texts) {
+      const bad = M.screen(s);
+      if (bad) return bad.reason;
+    }
+    if (noticeVariant(n) === 'offeringNews' && !String(T().postalAddress || '').trim()) return NOTICE_POSTAL;
+    return '';
+  }
+  /** Email the posted notice to its recipients (server or simulated); resolves to what the sponsor is told. */
+  async function mailNotice(w, n, list) {
+    const M = NS.emails;
+    let on = false;
+    try {
+      on = !!NS.integrations.serverUrl(w);
+    } catch (e) {
+      on = false;
+    }
+    const variant = noticeVariant(n);
+    const items = list.map((inv) => {
+      const d = noticeData(n, inv);
+      return { investorId: inv.id, inv, to: { name: inv.contact, email: inv.email }, data: { subject: d.subject, body: d.body, activated: d.activated, investor: d.investor } };
+    });
+    try {
+      const out = await M.dispatch({ ws: w, kind: 'notice', variant, items, connected: on, api: (m, p, b) => NS.integrations.api(w, m, p, b), portalUrl: noticePortal(), offeringNews: variant === 'offeringNews' });
+      NS.app.save(true);
+      return M.summary(out.counts, on);
+    } catch (e) {
+      // The call failed before the server answered: each message is logged as failed (dispatch logged nothing).
+      if (on)
+        items.forEach((it) => {
+          const m = M.render('notice', Object.assign({ firm: M.firmFromTenant(w.tenant), portalUrl: noticePortal(), variant }, it.data));
+          M.log(w, { kind: 'notice', subject: m.subject, to: it.to.email, investorId: it.investorId, status: 'failed', text: m.text });
+        });
+      NS.app.save(true);
+      return (e && e.message) || 'The integration server could not be reached.';
+    }
+  }
+  // With a server, the investors' choices (offering news turned off at the one-click address) are read when Notices opens.
+  let noticePrefsRead = false;
+  window.addEventListener('hashchange', () => {
+    if (location.hash.slice(1) !== 'console-notices') noticePrefsRead = false;
+  });
+  function readNoticePrefs() {
+    if (!E.diy || !NS.emails || noticePrefsRead) return;
+    noticePrefsRead = true;
+    const w = W();
+    let url = '';
+    try {
+      url = NS.integrations.serverUrl(w);
+    } catch (e) {
+      url = '';
+    }
+    if (!url || !NS.integrations.api) return;
+    NS.integrations.api(w, 'GET', `/v1/messages/preferences?workspace=${encodeURIComponent(w.tenant.id)}`).then(
+      (r) => {
+        if (NS.emails.applyPrefs(w, r && r.preferences)) NS.app.save(true);
+      },
+      () => {}
+    );
+  }
   function emailPreview(n, inv) {
     const t = T();
     if (!inv) return '<p class="cs-muted">No investors match this audience.</p>';
+    if (E.diy && NS.emails) return mailPreview(n, inv);
     const o = investmentFor(inv, n);
     const subject = NS.mergeNotice(n.subject, inv, t, n, o);
     const paras = NS.mergeNotice(n.body, inv, t, n, o)
@@ -1941,7 +2027,8 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
                 ${n.kind === 'documents' ? `<label class="cs-field cs-wide" for="nt-docs"><span>What was uploaded</span><input id="nt-docs" type="text" data-bind="notice:docName" value="${h(n.docName)}" maxlength="120" placeholder="2025 Schedule K-1s"><span class="cs-hint">Fills {documents} in the message.</span></label>` : ''}
                 ${n.investors.length ? '' : `<label class="cs-check cs-wide" for="nt-pending"><input id="nt-pending" type="checkbox" data-bind="notice:includePending"${n.includePending ? ' checked' : ''}><span>Include investors who have not activated their accounts<span class="cs-hint">Their email links to account activation instead of sign-in.</span></span></label>`}
                 <label class="cs-field cs-wide" for="nt-subject"><span>Subject</span><input id="nt-subject" type="text" data-bind="notice:subject" value="${h(n.subject)}" maxlength="140"></label>
-                <label class="cs-field cs-wide" for="nt-body"><span>Message</span><textarea id="nt-body" rows="9" data-bind="notice:body" maxlength="4000">${h(n.body)}</textarea><span class="cs-hint">Personalized for each investor: ${NS.MERGE_FIELDS.map((f) => `<code>{${f}}</code>`).join(' ')}</span></label>
+                <label class="cs-field cs-wide" for="nt-body"><span>Message</span><textarea id="nt-body" rows="9" data-bind="notice:body" maxlength="4000">${h(n.body)}</textarea><span class="cs-hint">Personalized for each investor: ${NS.MERGE_FIELDS.map((f) => `<code>{${f}}</code>`).join(' ')}</span>${E.diy && NS.emails ? `<span class="cs-error" id="nt-refusal" role="alert">${h(n.refusal || '')}</span>` : ''}</label>${E.diy && NS.emails && n.kind === 'custom' ? `
+                <label class="cs-check cs-wide" for="nt-news"><input id="nt-news" type="checkbox" data-bind="notice:offeringNews"${n.offeringNews ? ' checked' : ''}><span>News about a new offering</span></label>` : ''}
               </div>
               <div class="cs-row">
                 <button class="cs-btn cs-btn-primary" type="button" data-action="notice-send"${list.length ? '' : ' disabled'}>${n.confirm ? `Confirm: send to ${list.length} investor${list.length === 1 ? '' : 's'}` : `Send to ${list.length} investor${list.length === 1 ? '' : 's'}`}</button>
@@ -1955,12 +2042,20 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         </div>`,
         'console-notices'
       );
+    },
+    after() {
+      readNoticePrefs();
     }
   };
   NS.binders.notice = (path, v) => {
     const n = noticeDraft();
     n[path] = v;
     n.confirm = false;
+    if (E.diy && n.refusal) {
+      n.refusal = '';
+      const r = document.getElementById('nt-refusal');
+      if (r) r.textContent = '';
+    }
     if (path === 'subject') n.subjectEdited = true;
     if (path === 'body') n.bodyEdited = true;
     if (path === 'kind') {
@@ -1991,6 +2086,15 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       U.toast('Add a subject and a message before sending.');
       return;
     }
+    if (E.diy && NS.emails) {
+      const why = noticeRefusal(n, list);
+      if (why) {
+        n.confirm = false;
+        n.refusal = why;
+        NS.app.render();
+        return;
+      }
+    }
     if (!n.confirm) {
       n.confirm = true;
       NS.app.render();
@@ -2004,6 +2108,14 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     NS.app.save(true);
     S().ui.notice = null;
     NS.app.render();
+    if (E.diy && NS.emails) {
+      const lead = `Notice posted to ${list.length} investor portal${list.length === 1 ? '' : 's'}. `;
+      mailNotice(w, n, list).then(
+        (said) => U.toast(lead + said),
+        () => U.toast(lead + 'The integration server could not be reached.')
+      );
+      return;
+    }
     U.toast(`Notice posted to ${list.length} investor portal${list.length === 1 ? '' : 's'}. Email delivery is not connected in this demo.`);
   };
   NS.actions['picker-toggle'] = () => {
@@ -2468,7 +2580,10 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     callState().view = call.id;
     callState().draft = null;
     NS.app.render();
-    U.toast(`Call ${call.number} issued: ${usdc(call.total)} due ${date(call.due)}. Investors see the notice and wire instructions in their portals.`);
+    const lead = `Call ${call.number} issued: ${usdc(call.total)} due ${date(call.due)}. Investors see the notice and wire instructions in their portals.`;
+    // Plan 13-06 (EM-09, EM-13): self-serve, the call is also emailed (server or simulated) and the toast says what happened.
+    if (E.diy && OPS().mailCall) OPS().mailCall(W(), call, 'call').then((said) => U.toast(said ? `${lead} ${said}` : lead), () => U.toast(lead));
+    else U.toast(lead);
   };
   NS.actions['call-receive'] = (el) => {
     const c = (W().calls || []).find((x) => x.id === el.getAttribute('data-call'));
@@ -2485,7 +2600,9 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     const n = c ? OPS().remind(W(), c) : 0;
     if (n) {
       NS.app.render();
-      U.toast(`Reminder posted to ${n} investor portal${n === 1 ? '' : 's'}.`);
+      const lead = `Reminder posted to ${n} investor portal${n === 1 ? '' : 's'}.`;
+      if (E.diy && OPS().mailCall) OPS().mailCall(W(), c, 'reminder').then((said) => U.toast(said ? `${lead} ${said}` : lead), () => U.toast(lead));
+      else U.toast(lead);
     }
   };
 
@@ -2532,15 +2649,16 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
           }
           let act = '';
           if (r.status === 'pending') act = `<button class="cs-btn cs-btn-small cs-btn-primary" type="button" data-action="req-approve" data-id="${h(r.id)}">Approve</button> <button class="cs-btn cs-btn-small" type="button" data-action="req-decline" data-id="${h(r.id)}">Decline</button>`;
-          else if (r.status === 'approved' && r.type === 'redemption') act = r.dealing <= lastEnd ? `<button class="cs-btn cs-btn-small" type="button" data-action="req-paid" data-id="${h(r.id)}">Record payment</button>` : `<span class="sub">Payable after ${date(r.dealing)}</span>`;
+          else if (r.status === 'approved' && r.type === 'redemption') act = r.dealing <= lastEnd ? payButton(r, inv) : `<span class="sub">Payable after ${date(r.dealing)}</span>`;
           else if (r.status === 'approved') act = `<button class="cs-btn cs-btn-small" type="button" data-action="req-funded" data-id="${h(r.id)}">${OPS().isOpen(o) ? 'Record funding' : 'Countersign'}</button>`;
           // Eligibility warnings (C-01): shown under the request; Approve stays as it is, the sponsor decides.
           const warn = E.diy && NS.eligibility ? NS.eligibility.flags(w, r).map((f) => `<span class="sub"><span class="iv-warn">${h(f)}</span></span>`).join('') : '';
-          return `<tr><td class="nowrap" data-label="Submitted">${date(r.submitted)}</td><td data-label="Investor">${h(inv.title)}<span class="sub">${h(inv.id)}</span></td><td data-label="Fund">${h(o.shortName || o.name)}</td><td data-label="Request">${h(reqLabel(r, o))}${warn}${repLine(r)}${r.rep && NS.integrations && NS.integrations.repText ? `<span class="sub iv-rep-line">${h(NS.integrations.repText(w, inv, r))}</span>` : ''}<span class="sub">${OPS().unsignedAgreement && OPS().unsignedAgreement(w, r) ? 'Agreement not signed' : `E-signed by ${h(r.signedBy || inv.contact)}`}</span></td><td class="nowrap" data-label="Date">${r.dealing ? date(r.dealing) : '—'}<span class="sub">${r.type === 'redemption' ? 'Dealing date' : OPS().isOpen(o) ? 'Effective' : 'Closing'}</span></td><td class="num" data-label="Amount">${est}</td><td data-label="Status">${reqStatus(r)}</td><td class="num nowrap">${act}</td></tr>`;
+          return `<tr><td class="nowrap" data-label="Submitted">${date(r.submitted)}</td><td data-label="Investor">${h(inv.title)}<span class="sub">${h(inv.id)}</span></td><td data-label="Fund">${h(o.shortName || o.name)}</td><td data-label="Request">${h(reqLabel(r, o))}${warn}${repLine(r)}${r.rep && NS.integrations && NS.integrations.repText ? `<span class="sub iv-rep-line">${h(NS.integrations.repText(w, inv, r))}</span>` : ''}<span class="sub">${OPS().unsignedAgreement && OPS().unsignedAgreement(w, r) ? 'Agreement not signed' : `E-signed by ${h(r.signedBy || inv.contact)}`}</span></td><td class="nowrap" data-label="Date">${r.dealing ? date(r.dealing) : '—'}<span class="sub">${r.type === 'redemption' ? 'Dealing date' : OPS().isOpen(o) ? 'Effective' : 'Closing'}</span></td><td class="num" data-label="Amount">${est}</td><td data-label="Status">${redReturned(r) || reqStatus(r)}</td><td class="num nowrap">${act}</td></tr>`;
         })
         .join('');
       return shell(
         `${head('Investor requests', 'Redemptions and subscriptions investors submit and e-sign in their portal. Approve or decline, then record the payment or the funding: the investor register, capital accounts and audit schedules update automatically.')}
+        ${redPayPanel()}
         <div class="cs-tabs" role="group" aria-label="Requests"><button type="button" class="cs-tab" data-action="req-tab" data-t="pending" aria-pressed="${tab === 'pending'}">Open <span class="cs-count">${open.length}</span></button><button type="button" class="cs-tab" data-action="req-tab" data-t="all" aria-pressed="${tab === 'all'}">All <span class="cs-count">${all.length}</span></button></div>
         ${panel('', list.length ? `<div class="tbl-scroll"><table class="cs-tbl cs-tbl-compact cs-stack"><thead><tr><th scope="col">Submitted</th><th scope="col">Investor</th><th scope="col">Fund</th><th scope="col">Request</th><th scope="col">Date</th><th scope="col" class="num">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div><p class="cs-hint">Redemptions are paid at net asset value on the dealing date, which follows the fund’s notice period and lock-up. Payment can be recorded once that month’s valuation is final.</p>` : '<p class="cs-muted">No open requests.</p>')}`,
         'console-requests'
@@ -2577,9 +2695,16 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
   };
   NS.actions['req-paid'] = (el) => {
     const r = reqById(el.getAttribute('data-id'));
-    if (r && OPS().markPaid(W(), r)) {
+    // plan 16-12 (AC-16, C-10): a request in a sent redemption file is paid by ACH on the file's effective date; a wire payee's
+    // payment is recorded with the day the wire was sent; both need the right to release payments (self-serve edition)
+    const inv = r ? invById(r.investorId) : null;
+    const rec = r && E.diy ? redFileOf(r.id) : null;
+    const wire = !!r && E.diy && isWirePayee(inv);
+    if ((rec || wire) && !canPay()) return U.toast(REQ_ADMIN);
+    if (wire && !rec) return wirePaidDialog(r, '');
+    if (r && OPS().markPaid(W(), r, rec ? { on: rec.effective, method: 'ach' } : undefined)) {
       NS.app.render();
-      U.toast(`Redemption payment of ${usdc(r.paidCents)} recorded.`);
+      U.toast(rec ? `${usdc(r.paidCents)} redemption recorded as paid by ACH on ${date(rec.effective)}.` : `Redemption payment of ${usdc(r.paidCents)} recorded.`);
     } else U.toast('The dealing-date valuation is not final yet.');
   };
   NS.actions['req-funded'] = (el) => {
@@ -2590,6 +2715,344 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       NS.app.render();
       U.toast(r.status === 'funded' ? `Subscription funded, effective ${date(r.dealing)}.` : 'Subscription countersigned. The commitment is on the investor register.');
     }
+  };
+
+  /* ---------- Redemption payment files and wires (plan 16-12: D-04, D-06, AC-05, AC-12, AC-14, AC-16; self-serve only) ----------
+   * Approved redemptions whose dealing month is final are paid by a NACHA file from the same builder, recorded like every
+   * file (NS.achRecord.recordFile, for 'redemption', each entry's trace mapped to its request id). A request already in a
+   * sent file is left out of new files unless an admin gives a reason with "Build again". Wire payees are paid from the
+   * sponsor's own bank: their details are copied, and the payment is recorded with the day the wire was sent. Download,
+   * Copy, Build again, Record payment of a file or wire payee and Mark sent need canPay() (phase 15 C-10).
+   */
+  const REQ_ADMIN = 'Only an admin can do this.';
+  const RED_NONE = 'No redemption is due to be paid by ACH.';
+  const isWirePayee = (inv) => !!(inv && inv.payment && inv.payment.method === 'wire');
+  /** The newest sent redemption file that pays this request (by its refs), or null. */
+  function redFileOf(reqId) {
+    const list = AR()
+      .ensure(W())
+      .filter((x) => x && x.kind === 'file' && x.for === 'redemption' && Object.keys(x.refs || {}).some((k) => x.refs[k] === reqId));
+    return list.length ? list[list.length - 1] : null;
+  }
+  function redState() {
+    const u = S().ui;
+    if (!u.red) u.red = { date: NS.nacha.nextBankingDay(today(), 1), file: null, line: null, again: null, sentRec: null };
+    return u.red;
+  }
+  const redPayees = (p) => AR().redemptionPayees(W(), W().requests || [], { today: today(), effective: p.date });
+  /** The entries of the next file: requests in no sent file, and the one an admin built again with a reason. */
+  const redEntries = (p, payees) => payees.entries.filter((e) => !redFileOf(e.ref) || (p.again && p.again.id === e.ref));
+  /** Why "Generate NACHA file" cannot be pressed ('' when it can). */
+  function redWhy(p, n) {
+    const reason = NS.nacha.bankingDayReason(p.date);
+    return !achReady() ? 'Complete ACH origination first.' : reason ? `The payment date ${reason}.` : p.date < today() ? 'The payment date is in the past.' : !n ? RED_NONE : '';
+  }
+  function buildRedemption(p) {
+    const t = T();
+    const a = t.ach;
+    const modifier = AR().modifierFor(W(), t, today());
+    if (!modifier) {
+      U.toast(ACH_MAX);
+      return null;
+    }
+    const entries = redEntries(p, redPayees(p));
+    const co = companyFor(null);
+    const eff = NS.dates.parse(p.date);
+    const file = NS.nacha.build({
+      origin: fileOrigin(t),
+      company: { name: co.name, id: co.id },
+      entries,
+      effectiveDate: p.date,
+      description: 'REDEMPTION',
+      descriptiveDate: eff.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase() + ' ' + String(eff.getUTCFullYear()).slice(2),
+      modifier,
+      balanced: !!a.balanced,
+      offset: a.balanced ? a.offset : null
+    });
+    const slug = NS.nacha.clean(co.name).replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+    file.filename = `${slug}_REDEMPTION_${p.date.replace(/-/g, '')}_${modifier}.ach`;
+    file.modifier = modifier;
+    file.company = co;
+    file.effective = p.date;
+    file.refs = entries.map((e) => e.ref).join(',');
+    file.target = null;
+    file.sent = null;
+    file.paidRun = null;
+    file.again = p.again ? { why: p.again.why, of: p.again.of } : null;
+    return file;
+  }
+  /** Record payment on an approved redemption's row: guarded for a file or wire payee (self-serve edition). */
+  function payButton(r, inv) {
+    const off = E.diy && (redFileOf(r.id) || isWirePayee(inv)) && !canPay();
+    return `<button class="cs-btn cs-btn-small" type="button" data-action="req-paid" data-id="${h(r.id)}"${off ? ' disabled' : ''}>Record payment</button>${off ? `<span class="sub">${REQ_ADMIN}</span>` : ''}`;
+  }
+  /** A redemption payment the bank returned (16-04's request.ach), on its row (self-serve edition). */
+  function redReturned(r) {
+    const a = E.diy && r.type === 'redemption' && r.ach && typeof r.ach === 'object' ? r.ach : null;
+    return a && a.status === 'returned' ? badge('warn', `Returned by the bank (${a.code || 'no code'})`) : '';
+  }
+  /** The Redemption payments panel, above the list when an approved redemption is payable ('' otherwise). */
+  function redPayPanel() {
+    if (!E.diy) return '';
+    const p = redState();
+    const payees = redPayees(p);
+    const entries = redEntries(p, payees);
+    // an unsent file is for the payees it was built for
+    if (p.file && !p.file.recorded && p.file.refs !== entries.map((e) => e.ref).join(',')) p.file = null;
+    const row = (r, inv, cents, how, note, again) => {
+      const o = offById(r.offeringId) || {};
+      return `<tr data-id="${h(r.id)}"><td data-label="Investor">${h(inv.title)}<span class="sub">${h(inv.id)}</span></td><td data-label="Request">${h(reqLabel(r, o))}<span class="sub">${h(o.shortName || o.name || '')} · ${date(r.dealing)}</span></td><td class="num" data-label="Amount">${usdc(cents)}</td><td data-label="Paid by">${how}${note ? `<span class="sub">${h(note)}</span>` : ''}</td><td class="num nowrap">${again}</td></tr>`;
+    };
+    const rows = [];
+    payees.entries.forEach((e) => {
+      const r = (W().requests || []).find((x) => x.id === e.ref);
+      const inv = invById(e.id);
+      if (!r || !inv) return;
+      const rec = redFileOf(r.id);
+      const again = rec ? `<button class="cs-btn cs-btn-small" type="button" data-action="red-again" data-id="${h(r.id)}"${canPay() ? '' : ' disabled'}>Build again</button>${canPay() ? '' : `<span class="sub">${REQ_ADMIN}</span>`}` : '';
+      rows.push(row(r, inv, e.cents, payLabel(inv), rec ? `In file ${rec.name}` : '', again));
+    });
+    payees.held.forEach((x) => rows.push(row(x.request, x.investor, x.cents, payLabel(x.investor), x.reason, '')));
+    payees.wires.forEach((x) => rows.push(row(x.request, x.investor, x.cents, payLabel(x.investor), '', '')));
+    payees.checks.forEach((x) => rows.push(row(x.request, x.investor, x.cents, payLabel(x.investor), '', '')));
+    if (!rows.length && !(p.file && p.file.recorded)) return '';
+    const why = redWhy(p, entries.length);
+    const reason = NS.nacha.bankingDayReason(p.date);
+    return `<div id="red-pay">${panel(
+      'Redemption payments',
+      `<div class="cs-grid">
+        <label class="cs-field" for="rp-date"><span>Payment (effective) date</span><input id="rp-date" type="date" data-bind="red:date" value="${h(p.date)}" min="${today()}"><span class="${reason ? 'cs-error' : 'cs-hint'}">${reason ? `This date ${reason}. Next banking day: ${date(NS.nacha.nextBankingDay(p.date, 1))}.` : 'Banking days only. Most banks need files 1–2 banking days ahead.'}</span></label>
+      </div>
+      ${rows.length ? `<div class="tbl-scroll"><table class="cs-tbl cs-tbl-compact cs-stack"><thead><tr><th scope="col">Investor</th><th scope="col">Request</th><th scope="col" class="num">Amount</th><th scope="col">Paid by</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : ''}
+      <div class="cs-row"><button class="cs-btn cs-btn-primary" type="button" data-action="red-build"${why ? ' disabled' : ''}>Generate NACHA file</button>${why ? `<span class="cs-hint">${h(why)}</span>` : ''}</div>
+      <div id="rp-file">${p.file ? fileSection(p, 'redemption') : ''}</div>`
+    )}</div>`;
+  }
+  NS.binders.red = (path, v) => {
+    const p = redState();
+    p[path] = v;
+    p.file = null;
+    p.line = null;
+    NS.app.render();
+  };
+  NS.actions['red-build'] = () => {
+    const p = redState();
+    const why = redWhy(p, redEntries(p, redPayees(p)).length);
+    if (why) return U.toast(why);
+    const file = buildRedemption(p);
+    if (!file) return;
+    p.file = file;
+    p.line = 2;
+    NS.app.render();
+    const box = document.getElementById('rp-file');
+    if (box) box.scrollIntoView({ block: 'nearest' });
+    U.toast(`${file.filename} generated`);
+  };
+  NS.actions['red-line'] = (el) => {
+    const p = redState();
+    p.line = Number(el.getAttribute('data-i'));
+    NS.app.render();
+    const b = document.querySelector(`#rp-file .nl[data-i="${p.line}"]`);
+    if (b) b.focus({ preventScroll: true });
+  };
+  function releaseRedemption(how) {
+    const p = redState();
+    let f = p.file;
+    if (!f) return;
+    const why = releaseWhy(p);
+    if (why) return U.toast(why);
+    if (!f.recorded) {
+      const mod = AR().modifierFor(W(), T(), today());
+      if (!mod) return U.toast(ACH_MAX);
+      if (mod !== f.modifier || f.created.iso !== today()) {
+        f = buildRedemption(p);
+        if (!f) return;
+        p.file = f;
+        NS.app.render();
+        const still = releaseWhy(p);
+        if (still) return U.toast(still);
+      }
+      // each entry's trace names its request, so a returned payment finds its request (16-08)
+      const refs = {};
+      f.entries.forEach((e) => e.ref && (refs[e.trace] = e.ref));
+      let rec;
+      try {
+        rec = AR().recordFile(W(), f, { for: 'redemption', runId: '', offeringId: '', effective: p.date, how, by: NS.app.actor(), at: new Date().toISOString(), again: f.again, tenant: T(), refs });
+      } catch (e) {
+        return U.toast(String((e && e.message) || e));
+      }
+      f.recorded = rec.id;
+      f.record = rec;
+      // the reason given covers this one file
+      p.again = null;
+    }
+    const n = f.batches.reduce((a, b) => a + b.entries, 0);
+    audit(how === 'copy' ? 'NACHA file copied' : 'NACHA file downloaded', `${f.filename}: ${n} entr${n === 1 ? 'y' : 'ies'}, ${usdc(f.totals.credit)}, effective ${date(p.date)}, file ID ${f.modifier}${f.again ? `; built again: ${f.again.why}` : ''}`, '', f.filename);
+    NS.app.save(true);
+    if (how === 'copy') U.copy(f.text, document.getElementById('nacha-text'));
+    else U.download(f.filename, f.text, { hostName: f.filename.replace(/\.ach$/i, '.txt') });
+    const box = document.getElementById('red-pay');
+    if (box) box.outerHTML = redPayPanel();
+  }
+  NS.actions['red-download'] = () => releaseRedemption('download');
+  NS.actions['red-copy'] = () => releaseRedemption('copy');
+  /* Build again: a request already in a sent file is offered for a new file only with the reason an admin gives. */
+  function redAgainDialog(id, err) {
+    const r = reqById(id);
+    const inv = r ? invById(r.investorId) : null;
+    U.dialog(
+      `<div class="dlg-head"><div><h2>Build the file again</h2><p>${h(inv ? inv.title : id)} · ${r ? date(r.dealing) : ''}</p></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
+      <div class="dlg-body">
+        <label class="cs-field" for="red-again-why"><span>Why is a second file needed?</span><textarea id="red-again-why" rows="3" maxlength="300" required autofocus></textarea></label>
+        ${err ? `<p class="cs-error">${h(err)}</p>` : ''}
+        <div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" type="button" data-action="red-again-go" data-id="${h(id)}">Build again</button></div>
+      </div>`,
+      'dlg-email'
+    );
+  }
+  NS.actions['red-again'] = (el) => {
+    if (!canPay()) return U.toast(REQ_ADMIN);
+    redAgainDialog(el.getAttribute('data-id'), '');
+  };
+  NS.actions['red-again-go'] = (el) => {
+    if (!canPay()) return U.toast(REQ_ADMIN);
+    const id = el.getAttribute('data-id');
+    const why = String((document.getElementById('red-again-why') || {}).value || '').trim();
+    if (!why) return redAgainDialog(id, 'Enter the reason a second file is needed.');
+    const rec = redFileOf(id);
+    const p = redState();
+    p.again = { id, why: why.slice(0, 300), of: rec ? rec.id : null };
+    p.file = null;
+    U.closeDialog();
+    const why2 = redWhy(p, redEntries(p, redPayees(p)).length);
+    if (why2) {
+      NS.app.render();
+      return U.toast(why2);
+    }
+    const file = buildRedemption(p);
+    if (!file) return NS.app.render();
+    p.file = file;
+    p.line = 2;
+    NS.app.render();
+    const box = document.getElementById('rp-file');
+    if (box) box.scrollIntoView({ block: 'nearest' });
+    U.toast(`${file.filename} built again`);
+  };
+  /** A wire's details as lines of text, for the sponsor's bank wire screen (the full IBAN or account: only copied or downloaded). */
+  function wireText(d, cents, reference) {
+    const x = d || {};
+    const up = (v) => String(v == null ? '' : v).replace(/\s/g, '').toUpperCase();
+    const mid = x.intermediary ? [x.intermediary.name, up(x.intermediary.bic)].filter(Boolean).join(' ') : 'None';
+    return [`Beneficiary: ${x.beneficiary || ''}`, `Address: ${x.address || ''}`, `Bank: ${x.bankName || ''}`, `Country: ${x.country || ''}`, `SWIFT/BIC: ${up(x.bic)}`, `IBAN or account: ${up(x.iban) || up(x.account)}`, `Intermediary: ${mid}`, `Amount: ${usdc(cents)}`, `Reference: ${reference}`].join('\n');
+  }
+  /** Record payment of a wire payee's redemption: the details to copy (masked on screen) and the day the wire was sent. */
+  function wirePaidDialog(r, err, sent) {
+    const inv = invById(r.investorId);
+    const m = AR().wireMasked(inv);
+    const d = AR().wireDetails(inv) || {};
+    const cents = OPS().redemptionAmount(W(), r);
+    U.dialog(
+      `<div class="dlg-head"><div><h2>Record payment</h2><p>${h(inv.title)} · ${cents != null ? usdc(cents) : ''}</p></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
+      <div class="dlg-body">
+        <dl class="cs-kv">
+          <div><dt>Beneficiary</dt><dd>${h(d.beneficiary || inv.title)}</dd></div>
+          <div><dt>Bank</dt><dd>${h(m.bankName)} · ${h(m.country)}</dd></div>
+          <div><dt>IBAN or account</dt><dd>••${h(m.ending)}</dd></div>
+          <div><dt>Reference</dt><dd>${h(r.id)}</dd></div>
+        </dl>
+        <div class="cs-row"><button class="cs-btn" type="button" data-action="red-wire-copy" data-id="${h(r.id)}">${icon('copy')}Copy details</button></div>
+        <label class="cs-field" for="red-wire-date"><span>Date sent</span><input id="red-wire-date" type="date" value="${h(sent || today())}" max="${today()}"></label>
+        ${err ? `<p class="cs-error">${h(err)}</p>` : ''}
+        <div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" type="button" data-action="red-wire-go" data-id="${h(r.id)}">Record payment</button></div>
+      </div>`,
+      'dlg-email'
+    );
+  }
+  NS.actions['red-wire-copy'] = (el) => {
+    const r = reqById(el.getAttribute('data-id'));
+    const inv = r ? invById(r.investorId) : null;
+    if (!r || !isWirePayee(inv)) return;
+    U.copy(wireText(AR().wireDetails(inv), OPS().redemptionAmount(W(), r), r.id), null);
+  };
+  NS.actions['red-wire-go'] = (el) => {
+    if (!canPay()) return U.toast(REQ_ADMIN);
+    const r = reqById(el.getAttribute('data-id'));
+    if (!r) return U.closeDialog();
+    const on = String((document.getElementById('red-wire-date') || {}).value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > today()) return wirePaidDialog(r, 'Enter the day the wire was sent.', on);
+    if (!OPS().markPaid(W(), r, { on, method: 'wire' })) {
+      U.closeDialog();
+      return U.toast('The dealing-date valuation is not final yet.');
+    }
+    U.closeDialog();
+    NS.app.render();
+    U.toast(`${usdc(r.paidCents)} redemption recorded as paid by wire on ${date(on)}.`);
+  };
+  /** The Distributions page's Wires: every unsent wire of a recorded distribution (self-serve edition; '' when none). */
+  function wiresPanel() {
+    if (!E.diy) return '';
+    const due = AR().wiresDue(W());
+    if (!due.length) return '';
+    const pay = canPay();
+    const items = due
+      .map((x) => {
+        const o = offById(x.offeringId) || {};
+        const key = `data-run="${h(x.runId)}" data-inv="${h(x.investorId)}"`;
+        return `<li class="cs-wire" ${key}><span>${h(x.name)} · ${h(o.shortName || o.name || x.offeringId)} ${date(x.date)} · ${usdc(x.cents)} · ${h(x.reference)}</span><span class="cs-row"><button class="cs-btn cs-btn-small" type="button" data-action="wire-copy" ${key}>${icon('copy')}Copy details</button><button class="cs-btn cs-btn-small" type="button" data-action="wire-sent" ${key}${pay ? '' : ' disabled'}>Mark sent</button></span></li>`;
+      })
+      .join('');
+    return `<div id="ds-wires">${panel(
+      `Wires <span class="cs-count">${due.length}</span>`,
+      `<ul class="cs-wires">${items}</ul>
+      ${pay ? '' : `<p class="cs-hint">${REQ_ADMIN}</p>`}
+      <div class="cs-row"><button class="cs-btn" type="button" data-action="wire-list">${icon('download')}Download list</button></div>`
+    )}</div>`;
+  }
+  const wireDue = (el) => AR().wiresDue(W()).find((x) => x.runId === el.getAttribute('data-run') && x.investorId === el.getAttribute('data-inv')) || null;
+  NS.actions['wire-copy'] = (el) => {
+    const x = wireDue(el);
+    if (x) U.copy(wireText(x.details, x.cents, x.reference), null);
+  };
+  function wireSentDialog(x, err, sent) {
+    const key = `data-run="${h(x.runId)}" data-inv="${h(x.investorId)}"`;
+    U.dialog(
+      `<div class="dlg-head"><div><h2>Mark sent</h2><p>${h(x.name)} · ${usdc(x.cents)} · ${h(x.reference)}</p></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
+      <div class="dlg-body">
+        <label class="cs-field" for="wire-sent-date"><span>Date sent</span><input id="wire-sent-date" type="date" value="${h(sent || today())}" max="${today()}"></label>
+        ${err ? `<p class="cs-error">${h(err)}</p>` : ''}
+        <div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" type="button" data-action="wire-sent-go" ${key}>Mark sent</button></div>
+      </div>`,
+      'dlg-email'
+    );
+  }
+  NS.actions['wire-sent'] = (el) => {
+    if (!canPay()) return U.toast(REQ_ADMIN);
+    const x = wireDue(el);
+    if (x) wireSentDialog(x, '');
+  };
+  NS.actions['wire-sent-go'] = (el) => {
+    if (!canPay()) return U.toast(REQ_ADMIN);
+    const x = wireDue(el);
+    if (!x) return U.closeDialog();
+    const on = String((document.getElementById('wire-sent-date') || {}).value || '').trim();
+    if (on > today()) return wireSentDialog(x, 'Enter the day the wire was sent.', on);
+    try {
+      AR().markWireSent(W(), x.runId, x.investorId, { sentOn: on, by: NS.app.actor() });
+    } catch (e) {
+      return wireSentDialog(x, String((e && e.message) || e), on);
+    }
+    audit('Wire marked sent', `${x.investorId}, ${usdc(x.cents)}, distribution ${date(x.date)}`, x.offeringId, x.runId);
+    NS.app.save(true);
+    U.closeDialog();
+    NS.app.render();
+  };
+  NS.actions['wire-list'] = () => {
+    const due = AR().wiresDue(W());
+    if (!due.length) return;
+    const slug = String(T().shortName || T().name || 'firm').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    audit('Wire list downloaded', `${due.length} wire${due.length === 1 ? '' : 's'}`, '', '');
+    NS.app.save(true);
+    U.download(`${slug}_wires_${today().replace(/-/g, '')}.csv`, AR().wireCsv(due), { mime: 'text/csv' });
   };
 
   /* ---------- Documents: publish files to investor portals ---------- */

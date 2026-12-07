@@ -84,6 +84,8 @@ try {
   require('module').Module._initPaths();
 }
 const H = require(HARNESS);
+/** The origin the check browser serves the portal from (plan 15-18: the server answers only the origins it lists). */
+let PAGE_ORIGIN = '';
 
 const fails = [];
 const line = (ok, text) => {
@@ -99,7 +101,9 @@ async function portalServer(reader) {
   const { createServer } = await import(pathToFileURL(path.join(ROOT, 'server/index.mjs')).href);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'read-check-'));
   const token = crypto.randomBytes(16).toString('hex');
-  const env = { NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, PORTAL_ORIGIN: '' };
+  const env = { NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, get PORTAL_ORIGIN() {
+    return PAGE_ORIGIN; // read on each request: the page starts after the server
+  } };
   const server = createServer({ env, reader });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return {
@@ -205,6 +209,7 @@ async function closedBase() {
  */
 async function upload({ url = '', token = '', limitMs = 0, file = TEXT, set = null, bodies = null, save = false } = {}) {
   const h = await H.start();
+  PAGE_ORIGIN = h.base;
   try {
     // The harness aborts every origin but its own. Plan 69: the bodies sent to /v1/read are kept when asked.
     if (url)

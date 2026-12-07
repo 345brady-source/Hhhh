@@ -432,16 +432,93 @@
     if (s.length < 9) return `<span class="hint" id="routing-status">${9 - s.length} more digit${9 - s.length === 1 ? '' : 's'}</span>`;
     return NS.nacha.abaValid(s) ? '<span class="hint hint-ok" id="routing-status">Valid routing number</span>' : '<span class="field-error" id="routing-status">This routing number is not valid. Check the digits.</span>';
   }
+  /* ---------- International wire (plan 16-10: D-04, F-14, AC-12; self-serve edition only) ----------
+   * An investor whose bank account is outside the United States gives wire details instead. Stored as
+   * investor.payment = { method: 'wire', bank: null, wire } (16-07's shape); screens show the last four only.
+   */
+  const selfServe = () => !!(NS.EDITION && NS.EDITION.diy);
+  const AR = () => NS.achRecord;
+  const wireNumber = (s) => String(s == null ? '' : s).replace(/\s/g, '').toUpperCase();
+  const looksIban = (s) => /^[A-Z]{2}[0-9]{2}/.test(wireNumber(s));
+  const BIC_WORDS = 'Enter the 8- or 11-character SWIFT/BIC.';
+  const IBAN_WORDS = 'This IBAN is not valid. Check the characters.';
+  function bicStatus(v) {
+    const s = wireNumber(v);
+    if (!s) return '<span class="hint">8 or 11 characters, from your bank</span>';
+    if (AR() && AR().bicValid(s)) return '<span class="hint hint-ok">Valid SWIFT/BIC</span>';
+    return s.length < 8 ? `<span class="hint">${8 - s.length} more character${8 - s.length === 1 ? '' : 's'}</span>` : `<span class="field-error">${BIC_WORDS}</span>`;
+  }
+  function ibanStatus(v) {
+    const s = wireNumber(v);
+    if (!s) return '<span class="hint">Your IBAN, or the account number if your bank does not use IBANs</span>';
+    if (!looksIban(s)) return '<span class="hint">Account number</span>';
+    if (AR() && AR().ibanValid(s)) return '<span class="hint hint-ok">Valid IBAN</span>';
+    return s.length < 15 ? '<span class="hint">Keep typing your IBAN</span>' : `<span class="field-error">${IBAN_WORDS}</span>`;
+  }
+  /** A field whose state is shown as it is typed (the SWIFT/BIC and the IBAN): the error of a refused save, else the state. */
+  function liveField(k, label, status) {
+    const d = ob().d;
+    const e = ob().errors[k];
+    return `<label class="field" for="ob-${k}"><span>${label}</span><input id="ob-${k}" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="${k === 'bic' ? 11 : 42}" data-bind="ob:${k}" value="${h(d[k] || '')}"${e ? ' aria-invalid="true"' : ''} aria-describedby="${k}-status"><span id="${k}-status">${e ? `<span class="field-error">${h(e)}</span>` : status(d[k])}</span></label>`;
+  }
+  function wireFields(t, d) {
+    const i = inv();
+    if (d.beneficiary === undefined) d.beneficiary = bankHolder(d) || (i && i.title) || '';
+    if (d.beneficiaryAddress === undefined) d.beneficiaryAddress = (i && i.address) || '';
+    return `${input('beneficiary', 'Name on the account', { wide: true, max: 140, hint: 'Exactly as your bank has it' })}
+          ${input('beneficiaryAddress', 'Address of the account holder', { wide: true, max: 200 })}
+          ${input('wireBank', 'Bank name', { max: 140 })}
+          ${countrySelect('wireCountry', 'Bank country', { exclude: US, empty: 'Choose a country' })}
+          ${liveField('bic', 'SWIFT/BIC', bicStatus)}
+          ${liveField('iban', 'IBAN or account number', ibanStatus)}
+          ${input('iban2', 'Confirm IBAN or account number', { max: 42 })}
+          ${input('interName', 'Intermediary bank (if your bank uses one) <em>Optional</em>', { max: 140 })}
+          ${input('interBic', 'Intermediary bank SWIFT/BIC <em>Optional</em>', { max: 11 })}
+          ${check('wireAuth', `I authorize ${h(t.legalName)} and the offering entities it manages to pay distributions to this account by international wire.`)}`;
+  }
+  /** The wire details' errors (beside validate('payment'), never inside it): {} unless the step is payment and the method wire. */
+  function wireErrors(step, d) {
+    const e = {};
+    if (step !== 'payment' || !d || d.method !== 'wire') return e;
+    const R = AR();
+    if (!tidy(d.beneficiary)) e.beneficiary = 'Enter the name on the account.';
+    if (!tidy(d.beneficiaryAddress)) e.beneficiaryAddress = 'Enter the address of the account holder.';
+    if (!tidy(d.wireBank)) e.wireBank = 'Enter the bank name.';
+    if (!d.wireCountry || d.wireCountry === US) e.wireCountry = 'Choose the country of the bank.';
+    if (!R.bicValid(d.bic)) e.bic = BIC_WORDS;
+    const n = wireNumber(d.iban);
+    if (looksIban(n)) {
+      if (!R.ibanValid(n)) e.iban = IBAN_WORDS;
+    } else if (!/^[A-Z0-9]{4,34}$/.test(n)) e.iban = 'Enter the IBAN or account number (4 to 34 letters and digits).';
+    if (!e.iban && n !== wireNumber(d.iban2)) e.iban2 = 'The IBAN or account numbers do not match.';
+    if (wireNumber(d.interBic) && !R.bicValid(d.interBic)) e.interBic = BIC_WORDS;
+    if (!d.wireAuth) e.wireAuth = 'Authorize the wire to continue, or choose another way to be paid.';
+    return e;
+  }
+  /** The stored wire payment of the typed details. */
+  function wirePayment(d) {
+    const n = wireNumber(d.iban);
+    const iban = looksIban(n);
+    const mid = tidy(d.interName) || wireNumber(d.interBic) ? { name: tidy(d.interName), bic: wireNumber(d.interBic) } : null;
+    return { method: 'wire', bank: null, wire: { beneficiary: tidy(d.beneficiary), address: tidy(d.beneficiaryAddress), bankName: tidy(d.wireBank), country: d.wireCountry, bic: wireNumber(d.bic), iban: iban ? n : '', account: iban ? '' : n, intermediary: mid, at: new Date().toISOString() } };
+  }
+  const wireDetail = (d) => `International wire, account ending ${wireNumber(d.iban).slice(-4)}`;
+
   function stepPayment() {
     const t = T();
     const d = ob().d;
+    const self = selfServe();
     const optional = t.onboarding.ach === 'optional' && ob().mode !== 'bank';
     const ach = d.method === 'ach';
     holderSync(d, inv());
+    const methods = [['ach', 'Direct deposit (ACH)', self ? 'A U.S. bank account' : 'Funds arrive on the payment date']]
+      .concat(self ? [['wire', 'International wire', 'A bank account outside the United States']] : [])
+      .concat(optional ? [['check', 'Check by mail', 'Mailed to your address on file; allow 5–10 business days']] : []);
     return `<h1>${ob().mode === 'bank' ? 'Update your bank account' : LABELS.payment}</h1>
-      <p class="lede">${optional ? `Choose how ${h(t.shortName)} pays your distributions.` : `${h(t.shortName)} pays distributions by direct deposit (ACH) to a U.S. bank account.`}</p>
+      <p class="lede">${optional || self ? `Choose how ${h(t.shortName)} pays your distributions.` : `${h(t.shortName)} pays distributions by direct deposit (ACH) to a U.S. bank account.`}</p>
       <div class="form-grid">
-        ${optional ? radios('method', 'Payment method', [['ach', 'Direct deposit (ACH)', 'Funds arrive on the payment date'], ['check', 'Check by mail', 'Mailed to your address on file; allow 5–10 business days']]) : ''}
+        ${methods.length > 1 ? radios('method', 'Payment method', methods) : ''}
+        ${self && d.method === 'wire' ? wireFields(t, d) : ''}
         ${
           ach
             ? `${d.type === 'individual' ? `${input('holderFirst', 'Account holder’s first name', { max: 60, hint: 'Exactly as your bank has it' })}${input('holderLast', 'Account holder’s last name', { max: 60 })}` : input('holder', 'Name on the bank account', { wide: true, hint: 'Exactly as your bank has it' })}
@@ -652,6 +729,13 @@
       const st = document.getElementById('routing-status');
       if (st) st.outerHTML = routingStatus(v);
     }
+    // plan 16-10: the SWIFT/BIC's shape and the IBAN's check digits are read as they are typed
+    if (path === 'bic' || path === 'iban') {
+      const st = document.getElementById(path + '-status');
+      delete ob().errors[path];
+      if (st) st.innerHTML = (path === 'bic' ? bicStatus : ibanStatus)(v);
+      if (el && el.removeAttribute) el.removeAttribute('aria-invalid');
+    }
     // The name fields change with the kind of account: a message about a field no longer shown goes with it.
     if (path === 'type') ['title', 'first', 'last', 'first2', 'last2'].forEach((k) => delete ob().errors[k]);
     if (['first', 'last', 'first2', 'last2', 'tenancy'].indexOf(path) >= 0) {
@@ -712,7 +796,7 @@
     const o = ob();
     const steps = stepsFor(o.mode);
     const key = steps[o.step];
-    o.errors = validate(key);
+    o.errors = Object.assign(validate(key), wireErrors(key, o.d));
     if (Object.keys(o.errors).length) {
       NS.app.render();
       const first = document.querySelector('[aria-invalid="true"], .field-error');
@@ -722,8 +806,25 @@
     }
     if (key === 'login') applyLoginNames(o.d, inv());
     const last = o.step === steps.length - 1;
+    // plan 16-10: wire details given in "Update bank account" (self-serve) are stored as the wire shape and the investor goes
+    // back to Account (the done page below speaks of ACH or a check only). applyToInvestor would store the empty ACH fields.
+    if (o.mode === 'bank' && key === 'payment' && o.d.method === 'wire' && selfServe()) {
+      const i = inv();
+      i.payment = wirePayment(o.d);
+      if (NS.audit) NS.audit.log(W(), { action: 'Distribution account changed', record: i.id, detail: wireDetail(o.d), actor: `${i.title} (investor)` });
+      NS.app.save(true);
+      S().ui.ob = null;
+      NS.app.go('account');
+      U.toast('Bank details saved');
+      return;
+    }
     const pending = applyToInvestor(last);
     if (pending && pending.then) await pending;
+    // C-03: new U.S. bank details are a new account in the self-serve edition (a pre-note follows on the sponsor's side)
+    if (o.mode === 'bank' && key === 'payment' && selfServe() && AR() && inv().payment && inv().payment.method === 'ach' && inv().payment.bank) {
+      AR().markNew(inv());
+      NS.app.save(true);
+    }
     if (last) o.done = true;
     else o.step += 1;
     NS.app.render();
@@ -772,7 +873,7 @@
   /** Fields of the flow's form kept on the investor record between visits (never the password or full ID and account numbers). */
   // T-06-44: the W-8BEN-E's substantial U.S. owners' taxpayer IDs, typed by row, are never saved either
   const E8_OWNER_TINS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `e8Owner${n}Tin`);
-  const SECRET = ['password', 'password2', 'tin', 'ftin', 'w8UsTin', 'ownerTin', 'e8UsTin', 'routing', 'account', 'account2'].concat(E8_OWNER_TINS);
+  const SECRET = ['password', 'password2', 'tin', 'ftin', 'w8UsTin', 'ownerTin', 'e8UsTin', 'routing', 'account', 'account2', 'iban', 'iban2'].concat(E8_OWNER_TINS);
   const MAX_FILES = 25 * 1024 * 1024;
 
   /** 32 random bytes, base64url: an invitation token (local mode). */
@@ -924,6 +1025,14 @@
     const l = firm.logo;
     if (typeof l === 'string' && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(l)) return { type: 'image', image: l, letters, plate: false };
     if (l && typeof l === 'object') return { type: str(l.type, 20) || 'monogram', letters: str(l.letters, 3) || letters, image: typeof l.image === 'string' && /^data:image\//i.test(l.image) ? l.image : '', plate: !!l.plate };
+    // Plan 06-14 (white label): no image logo, the firm's drawn mark when the snapshot carries one; a type brand.js does not
+    // know is drawn as the monogram (markKey), and markBody escapes the letters.
+    const m = firm.mark;
+    if (m && typeof m === 'object' && /^[a-z]{1,20}$/.test(String(m.type || '')) && /^[A-Za-z0-9]{1,3}$/.test(String(m.letters || ''))) {
+      const B = NS.brand;
+      const known = B && B.MARKS && B.OLD && (Object.prototype.hasOwnProperty.call(B.MARKS, m.type) || Object.prototype.hasOwnProperty.call(B.OLD, m.type));
+      return { type: known ? m.type : 'monogram', letters: m.letters, image: '', plate: m.plate === true };
+    }
     return { type: 'monogram', letters, image: '', plate: false };
   }
   async function fromSnapshot(server, token, key, snap) {
@@ -2825,7 +2934,7 @@
         Object.assign(e, e8Problems(d));
       }
     }
-    if (key === 'payment') Object.assign(e, validate('payment'));
+    if (key === 'payment') Object.assign(e, validate('payment'), wireErrors('payment', d));
     if (key === 'subscribe' && !c.req && c.off) {
       const o = c.off;
       const cls = openClasses(o).find((x) => x.id === d.cls);
@@ -3013,8 +3122,11 @@
       log('Tax form not completed', `the status given (${said}) needs a form other than the W-8BEN-E filled in here, usually W-8IMY, W-8ECI or W-8EXP`);
     }
     if (key === 'payment') {
-      i.payment = d.method === 'ach' ? { method: 'ach', bank: { holder: bankHolder(d), routing: digitsOf(d.routing), account: digitsOf(d.account), type: d.acctType } } : { method: 'check', bank: null };
-      log('Distribution account added', d.method === 'ach' ? `ACH, ${d.acctType} ending ${digitsOf(d.account).slice(-4)}` : 'Check by mail');
+      // plan 16-10: International wire in the self-serve edition (the flow is self-serve only); new ACH details are a new account
+      const wire = d.method === 'wire' && selfServe();
+      i.payment = wire ? wirePayment(d) : d.method === 'ach' ? { method: 'ach', bank: { holder: bankHolder(d), routing: digitsOf(d.routing), account: digitsOf(d.account), type: d.acctType } } : { method: 'check', bank: null };
+      if (i.payment.method === 'ach' && selfServe() && AR()) AR().markNew(i);
+      log('Distribution account added', wire ? wireDetail(d) : d.method === 'ach' ? `ACH, ${d.acctType} ending ${digitsOf(d.account).slice(-4)}` : 'Check by mail');
     }
     if (key === 'subscribe' && !c.req && c.off && NS.ops) {
       const o = c.off;

@@ -95,7 +95,11 @@ export function cleanFirm(x) {
     logo = f.logo;
   }
   if (f.supportEmail && !validAddress(f.supportEmail)) throw fail(400, 'firm.supportEmail is not a valid email address');
-  return {
+  // Plan 06-14 (T-06-32): the firm's drawn mark, kept only in a known shape (a lower-case type of at most 20 letters, one to
+  // three letters or digits, a boolean plate); anything else is dropped, never refused, so older consoles keep working.
+  const m = obj(f.mark);
+  const mark = m && typeof m.type === 'string' && /^[a-z]{1,20}$/.test(m.type) && typeof m.letters === 'string' && /^[A-Za-z0-9]{1,3}$/.test(m.letters) && typeof m.plate === 'boolean' ? { mark: { type: m.type, letters: m.letters, plate: m.plate } } : {};
+  return Object.assign({
     name: clip(f.name, 120).trim(),
     shortName: clip(f.shortName, 60),
     legalName: clip(f.legalName, 200),
@@ -103,12 +107,13 @@ export function cleanFirm(x) {
     supportEmail: f.supportEmail || '',
     supportPhone: clip(f.supportPhone, 40),
     colors,
-    logo,
+    logo
+  }, mark, {
     portalName: clip(f.portalName, 120),
     disclaimer: clip(f.disclaimer, 4000),
     postalAddress: postal(f.postalAddress),
     onboarding: cleanJson(f.onboarding, 32 * KB, 'firm.onboarding') || {}
-  };
+  });
 }
 /** The firm's postal address (the footer of possibly commercial mail, C-06): at most 4 lines and 300 characters. */
 function postal(x) {

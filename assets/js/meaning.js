@@ -58,6 +58,9 @@
  *           is within 20 pt over it), head (its block's heading), blk (its block's words)
  *   blk:*   its index in its block, that index as a fraction, the places in its block, the signature places in its
  *           block, the block's kind one-hot (none when the page has no text)
+ *   bagg:*  (v2) the mean over the place's block of the reader's kind and party decisions (dec:kind:*, dec:role:*,
+ *           dec:second, dec:other, dec:forType:*); a place in no block takes its own values. Appended after the v1
+ *           names, so every v1 slot keeps its index.
  *   Words read from a picture are compared tolerantly (NS.picturepage.near) on pages read from their picture.
  *
  * HASH: a word pair is "first second" (norm form); bucket = FNV-1a 32 bit over its UTF-16 code units (offset basis
@@ -72,7 +75,7 @@
 (function (NS) {
   'use strict';
 
-  const FEATURES_V = 1;
+  const FEATURES_V = 2;
 
   /* ---------- words ---------- */
   function norm(text) {
@@ -174,6 +177,7 @@
   const EVIDENCE = ['rule', 'underscore', 'box', 'glyph', 'cell', 'comb', 'dateparts', 'picture'];
   const SLOTS = ['cap', 'after', 'under', 'over', 'head', 'blk'];
   const BLOCK_KINDS = ['signature', 'section', 'branch', 'none'];
+  const AGG_OF = KIND_LIST.map((k) => `dec:kind:${k}`).concat(['dec:kind:unknown', 'dec:role:investor', 'dec:role:firm', 'dec:role:none', 'dec:second', 'dec:other', 'dec:forType:person', 'dec:forType:entity']);
   const FEATURE_NAMES = [].concat(
     ['geo:x', 'geo:y', 'geo:w', 'geo:h', 'geo:page'],
     EVIDENCE.map((e) => `ev:${e}`),
@@ -182,7 +186,8 @@
     ['dec:kind:unknown', 'dec:role:investor', 'dec:role:firm', 'dec:role:none', 'dec:second', 'dec:other', 'dec:forType:person', 'dec:forType:entity', 'dec:conf:high', 'dec:conf:medium', 'dec:conf:low', 'dec:required', 'dec:prefill'],
     [].concat.apply([], SLOTS.map((s) => [`${s}:n`].concat(FAMILY_NAMES.map((f) => `${s}:fam:${f}`), Array.from({ length: BUCKETS }, (_, i) => `${s}:bg:${i}`)))),
     ['blk:index', 'blk:indexFrac', 'blk:places', 'blk:sigCount'],
-    BLOCK_KINDS.map((k) => `blk:kind:${k}`)
+    BLOCK_KINDS.map((k) => `blk:kind:${k}`),
+    AGG_OF.map((n) => `bagg:${n}`)
   );
   Object.freeze(FEATURE_NAMES);
   const AT = {};
@@ -396,7 +401,7 @@
         inBlock.get(b).push(o);
       }
     });
-    return props.map((o) => {
+    const rows = props.map((o) => {
       const p = o.p;
       const x = new Float64Array(FEATURE_NAMES.length);
       const pg = byPage[p.page] || { page: p.page, w: 0, h: 0, items: [], rules: [], boxes: [] };
@@ -467,6 +472,18 @@
       for (let i = 0; i < x.length; i++) if (!Number.isFinite(x[i])) x[i] = 0;
       return { pid: o.pid, page: p.page, box: [p.x, p.y, x1, bottom], x };
     });
+    // Block aggregates (v2): the mean of the decisions over the block's places, summed in reading order.
+    const rowOf = new Map();
+    props.forEach((o, i) => rowOf.set(o, rows[i]));
+    props.forEach((o, i) => {
+      const mates = o.block ? inBlock.get(o.block) || [o] : [o];
+      AGG_OF.forEach((n) => {
+        let sum = 0;
+        mates.forEach((m) => (sum += rowOf.get(m).x[AT[n]]));
+        rows[i].x[AT[`bagg:${n}`]] = sum / mates.length;
+      });
+    });
+    return rows;
   }
 
   /* ---------- the tree evaluator and calibration ---------- */

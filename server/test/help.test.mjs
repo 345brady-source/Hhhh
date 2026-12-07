@@ -462,7 +462,7 @@ test('the hourly limit per address: with CARROWVALE_HELP_PER_HOUR=3 the 4th ques
   const clock = { t: T0 };
   const svc = fakeService();
   await serve({ svc, clock, env: { CARROWVALE_HELP_PER_HOUR: '3', TRUST_PROXY: '1' } }, async (base) => {
-    const from = (ip) => ({ 'X-Forwarded-For': `${ip}, 10.0.0.1` });
+    const from = (ip) => ({ 'X-Forwarded-For': `198.51.100.9, ${ip}` }); // the asker is the entry the proxy added (rightmost)
     for (let n = 1; n <= 3; n++) assert.equal((await ask(base, { message: `Question ${n}` }, from('203.0.113.7'))).status, 200);
     const fourth = await ask(base, { message: 'Question 4' }, from('203.0.113.7'));
     assert.equal(fourth.status, 429);

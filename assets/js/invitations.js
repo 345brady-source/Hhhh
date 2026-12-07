@@ -536,7 +536,11 @@
   function firmOf(ws) {
     const t = ws.tenant;
     const logo = t.logo && t.logo.type === 'image' && /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,/i.test(t.logo.image || '') && t.logo.image.length <= 600 * 1024 ? t.logo.image : '';
-    return { name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo, portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) };
+    // Plan 06-14 (white label): a firm whose logo is a drawn mark sends that mark, so the investor's device draws it with the
+    // firm's name, not letters alone. A separate field: an older server drops it, and the image logo travels as before.
+    const l = t.logo || {};
+    const mark = !logo && l.type !== 'image' && /^[a-z]{1,20}$/.test(String(l.type || '')) && /^[A-Za-z0-9]{1,3}$/.test(String(l.letters || '')) ? { mark: { type: l.type, letters: l.letters, plate: !!l.plate } } : {};
+    return Object.assign({ name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo }, mark, { portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) });
   }
   /** Everything the investor's browser needs, from this workspace (no secrets: verification settings are names and rules). */
   async function snapshot(ws, it) {

@@ -69,6 +69,8 @@ try {
   require('module').Module._initPaths();
 }
 const H = require(HARNESS);
+/** The origin the check browser serves the portal from (plan 15-18: the server answers only the origins it lists). */
+let PAGE_ORIGIN = '';
 const PP = require('./picture-pdf.js');
 
 const fails = [];
@@ -84,7 +86,9 @@ async function portalServer(reader) {
   const { createServer } = await import(pathToFileURL(path.join(ROOT, 'server/index.mjs')).href);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mixed-check-'));
   const token = crypto.randomBytes(16).toString('hex');
-  const server = createServer({ env: { NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, PORTAL_ORIGIN: '' }, reader });
+  const server = createServer({ env: { NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, get PORTAL_ORIGIN() {
+    return PAGE_ORIGIN; // read on each request: the page starts after the server
+  } }, reader });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return {
     base: `http://127.0.0.1:${server.address().port}`,
@@ -115,6 +119,7 @@ function fakeReader(rule) {
 /** A PDF uploaded as a sponsor does, the reading server saved as the Integrations screen saves it; what was read. */
 async function upload({ url, token, file }) {
   const h = await H.start();
+  PAGE_ORIGIN = h.base;
   try {
     // (the check browser aborts every origin but its own: the reading server is let through)
     await h.context.route(url + '/**', (r) => r.continue());
