@@ -627,7 +627,8 @@ async function teamPreview({ check, S }) {
       ];
       NS.app.save(true);
     });
-    await fr.evaluate(() => location.reload());
+    await fr.evaluate(() => setTimeout(() => location.reload(), 50));
+    await fr.waitForTimeout(800);
     await fr.waitForFunction(() => !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.ws), null, { timeout: 20000 });
     await fr.evaluate(() => window.CVPortal.app.go('console-team'));
     const shown = await teamShown(fr);
