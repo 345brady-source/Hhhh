@@ -15,6 +15,53 @@ key-files:
 
 Nothing here is ready until the owner has checked it on his iPhone (the plan's human check, at 15-11). The full gate was not run.
 
+## Update 2: merged the combined tree (ee17bc7e), the managed edition restored (base 908b57fd)
+
+**Failures and open points first**
+- **The Task 3 verify greps fail again, by the orchestrator's rule that index.html must stay byte-identical.** Each counts
+  1 instead of 0: 'sample-password' in portal.js, 'text message' in onboarding.js, and `row('Two-step verification', 'On')`
+  in portal.js. All three are now on managed-edition-only paths.
+  - The plan's must-haves (W-08, W-10) do not name an edition. The plan and the byte-identical rule conflict here, and the
+    orchestrator decides.
+  - What the managed edition keeps, exactly as at 908b57fd:
+    - the prefilled 'sample-password' and any password accepted;
+    - 'Two-step verification: On' on Account;
+    - the typed activation's 10-character rule and its 6-digit-code sentence ('authenticator app or a text message');
+    - the co-investor seeing the main investor's W-9 as before.
+- **NDA ESIGN managed still FAILS:** `index.html: an investor's signing page (env-managed-check, sent) equals the base
+  tree's byte for byte :: {"now":4700,"was":4533}` (P14_BASE = dee9a266).
+  - **Not caused by this branch:** the same line fails on 908b57fd, which does not contain this branch (`O/c-nda-b908.txt`),
+    and on ee17bc7e.
+- **The orchestrator's two timeouts (MESSAGES FLOW managed, NDA ESIGN signup and managed) did not reproduce here.** I ran
+  them on ee17bc7e itself, before my fix:
+  - `MESSAGES FLOW: PASS (parts run: 1)`;
+  - NDA signup PASS; NDA managed fails only on the byte line above.
+  - I found no hanging wait and did not change anything for them. The cause is not known.
+- **Sample investors in the self-serve preview.** The plan line that decides it: "account view 'Sign-in and delivery': row
+  'Two-step sign-in': 'Off' and a 'Turn on' button, or 'On' and 'Turn off', or 'On, required by <firm short name>' (from
+  me's firm.investorTwoStep on a served page; never required in the preview); row 'Password' with 'Change password'".
+  - The plan does not exempt sample investors, so leaving the rows out for them is my deviation, not the plan's.
+  - It now applies to the self-serve preview only.
+  - Reason: a sample investor has no sign-in on the device, and `NS.signin.demo.confirm` needs one, so 'Turn on' cannot
+    work for them.
+  - Decision open: keep the omission, or show 'Off' with no button.
+
+**What changed**
+- portal.js: in the managed edition (`!NS.EDITION.diy`), the sign-in page, its form, Account's two rows and the
+  co-investor view are the base markup and behaviour verbatim. The self-serve edition keeps this plan's changes.
+- onboarding.js: the managed typed activation's login step and its 10-character check are verbatim from the base.
+- `git diff 908b57fd -- index.html`: no change.
+
+**Reruns (O = SCRATCH/exec-15-09)**
+- `ROLES FLOW: PASS (parts run: 1)`: managed-same, P15_BASE = 908b57fd.
+- `PORTAL MAIL: PASS (parts run: 1)`: managed-same, P13_BASE_COMMIT = 908b57fd.
+- `MESSAGES FLOW: PASS (parts run: 1)`: managed, P14_BASE = 908b57fd.
+- `NDA ESIGN: FAIL (parts run: 2) - managed`: signup PASS; managed fails only on the byte line above (not this branch).
+- `INVESTOR SIGNIN: PASS (parts run: 7)`: 129 PASS.
+- `SIGNIN FLOW: PASS (parts run: 6)`: 85 PASS.
+- `SECURITY FLOW: PASS (parts run: 7)`: 92 PASS, P15_BASE = 908b57fd.
+- 908b57fd is written to exec-15-08/ and exec-15-16/base-commit.txt.
+
 ## Update after the orchestrator's decision (option A) and the merge of main b7ecb9bc
 
 - **Two files outside the plan's list were changed, on the orchestrator's order (option A of failure 1 below):**
