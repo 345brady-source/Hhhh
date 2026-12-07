@@ -431,8 +431,9 @@
     render() {
       const ws = W();
       const st = ui('firm');
-      const actions = canWrite() ? '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button>' : '';
-      return CK().shell(`${CK().head('Messages', HEAD_LINE, actions)}${bodyHTML(ws, st, 'firm', firmThreads(ws))}`, 'console-messages');
+      const actions = canWrite() ? '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button><button class="cs-btn" type="button" data-action="msg-record">Download the message record</button>' : '';
+      const rec = st.recLine ? `<p class="msg-note" role="status">${h(st.recLine)}</p>` : '';
+      return CK().shell(`${CK().head('Messages', HEAD_LINE, actions)}${rec}${bodyHTML(ws, st, 'firm', firmThreads(ws))}`, 'console-messages');
     },
     after() {
       if (opened !== 'console-messages') {
@@ -924,6 +925,53 @@
     const a = m && m.attachments.find((x) => x.id === el.getAttribute('data-aid'));
     const bytes = a ? await fileBytes(ws, m, a, side).catch(() => null) : null;
     if (bytes) U.download(a.name, bytes, { mime: MIME[a.type] || 'application/octet-stream' });
+  };
+
+  /* ---------- plan 14-10 (MS-08): the message record ---------- */
+  NS.actions['msg-record'] = () => {
+    const ws = W();
+    const btnc = 'cs-btn';
+    const opt = (list) => list.map((x) => `<option value="${h(x.id)}">${h(x.name)}</option>`).join('');
+    const invs = opt(holdersOf(ws).map((i) => ({ id: i.id, name: i.title })));
+    const offs = opt((ws.offerings || []).map((o) => ({ id: o.id, name: o.name })));
+    const radio = (v, label, on) => `<label><input type="radio" name="msg-rec-scope" value="${v}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+    U.dialog(
+      `<div class="dlg-head"><div><h2>Download the message record</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div>
+      <div class="dlg-body" style="overflow-y:auto">
+        <fieldset class="cs-field"><legend>Messages</legend><div class="cs-seg">${radio('all', 'All messages', true)}${radio('investor', 'One investor')}${radio('offering', 'One offering')}</div></fieldset>
+        <label class="cs-field" for="msg-rec-investor"><span>One investor</span><select id="msg-rec-investor" data-change="msg-rec-pick" data-scope="investor">${invs}</select></label>
+        <label class="cs-field" for="msg-rec-offering"><span>One offering</span><select id="msg-rec-offering" data-change="msg-rec-pick" data-scope="offering">${offs}</select></label>
+        <div class="cs-row cs-row-end"><button class="${btnc}" type="button" data-action="close-dialog">Cancel</button><button class="${btnc} cs-btn-primary" type="button" data-action="msg-record-go">Download</button></div>
+      </div>`
+    );
+  };
+  NS.changes['msg-rec-pick'] = (el) => {
+    const r = document.querySelector(`#dlg input[name="msg-rec-scope"][value="${el.getAttribute('data-scope')}"]`);
+    if (r) r.checked = true;
+  };
+  NS.actions['msg-record-go'] = async () => {
+    const ws = W();
+    const st = ui('firm');
+    const picked = document.querySelector('#dlg input[name="msg-rec-scope"]:checked');
+    const scope = picked ? picked.value : 'all';
+    const sel = scope === 'all' ? null : document.getElementById(`msg-rec-${scope}`);
+    // A file's bytes by attachment id: kept in this browser, or (connected) fetched from the server and checked.
+    const getBytes = async (id) => {
+      const m = I.ensure(ws).messages.find((x) => (x.attachments || []).some((a) => a.id === id));
+      const a = m && m.attachments.find((x) => x.id === id);
+      return a ? fileBytes(ws, m, a, 'firm').catch(() => null) : null;
+    };
+    let r;
+    try {
+      r = await I.exportRecord(ws, { scope, id: sel ? sel.value : '' }, getBytes);
+    } catch (e) {
+      return U.toast(String((e && e.message) || e));
+    }
+    U.closeDialog();
+    st.recLine = r.chain.ok ? `Chain verified (${r.chain.count} messages).` : `Chain broken at entry ${r.chain.brokenAt}.`;
+    NS.app.save(true);
+    draw();
+    U.download(r.name, r.bytes, { mime: 'application/zip' });
   };
 
   /* ---------- broadcasts ---------- */
