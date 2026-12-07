@@ -1888,9 +1888,94 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       <span class="cs-hint">Choose any investors, in any offering. When investors are chosen, the notice goes only to them.</span>
     </div>`;
   }
+  /* Plan 13-06 (EM-01, EM-09, EM-13, C-05): the self-serve notice is emails.js's message and goes through its dispatch. */
+  const noticeVariant = (n) => (n.kind === 'custom' && n.offeringNews ? 'offeringNews' : n.kind);
+  const noticePortal = () => location.href.split('#')[0].split('?')[0];
+  /** One recipient's notice as emails.js renders it (merge fields filled for them). */
+  function noticeData(n, inv) {
+    const t = T();
+    const o = investmentFor(inv, n);
+    return { variant: noticeVariant(n), firm: NS.emails.firmFromTenant(t), investor: { id: inv.id, contact: inv.contact }, subject: NS.mergeNotice(n.subject, inv, t, n, o), body: NS.mergeNotice(n.body, inv, t, n, o), activated: inv.onboarding.status === 'complete' };
+  }
+  /** The message the server sends, drawn in the page (links inert, as the Emails page draws its previews). */
+  function mailPreview(n, inv) {
+    const m = NS.emails.render('notice', Object.assign({ portalUrl: noticePortal() }, noticeData(n, inv)), { preview: true });
+    const b = /<body style="([^"]*)">([\s\S]*)<\/body>/.exec(m.html);
+    const inner = b ? b[2].replace(/(<a\b[^>]*?)\s+href="[^"]*"/g, '$1') : '';
+    return `<p class="email-subject">To ${h(inv.email)}<br>Subject: ${h(m.subject) || '<em>No subject</em>'}</p><div class="eml-frame nt-mail" style="${b ? b[1] : ''};max-width:100%;box-sizing:border-box;border:1px solid #e2e5e9;border-radius:6px;overflow-wrap:anywhere">${inner}</div>`;
+  }
+  const NOTICE_POSTAL = "Add your firm's postal address under Settings, then Portal and brand, before sending news about a new offering. (To be confirmed with counsel.)";
+  /** Why this notice may not go (screen()'s sentence, or the postal address for offering news), else ''. */
+  function noticeRefusal(n, list) {
+    const M = NS.emails;
+    const texts = [n.subject, n.body];
+    list.forEach((inv) => {
+      const d = noticeData(n, inv);
+      texts.push(d.subject, d.body);
+    });
+    for (const s of texts) {
+      const bad = M.screen(s);
+      if (bad) return bad.reason;
+    }
+    if (noticeVariant(n) === 'offeringNews' && !String(T().postalAddress || '').trim()) return NOTICE_POSTAL;
+    return '';
+  }
+  /** Email the posted notice to its recipients (server or simulated); resolves to what the sponsor is told. */
+  async function mailNotice(w, n, list) {
+    const M = NS.emails;
+    let on = false;
+    try {
+      on = !!NS.integrations.serverUrl(w);
+    } catch (e) {
+      on = false;
+    }
+    const variant = noticeVariant(n);
+    const items = list.map((inv) => {
+      const d = noticeData(n, inv);
+      return { investorId: inv.id, inv, to: { name: inv.contact, email: inv.email }, data: { subject: d.subject, body: d.body, activated: d.activated, investor: d.investor } };
+    });
+    try {
+      const out = await M.dispatch({ ws: w, kind: 'notice', variant, items, connected: on, api: (m, p, b) => NS.integrations.api(w, m, p, b), portalUrl: noticePortal(), offeringNews: variant === 'offeringNews' });
+      NS.app.save(true);
+      return M.summary(out.counts, on);
+    } catch (e) {
+      // The call failed before the server answered: each message is logged as failed (dispatch logged nothing).
+      if (on)
+        items.forEach((it) => {
+          const m = M.render('notice', Object.assign({ firm: M.firmFromTenant(w.tenant), portalUrl: noticePortal(), variant }, it.data));
+          M.log(w, { kind: 'notice', subject: m.subject, to: it.to.email, investorId: it.investorId, status: 'failed', text: m.text });
+        });
+      NS.app.save(true);
+      return (e && e.message) || 'The integration server could not be reached.';
+    }
+  }
+  // With a server, the investors' choices (offering news turned off at the one-click address) are read when Notices opens.
+  let noticePrefsRead = false;
+  window.addEventListener('hashchange', () => {
+    if (location.hash.slice(1) !== 'console-notices') noticePrefsRead = false;
+  });
+  function readNoticePrefs() {
+    if (!E.diy || !NS.emails || noticePrefsRead) return;
+    noticePrefsRead = true;
+    const w = W();
+    let url = '';
+    try {
+      url = NS.integrations.serverUrl(w);
+    } catch (e) {
+      url = '';
+    }
+    if (!url || !NS.integrations.api) return;
+    NS.integrations.api(w, 'GET', `/v1/messages/preferences?workspace=${encodeURIComponent(w.tenant.id)}`).then(
+      (r) => {
+        if (NS.emails.applyPrefs(w, r && r.preferences)) NS.app.save(true);
+      },
+      () => {}
+    );
+  }
   function emailPreview(n, inv) {
     const t = T();
     if (!inv) return '<p class="cs-muted">No investors match this audience.</p>';
+    if (E.diy && NS.emails) return mailPreview(n, inv);
     const o = investmentFor(inv, n);
     const subject = NS.mergeNotice(n.subject, inv, t, n, o);
     const paras = NS.mergeNotice(n.body, inv, t, n, o)
@@ -1941,7 +2026,8 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
                 ${n.kind === 'documents' ? `<label class="cs-field cs-wide" for="nt-docs"><span>What was uploaded</span><input id="nt-docs" type="text" data-bind="notice:docName" value="${h(n.docName)}" maxlength="120" placeholder="2025 Schedule K-1s"><span class="cs-hint">Fills {documents} in the message.</span></label>` : ''}
                 ${n.investors.length ? '' : `<label class="cs-check cs-wide" for="nt-pending"><input id="nt-pending" type="checkbox" data-bind="notice:includePending"${n.includePending ? ' checked' : ''}><span>Include investors who have not activated their accounts<span class="cs-hint">Their email links to account activation instead of sign-in.</span></span></label>`}
                 <label class="cs-field cs-wide" for="nt-subject"><span>Subject</span><input id="nt-subject" type="text" data-bind="notice:subject" value="${h(n.subject)}" maxlength="140"></label>
-                <label class="cs-field cs-wide" for="nt-body"><span>Message</span><textarea id="nt-body" rows="9" data-bind="notice:body" maxlength="4000">${h(n.body)}</textarea><span class="cs-hint">Personalized for each investor: ${NS.MERGE_FIELDS.map((f) => `<code>{${f}}</code>`).join(' ')}</span></label>
+                <label class="cs-field cs-wide" for="nt-body"><span>Message</span><textarea id="nt-body" rows="9" data-bind="notice:body" maxlength="4000">${h(n.body)}</textarea><span class="cs-hint">Personalized for each investor: ${NS.MERGE_FIELDS.map((f) => `<code>{${f}}</code>`).join(' ')}</span>${E.diy && NS.emails ? `<span class="cs-error" id="nt-refusal" role="alert">${h(n.refusal || '')}</span>` : ''}</label>
+                ${E.diy && NS.emails && n.kind === 'custom' ? `<label class="cs-check cs-wide" for="nt-news"><input id="nt-news" type="checkbox" data-bind="notice:offeringNews"${n.offeringNews ? ' checked' : ''}><span>News about a new offering</span></label>` : ''}
               </div>
               <div class="cs-row">
                 <button class="cs-btn cs-btn-primary" type="button" data-action="notice-send"${list.length ? '' : ' disabled'}>${n.confirm ? `Confirm: send to ${list.length} investor${list.length === 1 ? '' : 's'}` : `Send to ${list.length} investor${list.length === 1 ? '' : 's'}`}</button>
@@ -1955,12 +2041,20 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         </div>`,
         'console-notices'
       );
+    },
+    after() {
+      readNoticePrefs();
     }
   };
   NS.binders.notice = (path, v) => {
     const n = noticeDraft();
     n[path] = v;
     n.confirm = false;
+    if (E.diy && n.refusal) {
+      n.refusal = '';
+      const r = document.getElementById('nt-refusal');
+      if (r) r.textContent = '';
+    }
     if (path === 'subject') n.subjectEdited = true;
     if (path === 'body') n.bodyEdited = true;
     if (path === 'kind') {
@@ -1991,6 +2085,15 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       U.toast('Add a subject and a message before sending.');
       return;
     }
+    if (E.diy && NS.emails) {
+      const why = noticeRefusal(n, list);
+      if (why) {
+        n.confirm = false;
+        n.refusal = why;
+        NS.app.render();
+        return;
+      }
+    }
     if (!n.confirm) {
       n.confirm = true;
       NS.app.render();
@@ -2004,6 +2107,14 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     NS.app.save(true);
     S().ui.notice = null;
     NS.app.render();
+    if (E.diy && NS.emails) {
+      const lead = `Notice posted to ${list.length} investor portal${list.length === 1 ? '' : 's'}. `;
+      mailNotice(w, n, list).then(
+        (said) => U.toast(lead + said),
+        () => U.toast(lead + 'The integration server could not be reached.')
+      );
+      return;
+    }
     U.toast(`Notice posted to ${list.length} investor portal${list.length === 1 ? '' : 's'}. Email delivery is not connected in this demo.`);
   };
   NS.actions['picker-toggle'] = () => {
@@ -2468,7 +2579,10 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     callState().view = call.id;
     callState().draft = null;
     NS.app.render();
-    U.toast(`Call ${call.number} issued: ${usdc(call.total)} due ${date(call.due)}. Investors see the notice and wire instructions in their portals.`);
+    const lead = `Call ${call.number} issued: ${usdc(call.total)} due ${date(call.due)}. Investors see the notice and wire instructions in their portals.`;
+    // Plan 13-06 (EM-09, EM-13): self-serve, the call is also emailed (server or simulated) and the toast says what happened.
+    if (E.diy && OPS().mailCall) OPS().mailCall(W(), call, 'call').then((said) => U.toast(said ? `${lead} ${said}` : lead), () => U.toast(lead));
+    else U.toast(lead);
   };
   NS.actions['call-receive'] = (el) => {
     const c = (W().calls || []).find((x) => x.id === el.getAttribute('data-call'));
@@ -2485,7 +2599,9 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     const n = c ? OPS().remind(W(), c) : 0;
     if (n) {
       NS.app.render();
-      U.toast(`Reminder posted to ${n} investor portal${n === 1 ? '' : 's'}.`);
+      const lead = `Reminder posted to ${n} investor portal${n === 1 ? '' : 's'}.`;
+      if (E.diy && OPS().mailCall) OPS().mailCall(W(), c, 'reminder').then((said) => U.toast(said ? `${lead} ${said}` : lead), () => U.toast(lead));
+      else U.toast(lead);
     }
   };
 
