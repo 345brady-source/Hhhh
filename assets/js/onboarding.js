@@ -609,11 +609,12 @@
       }
       const o = ob();
       const steps = stepsFor(o.mode);
-      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span></div></header>`;
+      const headWith = (ask) => `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span>${ask}</div></header>`;
+      const head = headWith('');
       if (o.done) {
         const i = inv();
         const bank = i.payment && i.payment.bank;
-        return `<div class="pt pt-auth">${head}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob-done">
+        return `<div class="pt pt-auth">${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob-done">
           <h1>${o.mode === 'bank' ? 'Bank account updated' : IV() && IV().status(W(), i).key !== 'approved' ? 'Thank you. We are finishing your verification' : 'Your account is active'}</h1>
           ${o.mode !== 'bank' && IV() && IV().status(W(), i).key !== 'approved' ? `<p class="lede">${IV().status(W(), i).key === 'review' ? `${h(t.support.team)} is reviewing your details and will contact you if anything else is needed.` : 'Your identity checks are still running. You will get an email as soon as your account is ready to invest.'}</p>` : ''}
           <p class="lede">${
@@ -3499,7 +3500,7 @@
 
   /* ---------- The page ---------- */
   function bare(inner, t) {
-    return `<div class="pt pt-auth ivf">${t ? `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span></div></header>` : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
+    return `<div class="pt pt-auth ivf">${t ? `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>` : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
   }
   function resolve(param) {
     const ws = W();
@@ -3547,7 +3548,7 @@
       const n = steps.indexOf(key);
       // The step on screen: Continue and Back act on it only while it is still the current step (shownChanged).
       o.shownKey = key;
-      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${c.it.coSign ? 'Co-investor signature' : c.it.taxRequest ? 'Tax form' : c.it.reverify ? 'Accreditation' : 'Account setup'}</span></div></header>`;
+      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${c.it.coSign ? 'Co-investor signature' : c.it.taxRequest ? 'Tax form' : c.it.reverify ? 'Accreditation' : 'Account setup'}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>`;
       const list = steps.map((s, i) => `<li class="${i < n || (key === 'done' && c.fl.completedAt) ? 'done' : i === n ? 'current' : ''}"${i === n ? ' aria-current="step"' : ''}><span class="ob-num">${i < n || (key === 'done' && c.fl.completedAt) ? icon('check') : i + 1}</span><span>${h(stepLabel(c, s))}</span></li>`).join('');
       const progress = `<div class="ivf-progress"><p class="ob-count">Step ${n + 1} of ${steps.length}<span class="ivf-count-label">: ${h(stepLabel(c, key))}</span></p><div class="ivf-bar" role="progressbar" aria-label="Account setup progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${n + 1}" aria-valuetext="Step ${n + 1} of ${steps.length}: ${h(stepLabel(c, key))}"><span style="width:${(((n + 1) / steps.length) * 100).toFixed(1)}%"></span></div></div>`;
       const taxEnv = key === 'tax' ? taxSignEnv(c) : null;
