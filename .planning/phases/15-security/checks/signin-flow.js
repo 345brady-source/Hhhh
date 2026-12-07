@@ -283,7 +283,7 @@ async function resetPart({ check, S }) {
     check('#confirm-<token> says "Your email address is confirmed."', confirmed, await viewText(page));
     await shot(page, 'confirm');
     check('the confirmation has a way on', await page.evaluate(() => !!document.querySelector('#view a[href^="#"], #view [data-action]')));
-    await page.goto(srv.base + '/#confirm-' + ct);
+    await page.goto(srv.base + '/?again=1#confirm-' + ct); // a fresh load, as a second click on the email's link
     check('the same link again shows the server’s sentence', await until(page, () => /This link is not valid or has expired\. Ask for a new one\./.test(document.getElementById('view').innerText)), await viewText(page));
 
     await page.goto(srv.base + '/#console');
@@ -297,7 +297,7 @@ async function resetPart({ check, S }) {
     await page.click('form[data-form=reset-request] button[type=submit]');
     const unknown = await until(page, (t) => document.getElementById('view').innerText.includes(t), RESET_SENT);
     check('an unknown address gets the server’s sentence', unknown, await viewText(page));
-    await page.goto(srv.base + '/#reset');
+    await page.goto(srv.base + '/?again=1#reset');
     await until(page, () => !!document.querySelector('form[data-form=reset-request] #sg-email'));
     await page.fill('#sg-email', OWNER);
     await page.click('form[data-form=reset-request] button[type=submit]');
@@ -373,7 +373,7 @@ async function acceptPart({ check, S }) {
     check('the console opens for the new Admin', await consoleOpen(page, o.workspace), await page.evaluate(() => location.hash));
     const bar = await page.evaluate(() => ((document.querySelector('.sg-bar') || {}).innerText || '').replace(/\s+/g, ' '));
     check('the person bar names the new Admin', bar.includes('Sam Admin'), bar);
-    await page.goto(srv.base + '/#accept-' + at);
+    await page.goto(srv.base + '/?again=1#accept-' + at);
     check('the used link shows the server’s sentence', await until(page, () => /This invitation link is not valid or has expired\./.test(document.getElementById('view').innerText)), await viewText(page));
     check('no page error', !A.errors.length, A.errors.slice(0, 5));
     check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
