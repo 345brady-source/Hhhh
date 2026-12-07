@@ -55,7 +55,8 @@
   const mineOn = () => served() && S().role === 'investor';
   /** The console connected: a team person signed in on a served page. */
   const firmOn = (ws) => served() && S().role !== 'investor' && serverOn(ws);
-  const api = (method, path, body) => NS.session.api(method, path, body);
+  const api = (method, path, body, opts) => NS.session.api(method, path, body, opts);
+  const BG = { background: true }; // the minute-by-minute check: not the person's activity (session.js, plan 15-16)
   /** The role may write (phase 15's 'operate'); the preview's roles and the managed edition's are checked the same way. */
   const canWrite = () => !NS.roles || S().role === 'investor' || NS.roles.allows(S().role, 'operate');
   const sendError = (e) => (e && e.status === 0 ? UNREACHED : String((e && e.message) || e));
@@ -132,11 +133,11 @@
     return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(dlg && dlg.open);
   };
   /** GET /v1/my-inbox into memory; the page drawn again when it changed and nothing is being typed. */
-  function refreshMine(force) {
+  function refreshMine(force, bg) {
     if (!mineOn()) return Promise.resolve();
     if (mine.loading) return mine.loading;
     const was = JSON.stringify(mine.data);
-    mine.loading = api('GET', '/v1/my-inbox')
+    mine.loading = api('GET', '/v1/my-inbox', undefined, bg ? BG : undefined)
       .then(
         (d) => {
           mine.data = d || null;
@@ -501,7 +502,7 @@
   /* ---------- plan 14-09: the console's merge, every 60 seconds and when Messages opens ---------- */
   let merging = false;
   /** GET /v1/inbox/updates since the last order merged (looping while more), merged through NS.inbox.merge, saved. */
-  async function mergeNow() {
+  async function mergeNow(bg) {
     const ws = W();
     if (merging || !ws || !firmOn(ws)) return;
     merging = true;
@@ -511,7 +512,7 @@
       for (let n = 0; n < 50; n++) {
         const b = I.ensure(ws);
         const since = (b.sync && b.sync.order) || 0;
-        const r = await api('GET', `/v1/inbox/updates?since=${since}`);
+        const r = await api('GET', `/v1/inbox/updates?since=${since}`, undefined, bg ? BG : undefined);
         const o = I.merge(ws, (r && r.items) || []);
         changed += o.added + o.read + o.notices;
         if (!b.sync) b.sync = { order: 0 };
@@ -532,10 +533,10 @@
     setInterval(() => {
       if (!W() || S().remote) return;
       if (mineOn()) {
-        if (S().route === 'messages') refreshMine();
+        if (S().route === 'messages') refreshMine(false, true);
         return;
       }
-      if (NS.app.modeOf(S().route) === 'console') mergeNow();
+      if (NS.app.modeOf(S().route) === 'console') mergeNow(true);
     }, 60000);
   }
 
