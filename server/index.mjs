@@ -168,6 +168,7 @@ function clientOf(req, env) {
 /** A small per-client limit on the calls that can cost money or create records. */
 function rateLimiter(env) {
   const max = Number(env.RATE_LIMIT_PER_MIN === undefined ? 60 : env.RATE_LIMIT_PER_MIN);
+  const keys = Math.max(1, Number(env.RATE_LIMIT_KEYS) || 10000);
   const hits = new Map();
   return (req) => {
     if (!max) return false;
@@ -175,8 +176,10 @@ function rateLimiter(env) {
     const now = Date.now();
     const h = hits.get(who);
     if (!h || now > h.reset) {
+      // W-06: a new or renewed address goes to the end; past RATE_LIMIT_KEYS the oldest is evicted, never all of them.
+      hits.delete(who);
       hits.set(who, { count: 1, reset: now + 60000 });
-      if (hits.size > 10000) hits.clear();
+      while (hits.size > keys) hits.delete(hits.keys().next().value);
       return false;
     }
     h.count += 1;
@@ -190,6 +193,8 @@ function donePage(rec, message) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Done</title></head><body style="font:16px/1.5 system-ui,sans-serif;margin:0;padding:32px 16px;background:#f6f6f6;color:#1b1b1b"><main style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px"><h1 style="font-size:22px;margin-top:0">${esc(message || 'Thank you')}</h1>${back}</main></body></html>`;
 }
 const HTML = { 'Content-Type': 'text/html; charset=utf-8', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' };
+/** The server's own simple pages (the sandbox page and its done page): inline styles and a form to itself, nothing else (W-07). */
+const OWN_PAGE = Object.assign({}, HTML, { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" });
 
 export function createServer(opts = {}) {
   const env = opts.env || process.env;
@@ -198,6 +203,15 @@ export function createServer(opts = {}) {
   const PROVIDERS = opts.providers || PROVIDERS_DEFAULT;
   const publicUrl = String(env.PUBLIC_URL || `http://localhost:${env.PORT || 8787}`).replace(/\/+$/, '');
   const origins = String(env.PORTAL_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+  // CORS (W-04): '*' is never answered; with nothing else listed only this server's own origin is.
+  const wildcardOrigin = origins.includes('*');
+  const ownOrigin = (() => {
+    try {
+      return new URL(publicUrl).origin;
+    } catch {
+      return '';
+    }
+  })();
   const limited = rateLimiter(env);
   const now = opts.now || (() => Date.now());
   const intake = opts.intake || createIntake({ env, fetch: opts.fetch });
@@ -918,7 +932,7 @@ export function createServer(opts = {}) {
     // are reached only through unguessable check ids (a client without a browser can simply leave Origin out), so the Origin
     // check adds nothing there and is skipped; every other route, the API included, still answers PORTAL_ORIGIN only.
     const ownPage = /^\/(sandbox|hosted|billing)\//.test(path);
-    if (!ownPage && !cors(req, res, env.PORTAL_ORIGIN)) return send(res, 403, { error: 'Origin not allowed' });
+    if (!ownPage && !cors(req, res, env.PORTAL_ORIGIN, ownOrigin)) return send(res, 403, { error: 'Origin not allowed' });
     if (req.method === 'OPTIONS') return send(res, 204, '');
     // The portal's own pages (SERVE_PORTAL=1): a fixed list made at start-up, before any API route (lib/pages.mjs, C-07).
     if (pages.has(req.method, path) && pages.serve(req, res, path)) return;
@@ -927,7 +941,7 @@ export function createServer(opts = {}) {
       return t.status === 200 ? send(res, 200, t.body, { 'Content-Type': t.type, 'X-Content-Type-Options': 'nosniff' }) : send(res, 404, { error: 'Not found' });
     }
 
-    if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, providers: configured(env, PROVIDERS), reader: await readerOn(), warnings: pages.health().warnings });
+    if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, providers: configured(env, PROVIDERS), reader: await readerOn(), warnings: pages.health().warnings.concat(wildcardOrigin ? ['PORTAL_ORIGIN "*" is not allowed; list the origins of the portal pages.'] : []) });
     // Sign-in (lib/auth.mjs): before every token dispatch, so an invitation token sent to POST /v1/invite/login reaches it.
     if (path.startsWith('/v1/auth/') || (req.method === 'POST' && path === '/v1/invite/login')) return signin.handle(req, res, path);
 
@@ -1032,9 +1046,9 @@ export function createServer(opts = {}) {
         if (!allowed.includes(outcome)) return send(res, 400, 'Unknown outcome');
         const extra = rec.kind === 'accreditation' && outcome === 'verified' ? { expiresAt: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10) } : {};
         apply('verifications', rec, Object.assign({ status: outcome, method: form.get('method') || '' }, extra));
-        return send(res, 200, donePage(rec, 'Done'), HTML);
+        return send(res, 200, donePage(rec, 'Done'), OWN_PAGE);
       }
-      return send(res, 200, PROVIDERS.sandbox.page(rec), HTML);
+      return send(res, 200, PROVIDERS.sandbox.page(rec), OWN_PAGE);
     }
     if (path.startsWith('/billing/')) return req.method === 'POST' && limited(req) ? send(res, 429, { error: 'Too many requests' }) : billing.handle(req, res, url, null); // the hosted card page (lib/billing.mjs); no token reaches it
 
