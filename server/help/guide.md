@@ -827,6 +827,9 @@ Opened by the link in a tax document email, on any device. Enter the last four d
 ## skip
 co: the co-investor's sign-in link; it signs the co-investor in and opens their agreement on its signing page, with no screen of its own beyond two plain messages for a link that does not work
 console-new-client: the managed edition's page for adding a client; the self-serve edition does not have it
+confirm: the page an email confirmation link opens; it says the address is confirmed, before any console or portal page opens, where Help is not offered
+accept: the page a team invitation link opens; the person chooses a password there and goes on to two-step set-up before the console opens, where Help is not offered
+reset: the page for a forgotten password and the page its emailed link opens, shown before the console or the portal opens, where Help is not offered
 onboarding/login: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/profile: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/identity: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
@@ -834,5 +837,6 @@ onboarding/accreditation: a step of the typed activation; a self-serve investor 
 onboarding/review: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 unsubscribe: the page an unsubscribe link in an offering email opens; one button to stop invitations to new offerings and a link back to the portal
 signin: the console's sign-in page, shown before the console opens, where Help is not offered
+signin-code: the two-step code screen of a sign-in, shown before the console or the portal opens, where Help is not offered
 signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
 signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered

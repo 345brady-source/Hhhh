@@ -22,7 +22,11 @@
   const SAY = {
     demo: 'Demo: sign-in and two-step codes are checked on this device only.',
     fields: 'Fill in every field.',
-    wrong: 'The email or password is not right.'
+    wrong: 'The email or password is not right.',
+    common: 'That password is too common. Choose another.',
+    differ: 'The two passwords are not the same.',
+    saved: 'Your new password is saved. Sign in with it.',
+    confirmed: 'Your email address is confirmed.'
   };
   const SIGNIN_VIEWS = ['signin', 'signin-code', 'signin-setup', 'signin-codes'];
   const OPEN = ['reset', 'accept', 'confirm'];
@@ -59,7 +63,7 @@
     return key === to ? '' : to;
   }
   function gate(key) {
-    if (OPEN.indexOf(key) >= 0) return '';
+    if (OPEN.indexOf(key) >= 0) return served() ? '' : home(); // their links come from a server's email
     const v = NS.views[key];
     const mine = SIGNIN_VIEWS.indexOf(key) >= 0;
     if (served()) {
@@ -127,6 +131,7 @@
     edition: 'diy',
     title: 'Sign in',
     render() {
+      resetSent = '';
       if (firms) {
         return page(`<h1 class="sd-h">Sign in to your console</h1>
           <p class="sg-lede">Which firm do you want to sign in to?</p>
@@ -299,6 +304,246 @@
     const sec = NS.views['console-security'] ? '<a class="sg-bar-link" href="#console-security">Sign-in and security</a>' : '';
     return `<div class="sg-bar" role="region" aria-label="${h(name)}"><span class="sg-bar-name">${h(name)}</span>${sec}<button class="sg-bar-link" type="button" data-action="signin-out">Sign out</button></div>`;
   }
+
+  /* ---------- the code at every later sign-in ---------- */
+  let codeMode = 'app';
+  /** The code field: the app's 6 digits, or a recovery code (letters and digits). */
+  function codeField(label) {
+    const rec = codeMode === 'recovery';
+    return `<label class="field" for="sg-code"><span>${rec ? 'Recovery code' : label}</span><input id="sg-code" type="text" ${rec ? 'inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16"' : 'inputmode="numeric" autocomplete="one-time-code" maxlength="7"'} required></label>
+      <p class="sg-links"><button class="link-btn" type="button" data-action="signin-code-mode">${rec ? 'Use the authenticator app' : 'Use a recovery code'}</button></p>`;
+  }
+  NS.actions['signin-code-mode'] = () => {
+    codeMode = codeMode === 'recovery' ? 'app' : 'recovery';
+    NS.app.render();
+    const i = document.getElementById('sg-code');
+    if (i) i.focus();
+  };
+  NS.views['signin-code'] = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Two-step sign-in',
+    render() {
+      return page(`<form class="sd-form" data-form="signin-code" novalidate>
+          <h1 class="sd-h">Two-step sign-in</h1>
+          ${codeMode === 'recovery' ? '' : '<p class="sg-lede">Enter the 6-digit code from your authenticator app.</p>'}
+          ${codeField('6-digit code')}
+          ${errLine()}
+          <button class="btn btn-primary sd-submit" type="submit">Sign in</button>
+        </form>`, outBtn());
+    }
+  };
+  NS.forms['signin-code'] = async (form) => {
+    const code = val('sg-code').trim();
+    if (!code) return showErr(SAY.fields);
+    busy(form, true);
+    try {
+      if (!served()) {
+        if (codeMode === 'recovery') await demo.useRecovery(demoHolder(), code);
+        else await demo.check(demoHolder(), code);
+        codeMode = 'app';
+        return finish();
+      }
+      const r = await api('POST', '/v1/auth/code', { code });
+      codeMode = 'app';
+      toStage(r.stage);
+    } catch (e) {
+      // After too many wrong codes the server ends the sign-in: its sentence, then the sign-in page.
+      let alive = !served();
+      if (served()) alive = await api('GET', '/v1/auth/me').then(() => true, () => false);
+      if (alive) return showErr(e.message);
+      U.toast(e.message);
+      stageNow = null;
+      go('signin');
+    } finally {
+      busy(form, false);
+    }
+  };
+
+  /* ---------- choosing a password (the reset and the invitation pages) ---------- */
+  let commonSet = null;
+  /** The common-password list, loaded by a script element when a password is being chosen (no request of its own). */
+  function loadCommon() {
+    if (window.CVPortalPwList || document.getElementById('sg-pwlist')) return;
+    const s = document.createElement('script');
+    s.id = 'sg-pwlist';
+    s.src = 'assets/vendor/pwlist/list.js';
+    document.head.appendChild(s);
+  }
+  function isCommon(pw) {
+    const L = window.CVPortalPwList;
+    if (!L) return false;
+    if (!commonSet) commonSet = new Set(L);
+    return commonSet.has(String(pw).normalize('NFKC').toLowerCase());
+  }
+  function passwordProblem(a, b) {
+    if (!a || !b) return SAY.fields;
+    if (a !== b) return SAY.differ;
+    return isCommon(a) ? SAY.common : '';
+  }
+  const back = () => (audience === 'investor' ? '#sign-in' : '#signin');
+  const backLink = () => `<p class="sg-links"><a class="sg-link" href="${back()}">Back to sign-in</a></p>`;
+  const passwordFields = (first) => `<label class="field" for="sg-new"><span>${first}</span><input id="sg-new" type="password" autocomplete="new-password" required></label>
+    <label class="field" for="sg-again"><span>Confirm password</span><input id="sg-again" type="password" autocomplete="new-password" required></label>`;
+
+  /* ---------- a forgotten password ---------- */
+  let resetSent = '';
+  let resetInfo = null; // { token, firm, twoStep } or { token, error }
+  NS.views.reset = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Forgot your password?',
+    render(token) {
+      if (!token) {
+        if (resetSent) return page(`<h1 class="sd-h">Forgot your password?</h1><p class="sg-lede" id="sg-sent">${h(resetSent)}</p>${backLink()}`);
+        return page(`<form class="sd-form" data-form="reset-request" novalidate>
+            <h1 class="sd-h">Forgot your password?</h1>
+            <label class="field" for="sg-email"><span>Email</span><input id="sg-email" type="email" autocomplete="username" required></label>
+            ${errLine()}
+            <button class="btn btn-primary sd-submit" type="submit">Send link</button>
+            ${backLink()}
+          </form>`);
+      }
+      if (!resetInfo || resetInfo.token !== token) return page('<p class="cs-loading">Loading…</p>', '');
+      if (resetInfo.error) return page(`<h1 class="sd-h">Choose a new password</h1><p class="sg-error" id="sg-error" role="alert">${h(resetInfo.error)}</p><p class="sg-links"><a class="sg-link" href="#reset">Forgot your password?</a><a class="sg-link" href="${back()}">Back to sign-in</a></p>`);
+      return page(`<form class="sd-form" data-form="reset-confirm" novalidate>
+          <h1 class="sd-h">Choose a new password</h1>
+          ${resetInfo.firm ? `<p class="sg-lede">${h(resetInfo.firm)}</p>` : ''}
+          ${passwordFields('New password')}
+          ${resetInfo.twoStep ? codeField('Code from your authenticator app') : ''}
+          ${errLine()}
+          <button class="btn btn-primary sd-submit" type="submit">Save new password</button>
+          ${backLink()}
+        </form>`);
+    },
+    after(token) {
+      if (!token) return;
+      loadCommon();
+      if (resetInfo && resetInfo.token === token) return;
+      resetInfo = { token, pending: true };
+      codeMode = 'app';
+      api('POST', '/v1/auth/reset/check', { token }).then(
+        (r) => (resetInfo = { token, firm: r.firm || '', twoStep: !!r.twoStep }),
+        (e) => (resetInfo = { token, error: e.message })
+      ).then(() => NS.app.state.route === 'reset' && NS.app.state.param === token && NS.app.render());
+    }
+  };
+  NS.forms['reset-request'] = async (form) => {
+    const email = val('sg-email').trim();
+    if (!email) return showErr(SAY.fields);
+    busy(form, true);
+    try {
+      const ws = audience === 'investor' && NS.app.state.clientId ? NS.app.state.clientId : '';
+      const r = await api('POST', '/v1/auth/reset/request', ws ? { email, workspace: ws } : { email });
+      resetSent = r.message || '';
+      NS.app.render();
+    } catch (e) {
+      showErr(e.message);
+    } finally {
+      busy(form, false);
+    }
+  };
+  NS.forms['reset-confirm'] = async (form) => {
+    if (!resetInfo || resetInfo.error || resetInfo.pending) return;
+    const pw = val('sg-new');
+    const problem = passwordProblem(pw, val('sg-again'));
+    if (problem) return showErr(problem);
+    const body = { token: resetInfo.token, password: pw };
+    if (resetInfo.twoStep) {
+      body.code = val('sg-code').trim();
+      if (!body.code) return showErr(SAY.fields);
+    }
+    busy(form, true);
+    try {
+      await api('POST', '/v1/auth/reset/confirm', body);
+      resetInfo = null;
+      codeMode = 'app';
+      go(back().slice(1));
+      U.toast(SAY.saved);
+    } catch (e) {
+      if (e.status === 404) {
+        resetInfo = { token: body.token, error: e.message };
+        return NS.app.render();
+      }
+      showErr(e.message);
+    } finally {
+      busy(form, false);
+    }
+  };
+
+  /* ---------- a team invitation ---------- */
+  let acceptInfo = null; // { token, firm, name, role, kind } or { token, error }
+  NS.views.accept = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Accept your invitation',
+    render(token) {
+      if (!acceptInfo || acceptInfo.token !== token || acceptInfo.pending) return page('<p class="cs-loading">Loading…</p>', '');
+      if (acceptInfo.error) return page(`<p class="sg-error" id="sg-error" role="alert">${h(acceptInfo.error)}</p>${backLink()}`);
+      const labels = (NS.roles && NS.roles.LABELS) || {};
+      const role = acceptInfo.kind === 'investor' ? '' : labels[acceptInfo.role] || '';
+      return page(`<form class="sd-form" data-form="accept" novalidate>
+          <h1 class="sd-h">${h(acceptInfo.firm)}</h1>
+          <p class="sg-lede">${h(acceptInfo.name)}${role ? ` · ${h(role)}` : ''}</p>
+          <input type="email" autocomplete="username" value="${h(acceptInfo.email || '')}" hidden>
+          ${passwordFields('Password')}
+          ${errLine()}
+          <button class="btn btn-primary sd-submit" type="submit">Accept and continue</button>
+          ${backLink()}
+        </form>`);
+    },
+    after(token) {
+      loadCommon();
+      if (!token || (acceptInfo && acceptInfo.token === token)) return;
+      acceptInfo = { token, pending: true };
+      api('GET', '/v1/team/accept?token=' + encodeURIComponent(token)).then(
+        (r) => (acceptInfo = { token, firm: r.firm || '', name: r.name || '', email: r.email || '', role: r.role || '', kind: r.kind || 'team' }),
+        (e) => (acceptInfo = { token, error: e.message })
+      ).then(() => NS.app.state.route === 'accept' && NS.app.state.param === token && NS.app.render());
+    }
+  };
+  NS.forms.accept = async (form) => {
+    if (!acceptInfo || acceptInfo.error || acceptInfo.pending) return;
+    const pw = val('sg-new');
+    const problem = passwordProblem(pw, val('sg-again'));
+    if (problem) return showErr(problem);
+    busy(form, true);
+    try {
+      const r = await api('POST', '/v1/team/accept', { token: acceptInfo.token, password: pw });
+      audience = acceptInfo.kind === 'investor' ? 'investor' : 'console';
+      acceptInfo = null;
+      toStage(r.stage);
+    } catch (e) {
+      if (e.status === 404) {
+        acceptInfo = { token: acceptInfo.token, error: e.message };
+        return NS.app.render();
+      }
+      showErr(e.message);
+    } finally {
+      busy(form, false);
+    }
+  };
+
+  /* ---------- an email confirmation ---------- */
+  let confirmInfo = null; // { token, ok } or { token, error }
+  NS.views.confirm = {
+    standalone: true,
+    edition: 'diy',
+    title: 'Email confirmation',
+    render(token) {
+      if (!confirmInfo || confirmInfo.token !== token || confirmInfo.pending) return page('<p class="cs-loading">Loading…</p>', '');
+      const msg = confirmInfo.error ? `<p class="sg-error" role="alert">${h(confirmInfo.error)}</p>` : `<h1 class="sd-h">${SAY.confirmed}</h1>`;
+      return page(`${msg}<p class="sg-links"><a class="sg-link" href="#console">Continue</a></p>`);
+    },
+    after(token) {
+      if (!token || (confirmInfo && confirmInfo.token === token)) return;
+      confirmInfo = { token, pending: true };
+      api('POST', '/v1/auth/confirm-email', { token }).then(
+        () => (confirmInfo = { token, ok: true }),
+        (e) => (confirmInfo = { token, error: e.message })
+      ).then(() => NS.app.state.route === 'confirm' && NS.app.state.param === token && NS.app.render());
+    }
+  };
 
   /* ---------- the preview's on-device check (plan 15-07 Task 3) ---------- */
   const demo = {};
