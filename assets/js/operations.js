@@ -154,6 +154,49 @@
     ws.notices.push(n);
     return n;
   }
+  /**
+   * Plan 13-06 (EM-09, EM-13): the self-serve edition emails a call's notice (kind 'call') or its reminder ('reminder')
+   * to the investors it was posted to, through emails.js dispatch: one POST /v1/messages with a server, else simulated.
+   * The amounts, the due date and the line about wire instructions are the notice's own; no wire instructions are ever in
+   * it. Resolves to what the sponsor is told (summary()'s sentence), or null when nothing is emailed (managed edition).
+   */
+  async function mailCall(ws, call, kind) {
+    const EM = NS.emails;
+    if (!(NS.EDITION && NS.EDITION.diy) || !EM || !EM.dispatch) return null;
+    const nk = kind === 'reminder' ? 'call-reminder' : 'call';
+    const n = (ws.notices || []).filter((x) => x.callId === call.id && x.kind === nk).pop();
+    if (!n) return null;
+    const mkind = kind === 'reminder' ? 'capital_call_reminder' : 'capital_call';
+    let on = false;
+    try {
+      on = !!(NS.integrations && NS.integrations.serverUrl && NS.integrations.serverUrl(ws));
+    } catch (e) {
+      on = false;
+    }
+    const portalUrl = location.href.split('#')[0].split('?')[0];
+    const items = n.recipients
+      .map((id) => ws.investors.find((i) => i.id === id))
+      .filter(Boolean)
+      .map((inv) => {
+        const o = NS.noticeInvestment(ws, inv, n);
+        return { investorId: inv.id, inv, to: { name: inv.contact, email: inv.email }, data: { subject: NS.mergeNotice(n.subject, inv, ws.tenant, n, o), body: NS.mergeNotice(n.body, inv, ws.tenant, n, o), activated: inv.onboarding.status === 'complete', investor: { id: inv.id, contact: inv.contact } } };
+      });
+    if (!items.length) return null;
+    try {
+      const out = await EM.dispatch({ ws, kind: mkind, items, connected: on, api: (m, p, b) => NS.integrations.api(ws, m, p, b), portalUrl });
+      save(ws);
+      return EM.summary(out.counts, on);
+    } catch (e) {
+      // The call failed before the server answered: each message is logged as failed (dispatch logged nothing).
+      if (on)
+        items.forEach((it) => {
+          const m = EM.render(mkind, Object.assign({ firm: EM.firmFromTenant(ws.tenant), portalUrl }, it.data));
+          EM.log(ws, { kind: mkind, subject: m.subject, to: it.to.email, investorId: it.investorId, status: 'failed', text: m.text });
+        });
+      save(ws);
+      return (e && e.message) || 'The integration server could not be reached.';
+    }
+  }
   function issueCall(ws, o, opts) {
     const pv = previewCall(ws, o, opts);
     if (!pv.total || pv.over.length) return null;
@@ -747,6 +790,7 @@
     unfunded,
     previewCall,
     issueCall,
+    mailCall,
     receive,
     remind,
     callStatus,
