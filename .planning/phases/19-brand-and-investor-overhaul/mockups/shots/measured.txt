@@ -1,0 +1,16 @@
+a-brand-studio-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 9, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-brand-studio-phone: page 390/390 wide, outside-edge 0 , targets<24px 9, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-home-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 14, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-home-phone: page 390/390 wide, outside-edge 0 , targets<24px 15, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 4, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-investment-phone: page 390/390 wide, outside-edge 0 , targets<24px 4, outside requests 0, fonts Brygada 1918|Brygada 1918|Ysabeau Office
+a-sign-in-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 1, outside requests 0, fonts Brygada 1918|Ysabeau Office
+a-sign-in-phone: page 390/390 wide, outside-edge 0 , targets<24px 1, outside requests 0, fonts Brygada 1918|Ysabeau Office
+b-brand-studio-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-brand-studio-phone: page 390/390 wide, outside-edge 0 , targets<24px 0, outside requests 0, fonts Brygada 1918|Ysabeau Office|Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 13, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-home-phone: page 390/390 wide, outside-edge 0 , targets<24px 11, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 4, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-investment-phone: page 390/390 wide, outside-edge 0 , targets<24px 4, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-desktop: page 1280/1280 wide, outside-edge 0 , targets<24px 1, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
+b-sign-in-phone: page 390/390 wide, outside-edge 0 , targets<24px 1, outside requests 0, fonts Bona Nova|Hanken Grotesk|Hanken Grotesk
