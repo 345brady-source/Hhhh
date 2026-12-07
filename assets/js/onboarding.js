@@ -923,6 +923,14 @@
     const l = firm.logo;
     if (typeof l === 'string' && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(l)) return { type: 'image', image: l, letters, plate: false };
     if (l && typeof l === 'object') return { type: str(l.type, 20) || 'monogram', letters: str(l.letters, 3) || letters, image: typeof l.image === 'string' && /^data:image\//i.test(l.image) ? l.image : '', plate: !!l.plate };
+    // Plan 06-14 (white label): no image logo, the firm's drawn mark when the snapshot carries one; a type brand.js does not
+    // know is drawn as the monogram (markKey), and markBody escapes the letters.
+    const m = firm.mark;
+    if (m && typeof m === 'object' && /^[a-z]{1,20}$/.test(String(m.type || '')) && /^[A-Za-z0-9]{1,3}$/.test(String(m.letters || ''))) {
+      const B = NS.brand;
+      const known = B && B.MARKS && B.OLD && (Object.prototype.hasOwnProperty.call(B.MARKS, m.type) || Object.prototype.hasOwnProperty.call(B.OLD, m.type));
+      return { type: known ? m.type : 'monogram', letters: m.letters, image: '', plate: m.plate === true };
+    }
     return { type: 'monogram', letters, image: '', plate: false };
   }
   async function fromSnapshot(server, token, key, snap) {
