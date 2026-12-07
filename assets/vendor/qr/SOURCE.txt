@@ -1,0 +1,21 @@
+qr.js: the QR code encoder the two-step set-up screen uses to draw the set-up address (assets/js/signin.js, plan 15-19).
+It is a file of the npm package qrcode-generator 2.0.4 (license MIT, author Kazuhiko Arase,
+https://github.com/kazuhikoarase/qrcode-generator), tarball
+https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz, integrity
+sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==
+(compared with the npm registry's integrity value on 2026-12-07 before the file was taken out; the package was never
+installed or run, has no dependencies and no install scripts):
+  qr.js = one header comment line (naming this file), then package/dist/qrcode.js unchanged, 56,694 bytes,
+          SHA-256 of package/dist/qrcode.js 79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c
+LICENSE: the package carries no licence file (its package.json and qrcode.js's header state MIT), so this is the MIT
+licence of the project's repository, fetched from
+https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/master/LICENSE on 2026-12-07 and copied unchanged
+(SHA-256 3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c). It is kept here because the MIT licence
+asks that its notice go with every copy of the software.
+
+Owner's approval: approved by the owner on 2026-11-26, decision D-05 (15-CONTEXT.md): "the QR library qrcode-generator
+2.0.4 (MIT) is allowed, pinned to that exact version and file hash, checked into the repo, never fetched at run time
+(15-19)."
+
+The file is loaded only from this shipped path, by a script element, never fetched from any outside address.
+SHA256SUMS pins qr.js and LICENSE.
