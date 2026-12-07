@@ -965,7 +965,7 @@ const SETUP = {
     await W.fr.waitForTimeout(300);
   },
   // a message from the firm to the sample investor carrying a PDF (phase 14's memorandum) and a PNG, sent through
-  // NS.inbox.send (messages-flow's files, made here)
+  // NS.inbox.send (messages-flow's files, made here), once; each row starts from the Messages list
   messageFiles: async (W, c) => {
     await asRole(W, 'admin');
     const r = await W.fr.evaluate(
@@ -989,6 +989,8 @@ const SETUP = {
           for (const f of files) await NS.ops.files.put(f.id, new Blob([f.bytes], { type: f.type }));
           I.send(ws, { threadId: t.id, from: 'firm', author: NS.app.actor(), body: 'The quarterly letter and a photo of the site.', attachments: files.map((f) => ({ id: f.id, name: f.name, bytes: f.bytes })) });
         }
+        // the Messages page from its list (the page's own state, never saved; on a phone an open conversation hides the list)
+        NS.state.ui.msg = null;
         NS.app.save(true);
         NS.app.render();
         return t.id;
@@ -1013,6 +1015,29 @@ const SETUP = {
     await route(W, 'console');
     await route(W, 'console-requests', 700);
     if (!(await W.fr.locator(`#red-pay [data-action="red-again"][data-id="${c.red}"]`).count())) throw new Error('the downloaded redemption file offers no Build again');
+  },
+  // closing-flow preview's state: a portal signed up on this device and its Owner enrolled with two-step (the code worked
+  // out in the page from the key it shows, on the page's clock): the console, with the Owner's section 'Your portal'
+  ownerPortal: async (W) => {
+    await route(W, 'diy-start', 700);
+    if (!(await W.fr.waitForSelector('#sd-firm', { timeout: 20000 }).then(() => true, () => false))) throw new Error('no sign-up page');
+    await W.fr.fill('#sd-firm', 'Harbor Ridge Capital');
+    await W.fr.fill('#sd-name', 'Pat');
+    await W.fr.fill('#sd-last', 'Owner');
+    await W.fr.fill('#sd-email', 'pat@harborridge.example');
+    await W.fr.fill('#sd-password', 'QwmRtzPlkVbnHgSx');
+    await press(W, 'form[data-form=diy-signup] button[type=submit]', { wait: 700 });
+    await W.fr.waitForSelector('#sg-key', { timeout: 20000 });
+    const code = await ev(W, async () => {
+      const TT = window.CVPortal.totp;
+      const key = document.getElementById('sg-key').innerText.trim();
+      return TT.totp({ key: TT.base32Decode(key.replace(/\s+/g, '')), time: Date.now(), hmac: TT.browserHmac });
+    });
+    await W.fr.fill('#sg-code', String(code));
+    await press(W, 'form[data-form=signin-setup] button[type=submit]', { wait: 700 });
+    await W.fr.waitForFunction(() => document.querySelectorAll('#sg-codes li').length === 10, null, { timeout: 20000 });
+    await press(W, 'button[data-action=signin-codes-done]', { wait: 700 });
+    await W.fr.waitForFunction(() => !!(window.CVPortal.state.ws && /^#console/.test(location.hash) && document.querySelector('.cs-main')), null, { timeout: 20000 });
   },
   // payouts-flow payees-desktop's state (Pellbrook): an approved redemption of the fund's second ACH holder, made a wire payee
   redemptionWire: async (W, c) => {

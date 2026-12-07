@@ -318,7 +318,7 @@ function line(part, key, res) {
 
 /* ---------- the dialogs ---------- */
 /*
- * One row per `U.dialog(` call site (34 at d36521b, 44 at cf01e44e; same-screens.js compares the rows with `grep -o "U.dialog("` at run
+ * One row per `U.dialog(` call site (34 at d36521b, 47 at cf01e44e; same-screens.js compares the rows with `grep -o "U.dialog("` at run
  * time, per file, so a dialog added later fails the dialogs parts until it has a row). file: the script; nth: which call in
  * that file, in file order (line: where it stood at d36521b; the run prints today's line); what: the dialog; editions: the
  * pages it is recorded on ('diy' = diy.html, 'managed' = index.html), both where its opener exists on index.html; role: the
@@ -366,8 +366,8 @@ const DIALOGS = [
   D('esign.js', 9, 3465, 'An agreement signed by the investor, waiting for countersignature (the investor\'s Documents)', ['diy'], 'onboarded', [{ route: 'documents' }, { press: '[data-action="es-open-mine"]' }]),
   D('esign.js', 8, 3040, 'A signed document with its certificate (the investor\'s Documents)', ['diy'], 'signedDoc', [{ route: 'documents' }, { press: '[data-action="es-open-doc"]' }]),
   D('esign.js', 2, 1915, 'Void the agreement? (the sponsor\'s envelope page)', ['diy'], 'asAdminEnvelope', [{ route: 'console-envelope-{agrEnv}' }, { press: '[data-action="es-void"]' }]),
-  // rows added at cf01e44e for the call sites of phases 14 and 16 (line: where it stands at cf01e44e); every opener is in the
-  // self-serve edition only (ach-ui.js, inbox-ui.js and dataroom-ui.js do not load on index.html; the redemption payments
+  // rows added at cf01e44e for the call sites of phases 14, 15 and 16 (line: where it stands at cf01e44e); every opener is in the
+  // self-serve edition only (ach-ui.js, inbox-ui.js, dataroom-ui.js and signin.js do not load on index.html; the redemption payments
   // and Wires panels are drawn on diy.html only)
   D('console.js', 6, 3083, 'Mark sent (a wire of a recorded distribution, Distributions\' Wires)', ['diy'], 'wireDue', [{ route: 'console-distributions' }, { press: '#ds-wires [data-action="wire-sent"][data-inv="{wireInv}"]' }]),
   D('ach-ui.js', 4, 567, 'Enter a return by hand (Distributions\' Returns)', ['diy'], 'recordedRun', [{ route: 'console-distributions' }, { press: '#ach-returns [data-action="ar-hand"]' }]),
@@ -378,7 +378,8 @@ const DIALOGS = [
   D('inbox-ui.js', 1, 571, 'A PDF file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-letter"]' }]),
   D('inbox-ui.js', 2, 578, 'An image file of a message (the console\'s Messages)', ['diy'], 'messageFiles', [{ route: 'console-messages' }, { press: '[data-action="msg-open"][data-id="{thread}"]' }, { press: '[data-action="msg-file"][data-aid="msg-p18-photo"]' }]),
   D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
-  D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }])
+  D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
+  D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }])
 ];
 
 module.exports = { normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
