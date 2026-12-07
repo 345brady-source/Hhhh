@@ -68,6 +68,47 @@
     return d.offeringId ? holds(inv, d.offeringId) : true;
   }
 
+  /*
+   * A distribution saved without stored lines is worked out from the whole register (data.js runLines, shares, holdersAt
+   * and split, the same rules): each holder on the run's date, pro rata by amount invested, the largest remainder keeping
+   * the total exact. The part carries only the investor's own line, so the portal reads the same amount from it.
+   */
+  function workedLines(ws, run) {
+    const merged = {};
+    const order = [];
+    list(ws.investors).forEach((i) => {
+      if (!isObj(i)) return;
+      list(i.positions).forEach((p) => {
+        if (!isObj(p) || p.offeringId !== run.offeringId || !(p.date <= run.date) || (p.redeemed && p.redeemed < run.date)) return;
+        if (!merged[i.id]) {
+          merged[i.id] = { id: i.id, amount: 0 };
+          order.push(i.id);
+        }
+        merged[i.id].amount += p.amount;
+      });
+    });
+    const holders = order.map((k) => merged[k]);
+    const sum = holders.reduce((a, h) => a + h.amount, 0);
+    const total = run.total;
+    if (!sum || !total) return [];
+    const rows = holders.map((h, i) => {
+      const exact = (total * h.amount) / sum;
+      const base = Math.floor(exact);
+      return { id: h.id, cents: base, frac: exact - base, i };
+    });
+    let rem = total - rows.reduce((a, r) => a + r.cents, 0);
+    rows
+      .slice()
+      .sort((a, b) => b.frac - a.frac || a.i - b.i)
+      .forEach((r) => {
+        if (rem > 0) {
+          r.cents += 1;
+          rem -= 1;
+        }
+      });
+    return rows.filter((r) => r.cents > 0).map((r) => ({ investorId: r.id, grossCents: r.cents, withheld: [], netCents: r.cents }));
+  }
+
   const LINES = {
     brand: (ws) => omit(ws.tenant, CONSOLE_ONLY_TENANT),
     visible: (ws, id, inv) => list(ws.offerings).filter((o) => isObj(o) && (holds(inv, o.id) || o.status === RAISING || list(ws.invitations).some((x) => isObj(x) && x.investorId === id && x.offeringId === o.id))),
@@ -76,6 +117,7 @@
       list(ws[key]).filter(isObj).map((r) => {
         const o = Object.assign({}, r);
         if (Array.isArray(r.lines)) o.lines = r.lines.filter((l) => isObj(l) && l.investorId === id);
+        else if (key === 'runs') o.lines = workedLines(ws, r).filter((l) => l.investorId === id); // a run saved without lines: the investor's own, worked out on the whole register
         if (Array.isArray(r.items)) o.items = r.items.filter((l) => isObj(l) && l.investorId === id);
         if (Array.isArray(r.recipients)) o.recipients = r.recipients.filter((x) => x === id);
         return o;

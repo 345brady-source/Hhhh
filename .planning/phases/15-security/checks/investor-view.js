@@ -10,7 +10,9 @@
 //          state.viewer the investor, the text of every portal view's render() (tags removed, whitespace collapsed) is
 //          the same with NS.state.ws the whole workspace and with project(ws, { investorId }). The views are the routes
 //          portal.js registers (read from its text); 'investment' is rendered for each offering the investor holds and
-//          'subscribe' for each Raising offering, the others with no parameter.
+//          'subscribe' for each Raising offering, the others with no parameter. 'sign-in' is the page before anyone signs
+//          in: it reads the whole register (the demo's "Activate your account" names the first investor whose onboarding
+//          is not complete), so it is never rendered from a part and is listed, not compared (BEFORE_SIGN_IN).
 //   alone  for every sample investor's part: the values at the keys keysDeep finds that hold ids (id, investorId and
 //          any key ending in Id) include no other investor's id, compared as exact values; no string value anywhere in
 //          the part equals another investor's name, email, routing or account number (a value the investor's own record
@@ -30,6 +32,9 @@ const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const TODAY = '2026-12-01';
 const argv = process.argv.slice(2);
 const DROP = argv.indexOf('--drop') >= 0 ? String(argv[argv.indexOf('--drop') + 1] || '') : '';
+
+/** Views shown before anyone signs in: never rendered from an investor's part. */
+const BEFORE_SIGN_IN = ['sign-in'];
 
 let loaded = null;
 /** The portal in Node, the part's file and the server test helpers, loaded once for all cases. */
@@ -89,8 +94,8 @@ const personal = (inv) => {
 const parts = {
   async equal({ check }) {
     const { NS, ld, V } = await portal();
-    const views = portalViews();
-    check('portal.js registers views', views.length > 0, views.join(', '));
+    const views = portalViews().filter((n) => BEFORE_SIGN_IN.indexOf(n) < 0);
+    check('portal.js registers views', views.length > 0, `${views.join(', ')}; not compared (shown before sign-in): ${BEFORE_SIGN_IN.join(', ')}`);
     const unknown = views.filter((n) => !NS.views[n] || typeof NS.views[n].render !== 'function');
     check('every registered view has a render()', !unknown.length, unknown.join(', '));
     const S = NS.state;
@@ -144,7 +149,7 @@ const parts = {
       for (const inv of ws.investors) {
         const part = partOf(V, ws, { investorId: inv.id });
         n += 1;
-        check(`${ws.tenant.id} ${inv.id}: keysDeep reads the part`, H.keysDeep(part).length > 0, '');
+        if (!H.keysDeep(part).length) bad.push(`${ws.tenant.id} ${inv.id}: keysDeep finds no key`);
         const ids = new Set(idValues(part));
         const vals = new Set(strings(part));
         const mine = new Set(personal(inv));
