@@ -567,18 +567,21 @@ async function revoke({ check, S }) {
     }
     const link2 = mails.length === 2 ? linkIn(mails[0]) : '';
     check('New link emails a second, different link', !!link2 && link2 !== X.link, mails.length);
+    // The old link opened again from the email (a fresh page load).
+    await P.page.goto('about:blank');
     await P.page.goto(X.link);
     await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
     const old = await goneOnly(P.page);
     check(`the old link shows only '${GONE}' and a way out`, old.ok, old.text);
     await shot(P.page, 'phone-gone');
     if (!link2) return;
+    await P.page.goto('about:blank');
     await P.page.goto(link2);
     await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
     check('the new link opens the room', (await viewText(P.page)).includes(NDA_MARK), (await viewText(P.page)).slice(0, 200));
     await press(X.page, `[data-action="dr-end"][data-id="${X.pid}"]`);
     await until(X.page, (id) => /Ended /.test((document.querySelector(`.dr-pros[data-id="${id}"]`) || {}).innerText || ''), X.pid, 15000);
-    await P.page.goto(srv.base + '/');
+    await P.page.goto('about:blank');
     await P.page.goto(link2);
     await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
     const ended = await goneOnly(P.page);
