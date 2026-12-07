@@ -390,4 +390,322 @@ async function tracer({ check, S }) {
   }
 }
 
-Lib.runParts({ tracer }, { name: 'ROOM SERVER FLOW', unit: 'parts', flag: '--only', browser: true });
+/** The console's view of the room again (its menu, then the Data room page): the page merges at once when it opens. */
+async function reopen(page) {
+  await page.evaluate(() => (location.hash = 'console'));
+  await until(page, () => !!document.querySelector('.cs-main') && !document.querySelector('.dr'), null, 10000);
+  await page.evaluate(() => (location.hash = 'console-dataroom'));
+  await until(page, () => !!document.querySelector('.dr'), null, 10000);
+  if (await page.locator('[data-action="dr-room"]').count()) await press(page, '[data-action="dr-room"]');
+  await until(page, () => !!document.querySelector('.dr-room'), null, 10000);
+  await page.waitForTimeout(1500);
+}
+/** A room with one document and Prospect One invited through the console; resolves to { A, page, room, pid, link, doc }. */
+async function roomInvited(check, S, srv, F0, off, opts) {
+  const o = opts || {};
+  const A = await staffConsole(S, srv, F0);
+  const page = A.page;
+  check('Staff’s console opens the Data room page from the server', A.ok, await viewText(page));
+  if (!A.ok) return { A };
+  const room = await openRoom(page, off, o);
+  check('the room is opened on the server', !!room && /^rm_/.test(room.serverId), room || (await page.evaluate(() => ((document.querySelector('.dr .cs-error') || {}).textContent || '').trim())));
+  if (!room || !room.serverId) return { A };
+  await upload(page, 'Memorandum.pdf', await memo(off.name));
+  const before = outbox(srv, F0.up.workspace).filter((m) => m.kind === 'room_invite').length;
+  const pid = await invite(page, ONE, o.basis || null);
+  check('Prospect One is invited', !!pid);
+  const mails = outbox(srv, F0.up.workspace).filter((m) => m.kind === 'room_invite');
+  const link = mails.length > before ? linkIn(mails[0]) : '';
+  check('the server emailed a personal link (in its outbox)', !!link, mails.length);
+  return { A, page, room, pid, link };
+}
+/** The signature field tapped, the offered signature adopted, then Finish (as nda-esign.js signs). */
+async function signNda(page) {
+  const fid = await page.evaluate(() => {
+    const el = document.querySelector('.es-doc-sign .es-f-sig');
+    return el ? el.getAttribute('data-fid') : '';
+  });
+  if (!fid) throw new Error('no signature field on the room page');
+  await page.locator(`.es-doc-sign [data-fid="${fid}"]`).scrollIntoViewIfNeeded();
+  await page.locator(`.es-doc-sign [data-fid="${fid}"]`).tap();
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.getElementById('dlg').open)) {
+    await page.locator('[data-action="es-adopt"]').tap();
+    await until(page, () => !document.getElementById('dlg').open, null, 10000);
+  }
+  await page.locator('.es-finish').first().scrollIntoViewIfNeeded();
+  await page.locator('.es-finish').first().tap();
+}
+/** The phone's page text, and whether it shows only the one line and a way out. */
+const goneOnly = (page) =>
+  page.evaluate((gone) => {
+    const v = document.getElementById('view');
+    const text = (v.innerText || '').replace(/\s+/g, ' ').trim();
+    const out = Array.from(v.querySelectorAll('a.dr-out'));
+    const way = out.map((a) => (a.innerText || '').trim()).join(' ');
+    return { ok: !!document.querySelector('.dr-gone') && text.startsWith(gone) && text === `${gone} ${way}`.trim() && out.length === 1 && !!out[0].getAttribute('href'), text, docs: document.querySelectorAll('.dr-rdoc').length };
+  }, GONE);
+
+async function basis({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  try {
+    const F0 = await firm(S, srv, { ex0: 'Rule 506(b)', ex1: 'Rule 506(c)' });
+    const off = F0.offerings[0];
+    A = await staffConsole(S, srv, F0);
+    const page = A.page;
+    check('Staff’s console opens the Data room page from the server', A.ok, await viewText(page));
+    if (!A.ok) return;
+    const room = await openRoom(page, off);
+    check('a 506(b) room is opened on the server', !!room && /^rm_/.test(room.serverId), room);
+    if (!room || !room.serverId) return;
+    // The page's own check bypassed: the same call the page makes, without the basis.
+    const r = await page.evaluate(
+      async ({ sid, who }) => {
+        try {
+          await window.CVPortal.session.api('POST', `/v1/rooms/${encodeURIComponent(sid)}/prospects`, { name: who.name, email: who.email, portalUrl: `${location.origin}${location.pathname}` });
+          return { status: 200, error: '' };
+        } catch (e) {
+          return { status: e.status, error: e.message };
+        }
+      },
+      { sid: room.serverId, who: { name: 'Prospect Two', email: 'prospect.two@example.com' } }
+    );
+    check(`the server refuses a prospect without the basis: 422 '${S506B}'`, r.status === 422 && r.error === S506B, r);
+    const rec = await srv.call('GET', `/v1/rooms/${encodeURIComponent(room.serverId)}/record`, { cookie: F0.staff.cookie });
+    check('nothing is added on the server', rec.status === 200 && rec.body.prospects.length === 0 && !outbox(srv, F0.up.workspace).some((m) => m.kind === 'room_invite'), rec.body && rec.body.prospects.length);
+    const local = await page.evaluate((rid) => window.CVPortal.state.ws.rooms.find((x) => x.id === rid).prospects.length, room.id);
+    check('nothing is added in the console', local === 0, local);
+    // The page's own check: Invite stays disabled with its sentence while the basis is missing.
+    await press(page, '[data-action="dr-invite-form"]');
+    await page.fill('#dr-p-name', 'Prospect Two');
+    await page.fill('#dr-p-email', 'prospect.two@example.com');
+    await page.waitForTimeout(150);
+    const blocked = await page.evaluate(() => ({ disabled: document.querySelector('[data-action="dr-invite"]').disabled, why: (document.getElementById('dr-invite-why') || {}).textContent }));
+    check('the page keeps Invite disabled with the 506(b) sentence', blocked.disabled && blocked.why === S506B, blocked);
+    const text = await viewText(page);
+    check('the 506(b) room’s page offers no shared link', !(await page.locator('#dr-link').count()) && !/Shared link/.test(text), text.slice(0, 200));
+    const ol = await srv.call('POST', `/v1/rooms/${encodeURIComponent(room.serverId)}/open-link`, { cookie: F0.staff.cookie, body: { on: true, portalUrl: srv.base + '/' } });
+    check('the server refuses a shared link for the 506(b) room', ol.status === 422, ol.status);
+    check('no page error on the console', !A.errors.length, A.errors.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function esign({ check, S }) {
+  const srv = await servedPortal();
+  let X = {};
+  let P = null;
+  try {
+    const F0 = await firm(S, srv, { ex0: 'Rule 506(b)', ex1: 'Rule 506(c)', tpl: true });
+    const off = F0.offerings[1];
+    X = await roomInvited(check, S, srv, F0, off, { esign: 'tpl-nda-test' });
+    if (!X.link) return;
+    const nda = await X.page.evaluate((rid) => window.CVPortal.state.ws.rooms.find((x) => x.id === rid).nda, X.room.id);
+    check('the console’s room NDA is the e-sign template from its opening', nda.mode === 'esign' && nda.templateId === 'tpl-nda-test', nda);
+    P = await phone(S, srv, X.link);
+    const ph = P.page;
+    const start = await viewText(ph);
+    check("the phone says 'Review and sign the NDA' and lists no document", /Review and sign the NDA/.test(start) && !(await ph.locator('.dr-rdoc').count()), start.slice(0, 300));
+    if (await ph.locator('#dr-s-name').count()) await ph.fill('#dr-s-name', ONE.name);
+    await ph.locator('[data-action="dr-sign-start"]').tap();
+    const consent = await until(ph, () => !!document.querySelector('.dr-rv .es-consent'), null, 30000);
+    check('the consent screen comes first, inside the room page', consent && /Consent to electronic records and signatures/.test(await viewText(ph)), (await viewText(ph)).slice(0, 300));
+    if (!consent) return;
+    await shot(ph, 'phone-esign-consent');
+    await ph.setChecked('#es-consent-box', true);
+    await ph.locator('[data-action="es-consent"]').tap();
+    const pages = await until(ph, () => !!document.querySelector('.dr-rv .es-doc-sign .es-page img'), null, 30000);
+    check('the NDA is shown for signing', pages);
+    if (!pages) return;
+    await signNda(ph);
+    const docs = await until(ph, () => !!document.querySelector('.dr-rdoc'), null, 40000);
+    check('after Finish the documents are listed', docs, (await viewText(ph)).slice(0, 300));
+    if (!docs) return;
+    await shot(ph, 'phone-esign-signed');
+    const act = await srv.call('GET', `/v1/rooms/${encodeURIComponent(X.room.serverId)}/activity`, { cookie: F0.staff.cookie });
+    const assent = ((act.body && act.body.items) || []).filter((i) => i.kind === 'assent');
+    check('the server’s activity has the assent with mode esign (signed copy and certificate kept)', assent.length === 1 && assent[0].data.mode === 'esign' && !!assent[0].data.signed && !!assent[0].data.certificate, assent.map((a) => a.data && { mode: a.data.mode, signed: !!a.data.signed, certificate: !!a.data.certificate }));
+    await reopen(X.page);
+    const row = await rowText(X.page, X.pid);
+    check("the console’s row shows 'NDA signed <date>'", /NDA signed \w{3} \d{1,2}, \d{4}/.test(row), row);
+    await ph.locator('[data-action="dr-doc-open"]').first().tap();
+    const drawn = await until(ph, () => document.querySelectorAll('#dlg .doc-page').length === 2, null, 30000);
+    check('the document opens on the phone (two pages drawn)', drawn);
+    const kept = await storageOf(ph);
+    check('the phone’s storage keeps no NDA form or signed copy after signing', !kept.some((x) => x.includes('[file')), kept.filter((x) => x.includes('[file')).map((x) => x.slice(0, 80)));
+    check('no page error on the phone', !P.errors.length, P.errors.slice(0, 5));
+    check('no page error on the console', !X.A.errors.length, X.A.errors.slice(0, 5));
+  } finally {
+    if (P) await P.context.close().catch(() => {});
+    if (X.A) await X.A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function revoke({ check, S }) {
+  const srv = await servedPortal();
+  let X = {};
+  let P = null;
+  try {
+    const F0 = await firm(S, srv, { ex0: 'Rule 506(b)', ex1: 'Rule 506(c)' });
+    X = await roomInvited(check, S, srv, F0, F0.offerings[1]);
+    if (!X.link) return;
+    P = await phone(S, srv, X.link);
+    check('the first link opens the room', (await viewText(P.page)).includes(NDA_MARK));
+    const relink = `[data-action="dr-relink"][data-id="${X.pid}"]`;
+    check("the prospect's row offers 'New link'", (await X.page.locator(relink).count()) === 1);
+    if (!(await X.page.locator(relink).count())) return;
+    await press(X.page, relink);
+    await until(X.page, () => true, null, 100);
+    let mails = [];
+    for (let i = 0; i < 40 && mails.length < 2; i++) {
+      mails = outbox(srv, F0.up.workspace).filter((m) => m.kind === 'room_invite');
+      await X.page.waitForTimeout(200);
+    }
+    const link2 = mails.length === 2 ? linkIn(mails[0]) : '';
+    check('New link emails a second, different link', !!link2 && link2 !== X.link, mails.length);
+    await P.page.goto(X.link);
+    await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
+    const old = await goneOnly(P.page);
+    check(`the old link shows only '${GONE}' and a way out`, old.ok, old.text);
+    await shot(P.page, 'phone-gone');
+    if (!link2) return;
+    await P.page.goto(link2);
+    await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
+    check('the new link opens the room', (await viewText(P.page)).includes(NDA_MARK), (await viewText(P.page)).slice(0, 200));
+    await press(X.page, `[data-action="dr-end"][data-id="${X.pid}"]`);
+    await until(X.page, (id) => /Ended /.test((document.querySelector(`.dr-pros[data-id="${id}"]`) || {}).innerText || ''), X.pid, 15000);
+    await P.page.goto(srv.base + '/');
+    await P.page.goto(link2);
+    await until(P.page, () => !!document.querySelector('.dr-gone, .dr-rv h1'), null, 15000);
+    const ended = await goneOnly(P.page);
+    check(`after End access the new link shows only '${GONE}' and a way out`, ended.ok, ended.text);
+    check('no page error on the phone', !P.errors.length, P.errors.slice(0, 5));
+    check('no page error on the console', !X.A.errors.length, X.A.errors.slice(0, 5));
+  } finally {
+    if (P) await P.context.close().catch(() => {});
+    if (X.A) await X.A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function hidden({ check, S }) {
+  const srv = await servedPortal();
+  let X = {};
+  let P = null;
+  try {
+    const F0 = await firm(S, srv, { ex0: 'Rule 506(b)', ex1: 'Rule 506(c)' });
+    X = await roomInvited(check, S, srv, F0, F0.offerings[1]);
+    if (!X.link) return;
+    P = await phone(S, srv, X.link);
+    const ok = await agreeOnPhone(P.page, ONE.name);
+    check('the phone lists the document after agreeing', ok);
+    if (!ok) return;
+    const docId = await P.page.evaluate(() => document.querySelector('.dr-rdoc').getAttribute('data-id'));
+    const token = X.link.split('#room-')[1];
+    const get = (p) => P.page.evaluate(async ({ p, token }) => (await fetch(p, { headers: { 'X-Room-Token': token } })).status, { p, token });
+    check('the document’s address answers 200 before it is hidden', (await get(`/v1/room/documents/${encodeURIComponent(docId)}`)) === 200);
+    const lid = await X.page.evaluate((rid) => window.CVPortal.state.ws.rooms.find((x) => x.id === rid).docs[0].id, X.room.id);
+    await press(X.page, `[data-action="dr-hide-ask"][data-id="${lid}"]`);
+    await X.page.fill('#dr-hide-why', 'Superseded by a newer version');
+    await press(X.page, `[data-action="dr-hide"][data-id="${lid}"]`);
+    const kept = await until(X.page, (id) => /Hidden \w{3} \d{1,2}, \d{4} by .+/.test((document.querySelector(`.dr-doc[data-id="${id}"]`) || {}).innerText || ''), lid, 15000);
+    check("the console keeps the row with 'Hidden <date> by <name>'", kept, await X.page.evaluate((id) => (document.querySelector(`.dr-doc[data-id="${id}"]`) || {}).innerText, lid));
+    const info = await P.page.evaluate(async (token) => (await fetch('/v1/room', { headers: { 'X-Room-Token': token } })).json(), token);
+    check('the phone’s next GET /v1/room no longer lists the document', Array.isArray(info.documents) && !info.documents.some((d) => d.id === docId), info.documents);
+    check('the document’s old address answers 404', (await get(`/v1/room/documents/${encodeURIComponent(docId)}`)) === 404);
+    await P.page.reload();
+    await until(P.page, () => !!document.querySelector('.dr-rv h1'), null, 15000);
+    await P.page.waitForTimeout(500);
+    check('the phone’s page lists no document', !(await P.page.locator('.dr-rdoc').count()), (await viewText(P.page)).slice(0, 300));
+    check('no page error on the phone', !P.errors.length, P.errors.slice(0, 5));
+    check('no page error on the console', !X.A.errors.length, X.A.errors.slice(0, 5));
+  } finally {
+    if (P) await P.context.close().catch(() => {});
+    if (X.A) await X.A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+/* ---------- noserver: the preview's room notices, rendered and logged as simulated ---------- */
+async function noserver({ check, S }) {
+  const T = require('./lib14.js');
+  const { A, fr } = await T.framed(S, 'desktop');
+  try {
+    await T.proveRefused(check, A, fr);
+    await T.sample(fr, { role: 'admin' });
+    await fr.waitForFunction(() => !!(window.CVPortal.inbox && window.CVPortal.inbox.ready), null, { timeout: 20000 });
+    await fr.evaluate(() => window.CVPortal.inbox.ready);
+    await fr.waitForFunction(() => !!(window.CVPortal.views['console-dataroom'] && window.CVPortal.dataroom), null, { timeout: 20000 });
+    const off = await T.ws(
+      fr,
+      (w) => {
+        const o = w.offerings[0];
+        o.structure = Object.assign({}, o.structure || {}, { exemption: 'Rule 506(b)' });
+        o.status = 'Raising';
+        w.mailLog = [];
+        return { id: o.id, name: o.name };
+      },
+      null
+    );
+    const firmName = await fr.evaluate(() => window.CVPortal.state.ws.tenant.name);
+    await T.go(fr, 'console-dataroom', '.dr');
+    await T.press(fr, `[data-action="dr-open-form"][data-id="${off.id}"]`);
+    await fr.waitForSelector('#dr-nda-text', { timeout: 10000 });
+    await T.press(fr, '[data-action="dr-open"]');
+    await fr.waitForSelector('.dr-room', { timeout: 10000 });
+    await fr.locator('#dr-upload').setInputFiles({ name: 'Memorandum.pdf', mimeType: 'application/pdf', buffer: await memo(off.name) });
+    await fr.waitForSelector('.dr-doc', { timeout: 20000 });
+    await T.press(fr, '[data-action="dr-invite-form"]');
+    await fr.fill('#dr-p-name', ONE.name);
+    await fr.fill('#dr-p-email', ONE.email);
+    await fr.selectOption('#dr-p-how', KNOWN.how);
+    await fr.fill('#dr-p-since', KNOWN.since);
+    await fr.setChecked('#dr-p-enough', true);
+    await fr.waitForTimeout(150);
+    await T.press(fr, '[data-action="dr-invite"]');
+    await fr.waitForSelector('.dr-pros', { timeout: 10000 });
+    const seen = [];
+    /** The toast after a step ends '(simulated in this demo)', and 'See the email' shows the message rendered. */
+    async function notice(tag, subject) {
+      const t = await toastsOf(fr);
+      check(`${tag}: a toast ends '(simulated in this demo)'`, t.some((x) => /\(simulated in this demo\)$/.test(x)), t);
+      const see = fr.locator('[data-action="dr-see-mail"]').last();
+      check(`${tag}: 'See the email' is offered`, (await see.count()) === 1 && (await see.innerText()).trim() === 'See the email');
+      if (!(await see.count())) return;
+      await see.click();
+      const open = await until(fr, () => !!document.getElementById('dlg').open, null, 8000);
+      const text = open ? await fr.evaluate(() => document.getElementById('dlg').innerText.replace(/\s+/g, ' ')) : '';
+      check(`${tag}: the email is shown rendered, subject '${subject}'`, open && text.includes(subject) && !!(await fr.locator('#dlg .eml-frame').count()), text.slice(0, 240));
+      seen.push(text);
+      await fr.evaluate(() => document.getElementById('dlg').close());
+      await fr.waitForTimeout(200);
+    }
+    await notice('invite', `${firmName}: documents for ${off.name}`);
+    const pid = await fr.evaluate(() => window.CVPortal.state.ws.rooms[0].prospects[0].id);
+    await T.press(fr, `[data-action="dr-as"][data-id="${pid}"]`);
+    await fr.waitForSelector('.dr-rv', { timeout: 10000 });
+    await fr.fill('#dr-a-name', ONE.name);
+    await fr.setChecked('#dr-a-tick', true);
+    await T.press(fr, '[data-action="dr-agree"]');
+    await fr.waitForSelector('.dr-rdoc', { timeout: 10000 });
+    await notice('agree', `${firmName}: ${ONE.name} agreed to the NDA`);
+    await fr.fill('#dr-i-amt', '250,000');
+    await T.press(fr, '[data-action="dr-ind-save"]');
+    await fr.waitForTimeout(300);
+    await notice('indicate', `${firmName}: ${ONE.name} updated their indication of interest`);
+    const log = await fr.evaluate(() => (window.CVPortal.state.ws.mailLog || []).map((e) => ({ kind: e.kind, status: e.status, to: e.to, text: e.text, subject: e.subject })));
+    check('NS.emails’s log holds the three entries, each simulated', log.length === 3 && log.map((e) => e.kind).join(',') === 'room_invite,room_activity,room_activity' && log.every((e) => e.status === 'simulated'), log.map((e) => [e.kind, e.status]));
+    const act = log.filter((e) => e.kind === 'room_activity');
+    check('no amount in the room_activity entries', act.length === 2 && act.every((e) => !/250,000|\$/.test(`${e.subject}\n${e.text}`)), act.map((e) => e.subject));
+    check('no amount in the firm’s emails as shown', seen.slice(1).every((x) => !/250,000/.test(x)));
+    await T.quiet(check, A, fr);
+  } finally {
+    await A.context.close().catch(() => {});
+  }
+}
+
+Lib.runParts({ tracer, basis, esign, revoke, hidden, noserver }, { name: 'ROOM SERVER FLOW', unit: 'parts', flag: '--only', browser: true });
