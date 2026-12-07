@@ -20,13 +20,13 @@
   const W = () => NS.state.ws;
   const CK = () => NS.consoleKit;
 
-  const HEAD_LINE = 'Share an offering’s documents with prospects under an NDA, see who read them, and collect indications of interest.';
+  const HEAD_LINE = "Share an offering's documents with prospects under an NDA, see who read them, and collect indications of interest.";
   const NO_SERVER = 'The data room is kept in this browser only. With your server connected, prospects open it on their own devices.';
   const SHOTS = 'Viewing in the page does not stop screenshots or photos; the watermark shows whose copy it was.';
   const S506B = 'Record how you know this person before inviting them (Rule 506(b)).';
   const LATE = 'A relationship that began with this offering is not pre-existing.';
   const LINK_LINE = 'Anyone with this link can ask for access with their name and email.';
-  const BASIS_TICK = 'I know enough about this person’s finances and investing experience to judge whether this offering suits them';
+  const BASIS_TICK = "I know enough about this person's finances and investing experience to judge whether this offering suits them";
   const IND_LEGEND = 'This is not an offer to sell or a commitment to buy. No money is requested or accepted. You can change or withdraw this at any time.';
   const TBC = '<span class="dr-tbc">To be confirmed</span>';
   const GONE = 'This page is not available.';
@@ -463,7 +463,7 @@
       const r = D.addProspect(W(), room.id, { name: f.name, email: f.email, basis, by: actor() });
       Object.assign(st, { inviteOpen: false, inv: null, notice: r.warning ? `${r.prospect.name} is invited. ${r.warning}` : '' });
       NS.app.save(true);
-      U.toast(`Invitation email to ${r.prospect.name} with a personal link (simulated in this demo).`);
+      U.toast(`Invitation email to ${r.prospect.name} with a personal link (simulated in this demo)`);
       draw();
     } catch (e) {
       f.error = errText(e);
@@ -613,7 +613,7 @@
       D.agree(W(), x.room.id, x.p.id, { name: (document.getElementById('dr-a-name') || {}).value || '', ticked: !!(document.getElementById('dr-a-tick') || {}).checked, agent: navigator.userAgent });
       st.error = '';
       NS.app.save(true);
-      U.toast(`Confirmation email to ${x.p.email} with a copy of the agreement (simulated in this demo).`);
+      U.toast(`Confirmation email to ${x.p.email} with a copy of the agreement (simulated in this demo)`);
     } catch (e) {
       st.error = errText(e);
     }
@@ -721,7 +721,7 @@
       D.indicate(W(), x.room.id, x.p.id, o);
       st.indError = '';
       NS.app.save(true);
-      U.toast(kind === 'withdrawn' ? `Email to ${W().tenant.name} that you withdrew your indication (simulated in this demo).` : `Email to ${W().tenant.name} with your indication (simulated in this demo).`);
+      U.toast(kind === 'withdrawn' ? `Email to ${W().tenant.name} that you withdrew your indication (simulated in this demo)` : `Email to ${W().tenant.name} with your indication (simulated in this demo)`);
     } catch (e) {
       st.indError = errText(e);
     }

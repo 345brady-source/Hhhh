@@ -406,7 +406,7 @@ const parts = {
       await T.go(fr, `console-offering-${off.id}`, '.cs-main');
       const offr = await fr.evaluate(() => {
         const head = document.querySelector('#view .cs-head p');
-        const panel = Array.from(document.querySelectorAll('#view .cs-panel')).find((p) => /506\(b\)/.test((p.querySelector('h2') || {}).textContent || ''));
+        const panel = Array.from(document.querySelectorAll('#view .cs-panel')).find((p) => !!p.querySelector('.cs-elig-count'));
         return `${head ? head.innerText : ''} | ${panel ? panel.innerText : ''}`;
       });
       return { raised, inv, offr };
@@ -456,7 +456,7 @@ const parts = {
     const now = await look();
     check("the Overview's capital raised is the same text as before the room", now.raised === was.raised && !!was.raised, { was: was.raised, now: now.raised });
     check("the Investors page's count is the same text as before the room", now.inv === was.inv, { was: was.inv, now: now.inv });
-    check("the offering's head and 506(b) panel are the same text as before the room", now.offr === was.offr && /506\(b\)/.test(was.offr), { was: was.offr, now: now.offr });
+    check("the offering's head and 506(b) panel are the same text as before the room", now.offr === was.offr && /Non-accredited purchasers: \d+ of \d+/.test(was.offr), { was: was.offr, now: now.offr });
     await T.quiet(check, A, fr);
     await A.context.close();
   },
