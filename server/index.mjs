@@ -59,7 +59,7 @@
  */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { readRaw, parseJson, send, cors, header } from './lib/http.mjs';
+import { readRaw, parseJson, send, cors, header, SECURITY_HEADERS } from './lib/http.mjs';
 import { openStore } from './lib/store.mjs';
 import { id, safeEqual } from './lib/crypto.mjs';
 import { STATUSES } from './lib/statuses.mjs';
@@ -151,8 +151,19 @@ function cleanEvidence(list) {
   });
 }
 
-/** The client's address: the first X-Forwarded-For entry behind a trusted proxy (TRUST_PROXY=1), else the socket's. */
-const clientOf = (req, env) => (env.TRUST_PROXY === '1' ? String(header(req.headers, 'x-forwarded-for') || '').split(',')[0].trim() : '') || req.socket.remoteAddress || 'unknown';
+/**
+ * The client's address (W-05). TRUST_PROXY unset or '0': the socket's. 'N' (1-5): the N-th X-Forwarded-For entry from the
+ * right, the one the N-th trusted proxy added (a client can type any entries to the left of it); the socket's address when
+ * the header has fewer entries.
+ */
+function clientOf(req, env) {
+  const n = /^[1-5]$/.test(String(env.TRUST_PROXY || '').trim()) ? Number(String(env.TRUST_PROXY).trim()) : 0;
+  if (n) {
+    const list = String(header(req.headers, 'x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (list.length >= n) return list[list.length - n];
+  }
+  return req.socket.remoteAddress || 'unknown';
+}
 
 /** A small per-client limit on the calls that can cost money or create records. */
 function rateLimiter(env) {
@@ -898,6 +909,9 @@ export function createServer(opts = {}) {
   async function route(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname;
+    // Every answer, including those written with writeHead, carries the security headers (W-07); HSTS when PUBLIC_URL is https.
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+    if (/^https:/i.test(publicUrl)) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     // This server's own pages (the sandbox stand-in and the pages it hosts for provider flows) post their forms back to
     // themselves. Browsers send this server's own origin with those posts, or "null" (these pages are served with
     // Referrer-Policy: no-referrer), never the portal's, so PORTAL_ORIGIN would refuse them. Those routes take no token and

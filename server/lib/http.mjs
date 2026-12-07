@@ -43,9 +43,30 @@ export function parseJson(raw) {
   }
 }
 
+/** Headers every answer carries (W-07), unless the caller set its own value. */
+export const SECURITY_HEADERS = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cross-Origin-Resource-Policy': 'same-site' };
+/** The policy of a JSON or plain-text answer: nothing in it may run or be framed. */
+export const DATA_POLICY = "default-src 'none'; frame-ancestors 'none'";
+
+/** Merge header objects with names compared case-insensitively; a later object wins. */
+function mergeHeaders(...objs) {
+  const out = {};
+  const names = {};
+  for (const o of objs) for (const [k, v] of Object.entries(o || {})) {
+    const low = k.toLowerCase();
+    if (names[low] && names[low] !== k) delete out[names[low]];
+    names[low] = k;
+    out[k] = v;
+  }
+  return out;
+}
+
 export function send(res, status, body, headers = {}) {
   const data = typeof body === 'string' ? body : JSON.stringify(body);
-  res.writeHead(status, Object.assign({ 'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store' }, headers));
+  const h = mergeHeaders({ 'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json', 'Cache-Control': 'no-store' }, SECURITY_HEADERS, headers);
+  const get = (name) => Object.keys(h).find((k) => k.toLowerCase() === name);
+  if (/^(application\/json|text\/plain)\b/i.test(String(h[get('content-type')] || '')) && !get('content-security-policy')) h['Content-Security-Policy'] = DATA_POLICY;
+  res.writeHead(status, h);
   res.end(data);
 }
 
