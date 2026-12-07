@@ -621,6 +621,149 @@ async function formsPart(check, S, size, ed) {
   }
 }
 
+/* ---------- pages (Task 3) ---------- */
+function measurePage() {
+  const vis = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const SEL = '.cs-panel, .panel, .sec, .sheet';
+  const all = Array.from(document.querySelectorAll('#main :is(' + SEL + ')')).filter(vis);
+  const name = (el) => el.tagName.toLowerCase() + '.' + String(el.className).split(/\s+/).join('.') + ' "' + String((el.querySelector('h2, h3') || {}).textContent || '').trim().slice(0, 30) + '"';
+  const nested = [];
+  const top = [];
+  all.forEach((el) => (el.parentElement.closest(SEL) && el.parentElement.closest('#main') ? nested : top).push(el));
+  const sides = (s) => ['top', 'right', 'bottom', 'left'].map((k) => ({ k, w: s.getPropertyValue(`border-${k}-width`), st: s.getPropertyValue(`border-${k}-style`) }));
+  const badNested = nested
+    .map((el) => {
+      const s = getComputedStyle(el);
+      const sd = sides(s).filter((x) => x.k !== 'top' && x.st !== 'none' && x.w !== '0px');
+      return sd.length || (s.boxShadow && s.boxShadow !== 'none') ? { el: name(el), sides: sd, shadow: s.boxShadow } : null;
+    })
+    .filter(Boolean);
+  const badTop = top
+    .map((el) => {
+      const s = getComputedStyle(el);
+      const ok = sides(s).every((x) => x.w === '1px' && x.st !== 'none') && parseFloat(s.borderTopLeftRadius) > 0 && s.boxShadow && s.boxShadow !== 'none';
+      return ok ? null : { el: name(el), sides: sides(s), radius: s.borderTopLeftRadius, shadow: s.boxShadow };
+    })
+    .filter(Boolean);
+  const pin = getComputedStyle(document.documentElement).getPropertyValue('--cs-nav-pin').trim();
+  const bars = Array.from(document.querySelectorAll('#main .tx-bar, #main .fl-bar, #main .bk-bar')).filter(vis).map((b) => ({ cls: b.className, pos: getComputedStyle(b).position, top: getComputedStyle(b).top }));
+  return { top: top.length, nested: nested.length, badNested, badTop, sw: document.documentElement.scrollWidth, w: innerWidth, pin, bars };
+}
+const SHOT_PAGES = { books: 'accounting', taxdocs: 'tax-documents', filings: 'filings' };
+async function pagesPart(check, S, size, ed) {
+  const tag = `pages ${ed.name} ${size}`;
+  const { A, fr } = await openAs(S, size, ed);
+  try {
+    await go(fr, 'console');
+    const menu = await fr.evaluate(() => Array.from(document.querySelectorAll('.cs > .cs-nav nav a')).map((a) => a.getAttribute('href').slice(1)));
+    const off = await fr.evaluate(() => window.CVPortal.state.ws.offerings[0].id);
+    const routes = menu.concat([`console-offering-${off}`]).concat(ed.name === 'managed' ? ['console-new-client'] : []);
+    check(`${tag}: the menu lists its pages (${menu.length})`, menu.length >= 10, menu);
+    let barsSeen = 0;
+    for (const r of routes) {
+      await go(fr, r);
+      const nm = ROUTE_NAME(r);
+      if (ed.name === 'diy' && SHOT_PAGES[nm]) await shots(A, fr, `${ed.name}-${SHOT_PAGES[nm]}-${size}`);
+      await saveDom(fr, `${ed.name}-${nm}-${size === 'phone' ? '390' : '1280'}`);
+      const views = [{ at: `${tag} ${nm}`, m: await fr.evaluate(measurePage) }];
+      if (r === 'console-taxdocs') {
+        const sub = await fr.evaluate(() => (document.querySelector('#main a[href^="#console-taxdocs-"]') || { getAttribute: () => '' }).getAttribute('href').slice(1));
+        if (sub) {
+          await go(fr, sub);
+          views.push({ at: `${tag} ${nm} (a tax document view)`, m: await fr.evaluate(measurePage) });
+        }
+      }
+      for (const { at, m } of views) {
+        check(`${at}: no panel inside a panel draws a box (${m.nested} nested)`, m.badNested.length === 0, m.badNested.slice(0, 3));
+        check(`${at}: every top-level panel (${m.top}) is complete (four 1px borders, radius, shadow)`, m.badTop.length === 0, m.badTop.slice(0, 3));
+        check(`${at}: the document is no wider than the window (${m.sw} of ${m.w})`, m.sw <= m.w, m.sw);
+        if (size === 'phone')
+          for (const b of m.bars) {
+            barsSeen++;
+            check(`${at}: the page's sticky bar (${b.cls}) stops under the pinned menu (top ${b.top}, --cs-nav-pin ${m.pin})`, b.pos === 'sticky' && Math.abs(parseFloat(b.top) - parseFloat(m.pin)) < 0.6 && parseFloat(m.pin) > 0, b);
+          }
+      }
+    }
+    if (size === 'phone' && ed.name === 'diy') check(`${tag}: sticky page bars were measured (${barsSeen})`, barsSeen >= 1, barsSeen);
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+}
+
+/* ---------- studio (Task 3) ---------- */
+function measureStudio() {
+  const squash = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+  };
+  const pv = document.querySelector('#tb-preview .pv');
+  const head = pv && pv.querySelector('.pv-head');
+  const logo = head && head.querySelector('.pt-logo');
+  const nav = head && head.querySelector('.pv-nav');
+  const card = pv && pv.querySelector('.pv-card');
+  const hold = pv && pv.querySelector('.hold-bar');
+  const ns = nav ? getComputedStyle(nav) : null;
+  const cs = card ? getComputedStyle(card) : null;
+  const words = {
+    labels: Array.from(document.querySelectorAll('#main .cs-field > span:first-child, #main .cs-field > legend, #main label')).map((l) => squash(l.textContent)),
+    options: Array.from(document.querySelectorAll('#main option')).map((o) => squash(o.textContent)),
+    report: Array.from(document.querySelectorAll('#tb-report li')).map((l) => squash(l.textContent)),
+    controls: Array.from(document.querySelectorAll('#main button, #main input, #main select, #main textarea, #main a[href]')).length,
+    heads: Array.from(document.querySelectorAll('#main h1, #main h2, #main h3')).map((x) => squash(x.textContent))
+  };
+  return {
+    head: box(head),
+    logo: box(logo),
+    nav: box(nav),
+    navBottom: ns ? `${ns.borderBottomWidth} ${ns.borderBottomStyle} ${ns.borderBottomColor}` : '',
+    card: cs ? { sides: ['top', 'right', 'bottom', 'left'].map((k) => `${cs.getPropertyValue(`border-${k}-width`)} ${cs.getPropertyValue(`border-${k}-style`)}`), radius: cs.borderTopLeftRadius, shadow: cs.boxShadow } : null,
+    hold: hold ? Math.round(hold.getBoundingClientRect().height * 10) / 10 : null,
+    words,
+    sw: document.documentElement.scrollWidth
+  };
+}
+async function studioPart(check, S, size) {
+  const ed = EDITIONS[0];
+  const tag = `studio ${size}`;
+  let baseWords = null;
+  {
+    const { A, fr } = await openAs(S, size, ed, await base());
+    try {
+      await go(fr, 'console-brand');
+      baseWords = (await fr.evaluate(measureStudio)).words;
+    } finally {
+      await A.context.close();
+    }
+  }
+  const { A, fr } = await openAs(S, size, ed);
+  try {
+    await go(fr, 'console-brand');
+    const want = await tokens(fr, COLORS);
+    const m = await fr.evaluate(measureStudio);
+    await shots(A, fr, `diy-portal-and-brand-${size}`);
+    await saveDom(fr, `diy-brand-studio-${size === 'phone' ? '390' : '1280'}`);
+    check(`${tag}: the preview has its masthead, lockup, tab row, panel and hold rule`, !!(m.head && m.logo && m.nav && m.card && m.hold !== null), m);
+    if (m.head && m.logo && m.nav) {
+      const mid = (b) => b.l + b.w / 2;
+      check(`${tag}: the firm's lockup is centred in the masthead (${Math.round(mid(m.logo))} vs ${Math.round(mid(m.head))})`, Math.abs(mid(m.logo) - mid(m.head)) < 2, { logo: m.logo, head: m.head });
+      check(`${tag}: the tab row is under the lockup`, m.nav.t >= m.logo.b - 0.5, { logo: m.logo, nav: m.nav });
+      check(`${tag}: the tab row closes on a 3px double ink rule (${m.navBottom})`, m.navBottom === `3px double ${want['--color-ink']}`, m.navBottom);
+    }
+    if (m.card) check(`${tag}: the preview's panel is complete (1px borders, radius, shadow)`, m.card.sides.every((x) => /^1px (solid|dotted)/.test(x)) && parseFloat(m.card.radius) > 0 && m.card.shadow !== 'none', m.card);
+    check(`${tag}: the hold rule is 4px (${m.hold})`, m.hold !== null && Math.abs(m.hold - 4) < 0.05, m.hold);
+    for (const k of Object.keys(m.words)) check(`${tag}: ${k} equal the base tree's`, JSON.stringify(m.words[k]) === JSON.stringify(baseWords[k]), { now: JSON.stringify(m.words[k]).slice(0, 300), base: JSON.stringify(baseWords[k]).slice(0, 300) });
+    if (size === 'phone') check(`${tag}: the document is 390px wide`, m.sw === 390, m.sw);
+    check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+    check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
+  } finally {
+    await A.context.close();
+  }
+}
+
 const parts = {
   async overview({ check, S }) {
     for (const ed of EDITIONS) for (const size of SIZES) await overviewPart(check, S, size, ed);
@@ -630,6 +773,12 @@ const parts = {
   },
   async forms({ check, S }) {
     for (const ed of EDITIONS) for (const size of SIZES) await formsPart(check, S, size, ed);
+  },
+  async pages({ check, S }) {
+    for (const ed of EDITIONS) for (const size of SIZES) await pagesPart(check, S, size, ed);
+  },
+  async studio({ check, S }) {
+    for (const size of SIZES) await studioPart(check, S, size);
   }
 };
 
