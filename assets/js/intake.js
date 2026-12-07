@@ -1310,7 +1310,7 @@ investorTerms: 6 to 12 key terms an investor would want on their investment page
     entry.ended = Date.now();
     // The screen follows only where it shows this reading, so a sponsor typing elsewhere is never interrupted.
     const at = typeof location !== 'undefined' ? location.hash : '';
-    if (NS.app && (at === '#console-intake' || at === '#console-offering-' + o.id)) NS.app.render();
+    if (NS.app && (at === '#console-intake' || at === '#console-offerings' || at === '#console-offering-' + o.id)) NS.app.render();
   }
   /**
    * Prepare the offering's subscription agreement from its documents (esign.js places the fields at the PDF's signature

@@ -59,7 +59,7 @@
  */
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
-import { readRaw, parseJson, send, cors, header } from './lib/http.mjs';
+import { readRaw, parseJson, send, cors, header, SECURITY_HEADERS } from './lib/http.mjs';
 import { openStore } from './lib/store.mjs';
 import { id, safeEqual } from './lib/crypto.mjs';
 import { STATUSES } from './lib/statuses.mjs';
@@ -151,12 +151,24 @@ function cleanEvidence(list) {
   });
 }
 
-/** The client's address: the first X-Forwarded-For entry behind a trusted proxy (TRUST_PROXY=1), else the socket's. */
-const clientOf = (req, env) => (env.TRUST_PROXY === '1' ? String(header(req.headers, 'x-forwarded-for') || '').split(',')[0].trim() : '') || req.socket.remoteAddress || 'unknown';
+/**
+ * The client's address (W-05). TRUST_PROXY unset or '0': the socket's. 'N' (1-5): the N-th X-Forwarded-For entry from the
+ * right, the one the N-th trusted proxy added (a client can type any entries to the left of it); the socket's address when
+ * the header has fewer entries.
+ */
+function clientOf(req, env) {
+  const n = /^[1-5]$/.test(String(env.TRUST_PROXY || '').trim()) ? Number(String(env.TRUST_PROXY).trim()) : 0;
+  if (n) {
+    const list = String(header(req.headers, 'x-forwarded-for') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (list.length >= n) return list[list.length - n];
+  }
+  return req.socket.remoteAddress || 'unknown';
+}
 
 /** A small per-client limit on the calls that can cost money or create records. */
 function rateLimiter(env) {
   const max = Number(env.RATE_LIMIT_PER_MIN === undefined ? 60 : env.RATE_LIMIT_PER_MIN);
+  const keys = Math.max(1, Number(env.RATE_LIMIT_KEYS) || 10000);
   const hits = new Map();
   return (req) => {
     if (!max) return false;
@@ -164,8 +176,10 @@ function rateLimiter(env) {
     const now = Date.now();
     const h = hits.get(who);
     if (!h || now > h.reset) {
+      // W-06: a new or renewed address goes to the end; past RATE_LIMIT_KEYS the oldest is evicted, never all of them.
+      hits.delete(who);
       hits.set(who, { count: 1, reset: now + 60000 });
-      if (hits.size > 10000) hits.clear();
+      while (hits.size > keys) hits.delete(hits.keys().next().value);
       return false;
     }
     h.count += 1;
@@ -179,6 +193,8 @@ function donePage(rec, message) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Done</title></head><body style="font:16px/1.5 system-ui,sans-serif;margin:0;padding:32px 16px;background:#f6f6f6;color:#1b1b1b"><main style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px"><h1 style="font-size:22px;margin-top:0">${esc(message || 'Thank you')}</h1>${back}</main></body></html>`;
 }
 const HTML = { 'Content-Type': 'text/html; charset=utf-8', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' };
+/** The server's own simple pages (the sandbox page and its done page): inline styles and a form to itself, nothing else (W-07). */
+const OWN_PAGE = Object.assign({}, HTML, { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" });
 
 export function createServer(opts = {}) {
   const env = opts.env || process.env;
@@ -187,6 +203,15 @@ export function createServer(opts = {}) {
   const PROVIDERS = opts.providers || PROVIDERS_DEFAULT;
   const publicUrl = String(env.PUBLIC_URL || `http://localhost:${env.PORT || 8787}`).replace(/\/+$/, '');
   const origins = String(env.PORTAL_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+  // CORS (W-04): '*' is never answered; with nothing else listed only this server's own origin is.
+  const wildcardOrigin = origins.includes('*');
+  const ownOrigin = (() => {
+    try {
+      return new URL(publicUrl).origin;
+    } catch {
+      return '';
+    }
+  })();
   const limited = rateLimiter(env);
   const now = opts.now || (() => Date.now());
   const intake = opts.intake || createIntake({ env, fetch: opts.fetch });
@@ -898,13 +923,16 @@ export function createServer(opts = {}) {
   async function route(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const path = url.pathname;
+    // Every answer, including those written with writeHead, carries the security headers (W-07); HSTS when PUBLIC_URL is https.
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+    if (/^https:/i.test(publicUrl)) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     // This server's own pages (the sandbox stand-in and the pages it hosts for provider flows) post their forms back to
     // themselves. Browsers send this server's own origin with those posts, or "null" (these pages are served with
     // Referrer-Policy: no-referrer), never the portal's, so PORTAL_ORIGIN would refuse them. Those routes take no token and
     // are reached only through unguessable check ids (a client without a browser can simply leave Origin out), so the Origin
     // check adds nothing there and is skipped; every other route, the API included, still answers PORTAL_ORIGIN only.
     const ownPage = /^\/(sandbox|hosted|billing)\//.test(path);
-    if (!ownPage && !cors(req, res, env.PORTAL_ORIGIN)) return send(res, 403, { error: 'Origin not allowed' });
+    if (!ownPage && !cors(req, res, env.PORTAL_ORIGIN, ownOrigin)) return send(res, 403, { error: 'Origin not allowed' });
     if (req.method === 'OPTIONS') return send(res, 204, '');
     // The portal's own pages (SERVE_PORTAL=1): a fixed list made at start-up, before any API route (lib/pages.mjs, C-07).
     if (pages.has(req.method, path) && pages.serve(req, res, path)) return;
@@ -913,7 +941,7 @@ export function createServer(opts = {}) {
       return t.status === 200 ? send(res, 200, t.body, { 'Content-Type': t.type, 'X-Content-Type-Options': 'nosniff' }) : send(res, 404, { error: 'Not found' });
     }
 
-    if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, providers: configured(env, PROVIDERS), reader: await readerOn(), warnings: pages.health().warnings });
+    if (req.method === 'GET' && path === '/health') return send(res, 200, { ok: true, providers: configured(env, PROVIDERS), reader: await readerOn(), warnings: pages.health().warnings.concat(wildcardOrigin ? ['PORTAL_ORIGIN "*" is not allowed; list the origins of the portal pages.'] : []) });
     // Sign-in (lib/auth.mjs): before every token dispatch, so an invitation token sent to POST /v1/invite/login reaches it.
     if (path.startsWith('/v1/auth/') || (req.method === 'POST' && path === '/v1/invite/login')) return signin.handle(req, res, path);
 
@@ -1018,9 +1046,9 @@ export function createServer(opts = {}) {
         if (!allowed.includes(outcome)) return send(res, 400, 'Unknown outcome');
         const extra = rec.kind === 'accreditation' && outcome === 'verified' ? { expiresAt: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10) } : {};
         apply('verifications', rec, Object.assign({ status: outcome, method: form.get('method') || '' }, extra));
-        return send(res, 200, donePage(rec, 'Done'), HTML);
+        return send(res, 200, donePage(rec, 'Done'), OWN_PAGE);
       }
-      return send(res, 200, PROVIDERS.sandbox.page(rec), HTML);
+      return send(res, 200, PROVIDERS.sandbox.page(rec), OWN_PAGE);
     }
     if (path.startsWith('/billing/')) return req.method === 'POST' && limited(req) ? send(res, 429, { error: 'Too many requests' }) : billing.handle(req, res, url, null); // the hosted card page (lib/billing.mjs); no token reaches it
 
@@ -1136,6 +1164,8 @@ export function createServer(opts = {}) {
     if (/^\/v1\/admin(\/|$)/.test(path)) return admin(req, res, path);
     if (/^\/v1\/filings\/staff(\/|$)/.test(path)) return filings.staff(req, res, url);
 
+    if (req.method === 'GET' && path === '/v1/workspace/brand') return workspaces.brand(req, res, url); // the firm on the sign-in page (plan 15-15)
+    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && signin.investor(req)) return workspaces.investor(req, res, url, guards.guardInvestor(req, path));
     const auth = path.startsWith('/v1/') && !scope ? sponsorAuth(req) : null;
     if (path.startsWith('/v1/') && !scope && !auth) return send(res, 401, { error: 'Not authorized' });
     // A sponsor account's calls are pinned to its workspace: what it writes is stored there whatever the request says, and

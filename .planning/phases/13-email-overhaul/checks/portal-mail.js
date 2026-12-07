@@ -36,6 +36,9 @@
 const T = require('./lib13.js');
 const L = T.L;
 const L10 = T.L10;
+// plan 18-07 (merged Dec 7): phase 18's screen reader and rules, loaded only by managed-same's Team step
+const L18 = () => require('../../18-ui-overhaul/checks/lib18.js');
+const S18 = () => require('../../18-ui-overhaul/checks/screens18.js');
 
 const DESKTOP = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 // The owner's phone as phase 13's checks stand in for it (email-sending.js PHONE): Chromium with the iPhone profile.
@@ -218,8 +221,10 @@ const SWITCHES = ['New documents', 'Quarterly reports', 'Invitations to new offe
 const STOP = 'Stop invitations to new offerings';
 const DONE = 'Done. Invitations to new offerings will no longer be emailed to you.';
 const ONLY = 'This link works only from the email you received.';
-const TEAM_HINT_SIM = 'They get an email to set a password and turn on two-step sign-in (simulated in this demo).';
-const TEAM_HINT_SERVER = 'The invitation is saved here; it is emailed once sign-in accounts are connected.';
+// Plan 15-16 (W-10): the preview's Team hint is one demo line, with or without an integration server set (a served page,
+// where the server sends or gives the link, is checked by 15-16's SECURITY FLOW team-server).
+const TEAM_HINT_SIM = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+const TEAM_HINT_SERVER = TEAM_HINT_SIM;
 const VOID_LABEL_SERVER = 'Reason (kept with the envelope, not emailed)';
 const MSG_LABEL_SERVER = 'Message (shown on the signing page)';
 const OFFER_LINE = 'To stop invitations to new offerings, use the link at the bottom of any such email.';
@@ -630,6 +635,7 @@ const parts = {
           await page.evaluate(() => (location.hash = '#console-team'));
           await page.waitForTimeout(1200);
           out.team = await page.evaluate(() => ({ hash: location.hash, view: (document.getElementById('view') || document.body).innerText }));
+          out.teamRec = S18().normalize(await page.evaluate(L18().readScreen, { root: '' }));
           await page.evaluate(() => (location.hash = '#sign-in'));
           await page.waitForSelector('[data-action=forgot]', { timeout: 20000 });
           n = (await toasts(page)).length;
@@ -648,7 +654,13 @@ const parts = {
       const a = seen['this tree'];
       const b = seen['base tree'];
       for (const k of ['hint', 'send', 'remind', 'void', 'forgot', 'account']) check(`managed: the ${k} ${k === 'account' ? 'page' : k === 'hint' ? 'line' : 'toast'} is byte-identical to the base tree's`, !!a && !!b && a[k] === b[k] && String(a[k]).length > 0, { here: a && String(a[k]).slice(0, 300), base: b && String(b[k]).slice(0, 300) });
-      check("managed: the Team page's text is byte-identical to the base tree's", !!a && !!b && a.team.hash === b.team.hash && a.team.view === b.team.view && a.team.view.length > 0, { here: a && a.team.view.slice(0, 200), base: b && b.team.view.slice(0, 200) });
+      // On index.html '#console-team' shows what the managed staff role lands on (the investor Home of the sample). Phase 18
+      // changes that screen by design (18-07: the capital ladder's labels, §7.11; 18-09: the header): byte-identical, or equal
+      // under screens18's normalize, chartsSame and rules (what SAME SCREENS applies), with the hash unchanged.
+      const teamSame = !!a && !!b && a.team.hash === b.team.hash && a.team.view === b.team.view && a.team.view.length > 0;
+      const teamRes = teamSame || !a || !b ? null : S18().compare(b.teamRec, a.teamRec);
+      if (teamRes) console.log(`NOTE managed-same: the Team step's text differs; record ${S18().line('managed-same', a.team.hash, teamRes)}`);
+      check("managed: the Team page's text is byte-identical to the base tree's (or differs only by phase 18's rules)", teamSame || (!!teamRes && a.team.hash === b.team.hash && teamRes.ok), { here: a && a.team.view.slice(0, 200), base: b && b.team.view.slice(0, 200), rules: teamRes && (teamRes.ok ? teamRes.applied : teamRes.diffs.slice(0, 2)) });
     } finally {
       await srv.close();
       if (base.made) require('fs').rmSync(base.dir, { recursive: true, force: true });

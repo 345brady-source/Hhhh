@@ -154,6 +154,49 @@
     ws.notices.push(n);
     return n;
   }
+  /**
+   * Plan 13-06 (EM-09, EM-13): the self-serve edition emails a call's notice (kind 'call') or its reminder ('reminder')
+   * to the investors it was posted to, through emails.js dispatch: one POST /v1/messages with a server, else simulated.
+   * The amounts, the due date and the line about wire instructions are the notice's own; no wire instructions are ever in
+   * it. Resolves to what the sponsor is told (summary()'s sentence), or null when nothing is emailed (managed edition).
+   */
+  async function mailCall(ws, call, kind) {
+    const EM = NS.emails;
+    if (!(NS.EDITION && NS.EDITION.diy) || !EM || !EM.dispatch) return null;
+    const nk = kind === 'reminder' ? 'call-reminder' : 'call';
+    const n = (ws.notices || []).filter((x) => x.callId === call.id && x.kind === nk).pop();
+    if (!n) return null;
+    const mkind = kind === 'reminder' ? 'capital_call_reminder' : 'capital_call';
+    let on = false;
+    try {
+      on = !!(NS.integrations && NS.integrations.serverUrl && NS.integrations.serverUrl(ws));
+    } catch (e) {
+      on = false;
+    }
+    const portalUrl = location.href.split('#')[0].split('?')[0];
+    const items = n.recipients
+      .map((id) => ws.investors.find((i) => i.id === id))
+      .filter(Boolean)
+      .map((inv) => {
+        const o = NS.noticeInvestment(ws, inv, n);
+        return { investorId: inv.id, inv, to: { name: inv.contact, email: inv.email }, data: { subject: NS.mergeNotice(n.subject, inv, ws.tenant, n, o), body: NS.mergeNotice(n.body, inv, ws.tenant, n, o), activated: inv.onboarding.status === 'complete', investor: { id: inv.id, contact: inv.contact } } };
+      });
+    if (!items.length) return null;
+    try {
+      const out = await EM.dispatch({ ws, kind: mkind, items, connected: on, api: (m, p, b) => NS.integrations.api(ws, m, p, b), portalUrl });
+      save(ws);
+      return EM.summary(out.counts, on);
+    } catch (e) {
+      // The call failed before the server answered: each message is logged as failed (dispatch logged nothing).
+      if (on)
+        items.forEach((it) => {
+          const m = EM.render(mkind, Object.assign({ firm: EM.firmFromTenant(ws.tenant), portalUrl }, it.data));
+          EM.log(ws, { kind: mkind, subject: m.subject, to: it.to.email, investorId: it.investorId, status: 'failed', text: m.text });
+        });
+      save(ws);
+      return (e && e.message) || 'The integration server could not be reached.';
+    }
+  }
   function issueCall(ws, o, opts) {
     const pv = previewCall(ws, o, opts);
     if (!pv.total || pv.over.length) return null;
@@ -297,16 +340,29 @@
     const m = L.byKey[keyOf(r.dealing)];
     return m && m.rows[r.investorId] && m.rows[r.investorId].redeem != null ? m.rows[r.investorId].redeem : null;
   }
-  function markPaid(ws, r) {
+  /** How an investor is paid when nothing else is said: 'ach' with a bank on file, 'wire' for a wire payee, else 'check'. */
+  function payMethodOf(inv) {
+    const p = (inv && inv.payment) || {};
+    if (p.method === 'wire') return 'wire';
+    return p.method === 'ach' && p.bank ? 'ach' : 'check';
+  }
+  const PAID_BY = { ach: 'ACH', wire: 'wire', check: 'check' };
+  /**
+   * Record a redemption as paid. opts (plan 16-12, F-16): on ('YYYY-MM-DD', default today) the day it was paid; method
+   * ('ach' | 'wire' | 'check', default payMethodOf(inv)) how it was paid, named in the change log.
+   */
+  function markPaid(ws, r, opts) {
+    const op = opts || {};
     const amount = redemptionAmount(ws, r);
     const o = ws.offerings.find((x) => x.id === r.offeringId);
     const inv = ws.investors.find((x) => x.id === r.investorId);
     if (r.type !== 'redemption' || r.status !== 'approved' || amount == null || !o || !inv) return false;
+    const method = PAID_BY[op.method] ? op.method : payMethodOf(inv);
     r.paidCents = amount;
-    r.paid = today();
+    r.paid = /^\d{4}-\d{2}-\d{2}$/.test(String(op.on || '')) ? op.on : today();
     r.status = 'paid';
     if (r.full) inv.positions.forEach((p) => p.offeringId === o.id && (p.redeemed = r.dealing));
-    log(ws, { action: 'Redemption paid', fund: o.id, record: r.id, detail: `${inv.title} (${inv.id}): ${money(amount)} by ACH, ${r.full ? 'full' : 'partial'} redemption at ${dateShort(r.dealing)}` });
+    log(ws, { action: 'Redemption paid', fund: o.id, record: r.id, detail: `${inv.title} (${inv.id}): ${money(amount)} by ${PAID_BY[method]}, ${r.full ? 'full' : 'partial'} redemption at ${dateShort(r.dealing)}` });
     save(ws);
     return true;
   }
@@ -388,7 +444,7 @@
   }
 
   /* ---------- Published documents (files kept in this browser's file store in the demo) ---------- */
-  const files = (() => {
+  const localFiles = (() => {
     let dbp = null;
     // Files this browser would not keep (private browsing, a full disk, or the portal shown inside another page) are
     // held here for as long as the page is open, so an upload and a signing still work; the person is told (app.js).
@@ -525,6 +581,16 @@
       refused: () => refused
     };
   })();
+  // On a page the integration server serves, the signed-in console's files go to the server's sealed file store and none
+  // is kept in this browser (session.js, plan 15-17, SE-07). An investor's invitation page there has no console session:
+  // its files stay on the device as before.
+  const onServer = () => !!(NS.session && NS.session.on && NS.session.workspaceId());
+  const files = {
+    put: (id, blob) => (onServer() ? NS.session.files.put(id, blob, { name: (blob && blob.name) || String(id), type: (blob && blob.type) || '' }).then(() => undefined) : localFiles.put(id, blob)),
+    get: (id) => (onServer() ? NS.session.files.get(id).then((b) => b || undefined) : localFiles.get(id)),
+    del: (id) => (onServer() ? NS.session.files.del(id) : localFiles.del(id)),
+    refused: () => (onServer() ? false : localFiles.refused())
+  };
   function docsFor(ws, inv) {
     const held = (oid) => inv.positions.some((p) => p.offeringId === oid);
     return (ws.docs || []).filter((d) => !d.hidden && (d.audience === 'investors' ? (d.investors || []).indexOf(inv.id) >= 0 : d.offeringId ? held(d.offeringId) : true));
@@ -724,6 +790,7 @@
     unfunded,
     previewCall,
     issueCall,
+    mailCall,
     receive,
     remind,
     callStatus,

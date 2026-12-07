@@ -174,6 +174,8 @@ function partUnchanged() {
 
 /* ---------- The browser and the reading server ---------- */
 let H = null;
+/** The origin the check browser serves the portal from (plan 15-18: the server answers only the origins it lists). */
+let PAGE_ORIGIN = '';
 function harness() {
   if (H) return H;
   try {
@@ -202,7 +204,7 @@ async function portalServer(intake, extraEnv, reader) {
   const { createServer } = await import(pathToFileURL(path.join(ROOT, 'server/index.mjs')).href);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'intake-check-'));
   const token = crypto.randomBytes(16).toString('hex');
-  const env = Object.assign({ NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, PORTAL_ORIGIN: '' }, extraEnv || {});
+  const env = Object.assign({ NODE_ENV: 'test', STORE_FILE: path.join(dir, 'store.json'), API_TOKEN: token, PORTAL_ORIGIN: PAGE_ORIGIN }, extraEnv || {});
   const server = createServer(reader ? { env, intake, reader } : { env, intake });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -243,6 +245,7 @@ function fakeFundIntake(budget, count) {
 /** The browser, with a stub of the host runtime's property counting every call of its use function. */
 async function browser() {
   const h = await harness().start();
+  PAGE_ORIGIN = h.base;
   await h.context.addInitScript(() => {
     window.__hostCalls = 0;
     window.claude = {
@@ -1331,7 +1334,7 @@ function fakeMeasureIntake(budget, maxTokens) {
 async function spawnServer(dir, cap, maxTokens, proxy) {
   const { spawn } = require('child_process');
   const token = crypto.randomBytes(16).toString('hex');
-  const env = Object.assign({}, process.env, { PORT: '8798', API_TOKEN: token, PORTAL_ORIGIN: '', STORE_FILE: path.join(dir, 'store.json'), CARROWVALE_READ_LOG: path.join(dir, 'read.log'), CARROWVALE_SPEND_CAP_USD: String(cap), CARROWVALE_READ_MAX_TOKENS: String(maxTokens) });
+  const env = Object.assign({}, process.env, { PORT: '8798', API_TOKEN: token, PORTAL_ORIGIN: PAGE_ORIGIN, STORE_FILE: path.join(dir, 'store.json'), CARROWVALE_READ_LOG: path.join(dir, 'read.log'), CARROWVALE_SPEND_CAP_USD: String(cap), CARROWVALE_READ_MAX_TOKENS: String(maxTokens) });
   if (proxy) env.NODE_USE_ENV_PROXY = '1';
   else delete env.NODE_USE_ENV_PROXY;
   const err = fs.openSync(path.join(dir, 'server-err.txt'), 'a');

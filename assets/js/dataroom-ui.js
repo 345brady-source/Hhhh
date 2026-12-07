@@ -1,0 +1,893 @@
+/*
+ * The data room's two pages (plan 14-06, D-02, MS-10 to MS-14, MS-16), self-serve edition: the console's Data room page
+ * under Raise and the prospect's room page, which the preview opens with 'Open as this prospect'. Loaded by inbox.js after
+ * the page (its PARTS, after watermark.js and dataroom.js).
+ *
+ * Every write goes through NS.dataroom (or NS.inbox for a question) and is saved with NS.app.save(true); nothing here calls
+ * a server. Names, NDA text and notes are drawn as text only. Nothing in a room is deleted: a document is hidden with a
+ * reason, an access is ended. Documents are drawn in the page from the stamped bytes (NS.watermark.stamp), never in an
+ * iframe, embed or object. The pages' own state is S().ui.dr (console), S().ui.roomAs and S().ui.rv (room page), never
+ * saved in the workspace.
+ */
+(function (NS) {
+  'use strict';
+  if (!NS || !NS.EDITION || !NS.EDITION.diy || !NS.dataroom || !NS.watermark) return;
+
+  const D = NS.dataroom;
+  const U = NS.ui;
+  const h = U.h;
+  const S = () => NS.state;
+  const W = () => NS.state.ws;
+  const CK = () => NS.consoleKit;
+
+  const HEAD_LINE = "Share an offering's documents with prospects under an NDA, see who read them, and collect indications of interest.";
+  const NO_SERVER = 'The data room is kept in this browser only. With your server connected, prospects open it on their own devices.';
+  const SHOTS = 'Viewing in the page does not stop screenshots or photos; the watermark shows whose copy it was.';
+  const S506B = 'Record how you know this person before inviting them (Rule 506(b)).';
+  const LATE = 'A relationship that began with this offering is not pre-existing.';
+  const LINK_LINE = 'Anyone with this link can ask for access with their name and email.';
+  const BASIS_TICK = "I know enough about this person's finances and investing experience to judge whether this offering suits them";
+  const IND_LEGEND = 'This is not an offer to sell or a commitment to buy. No money is requested or accepted. You can change or withdraw this at any time.';
+  const TBC = '<span class="dr-tbc">To be confirmed</span>';
+  const GONE = 'This page is not available.';
+  const HOW = [
+    ['investor', 'An investor in an earlier offering of ours'],
+    ['relationship', 'A personal or business relationship'],
+    ['introduced', 'Introduced by someone we know'],
+    ['other', 'Other']
+  ];
+  const REGIME = { '506b': 'Rule 506(b)', '506c': 'Rule 506(c)', other: 'Other exemption' };
+  const MB = 1048576;
+
+  /* ---------- words ---------- */
+  const isoNow = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const dayOf = (iso) => String(iso || '').slice(0, 10);
+  function dateText(iso) {
+    const d = new Date(String(iso || '').length === 10 ? `${iso}T12:00:00Z` : iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  }
+  function whenText(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  const usd = (cents) => (NS.eligibility && NS.eligibility.usd ? NS.eligibility.usd(cents) : `$${(cents / 100).toLocaleString('en-US')}`);
+  function sizeText(n) {
+    if (n < 1024) return `${n} bytes`;
+    if (n < MB) return `${Math.round(n / 1024)} KB`;
+    return `${(n / MB).toFixed(1)} MB`;
+  }
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || `${one}s`}`;
+  const offeringOf = (ws, id) => (ws.offerings || []).find((o) => o.id === id) || null;
+  const roomName = (ws, room) => {
+    const o = offeringOf(ws, room.offeringId);
+    return o ? o.shortName || o.name : '';
+  };
+  const serverOn = (ws) => !!(NS.invitations && typeof NS.invitations.serverOn === 'function' && NS.invitations.serverOn(ws));
+  const actor = () => String((NS.app.actor && NS.app.actor()) || '').trim() || W().tenant.shortName;
+  const openClasses = (o) => ((o && o.classes) || []).filter((c) => !c.subscribedBy || dayOf(isoNow()) <= c.subscribedBy);
+  const errText = (e) => String((e && e.message) || e);
+
+  /** The starter NDA: a draft the sponsor reviews with counsel before using it. */
+  function starter(ws, off) {
+    const firm = ws.tenant.legalName || ws.tenant.name;
+    return [
+      `${firm} shares the documents in this data room with you so that you can consider an investment in ${off ? off.name : 'this offering'}. By agreeing you undertake:`,
+      '',
+      '1. To keep the documents and what they contain confidential, and not to share them with anyone other than your own professional advisers, who must keep them confidential too.',
+      '2. To use them only to decide whether to invest.',
+      '3. Not to copy, photograph or forward them, except a copy this room lets you download.',
+      `4. To destroy any copy you hold if ${firm} asks you to.`,
+      '',
+      'This agreement lasts two years from the day you agree to it.'
+    ].join('\n');
+  }
+
+  /* ---------- console page state ---------- */
+  function cui() {
+    let s = S().ui.dr;
+    if (!s) s = S().ui.dr = { roomId: '', opening: '', ndaEdit: false, inviteOpen: false, inv: null, hiding: '', error: '', notice: '' };
+    if (s.roomId && !(W().rooms || []).some((r) => r.id === s.roomId)) s.roomId = '';
+    return s;
+  }
+  const blankInvite = () => ({ name: '', email: '', how: '', intro: '', note: '', since: '', enough: false, error: '' });
+  /** What keeps Invite disabled: the 506(b) basis sentence, or ''. */
+  function inviteBlock(room, f) {
+    if (room.regime !== '506b') return '';
+    const ok = f.how && /^\d{4}-\d{2}-\d{2}$/.test(f.since) && f.enough && (f.how !== 'introduced' || f.intro.trim()) && (f.how !== 'other' || f.note.trim());
+    return ok ? '' : S506B;
+  }
+  const lateNow = (room, f) => room.regime === '506b' && /^\d{4}-\d{2}-\d{2}$/.test(f.since) && f.since >= dayOf(room.openedAt);
+
+  /* ---------- console: the offerings ---------- */
+  function listHTML(ws, st) {
+    D.ensure(ws);
+    const offs = (ws.offerings || []).filter((o) => o.status === 'Raising' || ws.rooms.some((r) => r.offeringId === o.id));
+    if (!offs.length) return CK().panel('Offerings', '<p class="cs-muted">No offering is raising. A data room opens for an offering that is raising.</p>');
+    const cards = offs
+      .map((o) => {
+        const room = ws.rooms.find((r) => r.offeringId === o.id);
+        const ok = D.allowed(o);
+        const ex = String((o.structure || {}).exemption || '').trim() || 'No exemption chosen';
+        let act;
+        if (room) act = `<p class="dr-off-line">${h(plural(room.prospects.length, 'prospect'))} · ${h(plural(room.docs.filter((d) => !d.hiddenAt).length, 'document'))}</p><button class="cs-btn cs-btn-primary" type="button" data-action="dr-room" data-id="${h(room.id)}">Manage the data room</button>`;
+        else if (ok.ok) act = st.opening === o.id ? openFormHTML(ws, o, st) : `<button class="cs-btn" type="button" data-action="dr-open-form" data-id="${h(o.id)}">Open a data room</button>`;
+        else act = `<p class="cs-muted dr-off-line">${h(ok.reason)}</p>`;
+        return `<li class="dr-off" data-id="${h(o.id)}"><div class="dr-off-head"><h3>${h(o.name)}</h3><p class="cs-muted">${h(ex)}</p></div>${act}</li>`;
+      })
+      .join('');
+    return CK().panel('Offerings', `<ul class="dr-offs">${cards}</ul>`);
+  }
+  function openFormHTML(ws, o, st) {
+    return `<div class="dr-form" aria-label="Open a data room">
+      <label class="cs-field" for="dr-nda-title"><span>NDA title</span><input id="dr-nda-title" maxlength="120" value="Confidentiality agreement"></label>
+      <label class="cs-field" for="dr-nda-text"><span>NDA text</span><textarea id="dr-nda-text" rows="10" maxlength="20000">${h(starter(ws, o))}</textarea><span class="cs-hint dr-starter">Starter text: To be confirmed by your counsel</span></label>
+      <label class="cs-field" for="dr-download"><span>Download</span><select id="dr-download"><option value="off" selected>Off</option><option value="watermarked">Allow download of watermarked copies</option></select></label>
+      ${st.error ? `<p class="cs-error" role="alert">${h(st.error)}</p>` : ''}
+      <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-open" data-id="${h(o.id)}">Open the data room</button><button class="cs-btn" type="button" data-action="dr-open-cancel">Cancel</button></div>
+    </div>`;
+  }
+
+  /* ---------- console: one room ---------- */
+  /** The firm's E-sign templates (the E-sign page's), for an e-signed NDA (plan 14-07). */
+  const esignTemplates = (ws) => (Array.isArray(ws.esignTemplates) ? ws.esignTemplates : []);
+  /** The text of the last click-through version: where the text form starts when a room goes back to Click to agree. */
+  const lastClickText = (room) => (room.ndaVersions.slice().reverse().find((v) => v.mode !== 'esign') || { text: '' }).text;
+  function ndaHTML(ws, room, st) {
+    const n = room.ndaVersions.length;
+    const cur = room.ndaVersions[n - 1];
+    const esign = room.nda.mode === 'esign';
+    const pick = st.ndaPick || (esign ? 'esign' : 'click');
+    const tplOf = (id) => esignTemplates(ws).find((t) => t.id === id);
+    const radio = (v, label) => `<label class="cs-check" for="dr-nda-mode-${v}"><input id="dr-nda-mode-${v}" type="radio" name="dr-nda-mode" value="${v}" data-change="dr-nda-mode"${pick === v ? ' checked' : ''}><span>${label}</span></label>`;
+    const how = `<fieldset class="dr-nda-how"><legend>How prospects agree</legend>${radio('click', 'Click to agree')}${radio('esign', 'Sign with e-signature')}</fieldset>`;
+    const list = esignTemplates(ws);
+    const esignForm = list.length
+      ? `<label class="cs-field" for="dr-nda-tpl"><span>NDA template</span><select id="dr-nda-tpl">${list.map((t) => `<option value="${h(t.id)}"${esign && room.nda.templateId === t.id ? ' selected' : ''}>${h(t.title)}</option>`).join('')}</select></label>
+        ${st.error ? `<p class="cs-error" role="alert">${h(st.error)}</p>` : ''}
+        <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-nda-esign">Use e-signature</button></div>`
+      : '<p class="cs-hint">Add an NDA template on the E-sign page first.</p>';
+    const body = st.ndaEdit
+      ? `<div class="dr-form">
+          <label class="cs-field" for="dr-nda-new-title"><span>NDA title</span><input id="dr-nda-new-title" maxlength="120" value="${h(room.nda.title)}"></label>
+          <label class="cs-field" for="dr-nda-new-text"><span>NDA text</span><textarea id="dr-nda-new-text" rows="10" maxlength="20000">${h(esign ? lastClickText(room) : room.nda.text)}</textarea></label>
+          <p class="cs-hint">Prospects agree to the new text before they see the documents again.</p>
+          ${st.error ? `<p class="cs-error" role="alert">${h(st.error)}</p>` : ''}
+          <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-nda-save">Save the new NDA</button><button class="cs-btn" type="button" data-action="dr-nda-cancel">Cancel</button></div>
+        </div>`
+      : `<p><strong>${h(room.nda.title)}</strong></p><p class="cs-muted">Version of ${h(dateText(cur.at))}${n > 1 ? ` (version ${n})` : ''}${esign ? ` · Signed with e-signature: ${h((tplOf(room.nda.templateId) || { title: room.nda.title }).title)}` : ''}</p>${how}${
+          pick === 'esign' ? esignForm : `<div class="cs-row dr-acts"><button class="cs-btn" type="button" data-action="dr-nda-change">Change NDA</button></div>`
+        }`;
+    return CK().panel('NDA', body);
+  }
+  function docsHTML(ws, room, st) {
+    const views = D.viewsOf(room);
+    const rows = room.docs
+      .map((d) => {
+        const opens = views.filter((v) => v.docId === d.id).reduce((a, v) => a + v.opens, 0);
+        const hidden = d.hiddenAt ? `<p class="dr-hidden">Hidden ${h(dateText(d.hiddenAt))} by ${h(d.hiddenBy)}${d.hiddenWhy ? `: ${h(d.hiddenWhy)}` : ''}</p>` : '';
+        const ask =
+          st.hiding === d.id
+            ? `<div class="dr-form dr-hide-form"><label class="cs-field" for="dr-hide-why"><span>Why is it hidden?</span><input id="dr-hide-why" maxlength="200"></label><p class="cs-hint">Prospects no longer see it. It stays in the room’s record with its views.</p><div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-hide" data-id="${h(d.id)}">Hide</button><button class="cs-btn" type="button" data-action="dr-hide-cancel">Cancel</button></div></div>`
+            : '';
+        return `<li class="dr-doc${d.hiddenAt ? ' is-hidden' : ''}" data-id="${h(d.id)}">
+          <div class="dr-doc-main"><strong>${h(d.title)}</strong><span class="cs-muted">${h(plural(d.pages, 'page'))} · ${h(sizeText(d.size))} · ${h(plural(opens, 'view'))}</span>${hidden}</div>
+          ${!d.hiddenAt && st.hiding !== d.id ? `<button class="cs-btn cs-btn-small" type="button" data-action="dr-hide-ask" data-id="${h(d.id)}">Hide</button>` : ''}
+          ${ask}
+        </li>`;
+      })
+      .join('');
+    const up = `<label class="cs-btn dr-upload-btn" for="dr-upload">Upload PDF</label><input type="file" id="dr-upload" class="dr-file-input" accept=".pdf,application/pdf" data-change="dr-upload">`;
+    return CK().panel(
+      'Documents',
+      `<p class="cs-hint">${h(SHOTS)}</p>${rows ? `<ul class="dr-docs">${rows}</ul>` : '<p class="cs-muted">No documents yet.</p>'}${st.upError ? `<p class="cs-error" role="alert">${h(st.upError)}</p>` : ''}`,
+      `<div class="dr-panel-acts">${up}</div>`
+    );
+  }
+  function basisText(p) {
+    const b = p.basis;
+    if (!b) return 'Not recorded';
+    if (b.kind === 'open') return 'Asked through the shared link';
+    const how = (HOW.find((x) => x[0] === b.kind) || [0, b.kind])[1];
+    const extra = b.kind === 'introduced' && b.introducedBy ? ` (${b.introducedBy})` : b.kind === 'other' && b.note ? ` (${b.note})` : '';
+    return `${how}${extra}${b.since ? `, since ${dateText(b.since)}` : ''}`;
+  }
+  function ndaState(room, p) {
+    const last = p.assents[p.assents.length - 1];
+    if (D.agreed(room, p) && last.mode === 'esign') return `NDA signed ${dateText(last.at)}`;
+    if (D.agreed(room, p)) return `NDA agreed ${dateText(last.at)}`;
+    return p.assents.length ? 'New version not agreed' : 'NDA not agreed';
+  }
+  /** The envelope of the prospect's e-signed assent to the NDA in use, or ''. */
+  const signedEnv = (room, p) => {
+    const last = p.assents[p.assents.length - 1];
+    return D.agreed(room, p) && last.mode === 'esign' ? last.envelopeId : '';
+  };
+  function interestText(p) {
+    const list = p.interest || [];
+    if (!list.length) return 'None';
+    const last = list[list.length - 1];
+    if (last.kind === 'withdrawn') return `Withdrawn ${dateText(last.at)}`;
+    return `${last.cents != null ? usd(last.cents) : 'No amount given'}${last.cls ? ` in ${last.cls}` : ''} (${dateText(last.at)})`;
+  }
+  function prospectsHTML(ws, room, st) {
+    const views = D.viewsOf(room);
+    const off = offeringOf(ws, room.offeringId);
+    const rows = room.prospects
+      .map((p) => {
+        const mine = views.filter((v) => v.prospectId === p.id);
+        const opens = mine.reduce((a, v) => a + v.opens, 0);
+        const pages = mine.reduce((a, v) => Math.max(a, v.pages), 0);
+        const last = mine.reduce((a, v) => (v.last > a ? v.last : a), '');
+        const acc = D.access(ws, room.id, p.id).ok;
+        const access = p.endedAt ? `Ended ${dateText(p.endedAt)}` : acc ? `Open until ${dateText(p.expiresAt)}` : `Expired ${dateText(p.expiresAt)}`;
+        const cls = (off && openClasses(off).find((c) => c.id === (D.current(p) || {}).cls)) || null;
+        return `<li class="dr-pros" data-id="${h(p.id)}">
+          <div class="dr-pros-head"><strong>${h(p.name)}</strong><span class="cs-muted">${h(p.email)}</span></div>
+          <dl class="dr-kv">
+            <div><dt>How you know them</dt><dd>${h(basisText(p))}</dd></div>
+            <div><dt>Invited</dt><dd>${h(dateText(p.invitedAt))}${p.basis && p.basis.kind === 'open' ? '' : ' · Personal link (simulated in this demo)'}</dd></div>
+            <div><dt>NDA</dt><dd>${h(ndaState(room, p))}${signedEnv(room, p) ? ` · <a href="#console-envelope-${h(signedEnv(room, p))}">Signed NDA</a>` : ''}</dd></div>
+            <div><dt>Last view</dt><dd>${opens ? `${h(whenText(last))} · ${h(plural(opens, 'view'))}, ${h(plural(pages, 'page'))}` : 'None'}</dd></div>
+            <div><dt>Indication</dt><dd>${h(interestText(p).replace(/ in ([^ (]+)/, cls ? ` in ${cls.name}` : ' in $1'))}</dd></div>
+            <div><dt>Access</dt><dd>${h(access)}${p.subscribeInvitedAt ? ` · Invited to subscribe ${h(dateText(p.subscribeInvitedAt))}` : ''}</dd></div>
+          </dl>
+          <div class="cs-row dr-acts">
+            ${acc ? `<button class="cs-btn cs-btn-small" type="button" data-action="dr-as" data-id="${h(p.id)}">Open as this prospect</button>` : ''}
+            <button class="cs-btn cs-btn-small" type="button" data-action="dr-sub" data-id="${h(p.id)}">Invite to subscribe</button>
+            <button class="cs-btn cs-btn-small" type="button" data-action="dr-msg" data-id="${h(p.id)}">Message</button>
+            ${p.endedAt ? '' : `<button class="cs-btn cs-btn-small" type="button" data-action="dr-end" data-id="${h(p.id)}">End access</button>`}
+          </div>
+        </li>`;
+      })
+      .join('');
+    const form = st.inviteOpen ? inviteFormHTML(room, st.inv || (st.inv = blankInvite())) : '';
+    return CK().panel(
+      'Prospects',
+      `${form}${rows ? `<ul class="dr-prospects">${rows}</ul>` : '<p class="cs-muted">No prospects yet.</p>'}`,
+      `<div class="dr-panel-acts"><button class="cs-btn" type="button" data-action="dr-invite-form" aria-expanded="${!!st.inviteOpen}">${st.inviteOpen ? 'Close' : 'Invite a prospect'}</button></div>`
+    );
+  }
+  function inviteFormHTML(room, f) {
+    const block = inviteBlock(room, f);
+    const basis =
+      room.regime === '506b'
+        ? `<label class="cs-field" for="dr-p-how"><span>How you know this person</span><select id="dr-p-how" data-change="dr-inv-how"><option value=""${f.how ? '' : ' selected'}>Choose</option>${HOW.map(([k, l]) => `<option value="${k}"${f.how === k ? ' selected' : ''}>${h(l)}</option>`).join('')}</select></label>
+          ${f.how === 'introduced' ? `<label class="cs-field" for="dr-p-intro"><span>Introduced by</span><input id="dr-p-intro" maxlength="120" value="${h(f.intro)}" data-input="dr-inv" data-k="intro"></label>` : ''}
+          ${f.how === 'other' ? `<label class="cs-field" for="dr-p-note"><span>Note</span><input id="dr-p-note" maxlength="200" value="${h(f.note)}" data-input="dr-inv" data-k="note"></label>` : ''}
+          <label class="cs-field" for="dr-p-since"><span>Since</span><input id="dr-p-since" type="date" value="${h(f.since)}" data-input="dr-inv" data-change="dr-inv" data-k="since"></label>
+          <p class="cs-hint cs-hint-warn dr-late" id="dr-late"${lateNow(room, f) ? '' : ' hidden'}>${h(LATE)}</p>
+          <label class="cs-check dr-enough" for="dr-p-enough"><input id="dr-p-enough" type="checkbox" data-change="dr-inv" data-k="enough"${f.enough ? ' checked' : ''}><span>${h(BASIS_TICK)} ${TBC}</span></label>`
+        : '';
+    return `<div class="dr-form dr-invite" aria-label="Invite a prospect">
+      <label class="cs-field" for="dr-p-name"><span>Name</span><input id="dr-p-name" maxlength="120" autocomplete="off" value="${h(f.name)}" data-input="dr-inv" data-k="name"></label>
+      <label class="cs-field" for="dr-p-email"><span>Email</span><input id="dr-p-email" type="email" maxlength="120" autocomplete="off" value="${h(f.email)}" data-input="dr-inv" data-k="email"></label>
+      ${basis}
+      <p class="cs-hint dr-why" id="dr-invite-why"${block ? '' : ' hidden'}>${h(block || S506B)}</p>
+      ${f.error ? `<p class="cs-error" role="alert">${h(f.error)}</p>` : ''}
+      <div class="cs-row dr-acts"><button class="cs-btn cs-btn-primary" type="button" data-action="dr-invite"${block ? ' disabled aria-describedby="dr-invite-why"' : ''}>Invite</button></div>
+    </div>`;
+  }
+  function activityHTML(ws, room) {
+    const views = D.viewsOf(room);
+    if (!views.length) return CK().panel('Activity', '<p class="cs-muted">No views yet.</p>');
+    const name = (id) => (room.prospects.find((p) => p.id === id) || {}).name || id;
+    const title = (id) => (room.docs.find((d) => d.id === id) || {}).title || id;
+    const byProspect = room.prospects
+      .map((p) => {
+        const mine = views.filter((v) => v.prospectId === p.id);
+        if (!mine.length) return '';
+        return `<li><strong>${h(p.name)}</strong>: ${mine.map((v) => `${h(title(v.docId))}, ${h(plural(v.opens, 'view'))}, ${h(plural(v.pages, 'page'))}, ${h(plural(v.seconds, 'second'))}, last ${h(whenText(v.last))}`).join('; ')}</li>`;
+      })
+      .join('');
+    const byDoc = room.docs
+      .map((d) => {
+        const mine = views.filter((v) => v.docId === d.id);
+        if (!mine.length) return '';
+        return `<li><strong>${h(d.title)}</strong>: ${mine.map((v) => `${h(name(v.prospectId))}, ${h(plural(v.opens, 'view'))}`).join('; ')}</li>`;
+      })
+      .join('');
+    return CK().panel('Activity', `<div class="dr-activity"><h3>By prospect</h3><ul>${byProspect}</ul><h3>By document</h3><ul>${byDoc}</ul></div>`);
+  }
+  function roomHTML(ws, room, st) {
+    const off = offeringOf(ws, room.offeringId);
+    const pl = D.pipeline(ws, room.offeringId);
+    const link =
+      room.regime === '506b'
+        ? ''
+        : CK().panel(
+            'Shared link',
+            `<label class="cs-check" for="dr-link"><input id="dr-link" type="checkbox" data-change="dr-link"${room.openLink ? ' checked' : ''}><span>Shared link</span></label><p class="cs-hint">${h(LINK_LINE)}</p>${room.openLink ? '<p class="cs-muted">Shared link (simulated in this demo)</p>' : ''}`
+          );
+    return `<div class="dr-room" data-room="${h(room.id)}">
+      <div class="dr-room-head"><button class="cs-btn cs-btn-small" type="button" data-action="dr-list">All offerings</button><div><h2>${h(off ? off.name : room.offeringId)}</h2><p class="cs-muted">${h(REGIME[room.regime] || room.regime)} · Download ${room.download === 'watermarked' ? 'of watermarked copies allowed' : 'off'}</p></div></div>
+      <p class="dr-pipeline">Indicated: ${h(usd(pl.cents))} from ${h(plural(pl.indicated, 'prospect'))}. Not part of capital raised.</p>
+      ${st.notice ? `<p class="cs-hint" role="status">${h(st.notice)}</p>` : ''}
+      ${ndaHTML(ws, room, st)}
+      ${docsHTML(ws, room, st)}
+      ${prospectsHTML(ws, room, st)}
+      ${link}
+      ${activityHTML(ws, room)}
+    </div>`;
+  }
+
+  NS.views['console-dataroom'] = {
+    mode: 'console',
+    edition: 'diy',
+    render() {
+      const ws = W();
+      const st = cui();
+      const room = st.roomId ? ws.rooms.find((r) => r.id === st.roomId) : null;
+      const notes = `${serverOn(ws) ? '' : `<p class="dr-note">${h(NO_SERVER)}</p>`}<p class="dr-note">${h(SHOTS)}</p>`;
+      return CK().shell(`${CK().head('Data room', h(HEAD_LINE))}<div class="dr">${notes}${room ? roomHTML(ws, room, st) : listHTML(ws, st)}</div>`, 'console-dataroom');
+    }
+  };
+
+  /* ---------- console actions ---------- */
+  const draw = () => NS.app.render();
+  const saveDraw = () => {
+    NS.app.save(true);
+    draw();
+  };
+  const roomNow = () => W().rooms.find((r) => r.id === cui().roomId);
+  NS.actions['dr-list'] = () => {
+    Object.assign(cui(), { roomId: '', opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    draw();
+  };
+  NS.actions['dr-room'] = (el) => {
+    Object.assign(cui(), { roomId: el.getAttribute('data-id'), opening: '', ndaEdit: false, ndaPick: '', inviteOpen: false, inv: null, hiding: '', error: '', notice: '', upError: '' });
+    draw();
+  };
+  NS.actions['dr-open-form'] = (el) => {
+    Object.assign(cui(), { opening: el.getAttribute('data-id'), error: '' });
+    draw();
+  };
+  NS.actions['dr-open-cancel'] = () => {
+    Object.assign(cui(), { opening: '', error: '' });
+    draw();
+  };
+  NS.actions['dr-open'] = (el) => {
+    const st = cui();
+    const val = (id) => (document.getElementById(id) || {}).value || '';
+    try {
+      const room = D.open(W(), el.getAttribute('data-id'), { ndaTitle: val('dr-nda-title'), ndaText: val('dr-nda-text'), download: val('dr-download') || 'off', by: actor() });
+      Object.assign(st, { roomId: room.id, opening: '', error: '' });
+      saveDraw();
+    } catch (e) {
+      st.error = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-nda-change'] = () => {
+    Object.assign(cui(), { ndaEdit: true, error: '', notice: '' });
+    draw();
+  };
+  NS.actions['dr-nda-cancel'] = () => {
+    Object.assign(cui(), { ndaEdit: false, error: '' });
+    draw();
+  };
+  NS.changes['dr-nda-mode'] = (el) => {
+    Object.assign(cui(), { ndaPick: el.value === 'esign' ? 'esign' : 'click', ndaEdit: false, error: '', notice: '' });
+    draw();
+  };
+  NS.actions['dr-nda-esign'] = () => {
+    const st = cui();
+    const tpl = esignTemplates(W()).find((t) => t.id === ((document.getElementById('dr-nda-tpl') || {}).value || ''));
+    try {
+      if (!tpl) throw new Error('Choose the NDA template to be signed.');
+      D.setNda(W(), st.roomId, { mode: 'esign', templateId: tpl.id, title: tpl.title, version: tpl.sha256, by: actor() });
+      Object.assign(st, { ndaPick: '', error: '', notice: 'The NDA is now signed with e-signature. Prospects sign it before they see the documents again.' });
+      saveDraw();
+    } catch (e) {
+      st.error = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-nda-save'] = () => {
+    const st = cui();
+    const val = (id) => (document.getElementById(id) || {}).value || '';
+    try {
+      D.setNda(W(), st.roomId, { title: val('dr-nda-new-title'), text: val('dr-nda-new-text'), by: actor() });
+      Object.assign(st, { ndaEdit: false, ndaPick: '', error: '', notice: 'The NDA is changed. Prospects agree to the new text before they see the documents again.' });
+      saveDraw();
+    } catch (e) {
+      st.error = errText(e);
+      draw();
+    }
+  };
+  /** A PDF chosen for the room: its bytes stored under the document's id, then the document added. */
+  NS.changes['dr-upload'] = async (el) => {
+    const st = cui();
+    const room = roomNow();
+    const f = el.files && el.files[0];
+    el.value = '';
+    st.upError = '';
+    if (!room || !f) return;
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const isPdf = bytes.length > 5 && String.fromCharCode.apply(null, bytes.subarray(0, 5)) === '%PDF-';
+      if (!isPdf) throw new Error('Data room documents are PDF files.');
+      if (bytes.length > D.RULES.MAX_BYTES) throw new Error(`${f.name} is larger than 25 MB.`);
+      let pages = 0;
+      try {
+        const L = await NS.esignKit.writer();
+        pages = (await L.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })).getPageCount();
+      } catch (e) {
+        throw new Error('This PDF could not be read.');
+      }
+      const id = `rd-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      await NS.ops.files.put(id, new Blob([bytes], { type: 'application/pdf' }));
+      D.addDoc(W(), room.id, { id, title: f.name.replace(/\.pdf$/i, ''), fileName: f.name, type: 'application/pdf', size: bytes.length, sha256: NS.audit.sha256(bytes), pages, by: actor() });
+      NS.app.save(true);
+    } catch (e) {
+      st.upError = errText(e);
+    }
+    draw();
+  };
+  NS.actions['dr-hide-ask'] = (el) => {
+    cui().hiding = el.getAttribute('data-id');
+    draw();
+    const box = document.getElementById('dr-hide-why');
+    if (box) box.focus();
+  };
+  NS.actions['dr-hide-cancel'] = () => {
+    cui().hiding = '';
+    draw();
+  };
+  NS.actions['dr-hide'] = (el) => {
+    const st = cui();
+    const why = String((document.getElementById('dr-hide-why') || {}).value || '').trim();
+    if (!why) {
+      st.upError = 'Say why the document is hidden.';
+      return draw();
+    }
+    try {
+      D.hideDoc(W(), st.roomId, el.getAttribute('data-id'), { by: actor(), why });
+      Object.assign(st, { hiding: '', upError: '' });
+      saveDraw();
+    } catch (e) {
+      st.upError = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-invite-form'] = () => {
+    const st = cui();
+    st.inviteOpen = !st.inviteOpen;
+    st.inv = blankInvite();
+    draw();
+    const box = document.getElementById('dr-p-name');
+    if (box) box.focus();
+  };
+  /** Keeps Invite's state, its reason and the warning in step with the form without drawing it again. */
+  function syncInvite() {
+    const room = roomNow();
+    const f = cui().inv;
+    if (!room || !f) return;
+    const block = inviteBlock(room, f);
+    const btn = document.querySelector('[data-action="dr-invite"]');
+    if (btn) {
+      btn.disabled = !!block;
+      if (block) btn.setAttribute('aria-describedby', 'dr-invite-why');
+      else btn.removeAttribute('aria-describedby');
+    }
+    const why = document.getElementById('dr-invite-why');
+    if (why) why.hidden = !block;
+    const late = document.getElementById('dr-late');
+    if (late) late.hidden = !lateNow(room, f);
+  }
+  NS.changes['dr-inv'] = (el) => {
+    const f = cui().inv;
+    if (!f) return;
+    const k = el.getAttribute('data-k');
+    if (k === 'enough') f.enough = !!el.checked;
+    else if (k) f[k] = el.value;
+    syncInvite();
+  };
+  NS.changes['dr-inv-how'] = (el) => {
+    const f = cui().inv;
+    if (!f) return;
+    ['name', 'email', 'intro', 'note', 'since'].forEach((k) => {
+      const box = document.querySelector(`[data-k="${k}"]`);
+      if (box) f[k] = box.value;
+    });
+    f.how = el.value;
+    draw();
+    const sel = document.getElementById('dr-p-how');
+    if (sel) sel.focus();
+  };
+  NS.actions['dr-invite'] = () => {
+    const st = cui();
+    const room = roomNow();
+    const f = st.inv;
+    if (!room || !f || inviteBlock(room, f)) return;
+    try {
+      const basis = room.regime === '506b' ? { kind: f.how, since: f.since, introducedBy: f.intro, note: f.note, enough: f.enough } : null;
+      const r = D.addProspect(W(), room.id, { name: f.name, email: f.email, basis, by: actor() });
+      Object.assign(st, { inviteOpen: false, inv: null, notice: r.warning ? `${r.prospect.name} is invited. ${r.warning}` : '' });
+      NS.app.save(true);
+      U.toast(`Invitation email to ${r.prospect.name} with a personal link (simulated in this demo)`);
+      draw();
+    } catch (e) {
+      f.error = errText(e);
+      draw();
+    }
+  };
+  NS.changes['dr-link'] = (el) => {
+    const st = cui();
+    try {
+      D.setOpenLink(W(), st.roomId, !!el.checked, { by: actor() });
+      saveDraw();
+    } catch (e) {
+      st.error = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-end'] = (el) => {
+    const st = cui();
+    try {
+      D.endAccess(W(), st.roomId, el.getAttribute('data-id'), { by: actor() });
+      saveDraw();
+    } catch (e) {
+      st.notice = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-as'] = (el) => {
+    S().ui.roomAs = { roomId: cui().roomId, prospectId: el.getAttribute('data-id') };
+    S().ui.rv = null;
+    NS.app.go('room');
+  };
+  NS.actions['dr-sub'] = (el) => {
+    const st = cui();
+    const ws = W();
+    try {
+      S().ui.inv8 = D.inviteDraft(ws, st.roomId, el.getAttribute('data-id'));
+      S().ui.inviteOpen = true;
+      D.markSubscribeInvited(ws, st.roomId, el.getAttribute('data-id'), { by: actor() });
+      NS.app.save(true);
+      NS.app.go('console-investors');
+    } catch (e) {
+      st.notice = errText(e);
+      draw();
+    }
+  };
+  NS.actions['dr-msg'] = (el) => {
+    const ws = W();
+    const t = NS.inbox.threadFor(ws, { kind: 'prospect', id: el.getAttribute('data-id') }, '');
+    NS.app.save(true);
+    S().ui.msg = { side: 'firm', viewer: '', threadId: t.id, bcId: '', filter: 'all', draft: '', attach: [], broadcast: null, picker: null, compose: null, error: '', warn: '', correcting: '', q: '' };
+    NS.app.go('console-messages');
+  };
+
+  /* ---------- the prospect's page ---------- */
+  /** The room and prospect the preview opened, or null. */
+  function who() {
+    const a = S().ui.roomAs;
+    const ws = W();
+    if (!a || !ws) return null;
+    const room = (ws.rooms || []).find((r) => r.id === a.roomId);
+    const p = room && room.prospects.find((x) => x.id === a.prospectId);
+    return p ? { ws, room, p, off: offeringOf(ws, room.offeringId) } : null;
+  }
+  function rv() {
+    const a = S().ui.roomAs || {};
+    let s = S().ui.rv;
+    if (!s || s.key !== `${a.roomId}|${a.prospectId}`) s = S().ui.rv = { key: `${a.roomId}|${a.prospectId}`, error: '', indError: '', qError: '', qWarn: '', qDraft: '', shown: null };
+    return s;
+  }
+  // In the preview the way back to the console sits in the page's head, which stays on screen.
+  const bar = () => '<a class="dr-back" href="#console-dataroom">Back to the data room</a>';
+  function roomPage(ws, off, inner) {
+    const t = ws.tenant;
+    return `<div class="pt pt-auth dr-rv">
+      <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand && NS.brand.lockup ? NS.brand.lockup(t) : h(t.name)}</span>${bar()}</div></header>
+      <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap dr-rv-wrap">${inner}</div></main>
+    </div>`;
+  }
+  function ndaBoxHTML(room, p, st) {
+    const again = p.assents.length && !D.agreed(room, p);
+    return `<section class="dr-sec" aria-label="Confidentiality agreement">
+      ${again ? '<p class="dr-again" role="status">The agreement has changed. Read it and agree again to open the documents.</p>' : ''}
+      <h2>${h(room.nda.title)}</h2>
+      <div class="dr-nda-box" tabindex="0" role="document" aria-label="${h(room.nda.title)}">${h(room.nda.text)}</div>
+      <label class="field" for="dr-a-name"><span>Type your full name</span><input id="dr-a-name" maxlength="120" autocomplete="name"></label>
+      <label class="dr-tick" for="dr-a-tick"><input id="dr-a-tick" type="checkbox"><span>I agree to keep these documents confidential under the agreement above</span></label>
+      ${st.error ? `<p class="field-error" role="alert">${h(st.error)}</p>` : ''}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-agree">Agree and open the documents</button></div>
+    </section>`;
+  }
+  /** An e-signed NDA (plan 14-07): the prospect signs the firm's E-sign template inside this page. */
+  function signBoxHTML(ws, room, p, st) {
+    const again = p.assents.length && !D.agreed(room, p);
+    const env = st.signing ? (ws.envelopes || []).find((e) => e.id === st.signing && e.room && e.room.id === room.id && e.room.prospectId === p.id) : null;
+    const s = env && env.signers.find((x) => x.prospectId === p.id);
+    if (env && s && env.status === 'sent') return `<section class="dr-sec dr-sign" aria-label="Review and sign the NDA"><h2>Review and sign the NDA</h2>${NS.esign.embedSigner(env.id, s.id, 'dr-sign-back')}</section>`;
+    return `<section class="dr-sec" aria-label="Review and sign the NDA">
+      ${again ? '<p class="dr-again" role="status">The agreement has changed. Read it and agree again to open the documents.</p>' : ''}
+      <h2>${h(room.nda.title)}</h2>
+      ${st.error ? `<p class="field-error" role="alert">${h(st.error)}</p>` : ''}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-sign-start">Review and sign the NDA</button></div>
+    </section>`;
+  }
+  function docsListHTML(ws, room, p) {
+    const docs = D.docsFor(ws, room.id, p.id);
+    const list = docs.length
+      ? `<ul class="dr-rdocs">${docs.map((d) => `<li class="dr-rdoc" data-id="${h(d.id)}"><span><strong>${h(d.title)}</strong><span class="dr-muted">${h(plural(d.pages, 'page'))}</span></span><button class="btn btn-small" type="button" data-action="dr-doc-open" data-id="${h(d.id)}">Open</button></li>`).join('')}</ul>`
+      : '<p class="dr-nodocs dr-muted">No documents yet.</p>';
+    return `<section class="dr-sec" aria-label="Documents"><h2>Documents</h2><p class="dr-privacy">Your views of these documents are recorded for ${h(ws.tenant.name)}.</p>${list}<p><button class="link-btn" type="button" data-action="dr-nda-dl">Download this agreement</button></p></section>`;
+  }
+  function indicateHTML(ws, room, p, off, st) {
+    const cur = D.current(p);
+    const classes = openClasses(off);
+    const clsName = (id) => (classes.find((c) => c.id === id) || { name: id }).name;
+    const now = cur ? `Your indication: ${cur.cents != null ? usd(cur.cents) : 'no amount given'}${cur.cls ? ` in ${clsName(cur.cls)}` : ''}.` : 'You have not indicated interest.';
+    const amt = cur && cur.cents != null ? (cur.cents % 100 ? (cur.cents / 100).toFixed(2) : String(cur.cents / 100)) : '';
+    return `<section class="dr-sec" aria-label="Indicate interest"><h2>Indicate interest</h2>
+      <p class="dr-ind-now">${h(now)}</p>
+      <label class="field" for="dr-i-amt"><span>Amount (optional)</span><input id="dr-i-amt" inputmode="decimal" maxlength="20" value="${h(amt)}"></label>
+      ${classes.length ? `<label class="field" for="dr-i-cls"><span>Class (optional)</span><select id="dr-i-cls"><option value="">No preference</option>${classes.map((c) => `<option value="${h(c.id)}"${cur && cur.cls === c.id ? ' selected' : ''}>${h(c.name)}</option>`).join('')}</select></label>` : ''}
+      <label class="field" for="dr-i-note"><span>Note (optional)</span><textarea id="dr-i-note" rows="3" maxlength="500"></textarea></label>
+      <p class="dr-ind-legend">${h(IND_LEGEND)} ${TBC}</p>
+      ${st.indError ? `<p class="field-error dr-ind-err" role="alert">${h(st.indError)}</p>` : ''}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-ind-save">Save</button>${cur ? '<button class="btn" type="button" data-action="dr-ind-withdraw">Withdraw</button>' : ''}</div>
+    </section>`;
+  }
+  function questionsHTML(ws, p, st) {
+    const t = (NS.inbox.ensure(ws).threads || []).find((x) => x.party.kind === 'prospect' && x.party.id === p.id);
+    const ms = t ? NS.inbox.messagesOf(ws, t.id).filter((m) => !m.correctionOf) : [];
+    const warn = st.qWarn ? `<div class="msg-warn" role="alert"><p>${h(st.qWarn)}</p><p class="msg-warn-acts"><button class="btn btn-primary" type="button" data-action="dr-q-anyway">Send anyway</button><button class="btn" type="button" data-action="dr-q-edit">Edit message</button></p></div>` : '';
+    return `<section class="dr-sec" aria-label="Ask a question"><h2>Ask a question</h2>
+      <label class="field" for="dr-q-body"><span>Your question to ${h(ws.tenant.name)}</span><textarea id="dr-q-body" rows="3" maxlength="${NS.inbox.LIMITS.body}">${h(st.qDraft || '')}</textarea></label>
+      ${st.qError ? `<p class="field-error" role="alert">${h(st.qError)}</p>` : ''}
+      ${warn}
+      <div class="ob-actions"><button class="btn btn-primary" type="button" data-action="dr-q-send">Send</button></div>
+      <ol class="dr-q-thread">${ms.map((m) => `<li class="msg-item${m.from === 'party' ? ' is-mine' : ''}"><p class="msg-meta"><strong>${h(m.author)}</strong> <time datetime="${h(m.at)}">${h(whenText(m.at))}</time></p><div class="msg-body">${h(m.body)}</div></li>`).join('')}</ol>
+    </section>`;
+  }
+  function roomRender() {
+    const x = who();
+    const ws = W();
+    if (!x || !ws) return roomPage(ws || { tenant: { name: '' } }, null, `<h1>${h(GONE)}</h1>`);
+    const { room, p, off } = x;
+    const st = rv();
+    const legend = `<p class="dr-legend">${h(ws.tenant.name)} shares these documents only with people it invites. This is not an offer to sell or a solicitation of an offer to buy. ${TBC}</p>`;
+    const head = `<h1>${h(off ? off.name : '')}</h1>${legend}`;
+    const acc = D.access(ws, room.id, p.id);
+    if (!acc.ok) return roomPage(ws, off, `${head}<p class="lede">${h(acc.reason)}</p>`);
+    if (!D.agreed(room, p)) return roomPage(ws, off, `${head}${room.nda.mode === 'esign' ? signBoxHTML(ws, room, p, st) : ndaBoxHTML(room, p, st)}`);
+    return roomPage(ws, off, `${head}${docsListHTML(ws, room, p)}${indicateHTML(ws, room, p, off, st)}${questionsHTML(ws, p, st)}`);
+  }
+  /** After the room page draws: the signing page records its first view and places focus, as in onboarding. */
+  function roomAfter() {
+    const x = who();
+    const st = S().ui.rv;
+    if (x && st && st.signed) {
+      // Just signed: the page starts again at its top, where the documents now are.
+      st.signed = false;
+      window.scrollTo(0, 0);
+      const main = document.getElementById('main');
+      if (main) main.focus({ preventScroll: true });
+      return;
+    }
+    if (!x || !st || !st.signing || D.agreed(x.room, x.p)) return;
+    const env = (W().envelopes || []).find((e) => e.id === st.signing);
+    const s = env && env.status === 'sent' && env.signers.find((y) => y.prospectId === x.p.id);
+    if (s) NS.esign.embedSignerAfter(env.id, s.id);
+  }
+  NS.views.room = { standalone: true, edition: 'diy', title: 'Documents', render: roomRender, after: roomAfter };
+
+  /* ---------- the prospect's actions ---------- */
+  NS.actions['dr-agree'] = () => {
+    const x = who();
+    if (!x) return;
+    const st = rv();
+    try {
+      D.agree(W(), x.room.id, x.p.id, { name: (document.getElementById('dr-a-name') || {}).value || '', ticked: !!(document.getElementById('dr-a-tick') || {}).checked, agent: navigator.userAgent });
+      st.error = '';
+      NS.app.save(true);
+      U.toast(`Confirmation email to ${x.p.email} with a copy of the agreement (simulated in this demo)`);
+    } catch (e) {
+      st.error = errText(e);
+    }
+    draw();
+  };
+  /** Review and sign: the prospect's envelope for the NDA in use, made once, then drawn in the page. */
+  NS.actions['dr-sign-start'] = () => {
+    const x = who();
+    if (!x || x.room.nda.mode !== 'esign' || D.agreed(x.room, x.p)) return;
+    const st = rv();
+    const ws = W();
+    const mine = (e) => e.room && e.room.id === x.room.id && e.room.prospectId === x.p.id && e.sha256Original === x.room.nda.version && e.templateId === x.room.nda.templateId;
+    try {
+      let env = (ws.envelopes || []).find((e) => mine(e) && e.status === 'completed');
+      if (env) {
+        D.agree(ws, x.room.id, x.p.id, { mode: 'esign', envelopeId: env.id, name: env.signers[0].name });
+        st.signing = '';
+      } else {
+        env = (ws.envelopes || []).find((e) => mine(e) && e.status === 'sent');
+        if (!env) env = NS.esign.prospectEnvelope(ws, { templateId: x.room.nda.templateId, prospect: { id: x.p.id, name: x.p.name, email: x.p.email }, roomId: x.room.id, by: 'Data room' });
+        st.signing = env.id;
+      }
+      st.error = '';
+      NS.app.save(true);
+    } catch (e) {
+      st.error = errText(e);
+    }
+    draw();
+  };
+  NS.actions['dr-sign-back'] = () => {
+    rv().signing = '';
+    draw();
+  };
+  // The prospect's envelope completed: the assent is recorded with it and the page shows the documents.
+  NS.esign.onSigned((env, signer, complete) => {
+    if (!env || !env.room) return false;
+    if (!complete) return true;
+    try {
+      const room = (W().rooms || []).find((r) => r.id === env.room.id);
+      const p = room && room.prospects.find((y) => y.id === env.room.prospectId);
+      D.agree(W(), env.room.id, env.room.prospectId, { mode: 'esign', envelopeId: env.id, name: signer ? signer.name : p.name });
+      if (S().ui.rv) Object.assign(S().ui.rv, { signing: '', signed: true });
+      S().ui.esFocus = null;
+      U.toast(`Confirmation email to ${p.email} with a copy of the agreement (simulated in this demo)`);
+    } catch (e) {
+      U.toast(errText(e));
+    }
+    return true;
+  });
+  NS.actions['dr-nda-dl'] = async () => {
+    const x = who();
+    if (!x || !D.agreed(x.room, x.p)) return;
+    const a = x.p.assents[x.p.assents.length - 1];
+    if (a.mode === 'esign') {
+      try {
+        const blob = await NS.esign.signedBlob(a.envelopeId);
+        U.download(`${String(x.room.nda.title).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agreement'}_signed.pdf`, new Uint8Array(await blob.arrayBuffer()), { mime: 'application/pdf' });
+      } catch (e) {
+        U.toast(errText(e));
+      }
+      return;
+    }
+    const v = x.room.ndaVersions.find((n) => n.version === a.version) || x.room.nda;
+    const text = `${v.title}\n\n${v.text}\n\nAgreed by: ${a.name}\nEmail: ${a.email}\nTime: ${a.at}\nVersion: ${a.version}\n`;
+    U.download(`${String(v.title).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'agreement'}.txt`, text, { mime: 'text/plain' });
+  };
+  /** The open document: stamped for this prospect, drawn in a dialog, its time on screen counted while the page is visible. */
+  let watch = null;
+  function onVisible() {
+    if (!watch) return;
+    if (document.visibilityState === 'hidden') {
+      if (watch.since != null) watch.ms += Date.now() - watch.since;
+      watch.since = null;
+    } else if (watch.since == null) watch.since = Date.now();
+  }
+  document.addEventListener('visibilitychange', onVisible);
+  function finishView() {
+    const w = watch;
+    watch = null;
+    if (!w) return;
+    const ms = w.ms + (w.since != null ? Date.now() - w.since : 0);
+    const pages = w.body ? w.body.querySelectorAll('.doc-page').length : 0;
+    try {
+      D.view(W(), w.roomId, w.prospectId, { docId: w.docId, seconds: Math.max(0, Math.round(ms / 1000)), pages, viewId: w.viewId, how: 'page' });
+      NS.app.save(true);
+    } catch (e) {
+      U.toast(errText(e));
+    }
+    if (NS.state.route === 'room') draw();
+  }
+  NS.actions['dr-doc-open'] = async (el) => {
+    const x = who();
+    if (!x) return;
+    const doc = D.docsFor(W(), x.room.id, x.p.id).find((d) => d.id === el.getAttribute('data-id'));
+    if (!doc) return;
+    let blob = null;
+    try {
+      blob = await NS.ops.files.get(doc.id);
+    } catch (e) {
+      blob = null;
+    }
+    if (!blob) return U.toast(NS.esign && NS.esign.lostText ? NS.esign.lostText('this document') : 'This browser did not keep this document.');
+    const day = dayOf(isoNow());
+    const viewId = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
+    let stamped;
+    try {
+      stamped = await NS.watermark.stamp(await NS.esignKit.writer(), new Uint8Array(await blob.arrayBuffer()), { name: x.p.name, email: x.p.email, day, viewId, room: roomName(W(), x.room), firm: W().tenant.name });
+    } catch (e) {
+      return U.toast(errText(e));
+    }
+    rv().shown = { docId: doc.id, viewId, day, bytes: stamped.bytes };
+    const dl = x.room.download === 'watermarked' ? `<button class="btn btn-small" type="button" data-action="dr-doc-dl">Download</button>` : '';
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${h(doc.title)}</h2><p>${h(plural(doc.pages, 'page'))} · Confidential copy for ${h(x.p.name)}</p></div><div class="dlg-actions">${dl}<button class="btn btn-small" type="button" data-action="dr-doc-close">Close</button></div></div><div class="dlg-body"><p class="empty">Loading…</p></div><div class="dlg-foot dr-dlg-foot"><button class="btn" type="button" data-action="dr-doc-close">Close</button></div>`,
+      'dlg-doc dr-dlg'
+    );
+    const d = document.getElementById('dlg');
+    const body = d.querySelector('.dlg-body');
+    watch = { roomId: x.room.id, prospectId: x.p.id, docId: doc.id, viewId, ms: 0, since: document.visibilityState === 'hidden' ? null : Date.now(), body };
+    d.addEventListener('close', finishView, { once: true });
+    await NS.esign.viewPdf(body, new Blob([stamped.bytes], { type: 'application/pdf' }), doc.title, !!dl);
+  };
+  NS.actions['dr-doc-close'] = () => {
+    const d = document.getElementById('dlg');
+    if (d.close) d.close();
+    else {
+      d.removeAttribute('open');
+      finishView();
+    }
+  };
+  NS.actions['dr-doc-dl'] = () => {
+    const s = rv().shown;
+    const x = who();
+    if (!s || !x || x.room.download !== 'watermarked') return;
+    const doc = x.room.docs.find((d) => d.id === s.docId);
+    U.download(`${(doc && doc.fileName.replace(/\.pdf$/i, '')) || 'document'}-confidential.pdf`, s.bytes, { mime: 'application/pdf' });
+  };
+  /** '250,000' or '$1,500.50' as cents; null for blank; NaN when it is not an amount. */
+  function cents(text) {
+    const s = String(text || '').replace(/[$,\s]/g, '');
+    if (!s) return null;
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+    return Math.round(Number(s) * 100);
+  }
+  function indicate(kind) {
+    const x = who();
+    if (!x) return;
+    const st = rv();
+    const val = (id) => (document.getElementById(id) || {}).value || '';
+    try {
+      const o = { kind };
+      if (kind !== 'withdrawn') {
+        const c = cents(val('dr-i-amt'));
+        if (Number.isNaN(c)) throw new Error('Enter the amount in dollars, or leave it blank.');
+        Object.assign(o, { cents: c, cls: val('dr-i-cls'), note: val('dr-i-note') });
+        o.kind = D.current(x.p) ? 'changed' : 'indicated';
+      }
+      D.indicate(W(), x.room.id, x.p.id, o);
+      st.indError = '';
+      NS.app.save(true);
+      U.toast(kind === 'withdrawn' ? `Email to ${W().tenant.name} that you withdrew your indication (simulated in this demo)` : `Email to ${W().tenant.name} with your indication (simulated in this demo)`);
+    } catch (e) {
+      st.indError = errText(e);
+    }
+    draw();
+  }
+  NS.actions['dr-ind-save'] = () => indicate('indicated');
+  NS.actions['dr-ind-withdraw'] = () => indicate('withdrawn');
+  function ask(anyway) {
+    const x = who();
+    if (!x) return;
+    const st = rv();
+    st.qDraft = (document.getElementById('dr-q-body') || {}).value || '';
+    st.qError = '';
+    st.qWarn = '';
+    const ws = W();
+    try {
+      if (!st.qDraft.trim()) throw new Error('Write your question.');
+      const sc = NS.inbox.screen(st.qDraft, 'party');
+      if (sc && sc.refuse) throw new Error(sc.reason);
+      if (sc && !anyway) {
+        st.qWarn = sc.reason;
+        return draw();
+      }
+      const t = NS.inbox.threadFor(ws, { kind: 'prospect', id: x.p.id }, '');
+      NS.inbox.send(ws, { threadId: t.id, from: 'party', author: x.p.name, body: st.qDraft, anyway: !!anyway });
+      st.qDraft = '';
+      NS.app.save(true);
+    } catch (e) {
+      if (e && e.warn) st.qWarn = e.message;
+      else st.qError = errText(e);
+    }
+    draw();
+  }
+  NS.actions['dr-q-send'] = () => ask(false);
+  NS.actions['dr-q-anyway'] = () => ask(true);
+  NS.actions['dr-q-edit'] = () => {
+    rv().qWarn = '';
+    draw();
+    const box = document.getElementById('dr-q-body');
+    if (box) box.focus();
+  };
+
+  // The console menu gains its Data room entry now that the page exists: draw the open page again (a signed-in page only).
+  if (W() && NS.app && typeof NS.app.render === 'function' && !(NS.views[S().route] && NS.views[S().route].standalone)) NS.app.render();
+})(window.CVPortal);

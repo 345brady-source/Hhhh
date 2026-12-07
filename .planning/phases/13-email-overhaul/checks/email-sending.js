@@ -19,7 +19,9 @@
 //                  zero requests and zero policy refusals
 //   api-export     NS.integrations.api rejects a refused call (POST /v1/invitations with a note holding a number from a
 //                  never-issued range, 13-03's note screen) with the server's 422 sentence, not a status number
-//   managed-same   index.html (managed) at 1280x800: the Integrations route's text equals the base tree's
+//   managed-same   index.html (managed) at 1280x800: the Integrations route's text equals the base tree's (or, plan 18-08,
+//                  differs only by the menu: the rest byte for byte and the screen record the base's with phase 18's C4
+//                  applied, screens18.js's own code)
 // WebKit is not a part here (it is not installed on this machine): one NOTE line says so; the owner's iPhone check covers
 // Safari.
 // The last line is "EMAIL SENDING: PASS (parts run: N)" or "EMAIL SENDING: FAIL (parts run: N) - <failed parts>".
@@ -27,6 +29,9 @@
 const path = require('path');
 const { pathToFileURL } = require('url');
 const T = require('./lib13.js');
+// plan 18-08: phase 18's screen reader and rules, loaded only by managed-same
+const L18 = () => require('../../18-ui-overhaul/checks/lib18.js');
+const S18 = () => require('../../18-ui-overhaul/checks/screens18.js');
 const L = T.L;
 const L10 = T.L10;
 
@@ -478,6 +483,16 @@ const parts = {
           await page.evaluate(() => (location.hash = '#console-integrations'));
           await page.waitForTimeout(1200);
           texts[name] = await page.evaluate(() => ({ hash: location.hash, view: (document.getElementById('view') || document.body).innerText }));
+          // plan 18-08 (C4): the page's text with the console menu left out, and its screen record
+          texts[name].rest = await page.evaluate(() => {
+            const out = Array.from(document.querySelectorAll('#view .cs > .cs-nav > nav'));
+            const was = out.map((el) => el.style.display);
+            out.forEach((el) => (el.style.display = 'none'));
+            const t = (document.getElementById('view') || document.body).innerText;
+            out.forEach((el, i) => (el.style.display = was[i]));
+            return { text: t, hidden: out.length };
+          });
+          texts[name].rec = S18().normalize(await page.evaluate(L18().readScreen, { root: '' }));
           check(`${name}: the managed page has no Email sending section`, !(await page.evaluate(() => !!document.getElementById('iv-mail'))));
           check(`${name}: no page errors`, A.errors.length === 0, A.errors);
         } finally {
@@ -486,7 +501,13 @@ const parts = {
       }
       const a = texts['this tree'];
       const b = texts['base tree'];
-      check("the managed edition's Integrations route shows the same text as the base tree's, byte for byte", !!a && !!b && a.hash === b.hash && a.view === b.view && a.view.length > 0, { here: a && [a.hash, a.view.slice(0, 200)], base: b && [b.hash, b.view.slice(0, 200)] });
+      // plan 18-08: the console menu's "Offering intake" entry is gone by design (phase 18's C4); every other text of the page
+      // must still equal the base tree's byte for byte, and the screen record must equal the base's with C4 applied
+      const same = !!a && !!b && a.view === b.view;
+      const res = same || !a || !b ? null : S18().compare(b.rec, a.rec, { rules: ['C4'] });
+      if (res) console.log(`NOTE managed-same: the texts differ; rest outside the menu ${a.rest.text === b.rest.text ? 'equal' : 'differs'} (${a.rest.hidden} and ${b.rest.hidden} parts left out); record ${S18().line('managed-same', '#console-integrations', res)}`);
+      const byRules = !!res && a.rest.hidden === 1 && b.rest.hidden === 1 && a.rest.text === b.rest.text && res.ok && res.applied.length > 0;
+      check("the managed edition's Integrations route shows the same text as the base tree's, byte for byte (or differs only by phase 18's C4)", !!a && !!b && a.hash === b.hash && a.view.length > 0 && (same || byRules), { here: a && [a.hash, a.view.slice(0, 200)], base: b && [b.hash, b.view.slice(0, 200)], rules: res && (res.ok ? res.applied : res.diffs.slice(0, 2)) });
     } finally {
       await srv.close();
       if (base.made) require('fs').rmSync(base.dir, { recursive: true, force: true });

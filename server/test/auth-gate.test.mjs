@@ -132,7 +132,7 @@ test('csrf', async () => {
     }
     const evil = await call(base, 'POST', '/v1/invitations', { cookie: a.cookie, body: {}, origin: 'https://evil.example' });
     assert.equal(evil.status, 403);
-    assert.deepEqual(evil.body, refused);
+    assert.deepEqual(evil.body, { error: 'Origin not allowed' }); // plan 15-18: an unlisted origin is refused by CORS first
     const none = await call(base, 'POST', '/v1/invitations', { cookie: a.cookie, body: {}, origin: '' });
     assert.equal(none.status, 403);
     assert.deepEqual(none.body, refused);
@@ -145,7 +145,7 @@ test('csrf', async () => {
     for (const [origin, type] of [['https://evil.example', 'text/plain'], ['https://evil.example', 'application/json'], ['', 'application/json'], [ORIGIN, 'text/plain']]) {
       const r = await call(base, 'POST', '/v1/auth/signin', { body: JSON.stringify({ email: o.email, password: o.password }), origin, type });
       assert.equal(r.status, 403, `${origin} ${type}`);
-      assert.deepEqual(r.body, refused);
+      assert.deepEqual(r.body, origin === 'https://evil.example' ? { error: 'Origin not allowed' } : refused); // plan 15-18: CORS refuses an unlisted origin first
       assert.equal(r.setCookie.length, 0);
     }
     const up = await call(base, 'POST', '/v1/auth/signup', { body: JSON.stringify(firm('C')), origin: 'https://evil.example', type: 'text/plain' });

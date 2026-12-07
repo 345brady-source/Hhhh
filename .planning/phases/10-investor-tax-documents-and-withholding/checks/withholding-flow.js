@@ -112,6 +112,9 @@ function seedExampleB(w, arg) {
     ['taxCert', 'taxW8', 'exempt1099', 'irsNotice'].forEach((key) => delete c[key]);
     Object.assign(c, tax);
     if (!c.taxCert) delete c.taxCert;
+    // 16-09 (merged Dec 7): an account never paid is held for a $0 pre-note in the self-serve edition (16-07's rule on every
+    // payment file); these example investors' pre-notes have cleared, so the file carries their entries as before.
+    if (c.payment && c.payment.bank) c.payment.bank.check = { state: 'prenote-sent', date: '2026-01-05', until: '2026-01-08', at: '2026-01-05T15:00:00.000Z' };
     w.investors.push(c);
   });
   return recs.map((r) => r[0]);

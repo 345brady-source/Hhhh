@@ -551,7 +551,7 @@
   /* ---------- the pages' scripts (PARTS), loaded after the page ---------- */
   const HERE = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) || '';
   // Only files that are shipped, in their order. A part that does not load is skipped for that visit.
-  const PARTS = Object.freeze([]);
+  const PARTS = Object.freeze(['inbox-ui.js', 'watermark.js', 'dataroom.js', 'dataroom-ui.js']);
   /** One script from beside this file; resolves to whether it loaded. */
   function script(name) {
     return new Promise((resolve) => {

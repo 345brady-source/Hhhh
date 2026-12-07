@@ -55,6 +55,7 @@
     ['distributions', 'Distributions'],
     ['documents', 'Documents'],
     ['updates', 'Updates'],
+    ['messages', 'Messages'], // the self-serve Messages page (inbox-ui.js, plan 14-04); drawn only where the page exists
     ['account', 'Account']
   ];
   /**
@@ -81,7 +82,14 @@
     // The person signed in: the investor, or the account's co-investor under their own name.
     const me = inv ? (S().co && inv.coInvestor ? inv.coInvestor.name : inv.contact) : '';
     const banner = (opts && opts.banner) || '';
-    const links = NAV.map(([k, label]) => `<a href="#${k}"${active === k ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    // An entry is drawn only when its page exists (the managed edition has no Messages page); a count from NS.navCounts[k] is
+    // shown beside it with the console menu's markup.
+    const count = (k) => {
+      const f = NS.navCounts && NS.navCounts[k];
+      const n = f ? f(W()) || 0 : 0;
+      return n > 0 ? ` <span class="cs-nav-count" aria-label="${n} need attention">${n}</span>` : '';
+    };
+    const links = NAV.filter(([k]) => NS.views[k]).map(([k, label]) => `<a href="#${k}"${active === k ? ' aria-current="page"' : ''}>${label}${count(k)}</a>`).join('');
     return `<div class="pt${S().navOpen ? ' nav-open' : ''}">
       <header class="pt-head pt-mast${t.nav === 'brand' ? ' pt-mast-brand' : ''}">
         <div class="pt-top"><div class="pt-top-in">
@@ -220,7 +228,7 @@
         const amt = r.type === 'redemption' ? (r.paidCents != null ? usdc(r.paidCents) : r.full ? 'full balance' : usdc(r.cents)) : usdc(r.cents);
         const kind = r.type === 'redemption' ? 'Redemption' : r.additional ? 'Additional subscription' : o && OPS().isOpen(o) ? 'Subscription' : 'Commitment';
         const when = r.dealing ? `${r.type === 'redemption' ? 'Dealing date' : o && OPS().isOpen(o) ? 'Effective' : 'First close'} ${date(r.dealing)}` : '';
-        return `<tr><td class="nowrap td-lead">${date(r.submitted)}</td>${showFund ? `<td data-label="Investment">${h(o ? o.name : '')}</td>` : ''}<td data-label="Request">${kind}: ${amt}</td><td data-label="Date">${when}</td><td data-label="Status"><span class="status${r.status === 'pending' ? ' status-pending' : ''}">${REQ_STATUS[r.status] || h(r.status)}</span></td></tr>`;
+        return `<tr><td class="nowrap td-lead">${date(r.submitted)}</td>${showFund ? `<td data-label="Investment">${h(o ? o.name : '')}</td>` : ''}<td data-label="Request">${kind}: ${amt}</td><td data-label="Date">${when}</td><td data-label="Status">${r.type === 'redemption' && r.ach && r.ach.status === 'returned' ? '<span class="status status-pending">Returned by your bank</span>' : `<span class="status${r.status === 'pending' ? ' status-pending' : ''}">${REQ_STATUS[r.status] || h(r.status)}</span>`}</td></tr>`;
       })
       .join('')}</tbody></table></div>`;
   }
@@ -864,6 +872,14 @@
     }
   };
 
+  /** A payment's status cell: the bank's return and a second payment read from the one record (plan 16-10: AC-11, F-15). */
+  function lineStatusHTML(p) {
+    const v = viewer();
+    const st = NS.achRecord && p.run && v && p.status !== 'scheduled' ? NS.achRecord.lineStatus(W(), p.run, v.id, NS.dates.today()) : null;
+    if (st && st.status === 'returned') return `<span class="status status-pending">Returned by your bank</span><span class="sub">${date(st.date)}</span>`;
+    if (st && st.status === 'repaid') return `<span class="status">Paid</span><span class="sub">${h(st.words)}</span>`;
+    return p.status === 'scheduled' ? '<span class="status status-pending">Scheduled</span>' : '<span class="status">Paid</span>';
+  }
   function paymentsTable(list, showOffering) {
     if (!list.length) return '<p class="empty">No distributions have been paid yet.</p>';
     const w = W();
@@ -875,7 +891,7 @@
       <thead><tr><th scope="col">Payment date</th>${showOffering ? '<th scope="col">Investment</th>' : ''}<th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr></thead>
       <tbody>${list
         .map(
-          (p) => `<tr><td class="nowrap td-lead">${date(p.date)}</td>${showOffering ? `<td class="td-full" data-label="Investment">${h(name(p.offeringId))}</td>` : ''}<td data-label="Type">${h(p.type)}</td><td class="num" data-label="Amount">${usdc(p.cents)}${p.withheldCents > 0 ? `<span class="sub">Tax withheld ${usdc(p.withheldCents)}</span><span class="sub">Amount paid ${usdc(p.netCents)}</span>` : ''}</td><td data-label="Status">${p.status === 'scheduled' ? '<span class="status status-pending">Scheduled</span>' : '<span class="status">Paid</span>'}</td></tr>`
+          (p) => `<tr><td class="nowrap td-lead">${date(p.date)}</td>${showOffering ? `<td class="td-full" data-label="Investment">${h(name(p.offeringId))}</td>` : ''}<td data-label="Type">${h(p.type)}</td><td class="num" data-label="Amount">${usdc(p.cents)}${p.withheldCents > 0 ? `<span class="sub">Tax withheld ${usdc(p.withheldCents)}</span><span class="sub">Amount paid ${usdc(p.netCents)}</span>` : ''}</td><td data-label="Status">${lineStatusHTML(p)}</td></tr>`
         )
         .join('')}</tbody>
     </table></div>`;
@@ -962,7 +978,8 @@
       const shown = ui.distAll ? list : list.slice(0, 40);
       const sum = list.filter((p) => p.status === 'paid').reduce((a, p) => a + p.cents, 0);
       const bank = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
-      const paidTo = bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
+      const wire = NS.achRecord && NS.achRecord.wireDetails(inv) ? NS.achRecord.wireMasked(inv) : null;
+      const paidTo = wire ? `Paid by wire to the account ending ${wire.ending}` : bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
       return shell(
         `${title('Distributions', paidTo)}
         <dl class="figs">
@@ -1206,6 +1223,15 @@
     const kyc = ((inv.kyc && inv.kyc.owners) || []).map((o) => String((o && o.name) || '').trim()).filter(Boolean);
     return given.length > 1 ? given : kyc.length > 1 ? kyc : [];
   }
+  /* ---------- The bank's returns, as the investor reads them (plan 16-10: AC-11, F-15) ---------- */
+  const AR = () => NS.achRecord;
+  /** While the bank has returned a payment to the account on file: the sentence that says so (the section's button fixes it). */
+  function returnedHTML(inv) {
+    if (!AR()) return '';
+    const c = AR().checkOf(W(), inv, NS.dates.today());
+    if (c.state !== 'returned') return '';
+    return `<div class="iv-banner" role="status">${icon('alert')}<span>Your bank returned a payment on ${date(c.date)}. Update your bank account so it can be sent again.</span></div>`;
+  }
   NS.views.account = {
     mode: 'portal',
     render() {
@@ -1213,6 +1239,7 @@
       if (!inv) return noAccount();
       const t = T();
       const bank = inv.payment && inv.payment.method === 'ach' ? inv.payment.bank : null;
+      const wire = AR() && AR().wireDetails(inv) ? AR().wireMasked(inv) : null;
       const typeLabel = (NS.ENTITY_TYPES[inv.type] || {}).label || inv.type;
       const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
       const owners = jointOwners(inv);
@@ -1233,11 +1260,15 @@
             ${row('Mailing address', h(inv.address || '—'))}
           </dl><p class="meta">To change these details, contact ${h(t.support.team)} at ${h(t.support.phone || t.support.email)}.</p></section>
 
-          <section class="sec">${sec('Distribution payments', '<button class="sec-link link-btn" type="button" data-action="update-bank">Update bank account</button>')}<dl class="terms">
-            ${row('Method', bank ? 'Direct deposit (ACH)' : 'Check by mail')}
+          <section class="sec">${sec('Distribution payments', '<button class="sec-link link-btn" type="button" data-action="update-bank">Update bank account</button>')}${returnedHTML(inv)}<dl class="terms">
+            ${
+              wire
+                ? `${row('Method', 'International wire')}${row('Account', `ending ${h(wire.ending)}`)}${row('Bank', h([wire.bankName, wire.country].filter(Boolean).join(', ')))}${row('Account holder', h((inv.payment.wire && inv.payment.wire.beneficiary) || inv.title))}`
+                : `${row('Method', bank ? 'Direct deposit (ACH)' : 'Check by mail')}
             ${bank ? row('Account', `${bank.type === 'savings' ? 'Savings' : 'Checking'} ending ${h(U.last4(bank.account))}`) : ''}
             ${bank ? row('Routing number', `ending ${h(U.last4(bank.routing))}`) : ''}
-            ${bank ? row('Account holder', h(bank.holder || inv.title)) : row('Mailed to', h(inv.address || '—'))}
+            ${bank ? row('Account holder', h(bank.holder || inv.title)) : row('Mailed to', h(inv.address || '—'))}`
+            }
           </dl></section>
         </div>
         <div class="cols">

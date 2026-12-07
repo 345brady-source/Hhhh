@@ -16,7 +16,7 @@ menu: Overview, at the top
 anchor: Needs attention
 anchor: Recent distributions
 
-The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Offering intake, Investors, E-sign), Operate (Capital calls, Distributions, Requests, Notices, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Offering intake, Portal and brand, Integrations and Team (admin only), so a team member asks an admin.
+The console's first page. Every console page's menu: Overview and Notifications at the top, then four groups, Raise (Offerings, Investors, E-sign, Data room), Operate (Capital calls, Distributions, Requests, Notices, Messages, Documents, Tax documents, Accounting), Report (Reports, Audit, AML/KYC, AML program, Filings) and Settings (Portal and brand, Integrations, ACH origination, Team). A team member's menu lacks Portal and brand, Integrations and Team (admin only), and the Offerings page shows a team member no Offering intake panel, so a team member asks an admin.
 
 Overview shows:
 - "Setup": a new portal's checklist. "Start" or "Review" beside an item opens its page; "Remove" takes it off the list.
@@ -55,7 +55,7 @@ To add one:
 1. Choose "Add offering": a new offering is created and its page opens.
 2. Fill in "Offering details" and the page's other sections.
 
-Or "Set up from documents" opens Offering intake to fill in an offering from its documents. Offerings are set up by an admin; a team member sees them read-only.
+For an admin the page also holds the Offering intake panel, under the offerings, to fill in an offering from its documents; "Set up from documents" moves to it on the same page. Offerings are set up by an admin; a team member sees them read-only, with no Offering intake panel.
 
 ## console-offering
 audience: sponsor
@@ -86,7 +86,7 @@ At the top, "Investor sign-up link" gives investors a link to sign up on their o
 audience: sponsor
 kind: console
 title: Offering intake
-menu: Raise, then Offering intake
+menu: Raise, then Offerings
 anchor: Offering intake
 anchor: Read documents
 
@@ -189,6 +189,9 @@ menu: Operate, then Distributions
 anchor: Allocate a payment pro rata by amount invested, then generate the NACHA file for the bank.
 anchor: Generate NACHA file
 anchor: Record distribution
+anchor: Build again
+anchor: Held from this file
+anchor: Mark sent
 
 Allocate a payment to an offering's investors pro rata by amount invested, then make the NACHA file for the bank.
 
@@ -200,7 +203,11 @@ Under "New distribution":
 5. Check the table: each investor's share, amount and how they are paid (ACH or check).
 6. "Generate NACHA file" builds the bank's file; "Record distribution" records the payment.
 
-"History" lists past distributions; "ACH file" beside one builds its file again. The file's bank details come from the ACH origination page.
+"History" lists past distributions; its "ACH file" shows the file sent, or builds one. "Build again" makes a second file, with a reason: a second upload pays everyone again.
+
+"Held from this file" lists who is left out: an account awaiting its pre-note or new details, or a foreign investor, paid under "Wires" with "Mark sent".
+
+"Returns" reads the bank's return or change file, or one typed in. A returned payment goes under "Owed again"; a change waits for an admin.
 
 Under the table, "Tax withheld" lists each proposed line (investor, reason, rate, amount): backup withholding at 24% when the offering's "Tax reporting" is notes or a corporation or REIT, and for a foreign investor 30% of the "Amount subject to withholding" you enter, or the "Rate from your CPA (%)". Nothing is withheld until you choose "Confirm"; "Remove" takes a line off. "Add tax withheld" enters a figure your CPA gives for other kinds, with a reason. The two buttons wait until every line is confirmed or removed; the file then pays each investor the amount less tax withheld. Changing the offering, date or amount clears the decisions.
 
@@ -214,12 +221,15 @@ menu: Operate, then Requests
 anchor: Investor requests
 anchor: Approve
 anchor: Decline
+anchor: Redemption payments
 
 Headed "Investor requests": the redemptions and subscriptions investors submit and e-sign in their portal. The number beside Requests in the menu counts those waiting.
 
 1. Filter with Open or All above the list.
 2. Choose "Approve" or "Decline" beside a request.
 3. After approving, the row has "Record payment" for a redemption or "Record funding" for a subscription to an open-ended fund: choose it once the money has moved. For a commitment whose subscription agreement still waits for the firm's signature, it has "Countersign", which opens the agreement to sign as the firm; once signed, the commitment goes on the investor register. The register, capital accounts and audit schedules then update automatically.
+
+"Redemption payments" builds the NACHA file for approved redemptions; "Record payment" records each paid by ACH, wire or check.
 
 Redemptions are paid at net asset value on the dealing date, which follows the fund's notice period and lock-up; the payment can be recorded once that month's valuation is final.
 
@@ -242,6 +252,26 @@ Under "New notice":
 5. Read the preview beside the form, then choose the send button, which names the number of investors.
 
 "Sent notices" lists what was sent, to whom and by whom.
+
+## console-messages
+audience: sponsor
+kind: console
+title: Messages
+menu: Operate, then Messages
+anchor: New message
+anchor: New broadcast
+
+One conversation per investor and offering. "New message" writes to one investor; "New broadcast" to all investors or chosen ones, each reply coming in that investor's own conversation. "Read" shows under a message once opened. Messages cannot be changed or deleted; "Correct" adds a correction.
+
+## console-dataroom
+audience: sponsor
+kind: console
+title: Data room
+menu: Raise, then Data room
+anchor: Invite a prospect
+anchor: Invite to subscribe
+
+A room for an offering under Rule 506(b) or Rule 506(c), opened with "Open a data room". Prospects agree to the NDA before they see the documents; "Change NDA" asks them to agree again. Under Rule 506(b), record how you know each person before "Invite". "Activity" shows views and indications; "Invite to subscribe" follows.
 
 ## console-docs
 audience: sponsor
@@ -460,6 +490,7 @@ title: ACH origination
 menu: Settings, then ACH origination
 anchor: Bank details used to build NACHA files for distributions.
 anchor: Paying entity by offering
+anchor: Pre-notes
 
 The bank details used to build NACHA files for distributions, copied from the bank's ACH origination agreement. The page says "Ready to generate files" once they are complete.
 - "Originating bank (ODFI)": "Bank name" and "Routing number".
@@ -468,6 +499,7 @@ The bank details used to build NACHA files for distributions, copied from the ba
 - "SEC codes": PPD for individuals, joint accounts and trusts; CCD for entities and IRA custodians. Files get one batch per code.
 - "Balanced files": adds an offsetting debit to each batch; some banks require this, most do not.
 - "Paying entity by offering": the company name and ID each offering pays under, changed with "ACH originator for this offering" on the offering's page.
+- "Pre-notes": a $0 file checking new accounts, paid from the third banking day after unless returned.
 
 ## console-team
 audience: sponsor
@@ -481,10 +513,10 @@ Admin only; a team member asks an admin. Who can sign in to the console, with ea
 
 To add a person, under "Invite someone":
 1. Enter "First name", "Last name" and "Email".
-2. Choose the "Role": "Admin" or "Team member".
+2. Choose the "Role".
 3. Choose "Send invitation". They get an email to set a password and turn on two-step sign-in.
 
-An admin has everything: offerings, brand, integrations and team, plus all operations. A team member has operations: investors, e-sign, capital calls, distributions, requests, documents, notices, reports, audit and AML/KYC review; offerings, brand and integrations are read-only.
+Roles: "Owner" has everything, including billing. "Admin" has everything but billing. "Staff" runs day-to-day work; an Admin or the Owner releases payments. "Read-only" sees everything and changes nothing. "Accountant" sees reports, the audit file and tax documents until the date set.
 
 ## diy-start
 audience: sponsor
@@ -509,7 +541,7 @@ menu: Home
 anchor: Capital calls due
 anchor: Recent documents
 
-The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
+The first page after signing in. The menu has Home, Investments, Distributions, Documents, Updates, Messages and Account, and "Sign out"; the firm's contact details are at the bottom of every page. Home shows the account's name and number, then:
 - "Capital calls due": calls awaiting payment, if any.
 - "Portfolio": the amounts contributed, committed and distributed, and the current value (unaudited).
 - "Investments": each investment with the amount invested, distributions, value and time to exit. "All investments" opens Investments.
@@ -593,6 +625,23 @@ anchor: View investment
 
 News, notices and reports from the firm, newest first. A notice about documents has "View documents"; an investment update has "View investment", which opens that investment's page.
 
+## messages
+audience: investor
+kind: portal
+title: Messages
+menu: Messages
+anchor: Email me when a message arrives
+
+Write to the firm about an offering or in general, and add PDF or image files with "Attach files". An email says a message is waiting, without its text; untick "Email me when a message arrives" to stop it.
+
+## room
+audience: investor
+kind: page
+title: Documents
+anchor: Agree and open the documents
+
+Agree to the NDA with "Agree and open the documents" to see the offering's documents; the firm sees which documents are opened. An indication of interest is not a commitment: change or withdraw it at any time. "Ask a question" writes to the firm.
+
 ## account
 audience: investor
 kind: portal
@@ -603,7 +652,7 @@ anchor: Update bank account
 anchor: Sign-in and delivery
 
 - "Investor": account title, type, primary contact, email, phone and mailing address, not editable here: to change them, contact the firm's team named there.
-- "Distribution payments": the payment method and the bank account on file; to change the account, choose "Update bank account", enter the new one and choose "Save bank account".
+- "Distribution payments": the payment method and the bank account on file; to change the account, choose "Update bank account", enter the new one and choose "Save bank account". A payment your bank returns is sent again once you give new details.
 - "Tax and accreditation": the tax form, the last digits of the taxpayer ID and the accreditation on file. When a verification has expired, "Verify again" starts a new one.
 - "Sign-in and delivery": electronic delivery, two-step verification and the activation date.
 - "Appearance": "Light", "Dark" or "Match this device", saved in this browser.
@@ -756,8 +805,9 @@ kind: step
 title: Distribution payments
 anchor: Routing number
 anchor: Confirm account number
+anchor: International wire
 
-The bank account distributions are paid to, by direct deposit (ACH) to a U.S. bank account.
+The bank account distributions are paid to, by direct deposit (ACH) to a U.S. bank account; for one outside the United States, choose "International wire".
 1. Enter the account holder's first and last name, exactly as the bank has it.
 2. Enter the "Routing number": nine digits, printed at the bottom left of a check.
 3. Choose the "Account type", "Checking" or "Savings", and enter the "Account number" twice.
@@ -827,9 +877,17 @@ Opened by the link in a tax document email, on any device. Enter the last four d
 ## skip
 co: the co-investor's sign-in link; it signs the co-investor in and opens their agreement on its signing page, with no screen of its own beyond two plain messages for a link that does not work
 console-new-client: the managed edition's page for adding a client; the self-serve edition does not have it
+confirm: the page an email confirmation link opens; it says the address is confirmed, before any console or portal page opens, where Help is not offered
+accept: the page a team invitation link opens; the person chooses a password there and goes on to two-step set-up before the console opens, where Help is not offered
+reset: the page for a forgotten password and the page its emailed link opens, shown before the console or the portal opens, where Help is not offered
 onboarding/login: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/profile: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/identity: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/accreditation: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 onboarding/review: a step of the typed activation; a self-serve investor activates through the invitation flow, so this route only updates a bank account
 unsubscribe: the page an unsubscribe link in an offering email opens; one button to stop invitations to new offerings and a link back to the portal
+signin: the console's sign-in page, shown before the console opens, where Help is not offered
+signin-code: the two-step code screen of a sign-in, shown before the console or the portal opens, where Help is not offered
+signin-codes: the recovery codes shown once after two-step set-up, before the console or the portal opens, where Help is not offered
+signin-setup: the two-step set-up screen, shown before the console or the portal opens, where Help is not offered
+console-security: Sign-in and security, the person's own password, two-step and sign-ins; its entry is written by plan 15-10 when the sponsor guide has room

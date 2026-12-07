@@ -1,0 +1,41 @@
+/* The sign-in screens (signin.js, plan 15-07): the sign-up page's look (diy.css .sd) for the console, the portal's pt-auth look
+   for investors, and the person bar of a served console. Design tokens only (tokens.css). */
+.sg .sd-card.sg-card { display: flex; flex-direction: column; gap: var(--space-md); }
+.sg-card .sd-h { margin: 0; }
+.sg-out { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.sg-lede { margin: 0; color: var(--fg-2); font-size: var(--text-sm); }
+.sg-demo { margin: 0; padding: var(--space-xs) var(--space-sm); border-radius: var(--r-inner); background: var(--surface-2); color: var(--fg-2); font-size: var(--text-sm); line-height: 1.45; }
+.sg-error { margin: 0; color: var(--bad); font-size: var(--text-sm); font-weight: 500; line-height: 1.45; }
+.sg-error[hidden] { display: none; }
+.sg-links { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-size: var(--text-sm); }
+.sg-link { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; min-height: 24px; display: inline-flex; align-items: center; }
+.sg-link:hover { color: var(--brand-text); }
+.sg-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+.sg-firms { display: flex; flex-direction: column; gap: var(--space-xs); }
+.sg-firm { justify-content: flex-start; min-height: var(--control-h); text-align: left; }
+
+.sg-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-sm); font-size: var(--text-sm); color: var(--fg); }
+.sg-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); margin-top: var(--space-xs); }
+.sg-key { font-family: var(--font-mono); font-size: var(--text-md, 1rem); letter-spacing: 0.06em; padding: var(--space-xs) var(--space-sm); border-radius: var(--r-inner); background: var(--surface-2); color: var(--fg); overflow-wrap: anywhere; user-select: all; }
+
+.sg-codes { margin: 0; padding: var(--space-sm) var(--space-md); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs) var(--space-md); border-radius: var(--r-inner); background: var(--surface-2); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg); user-select: all; }
+.sg-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* Investors: the portal's own sign-in look (portal.css .pt-auth), no platform name. */
+.sg-investor .sg-solo { max-width: 520px; margin: 0 auto; padding: var(--space-xl) var(--space-md) var(--space-2xl); }
+.sg-investor .sg-card { display: flex; flex-direction: column; gap: var(--space-md); background: var(--surface); border-radius: var(--r-card); box-shadow: var(--edge-light), var(--shadow-card), var(--shadow-cast); padding: 32px; }
+.sg-investor .sd-h { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--display-weight); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.sg-investor .sd-form { display: flex; flex-direction: column; gap: var(--space-md); }
+.sg-investor .pt-head-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+
+/* The person bar of a served console: the person's name, their sign-in page and Sign out. */
+.sg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-xs) var(--space-md); min-height: 44px; padding: var(--space-2xs) max(20px, env(safe-area-inset-right, 0px)) var(--space-2xs) max(20px, env(safe-area-inset-left, 0px)); background: var(--surface); color: var(--fg-2); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.sg-bar-name { font-weight: 600; color: var(--fg); margin-right: auto; }
+.sg-bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; cursor: pointer; }
+.sg-bar-link:hover { color: var(--brand-text); }
+.sg-bar-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+
+@media (max-width: 560px) {
+  .sg .sd-card.sg-card, .sg-investor .sg-card { padding: var(--space-lg) var(--space-md); }
+  .sg-codes { grid-template-columns: minmax(0, 1fr); }
+}

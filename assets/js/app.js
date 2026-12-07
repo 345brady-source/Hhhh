@@ -368,7 +368,10 @@
     ['invite-', 'invite'],
     ['taxdoc-', 'taxdoc'],
     ['unsubscribe-', 'unsubscribe'],
-    ['co-', 'co']
+    ['co-', 'co'],
+    ['reset-', 'reset'],
+    ['accept-', 'accept'],
+    ['confirm-', 'confirm']
   ];
   function parseHash() {
     const raw = (location.hash || '').replace(/^#/, '');
@@ -416,6 +419,7 @@
   const config = Object.assign({ demo: true }, window.CVPortalConfig || {});
   const ROLES = E.roles;
   function initialRole() {
+    if (NS.session && NS.session.on) return NS.session.role(); // the person's session on a served page (plan 15-17)
     if (ROLES.indexOf(config.role) >= 0) return config.role;
     const saved = NS.store.get('role', null);
     if (config.demo && ROLES.indexOf(saved) >= 0) return saved;
@@ -603,6 +607,12 @@
     press.renders++;
     const w = ws();
     const key = state.route;
+    // The sign-in gate (signin.js, plan 15-07): a console route opens only once the person's session is full.
+    const gated = NS.signin ? NS.signin.gate(key) : '';
+    if (gated && gated !== key) {
+      go(gated);
+      return;
+    }
     const standalone = NS.views[key] && NS.views[key].standalone;
     if (!w && !standalone) {
       // An investor using an invitation from the integration server goes back to it (never the sign-up page).
@@ -624,7 +634,7 @@
     document.body.classList.toggle('mode-standalone', mode === 'standalone');
     document.title = standalone ? view.title || (w ? w.tenant.portalName : 'Investor Portal') : mode === 'console' ? `${w.tenant.shortName} · ${E.diy ? 'Console' : 'Sponsor Console'}` : `${w.tenant.portalName} · ${w.tenant.shortName}`;
     // Carrow & Vale staff get the operator bar; a sponsor's own people get a plain preview bar in the investor view.
-    document.getElementById('opbar').innerHTML = !w || standalone ? '' : E.managed && state.role === 'staff' ? opbarHTML() : state.role !== 'investor' && mode === 'portal' ? previewBarHTML() : '';
+    document.getElementById('opbar').innerHTML = !w || standalone ? '' : E.managed && state.role === 'staff' ? opbarHTML() : state.role !== 'investor' && mode === 'portal' ? previewBarHTML() : mode === 'console' && NS.signin ? NS.signin.bar() : '';
     document.getElementById('demo').innerHTML = state.remote ? '' : demoHTML(standalone);
     storageNote();
     const el = document.getElementById('view');
@@ -745,6 +755,22 @@
       B.apply(NS.TENANT_TEMPLATE);
       applyAppearance();
       render();
+      return;
+    }
+    if (NS.session && NS.session.on) {
+      // A page the integration server serves: the session and the firm's workspace first (session.js); no session → sign-in.
+      document.getElementById('view').innerHTML = '<p class="cs-loading">Loading…</p>';
+      NS.session.start().then(
+        (s) => {
+          state.role = initialRole();
+          // The sign-in gate (signin.js): the set-up, the code or the sign-in page until the session is full; a reset,
+          // invitation or confirmation link keeps its own page.
+          const gated = NS.signin ? NS.signin.gate(state.route) : 'signin';
+          if (s.ws) setClient(NS.session.workspaceId(), gated || undefined);
+          else setClient(null, gated || location.hash.replace(/^#/, '') || 'signin');
+        },
+        () => setClient(null, 'signin')
+      );
       return;
     }
     setClient(resolveClient());

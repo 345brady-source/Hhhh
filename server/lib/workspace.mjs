@@ -33,9 +33,25 @@
 //          personal; unknown → 404)
 //   PUT    /v1/workspace/files/:id { name, type, base64 } → { id, size, sha256 }  (operate; over 25 MB → 413)
 //   DELETE /v1/workspace/files/:id → { ok: true }  (operate)
+//   POST   /v1/workspace/bank/confirm { investorId } → { version }  (plan 15-15, D-04: 'pay' by its ROUTES line and a
+//          fresh sign-in; an account the investor changed, or an import's, becomes 'new' with at and by the person's id)
+//
+// Plan 15-15 adds the signed-in investor's own part (assets/js/investor-view.js) and the D-04 hold:
+//   investor(req, res, url, g)   g = lib/roles.mjs guardInvestor(req, path): GET /v1/workspace → { version, ws: the part };
+//                                PUT /v1/workspace { version, ws } → { version } (every difference one INVESTOR_WRITES
+//                                line's, else 403 code 'investor'; 401 code 'fresh' for a payment change without a sign-in
+//                                in the last 10 minutes); GET /v1/workspace/files/:id → a file of a document in the part
+//   brand(req, res, url)         GET /v1/workspace/brand?workspace=<id> → the firm's name, colours, logo, sign-in words and
+//                                support (no sign-in; limited per address like sign-in)
+//   A team save: an account leaving 'unconfirmed' gets the server's at and by and 'Bank account confirmed'; an import's
+//   new account (the stored investor had none, the same save imports its invitation) needs 'operate' only and is stored
+//   'unconfirmed' by 'import'; a changed bank account is told to the investor at the address stored before the save.
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { readRaw, parseJson, send } from './http.mjs';
 import { REFUSALS, SAY as GUARD_SAY, allows, WORKSPACE_FILE } from './roles.mjs';
+
+const VIEW = createRequire(import.meta.url)('../../assets/js/investor-view.js'); // the investor's part (plan 15-15)
 
 export const KEEP = 10;
 const BODY = 32 * 1024 * 1024;
@@ -52,7 +68,9 @@ const SAY = Object.freeze({
   big: 'This file is over 25 MB.',
   fresh: 'Enter your password again to do this.', // lib/auth.mjs's sentence
   body: 'The request body must be a JSON object',
-  fields: 'Fill in every field.'
+  fields: 'Fill in every field.',
+  investor: 'This change cannot be made from your portal.',
+  state: 'This bank account is not waiting for a confirmation.'
 });
 
 /* --- the section table --- */
@@ -298,7 +316,7 @@ function changesOf(stored, next) {
         const s = byId.get(idOf(x, n));
         for (const f of subs)
           if (!same(s && isObject(s) ? s[f] : undefined, isObject(x) ? x[f] : undefined)) {
-            needs.push({ key, permission: line.each[f] });
+            needs.push({ key, permission: line.each[f], item: isObject(x) && x.id !== undefined ? String(x.id) : '' });
             // logged for an investor already stored; a new investor's account is part of 'Workspace saved' (still needs pay)
             if (key === 'investors' && f === 'payment' && s) banks.push(isObject(x) && x.id !== undefined ? String(x.id) : `#${n}`);
           }
@@ -307,6 +325,37 @@ function changesOf(stored, next) {
     if (outside) needs.push({ key, permission: line.write });
   }
   return { changed, banks, needs };
+}
+
+/* --- bank accounts (plan 15-15, D-04) --- */
+
+const investorsOf = (ws) => (Array.isArray(ws && ws.investors) ? ws.investors.filter(isObject) : []);
+const investorIn = (ws, id) => investorsOf(ws).find((i) => String(i.id) === id) || null;
+const achBankOf = (inv) => (inv && isObject(inv.payment) && inv.payment.method !== 'wire' && isObject(inv.payment.bank) ? inv.payment.bank : null);
+const checkOf = (inv) => {
+  const b = achBankOf(inv);
+  return b && isObject(b.check) ? b.check : null;
+};
+const numbersOf = (p) => (isObject(p) ? Object.assign({}, p, isObject(p.bank) ? { bank: omit(p.bank, ['check']) } : {}) : p);
+const last4 = (inv) => {
+  const b = achBankOf(inv);
+  return b ? String(b.account || '').replace(/\D/g, '').slice(-4) : '';
+};
+/** Investors whose onboarding this save imports (W2): no ACH bank stored, an ACH bank saved, and its invitation's importedAt set by this save. */
+function importedBanks(stored, next) {
+  const out = new Set();
+  const was = Array.isArray(stored.invitations) ? stored.invitations.filter(isObject) : [];
+  const now = Array.isArray(next.invitations) ? next.invitations.filter(isObject) : [];
+  for (const inv of investorsOf(next)) {
+    const id = String(inv.id);
+    const s = investorIn(stored, id);
+    if (s && isObject(s.payment) && s.payment.bank) continue;
+    if (!isObject(inv.payment) || inv.payment.method !== 'ach' || !isObject(inv.payment.bank)) continue;
+    const entry = (e) => e.investorId !== undefined && String(e.investorId) === id;
+    const before = was.filter(entry);
+    if (now.some((e) => entry(e) && e.importedAt && before.some((b) => (b.id === undefined || b.id === e.id) && !b.importedAt))) out.add(id);
+  }
+  return out;
 }
 
 /* --- files --- */
@@ -335,7 +384,7 @@ export const fileKey = (id, fid) => `wsf-${blobBase(id)}-${sha(String(fid)).slic
 
 export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(), audit = null, signin } = {}) {
   if (!store || !vault || !signin) throw new Error('createWorkspaces needs a store, a vault and the sign-in');
-  void env;
+  const BRAND_MAX = Math.max(1, Math.min(10000, Math.floor(Number(env.AUTH_SIGNIN_PER_15MIN)) || 20)); // as sign-in
 
   const recordOf = (id) => store.get('workspaces', id) || { id };
   const versionOf = (rec) => (Number.isInteger(rec.version) && rec.version > 0 ? rec.version : 0);
@@ -384,6 +433,30 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     for (const inv of banks) audit.append({ workspace: id, person, action: 'Bank account changed', record: inv, detail: inv });
   }
 
+  /** The investor's address as stored before a change: the record's email, else the investor's own sign-in address. */
+  function addressOf(id, inv) {
+    const name = String((inv && (inv.title || inv.contact)) || '');
+    const email = inv && typeof inv.email === 'string' && inv.email.trim() ? inv.email.trim() : '';
+    if (email) return { email, name, audience: 'investor', workspace: id, investorId: String(inv.id), personId: '' };
+    const p = signin.people.list(id).find((x) => x.kind === 'investor' && !x.co && x.status !== 'removed' && x.status !== 'disabled' && String(x.investorId || '') === String(inv && inv.id));
+    return p ? { email: signin.people.open(p).email, name, audience: 'investor', workspace: id, investorId: String(inv.id), personId: p.id } : null;
+  }
+  /** D-04: bankChanged to the investor at the address stored before the save; firm true adds bankChangedFirm to the Owner and every active Admin, each address once. */
+  async function bankNotices(id, before, after, firm) {
+    const data = { last4: last4(after), investor: { name: String(before.title || before.contact || '') } };
+    const to = addressOf(id, before);
+    if (to) await signin.notify([to], 'bankChanged', data);
+    if (!firm) return;
+    const seen = new Set(to ? [to.email.toLowerCase()] : []);
+    const admins = signin.firmAdmins(id).filter((p) => {
+      const e = String(signin.people.open(p).email || '').toLowerCase();
+      if (!e || seen.has(e)) return false;
+      seen.add(e);
+      return true;
+    });
+    if (admins.length) await signin.notify(admins, 'bankChangedFirm', data);
+  }
+
   /** For 15-15: a save with no role check (the caller has decided); the version check and the taxpayer rule still apply. */
   function put(id, ws, version, person) {
     if (!isObject(ws)) throw fail(400, SAY.fields);
@@ -410,6 +483,9 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const { changed, banks, needs } = changesOf(stored, next);
     if (!changed.length) return send(res, 200, { version: cur ? cur.version : 0 });
     if (!allows(role, 'operate')) throw refuse(403, REFUSALS.operate, 'section', `${changed[0]}: operate`); // this role changes nothing
+    // W2 (plan 15-15): an import's new account needs 'operate' only and is stored 'unconfirmed' by 'import'
+    const imported = importedBanks(stored, next);
+    for (const n of needs) if (n.key === 'investors' && n.permission === 'pay' && imported.has(n.item)) n.permission = 'operate';
     for (const n of needs) if (!allows(role, n.permission)) throw refuse(403, REFUSALS[n.permission] || REFUSALS.never, 'section', `${n.key}: ${n.permission}`);
     for (const key of changed) {
       const problem = growProblem(lineOf(key), stored[key], next[key]);
@@ -417,9 +493,67 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     }
     const fresh = needs.find((n) => FRESH.has(n.permission));
     if (fresh && !signin.fresh(auth.session)) throw refuse(401, SAY.fresh, 'fresh', `${fresh.key}: fresh`);
+    // D-04 (plan 15-15): the server writes the import's hold, and the at and by of an account leaving 'unconfirmed'
+    const at = iso(now());
+    const confirmed = [];
+    const told = [];
+    for (const inv of investorsOf(next)) {
+      const iid = String(inv.id);
+      const bank = achBankOf(inv);
+      if (imported.has(iid)) {
+        if (bank) bank.check = { state: 'unconfirmed', at, by: 'import' };
+        continue;
+      }
+      const was = investorIn(stored, iid);
+      if (!was) continue;
+      const wc = checkOf(was);
+      const nc = checkOf(inv);
+      if (wc && wc.state === 'unconfirmed' && nc && nc.state !== 'unconfirmed') {
+        nc.at = at;
+        nc.by = auth.person.id;
+        confirmed.push(iid);
+      }
+      if (!same(numbersOf(was.payment), numbersOf(inv.payment))) told.push([was, inv]);
+    }
     const version = storeVersion(id, next, b.version);
     logSaved(id, person, changed, banks);
+    if (audit) for (const iid of confirmed) audit.append({ workspace: id, person, action: 'Bank account confirmed', record: iid, detail: iid });
+    for (const [was, inv] of told) await bankNotices(id, was, inv, false);
     return send(res, 200, { version });
+  }
+
+  /** POST /v1/workspace/bank/confirm { investorId } (D-04, C-10): 'pay' by its ROUTES line, a fresh sign-in here. */
+  async function confirmBank(req, res, id, auth, person) {
+    if (!signin.fresh(auth.session)) throw refuse(401, SAY.fresh, 'fresh', 'bank confirm: fresh');
+    const b = parseJson(await readRaw(req, 64 * 1024));
+    if (!isObject(b) || typeof b.investorId !== 'string' || !b.investorId) throw fail(400, SAY.fields);
+    const cur = get(id);
+    const inv = cur ? investorIn(cur.ws, b.investorId) : null;
+    if (!inv) return send(res, 404, { error: GUARD_SAY.notFound });
+    const c = checkOf(inv);
+    if (!c || c.state !== 'unconfirmed') return send(res, 409, { error: SAY.state, code: 'state' });
+    achBankOf(inv).check = { state: 'new', at: iso(now()), by: auth.person.id }; // as 16-07's confirmChange(ws, inv, { by, at })
+    const version = storeVersion(id, cur.ws, cur.version);
+    if (audit) audit.append({ workspace: id, person, action: 'Bank account confirmed', record: b.investorId, detail: b.investorId });
+    return send(res, 200, { version });
+  }
+
+  /** A stored file's bytes, opened, as an attachment. */
+  function serveFile(res, id, fid, entry) {
+    const k = fileKey(id, fid);
+    const buf = store.getBlob(k);
+    if (!buf) return send(res, 404, { error: GUARD_SAY.notFound });
+    const meta = vault.open(entry.meta, `workspaces:${id}:file:${fid}`) || {};
+    const bytes = vault.openBytes(buf, k);
+    res.writeHead(200, {
+      'Content-Type': TYPE.test(String(meta.type || '')) ? meta.type : 'application/octet-stream',
+      'Content-Length': bytes.length,
+      'Content-Disposition': `attachment; filename="${asciiName(meta.name)}"`,
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store'
+    });
+    return res.end(bytes);
   }
 
   async function files(req, res, id, fid, auth) {
@@ -430,20 +564,7 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
       if (!entry) return send(res, 404, { error: GUARD_SAY.notFound });
       const cur = get(id);
       if ((!cur || personalFile(cur.ws, fid)) && !allows(auth.role, 'personal')) throw refuse(403, REFUSALS.personal, 'section', 'files: personal');
-      const k = fileKey(id, fid);
-      const buf = store.getBlob(k);
-      if (!buf) return send(res, 404, { error: GUARD_SAY.notFound });
-      const meta = vault.open(entry.meta, `workspaces:${id}:file:${fid}`) || {};
-      const bytes = vault.openBytes(buf, k);
-      res.writeHead(200, {
-        'Content-Type': TYPE.test(String(meta.type || '')) ? meta.type : 'application/octet-stream',
-        'Content-Length': bytes.length,
-        'Content-Disposition': `attachment; filename="${asciiName(meta.name)}"`,
-        'Content-Security-Policy': "default-src 'none'; sandbox",
-        'X-Content-Type-Options': 'nosniff',
-        'Cache-Control': 'no-store'
-      });
-      return res.end(bytes);
+      return serveFile(res, id, fid, entry);
     }
     if (req.method === 'PUT') {
       let raw;
@@ -495,10 +616,91 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
       if (req.method === 'PUT') return save(req, res, id, auth, person);
       return send(res, 405, { error: 'Use GET or PUT' });
     }
+    if (path === '/v1/workspace/bank/confirm') return req.method === 'POST' ? confirmBank(req, res, id, auth, person) : send(res, 405, { error: 'Use POST' });
     const m = path.match(FILE_PATH);
     if (m) return files(req, res, id, m[1], auth);
     return send(res, 404, { error: GUARD_SAY.notFound });
   }
 
-  return { handle, get, put };
+  /* --- the signed-in investor (plan 15-15) --- */
+
+  /** The investor's save: every difference between their stored part and the sent one is one INVESTOR_WRITES line's. */
+  async function investorSave(req, res, s) {
+    const id = s.workspace;
+    const b = parseJson(await readRaw(req, BODY));
+    if (!isObject(b)) throw fail(400, SAY.body);
+    if (!Number.isInteger(b.version) || b.version < 0 || !isObject(b.ws)) throw fail(400, SAY.fields);
+    const cur = get(id);
+    if (!cur) return send(res, 404, { error: GUARD_SAY.notFound, code: 'empty' });
+    if (b.version !== cur.version) return send(res, 409, { error: SAY.version, code: 'version' });
+    const ctx = { investorId: s.investorId, co: s.co, now: iso(now()), fresh: signin.fresh(s.session), stored: cur.ws };
+    const part = VIEW.project(cur.ws, ctx);
+    const j = VIEW.judge(part, b.ws, ctx);
+    if (j.refusal) return send(res, 403, { error: SAY.investor, code: 'investor' });
+    if (j.fresh) return send(res, 401, { error: SAY.fresh, code: 'fresh' });
+    const next = clone(cur.ws);
+    const before = clone(investorIn(cur.ws, s.investorId));
+    const used = j.used.filter((line) => line.apply(next, part, b.ws, ctx)).map((line) => line.name);
+    if (!used.length) return send(res, 200, { version: cur.version });
+    if (tinIn(next)) return send(res, 400, { error: SAY.tin, code: 'tin' });
+    const version = storeVersion(id, next, cur.version);
+    const person = { id: s.person.id, name: signin.people.open(s.person).name };
+    if (audit) {
+      audit.append({ workspace: id, person, action: 'Investor saved', detail: used.join(', ') });
+      if (used.includes('payment')) audit.append({ workspace: id, person, action: 'Bank account changed by the investor', record: s.investorId, detail: s.investorId });
+    }
+    if (used.includes('payment') && before) await bankNotices(id, Object.assign(before, before.email ? {} : { email: signin.people.open(s.person).email }), investorIn(next, s.investorId), true);
+    return send(res, 200, { version });
+  }
+
+  /** A file of a document in the investor's part; never the main investor's signed tax form for a co-investor (D-03). */
+  function investorFile(res, s, fid) {
+    const id = s.workspace;
+    const rec = recordOf(id);
+    const entry = isObject(rec.files) && has(rec.files, fid) ? rec.files[fid] : null;
+    const cur = get(id);
+    if (!entry || !cur) return send(res, 404, { error: GUARD_SAY.notFound });
+    const ctx = { investorId: s.investorId, co: s.co };
+    const own = VIEW.filesOf(VIEW.project(cur.ws, ctx)).includes(fid);
+    const taxForm = s.co && (personalFile(cur.ws, fid) || investorsOf(cur.ws).some((i) => isObject(i.taxCert) && i.taxCert.fileId === fid));
+    if (!own || taxForm) return send(res, 404, { error: GUARD_SAY.notFound });
+    return serveFile(res, id, fid, entry);
+  }
+
+  /** The entry index.mjs's investor line calls with g = guards.guardInvestor(req, path). */
+  async function investor(req, res, url, g) {
+    if (!g || !g.investor) return send(res, (g && g.status) || 401, { error: g && g.error, code: g && g.code });
+    const s = g.investor;
+    const path = url.pathname;
+    if (path === '/v1/workspace') {
+      if (req.method === 'PUT') return investorSave(req, res, s);
+      const got = get(s.workspace);
+      if (!got) return send(res, 404, { error: GUARD_SAY.notFound, code: 'empty' });
+      return send(res, 200, { version: got.version, ws: VIEW.project(got.ws, { investorId: s.investorId, co: s.co }) });
+    }
+    const m = path.match(FILE_PATH);
+    if (m) return investorFile(res, s, m[1]);
+    return send(res, 404, { error: GUARD_SAY.notFound });
+  }
+
+  /** GET /v1/workspace/brand?workspace=<id>: what the sign-in page shows of the firm, before anyone signs in. */
+  const BRAND_KEYS = ['name', 'shortName', 'portalName', 'colors', 'logo'];
+  function brand(req, res, url) {
+    const xff = env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
+    const who = sha(`brand:${xff || (req.socket && req.socket.remoteAddress) || 'unknown'}`);
+    if (signin.limits.hit(`brand:${who}`, BRAND_MAX, 15 * 60 * 1000)) return send(res, 429, { error: 'Too many requests' });
+    const wid = String(url.searchParams.get('workspace') || '');
+    const got = wid && wid.length <= 200 && store.get('workspaces', wid) ? get(wid) : null;
+    const t = got && isObject(got.ws.tenant) ? got.ws.tenant : null;
+    if (!t) return send(res, 404, { error: GUARD_SAY.notFound });
+    const out = {};
+    for (const k of BRAND_KEYS) out[k] = t[k] === undefined ? '' : clone(t[k]);
+    const si = isObject(t.signin) ? t.signin : {};
+    const su = isObject(t.support) ? t.support : {};
+    out.signin = { headline: String(si.headline || ''), sub: String(si.sub || '') };
+    out.support = { team: String(su.team || ''), email: String(su.email || ''), phone: String(su.phone || ''), hours: String(su.hours || '') };
+    return send(res, 200, out);
+  }
+
+  return { handle, get, put, investor, brand };
 }
