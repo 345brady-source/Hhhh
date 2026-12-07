@@ -45,6 +45,9 @@
 const path = require('path');
 const fs = require('fs');
 const Lib = require('./lib.js');
+// the demo's two-step set-up after the sign-up (plan 15-16): the code from the key on screen, computed here
+const TOTP = require(path.join(Lib.ROOT, 'assets/js/totp.js'));
+const HMAC = (k, m) => require('crypto').createHmac('sha1', Buffer.from(k)).update(Buffer.from(m)).digest();
 
 const OUT = path.join(Lib.OUT, 'phone-layout');
 const P18 = process.env.PHONE_LAYOUT_18 === '1';
@@ -843,8 +846,20 @@ function ownerPart(vp) {
     await fr.fill('#sd-password', 'a-long-passphrase-42');
     await screen(W, 'sign-up, filled');
     await press(W, '.sd-submit');
-    const inConsole = await fr.waitForFunction(() => /^#console/.test(location.hash), null, { timeout: 15000 }).then(() => true, () => false);
-    check('"Create my portal" opens the new sponsor’s console', inConsole, await fr.evaluate(() => location.hash));
+    // plan 15-16 (SE-01): in the preview the sign-up leads into the demo's two-step set-up first: the code from the key on
+    // screen (computed here in Node), the ten recovery codes, "I have saved them", then the console
+    const setup = await fr.waitForSelector('#sg-key', { timeout: 15000 }).then(() => true, () => false);
+    check('"Create my portal" leads to the two-step set-up', setup, await fr.evaluate(() => location.hash));
+    if (setup) {
+      const key = await fr.evaluate(() => document.getElementById('sg-key').innerText.trim());
+      await fr.fill('#sg-code', await TOTP.totp({ key: TOTP.base32Decode(key), time: Date.now(), hmac: HMAC }));
+      await press(W, 'form[data-form=signin-setup] button[type=submit]');
+      const codes = await fr.waitForFunction(() => document.querySelectorAll('#sg-codes li').length === 10, null, { timeout: 15000 }).then(() => true, () => false);
+      check('the code from the key turns two-step on and shows ten recovery codes', codes, await fr.evaluate(() => location.hash));
+      if (codes) await press(W, 'button[data-action=signin-codes-done]');
+    }
+    const inConsole = await fr.waitForFunction(() => /^#console/.test(location.hash) && !!document.querySelector('.cs-main') && window.CVPortal.state.ws.tenant.name === 'Harbor Ridge Capital', null, { timeout: 15000 }).then(() => true, () => false);
+    check('"Create my portal" opens the new sponsor’s console', inConsole, await fr.evaluate(() => ({ hash: location.hash, firm: (window.CVPortal.state.ws || { tenant: {} }).tenant.name })));
     if (inConsole) await consolePages(check, W, 'new sponsor', 16);
 
     // the sample firm with a subscription agreement: an investor invited and onboarded
@@ -896,7 +911,13 @@ function ownerPart(vp) {
       await route(W, h);
       await screen(W, `investor ${h}`);
     }
-    if (vp === 'phone' && (await press(W, '.pt-menu'))) await screen(W, 'investor menu open');
+    if (vp === 'phone' && (await press(W, '.pt-menu'))) {
+      await screen(W, 'investor menu open');
+      // leave the open menu as a finger does: tap the page already shown (Account, the last page visited); the menu closes
+      await press(W, '.pt-nav a[href="#account"]');
+      const open = await W.fr.evaluate(() => !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.navOpen));
+      check('the open phone menu closes when the page already shown (Account) is tapped in it', !open, { navOpen: open });
+    }
     await route(W, 'account');
     await target(check, W, 'failure 14: "Update bank account" on the investor’s Account page', '[data-action=update-bank]');
     await target(check, W, 'failure 14: "Verify now" on the investor’s Account page', '.pt-main [data-action=iv-start]');
