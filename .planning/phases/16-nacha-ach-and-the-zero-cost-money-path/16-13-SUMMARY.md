@@ -2,7 +2,7 @@
 phase: 16-nacha-ach-and-the-zero-cost-money-path
 plan: 13
 subsystem: help guide, leak and white-label scans, reference gate (phase 16 proof on the merged tree)
-status: built; DRAFT: the phase-16-only gate is still running; this summary is completed when it ends; not checked by the owner
+status: built; built; phase-16-only gate GATE_EXIT=0, ACH LEAK 8/8 on the gate outputs; full gate16 not run (orders); not checked by the owner
 requires: [16-01 .. 16-12 (merged on claude/trusting-lovelace-14uut5)]
 key-files:
   modified:
@@ -20,7 +20,23 @@ Built directly (no GSD executor), as ordered. **Nothing here is ready for launch
 
 ## Failures first
 
-FAILURES_PLACEHOLDER
+1. **The full gate16 was not run, on the orchestrator's orders.** Only the phase-16-only gate ran (`gate16.sh --only-phase16`). It ended `GATE_EXIT=0 (phase 16 checks only)`, which is not the plan's `GATE_EXIT=0`. Not run:
+   - the reference gate, including the seven new phase 16 lines inside it;
+   - the server test count;
+   - phases 10 and 11's checks.
+
+   As a result, ACH LEAK's outputs case after the gate scanned only the phase 16 outputs: 15 .txt files in `<O>/gate`. The reference gate's outputs and phases 10 and 11's outputs were not there to scan. The full gate on the merged tree should run `P16_GATE_OUT=<its gate folder> node P/checks/ach-leak.js` after it.
+2. **Task 3's verify fails as written, on two greps that hold the plan's wrong counts.** I did not loosen any check.
+   - The plan names `ACH FLOW (10)` and `PAYOUTS FLOW (6)`. The real last lines are `ACH FLOW: PASS (parts run: 11)` (16-09, D-1) and `PAYOUTS FLOW: PASS (parts run: 7)` (16-12).
+   - I wrote the real counts into gate-reference.sh, because writing 10 and 6 would make the reference gate fail on every run.
+   - So the plan's `grep -q "PAYOUTS FLOW: PASS (parts run: 6)" .planning/checks/gate-reference.sh` finds nothing: measured 7, expected 6. The same applies to ACH FLOW: measured 11, expected 10.
+3. **A full number held in the workspace, reported here, not changed.**
+   - The sample firm's own offsetting account, `tenant.ach.offset.account`, is stored in full. It is typed on the ACH origination page and is needed to build a balanced file.
+   - The plan says no account number may be outside investor.payment.bank and investor.payment.wire. This field is the firm's account, not an investor's, so the records case leaves it out and names it in a NOTE line.
+   - Your decision: either accept it as a known exception, or have it stored differently (that would be a plan that owns achrecord or tenant settings).
+4. **The preview builder rewrites a tracked file outside this plan's list.** `python3 .planning/tools/preview/build.py` rewrites `.planning/tools/preview/diy-portal.html` from diy.html (signin.css, inbox.css, session.js, totp.js, roles.js, signin.js added). I restored that file and did not commit it. The build folder `SCRATCH/build/b16` holds the rewritten page.
+5. **The guide cap is nearly reached.** The sponsor guide is 47,973 of 48,000 bytes, so 27 bytes are left. The next plan that adds guide lines needs the guide-trim quick task first.
+6. `GATE note: the tree changed while step check-ach-flow ran`: I committed the SUMMARY draft while that step ran. The step passed. Its result is only not kept for a rerun.
 
 ## Verify lines (verbatim)
 
@@ -45,7 +61,33 @@ ACH LEAK: PASS (cases run: 7)
 ```
 Marker: `// last "ACH LEAK: PASS (cases run: 8)"`.
 
-TASK3_PLACEHOLDER
+Task 3, as run (orders: phase-16-only gate). `bash -n` of gate-reference.sh is clean. MOBILE SYNC: `MOBILE SYNC: PASS (cases run: 3)`. `npm run sync-core` changed no copy, so no mobile file was committed.
+
+`GATE_OUT=<O> bash P/checks/gate16.sh --only-phase16`, gate.txt last 20 lines:
+```
+GATE ok   independent reader achcli v1.69.1
+GATE ok   ACH FLOW
+GATE note: the tree changed while step check-ach-flow ran; its result is not kept for a rerun
+GATE ok   ACH LEAK
+GATE ok   FILE RECORD
+GATE ok   HOLIDAYS
+GATE ok   INVESTOR FLOW
+GATE ok   MOBILE SYNC
+GATE ok   NACHA BUILD
+GATE ok   PAYEES
+GATE ok   PAYOUTS FLOW
+GATE ok   POSTING RETURNS
+GATE ok   INDEPENDENT READER
+GATE ok   RETURNS FLOW
+GATE ok   RETURNS MATCH
+GATE ok   RETURNS READ
+GATE_EXIT=0 (phase 16 checks only)
+```
+After the gate, `P16_BASE=<base tree> P16_GATE_OUT=<O>/gate node P/checks/ach-leak.js`, last line: `ACH LEAK: PASS (cases run: 8)` (outputs: 15 files).
+
+Preview: `python3 .planning/tools/preview/build.py SCRATCH/build/b16` built the page and 339 files (css 16, js 60, plus 2 preview files). files.txt lists assets/js/achrecord.js, achreturns.js, achmatch.js, ach-ui.js and help-data.js. Publication is the orchestrator's.
+
+New reference gate lines, for the orchestrator's next reference runs: `GATE ok   INDEPENDENT READER (6)`, `NACHA BUILD (11)`, `RETURNS MATCH (12)`, `ACH FLOW (11)`, `RETURNS FLOW (7)`, `INVESTOR FLOW (6)`, `PAYOUTS FLOW (7)`.
 
 ## RED output
 
@@ -86,8 +128,21 @@ ACH LEAK: FAIL (cases run: 4) - records, outputs, guide, whitelabel
 
 ## Deviations
 
-DEVIATIONS_PLACEHOLDER
+- D-1, the guide wording: the plan's sentences, as written, measured more than 900 bytes. The sponsor guide also contains the investor entries. They were shortened to fit 700 bytes (+694 measured), keeping each button's meaning.
+  - I dropped the old sentence "The file's bank details come from the ACH origination page."; the console-ach entry already says this.
+  - "Returns" says "or one typed in" for the screen's "Enter a return by hand".
+  - The investor's returned-payment sentence is on the Account entry's "Distribution payments" line.
+- D-2: ACH FLOW 11 and PAYOUTS FLOW 7 in the reference gate (see Failures 2).
+- D-3, the records case: it leaves out `tenant.ach.offset.account` (Failures 3). It also leaves out the change log's hash chain and SHA-256 digests, as returns-match.js does: hex digests can pass the routing check digit by chance.
+- D-4, the outputs case: it does not scan `base-tree/` under the gate folder. That folder holds the base commit's files, including phase 11's kept BAI2 samples, and is not an output.
+- D-5: `ACH_LEAK_PLANT=1` plants each new case's fault into its real subject, for the RED run. `--plant` and the gate folder's signature go on the kept-part key's command line.
 
 ## Commits
 
-COMMITS_PLACEHOLDER
+- bbc0b099 Task 1: guide lines and the regenerated help module and data
+- 97daf413 Task 2 RED
+- 9ab4557d Task 2 GREEN (8 cases)
+- 9898546d Task 3: the reference gate lines
+- 566f4867, plus this commit: SUMMARY
+
+Nothing here is called ready: the owner checks it in 16-14.
