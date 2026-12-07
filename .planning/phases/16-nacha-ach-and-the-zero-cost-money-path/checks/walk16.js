@@ -260,7 +260,7 @@ function walker(part, check, A, extra) {
   let n = 0;
   const list = path.join(SHOTS, `walk16-${part}.txt`);
   fs.writeFileSync(list, '');
-  return async function screen(fr, what, sel) {
+  return async function screen(fr, what, sel, opts) {
     n += 1;
     const name = `${part}-${n}.png`;
     await fr.evaluate((sel) => {
@@ -291,7 +291,18 @@ function walker(part, check, A, extra) {
     });
     const found = secrets.filter((a) => text.indexOf(a) >= 0).map((a) => 'ending ' + a.slice(-4));
     check(`${label}: no full account number or IBAN on the page outside the NACHA preview (${secrets.length} known)`, secrets.length > 0 && found.length === 0, found);
-    await T.wayOut(check, fr);
+    if (opts && opts.dialog) {
+      const d = await fr.evaluate(() => {
+        const dl = document.getElementById('dlg');
+        const r = (el) => el && el.getBoundingClientRect();
+        const outs = dl ? Array.from(dl.querySelectorAll('[data-action=close-dialog]')).filter((b) => {
+          const x = r(b);
+          return x.width && x.height && x.top >= 0 && x.bottom <= innerHeight;
+        }) : [];
+        return { open: !!(dl && dl.open), outs: outs.map((b) => b.innerText.trim() || b.getAttribute('aria-label') || '') };
+      });
+      check(`${label}: the dialog has a way out on screen (Close or Cancel)`, d.open && d.outs.length > 0, d);
+    } else await T.wayOut(check, fr);
   };
 }
 async function finish(check, A, fr) {
@@ -403,10 +414,10 @@ const parts = {
     await fr.waitForSelector('#ach-prenotes [data-action=prenote-download]', { timeout: 10000 }).catch(() => {});
     await clearToasts(fr);
     const pre = await grab(A, fr, '#ach-prenotes [data-action=prenote-download]');
+    const msg = await toastText(fr);
     let v = pre ? L16.validate(pre.text) : { ok: false, out: 'no download' };
     check('the pre-note file is downloaded and passes the independent reader', v.ok, v.out);
     const until = await bankingDays(fr, await bankingDays(fr, TODAY, 1), 3);
-    const msg = await toastText(fr);
     check(`the toast says the account can be paid from ${longDay(until)}`, msg.indexOf(`These accounts can be paid from ${longDay(until)}.`) >= 0, msg);
     await screen(fr, `ACH origination, Pre-notes: the pre-note file downloaded; the account “can be paid from ${longDay(until)}”.`, '#ach-prenotes');
     // 4. a foreign investor gives international wire details in Account
@@ -422,8 +433,10 @@ const parts = {
     await fillDraft(fr, '10000.00', pay);
     const h2 = await heldList(fr);
     const g = await generate(fr);
-    check('on that day nothing is held and the file pays the investor with the new account', !h2 && !!g && g.paid.indexOf(fresh) >= 0 && g.paid.indexOf(wireInv) < 0, { held: h2, n: g && g.paid.length });
-    await screen(fr, `Distributions on ${longDay(until)}: the NACHA file built for ${longDay(pay)}, nothing held, the new account paid.`, '#ds-file');
+    const heldNow = (h2 && h2.items) || [];
+    check('on that day the new account is no longer held and its investor is in the file; the wire payee is held with "see Wires"', !heldNow.some((x) => x.indexOf(`(${fresh})`) >= 0) && heldNow.length === 1 && heldNow[0].indexOf(`(${wireInv})`) >= 0 && /Paid by international wire: see "Wires"/.test(heldNow[0]) && !!g && g.paid.indexOf(fresh) >= 0 && g.paid.indexOf(wireInv) < 0, { held: heldNow, n: g && g.paid.length });
+    await screen(fr, `Distributions on ${longDay(until)}: “Held from this file (1)” now lists only the foreign investor (“Paid by international wire: see Wires”); the new account is paid.`, '#ds-held');
+    await screen(fr, `Distributions on ${longDay(until)}: the NACHA file built for ${longDay(pay)}, with its checks, Download and Copy.`, '#ds-file');
     const before = await logs(fr);
     const file = await grab(A, fr, '#ds-file [data-action=nacha-download]');
     v = file ? L16.validate(file.text) : { ok: false, out: 'no download' };
@@ -453,13 +466,19 @@ const parts = {
     await screen(fr, 'Distributions, “Wires”: the foreign investor’s wire with the amount and reference, Copy details and Mark sent.', '#ds-wires');
     await T.press(fr, `#ds-wires [data-action=wire-sent][data-inv="${wireInv}"]`);
     await fr.waitForSelector('#dlg[open] #wire-sent-date', { timeout: 10000 });
-    await screen(fr, 'Mark sent: the dialog with “Date sent”.', '#dlg');
+    await screen(fr, 'Mark sent: the dialog with “Date sent”.', '#dlg', { dialog: true });
     await T.press(fr, '#dlg [data-action=wire-sent-go]');
     await fr.waitForTimeout(400);
     const left = await fr.evaluate((inv) => !document.querySelector(`#ds-wires li[data-inv="${inv}"]`), wireInv);
     check('marked sent, the wire leaves the list', left);
-    // 7. the foreign investor reads "Paid by wire"
+    // 7. the foreign investor reads "Paid by wire": before the payment date the row reads its status for that day
     await T.sample(fr, { role: 'investor', investor: wireInv });
+    await go(fr, 'distributions', 'tbody');
+    const row0 = await rowOf(fr, pay);
+    fs.writeFileSync(path.join(SHOTS, 'walk16-wire-before.txt'), `on ${until}, before the payment date ${pay}, the wire payee's row reads: ${row0.replace(/\d{9,}/g, '')}\n`);
+    await screen(fr, `The foreign investor’s Distributions on ${longDay(until)}, after Mark sent but before the payment date: the row reads “${row0.split(' ').slice(-1)[0]}”.`);
+    check('no request left the frame before the clock moves', A.p10.outside.length === 0 && A.errors.length === 0, A.p10.outside.concat(A.errors));
+    fr = await moveClock(A, pay, 'investor', { investor: wireInv });
     await go(fr, 'distributions', 'tbody');
     const row = await rowOf(fr, pay);
     check(`the investor’s Distributions reads "Paid by wire to the account ending ${IBAN.slice(-4)}"`, row.indexOf(`Paid by wire to the account ending ${IBAN.slice(-4)}`) >= 0, row);
