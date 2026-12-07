@@ -213,11 +213,33 @@ async function signInRoom(check, fr, tag) {
   check(`${tag} the consent screen comes first, inside the room page`, /Consent to electronic records and signatures/.test(consent) && /ESIGN/.test(consent), consent.slice(0, 200));
   check(`${tag} the consent box and Continue are enabled (not an investor preview)`, await fr.evaluate(() => !document.getElementById('es-consent-box').disabled && !document.querySelector('[data-action="es-consent"]').disabled));
   check(`${tag} a way back from the signing to the room`, (await fr.locator('.dr-rv [data-action="dr-sign-back"]').count()) >= 1 || (await fr.locator('a.dr-back').count()) === 1);
+  const shots = process.env.P6_SHOTS || Lib.OUT;
+  fs.mkdirSync(shots, { recursive: true });
+  if (tag === '390x844') await fr.page().screenshot({ path: path.join(shots, 'nda-esign-consent-390.png') });
   await fr.setChecked('#es-consent-box', true);
   await T.press(fr, '[data-action="es-consent"]');
   await fr.waitForSelector('.dr-rv .es-doc-sign .es-page img', { timeout: 30000 });
+  await fr.evaluate(() => {
+    const U = window.CVPortal.ui;
+    const t = U.toast;
+    window.__toasts = [];
+    U.toast = function (m) {
+      window.__toasts.push(String(m));
+      return t.apply(this, arguments);
+    };
+  });
+  if (tag === '390x844') await fr.page().screenshot({ path: path.join(shots, 'nda-esign-signing-390.png') });
   await signNda(fr);
-  await fr.waitForSelector('.dr-rdoc', { timeout: 30000 });
+  try {
+    await fr.waitForSelector('.dr-rdoc', { timeout: 30000 });
+  } catch (e) {
+    const why = await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      const e = (NS.state.ws.envelopes || []).filter((x) => x.room).map((x) => ({ status: x.status, signers: x.signers.map((s) => s.status), events: x.events.map((v) => v.action) }));
+      return { envelopes: e, toasts: window.__toasts, assents: NS.state.ws.rooms.map((r) => r.prospects.map((p) => p.assents)), view: document.getElementById('view').innerText.slice(0, 600) };
+    });
+    throw new Error(`the documents did not open after Finish: ${JSON.stringify(why)}`);
+  }
   await fr.waitForTimeout(300);
 }
 
@@ -231,9 +253,7 @@ const parts = {
     await pickMode(fr, 'esign');
     check(`with no E-sign template: '${NO_TPL}'`, (await panel()).indexOf(NO_TPL) >= 0 && !(await fr.locator('[data-action="dr-nda-esign"]').count()));
     const tpl = await seedTemplate(fr);
-    await T.go(fr, 'console-dataroom', '.dr');
-    if (!(await fr.locator('.dr-room').count())) await T.press(fr, '[data-action="dr-room"]');
-    await fr.waitForSelector('.dr-room', { timeout: 10000 });
+    await pickMode(fr, 'click');
     await toEsign(fr, tpl.id);
     let room = await roomOf(fr, roomId);
     check("the room's NDA is e-signed with the template, its version the template's SHA-256", room.nda.mode === 'esign' && room.nda.templateId === tpl.id && room.nda.version === tpl.sha256 && room.ndaVersions.length === 2, room.nda);
@@ -287,6 +307,7 @@ const parts = {
     const a = p.assents[p.assents.length - 1];
     check('the assent has mode esign, the envelope id and the current version', !!a && a.mode === 'esign' && a.envelopeId === env.id && a.version === room.nda.version, a);
     check('the room lists the documents', (await fr.locator('.dr-rdoc').count()) === 1);
+    check('after signing the room page is at its top', (await fr.evaluate(() => window.scrollY)) === 0);
     const shots = process.env.P6_SHOTS || Lib.OUT;
     fs.mkdirSync(shots, { recursive: true });
     await A.page.screenshot({ path: path.join(shots, 'nda-esign-room-390.png') });
