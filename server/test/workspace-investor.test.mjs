@@ -232,6 +232,7 @@ test('nobody else', async () => {
   await withServer({ env: env(null), now: c.now }, async (base, server) => {
     const ws = WORKSPACE();
     inv(ws, 'inv-12').payment.bank.routing = ROUTING_TWO;
+    ws.tenant.ach.odfiRouting = ROUTING_CHECKED; // the fund's bank differs from both investors', so the exact-value scan below tells them apart
     Object.assign(ws, { books: { v: 1 }, achLog: [{ id: 'f-1', investorId: 'inv-12' }], integrations: { serverUrl: '' }, filings: [{ id: 'fl-1' }], invitations: [{ id: 'iv-1', investorId: 'inv-12', importedAt: '' }] });
     const { o, one } = await firm(base, server, ws);
     const two = await person(base, server, o.ws, { kind: 'investor', investorId: 'inv-12', email: 'two.login@investor.example', name: 'Investor Two' });
@@ -248,7 +249,8 @@ test('nobody else', async () => {
       const vals = new Set(strings(part));
       for (const v of [o2.title, o2.email, o2.payment.bank.routing, o2.payment.bank.account]) assert.ok(!vals.has(v), `${self}'s part holds none of ${other}'s values`);
       for (const k of ['books', 'achLog', 'audit', 'team', 'integrations', 'filings', 'invitations']) assert.ok(!Object.keys(part).includes(k), `no ${k}`);
-      assert.ok(!Object.keys(part.tenant).includes('ach'), 'no ach in the tenant');
+      // Owner decision (Dec 7, option A): only the wire box's fields and the company name; never the company ID or the rest
+      assert.deepEqual(part.tenant.ach, { odfiName: stored.tenant.ach.odfiName, odfiRouting: stored.tenant.ach.odfiRouting, companyName: stored.tenant.ach.companyName, offset: { account: stored.tenant.ach.offset.account } }, 'only the wire box and company name of the ACH settings');
       assert.ok(!keysDeep(part).includes('auditor'));
     }
   });

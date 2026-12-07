@@ -115,3 +115,10 @@ tests_added: 10 (server suite 623 → 633)
 - ca422e71 fix: worked-out run lines; sign-in not compared
 
 Nothing here is ready: the check fails, the gate has not run, and the owner has not checked anything.
+
+## Owner decision, Dec 7: option A (applied after the summary above)
+
+- The owner chose A: the investor's part keeps, of `tenant.ach`, only `odfiName`, `odfiRouting`, `companyName` and `offset.account` (the capital-call wire box and the company name requests are recorded under). The company ID, entry description, destination routing, pre-note setting and offset routing/type stay out. `assets/js/investor-view.js` (INVESTOR_ACH, the `brand` line).
+- Test changed from "no ach in the tenant" to "only these four fields". In "nobody else" the fund's bank routing is set to ROUTING_CHECKED so the exact-value scan does not confuse it with Investor One's routing (both were the fixture's 190000005); not a leak.
+- After the change, rerun: `INVESTOR VIEW: PASS (cases run: 3)`; server suite `# tests 633`, `# pass 633`, `# fail 0`; workspace-investor tests `# tests 10`, `# pass 10`, `# fail 0`.
+- Still not run: the full gate15.sh (speed mode). The audit.js redemption/subscription crash is fixed by the same change (companyName is present); not separately run in server mode.

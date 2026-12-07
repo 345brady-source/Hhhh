@@ -34,6 +34,15 @@
   const REFUSED = 'This change cannot be made from your portal.';
   /** Tenant keys the console alone reads: left out of the investor's part. */
   const CONSOLE_ONLY_TENANT = ['ach', 'auditor'];
+  /** Owner decision (Dec 7, option A): of the firm's ACH settings an investor gets only what the portal shows them, the
+   *  fund's wire box (bank name, routing, the fund's account) and the company name requests are recorded under. */
+  const INVESTOR_ACH = (a) => {
+    if (!isObj(a)) return undefined;
+    const out = {};
+    ['odfiName', 'odfiRouting', 'companyName'].forEach((k) => a[k] !== undefined && (out[k] = a[k]));
+    if (isObj(a.offset) && a.offset.account !== undefined) out.offset = { account: a.offset.account };
+    return out;
+  };
   const RAISING = 'Raising';
   /** The portal's status for a request the investor has just made (operations.js submitRedemption, submitSubscription). */
   const NEW_REQUEST = 'pending';
@@ -110,7 +119,12 @@
   }
 
   const LINES = {
-    brand: (ws) => omit(ws.tenant, CONSOLE_ONLY_TENANT),
+    brand: (ws) => {
+      const t = omit(ws.tenant, CONSOLE_ONLY_TENANT);
+      const a = isObj(ws.tenant) ? INVESTOR_ACH(ws.tenant.ach) : undefined;
+      if (a) t.ach = a;
+      return t;
+    },
     visible: (ws, id, inv) => list(ws.offerings).filter((o) => isObj(o) && (holds(inv, o.id) || o.status === RAISING || list(ws.invitations).some((x) => isObj(x) && x.investorId === id && x.offeringId === o.id))),
     self: (ws, id) => list(ws.investors).filter((i) => isObj(i) && i.id === id),
     lines: (ws, id, inv, key) =>
