@@ -358,7 +358,9 @@ const parts = {
             await fr.evaluate(() => (location.hash = 'console-intake'));
             await fr.waitForTimeout(800);
             const q = await pageOf(fr);
-            check(`${size} ${role}: #console-intake shows no intake panel (the router sends the role home, as today: ${q.route})`, q.route === 'console' && !q.ikPanel && q.ikPanels === 0, { route: q.route, ik: q.ikHead });
+            // plan 15-08: the self-serve console shows a page the role does not open as the role table's sentence instead
+            const barred = await fr.evaluate(() => !!window.CVPortal.roles && document.getElementById('view').innerText.indexOf(window.CVPortal.roles.REFUSALS.view) >= 0);
+            check(`${size} ${role}: #console-intake shows no intake panel (sent home, or the role table's sentence: ${q.route}${barred ? ', sentence' : ''})`, (q.route === 'console' || (q.route === 'console-intake' && barred)) && !q.ikPanel && q.ikPanels === 0, { route: q.route, ik: q.ikHead, barred });
           }
         }
         if (size === 'desktop') {
