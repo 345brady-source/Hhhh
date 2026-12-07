@@ -120,7 +120,7 @@ async function saveDom(fr, name) {
   const file = path.join(dir, `console-${name}.html`);
   fs.writeFileSync(file, await fr.content());
 }
-const ROUTE_NAME = (r) => r.replace(/^console-?/, '').replace(/-[a-z0-9]{6,}$/i, '') || 'overview';
+const ROUTE_NAME = (r) => (/^console-offering-/.test(r) ? 'offering' : r.replace(/^console-?/, '').replace(/-[a-z0-9]{6,}$/i, '')) || 'overview';
 
 /* ---------- measures ---------- */
 /** Computed colours of tokens inside .cs-main, plus the inner radius. */
@@ -489,7 +489,8 @@ async function ledgersPart(check, S, size, ed) {
               });
             });
           stacked += n;
-          if (!bad.length && n > 0) console.log(`PASS ledgers ${nm} ${ed.name}-${size} stacked cells equal the base: ${n}`);
+          // printed through check() so a kept part replays it: "PASS ledgers <page> <size> stacked cells equal the base: <n>"
+          if (!bad.length && n > 0) check(`${nm} ${ed.name}-${size} stacked cells equal the base: ${n}`, true);
           else check(`${at} ${t.id}: stacked cells equal the base`, false, bad.slice(0, 4));
         } else {
           const w = t.wrap;
