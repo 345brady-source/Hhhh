@@ -1,7 +1,8 @@
 /*
- * Column chart for distributions received. One series in the client's chart
- * color, hairline grid, a value on the latest column only, and a tooltip on
- * hover or keyboard focus (arrow keys move between columns).
+ * Column chart for distributions received (18-UI-SPEC §7.11): slim columns (16px; the latest 20px in the sponsor's
+ * --brand-fill, the earlier ones in the second colour), each column's value set above it (on phones, 900px and under,
+ * the latest only), the column labels under a 1px ink baseline, no gridlines and no axis box. A tooltip on hover or
+ * keyboard focus (arrow keys move between columns), as before.
  */
 (function (NS) {
   'use strict';
@@ -39,34 +40,30 @@
     host.textContent = '';
     const W = Math.max(280, host.clientWidth || 640);
     const H = cfg.height || 220;
-    const m = { t: 22, r: 8, b: 28, l: 52 };
+    const m = { t: 28, r: 8, b: 28, l: 8 };
     const iw = W - m.l - m.r;
     const ih = H - m.t - m.b;
     const n = cfg.values.length;
-    const { top, ticks } = niceTicks(Math.max.apply(null, cfg.values) * 1.1, 4);
+    const { top } = niceTicks(Math.max.apply(null, cfg.values) * 1.1, 4);
     const band = iw / n;
-    const bw = Math.min(24, band * 0.5);
     const y = (v) => m.t + ih - (v / top) * ih;
     const base = y(0);
+    // phones and tablets (the investor menu's breakpoint): only the latest value is set above its column
+    const narrow = !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches);
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', tabindex: '0', 'aria-label': cfg.ariaLabel || '' });
     host.appendChild(svg);
-    ticks.forEach((tv) => {
-      el('line', { x1: m.l, x2: W - m.r, y1: y(tv), y2: y(tv), class: tv === 0 ? 'c-axis' : 'c-grid' }, svg);
-      text(svg, m.l - 10, y(tv), compact(tv), 'c-tick', 'end', 'middle');
-    });
     const every = Math.ceil(n / Math.max(2, Math.floor(iw / 64)));
     const bars = cfg.values.map((v, i) => {
+      const last = i === n - 1;
       const cx = m.l + band * i + band / 2;
-      const x0 = cx - bw / 2;
-      const yt = y(v);
-      const r = Math.max(0, Math.min(2, (base - yt) / 2));
-      const d = `M${x0},${base} V${yt + r} Q${x0},${yt} ${x0 + r},${yt} H${x0 + bw - r} Q${x0 + bw},${yt} ${x0 + bw},${yt + r} V${base} Z`;
-      const bar = el('path', { d, class: 'c-bar', style: `fill:${cfg.color}` }, svg);
-      if ((n - 1 - i) % every === 0) text(svg, cx, H - 8, cfg.labels[i], 'c-tick', 'middle');
+      const bw = Math.min(last ? 20 : 16, Math.max(2, band - 4));
+      const yt = Math.min(y(v), base);
+      const bar = el('rect', { x: cx - bw / 2, y: yt, width: bw, height: base - yt, class: last ? 'c-bar c-last' : 'c-bar', style: `fill:${last ? `var(--brand-fill, ${cfg.color})` : 'var(--accent)'}` }, svg);
+      if (last || !narrow) text(svg, cx, yt - 8, compact(v), last ? 'c-val c-val-last' : 'c-val', 'middle');
+      if ((n - 1 - i) % every === 0) text(svg, cx, H - 8, cfg.labels[i], 'c-lab', 'middle');
       return { bar, cx, yt };
     });
-    const last = bars[n - 1];
-    text(svg, last.cx, last.yt - 8, compact(cfg.values[n - 1]), 'c-cap', 'middle');
+    el('line', { x1: m.l, x2: W - m.r, y1: base, y2: base, class: 'c-base' }, svg);
 
     const tip = document.createElement('div');
     tip.className = 'c-tip';
