@@ -911,7 +911,13 @@ function ownerPart(vp) {
       await route(W, h);
       await screen(W, `investor ${h}`);
     }
-    if (vp === 'phone' && (await press(W, '.pt-menu'))) await screen(W, 'investor menu open');
+    if (vp === 'phone' && (await press(W, '.pt-menu'))) {
+      await screen(W, 'investor menu open');
+      // leave the open menu as a finger does: tap the page already shown (Account, the last page visited); the menu closes
+      await press(W, '.pt-nav a[href="#account"]');
+      const open = await W.fr.evaluate(() => !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.navOpen));
+      check('the open phone menu closes when the page already shown (Account) is tapped in it', !open, { navOpen: open });
+    }
     await route(W, 'account');
     await target(check, W, 'failure 14: "Update bank account" on the investor’s Account page', '[data-action=update-bank]');
     await target(check, W, 'failure 14: "Verify now" on the investor’s Account page', '.pt-main [data-action=iv-start]');
