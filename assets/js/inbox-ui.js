@@ -55,7 +55,8 @@
   const mineOn = () => served() && S().role === 'investor';
   /** The console connected: a team person signed in on a served page. */
   const firmOn = (ws) => served() && S().role !== 'investor' && serverOn(ws);
-  const api = (method, path, body) => NS.session.api(method, path, body);
+  const api = (method, path, body, opts) => NS.session.api(method, path, body, opts);
+  const BG = { background: true }; // the minute-by-minute check: not the person's activity (session.js, plan 15-16)
   /** The role may write (phase 15's 'operate'); the preview's roles and the managed edition's are checked the same way. */
   const canWrite = () => !NS.roles || S().role === 'investor' || NS.roles.allows(S().role, 'operate');
   const sendError = (e) => (e && e.status === 0 ? UNREACHED : String((e && e.message) || e));
@@ -132,11 +133,11 @@
     return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !(dlg && dlg.open);
   };
   /** GET /v1/my-inbox into memory; the page drawn again when it changed and nothing is being typed. */
-  function refreshMine(force) {
+  function refreshMine(force, bg) {
     if (!mineOn()) return Promise.resolve();
     if (mine.loading) return mine.loading;
     const was = JSON.stringify(mine.data);
-    mine.loading = api('GET', '/v1/my-inbox')
+    mine.loading = api('GET', '/v1/my-inbox', undefined, bg ? BG : undefined)
       .then(
         (d) => {
           mine.data = d || null;
@@ -431,8 +432,9 @@
     render() {
       const ws = W();
       const st = ui('firm');
-      const actions = canWrite() ? '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button>' : '';
-      return CK().shell(`${CK().head('Messages', HEAD_LINE, actions)}${bodyHTML(ws, st, 'firm', firmThreads(ws))}`, 'console-messages');
+      const actions = canWrite() ? '<button class="cs-btn" type="button" data-action="msg-new">New message</button><button class="cs-btn" type="button" data-action="msg-broadcast">New broadcast</button><button class="cs-btn" type="button" data-action="msg-record">Download the message record</button>' : '';
+      const rec = st.recLine ? `<p class="msg-note" role="status">${h(st.recLine)}</p>` : '';
+      return CK().shell(`${CK().head('Messages', HEAD_LINE, actions)}${rec}${bodyHTML(ws, st, 'firm', firmThreads(ws))}`, 'console-messages');
     },
     after() {
       if (opened !== 'console-messages') {
@@ -501,7 +503,7 @@
   /* ---------- plan 14-09: the console's merge, every 60 seconds and when Messages opens ---------- */
   let merging = false;
   /** GET /v1/inbox/updates since the last order merged (looping while more), merged through NS.inbox.merge, saved. */
-  async function mergeNow() {
+  async function mergeNow(bg) {
     const ws = W();
     if (merging || !ws || !firmOn(ws)) return;
     merging = true;
@@ -511,7 +513,7 @@
       for (let n = 0; n < 50; n++) {
         const b = I.ensure(ws);
         const since = (b.sync && b.sync.order) || 0;
-        const r = await api('GET', `/v1/inbox/updates?since=${since}`);
+        const r = await api('GET', `/v1/inbox/updates?since=${since}`, undefined, bg ? BG : undefined);
         const o = I.merge(ws, (r && r.items) || []);
         changed += o.added + o.read + o.notices;
         if (!b.sync) b.sync = { order: 0 };
@@ -532,10 +534,10 @@
     setInterval(() => {
       if (!W() || S().remote) return;
       if (mineOn()) {
-        if (S().route === 'messages') refreshMine();
+        if (S().route === 'messages') refreshMine(false, true);
         return;
       }
-      if (NS.app.modeOf(S().route) === 'console') mergeNow();
+      if (NS.app.modeOf(S().route) === 'console') mergeNow(true);
     }, 60000);
   }
 
@@ -924,6 +926,53 @@
     const a = m && m.attachments.find((x) => x.id === el.getAttribute('data-aid'));
     const bytes = a ? await fileBytes(ws, m, a, side).catch(() => null) : null;
     if (bytes) U.download(a.name, bytes, { mime: MIME[a.type] || 'application/octet-stream' });
+  };
+
+  /* ---------- plan 14-10 (MS-08): the message record ---------- */
+  NS.actions['msg-record'] = () => {
+    const ws = W();
+    const btnc = 'cs-btn';
+    const opt = (list) => list.map((x) => `<option value="${h(x.id)}">${h(x.name)}</option>`).join('');
+    const invs = opt(holdersOf(ws).map((i) => ({ id: i.id, name: i.title })));
+    const offs = opt((ws.offerings || []).map((o) => ({ id: o.id, name: o.name })));
+    const radio = (v, label, on) => `<label><input type="radio" name="msg-rec-scope" value="${v}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+    U.dialog(
+      `<div class="dlg-head"><div><h2>Download the message record</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div>
+      <div class="dlg-body" style="overflow-y:auto">
+        <fieldset class="cs-field"><legend>Messages</legend><div class="cs-seg">${radio('all', 'All messages', true)}${radio('investor', 'One investor')}${radio('offering', 'One offering')}</div></fieldset>
+        <label class="cs-field" for="msg-rec-investor"><span>One investor</span><select id="msg-rec-investor" data-change="msg-rec-pick" data-scope="investor">${invs}</select></label>
+        <label class="cs-field" for="msg-rec-offering"><span>One offering</span><select id="msg-rec-offering" data-change="msg-rec-pick" data-scope="offering">${offs}</select></label>
+        <div class="cs-row cs-row-end"><button class="${btnc}" type="button" data-action="close-dialog">Cancel</button><button class="${btnc} cs-btn-primary" type="button" data-action="msg-record-go">Download</button></div>
+      </div>`
+    );
+  };
+  NS.changes['msg-rec-pick'] = (el) => {
+    const r = document.querySelector(`#dlg input[name="msg-rec-scope"][value="${el.getAttribute('data-scope')}"]`);
+    if (r) r.checked = true;
+  };
+  NS.actions['msg-record-go'] = async () => {
+    const ws = W();
+    const st = ui('firm');
+    const picked = document.querySelector('#dlg input[name="msg-rec-scope"]:checked');
+    const scope = picked ? picked.value : 'all';
+    const sel = scope === 'all' ? null : document.getElementById(`msg-rec-${scope}`);
+    // A file's bytes by attachment id: kept in this browser, or (connected) fetched from the server and checked.
+    const getBytes = async (id) => {
+      const m = I.ensure(ws).messages.find((x) => (x.attachments || []).some((a) => a.id === id));
+      const a = m && m.attachments.find((x) => x.id === id);
+      return a ? fileBytes(ws, m, a, 'firm').catch(() => null) : null;
+    };
+    let r;
+    try {
+      r = await I.exportRecord(ws, { scope, id: sel ? sel.value : '' }, getBytes);
+    } catch (e) {
+      return U.toast(String((e && e.message) || e));
+    }
+    U.closeDialog();
+    st.recLine = r.chain.ok ? `Chain verified (${r.chain.count} messages).` : `Chain broken at entry ${r.chain.brokenAt}.`;
+    NS.app.save(true);
+    draw();
+    U.download(r.name, r.bytes, { mime: 'application/zip' });
   };
 
   /* ---------- broadcasts ---------- */
