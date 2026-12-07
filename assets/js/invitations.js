@@ -1725,7 +1725,8 @@
   }
 
   /* ---------- Accepting subscriptions once countersigned and verified ---------- */
-  const rules = (ws) => (ws.invitationRules = Object.assign({ autoAccept: true }, ws.invitationRules || {}));
+  // Read only (plan 14-12): writing the defaults on read changed a 'configure' section, so a Staff save was refused.
+  const rules = (ws) => Object.assign({ autoAccept: true }, ws.invitationRules || {});
   /** Apply the rule to every pending subscription with a completed agreement. Returns true when something changed; sweep.accepted counts acceptances. */
   function sweep(ws) {
     sweep.accepted = 0;
@@ -2858,7 +2859,7 @@
       el.checked = rules(w).autoAccept;
       return U.toast('Only admins can change this. Ask an admin on your team.');
     }
-    rules(w).autoAccept = !!el.checked;
+    w.invitationRules = Object.assign(rules(w), { autoAccept: !!el.checked });
     audit(w, 'Setting changed', `Accept subscriptions automatically once the agreement is countersigned and the investor is verified: ${el.checked ? 'on' : 'off'}`);
     if (el.checked) sweep(w);
     NS.app.save(true);

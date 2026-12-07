@@ -580,8 +580,14 @@
         for (const name of PARTS) await script(name);
         const added = Object.keys(NS.views || {}).filter((k) => !before.has(k));
         const raw = String((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '').split('?')[0];
+        const hit = added.find((k) => raw === k || raw.indexOf(`${k}-`) === 0);
+        // The address was read before its page existed (app.js then shows another page): read it again (plan 14-12).
+        if (hit && NS.state && NS.state.route !== hit) {
+          NS.state.route = hit;
+          NS.state.param = raw === hit ? null : raw.slice(hit.length + 1);
+        }
         const route = NS.state && NS.state.route;
-        if (added.length && (added.indexOf(route) >= 0 || added.some((k) => raw === k || raw.indexOf(`${k}-`) === 0)) && NS.app && typeof NS.app.render === 'function') NS.app.render();
+        if (added.length && (added.indexOf(route) >= 0 || hit) && NS.app && typeof NS.app.render === 'function') NS.app.render();
         resolve();
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => go(), { once: true });

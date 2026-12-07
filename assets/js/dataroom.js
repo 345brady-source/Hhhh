@@ -22,12 +22,13 @@
  *   ensure(ws)                                   ws.rooms = [] when missing
  *   RULES                                        { MAX_DOCS, MAX_BYTES, DAYS, NOTE_MAX }
  *   allowed(o)                                   { ok: true, regime } | { ok: false, reason }
- *   open(ws, offeringId, { ndaText, ndaTitle, ndaMode, download, by, at })                  → room
+ *   open(ws, offeringId, { ndaText, ndaTitle, ndaMode, download, by, at, serverId })        → room
+ *   open(ws, offeringId, { ndaMode: 'esign', templateId, version, ndaTitle, download, by, at, serverId }) → room (14-12)
  *   setNda(ws, roomId, { text, title, by, at })                                            → room
  *   setNda(ws, roomId, { mode: 'esign', templateId, title, version, by, at })              → room (14-07)
- *   addDoc(ws, roomId, { id, title, fileName, type, size, sha256, pages, by, at })         → doc (bytes: the caller's)
+ *   addDoc(ws, roomId, { id, title, fileName, type, size, sha256, pages, by, at, serverId }) → doc (bytes: the caller's)
  *   hideDoc(ws, roomId, docId, { by, why, at })                                            → doc
- *   addProspect(ws, roomId, { name, email, basis, days, by, at })                          → { prospect, warning }
+ *   addProspect(ws, roomId, { name, email, basis, days, by, at, serverId })                → { prospect, warning }
  *   setOpenLink(ws, roomId, on, { by, at })                                                → room
  *   joinOpen(ws, roomId, { name, email, days, at })                                        → prospect
  *   endAccess(ws, roomId, prospectId, { by, at })                                          → prospect
@@ -37,15 +38,19 @@
  *   agreed(room, prospect)                                                                 → true | false
  *   docsFor(ws, roomId, prospectId, at)                                                    → [doc]
  *   view(ws, roomId, prospectId, { docId, at, seconds, pages, viewId, how })               → view
- *   viewsOf(room)                                → [{ prospectId, docId, opens, first, last, seconds, pages }]
+ *   viewsOf(room)                                → [{ prospectId, docId, opens, first, last, seconds, pages }] (one open per view id)
  *   indicate(ws, roomId, prospectId, { kind, cents, cls, note, at })                       → interest
  *   current(prospect)                                                                      → interest | null
  *   pipeline(ws, offeringId)                                                               → { prospects, indicated, cents }
  *   inviteDraft(ws, roomId, prospectId)          the invitation form's draft (invitations.js draft()) for this prospect
  *   markSubscribeInvited(ws, roomId, prospectId, { by, at })                               → prospect
+ *   merge(ws, roomId, items)                     → { added } (plan 14-12): the server's activity items applied once
  *   verify(ws, roomId)                           { ok: true, events } | { ok: false, brokenAt, reason }
  *   roomRecord(ws, roomId, getBytes)             Promise<{ name, bytes, hash, files, chain }>: the record as one zip
  *   eventText(prev, e), GENESIS                  the chain's recipe
+ * Plan 14-12: a room, prospect or document the server stored carries the server's id (serverId); merge() applies the
+ * server's activity (GET /v1/rooms/:id/activity items, in their server order) through the same functions as the preview,
+ * so the room's chain and its fields stay in step, and remembers the last order merged in room.sync = { order }.
  * Every refusal is an Error with one plain sentence. Times are ISO strings in UTC ('2027-01-20T09:00:00Z').
  */
 (function (NS) {
@@ -132,30 +137,36 @@
     if (ensure(ws).some((r) => r.offeringId === offeringId)) fail('This offering already has a data room.');
     const by = str(o.by);
     if (!by) fail('Name the person opening the room.');
-    const text = String(o.ndaText == null ? '' : o.ndaText);
-    if (!text.trim()) fail('Add the NDA text.');
-    const download = o.download == null || o.download === '' ? 'off' : o.download;
-    if (download !== 'off' && download !== 'watermarked') fail('Choose whether documents can be downloaded: off or watermarked.');
     const mode = o.ndaMode == null || o.ndaMode === '' ? 'click' : o.ndaMode;
     if (mode !== 'click' && mode !== 'esign') fail('Choose how the NDA is agreed: click-through or e-signed.');
+    // Plan 14-12: a room the server keeps cannot change how its NDA is agreed, so an e-signed room is e-signed from its opening.
+    const esign = mode === 'esign' && o.templateId != null;
+    const text = esign ? '' : String(o.ndaText == null ? '' : o.ndaText);
+    if (!esign && !text.trim()) fail('Add the NDA text.');
+    const templateId = esign ? str(o.templateId) : '';
+    if (esign && !templateId) fail('Choose the NDA template to be signed.');
+    const version = esign ? str(o.version).toLowerCase() : sha(text);
+    if (esign && !/^[0-9a-f]{64}$/.test(version)) fail('The NDA template has no SHA-256.');
+    const download = o.download == null || o.download === '' ? 'off' : o.download;
+    if (download !== 'off' && download !== 'watermarked') fail('Choose whether documents can be downloaded: off or watermarked.');
     const at = when(o.at);
     const title = str(o.ndaTitle) || 'Confidentiality agreement';
-    const version = sha(text);
     const room = {
       id: nextId(ws, 'rm-', (r) => [r]),
       offeringId,
       regime: ok.regime,
       openedAt: at,
       openedBy: by,
-      nda: { mode, title, text, version, templateId: '' },
-      ndaVersions: [{ version, title, text, at, by }],
+      nda: { mode, title, text, version, templateId },
+      ndaVersions: [esign ? { version, title, text, at, by, mode, templateId } : { version, title, text, at, by }],
       download,
       openLink: false,
       docs: [],
       prospects: [],
       events: []
     };
-    record(room, at, 'opened', '', '', { offeringId, regime: ok.regime, download, mode, version, title, by });
+    if (str(o.serverId)) room.serverId = str(o.serverId);
+    record(room, at, 'opened', '', '', esign ? { offeringId, regime: ok.regime, download, mode, version, title, by, templateId } : { offeringId, regime: ok.regime, download, mode, version, title, by });
     ws.rooms.push(room);
     logIt(ws, room, 'Data room opened', room.id, `${ok.regime}; download ${download}`, by);
     return room;
@@ -220,6 +231,7 @@
     } else id = nextId(ws, 'rd-', (r) => r.docs);
     const at = when(o.at);
     const doc = { id, title: str(o.title) || fileName, fileName, type: 'application/pdf', size: o.size, sha256: digest, pages: o.pages == null ? 0 : o.pages, addedAt: at, addedBy: by, hiddenAt: '', hiddenBy: '', hiddenWhy: '' };
+    if (str(o.serverId)) doc.serverId = str(o.serverId);
     room.docs.push(doc);
     record(room, at, 'doc_added', '', id, { title: doc.title, fileName, size: doc.size, sha256: digest, pages: doc.pages, by });
     logIt(ws, room, 'Document added', id, `room ${room.id}; ${doc.pages} pages`, by);
@@ -295,6 +307,7 @@
     const basis = basisOf(room, o.basis, by, at);
     const warning = room.regime === '506b' && basis && basis.since >= room.openedAt.slice(0, 10) ? LATE : '';
     const p = newProspect(ws, room, name, email, basis, days, at, by);
+    if (str(o.serverId)) p.serverId = str(o.serverId);
     room.prospects.push(p);
     record(room, at, 'prospect_invited', p.id, '', { name, email, basis, expiresAt: p.expiresAt, by });
     logIt(ws, room, 'Prospect invited', p.id, `room ${room.id}; basis ${basis ? basis.kind : 'none'}${warning ? '; relationship dated on or after the room opened' : ''}`, by);
@@ -365,6 +378,10 @@
    * and was made from the NDA in use.
    */
   function agree(ws, roomId, prospectId, opts) {
+    return agreeWith(ws, roomId, prospectId, opts, false);
+  }
+  /** fromServer (merge only): the server already checked an e-signed assent's signed copy, so no envelope is looked for here. */
+  function agreeWith(ws, roomId, prospectId, opts, fromServer) {
     const o = opts || {};
     const room = roomOf(ws, roomId);
     const p = prospectOf(room, prospectId);
@@ -374,7 +391,8 @@
     const esign = o.mode === 'esign';
     if (esign !== (mode === 'esign')) fail(mode === 'esign' ? 'This NDA is signed with e-signature.' : 'This NDA is agreed by clicking, not signed.');
     let envelopeId = '';
-    if (esign) {
+    if (esign && fromServer) envelopeId = '';
+    else if (esign) {
       envelopeId = str(o.envelopeId);
       const env = (ws.envelopes || []).find((e) => e.id === envelopeId);
       if (!env || !env.room || env.room.id !== room.id || env.room.prospectId !== p.id) fail("This is not the prospect's signed NDA.");
@@ -420,6 +438,7 @@
   function viewsOf(room) {
     const out = [];
     const by = new Map();
+    const seen = new Map();
     (room.prospects || []).forEach((p) =>
       (p.views || []).forEach((v) => {
         const k = `${p.id}|${v.docId}`;
@@ -427,9 +446,13 @@
         if (!t) {
           t = { prospectId: p.id, docId: v.docId, opens: 0, first: v.at, last: v.at, seconds: 0, pages: 0 };
           by.set(k, t);
+          seen.set(t, new Set());
           out.push(t);
         }
-        t.opens++;
+        // One open per view id: the server records the copy it served and the time read in the page under one id (14-12).
+        const ids = seen.get(t);
+        if (!v.viewId || !ids.has(v.viewId)) t.opens++;
+        if (v.viewId) ids.add(v.viewId);
         if (v.at < t.first) t.first = v.at;
         if (v.at > t.last) t.last = v.at;
         t.seconds += v.seconds;
@@ -515,6 +538,52 @@
     return p;
   }
 
+  /* ---------- The server's activity (plan 14-12, MS-15) ---------- */
+  /**
+   * items: GET /v1/rooms/:id/activity's { order, kind, prospectId, docId, at, data } with the server's ids. Each item after
+   * room.sync.order is applied once, in order, through the functions above: an assent (with the address and browser the
+   * server recorded), a view (served or in the page), an indication, a hidden document. Everything else the server records
+   * was done from this console and is already here. An item this room cannot take (its prospect or document is not here,
+   * or it answers an NDA no longer in use) changes nothing. room.sync.order is the last order seen.
+   */
+  function merge(ws, roomId, items) {
+    const room = roomOf(ws, roomId);
+    if (!room.sync || typeof room.sync !== 'object' || !whole(room.sync.order)) room.sync = { order: 0 };
+    const list = (Array.isArray(items) ? items : []).filter((x) => x && whole(x.order)).sort((a, b) => a.order - b.order);
+    const pro = (id) => (id ? room.prospects.find((p) => p.serverId === id) : null);
+    const docOf = (id) => (id ? room.docs.find((d) => d.serverId === id) : null);
+    let added = 0;
+    for (const it of list) {
+      if (it.order <= room.sync.order) continue;
+      const d = it.data && typeof it.data === 'object' ? it.data : {};
+      const p = pro(it.prospectId);
+      const doc = docOf(it.docId);
+      try {
+        if (it.kind === 'assent' && p) {
+          const cur = room.ndaVersions[room.ndaVersions.length - 1];
+          const current = room.nda.mode === 'esign' ? d.mode === 'esign' && Date.parse(it.at) >= Date.parse(cur.at) : d.mode !== 'esign' && d.version === room.nda.version;
+          if (current) {
+            agreeWith(ws, room.id, p.id, room.nda.mode === 'esign' ? { mode: 'esign', name: d.name, at: it.at, ip: d.ip, agent: d.agent } : { name: d.name, ticked: true, at: it.at, ip: d.ip, agent: d.agent }, true);
+            added++;
+          }
+        } else if (it.kind === 'view' && p && doc) {
+          view(ws, room.id, p.id, { docId: doc.id, at: it.at, seconds: d.seconds, pages: d.pages, viewId: d.viewId, how: d.how });
+          added++;
+        } else if (it.kind === 'interest' && p) {
+          indicate(ws, room.id, p.id, { kind: d.kind, cents: d.cents, cls: d.cls, note: d.note, at: it.at });
+          added++;
+        } else if (it.kind === 'doc_hidden' && doc && !doc.hiddenAt) {
+          hideDoc(ws, room.id, doc.id, { by: str(d.by) || 'Server', why: d.why, at: it.at });
+          added++;
+        }
+      } catch (e) {
+        /* not applicable here: nothing changed */
+      }
+      room.sync.order = it.order;
+    }
+    return { added };
+  }
+
   /* ---------- The record: the chain, and the fields beside it equal to what it records ---------- */
   function replay(room) {
     const E = { ndaVersions: [], openLink: false, docs: [], prospects: [] };
@@ -526,7 +595,7 @@
       switch (e.kind) {
         case 'opened':
           E.room = { offeringId: d.offeringId, regime: d.regime, openedAt: e.at, openedBy: d.by, download: d.download };
-          E.ndaVersions.push({ version: d.version, title: d.title, at: e.at, by: d.by });
+          E.ndaVersions.push(Object.assign({ version: d.version, title: d.title, at: e.at, by: d.by }, d.mode === 'esign' && d.templateId ? { mode: d.mode, templateId: d.templateId } : {}));
           break;
         case 'nda_text':
           E.ndaVersions.push(Object.assign({ version: d.version, title: d.title, at: e.at, by: d.by }, d.mode === 'esign' ? { mode: d.mode, templateId: d.templateId } : {}));
@@ -706,6 +775,7 @@
     pipeline,
     inviteDraft,
     markSubscribeInvited,
+    merge,
     verify,
     roomRecord,
     eventText
