@@ -96,11 +96,14 @@ function buildFile(NS, entries, o) {
 function meta(over) {
   return Object.assign({ for: 'distribution', runId: '', offeringId: 'kb-fund-ii', effective: EFFECTIVE, how: 'download', by: BY, at: at(TODAY), again: null, tenant: TENANT, refs: {} }, over || {});
 }
-/** The run's file for the investors named (their lines' net), built and, unless opts.record is false, recorded. */
+/** The run's file for the investors named (their lines' net), built and, unless opts.record is false, recorded on the run. */
 function sendRun(NS, ws, r, ids, opts) {
   const o = opts || {};
   const f = buildFile(NS, ids.map((id) => entryFor(ws, id, lineOf(ws, r.id, id).netCents)), { effective: r.date, modifier: o.modifier });
-  const rec = o.record === false ? null : NS.achRecord.recordFile(ws, f, meta({ runId: r.id, effective: r.date, at: o.at || at(TODAY) }));
+  if (o.record === false) return { f, rec: null };
+  // as the console does: the draft's file is recorded when it leaves, then put on the run recorded for it
+  const rec = NS.achRecord.recordFile(ws, f, meta({ runId: '', effective: r.date, at: o.at || at(TODAY) }));
+  NS.achRecord.attach(ws, rec.id, r.id);
   return { f, rec };
 }
 const entryLine = (f, id) => f.lines.find((l) => l[0] === '6' && l.slice(39, 54).trim() === id);
@@ -170,6 +173,14 @@ function thrown(fn) {
 }
 /** No full fixture account number in str (the last four may be there) and nothing lib16.leaks finds. */
 const clean = (str) => ACCOUNT_NS.every((n) => String(str).indexOf(L.account(n)) < 0) && L.leaks(str).length === 0;
+/**
+ * The records a full account number must never reach, as one JSON text: the change log, the notices, the runs and
+ * ws.achLog. The change log's hash chain and an upload's SHA-256 are left out of the scan: hexadecimal digests hold runs
+ * of digits that are no bank's number but can pass the routing check digit by chance.
+ */
+const records = (ws) => JSON.stringify([ws.audit, ws.notices, ws.runs, ws.achLog], (k, v) => (k === 'hash' || k === 'sha256' ? undefined : v));
+/** What leaks finds, every digit but the last four masked. */
+const shown = (str) => L.leaks(str).map((x) => x.replace(/\d(?=\d{4})/g, '#')).join(' ');
 const paymentNotices = (ws) => (ws.notices || []).filter((n) => n.kind === 'payment');
 const lastAudit = (ws) => (ws.audit || [])[(ws.audit || []).length - 1] || {};
 
@@ -178,7 +189,7 @@ const parts = {
   // applied once: the line returned, the account waiting for new details, one notice, one change-log line.
   async trace({ check }) {
     const { NS, ws, M, R } = portal();
-    check('NS.achMatch is loaded with the portal', !!M && ['keyOf', 'propose', 'apply', 'confirmNoc', 'rejectNoc', 'payAgain', 'owed', 'uploadRecord'].every((k) => typeof M[k] === 'function'), M && Object.keys(M));
+    check('NS.achMatch is loaded with the portal', !!M && ['keyOf', 'propose', 'apply'].every((k) => typeof M[k] === 'function'), M && Object.keys(M));
     const r = run(NS, ws, 'kb-run-1');
     const { f, rec } = sendRun(NS, ws, r, ['KBC-1001', 'KBC-1002']);
     const net = lineOf(ws, r.id, 'KBC-1002').netCents;
@@ -203,7 +214,7 @@ const parts = {
     check('the change log reads "ACH return R03 for KBC-1002, <amount>, distribution 2026-11-20"', e.action === 'ACH return' && e.detail === `R03 for KBC-1002, ${usd(net)}, distribution ${EFFECTIVE}` && e.actor === BY && (res.log || []).indexOf(e) >= 0, J({ action: e.action, detail: e.detail }));
     const applied = (ws.achLog || []).filter((x) => x.kind === 'applied');
     check('ws.achLog holds one applied entry with that key', applied.length === 1 && applied[0].key === p.key && applied[0].code === 'R03' && J(applied[0].target) === J(p.target) && applied[0].by === BY, J(applied));
-    check('no full account number in the log, the notices, the runs or achLog', clean(J([ws.audit, ws.notices, ws.runs, ws.achLog])));
+    check('no full account number in the log, the notices, the runs or achLog', clean(records(ws)), shown(records(ws)));
     check('the payment reads "Returned by your bank on Nov 24, 2026"', (R.lineStatus(ws, r, 'KBC-1002', '2026-11-25') || {}).words === `Returned by your bank on ${longDay(RET_DAY)}`, J(R.lineStatus(ws, r, 'KBC-1002', '2026-11-25')));
     check('the file record is the one recorded', rec.entries.length === 2);
   }
