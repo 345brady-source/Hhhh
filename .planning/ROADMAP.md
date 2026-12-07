@@ -561,3 +561,9 @@ Plans:
 - [ ] 18-11-PLAN.md — Onboarding, invitations, the sign-up and join pages, all 34 dialogs and the toasts (UI-01, UI-09, UI-10, UI-11) (wave 6)
 - [ ] 18-12-PLAN.md — The owner's path walked at 390 and 1280 failures first, sloplint and the §13 checklist, every §12 check family on the merged tree, the preview built and walked; checkpoint: the owner's iPhone check (UI-12 and all) (wave 7, not autonomous)
 
+### Phase 19: Brand and investor overhaul
+
+**Goal:** The sponsor's branding on the portal becomes encompassing and thorough (every custom option the research finds worth offering), and the investor side is overhauled to look nothing like it does now: a very professional, modern yet regal look with many more of the sponsor's own pictures. Owner's request of 2026-12-07, recorded verbatim in 19-CONTEXT.md.
+**Requirements**: defined at planning from 19-RESEARCH.md and 19-UI-SPEC.md
+**Depends on:** phase 18 (the regal look), its order to be settled with the owner
+**Plans:** to be planned (GSD: research, UI-SPEC, plan, plan check)
