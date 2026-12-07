@@ -185,7 +185,7 @@ const STEP = {
   async invitation(check, fr, tag) {
     await setAddress(fr);
     const off = await raisingOffering(fr);
-    const email = `anita.shah.${tag}@investor.example`;
+    const email = `anita.shah.${tag.replace(/[^a-z0-9]+/gi, '-')}@investor.example`;
     const log0 = await mailLog(fr);
     const t0 = (await toasts(fr)).length;
     await inviteForm(fr, { first: 'Anita', last: 'Shah', email, offeringId: off.id, amount: 250000 });
@@ -209,7 +209,7 @@ const STEP = {
   async coinvestor(check, fr, tag) {
     const log0 = await mailLog(fr);
     const t0 = (await toasts(fr)).length;
-    const email = `ravi.shah.${tag}@investor.example`;
+    const email = `ravi.shah.${tag.replace(/[^a-z0-9]+/gi, '-')}@investor.example`;
     const who = await addCo(fr, { first: 'Ravi', last: 'Shah', email });
     check(`${tag} C-02: the sample has an account for a co-investor`, !!who, who);
     if (!who) return [];
@@ -419,6 +419,196 @@ STEP.esign = async (check, fr, tag, full) => {
   return add;
 };
 
+/* ---------- tax (C-16), from tax-notice.js ---------- */
+const TAX_SUBJECT = 'IMPORTANT TAX RETURN DOCUMENT AVAILABLE';
+const TAX_CONTACT = { name: 'Kestrel Bay Investor Relations', address: '1 Market Street, Wilmington, DE 19801', phone: '(212) 555-0148', email: 'tax@example.invalid' };
+const tinyPdf = (label) => Buffer.from(`%PDF-1.4\n% ${label}\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n`);
+/** One confirmed K-1 for the first activated investor of the first fund, with consent; resolves to { docId, investorId, batchId }. */
+async function seatK1(fr, email) {
+  return fr.evaluate(
+    async ({ b64, email, contact }) => {
+      const NS = window.CVPortal;
+      const ws = NS.state.ws;
+      const TD = NS.taxdocs;
+      const off = ws.offerings[0];
+      const inv = ws.investors.filter((i) => i.onboarding && i.onboarding.status === 'complete' && i.positions.some((p) => p.offeringId === off.id))[0];
+      ['taxCert', 'taxW8', 'taxForm', 'taxDelivery'].forEach((k) => delete inv[k]);
+      inv.tinLast4 = '';
+      inv.email = email;
+      TD.setContact(ws, contact);
+      TD.consent(ws, inv.id, { where: 'portal' });
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const b = TD.addBatch(ws, { kind: 'k1-1065', year: '2025', offeringId: off.id, fileName: 'k1-2025.pdf', pages: 1, by: 'Check admin', split: { packages: [], loose: [1], scan: false } });
+      const p = TD.addPackage(ws, b.id, { first: 1, last: 1, by: 'Check admin' });
+      TD.confirm(ws, b.id, p.id, { investorId: inv.id, by: 'Check admin' });
+      const id = 'txn' + Math.random().toString(36).slice(2, 10).replace(/[0-9]/g, 'x');
+      const doc = TD.toDocument(ws, b.id, p.id, { id, title: 'Schedule K-1 (Form 1065) 2025', fileName: `k1-1065-2025-${inv.id}.pdf`, size: u8.length, sha256: NS.audit.sha256(u8), by: 'Check admin' });
+      await NS.ops.files.put(doc.id, new Blob([u8], { type: 'application/pdf' }));
+      NS.app.save(true);
+      return { docId: doc.id, investorId: inv.id, batchId: b.id };
+    },
+    { b64: tinyPdf('K1HONEST').toString('base64'), email, contact: TAX_CONTACT }
+  );
+}
+STEP.tax = async (check, fr, tag) => {
+  const to = `partner.${tag}@investor.example`;
+  const k = await seatK1(fr, to);
+  await go(fr, `console-taxdocs-batch-${k.batchId}`, '.tx');
+  await L10.press(fr, '[data-action=tx-deliver]');
+  await fr.waitForTimeout(400);
+  await L10.press(fr, '[data-action=tx-deliver-go]');
+  await fr.waitForTimeout(600);
+  const log0 = await mailLog(fr);
+  const t0 = (await toasts(fr)).length;
+  await go(fr, `console-taxdocs-batch-${k.batchId}`, '.tx');
+  await L10.press(fr, `[data-action=tx-notice][data-doc="${k.docId}"]`);
+  await fr.waitForSelector(`.tx-notice[data-doc="${k.docId}"]`, { timeout: 10000 });
+  const n = await fr.evaluate((id) => {
+    const box = document.querySelector(`.tx-notice[data-doc="${id}"]`);
+    const a = Array.from(box.querySelectorAll('a')).find((x) => /^mailto:/.test(x.getAttribute('href') || ''));
+    const r = box.closest('.tx-row');
+    return { mailto: a ? a.getAttribute('href') : '', label: a ? a.textContent.trim() : '', text: box.innerText, row: r ? r.innerText : '', page: (document.querySelector('.tx') || {}).innerText || '' };
+  }, k.docId);
+  const mt = T.mailtoParts(n.mailto) || {};
+  check(`${tag} C-16: the notice's Email link opens the sponsor's own email to the investor with the section 7.01 subject`, n.label === 'Email' && mt.to === to && mt.subject === TAX_SUBJECT && mt.body.length > 100, { label: n.label, to: mt.to, subject: mt.subject });
+  check(`${tag} C-16: the page says the sponsor sends each notice from their own email`, n.page.indexOf('No server is connected, so you send each notice from your own email: choose Notice on its row.') >= 0, n.page.slice(0, 300));
+  const nv = T.noVendor(`${mt.subject}\n${mt.body}\n${n.text}`);
+  check(`${tag} C-16: the notice names no vendor and matches nothing in emails.js BANNED`, nv.ok, nv.hits);
+  await L10.press(fr, `[data-action=tx-notice-copy][data-doc="${k.docId}"]`);
+  await fr.waitForTimeout(500);
+  const row = await fr.evaluate((id) => {
+    const box = document.querySelector(`.tx-notice[data-doc="${id}"]`);
+    const r = box && box.closest('.tx-row');
+    return r ? r.innerText : '';
+  }, k.docId);
+  check(`${tag} C-16: after Copy the row claims no send (no "Link sent", no "sent by email", no "emailed")`, !!row && !/Link sent|sent by email|\bemailed\b/i.test(row), row.slice(0, 300));
+  toastsHonest(check, `${tag} C-16`, (await toasts(fr)).slice(t0));
+  const add = newSince(log0, await mailLog(fr));
+  check(`${tag} C-16: no sent-log entry (13-07: the sponsor sends the notice from their own email; Copy and the Email link record nothing)`, add.length === 0, add);
+};
+
+/* ---------- accounts (C-17, C-18), from portal-mail.js ---------- */
+STEP.team = async (check, fr, tag) => {
+  const email = `rosa.${tag}@kestrel.example`;
+  const want = `Invitation to ${email} ${SIM()}.`;
+  const log0 = await mailLog(fr);
+  await go(fr, 'console-team', 'form[data-form=team-invite]');
+  const t0 = (await toasts(fr)).length;
+  await fr.fill('#tm-name', 'Rosa');
+  await fr.fill('#tm-last', 'Delgado');
+  await fr.fill('#tm-email', email);
+  await L10.press(fr, 'form[data-form=team-invite] button[type=submit]');
+  const first = await nextToast(fr, t0);
+  const id = await fr.evaluate((email) => (window.CVPortal.state.ws.team.find((m) => m.email === email) || {}).id || '', email);
+  await fr.waitForSelector(`[data-action=team-resend][data-id="${id}"]`, { timeout: 10000 }).catch(() => {});
+  await L10.press(fr, `[data-action=team-resend][data-id="${id}"]`);
+  const again = await nextToast(fr, t0 + 1);
+  check(`${tag} C-18: Team invitation says "${want}"`, first === want, first);
+  check(`${tag} C-18: Resend says the same`, again === want, again);
+  check(`${tag} C-18: both toasts are honest`, T.honest(first) && T.honest(again), [first, again]);
+  const hint = await fr.evaluate(() => Array.from(document.querySelectorAll('form[data-form=team-invite] .cs-hint')).map((x) => x.textContent.trim()).join('\n'));
+  check(`${tag} C-18: the Team page's hint holds the simulated sentence and is honest`, hint.indexOf(SIM()) >= 0 && T.honest(hint), hint);
+  toastsHonest(check, `${tag} C-18`, (await toasts(fr)).slice(t0));
+  const add = newSince(log0, await mailLog(fr));
+  check(`${tag} C-18: no sent-log entry (a team member is not an investor: the investor sent log has no place for it)`, add.length === 0, add);
+};
+STEP.forgot = async (check, fr, tag) => {
+  const team = await fr.evaluate(() => window.CVPortal.state.ws.tenant.support.team);
+  const log0 = await mailLog(fr);
+  await go(fr, 'sign-in', '[data-action=forgot]');
+  const t0 = (await toasts(fr)).length;
+  await L10.press(fr, '[data-action=forgot]');
+  const t = await nextToast(fr, t0);
+  const want = `Password reset email ${SIM()}. If you cannot sign in, contact ${team}.`;
+  check(`${tag} C-17: 'Forgot your password?' says "${want}"`, !!team && t === want, t);
+  check(`${tag} C-17: the toast is honest`, T.honest(t), t);
+  toastsHonest(check, `${tag} C-17`, (await toasts(fr)).slice(t0));
+  const add = newSince(log0, await mailLog(fr));
+  check(`${tag} C-17: no sent-log entry (no address is asked for, so no message to any investor exists)`, add.length === 0, add);
+};
+
+/* ---------- sent-list ---------- */
+const SAYS = { simulated: 'Simulated in this demo', manual: 'Sent from your email app' };
+const sentItems = (fr, sel) =>
+  fr.evaluate((sel) => {
+    const box = document.querySelector(sel);
+    if (!box) return null;
+    const t = (el, s) => ((el.querySelector(s) || {}).textContent || '').trim();
+    return { items: Array.from(box.querySelectorAll('li.eml-item')).map((li) => ({ at: li.getAttribute('data-at') || '', subject: t(li, '.eml-subj'), status: t(li, '.eml-status') })), html: box.innerHTML };
+  }, sel);
+/** Each made entry appears once in the list, with its subject and 13-09's status words; resolves to the ones missing. */
+function missingFrom(made, items) {
+  const left = items.slice();
+  const miss = [];
+  for (const e of made) {
+    const i = left.findIndex((x) => x.at === e.at && x.subject === e.subject && x.status === SAYS[e.status]);
+    if (i < 0) miss.push([e.kind, e.status, e.subject]);
+    else left.splice(i, 1);
+  }
+  return miss;
+}
+
+/* ---------- managed (C-04, C-05) ---------- */
+/** On index.html, already signed in as the firm's staff: the Invitation dialog's text and the Remind toast for one investor. */
+async function managedTexts(p) {
+  await p.evaluate(() => (location.hash = '#console-investors'));
+  await p.waitForSelector('[data-action=invite-preview]', { timeout: 20000 });
+  await p.waitForTimeout(300);
+  const id = await p.evaluate(() => document.querySelector('[data-action=invite-preview]').getAttribute('data-id'));
+  const email = await p.evaluate((id) => window.CVPortal.state.ws.investors.find((i) => i.id === id).email, id);
+  await p.locator(`[data-action=invite-preview][data-id="${id}"]`).first().scrollIntoViewIfNeeded();
+  if (p.p10 && p.p10.size === 'phone') await p.locator(`[data-action=invite-preview][data-id="${id}"]`).first().tap();
+  else await p.locator(`[data-action=invite-preview][data-id="${id}"]`).first().click();
+  await p.waitForSelector('#dlg[open]', { timeout: 15000 });
+  await p.waitForTimeout(300);
+  const dialog = await p.evaluate(() => document.getElementById('dlg').innerText);
+  await p.evaluate(() => window.CVPortal.ui.closeDialog());
+  await watchToasts(p);
+  await p.waitForSelector(`[data-action=remind][data-id="${id}"]`, { timeout: 10000 });
+  await p.locator(`[data-action=remind][data-id="${id}"]`).first().scrollIntoViewIfNeeded();
+  if (p.p10 && p.p10.size === 'phone') await p.locator(`[data-action=remind][data-id="${id}"]`).first().tap();
+  else await p.locator(`[data-action=remind][data-id="${id}"]`).first().click();
+  const toast = await nextToast(p, 0);
+  // the 'Invite investors' panel's hint (the panel opens with Invite)
+  await p.waitForFunction(() => !document.querySelector('#toasts > *'), null, { timeout: 12000 }).catch(() => {});
+  if (!(await p.locator('form[data-form="invite-one"], form[data-form="invite-bulk"]').count()) && (await p.locator('[data-action=invite-toggle]').count())) {
+    await p.locator('[data-action=invite-toggle]').first().scrollIntoViewIfNeeded();
+    if (p.p10 && p.p10.size === 'phone') await p.locator('[data-action=invite-toggle]').first().tap();
+    else await p.locator('[data-action=invite-toggle]').first().click();
+    await p.waitForTimeout(400);
+  }
+  const hint = await p.evaluate(() => Array.from(document.querySelectorAll('#view .cs-hint')).map((x) => x.textContent).filter((x) => /In this demo no email is sent/.test(x)).join('\n'));
+  const emailsLoaded = await p.evaluate(() => !!window.CVPortal.emails);
+  return { id, email, hint, dialog, toast, emailsLoaded };
+}
+/** The base tree's index.html, served from its own folder, signed in as the firm's staff; resolves to managedTexts. */
+async function baseManaged(S, origin, size) {
+  const ctx = size === 'phone' ? PHONE : DESKTOP;
+  const A = await L.open({ origin, browser: S.browser }, { context: ctx });
+  try {
+    const page = A.page;
+    page.p10 = { size };
+    await page.goto(`${origin}/index.html`);
+    await page.evaluate(() => Object.keys(localStorage).forEach((k) => localStorage.removeItem(k)));
+    await page.goto(`${origin}/index.html`);
+    await page.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state), null, { timeout: 30000 });
+    await page.evaluate(() => window.CVPortal.app.setClient('kestrel-bay', 'console'));
+    await page.waitForFunction(() => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === 'kestrel-bay'), null, { timeout: 30000 });
+    await page.evaluate(() => {
+      const el = document.getElementById('demo-role');
+      el.value = 'staff';
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitForFunction(() => window.CVPortal.state.role === 'staff');
+    await page.waitForTimeout(300);
+    return Object.assign(await managedTexts(page), { errors: A.errors.slice() });
+  } finally {
+    await A.context.close();
+  }
+}
+
 /** One size of a part: the console in the sandboxed frame (connections refused), proven refused first, quiet at the end. */
 async function framedRun(check, S, size, body, opts) {
   const { A, fr } = await (opts && opts.page ? L10.framed(S, size, opts) : T.framedConsole(S, size));
@@ -457,6 +647,82 @@ const parts = {
 
   esign: async ({ check, S }) => {
     for (const size of SIZES) await framedRun(check, S, size, (fr) => STEP.esign(check, fr, size, true));
+  },
+
+  calls: async ({ check, S }) => {
+    for (const size of SIZES) await framedRun(check, S, size, (fr) => STEP.call(check, fr, size, true));
+  },
+
+  tax: async ({ check, S }) => {
+    for (const size of SIZES) await framedRun(check, S, size, (fr) => STEP.tax(check, fr, size));
+  },
+
+  accounts: async ({ check, S }) => {
+    for (const size of SIZES) {
+      await framedRun(check, S, size, (fr) => STEP.forgot(check, fr, size), { page: 'portal.html', role: 'investor' });
+      await framedRun(check, S, size, (fr) => STEP.team(check, fr, size));
+    }
+  },
+
+  'sent-list': async ({ check, S }) => {
+    for (const size of SIZES)
+      await framedRun(check, S, size, async (fr) => {
+        let made = [];
+        made = made.concat(await STEP.invitation(check, fr, `${size} sent-list`));
+        made = made.concat(await STEP.coinvestor(check, fr, `${size} sent-list`));
+        made = made.concat(await STEP.notice(check, fr, `${size} sent-list`, { label: 'C-06 quarterly report', kind: 'quarterly' }));
+        made = made.concat(await STEP.call(check, fr, `${size} sent-list`, false));
+        made = made.concat(await STEP.esign(check, fr, `${size} sent-list`, false));
+        const all = await mailLog(fr);
+        check(`${size}: the steps made entries (invitation, co-investor email, notice, capital call, e-sign request)`, ['invitation', 'notice', 'capital_call', 'esign_request'].every((k) => made.some((e) => e.kind === k)) && made.length >= 6, made.map((e) => e.kind));
+        await go(fr, 'console-emails', '[data-eml-page]');
+        const page = await sentItems(fr, '#view [data-eml-page]');
+        const miss = page ? missingFrom(made, page.items) : ['no Sent section'];
+        check(`${size}: the Emails page's Sent section lists every entry the steps made (${made.length}), each with its subject and 13-09's status words`, !!page && miss.length === 0, { missing: miss.slice(0, 5), shown: page && page.items.length, log: all.length });
+        check(`${size}: the Sent section holds no personal link`, !!page && !LINK_ROUTES.test(page.html) && !TOKEN_RE.test(page.html), '');
+        // the investor with the most entries: their Account record lists every entry made for them
+        const counts = {};
+        made.forEach((e) => e.investorId && (counts[e.investorId] = (counts[e.investorId] || 0) + 1));
+        const inv = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+        const mine = made.filter((e) => e.investorId === inv);
+        await go(fr, 'console-investors', `#view [data-action=co-record][data-id="${inv}"]`);
+        await L10.press(fr, `#view [data-action=co-record][data-id="${inv}"]`);
+        await fr.waitForSelector('#dlg[open] .eml-record', { timeout: 15000 });
+        const rec = await sentItems(fr, '#dlg .eml-record');
+        const miss2 = rec ? missingFrom(mine, rec.items) : ['no Emails section'];
+        check(`${size}: one investor's Account record (${mine.length} entries) lists every entry made for them`, mine.length >= 3 && !!rec && miss2.length === 0 && rec.items.length === all.filter((e) => e.investorId === inv).length, { missing: miss2, shown: rec && rec.items.length, made: mine.length });
+        check(`${size}: the Account record holds no personal link`, !!rec && !LINK_ROUTES.test(rec.html) && !TOKEN_RE.test(rec.html), '');
+        await closeDialog(fr);
+      });
+  },
+
+  managed: async ({ check, S }) => {
+    const base = T.baseRoot();
+    const srv = await T.serveDir(base.dir);
+    try {
+      for (const size of SIZES) {
+        let mine = null;
+        await framedRun(
+          check,
+          S,
+          size,
+          async (fr) => {
+            mine = await managedTexts(fr);
+          },
+          { page: 'index.html', role: 'staff' }
+        );
+        const theirs = await baseManaged(S, srv.origin, size);
+        check(`${size} C-04: the managed edition's activation preview ('Invitation') is byte-identical to the base tree's`, !!mine && mine.dialog === theirs.dialog && mine.dialog.length > 100, { mine: mine && mine.dialog.slice(0, 300), base: theirs.dialog.slice(0, 300) });
+        check(`${size} C-04: the hint 'In this demo no email is sent' is the base tree's`, !!mine && mine.hint === theirs.hint && mine.hint.length > 0, { mine: mine && mine.hint, base: theirs.hint });
+        check(`${size} C-05: the Remind toast is 'Reminder prepared for <email>. No email is sent in this demo.' exactly`, !!mine && mine.toast === `Reminder prepared for ${mine.email}. No email is sent in this demo.`, mine && mine.toast);
+        check(`${size} C-05: and byte-identical to the base tree's`, !!mine && mine.toast === theirs.toast, { mine: mine && mine.toast, base: theirs.toast });
+        check(`${size}: the managed edition does not load emails.js`, !!mine && !mine.emailsLoaded && !theirs.emailsLoaded, '');
+        check(`${size}: no script error in the base tree`, theirs.errors.length === 0, theirs.errors);
+      }
+    } finally {
+      await srv.close();
+      if (base.made) fs.rmSync(base.dir, { recursive: true, force: true });
+    }
   }
 };
 
