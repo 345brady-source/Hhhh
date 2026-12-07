@@ -350,6 +350,62 @@ const cases = {
     check('the table\'s header records the matrix\'s address and the SHA-256 of the file read', head.indexOf(MATRIX_URL) >= 0 && /SHA-256[^\n]*\b[0-9a-f]{64}\b/.test(head), head.slice(0, 400));
     check('asOf is a date', isDay(D.asOf), D.asOf);
     check('every confirmed row cites the matrix\'s address and a page, and was read on or after the matrix\'s date', conf.every((k) => new RegExp(`^${MATRIX_URL.replace(/[.]/g, '\\.')}, page [1-4]$`).test(D.table[k].source) && isDay(D.table[k].readOn) && D.table[k].readOn >= D.asOf), conf.filter((k) => !/page [1-4]$/.test(D.table[k].source) || D.table[k].readOn < D.asOf));
+    // Every one of the 52 rows is either confirmed from the matrix or left unconfirmed with no amount (the rule above).
+    const open = keys.filter((k) => D.table[k].confirmed !== true);
+    console.log(`  matrix: ${conf.length} of ${keys.length} rows confirmed; unconfirmed: ${open.join(', ') || 'none'}`);
+    check(`the rows the matrix does not settle are left unconfirmed, with no amount: ${open.join(', ')} (Montana: its rule reads "$200 plus .001 of average" with a combined maximum printed "$1.000"; West Virginia: "Fixed & Variable" with no variable calculation given)`, J(open) === J(['MT', 'WV']) && open.every((k) => D.table[k].fee === null && D.table[k].days === null && D.table[k].renewal === null), open);
+    check('the filing system\'s fee is not in the matrix: it stays a line with no amount', D.systemFee.confirmed === false && D.systemFee.cents === null);
+    check('the matrix gives no deadline: no row holds days (state reminders stay without a due date)', keys.every((k) => D.table[k].days === null), keys.filter((k) => D.table[k].days !== null));
+    check('the only renewal period the matrix gives is New York\'s "Every four years. Same as New Notice Fee" (page 2): 48 months at the new notice fee', J(keys.filter((k) => D.table[k].renewal)) === '["NY"]' && D.table.NY.renewal.months === 48 && J(D.table.NY.renewal.fee) === J(D.table.NY.fee), D.table.NY.renewal);
+    // Three whole orders worked by hand from the matrix (page references), against fees() and orderLines().
+    const facts = (total, states) => ({ total, byState: states.reduce((a, c) => ((a[c] = { firstSale: '2026-11-02', sold: 50000, investors: 1 }), a), {}) });
+    const work = (states, total) => {
+      const q = B.fees(D, states, facts(total, states));
+      const lines = NS.filings.orderLines('bluesky', { passThrough: q.lines });
+      const byCode = {};
+      q.lines.forEach((l) => l.state && (byCode[l.state] = l.cents));
+      return { byCode, none: q.none, due: lines.dueCents, open: lines.openFees, system: q.lines.filter((l) => !l.state).map((l) => l.cents) };
+    };
+    // 1. Fixed fees only: Alabama $300 (p.1), California $300 (p.1), Illinois $100 (p.1). $100 + $700 = $800 due.
+    const w1 = work(['AL', 'CA', 'IL'], 2000000);
+    check('order 1 by hand (fixed fees only): Alabama $300, California $300, Illinois $100 (page 1); $100 service + $700 = $800 due, the filing system\'s fee open', J(w1.byCode) === J({ AL: 30000, CA: 30000, IL: 10000 }) && w1.due === 80000 && w1.open === true && J(w1.system) === '[null]', w1);
+    // 2. Fees on the amount offered ("EDGAR offering"), $2,000,000 offered: New York $1,200 ($500,001+, p.2), Massachusetts
+    //    $250 (up to $2M, p.2), Texas .1% of $2,000,000 = $2,000, max $500 (p.3), Utah $100 ($500,001+, p.3).
+    //    $100 + $2,050 = $2,150 due. At $400,000 offered: New York $300, Massachusetts $250, Texas $400, Utah $0: $1,050 due.
+    const w2 = work(['MA', 'NY', 'TX', 'UT'], 2000000);
+    const w2b = work(['MA', 'NY', 'TX', 'UT'], 400000);
+    check('order 2 by hand (fees on the amount offered), $2,000,000 offered: New York $1,200, Massachusetts $250, Texas $500 (its maximum), Utah $100; $2,150 due', J(w2.byCode) === J({ MA: 25000, NY: 120000, TX: 50000, UT: 10000 }) && w2.due === 215000, w2);
+    check('the same order at $400,000 offered: New York $300, Massachusetts $250, Texas $400 (.1%), Utah $0; $1,050 due', J(w2b.byCode) === J({ MA: 25000, NY: 30000, TX: 40000, UT: 0 }) && w2b.due === 105000, w2b);
+    check('an Indefinite amount offered leaves those fees without an amount', Object.values(work(['MA', 'NY', 'TX', 'UT'], 'Indefinite').byCode).every((c) => c === null));
+    // 3. A state needing no notice: Florida * (p.1), Georgia $250 + $10 processing fee (p.1), Kansas $0 (p.1).
+    //    No line for Florida; $100 + $260 + $0 = $360 due.
+    const w3 = work(['FL', 'GA', 'KS'], 2000000);
+    check('order 3 by hand (a state needing no notice): Florida * gives no line and is listed as needing none; Georgia $260 ($250 plus the $10 processing fee); Kansas $0; $360 due', J(w3.none) === '["FL"]' && J(w3.byCode) === J({ GA: 26000, KS: 0 }) && w3.due === 36000, w3);
+    // Fees on the amount offered in the state ("State Offering"): the portal does not hold that amount, so no amount is given.
+    const w4 = work(['AR', 'DE', 'MN', 'PR'], 2000000);
+    check('a fee on the amount offered in the state (Arkansas, Delaware, Minnesota, Puerto Rico: "State Offering") gives no amount: the portal does not hold that amount', Object.values(w4.byCode).length === 4 && Object.values(w4.byCode).every((c) => c === null) && w4.open === true, w4);
+    check('Minnesota keeps the matrix\'s own rule: $100 plus .1% of the state offering, the .1% at most $200, at most $300 combined (page 2)', J(D.table.MN.fee) === J({ kind: 'fixedPlusPercent', basis: 'stateOffering', cents: 10000, rate: 0.001, maxRateCents: 20000, maxCents: 30000 }), D.table.MN.fee);
+    // The kind the three could not express, on a test row with an invented source.
+    const T = copy(D);
+    Object.assign(T.table.MN, { fee: { kind: 'fixedPlusPercent', basis: 'offered', cents: 10000, rate: 0.001, maxRateCents: 20000, maxCents: 30000 }, source: 'test row, invented for this check' });
+    const mn = (total) => B.fees(T, ['MN'], facts(total, ['MN'])).lines[0].cents;
+    check('fixedPlusPercent: $100 plus .1%: $50,000 gives $150; $150,000 gives $250; $1,000,000 gives $300 (the .1% capped at $200)', mn(50000) === 15000 && mn(150000) === 25000 && mn(1000000) === 30000, [mn(50000), mn(150000), mn(1000000)]);
+    const T2 = copy(T);
+    T2.table.MN.fee.maxCents = 25000;
+    check('fixedPlusPercent: the combined maximum caps the sum', B.fees(T2, ['MN'], facts(1000000, ['MN'])).lines[0].cents === 25000);
+    T2.table.MN.fee.rate = 2;
+    check('fixedPlusPercent with a rate that is not between 0 and 1 breaks the rule', B.problems(T2).some((p) => /MN/.test(p)), B.problems(T2));
+    const T3 = copy(D);
+    T3.table.GA.fee.parts = [25000, 2000];
+    check('a fixed fee given in parts (Georgia) whose parts do not add up to it breaks the rule', B.problems(T3).some((p) => /GA/.test(p)), B.problems(T3));
+    const T4 = copy(D);
+    Object.assign(T4.table.AL, { days: 15 });
+    const ws = sample();
+    ws.investors.push(inv('al', '1 Dexter Ave, Montgomery, AL 36104'));
+    ws.requests.push(accept(ws, sub('r9', 'al', 'o1', 'approved', 5000000, '2026-11-02')));
+    const dAL = NS.filings.due(ws, '2026-11-03', { states: T4.table }).find((x) => x.key === 'state-first:o1:AL');
+    const dAL0 = NS.filings.due(ws, '2026-11-03', { states: D.table }).find((x) => x.key === 'state-first:o1:AL');
+    check('a state reminder carries a date where a row gives its days (a test row: 15 days after 2026-11-02) and none where it does not (the shipped table)', !!dAL && !!dAL.due && !!dAL0 && !dAL0.due, { dAL, dAL0 });
     const at = process.argv.indexOf('--matrix-text');
     if (at < 0) return;
     const text = fs.readFileSync(process.argv[at + 1], 'utf8');
@@ -384,7 +440,7 @@ const cases = {
     const src = fs.readFileSync(__filename, 'utf8').split('\n');
     check('the gate markers are the first two lines, and the second gives the last line of a full run', src[0] === '// gate: node' && src[1] === `// last "BLUESKY MATH: PASS (cases run: ${Object.keys(cases).length})"`, src.slice(0, 2));
     const flow = fs.readFileSync(path.join(__dirname, 'bluesky-flow.js'), 'utf8').split('\n');
-    check('the flow check\'s markers say a browser check of five parts', flow[0] === '// gate: browser' && flow[1] === '// last "BLUESKY FLOW: PASS (parts run: 5)"', flow.slice(0, 2));
+    check('the flow check\'s markers say a browser check of six parts', flow[0] === '// gate: browser' && flow[1] === '// last "BLUESKY FLOW: PASS (parts run: 6)"', flow.slice(0, 2));
   }
 };
 
