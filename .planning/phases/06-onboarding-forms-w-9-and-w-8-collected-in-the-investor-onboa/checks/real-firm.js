@@ -32,6 +32,8 @@ const Lib = require('./lib.js');
 // Phase 4's three-page agreement (the PDF the sponsor uploads here), from the same module lib.js uses.
 if (!process.env.SIGN_OUT) process.env.SIGN_OUT = path.join(Lib.OUT, 'p4');
 const P4 = require(path.join(Lib.ROOT, '.planning/phases/04-signing-inside-onboarding/checks/lib.js'));
+// The shared two-step set-up a new sign-up passes through first (plan 15-16), from the phase 1 harness.
+const H = require(path.join(Lib.ROOT, '.planning/phases/01-accurate-field-placement/checks/harness.js'));
 
 const OUT = path.join(Lib.OUT, 'real-firm');
 fs.mkdirSync(OUT, { recursive: true });
@@ -168,6 +170,8 @@ async function signUp(J) {
   await fr.fill('#sd-email', FIRM.email);
   await fr.fill('#sd-password', 'harbor-ridge-pass-1');
   await press('.sd-submit');
+  // plan 15-16 (SE-01): the two-step set-up (key, code, the ten recovery codes) comes before the console
+  await H.twoStepSetup(fr, { press });
   await fr.waitForFunction(() => window.CVPortal.state.ws && location.hash === '#console', null, { timeout: 20000 });
   await fr.waitForTimeout(400);
   return fr.evaluate(() => {
@@ -640,8 +644,10 @@ function contactPart(vp) {
     // This firm is in the self-serve edition (checked at sign-up), whose help (plan 07-03) is one header .help-entry named
     // Ask me anything since 18-09 (C2); the managed part checks that edition's footer has none.
     const footer = (s) => s.foot.replace(/\s+/g, ' ').trim();
+    // Plan 15-10 (commit d4c21a3d, SE-12): the legal line ends with the link to the firm's Security page.
+    const LEGAL_END = ' · Security';
     const hasHelp = (s) => s.headAsk.length === 1 && s.headAsk[0].head && s.headAsk[0].entry && s.headAsk[0].name === 'Ask me anything';
-    check('the footer holds nothing else (team, email, the legal line) and the header holds the one Ask me anything', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`), feet.length ? { foot: footer(feet[0]), help: feet[0].headAsk, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
+    check('the footer holds nothing else (team, email, the legal line) and the header holds the one Ask me anything', feet.every((s) => hasHelp(s) && footer(s) === `Investor Relations ${FIRM.support} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC${LEGAL_END}`), feet.length ? { foot: footer(feet[0]), help: feet[0].headAsk, odd: feet.filter((s) => !hasHelp(s) || footer(s) !== footer(feet[0])).map((s) => s.h1) } : '');
     // the done screen
     check('the done screen says who to ask, with no phone', !placeholders(seen.done.text) && /Questions\? Investor Relations at investors@harborridge\.example\./.test(seen.doneText), placeholders(seen.done.text) || seen.doneText.slice(-300));
     // the investor's Home, Account and sign-in pages
@@ -686,7 +692,7 @@ function contactPart(vp) {
     await fr.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await fr.waitForTimeout(300);
     await J.shot('footer-entered');
-    check('and the investor’s footer shows exactly what the sponsor entered (and the header the one Ask me anything)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC`, { foot: footer(home), help: home.headAsk });
+    check('and the investor’s footer shows exactly what the sponsor entered (and the header the one Ask me anything)', hasHelp(home) && footer(home) === `Investor Relations ${ENTERED.phone} ${FIRM.support} ${ENTERED.hours} ${ENTERED.disclosure} © ${new Date().getFullYear()} Harbor Ridge Capital, LLC${LEGAL_END}`, { foot: footer(home), help: home.headAsk });
     await J.go('account', '.pt-title');
     const line2 = ((await screen(fr)).text.match(/To change these details[^\n]*/) || [''])[0];
     check('the Account page then gives the phone the sponsor entered', line2 === `To change these details, contact Investor Relations at ${ENTERED.phone}.`, line2);
