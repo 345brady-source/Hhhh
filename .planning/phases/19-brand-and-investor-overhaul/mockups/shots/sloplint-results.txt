@@ -46,22 +46,22 @@ sloplint: 0 FAIL, 0 WARN, 1 ANSWERED, 1 NOTE across 1 file(s).
 direction-a/brand-studio.html
   ANSWERED F4 :120 5 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
   ANSWERED F7 :159 same container recipe on 6 selectors (.mini, .secs a, .tabs4 a, .lands li...)
-  ANSWERED F18 :378 5 slots and no slot script
+  ANSWERED F18 :380 5 slots and no slot script
 sloplint: 0 FAIL, 0 WARN, 3 ANSWERED across 1 file(s).
 direction-a/editor.html
   ANSWERED F4 :120 8 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
   ANSWERED F7 :159 same container recipe on 7 selectors (.mini, .secs a, .tabs4 a, .lands li...)
-  ANSWERED F18 :469 13 slots and no slot script
+  ANSWERED F18 :478 13 slots and no slot script
 sloplint: 0 FAIL, 0 WARN, 3 ANSWERED across 1 file(s).
 direction-b/brand-studio.html
   WAIVED 37 :199 4 font families: brygada 1918, ysabeau office, hanken grotesk, bona nova
   ANSWERED F4 :124 5 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
   ANSWERED F7 :163 same container recipe on 6 selectors (.mini, .secs a, .tabs4 a, .lands li...)
-  ANSWERED F18 :378 3 slots and no slot script
+  ANSWERED F18 :380 3 slots and no slot script
 sloplint: 0 FAIL, 0 WARN, 1 WAIVED, 3 ANSWERED across 1 file(s).
 direction-b/editor.html
   WAIVED 37 :199 4 font families: brygada 1918, ysabeau office, hanken grotesk, bona nova
   ANSWERED F4 :124 8 filled primary-button recipes: .btn-primary + .seg button + .seg button[aria-press…
   ANSWERED F7 :163 same container recipe on 7 selectors (.mini, .secs a, .tabs4 a, .lands li...)
-  ANSWERED F18 :475 9 slots and no slot script
+  ANSWERED F18 :484 9 slots and no slot script
 sloplint: 0 FAIL, 0 WARN, 1 WAIVED, 3 ANSWERED across 1 file(s).

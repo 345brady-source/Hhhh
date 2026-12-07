@@ -268,6 +268,8 @@ textarea { resize: vertical; min-height: 80px; }
 .files { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
 .files figure { margin: 0; display: grid; gap: var(--space-2); align-content: start; }
 .files figcaption { font-size: var(--text-s); }
+.files .tile .lk { gap: var(--space-1); font-size: var(--text-s); white-space: nowrap; }
+.files .tile .lk .mark { width: 28px; height: 28px; }
 .files figcaption span { display: block; color: var(--color-ink-3); font-size: var(--text-xs); }
 .marks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .marks button { display: grid; justify-items: center; gap: 2px; width: 72px; padding: var(--space-2) var(--space-1); border: 1px solid var(--color-rule); border-radius: var(--radius-inner); background: var(--color-panel); color: var(--color-ink-2); font-size: var(--text-xs); cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out); }
@@ -501,7 +503,7 @@ textarea { resize: vertical; min-height: 80px; }
   <fieldset><legend>Width</legend><div class="seg" role="group"><button type="button" aria-pressed="true">Page</button><button type="button" aria-pressed="false">Wide</button><button type="button" aria-pressed="false">Full</button></div></fieldset>
   <fieldset><legend>Alignment</legend><div class="seg" role="group"><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Center</button></div></fieldset>
   <fieldset><legend>Show on</legend><div class="vis"><label class="check"><input type="checkbox" checked><span>Phones</span></label><label class="check"><input type="checkbox" checked><span>Desktops</span></label></div></fieldset>
-  <ul class="report"><li><span>Text on this background</span><span class="num">15.2:1</span><span class="ok">Pass</span></li></ul>
+  <ul class="report"><li><span>Text on this background</span><span class="num">16.0:1</span><span class="ok">Pass</span></li></ul>
   <div class="row"><button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Duplicate</button><button class="btn btn-bad" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete block</button></div>
 </aside>
   <nav class="ebot" aria-label="Page creator"><button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Add block</button><button class="btn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>Preview</button><button class="btn btn-primary" type="button">Publish</button></nav>
