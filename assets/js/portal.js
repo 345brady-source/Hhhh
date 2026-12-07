@@ -198,7 +198,7 @@
         const amt = r.type === 'redemption' ? (r.paidCents != null ? usdc(r.paidCents) : r.full ? 'full balance' : usdc(r.cents)) : usdc(r.cents);
         const kind = r.type === 'redemption' ? 'Redemption' : r.additional ? 'Additional subscription' : o && OPS().isOpen(o) ? 'Subscription' : 'Commitment';
         const when = r.dealing ? `${r.type === 'redemption' ? 'Dealing date' : o && OPS().isOpen(o) ? 'Effective' : 'First close'} ${date(r.dealing)}` : '';
-        return `<tr><td class="nowrap td-lead">${date(r.submitted)}</td>${showFund ? `<td data-label="Investment">${h(o ? o.name : '')}</td>` : ''}<td data-label="Request">${kind}: ${amt}</td><td data-label="Date">${when}</td><td data-label="Status"><span class="status${r.status === 'pending' ? ' status-pending' : ''}">${REQ_STATUS[r.status] || h(r.status)}</span></td></tr>`;
+        return `<tr><td class="nowrap td-lead">${date(r.submitted)}</td>${showFund ? `<td data-label="Investment">${h(o ? o.name : '')}</td>` : ''}<td data-label="Request">${kind}: ${amt}</td><td data-label="Date">${when}</td><td data-label="Status">${r.type === 'redemption' && r.ach && r.ach.status === 'returned' ? '<span class="status status-pending">Returned by your bank</span>' : `<span class="status${r.status === 'pending' ? ' status-pending' : ''}">${REQ_STATUS[r.status] || h(r.status)}</span>`}</td></tr>`;
       })
       .join('')}</tbody></table></div>`;
   }
@@ -836,6 +836,14 @@
     }
   };
 
+  /** A payment's status cell: the bank's return and a second payment read from the one record (plan 16-10: AC-11, F-15). */
+  function lineStatusHTML(p) {
+    const v = viewer();
+    const st = NS.achRecord && p.run && v && p.status !== 'scheduled' ? NS.achRecord.lineStatus(W(), p.run, v.id, NS.dates.today()) : null;
+    if (st && st.status === 'returned') return `<span class="status status-pending">Returned by your bank</span><span class="sub">${date(st.date)}</span>`;
+    if (st && st.status === 'repaid') return `<span class="status">Paid</span><span class="sub">${h(st.words)}</span>`;
+    return p.status === 'scheduled' ? '<span class="status status-pending">Scheduled</span>' : '<span class="status">Paid</span>';
+  }
   function paymentsTable(list, showOffering) {
     if (!list.length) return '<p class="empty">No distributions have been paid yet.</p>';
     const w = W();
@@ -847,7 +855,7 @@
       <thead><tr><th scope="col">Payment date</th>${showOffering ? '<th scope="col">Investment</th>' : ''}<th scope="col">Type</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr></thead>
       <tbody>${list
         .map(
-          (p) => `<tr><td class="nowrap td-lead">${date(p.date)}</td>${showOffering ? `<td class="td-full" data-label="Investment">${h(name(p.offeringId))}</td>` : ''}<td data-label="Type">${h(p.type)}</td><td class="num" data-label="Amount">${usdc(p.cents)}${p.withheldCents > 0 ? `<span class="sub">Tax withheld ${usdc(p.withheldCents)}</span><span class="sub">Amount paid ${usdc(p.netCents)}</span>` : ''}</td><td data-label="Status">${p.status === 'scheduled' ? '<span class="status status-pending">Scheduled</span>' : '<span class="status">Paid</span>'}</td></tr>`
+          (p) => `<tr><td class="nowrap td-lead">${date(p.date)}</td>${showOffering ? `<td class="td-full" data-label="Investment">${h(name(p.offeringId))}</td>` : ''}<td data-label="Type">${h(p.type)}</td><td class="num" data-label="Amount">${usdc(p.cents)}${p.withheldCents > 0 ? `<span class="sub">Tax withheld ${usdc(p.withheldCents)}</span><span class="sub">Amount paid ${usdc(p.netCents)}</span>` : ''}</td><td data-label="Status">${lineStatusHTML(p)}</td></tr>`
         )
         .join('')}</tbody>
     </table></div>`;
@@ -934,7 +942,8 @@
       const shown = ui.distAll ? list : list.slice(0, 40);
       const sum = list.filter((p) => p.status === 'paid').reduce((a, p) => a + p.cents, 0);
       const bank = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
-      const paidTo = bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
+      const wire = NS.achRecord && NS.achRecord.wireDetails(inv) ? NS.achRecord.wireMasked(inv) : null;
+      const paidTo = wire ? `Paid by wire to the account ending ${wire.ending}` : bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
       return shell(
         `${title('Distributions', paidTo)}
         <dl class="figs">

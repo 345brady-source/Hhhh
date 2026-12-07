@@ -872,7 +872,7 @@
   /** Fields of the flow's form kept on the investor record between visits (never the password or full ID and account numbers). */
   // T-06-44: the W-8BEN-E's substantial U.S. owners' taxpayer IDs, typed by row, are never saved either
   const E8_OWNER_TINS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `e8Owner${n}Tin`);
-  const SECRET = ['password', 'password2', 'tin', 'ftin', 'w8UsTin', 'ownerTin', 'e8UsTin', 'routing', 'account', 'account2'].concat(E8_OWNER_TINS);
+  const SECRET = ['password', 'password2', 'tin', 'ftin', 'w8UsTin', 'ownerTin', 'e8UsTin', 'routing', 'account', 'account2', 'iban', 'iban2'].concat(E8_OWNER_TINS);
   const MAX_FILES = 25 * 1024 * 1024;
 
   /** 32 random bytes, base64url: an invitation token (local mode). */
@@ -2873,7 +2873,7 @@
         Object.assign(e, e8Problems(d));
       }
     }
-    if (key === 'payment') Object.assign(e, validate('payment'));
+    if (key === 'payment') Object.assign(e, validate('payment'), wireErrors('payment', d));
     if (key === 'subscribe' && !c.req && c.off) {
       const o = c.off;
       const cls = openClasses(o).find((x) => x.id === d.cls);
@@ -3061,8 +3061,11 @@
       log('Tax form not completed', `the status given (${said}) needs a form other than the W-8BEN-E filled in here, usually W-8IMY, W-8ECI or W-8EXP`);
     }
     if (key === 'payment') {
-      i.payment = d.method === 'ach' ? { method: 'ach', bank: { holder: bankHolder(d), routing: digitsOf(d.routing), account: digitsOf(d.account), type: d.acctType } } : { method: 'check', bank: null };
-      log('Distribution account added', d.method === 'ach' ? `ACH, ${d.acctType} ending ${digitsOf(d.account).slice(-4)}` : 'Check by mail');
+      // plan 16-10: International wire in the self-serve edition (the flow is self-serve only); new ACH details are a new account
+      const wire = d.method === 'wire' && selfServe();
+      i.payment = wire ? wirePayment(d) : d.method === 'ach' ? { method: 'ach', bank: { holder: bankHolder(d), routing: digitsOf(d.routing), account: digitsOf(d.account), type: d.acctType } } : { method: 'check', bank: null };
+      if (i.payment.method === 'ach' && selfServe() && AR()) AR().markNew(i);
+      log('Distribution account added', wire ? wireDetail(d) : d.method === 'ach' ? `ACH, ${d.acctType} ending ${digitsOf(d.account).slice(-4)}` : 'Check by mail');
     }
     if (key === 'subscribe' && !c.req && c.off && NS.ops) {
       const o = c.off;

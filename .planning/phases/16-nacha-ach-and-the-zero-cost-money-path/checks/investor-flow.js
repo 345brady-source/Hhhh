@@ -139,6 +139,7 @@ function returnLine(fr, investorId, repaidOn) {
 const rowOf = (fr, day) => fr.evaluate((d) => {
   const want = d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '';
   const r = Array.from(document.querySelectorAll('tbody tr')).find((tr) => (tr.querySelector('td') || {}).innerText === want);
+  if (r) r.scrollIntoView({ block: 'center' });
   return r ? r.innerText.replace(/\s+/g, ' ') : '';
 }, day);
 
@@ -189,6 +190,8 @@ const parts = {
     const log = (await auditOf(fr)).slice(audit0);
     const line = log.find((e) => e.action === 'Distribution account changed');
     check('the change log says "International wire, account ending NNNN" with the last four only', !!line && line.detail === 'International wire, account ending ' + IBAN.slice(-4) && JSON.stringify(log).indexOf(IBAN) < 0 && /\(investor\)$/.test(line.actor), log);
+    await fr.evaluate(() => { const x = document.querySelector('[data-action=update-bank]'); if (x) x.scrollIntoView({ block: 'start' }); });
+    await fr.waitForTimeout(300);
     await A.page.screenshot({ path: path.join(OUT, 'phone-wire-account.png') });
     await finish(check, A, fr, [IBAN]);
   },
