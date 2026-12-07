@@ -8,8 +8,9 @@
 //   desktop     1280x800, Home: .pt-head has a 4px top border in --brand-fill; the top row (.pt-top) 44px tall holding the
 //               signed-in name (600), the account title and Sign out, an A with href #sign-in (the phone menu's Sign out,
 //               .pt-nav-out, also an A with href #sign-in); the masthead (.pt-head-in) 76px with the lockup's centre within
-//               2px of the row's centre; the tab row (.pt-tabs) 52px with a 3px double --color-ink bottom border, the six NAV
-//               labels in order (Home, Investments, Distributions, Documents, Updates, Account) in Ysabeau SC 16px 500, the
+//               2px of the row's centre; the tab row (.pt-tabs) 52px with a 3px double --color-ink bottom border, the NAV
+//               labels in order (the six of §6.2: Home, Investments, Distributions, Documents, Updates, Account; and
+//               Messages where plan 14-04's page is loaded) in Ysabeau SC 16px 500, the
 //               current one with a 2px solid --brand-fill bottom border, the tabs' group centred within 2px; the container
 //               1160px or less, centred; exactly one .help-entry, at the right end of the tab row (its right edge within 2px
 //               of the container's content edge), at most 240px wide, italic Brygada 1918, colour --color-ink-3,
@@ -22,7 +23,7 @@
 //               --color-ink bottom border: the lockup at the left (its name on one line, ellipsised when long, the full
 //               name in .pt-logo's accessible name), then the .help-entry as a 44x44 button with a 1px border whose span is
 //               visually hidden and whose accessible name is Ask me anything, then the Menu button 44px tall, in that order
-//               left to right; the tabs hidden until Menu opens them, then the six tabs and Sign out (an A, #sign-in) in
+//               left to right; the tabs hidden until Menu opens them, then the NAV tabs and Sign out (an A, #sign-in) in
 //               the open menu; the document as wide as the window; exactly one .help-entry in the DOM at 1280, 1024, 768
 //               and 390
 //   invitation  diy.html, 1280 and the iPhone profile: a new invitation's first step, the activation page, the bank update
@@ -32,7 +33,7 @@
 //               0 help entries"), and each activation and bank update branch shows one entry exactly when it draws the
 //               footer (each count printed); the sign-in page and the invitation's message page the same (they draw the
 //               footer); index.html's invitation: no .help-entry and no help- class
-//   keys        1280, Home: Tab moves through the six tabs, then .help-entry, in the order they are seen (left to right);
+//   keys        1280, Home: Tab moves through the NAV tabs, then .help-entry, in the order they are seen (left to right);
 //               Enter and Space each open the Help dialog, Escape closes it and focus returns to .help-entry; the focus
 //               ring 2px solid in --focus, offset 2px, with no transition on the outline
 // LOOK18_DOM=<folder>: each part also saves page.content() of every screen it measures, at its size, as
@@ -47,7 +48,21 @@ const X = require('./lib18.js');
 const L = X.L;
 const T = X.T;
 const DAY = '2026-11-27';
-const NAV = ['Home', 'Investments', 'Distributions', 'Documents', 'Updates', 'Account'];
+// The tabs: portal.js's NAV, in order, each drawn where its page exists (the six of §6.2, and Messages where plan 14-04's
+// self-serve Messages page is loaded); read from the source and the page, never written here.
+const NAV_SRC = (() => {
+  const src = fs.readFileSync(path.join(X.ROOT, 'assets/js/portal.js'), 'utf8');
+  const m = /const NAV = \[([\s\S]*?)\n  \];/.exec(src);
+  return m ? Array.from(m[1].matchAll(/\['([\w-]+)', '([^']+)'\]/g)).map((x) => [x[1], x[2]]) : [];
+})();
+const SIX = ['Home', 'Investments', 'Distributions', 'Documents', 'Updates', 'Account'];
+let NAV = SIX;
+/** NAV's labels whose page the frame has, in NAV's order; they must include the six of §6.2 in their order. */
+async function navOf(fr) {
+  const keys = await fr.evaluate((ks) => ks.filter((k) => !!window.CVPortal.views[k]), NAV_SRC.map((x) => x[0]));
+  NAV = NAV_SRC.filter((x) => keys.indexOf(x[0]) >= 0).map((x) => x[1]);
+  return NAV;
+}
 const ASK = 'Ask me anything';
 const OUT = () => {
   const d = path.join(L.OUT, 'look-investor-frame');
@@ -60,7 +75,7 @@ L.describeShots([
   [/^home-1280-scrolled\.png$/, 'Investor Home at 1280 scrolled down: the tab row stays at the top, the rows above have scrolled away (this tree)'],
   [/^home-1024\.png$/, 'Investor Home at 1024: the tabs at the left of the tab row, Ask me anything at its right (this tree)'],
   [/^home-(768|390)\.png$/, 'Investor Home at 768 / on the phone (390x844): one bar, the lockup, the magnifier and Menu (this tree)'],
-  [/^home-(768|390)-menu\.png$/, 'The same with the Menu open: the six tabs and Sign out (this tree)'],
+  [/^home-(768|390)-menu\.png$/, 'The same with the Menu open: the tabs and Sign out (this tree)'],
   [/^brand-header-1280\.png$/, 'Investor Home at 1280 with the brand header option (the header in the firm\'s colour) (this tree)'],
   [/^(invite|invite-message|activation-done|bank-done|join|sign-in|co-message)-(1280|390)\.png$/, 'An invitation, sign-up, sign-in, finished activation or bank update, or message page: Ask me anything at the header\'s right (this tree)'],
   [/^(activation|bank)-(1280|390)\.png$/, 'An activation or bank update step: no footer and no Ask me anything, as no Help was there before (this tree)'],
@@ -84,6 +99,7 @@ async function openAt(S, w, o) {
   await T.sample(fr, { role: o.role || 'investor' });
   if (o.prep) await o.prep(fr);
   await go(fr, o.route || 'overview');
+  await navOf(fr);
   if (z.size === 'desktop') await A.page.mouse.move(Math.min(z.vp ? z.vp.width : 1280, 1000) - 40, (z.vp ? z.vp.height : 800) - 40);
   return { A, fr };
 }
@@ -230,8 +246,8 @@ const parts = {
       const ts = f.tabs.st || {};
       check(`the tab row is 52px tall with a 3px double --color-ink bottom border (${f.tabs.box ? px(f.tabs.box.h) : 'none'}px; ${ts['border-bottom-width']} ${ts['border-bottom-style']} ${ts['border-bottom-color']})`, !!f.tabs.box && near(f.tabs.box.h - parseFloat(ts['border-bottom-width'] || 0), 52) && ts['border-bottom-width'] === '3px' && ts['border-bottom-style'] === 'double' && ts['border-bottom-color'] === tk['--color-ink'], f.tabs);
       const shown = f.links.filter((x) => x.shown);
-      check(`the six tabs in order (${shown.map((x) => x.text).join(', ')})`, JSON.stringify(shown.map((x) => x.text)) === JSON.stringify(NAV), shown.map((x) => x.text));
-      check('each tab in Ysabeau SC 16px 500', shown.length === 6 && shown.every((x) => /^"?Ysabeau SC"?/.test(x.family) && x.size === '16px' && x.weight === '500'), shown.map((x) => [x.family, x.size, x.weight]));
+      check(`the tabs in NAV's order, the six of §6.2 among them (${shown.map((x) => x.text).join(', ')})`, JSON.stringify(shown.map((x) => x.text)) === JSON.stringify(NAV) && JSON.stringify(NAV.filter((x) => SIX.indexOf(x) >= 0)) === JSON.stringify(SIX), { shown: shown.map((x) => x.text), NAV });
+      check('each tab in Ysabeau SC 16px 500', shown.length === NAV.length && shown.every((x) => /^"?Ysabeau SC"?/.test(x.family) && x.size === '16px' && x.weight === '500'), shown.map((x) => [x.family, x.size, x.weight]));
       const cur = shown.filter((x) => x.cur);
       check(`the current tab (${cur.map((x) => x.text).join(', ')}) has a 2px solid --brand-fill bottom border; the others none`, cur.length === 1 && cur[0].text === 'Home' && cur[0].bb.w === '2px' && cur[0].bb.s === 'solid' && cur[0].bb.c === tk['--brand-fill'] && shown.filter((x) => !x.cur).every((x) => x.bb.s === 'none' || x.bb.c === 'rgba(0, 0, 0, 0)' || x.bb.w === '0px'), { cur, fill: tk['--brand-fill'] });
       const C = f.container;
@@ -288,7 +304,7 @@ const parts = {
       const shown = f.links.filter((x) => x.shown);
       const lead = C ? C.box.l + C.pl : null;
       const edge = C ? C.box.r - C.pr : null;
-      check(`1024: the six tabs are in the tab row (${shown.map((x) => x.text).join(', ')})`, JSON.stringify(shown.map((x) => x.text)) === JSON.stringify(NAV), shown.map((x) => x.text));
+      check(`1024: the tabs are in the tab row (${shown.map((x) => x.text).join(', ')})`, JSON.stringify(shown.map((x) => x.text)) === JSON.stringify(NAV), shown.map((x) => x.text));
       check(`1024: the tabs sit at the left of the row (the first tab at ${shown[0] ? px(shown[0].box.l) : 'none'}, the container's content edge at ${lead === null ? 'none' : px(lead)})`, !!shown[0] && lead !== null && near(shown[0].box.l, lead, 2), { first: shown[0] && shown[0].box, lead });
       check(`1024: exactly one .help-entry on the page (${f.count})`, f.count === 1, f.count);
       const H = f.help;
@@ -338,7 +354,7 @@ const parts = {
         await shot(A, `home-${w}-menu`);
         const shown = g.links.filter((x) => x.shown).map((x) => x.text);
         const out = g.signout.find((x) => x.cls.indexOf('pt-nav-out') >= 0);
-        check(`${w}: Menu opens the six tabs (${shown.join(', ')}) and Sign out, a link to #sign-in, as before`, g.nav.shown && JSON.stringify(shown) === JSON.stringify(NAV) && !!out && out.tag === 'A' && out.href === '#sign-in' && out.box.w > 0, { shown, out });
+        check(`${w}: Menu opens the tabs (${shown.join(', ')}) and Sign out, a link to #sign-in, as before`, g.nav.shown && JSON.stringify(shown) === JSON.stringify(NAV) && !!out && out.tag === 'A' && out.href === '#sign-in' && out.box.w > 0, { shown, out });
         check(`${w}: with the Menu open, still one .help-entry and the page as wide as the window`, g.count === 1 && g.win.sw === g.win.w, { count: g.count, win: g.win });
         check('no script error', A.errors.length === 0, A.errors.slice(0, 3));
       } finally {
@@ -482,7 +498,7 @@ const parts = {
       const tk = await tokens(fr, ['--focus']);
       await fr.focus('.pt-logo');
       const seen = [];
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i <= NAV.length; i++) {
         await A.page.keyboard.press('Tab');
         await fr.waitForTimeout(80);
         seen.push(
@@ -492,17 +508,17 @@ const parts = {
             return { what: a.matches('.help-entry') ? 'Ask me anything' : a.closest('.pt-nav') ? a.textContent.trim() : a.tagName + '.' + a.className, l: r.left, visible: a.matches(':focus-visible') };
           })
         );
-        if (i === 6) {
+        if (i === NAV.length) {
           const ring = await fr.evaluate(() => {
             const s = getComputedStyle(document.activeElement);
             return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor, offset: s.outlineOffset, transition: s.transitionProperty, visible: document.activeElement.matches(':focus-visible') };
           });
-          check(`Ask me anything shows a 2px solid ring in --focus offset 2px, instant (${ring.width} ${ring.style} ${ring.color} ${ring.offset}; transition ${ring.transition})`, seen[6].what === ASK && ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.color === tk['--focus'] && ring.offset === '2px' && !/outline|\ball\b/.test(ring.transition), ring);
+          check(`Ask me anything shows a 2px solid ring in --focus offset 2px, instant (${ring.width} ${ring.style} ${ring.color} ${ring.offset}; transition ${ring.transition})`, seen[NAV.length].what === ASK && ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.color === tk['--focus'] && ring.offset === '2px' && !/outline|\ball\b/.test(ring.transition), ring);
           await shot(A, 'keys-1280');
         }
       }
       const order = seen.map((x) => x.what);
-      check(`from the lockup Tab moves through the six tabs, then Ask me anything (${order.join(', ')})`, JSON.stringify(order) === JSON.stringify(NAV.concat([ASK])), order);
+      check(`from the lockup Tab moves through the tabs, then Ask me anything (${order.join(', ')})`, JSON.stringify(order) === JSON.stringify(NAV.concat([ASK])), order);
       check('in the order they are seen, left to right', seen.every((x, i) => i === 0 || x.l > seen[i - 1].l), seen.map((x) => px(x.l)));
       for (const key of ['Enter', 'Space']) {
         await fr.focus('.help-entry');
