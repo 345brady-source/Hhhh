@@ -13,10 +13,15 @@
   // held here for as long as the page is open, so the portal keeps working; the person is told (app.js storageNote).
   const held = {};
   let refused = false;
+  // On a page the integration server serves (session.js), the workspace, the client list and the role are kept in memory
+  // only: nothing of them is written to browser storage (plan 15-17, SE-07).
+  const SERVER = !!(NS.session && NS.session.on);
+  const memoryOnly = (k) => SERVER && (/^ws:/.test(k) || k === 'clients' || k === 'role');
   const store = {
     get(k, d) {
       try {
         if (Object.prototype.hasOwnProperty.call(held, k)) return JSON.parse(held[k]);
+        if (memoryOnly(k)) return d;
         const v = localStorage.getItem(PREFIX + k);
         return v == null ? d : JSON.parse(v);
       } catch (e) {
@@ -26,6 +31,10 @@
     /** Keep a value. Returns false when the browser would not keep it (it is then held until the page is closed). */
     set(k, v) {
       const json = JSON.stringify(v);
+      if (memoryOnly(k)) {
+        if (json !== undefined) held[k] = json;
+        return true;
+      }
       try {
         localStorage.setItem(PREFIX + k, json);
         delete held[k];
@@ -118,6 +127,13 @@
   }
 
   function load(id) {
+    if (SERVER) {
+      const kept = NS.session.load(id);
+      if (!kept) return null;
+      const ws = NS.ops ? NS.ops.ensure(normalize(kept)) : normalize(kept);
+      if (NS.session.unsaved()) NS.session.save(ws, true); // the firm's first workspace: saved at once (PUT with version 0)
+      return ws;
+    }
     const saved = store.get('ws:' + id, null);
     let ws = null;
     if (saved && saved.v === 2) ws = normalize(saved);
@@ -134,6 +150,7 @@
   let failed = false;
   function save(ws, now) {
     NS.clearCaches();
+    if (SERVER) return NS.session.save(ws, now);
     clearTimeout(timer);
     const run = () => {
       const was = failed;
@@ -145,6 +162,10 @@
   }
 
   function list() {
+    if (SERVER) {
+      const ws = NS.session.load(NS.session.workspaceId());
+      return ws && ws.tenant ? [{ id: ws.tenant.id, name: ws.tenant.name, shortName: ws.tenant.shortName, sample: false }] : [];
+    }
     const out = builtinIds.map((id) => {
       const ws = store.get('ws:' + id, null);
       const t = ws && ws.tenant ? ws.tenant : NS.TENANTS.find((x) => x.id === id);
@@ -165,6 +186,14 @@
     let n = 2;
     const root = id;
     while (taken.indexOf(id) >= 0) id = `${root}-${n++}`;
+    const ws = blank(base, id);
+    store.set('clients', customIds().concat([id]));
+    save(ws, true);
+    return ws;
+  }
+  /** A new firm's workspace under the given id (the server's workspace id in server mode, session.js); not saved. */
+  function blank(name, id) {
+    const base = String(name || 'New Client').trim() || 'New Client';
     const words = base.split(/\s+/);
     // Letters and digits only: the prefix is part of every investor ID, which travels in links and file names ("Harbor & Pine" is HP).
     const alnum = words.map((w) => w.replace(/[^A-Za-z0-9]/g, '')).filter(Boolean);
@@ -179,10 +208,7 @@
       idPrefix: letters
     });
     // A new portal starts with an empty change log and no operations history (no sample back-fill).
-    const ws = { v: 2, tenant, offerings: [], investors: [], runs: [], notices: [], audit: [], calls: [], requests: [], docs: [] };
-    store.set('clients', customIds().concat([id]));
-    save(ws, true);
-    return ws;
+    return { v: 2, tenant, offerings: [], investors: [], runs: [], notices: [], audit: [], calls: [], requests: [], docs: [] };
   }
 
   function reset(id) {
@@ -190,5 +216,5 @@
     if (!isBuiltin(id)) store.set('clients', customIds().filter((x) => x !== id));
   }
 
-  NS.workspace = { load, save, list, create, reset, isBuiltin, saveFailed: () => failed, clone, merge };
+  NS.workspace = { load, save, list, create, blank, reset, isBuiltin, saveFailed: () => failed, clone, merge };
 })(window.CVPortal);

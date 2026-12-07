@@ -115,7 +115,7 @@
   function serverOn(ws) {
     if (!E.diy || !ws || !IV()) return false;
     const s = IV().ensure(ws).server;
-    return !!(IV().serverUrl(ws) && s.token);
+    return !!(IV().serverUrl(ws) && (s.token || (NS.session && NS.session.on))); // a served page: the session cookie (plan 15-17)
   }
   /** The person sending, as the invitation names them. */
   function senderName(ws) {
