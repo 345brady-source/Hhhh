@@ -19,7 +19,19 @@
 //                  shown; the password is changed and the new one signs in; 'Set up on a new phone' sets up a new key
 //   idle           a served console with page.clock: at 58 minutes the idle question; 'Stay signed in' keeps the console;
 //                  left alone, the sign-in page at 60 minutes
-//   NODE_PATH=$(npm root -g) node security-flow.js [--part signup-server,signup-preview,security-page,idle]
+//   team-server    a served Owner with the SMTP stand-in: the Team page lists the five roles with their lines; Staff
+//                  invited (the server sent it: the email holds '#accept-', the hint says an email); an address already on
+//                  the team gets the server's sentence; a role changed; an Accountant invited, 'Until <date>' and Renew to a
+//                  date; two-step reset after a confirm step; a person removed (two clicks); an Admin made Owner after a
+//                  confirm step naming both and the password again. A server with no mail: the link shown once with Copy
+//                  and the hint that says so
+//   team-preview   the preview's Team page: five roles with their lines, the demo hint, a team saved in the base tree's
+//                  format shows its first admin as the Owner (no select) and an unknown role as Staff; an Accountant
+//                  invited shows 'Until <date>' and Renew; no request
+//   phone          390 x 844 with touch (WebKit where installed, else Chromium with the iPhone profile and one NOTE line):
+//                  Sign-in and security and the Team page fit the width with the person bar's ways out on screen; the
+//                  Make Owner dialog scrolls to its buttons
+//   NODE_PATH=$(npm root -g) node security-flow.js [--part signup-server,signup-preview,security-page,idle,team-server,team-preview,phone]
 // The last line is "SECURITY FLOW: PASS (parts run: N)" or "SECURITY FLOW: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const path = require('path');
@@ -403,4 +415,323 @@ async function idlePart({ check, S }) {
   }
 }
 
-Lib.runParts({ 'signup-server': signupServer, 'signup-preview': signupPreview, 'security-page': securityPage, idle: idlePart }, { name: 'SECURITY FLOW', unit: 'parts', flag: '--part', browser: true });
+/* ---------- the Team page ---------- */
+const ROLE_LINES = {
+  Owner: 'Everything, including billing, sign-in rules and closing the portal',
+  Admin: 'Everything except billing and ownership',
+  Staff: 'Day-to-day work; payments are released by an Admin or the Owner',
+  'Read-only': 'Sees everything, changes nothing; bank numbers show the last four digits',
+  Accountant: 'Reports, the audit file, capital accounts and tax documents only; access ends on a date'
+};
+const HINT_SENT = 'They get an email to set a password and turn on two-step sign-in.';
+const HINT_LINK = 'You get a link to send them yourself. It works for 7 days.';
+const HINT_DEMO = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+const teamShown = (page) => until(page, () => /^#console-team/.test(location.hash) && !!document.querySelector('form[data-form=team-invite]') && !document.querySelector('.cs-main .cs-loading'));
+/** The Team page's rows: name, the role shown (select value or text), and the row's text. */
+const teamRows = (page) =>
+  page.evaluate(() =>
+    Array.from(document.querySelectorAll('.cs-main tbody tr')).map((tr) => {
+      const sel = tr.querySelector('select');
+      return { text: tr.innerText.replace(/\s+/g, ' ').trim(), select: sel ? sel.value : null, options: sel ? Array.from(sel.options).map((o) => o.text) : [], id: (tr.querySelector('[data-id]') || {}).getAttribute ? tr.querySelector('[data-id]').getAttribute('data-id') : '' };
+    })
+  );
+const rolesPanel = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.cs-main .team-roles div')).map((d) => [d.querySelector('dt').innerText.trim(), d.querySelector('dd').innerText.trim()]));
+const hintText = (page) => page.evaluate(() => ((document.querySelector('form[data-form=team-invite] .cs-hint') || {}).innerText || '').trim());
+async function invite(page, first, last, email, role) {
+  await page.fill('#tm-name', first);
+  await page.fill('#tm-last', last);
+  await page.fill('#tm-email', email);
+  await page.selectOption('#tm-role', role);
+  await page.click('form[data-form=team-invite] button[type=submit]');
+}
+const rowOf = async (page, name) => (await teamRows(page)).find((r) => r.text.includes(name));
+const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+
+async function teamServer({ check, S }) {
+  const { fakeSmtp, parts } = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+  const relay = await fakeSmtp();
+  const srv = await servedPortal({ env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: 'notices@platform-mail.example' } });
+  let A = null;
+  const person = (id) => srv.server.store.get('people', id) || {};
+  try {
+    const o = await ownerFull(srv);
+    const admin = await srv.person(o.workspace, 'admin');
+    await srv.fullSession(admin.cookie);
+    const staff2 = await srv.person(o.workspace, 'team');
+    await srv.fullSession(staff2.cookie);
+    A = await srv.open(S, o.cookie);
+    const page = A.page;
+    await page.goto(srv.base + '/#console-team');
+    const shown = await teamShown(page);
+    check('the Team page opens on a served console', shown, (await viewText(page)).slice(0, 200));
+    if (!shown) return;
+    await until(page, (n) => document.querySelectorAll('.cs-main tbody tr').length >= n, 3);
+    const roles = await rolesPanel(page);
+    check('the Team page shows the five roles with the table’s one-line descriptions', JSON.stringify(roles) === JSON.stringify(Object.entries(ROLE_LINES)), roles);
+    const rows = await teamRows(page);
+    const ownerRow = rows.find((r) => r.text.includes(OWNER_NAME));
+    check('the Owner’s row shows "Owner" and no select; the others offer Admin, Staff, Read-only and Accountant', !!ownerRow && ownerRow.select === null && /Owner/.test(ownerRow.text) && rows.filter((r) => r !== ownerRow).every((r) => JSON.stringify(r.options) === JSON.stringify(['Admin', 'Staff', 'Read-only', 'Accountant'])), rows);
+    await shot(page, 'team-server');
+
+    // Staff invited: the server sends the email.
+    const sam = 'sam.' + letters(5).toLowerCase() + '@harborridge.example';
+    await invite(page, 'Sam', 'Staff', sam, 'team');
+    const listed = await until(page, (n) => document.querySelector('.cs-main tbody') && document.querySelector('.cs-main tbody').innerText.includes(n), 'Sam Staff');
+    const samRec = srv.server.store.list('people').find((p) => p.status === 'invited' && p.role === 'team');
+    check('the invitation is made on the server as Staff and listed', listed && !!samRec, { listed, server: !!samRec });
+    let mail = '';
+    for (let i = 0; i < 50 && !mail; i++) {
+      await srv.server.signin.settled();
+      const m = relay.messages.filter((x) => x.to.includes(sam)).pop();
+      mail = m ? parts(m.data).text || '' : '';
+      if (!mail) await new Promise((r) => setTimeout(r, 100));
+    }
+    check('the email reached the SMTP stand-in and holds "#accept-"', /#accept-[A-Za-z0-9_-]{43}/.test(mail));
+    check('the hint says what happened: an email', (await hintText(page)) === HINT_SENT, await hintText(page));
+    check('no link is shown when the email was sent', !(await page.evaluate(() => !!document.querySelector('#tm-link'))));
+    await invite(page, 'Sam', 'Again', sam, 'team');
+    check('an address already on the team gets the server’s sentence', await until(page, () => /That person is already on the team\./.test(document.querySelector('form[data-form=team-invite]').innerText), null, 8000), await page.evaluate(() => document.querySelector('form[data-form=team-invite]').innerText.slice(0, 300)));
+
+    // A role changed.
+    await page.selectOption(`select[data-id="${staff2.id}"]`, 'readonly');
+    let role = '';
+    for (let i = 0; i < 40 && role !== 'readonly'; i++) {
+      role = person(staff2.id).role;
+      if (role !== 'readonly') await page.waitForTimeout(150);
+    }
+    check('a role change is saved on the server (Staff to Read-only)', role === 'readonly', role);
+
+    // An Accountant: Until <date> and Renew.
+    const acc = 'acc.' + letters(5).toLowerCase() + '@harborridge.example';
+    await invite(page, 'Ada', 'Accountant', acc, 'accountant');
+    await until(page, () => document.querySelector('.cs-main tbody').innerText.includes('Ada Accountant'));
+    const accRec = srv.server.store.list('people').find((p) => p.role === 'accountant');
+    const accRow = await rowOf(page, 'Ada Accountant');
+    check('an Accountant’s row shows "Until <date>" and Renew', !!accRec && !!accRow && /Until [A-Z][a-z]{2} \d{1,2}, \d{4}/.test(accRow.text) && /Renew/.test(accRow.text), accRow && accRow.text);
+    if (accRec) {
+      await page.click(`[data-action=team-renew][data-id="${accRec.id}"]`);
+      const field = await until(page, () => !!document.querySelector('#tm-renew-date'));
+      const def = field ? await page.inputValue('#tm-renew-date') : '';
+      const max = field ? await page.getAttribute('#tm-renew-date', 'max') : '';
+      check('Renew offers a date field, today + 90 by default, at most a year', field && def === plusDays(90) && max === plusDays(365), { def, max });
+      if (field) {
+        await page.fill('#tm-renew-date', plusDays(30));
+        await page.click('[data-action=team-renew-save]');
+        let ends = '';
+        for (let i = 0; i < 40 && ends !== plusDays(30); i++) {
+          ends = person(accRec.id).endsOn;
+          if (ends !== plusDays(30)) await page.waitForTimeout(150);
+        }
+        check('Renew saves the new end date on the server', ends === plusDays(30), ends);
+      }
+    }
+
+    // Reset two-step with a confirm step.
+    await page.click(`[data-action=team-reset][data-id="${staff2.id}"]`);
+    const asked = await until(page, (n) => !!document.querySelector('#dlg[open]') && document.getElementById('dlg').innerText.includes(n), staff2.name, 8000);
+    check('Reset two-step asks first, naming the person', asked, await page.evaluate(() => (document.getElementById('dlg') || {}).innerText || ''));
+    if (asked) await page.click('#dlg [data-action=team-reset-yes]');
+    let reset = false;
+    for (let i = 0; i < 40 && !reset; i++) {
+      reset = !person(staff2.id).twoStep;
+      if (!reset) await page.waitForTimeout(150);
+    }
+    check('two-step is reset on the server', reset);
+
+    // Remove (two clicks).
+    const remBtn = `[data-action=team-remove][data-id="${staff2.id}"]`;
+    await page.click(remBtn);
+    const again = await page.evaluate((s) => (document.querySelector(s) || {}).innerText || '', remBtn);
+    await page.click(remBtn);
+    let removed = false;
+    for (let i = 0; i < 40 && !removed; i++) {
+      removed = person(staff2.id).status === 'removed';
+      if (!removed) await page.waitForTimeout(150);
+    }
+    const gone = await until(page, (n) => !document.querySelector('.cs-main tbody').innerText.includes(n), staff2.name, 8000);
+    check('Remove takes two clicks and removes the person on the server', /Click again to remove/.test(again) && removed && gone, { again, removed, gone });
+
+    // Make Owner: a confirm step naming both, then the password again.
+    srv.stale(o.cookie);
+    await page.click(`[data-action=team-owner][data-id="${admin.id}"]`);
+    const both = await until(page, (names) => !!document.querySelector('#dlg[open]') && names.every((n) => document.getElementById('dlg').innerText.includes(n)), [admin.name, OWNER_NAME], 8000);
+    check('Make Owner asks first, naming both people', both, await page.evaluate(() => (document.getElementById('dlg') || {}).innerText || ''));
+    await shot(page, 'team-make-owner');
+    if (both) await page.click('#dlg [data-action=team-owner-yes]');
+    const pw = await until(page, () => !!document.querySelector('#session-pw'), null, 8000);
+    check('then the password again', pw);
+    if (pw) {
+      await page.fill('#session-pw', o.password);
+      await page.click('#session-confirm button[type=submit]');
+    }
+    let moved = false;
+    for (let i = 0; i < 40 && !moved; i++) {
+      moved = person(admin.id).role === 'owner' && person(o.person).role === 'admin';
+      if (!moved) await page.waitForTimeout(150);
+    }
+    check('the Admin is the Owner on the server and the old Owner an Admin', moved, { admin: person(admin.id).role, owner: person(o.person).role });
+    const after = await until(page, (n) => {
+      const tr = Array.from(document.querySelectorAll('.cs-main tbody tr')).find((r) => r.innerText.includes(n));
+      return !!tr && !tr.querySelector('select') && /Owner/.test(tr.innerText);
+    }, admin.name, 8000);
+    check('the page shows the new Owner as the server answers', after, await teamRows(page));
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+    check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await srv.close();
+    await relay.close();
+  }
+
+  // A server with no mail: the link shown once with Copy.
+  const bare = await servedPortal();
+  let B = null;
+  try {
+    const o = await ownerFull(bare);
+    B = await bare.open(S, o.cookie);
+    const page = B.page;
+    await page.goto(bare.base + '/#console-team');
+    await teamShown(page);
+    await invite(page, 'Lee', 'Staff', 'lee.' + letters(5).toLowerCase() + '@harborridge.example', 'team');
+    const link = await until(page, () => !!document.querySelector('#tm-link'), null, 10000);
+    const shownLink = link ? await page.evaluate(() => document.getElementById('tm-link').innerText.trim()) : '';
+    check('with no mail the link is shown once, with Copy', link && /#accept-[A-Za-z0-9_-]{43}$/.test(shownLink) && (await page.evaluate(() => !!document.querySelector('[data-action=team-link-copy]'))), shownLink.replace(/accept-.*/, 'accept-…'));
+    check('the hint says what happened: a link to send yourself', (await hintText(page)) === HINT_LINK, await hintText(page));
+    await shot(page, 'team-link');
+    await page.goto(bare.base + '/?again=1#console-team');
+    await teamShown(page);
+    await until(page, () => document.querySelectorAll('.cs-main tbody tr').length >= 2);
+    check('the link is not shown again after a reload', !(await page.evaluate(() => !!document.querySelector('#tm-link'))));
+    check('no link: no page error', !B.errors.length, B.errors.slice(0, 5));
+  } finally {
+    if (B) await B.context.close().catch(() => {});
+    await bare.close();
+  }
+}
+
+/* ---------- team-preview ---------- */
+async function teamPreview({ check, S }) {
+  const T = await previewFrame(S);
+  const { A, fr } = T;
+  try {
+    await fr.waitForSelector('#sd-firm', { timeout: 20000 });
+    // A team saved in the base tree's format (roles admin and team, the first admin marked owner), and one unknown role.
+    await fr.evaluate(() => {
+      const NS = window.CVPortal;
+      NS.app.setClient('kestrel-bay');
+      NS.state.ws.team = [
+        { id: 'tm-a', name: 'Avery First', email: 'avery@kestrel.example', role: 'admin', owner: true, status: 'active', current: true, added: '2026-01-05' },
+        { id: 'tm-b', name: 'Blake Second', email: 'blake@kestrel.example', role: 'admin', status: 'active', added: '2026-02-05' },
+        { id: 'tm-c', name: 'Casey Third', email: 'casey@kestrel.example', role: 'team', status: 'active', added: '2026-03-05' },
+        { id: 'tm-d', name: 'Drew Fourth', email: 'drew@kestrel.example', role: 'boss', status: 'invited', added: '2026-04-05' }
+      ];
+      NS.app.save(true);
+    });
+    await fr.evaluate(() => location.reload());
+    await fr.waitForFunction(() => !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.ws), null, { timeout: 20000 });
+    await fr.evaluate(() => window.CVPortal.app.go('console-team'));
+    const shown = await teamShown(fr);
+    check('the preview’s Team page opens', shown, (await viewText(fr)).slice(0, 200));
+    if (!shown) return;
+    const roles = await rolesPanel(fr);
+    check('the five roles with the table’s one-line descriptions', JSON.stringify(roles) === JSON.stringify(Object.entries(ROLE_LINES)), roles);
+    const rows = await teamRows(fr);
+    const a = rows.find((r) => r.text.includes('Avery First'));
+    const c = rows.find((r) => r.text.includes('Casey Third'));
+    const d = rows.find((r) => r.text.includes('Drew Fourth'));
+    check('the saved team’s first admin is the Owner (no select)', !!a && a.select === null && /Owner/.test(a.text), a);
+    check('a saved "team" member shows as Staff and an unknown role as Staff', !!c && c.select === 'team' && !!d && d.select === 'team', { c: c && c.select, d: d && d.select });
+    check('the hint says the invitation is simulated', (await hintText(fr)) === HINT_DEMO, await hintText(fr));
+    await shot(A.page, 'team-preview');
+    await invite(fr, 'Ada', 'Accountant', 'ada@kestrel.example', 'accountant');
+    await until(fr, () => document.querySelector('.cs-main tbody').innerText.includes('Ada Accountant'));
+    const acc = await rowOf(fr, 'Ada Accountant');
+    check('an Accountant invited in the preview shows "Until <date>" and Renew', !!acc && /Until [A-Z][a-z]{2} \d{1,2}, \d{4}/.test(acc.text) && /Renew/.test(acc.text) && acc.select === 'accountant', acc);
+    const cspv = (await fr.evaluate(() => window.__cspv.slice())).filter((v) => /^connect-src/.test(v));
+    check('no request was made (none sent, none refused)', T.seen.length === 0 && cspv.length === 0, { sent: T.seen.slice(0, 5), refused: cspv.slice(0, 5) });
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+  } finally {
+    await A.context.close().catch(() => {});
+  }
+}
+
+/* ---------- phone ---------- */
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' };
+async function webkitBrowser() {
+  try {
+    const { webkit } = require('playwright');
+    return await webkit.launch();
+  } catch (e) {
+    if (/Executable doesn't exist/.test(String((e && e.message) || e))) return null;
+    throw e;
+  }
+}
+/** One phone screen: no sideways scroll; each way out (selectors) visible and not covered at the top of the page. */
+async function phoneScreen(check, page, name, outs) {
+  const r = await page.evaluate((outs) => {
+    window.scrollTo(0, 0);
+    const vis = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el || !(el.offsetWidth || el.offsetHeight)) return false;
+      const b = el.getBoundingClientRect();
+      if (b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth) return false;
+      const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return !!hit && (hit === el || el.contains(hit));
+    };
+    return { outs: outs.map((s) => [s, vis(s)]), wide: document.documentElement.scrollWidth > innerWidth + 1 };
+  }, outs);
+  check(`phone ${name}: the ways out are on screen and the page fits the width`, r.outs.every((x) => x[1]) && !r.wide, r);
+  await shot(page, 'phone-' + name);
+}
+async function phonePart({ check, S }) {
+  const srv = await servedPortal();
+  let wk = null;
+  let ctx = null;
+  try {
+    wk = await webkitBrowser();
+    if (!wk) console.log('NOTE WebKit not installed here: Chromium with the iPhone profile stands in; the owner’s iPhone check covers WebKit');
+    const browser = wk || S.browser;
+    const o = await ownerFull(srv);
+    const admin = await srv.person(o.workspace, 'admin');
+    await srv.fullSession(admin.cookie);
+    ctx = await srv.context(browser, o.cookie, PHONE);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto(srv.base + '/#console-security');
+    await securityShown(page);
+    await phoneScreen(check, page, 'security', ['.sg-bar [data-action=signin-out]', '.sg-bar a[href="#console-security"]']);
+    await page.goto(srv.base + '/?t=1#console-team');
+    await teamShown(page);
+    await until(page, () => document.querySelectorAll('.cs-main tbody tr').length >= 2);
+    await phoneScreen(check, page, 'team', ['.sg-bar [data-action=signin-out]', '.sg-bar a[href="#console-security"]']);
+    const btn = page.locator(`[data-action=team-owner][data-id="${admin.id}"]`);
+    await btn.scrollIntoViewIfNeeded();
+    await btn.tap();
+    const dlg = await until(page, () => !!document.querySelector('#dlg[open] [data-action=team-owner-yes]'), null, 8000);
+    check('phone: Make Owner opens its dialog', dlg);
+    if (dlg) {
+      const r = await page.evaluate(() => {
+        const d = document.getElementById('dlg');
+        d.scrollTop = d.scrollHeight;
+        const vis = (el) => {
+          const b = el.getBoundingClientRect();
+          if (b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth) return false;
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return !!hit && (hit === el || el.contains(hit));
+        };
+        return { yes: vis(d.querySelector('[data-action=team-owner-yes]')), no: vis(d.querySelector('[data-action=close-dialog]')), fits: d.getBoundingClientRect().width <= innerWidth };
+      });
+      check('phone: the dialog scrolls to its buttons, both on screen and the dialog fits the width', r.yes && r.no && r.fits, r);
+      await shot(page, 'phone-team-dialog');
+      await page.locator('#dlg [data-action=close-dialog]').first().tap();
+    }
+    check('phone: no page error', !errors.length, errors.slice(0, 5));
+  } finally {
+    if (ctx) await ctx.close().catch(() => {});
+    if (wk) await wk.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+Lib.runParts({ 'signup-server': signupServer, 'signup-preview': signupPreview, 'security-page': securityPage, idle: idlePart, 'team-server': teamServer, 'team-preview': teamPreview, phone: phonePart }, { name: 'SECURITY FLOW', unit: 'parts', flag: '--part', browser: true });
