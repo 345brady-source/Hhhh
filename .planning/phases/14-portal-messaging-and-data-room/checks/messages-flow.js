@@ -21,6 +21,12 @@
 //               warned with 'Send anyway', which sends it
 //   correct     'Correct' sends a 'Correction:' shown under the original, which is unchanged; no Edit or Delete anywhere;
 //               with 'Email me when a message arrives' unticked a new message's notice is off
+//   phone       diy.html and portal.html at 390x844 with touch and at 1280x800: both Messages pages, an open thread, New
+//               message, New broadcast and its Review: no horizontal overflow, a way out on screen, the no-server line,
+//               no vendor name or forbidden word; the PDF dialog scrolls to its last page and its Close; zero requests
+//   managed     index.html as staff and as sponsor staff: the console menu, the portal menu and the portal's Home page
+//               equal the base tree's (P14_BASE, else the commit in SCRATCH/exec-14-04/base-commit.txt) byte for byte;
+//               no NS.inbox and no Messages page there; inbox.js is not requested
 //   NODE_PATH=$(npm root -g) node messages-flow.js [--only part1,part2]
 // The last line is "MESSAGES FLOW: PASS (parts run: N)" or "MESSAGES FLOW: FAIL (parts run: N) - <parts>".
 const T = require('./lib14.js');
@@ -442,6 +448,156 @@ const parts2 = {
   }
 };
 
+/* ---------- Task 3's parts ---------- */
+/** No horizontal overflow, a way out, the no-server line, and the white label, on the view as it is now. */
+async function judge(check, fr, label) {
+  const o = await fr.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth }));
+  check(`${label}: no horizontal overflow`, o.doc <= o.vw, o);
+  check(`${label}: the no-server line`, (await fr.evaluate(() => document.getElementById('view').innerText)).indexOf(NO_SERVER) >= 0);
+  await T.wayOut(check, fr);
+  await T.leak(check, fr);
+}
+async function screens(check, S, page, size) {
+  const tag = `${page} ${size}`;
+  const { A, fr } = await T.framed(S, size, { page });
+  await T.proveRefused(check, A, fr);
+  await T.sample(fr, { role: 'admin' });
+  await ready(fr);
+  const who = await firstHolder(fr);
+  await T.go(fr, 'console-messages', '.msg');
+  await judge(check, fr, `${tag} console Messages`);
+  await newMessage(fr, who, who.offeringId, 'A message to read on a phone');
+  const F = await files(fr, A);
+  await attach(fr, [{ name: 'two-pages.pdf', type: 'application/pdf', buffer: F.pdf }]);
+  await fr.fill('#msg-body', 'With a file');
+  await T.press(fr, '[data-action="msg-send"]');
+  await fr.waitForTimeout(500);
+  await judge(check, fr, `${tag} console open thread`);
+  await T.press(fr, '.msg-thread [data-action="msg-file"][data-kind="pdf"]');
+  await fr.waitForSelector('#dlg .doc-page', { timeout: 20000 }).catch(() => {});
+  await fr.waitForTimeout(400);
+  const end = await fr.evaluate(async () => {
+    const d = document.getElementById('dlg');
+    const els = Array.from(d.querySelectorAll('*')).filter((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY));
+    const sc = els.length ? els[els.length - 1] : d;
+    sc.scrollTop = sc.scrollHeight;
+    await new Promise((r) => setTimeout(r, 300));
+    const pages = d.querySelectorAll('.doc-page');
+    const last = pages[pages.length - 1];
+    const close = d.querySelector('[data-action=close-dialog]');
+    const inView = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.bottom <= innerHeight + 1 && r.top >= -1 && r.right <= innerWidth + 1 && r.height > 0;
+    };
+    return { pages: pages.length, lastSeen: !!last && last.getBoundingClientRect().bottom <= innerHeight + 1, close: inView(close), docW: document.documentElement.scrollWidth, vw: innerWidth };
+  });
+  check(`${tag} the PDF dialog scrolls to its last page with Close on screen`, end.pages === 2 && end.lastSeen && end.close && end.docW <= end.vw, end);
+  await T.press(fr, '#dlg [data-action="close-dialog"]');
+  await T.press(fr, '[data-action="msg-new"]');
+  await fr.waitForSelector('#msg-q', { timeout: 10000 });
+  await judge(check, fr, `${tag} New message`);
+  await T.press(fr, '[data-action="msg-broadcast"]');
+  await fr.waitForSelector('#msg-aud', { timeout: 10000 });
+  await fr.selectOption('#msg-aud', 'investors');
+  await fr.waitForTimeout(200);
+  await T.press(fr, '[data-action="msg-bc-picker"]');
+  await fr.waitForSelector('#msg-picker-list', { timeout: 10000 });
+  await judge(check, fr, `${tag} New broadcast with the picker open`);
+  await fr.selectOption('#msg-aud', 'all');
+  await fr.waitForTimeout(200);
+  await fr.fill('#msg-body', 'To everyone');
+  await T.press(fr, '[data-action="msg-review"]');
+  await fr.waitForSelector('.msg-review', { timeout: 10000 });
+  await judge(check, fr, `${tag} broadcast Review`);
+  await T.asInvestor(fr, who.id);
+  await portalMessages(fr);
+  await judge(check, fr, `${tag} portal Messages`);
+  await T.press(fr, '[data-action="msg-open"]');
+  await fr.waitForSelector('.msg-thread', { timeout: 10000 });
+  await judge(check, fr, `${tag} portal open thread`);
+  if (size === 'phone' && page === 'diy.html') {
+    const shots = process.env.P6_SHOTS || Lib.OUT;
+    fs.mkdirSync(shots, { recursive: true });
+    await A.page.screenshot({ path: path.join(shots, 'messages-portal-thread-390.png') });
+    await T.go(fr, 'console-messages', '.msg');
+    await A.page.screenshot({ path: path.join(shots, 'messages-console-390.png') });
+  }
+  await T.quiet(check, A, fr);
+  await A.context.close();
+}
+
+/** The base tree: P14_BASE, else the base commit of this plan unpacked into a folder removed at exit. */
+function baseTree() {
+  if (process.env.P14_BASE) return process.env.P14_BASE;
+  const { execSync } = require('child_process');
+  const file = '/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-14-04/base-commit.txt';
+  if (!fs.existsSync(file)) throw new Error('managed: set P14_BASE (the base tree) or write exec-14-04/base-commit.txt');
+  const commit = fs.readFileSync(file, 'utf8').trim();
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'p14-base-'));
+  process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+  execSync(`git archive ${commit} | tar -x -C ${dir}`, { cwd: Lib.ROOT, stdio: 'ignore', shell: '/bin/bash' });
+  return dir;
+}
+/** A server for another tree, as P6/lib.js serves this one. */
+function serveDir(root) {
+  const http = require('http');
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+  const server = http.createServer((req, res) => {
+    const p = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    if (!p.startsWith(root + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) {
+      res.writeHead(404);
+      return res.end();
+    }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(p).pipe(res);
+  });
+  return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server)));
+}
+/** index.html of one tree at 1280x800 with the sample, as one role: the menus and the Home page's markup. */
+async function managedLook(S, origin, role) {
+  const A = await Lib.open(Object.assign({}, S, { origin }), { context: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } });
+  const asked = [];
+  A.context.on('request', (r) => asked.push(r.url()));
+  await A.page.addInitScript(() => {
+    const R = Date;
+    const fixed = new R(2026, 11, 7, 12, 0, 0).getTime();
+    class D extends R {
+      constructor(...a) {
+        if (a.length) super(...a);
+        else super(fixed);
+      }
+      static now() {
+        return fixed;
+      }
+    }
+    window.Date = D;
+  });
+  await A.page.goto(`${origin}/index.html`);
+  const fr = A.page.mainFrame();
+  await fr.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
+  await T.sample(fr, { role });
+  await fr.waitForTimeout(500);
+  await T.go(fr, 'console', '.cs-nav');
+  const consoleMenu = await fr.evaluate(() => document.querySelector('.cs-nav nav').outerHTML);
+  const viewer = await fr.evaluate(() => {
+    const w = window.CVPortal.state.ws;
+    return (w.investors.find((i) => i.onboarding && i.onboarding.status === 'complete' && i.positions.length) || w.investors[0]).id;
+  });
+  await T.asInvestor(fr, viewer);
+  await fr.waitForTimeout(500);
+  const look = await fr.evaluate(() => ({
+    portalMenu: document.querySelector('.pt-nav').outerHTML,
+    home: document.getElementById('view').innerHTML,
+    inbox: typeof window.CVPortal.inbox,
+    messages: typeof window.CVPortal.views.messages,
+    consoleMessages: typeof window.CVPortal.views['console-messages']
+  }));
+  const errors = A.errors.slice();
+  await A.context.close();
+  return Object.assign(look, { consoleMenu, asked: asked.filter((u) => /\/assets\/js\/inbox(-ui)?\.js/.test(u)), errors });
+}
+
 const parts = {
   async 'send-reply'({ check, S }) {
     await sendReply(check, S, 'desktop');
@@ -450,7 +606,29 @@ const parts = {
   broadcast: parts2.broadcast,
   attach: parts2.attach,
   screen: parts2.screen,
-  correct: parts2.correct
+  correct: parts2.correct,
+  async phone({ check, S }) {
+    for (const page of ['diy.html', 'portal.html']) for (const size of ['phone', 'desktop']) await screens(check, S, page, size);
+  },
+  async managed({ check, S }) {
+    const base = baseTree();
+    const server = await serveDir(base);
+    const baseOrigin = `http://127.0.0.1:${server.address().port}`;
+    try {
+      for (const role of ['staff', 'sponsor']) {
+        const now = await managedLook(S, S.origin, role);
+        const was = await managedLook(S, baseOrigin, role);
+        check(`${role}: the console menu equals the base tree's byte for byte`, now.consoleMenu === was.consoleMenu && now.consoleMenu.length > 100, { now: now.consoleMenu.length, was: was.consoleMenu.length });
+        check(`${role}: the portal menu equals the base tree's byte for byte`, now.portalMenu === was.portalMenu && now.portalMenu.length > 50, { now: now.portalMenu, was: was.portalMenu });
+        check(`${role}: the portal's Home page equals the base tree's byte for byte`, now.home === was.home && now.home.length > 200, { now: now.home.length, was: was.home.length });
+        check(`${role}: NS.inbox and the Messages pages do not exist`, now.inbox === 'undefined' && now.messages === 'undefined' && now.consoleMessages === 'undefined', now);
+        check(`${role}: inbox.js and inbox-ui.js are not requested`, now.asked.length === 0, now.asked);
+        check(`${role}: no script error`, now.errors.length === 0, now.errors);
+      }
+    } finally {
+      server.close();
+    }
+  }
 };
 
 Lib.runParts(parts, { name: 'MESSAGES FLOW', unit: 'parts', flag: '--only', browser: true });
