@@ -53,3 +53,10 @@ Settled by it:
 (owner, 2026-12-07, verbatim; he then corrected "portfolio" to "portal") Meaning: every client-facing (investor-facing) part of the portal is customisable through
 the page creator and brand system, not only Home, offering pages and sign-in. One limit is stated to the owner, not assumed: the figures, documents, required steps and
 legal text an investor relies on can be moved and restyled but not removed or altered.
+
+> yes it needs to be a brand studio, not nessicarially for logo creation but for integration within the portal
+
+(owner, 2026-12-07, verbatim) Meaning: the Brand Studio is where the sponsor brings in their existing brand (logo files and
+variants, colours, fonts from the self-hosted list, their photos) and integrates it across every client-facing part of
+the portal, with the page creator. No new logo-making tools are added; the existing marks for firms without a logo stay
+as they are.
