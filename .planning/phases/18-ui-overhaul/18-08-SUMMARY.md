@@ -3,12 +3,12 @@ phase: 18-ui-overhaul
 plan: 08
 subsystem: sponsor console (Offerings, Offering intake)
 tags: [ui, d-05, merge, offerings, intake, help-guide]
-status: BLOCKED on file assignment (two phase 13 checks, one phase 7 tool); product work done; owner check pending
-requires: [18-06 (82d6fe1b)]
+status: closing gate GATE_EXIT=1 only on the three missing-owner-file steps; owner check pending
+requires: [18-06 (started on 82d6fe1b; main 3211ebe3 merged before the closing gate)]
 provides: [one Offerings page for #console-offerings and #console-intake; OFFERINGS PAGE check (5 parts); SAME SCREENS stand-ins m-c5, c5-wrong, c2]
 key-files:
   created: [.planning/phases/18-ui-overhaul/checks/offerings-page.js]
-  modified: [assets/js/console.js, assets/js/intake.js, assets/css/console.css, server/help/guide.md, server/lib/help-guide.mjs, .planning/tools/preview/help-data.js, .planning/phases/18-ui-overhaul/checks/same-screens.js, .planning/phases/18-ui-overhaul/deferred-items.md]
+  modified: [assets/js/console.js, assets/js/intake.js, assets/css/console.css, server/help/guide.md, server/lib/help-guide.mjs, .planning/tools/preview/help-data.js, .planning/phases/18-ui-overhaul/checks/same-screens.js, .planning/phases/18-ui-overhaul/deferred-items.md, .planning/phases/13-email-overhaul/checks/email-sending.js, .planning/phases/13-email-overhaul/checks/emails-page.js, .planning/phases/07-help-chatbot/checks/help-screens.js]
 metrics:
   completed: 2026-12-06
   server_tests: "623 = base 623 + 0 declared"
@@ -18,38 +18,122 @@ metrics:
 
 #console-offerings and #console-intake now draw one Offerings page: the head, the Offerings ledger, then (for a self-serve
 admin and for Carrow & Vale staff) an intake panel holding the current intake step, drawn by the unchanged step functions
-through an embed context. Not ready: the owner has not checked it, and the closing gate ends GATE_EXIT=1 (below).
+through an embed context. Not ready: the owner has not checked it.
 
 ## Failures first
 
-Closing gate (GATE_OUT=scratchpad/exec-18-08, merged tree 9ea30c14, before the SAME SCREENS fix af28156f): **GATE_EXIT=1**.
+Closing gate: GATE_OUT=scratchpad/exec-18-08, tree e07b1fb9 (18-08 + main 3211ebe3), base 3211ebe3. **GATE_EXIT=1**.
+The run was stopped part-way (the session was interrupted) and resumed into the same folder on 2026-12-07; the steps that had
+passed before the interruption are marked "kept from 2026-12-06" (gate-lib's resumable steps: same HEAD, same base, same
+files). It finished inside the 2h limit, so rest.sh/rest2.sh were not needed.
 
 | GATE FAIL | Cause | Whose |
 |-----------|-------|-------|
-| EMAIL SENDING | phase 13 email-sending.js part managed-same compares the managed Integrations page's text byte for byte with the base; the only difference is the menu line "Offering intake" (C4). Needs that check assigned (as 18-03 was for C6/C7); not edited here (plan: no other phase's check). | 18-08's C4, check needs assignment |
-| EMAILS PAGE | phase 13 emails-page.js part managed-same: the same, on Portal and brand (it already allows C6 and C7 only). | 18-08's C4, check needs assignment |
-| SAME SCREENS | managed-desktop and managed-phone: "staff console-intake: recorded on the base tree only" (the managed walk read the menu only). Fixed in af28156f (the managed walk records console-intake as the self-serve walk already did); rerun of those parts plus selftest: `SAME SCREENS: PASS (parts run: 3)` with `PASS managed-desktop staff console-intake (C4, M)`. The full gate was not run again after this commit (see Next). | fixed, gate rerun pending |
-| WALK3 FIXES (9) | deliver-desktop "the reason is on screen where the button was pressed, not covered" (seen false). Failed twice in the gate and fails identically on the start commit 82d6fe1b (exec-18-08/walk3-base.txt). Not 18-08's; logged in deferred-items.md. | pre-existing |
-| TWO PERSONS | NOT RUN: the first agreement is missing (SCRATCH/real-agreement/agreement.pdf) | missing owner file |
-| AGREEMENT NAME | NOT RUN: the same missing file | missing owner file |
-| MEASURE | pins.json differs from its recorded hash (now 8eae05dacb15) | missing owner file (stale backup) |
+| TWO PERSONS | `NOT RUN: the first agreement is missing (.../scratchpad/real-agreement/agreement.pdf)` | missing owner file |
+| AGREEMENT NAME | `NOT RUN: the first agreement is missing` (the same file) | missing owner file |
+| MEASURE | `FAIL hashes: pins.json (pinned values, without the explained list) differs from its recorded hash (now 8eae05dacb15)` | missing owner file (stale backup) |
 
-Plan verifies that do not hold:
-- HELP SCREENS: `HELP SCREENS: FAIL (parts run: 4) - console`. Cause: `a team member is sent back from exactly the pages only
-  an admin opens :: {"back":["console-integrations","console-brand","console-team"],"OWNER_ONLY":["console-brand","console-intake","console-integrations","console-team"]}`.
-  The phase 7 tool takes its routes from console.js's NAV source; console-intake left NAV (C4), so it no longer visits it,
-  while OWNER_ONLY (unchanged, as the plan requires) still lists it. The check reads what the spec moved: stopped and
-  reported for assignment (plan Task 3 step 2). The I-4 note (it no longer walks console-intake as its own page) holds:
-  console-offerings.txt carries the intake panel.
-- B-2 (intake-server.js, agreement-name.js): neither ends with a passing line on either tree. agreement-name.js: NOT RUN
-  on both (missing owner file). intake-server.js full: NOT RUN on both, `the public PDF PPM_RockStep_Hometown_America_Fund_I
-  is missing` (SCRATCH/public-agreements is absent on this machine). The parts that need no PDF (unchanged, api, fallback,
-  failures, retry) were run on both trees: identical lines (31 PASS each, diff empty), both ending `INTAKE SERVER: FAIL` on
-  the same pre-existing line `FAIL unchanged intake.js "NS.intake = {" hashes fcdbb87529440140, recorded 48f32cb9213f564a`
-  (changed by ed1a1c8d, 06-31; logged in deferred-items.md). The 13th slice and every console.js slice (ikUpload, ikReview,
-  'ik-read') pass on 18-08's tree. No phase 01.4 check was edited.
+Not passes and not run:
+- intake-server.js (B-2): full run NOT RUN on both trees (`the public PDF PPM_RockStep_Hometown_America_Fund_I is missing`;
+  SCRATCH/public-agreements is absent). The parts that need no PDF give identical lines on both trees (31 PASS each, diff
+  empty), both ending `INTAKE SERVER: FAIL` on the pre-existing `FAIL unchanged intake.js "NS.intake = {" hashes
+  fcdbb87529440140, recorded 48f32cb9213f564a` (changed by ed1a1c8d, 06-31; in deferred-items.md). agreement-name.js: NOT RUN.
 - sloplint18: NOT RUN (Hallmark/sloplint not installed; the owner decides). The DOM files it would read are saved: 12 pages
-  in exec-18-08/dom/ (diy upload, top, review, done and team view at 1280 and 390; managed staff and sponsor at 1280).
+  in exec-18-08/dom/.
+- HELP SCREENS is not a gate step; it was run on its own (4/4, below).
+
+Every other gate line is `GATE ok`, including `GATE ok   server tests 623 = base 623 + 0 declared`, OFFERINGS PAGE, SAME
+SCREENS, EMAIL SENDING, EMAILS PAGE, BRAND MARKS, CONSOLE FRAME, ESIGN LOOK, WALK3 FIXES (9), PHONE LAYOUT (8), PHONE LAYOUT
+DESKTOP vs base, REAL FIRM (9), SIGNING DOCUMENTS (8), TITLES AND EDITOR (4), HELP PREVIEW (6), HELP CHAT (10).
+
+Gate, last 40 lines (exec-18-08/gate.txt):
+```
+GATE ok   REPORTS MATH
+GATE ok   REPORTS MODEL
+GATE ok   REPORTS PDF
+GATE ok   REPORTS RECORD
+GATE ok   REPORTS RUN
+GATE ok   REPORTS STARTERS
+GATE ok   REPORTS SWEEP
+GATE ok   REPORTS XLSX
+GATE ok   EMAIL SENDING
+GATE ok   EMAILS PAGE
+GATE ok   EMAILS PARITY
+GATE ok   INVITE MAIL
+GATE ok   PORTAL MAIL
+GATE ok   TAX NOTICE
+GATE ok   DATAROOM MODEL
+GATE ok   INBOX MODEL
+GATE ok   WATERMARK
+GATE ok   ROLES TABLE
+GATE ok   SECTIONS
+GATE ok   SERVED PORTAL
+GATE ok   TOTP FRAME
+GATE ok   ACH FLOW
+GATE ok   ACH LEAK
+GATE ok   FILE RECORD
+GATE ok   HOLIDAYS
+GATE ok   MOBILE SYNC
+GATE ok   NACHA BUILD
+GATE ok   PAYEES
+GATE ok   POSTING RETURNS
+GATE ok   INDEPENDENT READER
+GATE ok   RETURNS READ
+GATE ok   PHONE LAYOUT DESKTOP vs base
+GATE ok   BRAND MARKS
+GATE ok   CONSOLE FRAME
+GATE ok   ESIGN LOOK
+GATE ok   FOUNDATION LOOK
+GATE ok   REPORTS LOOK
+GATE ok   OFFERINGS PAGE
+GATE ok   SAME SCREENS
+GATE_EXIT=1
+```
+
+## Orchestrator decisions
+
+- D-orch-18-08-1: phase 13 email-sending.js and emails-page.js part managed-same assigned to 18-08; the 18-03 pattern with C4
+  added (below). RED, GREEN and wrong-case proved.
+- D-orch-18-08-2: phase 7 help-screens.js assigned; the list it expects = the menu's pages plus OWNER_ONLY pages not in the
+  menu. RED, GREEN and wrong-case proved.
+- D-orch-18-08-3: roles deviation (Deviation 1): today's behaviour kept (D-02), the NOTE stays; it goes on the owner's list.
+- D-orch-18-08-4: WALK3 deliver-desktop was not 18-08's; 18-06 fixed it (on main 3211ebe3). After the merge: `GATE ok   WALK3 FIXES (9)`.
+
+Merges (normal merges, never into main): main 08a15612 (brand-marks fix) before the first gate; main 3211ebe3 (18-06) before
+the closing gate (merge e07b1fb9; deferred-items.md conflict: both sections kept). base-commit.txt was changed from
+82d6fe1b to 3211ebe3 (the start is kept in base-commit-start.txt): after the merge the branch is main plus 18-08's own work,
+so the gate judges 18-08's changes against main. Diff against 3211ebe3 in product files: console.css, console.js, intake.js,
+guide.md, help-guide.mjs, help-data.js.
+
+## Check assertions changed (old -> new)
+
+- email-sending.js managed-same: old `the managed edition's Integrations route shows the same text as the base tree's, byte
+  for byte` (a.view === b.view). New `... byte for byte (or differs only by phase 18's C4)`: pass when equal, or when the
+  text with the console menu (`#view .cs > .cs-nav > nav`, exactly 1 part on each tree) left out is byte-equal AND
+  screens18's `compare(base, plan, {rules:['C4']})` is ok with C4 applied.
+- emails-page.js managed-same: old `... (or differs only by phase 18's C6 and C7)`, left-out parts 2, rules ['C6','C7'].
+  New `... (or differs only by phase 18's C4, C6 and C7)`, the menu left out too (3 parts), rules ['C4','C6','C7'].
+- help-screens.js console: assertion text unchanged (`a team member is sent back from exactly the pages only an admin
+  opens`); the team member now visits `routes.concat(offMenu)`, offMenu = OWNER_ONLY pages not in the menu.
+
+Proofs (exec-18-08/fix/; RED = the earlier gate's p13 outputs and screens.txt on 9ea30c14):
+```
+RED   EMAIL SENDING managed-same: only difference the menu line "Offering intake" (byte-for-byte check)
+GREEN PASS managed-same the managed edition's Integrations route shows the same text as the base tree's, byte for byte (or differs only by phase 18's C4)
+      EMAIL SENDING: PASS (parts run: 1)
+WRONG (first 5+ letter word changed) FAIL managed-same ... "base":"Kestrel Bay Capital","plan":"Changed Bay Capital"
+      EMAIL SENDING: FAIL (parts run: 1) - managed-same
+RED   EMAILS PAGE managed-same: the same menu line
+GREEN PASS managed-same the managed edition's Portal and brand page shows the same text as the base tree's, byte for byte (or differs only by phase 18's C4, C6 and C7)
+      EMAILS PAGE: PASS (parts run: 1)
+WRONG FAIL managed-same ... "base":"Small line under the name. Leave blank to hide.","plan":"Small line under a name. Leave blank to hide."
+      EMAILS PAGE: FAIL (parts run: 1) - managed-same
+RED   FAIL console a team member is sent back from exactly the pages only an admin opens :: {"back":["console-integrations","console-brand","console-team"],"OWNER_ONLY":["console-brand","console-intake","console-integrations","console-team"]}
+GREEN PASS console a team member is sent back from exactly the pages only an admin opens
+      HELP SCREENS: PASS (parts run: 1); full run HELP SCREENS: PASS (parts run: 4)
+WRONG (offMenu dropped) the RED line again; HELP SCREENS: FAIL (parts run: 1) - console
+```
+Closing gate: `GATE ok   EMAIL SENDING`, `GATE ok   EMAILS PAGE`.
 
 ## What was built
 
@@ -115,7 +199,7 @@ PASS managed-desktop staff console-intake (C4, M)
 PASS managed-phone staff console-intake (C4, M)
 SAME SCREENS: PASS (parts run: 3)
 ```
-In the full gate SAME SCREENS' nine other parts passed (only managed-desktop and managed-phone failed, fixed above).
+Closing gate: `GATE ok   SAME SCREENS` (all parts).
 Intake checks in the gate: REAL FIRM (9), SIGNING DOCUMENTS (8), TITLES AND EDITOR (4), PHONE LAYOUT (8), PHONE LAYOUT
 DESKTOP vs base: ok.
 
@@ -138,8 +222,8 @@ DESKTOP vs base: ok.
 5. The heading carries data-keep: the reading step redraws as it goes and the focus was lost (RED above).
 6. Commits: Task 1 and Task 2 code landed in wip save commits (save rule 2) before the task commits; the Task 2 RED and
    GREEN commits are therefore marker commits naming them.
-7. Orchestrator-directed: same-screens.js stand-ins and the managed walk fix (not in files_modified); merge of main
-   08a15612 (brand-marks fix) before the gate: BRAND MARKS ok.
+7. Orchestrator-directed: same-screens.js stand-ins and the managed walk fix; phase 13 and phase 7 checks (D-orch-18-08-1/2);
+   merges of main 08a15612 and 3211ebe3; base changed to 3211ebe3 (above). Not in files_modified.
 8. Economy: real-firm, signing-documents, titles-and-editor, phone-layout and the server tests were taken from the gate
    rather than run a second time separately.
 
@@ -152,9 +236,6 @@ set up", Set up another and Open the offering), offerings-team-1280/390 (team me
 
 ## Next
 
-1. Orchestrator assigns phase 13 email-sending.js and emails-page.js (allow C4 in managed-same, as C6/C7 are) and phase 7
-   help-screens.js (compare the team member's refusals with OWNER_ONLY routes it visits, or visit OWNER_ONLY routes too).
-2. Then the closing gate again on the final tree (expected remaining: missing owner files, WALK3 pre-existing).
-3. Owner check pending.
+1. Owner check pending: the screens above, then the owner's list (Deviation 1 roles, D-orch-18-08-3; the missing owner files).
 
-## Self-Check: PASSED (files and commits present; no phase 01.4/06 real-firm/07/13 check edited)
+## Self-Check: PASSED (files and commits present; server/node_modules link removed; nothing confidential committed)
