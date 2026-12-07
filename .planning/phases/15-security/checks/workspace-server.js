@@ -7,16 +7,39 @@
 // Parts:
 //   load-save      the Owner at 1280 x 800: the console opens from GET /v1/workspace, a change on a console page is saved
 //                  with PUT and its version (the server's version goes up), a reload shows it, and browser storage holds
-//                  no workspace ('ws:' key), no client list, no role and no token
-//   NODE_PATH=$(npm root -g) node workspace-server.js [--part load-save]
+//                  no workspace ('ws:' key), no client list, no role and no token; the Integrations page shows the one
+//                  line instead of the server address and token fields, and its calls carry no Authorization header
+//   files          a document published on the console's Documents page is read back from the server's file store (the
+//                  same bytes, also through the console's own file store) and IndexedDB holds no 'cvp-documents' file
+//   refused        Staff (the server's 'team' role) changes an offering through the console's save: the toast shows the
+//                  server's sentence (REFUSALS.configure) and the page shows the stored name again
+//   conflict       two contexts for the Owner: the second save gets the 409 sentence with a Reload button, and Reload
+//                  loads the newer version
+//   fresh          the Admin (sign-in older than 10 minutes) changes an investor's bank account: 'Enter your password
+//                  again' appears and fits or scrolls at 390 x 844; Cancel leaves the stored account and the screen as
+//                  they were; the right password saves the change
+//   minimization   an investor invited from the console in server mode (its own form) and onboarded with SSN
+//                  000-12-3456 through phase 6's walk, then imported by the console: the stored workspace (opened with
+//                  this check's DATA_KEY) and every browser storage area of both devices hold no full taxpayer number
+//   NODE_PATH=$(npm root -g) node workspace-server.js [--part load-save,files,refused,conflict,fresh,minimization]
 // The last line is "WORKSPACE SERVER: PASS (parts run: N)" or "WORKSPACE SERVER: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
+const path = require('path');
 const Lib = require('../../06-onboarding-forms-w-9-and-w-8-collected-in-the-investor-onboa/checks/lib.js');
-const { servedPortal, letters } = require('./lib15.js');
+const { servedPortal, letters, ROOT } = require('./lib15.js');
+const { REFUSALS } = require(path.join(ROOT, 'assets/js/roles.js'));
 
 const FIRM = 'Harbor Ridge Capital';
 const OWNER = 'pat@harborridge.example';
 const PHONE_NEW = '(212) 555-0147';
+const PHONE_OTHER = '(212) 555-0199';
+const ONE_LINE = 'This portal signs you in on its own server; no access token is needed.';
+const CONFLICT = 'Someone else saved changes. Reload to see them.';
+const ROUTING = '500000005';
+const ACCOUNT = '000123456789';
+const ACCOUNT_NEW = '000123450001';
+const SSN = '000-12-3456';
+const PHONE_PROFILE = { width: 390, height: 844 };
 
 /** Wait for a condition in the page; false (not a throw) when it does not come. */
 async function until(page, fn, arg, ms) {
@@ -84,6 +107,18 @@ async function loadSave({ check, S }) {
     const kept = await storageOf(page);
     const bad = kept.filter(([k, v]) => /(^|:)ws:/.test(k) || /(^|:)(clients|role)$/.test(k) || String(v).includes(cookieValue) || /"token"\s*:\s*"[^"]/.test(String(v)));
     check('browser storage holds no workspace, client list, role or token', bad.length === 0, bad.map(([k]) => k));
+
+    // W-03: the Integrations page asks for no address or token, and the portal's calls to its server carry the cookie only.
+    const calls = [];
+    page.on('request', (r) => r.url().startsWith(srv.base + '/') && /\/(v1|health)/.test(r.url()) && calls.push({ url: r.url().replace(srv.base, ''), auth: r.headers().authorization || '' }));
+    await page.evaluate(() => (location.hash = 'console-integrations'));
+    await until(page, () => !!document.querySelector('[data-action=iv-check]'), null, 10000);
+    const iv = await page.evaluate(() => ({ text: document.querySelector('#view').innerText, token: !!document.querySelector('#iv-token'), address: !!document.querySelector('#iv-server') }));
+    check('the Integrations page shows the one line and no address or token field', iv.text.includes(ONE_LINE) && !iv.token && !iv.address, { line: iv.text.includes(ONE_LINE), token: iv.token, address: iv.address });
+    if (await page.locator('[data-action=iv-check]').count()) await page.click('[data-action=iv-check]');
+    await page.waitForTimeout(1500);
+    const viaIv = calls.filter((c) => /^\/(health|v1\/connectors)/.test(c.url));
+    check('the Integrations page’s calls go to this server with no Authorization header', viaIv.length > 0 && calls.every((c) => !c.auth), calls.slice(0, 6));
     check('no page error', !A.errors.length, A.errors.slice(0, 5));
     check('no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
   } finally {
@@ -92,4 +127,330 @@ async function loadSave({ check, S }) {
   }
 }
 
-Lib.runParts({ 'load-save': loadSave }, { name: 'WORKSPACE SERVER', unit: 'parts', flag: '--part', browser: true });
+/** A Playwright check of every storage area of a page: localStorage, sessionStorage, IndexedDB (every store) and cookies. */
+const everyStorage = (page) =>
+  page.evaluate(async () => {
+    const out = [];
+    for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) out.push(s.key(i) + '=' + s.getItem(s.key(i)));
+    out.push('cookie=' + document.cookie);
+    const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+    for (const d of dbs) {
+      const db = await new Promise((ok, no) => {
+        const r = indexedDB.open(d.name);
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => no(r.error);
+      });
+      for (const name of Array.from(db.objectStoreNames)) {
+        const all = await new Promise((ok) => {
+          const q = db.transaction(name, 'readonly').objectStore(name).getAll();
+          q.onsuccess = () => ok(q.result);
+          q.onerror = () => ok([]);
+        });
+        for (const v of all) {
+          if (v && v.bytes instanceof ArrayBuffer) out.push(d.name + '/' + name + '=' + new TextDecoder('latin1').decode(v.bytes));
+          else if (v instanceof Blob) out.push(d.name + '/' + name + '=' + (await v.text()));
+          else out.push(d.name + '/' + name + '=' + JSON.stringify(v));
+        }
+      }
+      db.close();
+    }
+    return out.join('\n');
+  });
+/** The 'cvp-documents' files kept in this browser's IndexedDB (0 when the store was never made). */
+const idbFiles = (page) =>
+  page.evaluate(async () => {
+    const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+    if (!dbs.some((d) => d.name === 'cvp-documents')) return 0;
+    return new Promise((ok) => {
+      const r = indexedDB.open('cvp-documents');
+      r.onsuccess = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('files')) return ok(0);
+        const q = db.transaction('files', 'readonly').objectStore('files').count();
+        q.onsuccess = () => ok(q.result);
+        q.onerror = () => ok(-1);
+      };
+      r.onerror = () => ok(-1);
+    });
+  });
+/** A change made through the console's own save path (what a person's edit on a page does): fn(ws) in the page, then save. */
+const consoleChange = (page, fn, arg) => page.evaluate(({ src, arg }) => {
+  const NS = window.CVPortal;
+  // eslint-disable-next-line no-new-func
+  new Function('ws', 'arg', src)(NS.state.ws, arg);
+  NS.app.save();
+  NS.app.render();
+}, { src: fn, arg });
+const toastsOf = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#toasts .toast')).map((n) => n.innerText.trim()));
+/** The Owner's workspace with the Kestrel Bay sample's offerings and one investor with a bank account, saved by the console. */
+async function seedFirm(page) {
+  await page.evaluate(({ routing, account }) => {
+    const NS = window.CVPortal;
+    const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
+    const ws = NS.state.ws;
+    ws.offerings = JSON.parse(JSON.stringify(seed.offerings));
+    ws.tenant.postalAddress = '1 Harbor Way, Boston, MA 02110';
+    // One of the sample's investors (a complete record), with the check's bank account.
+    const inv = JSON.parse(JSON.stringify(seed.investors[0]));
+    inv.payment = { method: 'ach', bank: { holder: inv.title, routing, account, type: 'checking' } };
+    ws.investors.push(inv);
+    NS.app.save(true);
+  }, { routing: ROUTING, account: ACCOUNT });
+}
+/** Wait until the server's stored workspace satisfies fn (polled), or give up. */
+async function stored(srv, wid, fn, ms) {
+  const until = Date.now() + (ms || 8000);
+  for (;;) {
+    const got = srv.opened(wid);
+    if (got && fn(got.ws, got.version)) return got;
+    if (Date.now() > until) return got;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
+async function filesPart({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    const page = A.page;
+    check('the console opens from the server', o.open);
+    const bytes = Buffer.from('%PDF-1.4\n% Harbor Ridge quarterly letter, files check\n%%EOF\n');
+    await page.evaluate(() => (location.hash = 'console-docs'));
+    await until(page, () => !!document.querySelector('#dup-files'), null, 10000);
+    await page.setInputFiles('#dup-files', { name: 'Q4-letter.pdf', mimeType: 'application/pdf', buffer: bytes });
+    await page.waitForTimeout(300);
+    await page.click('[data-action=docs-publish]');
+    const published = await until(page, () => (window.CVPortal.state.ws.docs || []).some((d) => d.fileName === 'Q4-letter.pdf'), null, 15000);
+    check('the document is published on the Documents page', published);
+    const id = await page.evaluate(() => ((window.CVPortal.state.ws.docs || []).find((d) => d.fileName === 'Q4-letter.pdf') || {}).id || '');
+    const r = await fetch(srv.base + '/v1/workspace/files/' + encodeURIComponent(id), { headers: { Cookie: o.cookie, Origin: srv.base } });
+    const back = Buffer.from(await r.arrayBuffer());
+    check('the server’s file store holds the document (the same bytes)', r.status === 200 && back.equals(bytes), { status: r.status, size: back.length });
+    const viaConsole = await page.evaluate(async (fid) => {
+      const b = await window.CVPortal.ops.files.get(fid);
+      return b ? await b.text() : null;
+    }, id);
+    check('the console reads the document back from the server', viaConsole === bytes.toString('latin1'), viaConsole && viaConsole.slice(0, 40));
+    const v = await stored(srv, o.up.workspace, (ws) => (ws.docs || []).some((d) => d.id === id));
+    check('the stored workspace lists the document', !!v && (v.ws.docs || []).some((d) => d.id === id));
+    const n = await idbFiles(page);
+    check('IndexedDB holds no cvp-documents file', n === 0, n);
+    check('no page error', !A.errors.length, A.errors.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function refusedPart({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    await seedFirm(A.page);
+    const seeded = await stored(srv, o.up.workspace, (ws) => (ws.offerings || []).length > 0);
+    check('the Owner’s offerings are stored', !!seeded && seeded.ws.offerings.length > 0);
+    await A.context.close();
+    A = null;
+    const staff = await srv.person(o.up.workspace, 'team');
+    const cookie = await srv.fullSession(staff.cookie);
+    B = await srv.open(S, cookie);
+    const page = B.page;
+    await page.goto(srv.base + '/#console-offerings');
+    const open = await consoleOpen(page, o.up.workspace);
+    const name = seeded ? seeded.ws.offerings[0].name : '';
+    check('Staff’s console opens from the server', open, await page.evaluate(() => window.CVPortal.state.role));
+    const before = srv.opened(o.up.workspace);
+    await consoleChange(page, 'ws.offerings[0].name = arg;', 'Renamed By Staff Fund');
+    const shown = await until(page, (want) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.includes(want)), REFUSALS.configure, 8000);
+    check('the toast shows the server’s sentence (REFUSALS.configure)', shown, await toastsOf(page));
+    const back = await until(page, (nm) => window.CVPortal.state.ws.offerings[0].name === nm, name, 8000);
+    const text = await page.evaluate(() => document.querySelector('#view').innerText);
+    check('the page shows the stored name again', back && text.includes(name) && !text.includes('Renamed By Staff Fund'), { back, has: text.includes(name) });
+    const after = srv.opened(o.up.workspace);
+    check('nothing was stored', after.version === before.version && after.ws.offerings[0].name === name, { before: before.version, after: after.version });
+    check('no page error', !B.errors.length, B.errors.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function conflictPart({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    await stored(srv, o.up.workspace, (ws, v) => v >= 1);
+    B = await srv.open(S, o.cookie);
+    await B.page.goto(srv.base + '/#console-brand');
+    check('two contexts open the Owner’s console', o.open && (await consoleOpen(B.page, o.up.workspace)));
+    await A.page.evaluate(() => (location.hash = 'console-brand'));
+    await until(A.page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
+    await until(B.page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
+    await A.page.fill('#tb-support-phone', PHONE_NEW);
+    await A.page.locator('#tb-support-phone').dispatchEvent('change');
+    const first = await stored(srv, o.up.workspace, (ws) => ws.tenant.support.phone === PHONE_NEW);
+    check('the first context’s change is saved', !!first && first.ws.tenant.support.phone === PHONE_NEW);
+    await B.page.fill('#tb-support-phone', PHONE_OTHER);
+    await B.page.locator('#tb-support-phone').dispatchEvent('change');
+    const said = await until(B.page, (want) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.includes(want) && n.querySelector('[data-action=session-reload]')), CONFLICT, 8000);
+    check('the second save gets the 409 sentence with a Reload button', said, await toastsOf(B.page));
+    const kept = srv.opened(o.up.workspace);
+    check('the second save stored nothing', kept.ws.tenant.support.phone === PHONE_NEW && kept.version === first.version, kept.version);
+    if (said) await B.page.click('[data-action=session-reload]');
+    await until(B.page, (want) => window.CVPortal.state.ws.tenant.support.phone === want, PHONE_NEW, 8000);
+    const shown = await B.page.evaluate(() => (document.querySelector('#tb-support-phone') || {}).value || '');
+    check('Reload loads the newer version', shown === PHONE_NEW, shown);
+    check('no page error', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function freshPart({ check, S }) {
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  try {
+    const o = await ownerConsole(S, srv);
+    A = o.A;
+    await seedFirm(A.page);
+    const seeded = await stored(srv, o.up.workspace, (ws) => (ws.investors || []).some((i) => i.payment && i.payment.bank && i.payment.bank.account === ACCOUNT));
+    check('an investor with a bank account is stored', !!seeded && seeded.ws.investors.some((i) => i.payment && i.payment.bank.account === ACCOUNT));
+    await A.context.close();
+    A = null;
+    const admin = await srv.person(o.up.workspace, 'admin');
+    const cookie = await srv.fullSession(admin.cookie);
+    srv.stale(cookie);
+    B = await srv.open(S, cookie, { context: { viewport: PHONE_PROFILE, isMobile: true, hasTouch: true } });
+    const page = B.page;
+    await page.goto(srv.base + '/#console');
+    check('the Admin’s console opens from the server at 390 x 844', await consoleOpen(page, o.up.workspace));
+    const change = 'const i = ws.investors.find((x) => x.payment && x.payment.bank); i.payment.bank.account = arg;';
+    await consoleChange(page, change, ACCOUNT_NEW);
+    const asked = await until(page, () => {
+      const d = document.getElementById('dlg');
+      return !!(d && d.open && /Enter your password again/.test(d.innerText) && d.querySelector('input[type=password]'));
+    }, null, 8000);
+    check('the password dialog appears', asked);
+    const fit = await page.evaluate(() => {
+      const d = document.getElementById('dlg');
+      const r = d.getBoundingClientRect();
+      const st = getComputedStyle(d);
+      const buttons = Array.from(d.querySelectorAll('button')).map((b) => b.innerText.trim());
+      return { top: r.top, bottom: r.bottom, h: innerHeight, w: r.width, vw: innerWidth, overflow: st.overflowY, scroll: d.scrollHeight > d.clientHeight, buttons };
+    });
+    const scrolls = fit.overflow === 'auto' || fit.overflow === 'scroll';
+    check('at 390 x 844 it fits the screen or scrolls, with Continue and Cancel', (fit.top >= 0 && fit.bottom <= fit.h + 1 && fit.w <= fit.vw) || scrolls ? fit.buttons.includes('Continue') && fit.buttons.includes('Cancel') : false, fit);
+    if (asked) await page.click('#dlg button:has-text("Cancel")');
+    const restored = await until(page, (acc) => window.CVPortal.state.ws.investors.some((x) => x.payment && x.payment.bank && x.payment.bank.account === acc), ACCOUNT, 8000);
+    const after = srv.opened(o.up.workspace);
+    check('Cancel leaves the stored account and the screen as they were', restored && after.ws.investors.some((x) => x.payment && x.payment.bank.account === ACCOUNT) && after.version === seeded.version, { restored, version: after.version });
+    await consoleChange(page, change, ACCOUNT_NEW);
+    const again = await until(page, () => {
+      const d = document.getElementById('dlg');
+      return !!(d && d.open && d.querySelector('input[type=password]'));
+    }, null, 8000);
+    if (again) {
+      await page.fill('#dlg input[type=password]', admin.password);
+      await page.click('#dlg button:has-text("Continue")');
+    }
+    const saved = await stored(srv, o.up.workspace, (ws) => ws.investors.some((x) => x.payment && x.payment.bank && x.payment.bank.account === ACCOUNT_NEW));
+    check('the right password saves the change', again && !!saved && saved.ws.investors.some((x) => x.payment && x.payment.bank.account === ACCOUNT_NEW));
+    check('no page error', !B.errors.length, B.errors.slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+async function minimizationPart({ check, S }) {
+  if (!process.env.SIGN_OUT) process.env.SIGN_OUT = path.join(Lib.OUT, 'p4');
+  const P4 = require(path.join(ROOT, '.planning/phases/04-signing-inside-onboarding/checks/lib.js'));
+  const srv = await servedPortal();
+  let A = null;
+  let B = null;
+  try {
+    const o = await ownerConsole(S, srv, { acceptDownloads: true });
+    A = o.A;
+    const cp = A.page;
+    check('the console opens from the server', o.open);
+    await seedFirm(cp);
+    // The raising offering with its agreement and fields (as phase 6's setupPortal makes it), in the firm's own workspace.
+    const offName = await cp.evaluate(() => {
+      const ws = window.CVPortal.state.ws;
+      return (ws.offerings.find((x) => x.status === 'Raising') || ws.offerings[0]).name;
+    });
+    const b64 = await P4.agreementPdf(A.context, offName);
+    const off = await cp.evaluate(
+      async ({ b64, fields }) => {
+        const NS = window.CVPortal;
+        const ws = NS.state.ws;
+        let of = ws.offerings.find((x) => x.status === 'Raising');
+        if (!of) {
+          of = ws.offerings[0];
+          of.status = 'Raising';
+        }
+        of.structure = Object.assign({}, of.structure, { exemption: 'Rule 506(b)' });
+        of.minimum = 50000;
+        NS.integrations.ensure(ws).configured = true;
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        await NS.ops.files.put('tpl-doc-test', new Blob([u8], { type: 'application/pdf' }));
+        const size = { w: 612, h: 792 };
+        ws.esignTemplates = (ws.esignTemplates || []).filter((t) => t.offeringId !== of.id);
+        ws.esignTemplates.push({ id: 'tpl-sub-test', title: 'Subscription Agreement', fileName: 'Subscription_Agreement.pdf', docId: 'tpl-doc-test', pages: 3, pageSizes: [size, size, size], sha256: NS.audit.sha256(u8), roles: ['Investor', 'Sponsor'], message: 'Please sign your subscription agreement.', subscription: true, offeringId: of.id, createdAt: new Date().toISOString(), fields });
+        NS.app.save(true);
+        return { offeringId: of.id, ready: NS.esign.templateReady(ws, of.id), serverOn: NS.invitations.serverOn(ws) };
+      },
+      { b64, fields: P4.TEMPLATE_FIELDS }
+    );
+    check('the offering’s agreement is ready and the console sends invitations to its own server', off.ready && off.serverOn, off);
+    const who = { first: 'Dana', last: 'Whitfield', email: 'dana.whitfield@investor.example' };
+    const inv = await Lib.inviteFromConsole(cp, { first: who.first, last: who.last, email: who.email, offeringId: off.offeringId });
+    check('the invitation is held by the server (no local token)', /^ivt_/.test(inv.serverId) && inv.token === '' && inv.link.indexOf(srv.base) === 0, { serverId: inv.serverId, token: !!inv.token, link: inv.link.slice(0, srv.base.length) === srv.base });
+
+    // The investor's device: no cookie, the invitation link as emailed.
+    B = await srv.open(S, '', {});
+    const ip = B.page;
+    await ip.goto(inv.link);
+    const w = await Lib.walk(ip, { acc: 'no', exp: 'Six years of private fund commitments', edu: 'Architect', rep: 'no', amount: 60000, tin: SSN, name: 'Dana Whitfield' });
+    check('the investor reaches the agreement with no field error', w.reached && w.errors.length === 0, { seen: w.seen.slice(-4), errors: w.errors });
+    await Lib.finishAgreement(ip);
+    let row = null;
+    for (let i = 0; i < 100 && !(row && row.status === 'completed' && row.hasSubmission); i++) {
+      const r = await srv.call('GET', '/v1/invitations?workspace=' + encodeURIComponent(o.up.workspace), { cookie: o.cookie });
+      const list = Array.isArray(r.body) ? r.body : (r.body && r.body.invitations) || [];
+      row = list.find((x) => x.id === inv.serverId) || null;
+      if (!(row && row.status === 'completed' && row.hasSubmission)) await new Promise((ok) => setTimeout(ok, 300));
+    }
+    check('the server holds the completed onboarding', !!row && row.status === 'completed', row && row.status);
+    await Lib.importFromConsole(cp, inv.id);
+    const imported = await stored(srv, o.up.workspace, (ws) => (ws.invitations || []).some((x) => x.id === inv.id && x.importedAt), 10000);
+    check('the console imported it and the server stored the import', !!imported && imported.ws.invitations.some((x) => x.id === inv.id && x.importedAt));
+    const text = JSON.stringify(srv.opened(o.up.workspace).ws);
+    const full = (t) => t.includes('000123456') || t.includes(SSN);
+    check('the stored workspace (opened) holds no full taxpayer number', !full(text));
+    const devices = [await everyStorage(cp), await everyStorage(ip)];
+    check('no storage area of either device holds a full taxpayer number', !devices.some(full), devices.map((d) => full(d)));
+    check('no page error', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5));
+  } finally {
+    if (A) await A.context.close().catch(() => {});
+    if (B) await B.context.close().catch(() => {});
+    await srv.close();
+  }
+}
+
+Lib.runParts({ 'load-save': loadSave, files: filesPart, refused: refusedPart, conflict: conflictPart, fresh: freshPart, minimization: minimizationPart }, { name: 'WORKSPACE SERVER', unit: 'parts', flag: '--part', browser: true });
