@@ -935,7 +935,10 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     portal_access: { audience: 'investor', label: 'Portal sign-in invitation', variants: ['access'], sample: accessSample },
     filing_order: { audience: 'staff', label: 'Filing order', variants: ['placed', 'changed'], sample: filingSample },
     // Plan 14-13: messaging and the data room.
-    message_notice: { audience: 'investor', label: 'New message', variants: ['portal'], sample: messageNoticeSample }
+    message_notice: { audience: 'investor', label: 'New message', variants: ['portal'], sample: messageNoticeSample },
+    message_received: { audience: 'sponsor', label: 'Message received', variants: ['investor', 'prospect'], sample: messageReceivedSample },
+    room_invite: { audience: 'investor', label: 'Data room invitation', variants: ['personal', 'open'], sample: roomInviteSample },
+    room_activity: { audience: 'sponsor', label: 'Data room activity', variants: ['nda', 'interest'], sample: roomActivitySample }
   };
   /** The variant a kind with named variants renders: the data's own, else the kind's first. */
   const variantOf = (kind, d) => (KINDS[kind].variants.indexOf(d.variant) >= 0 ? d.variant : KINDS[kind].variants[0]);
@@ -948,6 +951,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
    */
   function isCommercial(kind, variant, d) {
     if (kind === 'notice') return variant === 'offeringNews';
+    if (kind === 'room_invite') return true;
     if (kind !== 'invitation' && kind !== 'invitation_resent') return false;
     if (variant === 'subscribe') return true;
     return variant === 'new' && !!(d.offering && d.offering.name) && !(Number(d.invitation && d.invitation.cents) > 0);
@@ -980,6 +984,9 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     else if (kind === 'security_notice') out = securityNotice(firm, d, variant);
     else if (kind === 'portal_access') out = portalAccess(firm, d);
     else if (kind === 'message_notice') out = messageNotice(firm, d);
+    else if (kind === 'message_received') out = messageReceived(firm, d, variant);
+    else if (kind === 'room_invite') out = roomInvite(firm, d, variant);
+    else if (kind === 'room_activity') out = roomActivity(firm, d, variant);
     else out = filingOrder(d, variant);
     const headers = stopUrl ? { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {};
     // A possibly commercial message may not go without the firm's postal address: the caller refuses it (13-04, 13-05).
