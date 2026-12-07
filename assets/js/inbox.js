@@ -274,6 +274,7 @@
       correctionOf,
       readAt: '',
       notice: null,
+      serverId: String(o.serverId || ''),
       prev,
       hash: ''
     };
@@ -334,7 +335,7 @@
     const orig = ensure(ws).messages.find((m) => m.id === messageId);
     if (!orig) throw fail('This message does not exist.');
     const x = o || {};
-    return send(ws, { threadId: orig.threadId, from: 'firm', author: x.author, body: x.body, attachments: x.attachments, at: x.at, correctionOf: messageId });
+    return send(ws, { threadId: orig.threadId, from: 'firm', author: x.author, body: x.body, attachments: x.attachments, at: x.at, correctionOf: messageId, serverId: x.serverId });
   }
   /**
    * One message per recipient's thread with one broadcastId (the audience object of the Documents and Notices pages).
@@ -354,7 +355,8 @@
     const at = String(x.at || nowIso());
     const messages = to.map((inv) => {
       const t = threadFor(ws, { kind: 'investor', id: inv.id }, off, at);
-      const m = { id: '', seq: 0, threadId: t.id, from: 'firm', author: c.author, at, body: c.body, attachments: c.attachments.map((a) => Object.assign({}, a)), broadcastId, correctionOf: '', readAt: '', notice: null, prev: '', hash: '' };
+      const sid = x.serverIds && typeof x.serverIds === 'object' ? String(x.serverIds[inv.id] || '') : '';
+      const m = { id: '', seq: 0, threadId: t.id, from: 'firm', author: c.author, at, body: c.body, attachments: c.attachments.map((a) => Object.assign({}, a)), broadcastId, correctionOf: '', readAt: '', notice: null, serverId: sid, prev: '', hash: '' };
       return append(ws, m);
     });
     NS.audit.log(ws, { action: 'Broadcast sent', fund: off, record: broadcastId, actor: c.author, at, detail: `${messages.length} investors; ${c.attachments.length} attachment(s)` });
@@ -367,7 +369,8 @@
   }
 
   /* ---------- email notices (C-06): at most one per unread thread per hour ---------- */
-  const NOTICE = ['simulated', 'sent', 'outbox', 'held', 'failed', 'suppressed', 'off'];
+  // The server's statuses too (plan 14-09): coalesced (one already waiting), none (no address or no mailer), unknown.
+  const NOTICE = ['simulated', 'sent', 'outbox', 'held', 'failed', 'suppressed', 'off', 'coalesced', 'none', 'unknown'];
   const HOUR = 3600000;
   /** True unless an earlier message of the same thread and side got a notice, is unread, and is under an hour older. */
   function noticeDue(ws, message, at) {
@@ -383,6 +386,55 @@
     if (NOTICE.indexOf(status) < 0) throw fail('This notice status is not known.');
     m.notice = { status, at: String((o && o.at) || nowIso()) };
     return m;
+  }
+
+  /* ---------- the server's updates (plan 14-09, MS-07) ---------- */
+  /**
+   * Items of GET /v1/inbox/updates merged into the workspace: a party message whose serverId is new is appended through
+   * send (the thread for its party and offering, its attachments' name, kind, size and SHA-256 only); a read sets readAt
+   * on the firm message with that serverId once; a notice sets that message's notice status. Chained fields are never
+   * changed and an item seen before changes nothing. ws.inbox.sync.order keeps the last order merged.
+   */
+  function merge(ws, items) {
+    const b = ensure(ws);
+    if (!b.sync || typeof b.sync !== 'object') b.sync = { order: 0 };
+    const out = { added: 0, read: 0, notices: 0 };
+    const bySid = (sid) => (sid ? b.messages.find((m) => m.serverId === sid) || null : null);
+    (Array.isArray(items) ? items : []).forEach((it) => {
+      if (!it || typeof it !== 'object') return;
+      if (typeof it.order === 'number' && it.order > b.sync.order) b.sync.order = it.order;
+      if (it.type === 'message') {
+        if (it.from !== 'party' || !it.id || bySid(it.id)) return;
+        let t;
+        try {
+          t = threadFor(ws, it.party, it.offeringId || '', it.at);
+        } catch (e) {
+          return;
+        }
+        if (it.threadId && !t.serverId) t.serverId = String(it.threadId);
+        const attachments = (it.attachments || []).map((a) => ({ id: String(a.id || ''), name: String(a.name || ''), type: String(a.kind || a.type || ''), size: Number(a.size) || 0, sha256: String(a.sha256 || '') }));
+        try {
+          send(ws, { threadId: t.id, from: 'party', author: it.author, body: it.body, at: it.at, attachments, anyway: true, serverId: it.id });
+          out.added++;
+        } catch (e) {
+          /* a message the record's rules refuse is not merged */
+        }
+        return;
+      }
+      const m = bySid(it.messageId);
+      if (!m || m.from !== 'firm') return;
+      if (it.type === 'read') {
+        if (m.readAt) return;
+        m.readAt = String(it.at || nowIso());
+        out.read++;
+      } else if (it.type === 'notice') {
+        const status = NOTICE.indexOf(it.status) >= 0 ? it.status : 'unknown';
+        if (m.notice && m.notice.status === status) return;
+        m.notice = { status, at: String(it.at || nowIso()) };
+        out.notices++;
+      }
+    });
+    return out;
   }
 
   /* ---------- the chain ---------- */
@@ -617,6 +669,8 @@
     unread,
     noticeDue,
     setNotice,
+    NOTICE,
+    merge,
     verify,
     exportRecord,
     PARTS,
