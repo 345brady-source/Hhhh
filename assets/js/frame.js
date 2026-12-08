@@ -188,8 +188,8 @@
     const support = [s.team, s.phone, s.email, s.hours].filter(Boolean);
     const links = footLinks(k);
     return `<footer class="pt-foot ip-foot"><div class="ip-foot-in">
-      ${support.length ? `<ul class="ip-foot-row ip-foot-support">${support.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${links.length ? `<ul class="ip-foot-row ip-foot-links">${links.map((l) => `<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
+      ${support.length ? `<div class="pt-foot-row ip-foot-row ip-foot-support">${support.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      ${links.length ? `<div class="ip-foot-row ip-foot-links">${links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</div>` : ''}
       ${t.disclaimer ? `<p class="ip-foot-disc">${esc(t.disclaimer)}</p>` : ''}
       <p class="pt-foot-legal ip-foot-legal">© ${new Date().getFullYear()} ${esc(t.legalName)} · <a href="#security">Security</a></p>
     </div></footer>`;

@@ -241,7 +241,7 @@ body.edition-diy.btn-outlined:not(.mode-console) .btn-primary:hover, body.editio
 /* ---------- Footer: Columns or Single line ---------- */
 body.edition-diy .ip-foot { margin-top: var(--space-16); border-top: 1px solid var(--ip-rule); background: var(--ip-paper); color: var(--ip-ink-2); font-size: var(--type-s); }
 body.edition-diy .ip-foot-in { max-width: var(--container); margin-inline: auto; padding: var(--space-8) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--space-12) max(var(--gutter), env(safe-area-inset-left, 0px)); display: grid; gap: var(--space-3); }
-body.edition-diy .ip-foot-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; padding: 0; list-style: none; }
+body.edition-diy .ip-foot-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); margin: 0; padding: 0; color: inherit; font-size: inherit; }
 body.edition-diy .ip-foot-disc { max-width: 72ch; margin: 0; }
 body.edition-diy .ip-foot-legal { margin: 0; color: var(--ip-muted); }
 body.edition-diy .ip-foot a { color: var(--ip-ink-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; transition: color var(--dur-micro) ease-out; }
