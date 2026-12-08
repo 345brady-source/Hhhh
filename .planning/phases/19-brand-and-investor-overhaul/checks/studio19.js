@@ -34,7 +34,7 @@
 //   pages    1280 and the iPhone profile: the Pages section lists §8's nine entries in order; Investor home page, Investor
 //            onboarding and Support and disclosures hold today's fields with today's words; a change to Team name and to
 //            "Require consent to electronic delivery" goes to the draft and, after Publish, to the tenant
-//   NODE_PATH=$(npm root -g) node studio19.js [--only layout,draft,theme,footer,showson,guard,pages]
+//   NODE_PATH=$(npm root -g) node studio19.js [--only layout,draft,theme,footer,showson,guard,pages] [--plant discard-word]
 // The last line is "STUDIO19: PASS (parts run: N)" or "STUDIO19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const fs = require('fs');
@@ -74,8 +74,18 @@ async function openAs(fr, role) {
   await fr.evaluate(() => (location.hash = 'console-brand'));
   await fr.waitForTimeout(400);
 }
+// --plant discard-word: studio.js is served with one word of the Discard dialog changed ("Keep editing" -> "Keep going");
+// part draft must then FAIL (the proof that it checks the dialog's words, as the DIALOGS row relies on)
+const PLANT = process.argv.indexOf('--plant') >= 0 ? process.argv[process.argv.indexOf('--plant') + 1] : '';
 async function studio(S, size) {
-  const { A, fr } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+  let { A, fr } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+  if (PLANT === 'discard-word') {
+    const src = fs.readFileSync(path.join(X.ROOT, 'assets/js/studio.js'), 'utf8');
+    if (src.split('>Keep editing<').length !== 2) throw new Error('plant discard-word: "Keep editing" is not in studio.js once');
+    await A.context.route((u) => /\/assets\/js\/studio\.js$/.test(u.pathname), (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: src.replace('>Keep editing<', '>Keep going<') }));
+    fr = await A.reload();
+    console.log('NOTE plant discard-word: studio.js served with "Keep going" for "Keep editing"');
+  }
   await openAs(fr, 'owner');
   await fr.waitForSelector('#view .st-tabs', { timeout: 8000 }).catch(() => {});
   return { A, fr };
