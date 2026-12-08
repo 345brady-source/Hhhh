@@ -48,6 +48,27 @@ files: [assets/css/layout-cinematic.css, assets/js/layout-cinematic.js, .plannin
    - The L6 lint rejects `:is(a, b)` lists, because it splits selectors on commas. They are written out as plain selectors.
 7. **The RED run was repeated from a clean worktree** at 4ff8b4fa, because my first RED run overlapped my edits.
 
+## Round 3 (orchestrator, 12:55 UTC): Ashwell Ridge Home scrolled sideways on phones; final tree a3f757e5, from origin/wip/19-integ-w10 289d985e
+
+Failures first:
+- FRAME19: FAIL (parts run: 7) - phone-tabs, theme. 4 lines, none Cinematic: Private Office at 768 (two investment links 19px tall) and Quarterly density (rows 16px), both on 19-31's own failure list. The 10 Cinematic lines (416px on 390, 406 on 375) are gone.
+- The orchestrator's `--only ...,keyboard` is not a part on w10 (`unknown only name: keyboard`). The header keyboard order lives in 'screens', which was run.
+- My own check changed: the measure for a no-photo chapter. The old proxy (under 60% of the viewport) failed only because the two-column phone figures make Ashwell Ridge's chapters taller (417 to 434px on a 664px iPhone viewport). The check now measures the void directly (no min-height, at most 2px beyond the chapter's own content), which is stricter about voids. Measured voids: 0, 0, 0px.
+
+Cause and fix:
+- Cause: the chapter figures ($107,403.67, $251,091.66) were wider than their 106px phone columns. The text spilled out and widened body.scrollWidth to 416px, while html clipped it.
+- Fix: every figure (chapter figures, Home `.kpis`, other pages' `.figs`) now sizes to its column in container units, capped at the design size (`min(var(--cin-fig), var(--cin-fit-fig))`; tokens 16cqi and 15cqi). On phones the chapter figures sit in two columns, and Time to exit spans the full width.
+- Also fixed: my `.ip :focus-visible` accent ring had overridden the header's own focus colour on Ask me anything (LAYOUTS19 screens, investments and investment at 1280). The header now keeps `--ip-h-focus`.
+
+Lines (a3f757e5):
+```
+FRAME19: FAIL (parts run: 7) - phone-tabs, theme                  (not Cinematic: office 768, quarterly density)
+LAYOUTS19: PASS (parts run: 5)                                    (own, photos, facts, honours, contrast; w10 holds 498b480e)
+LAYOUTS19: PASS (parts run: 1)                                    (screens: home, investments, investment)
+SAME SCREENS: PASS (parts run: 2)                                 (P19_LAYOUT=cinematic, investor-desktop, investor-phone)
+LAYOUT CINEMATIC: PASS (parts run: 2)                             (home, nophoto)
+```
+
 ## Round 2 (orchestrator, 10:34 and 10:41 UTC): SLOPLINT19 fixes; final tree 519c6ad3
 
 Failures first:
