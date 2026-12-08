@@ -102,6 +102,23 @@
     const base = String(page || '').split(':')[0];
     return isObj(b) && b.type === 'fixed' && RELEASED[base] && RELEASED[base][b.area] ? RELEASED[base][b.area] : null;
   };
+  // 19-48: the fixed areas' variants released for Home and one investment (19-UI-SPEC §11.1 words); other pages' stay held
+  const FIXED_PAGES = ['home', 'investment'];
+  const FIXED_VARIANT = {
+    'account-notices': { beside: 'Side by side', stacked: 'Stacked' },
+    portfolio: { 'with-ladder': 'With the ladder', 'without-ladder': 'Without the ladder' },
+    investments: { rows: 'Rows', plates: 'Plates', cards: 'Cards' },
+    'latest-updates': { beside: 'Side by side', stacked: 'Stacked' },
+    'recent-documents': { beside: 'Side by side', stacked: 'Stacked' },
+    heading: { 'gallery-above': 'Gallery above the figures', 'gallery-below': 'Gallery below the figures' }
+  };
+  /** The variants a fixed block of page may take here ([]: none released). */
+  function fixedValues(b, page) {
+    const base = String(page || '').split(':')[0];
+    if (!PS() || FIXED_PAGES.indexOf(base) < 0 || !FIXED_VARIANT[b.area]) return [];
+    const list = (PS().FIXED_VARIANTS[base] || {})[b.area];
+    return Array.isArray(list) ? list : [];
+  }
   const BG = { none: 'None', color: 'Color', picture: 'Picture', tint: 'Tint' };
   const ROLE = { paper: 'Paper', plate: 'Plate', rail: 'Rail', tint: 'Tint', band: 'Band', brand: 'Brand' };
   const SPACING = { compact: 'Compact', standard: 'Standard', generous: 'Generous' };
@@ -270,9 +287,13 @@
   }
   function render(block, ctx) {
     const b = isObj(block) ? block : null;
-    const rel = releasedOf(b, ctx && ctx.page);
-    if (rel) return seg(b, 'variant', SAY.layout, rel.words, rel.values, typeof b.variant === 'string' ? b.variant : rel.unset);
-    if (!b || b.type === 'fixed' || !PS() || !PS().BLOCKS[b.type]) return '';
+    if (b && b.type === 'fixed') {
+      const rel = releasedOf(b, ctx && ctx.page);
+      if (rel) return `<div class="ps" data-block="${esc(b.id)}" data-attention="false">${seg(b, 'variant', SAY.layout, rel.words, rel.values, typeof b.variant === 'string' ? b.variant : rel.unset)}</div>`;
+      const vals = fixedValues(b, ctx && ctx.page);
+      return vals.length ? `<div class="ps" data-block="${esc(b.id)}" data-attention="false">${seg(b, 'variant', SAY.layout, FIXED_VARIANT[b.area], vals, b.variant || '')}</div>` : '';
+    }
+    if (!b || !PS() || !PS().BLOCKS[b.type]) return '';
     const spec = PS().BLOCKS[b.type];
     const show = isObj(b.show) ? b.show : { phone: true, desktop: true };
     const p = uid('ph');
@@ -304,6 +325,12 @@
       return nb;
     }
     const b = clone(block);
+    if (isObj(b) && b.type === 'fixed') {
+      // a fixed area takes only its layout variant, one of the released values
+      if (field !== 'variant' || fixedValues(b, page).indexOf(String(value)) < 0) return block;
+      b.variant = String(value);
+      return b;
+    }
     if (!isObj(b) || !PS() || !PS().BLOCKS[b.type]) return block;
     const spec = PS().BLOCKS[b.type];
     const S = PS().SETTINGS;
