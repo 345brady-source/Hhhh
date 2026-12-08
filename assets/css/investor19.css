@@ -51,6 +51,8 @@ body.edition-diy.look-a:not(.mode-console), body.edition-diy.look-b:not(.mode-co
   --fg: var(--ip-ink); --fg-2: var(--ip-ink-2); --fg-3: var(--ip-muted); --line: var(--ip-rule); --line-2: var(--ip-rule);
   --color-paper: var(--ip-paper); --color-panel: var(--ip-plate); --color-ink: var(--ip-ink); --color-ink-2: var(--ip-ink-2); --color-ink-3: var(--ip-muted);
   --color-rule: var(--ip-rule); --color-edge: var(--ip-edge);
+  /* no Ysabeau SC small-capital labels on the self-serve investor side (§3, Hallmark gate 67): labels take the body face */
+  --font-label: var(--font-body);
   background: var(--ip-paper); color: var(--ip-ink);
 }
 /* Density (§4): list-row and plate padding step along the scale; section gaps and targets unchanged. */

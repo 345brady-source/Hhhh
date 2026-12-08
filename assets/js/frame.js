@@ -141,6 +141,7 @@
     const logo = `<a class="ip-logo" href="#overview" aria-label="${name}"><span class="ip-lock-full">${NS.brand.lockup(t, { dark })}</span><span class="ip-lock-compact">${NS.brand.lockup(t, { dark, compact: true })}</span></a>`;
     const who = `<div class="ip-who">${inv ? `<span class="ip-who-id"><span class="ip-who-name">${esc(me)}</span>${inv.title && inv.title !== me ? `<span class="ip-who-acct">${esc(inv.title)}</span>` : ''}</span>` : ''}<a class="ip-out" href="#sign-in">Sign out</a></div>`;
     const nav = `<div class="ip-tabs"><nav class="pt-nav ip-nav" id="pt-nav" aria-label="${esc(t.portalName)}">${items.map((x) => tab(x, active)).join('')}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav></div>`;
+    // .pt kept on the root: BRAND MARKS and FOUNDATION LOOK find the investor page by it.
     // The rail is not a top header, so it does not carry pt-head (esign.js keeps its signing bar under a sticky .pt-head).
     const head = `<header class="ip-head${k.header === 'rail' ? '' : ' pt-head'}"><div class="ip-bar" aria-hidden="true"></div>${logo}${ask()}${k.phoneNav === 'menu' ? menuButton(open, 'ip-menu') : ''}${nav}${who}</header>`;
     let bar = '';
@@ -148,7 +149,7 @@
       const four = items.slice(0, 4);
       bar = `<nav class="ip-tabbar" aria-label="${esc(t.portalName)}">${four.map((x) => `<a href="#${esc(x.route)}"${active === x.route ? ' aria-current="page"' : ''}>${icon(GLYPH[x.route] || 'file')}<span>${esc(x.label)}</span></a>`).join('')}${menuButton(open, 'ip-tabbar-menu')}</nav>`;
     }
-    return `<div class="ip ip-hc-${k.nav}${open ? ' nav-open' : ''}${dark ? ' ip-lock-dark' : ''}">
+    return `<div class="ip pt ip-hc-${k.nav}${open ? ' nav-open' : ''}${dark ? ' ip-lock-dark' : ''}">
       ${head}
       <div class="ip-body">
         <main class="ip-main pt-main${banner ? ' pt-main-banner' : ''}" id="main" tabindex="-1">${banner}<div class="pt-wrap ip-wrap">${inner}</div></main>
