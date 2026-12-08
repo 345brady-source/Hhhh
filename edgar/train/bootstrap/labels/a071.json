@@ -1,7 +1,7 @@
 {
  "id": "a071",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:00Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -25,18 +25,18 @@
   "2": "text",
   "3": "text"
  },
- "run": "out-18/set-a/a071/result.json",
+ "run": "out-33/set-a/a071/result.json",
  "candidates": "f7d3fdbc55c9cfb7-f01586d5.json",
  "counts": {
   "fields": 52,
   "counted_candidates": 51,
   "pairs": 50,
-  "auto": 46,
+  "auto": 48,
   "reader_only": 2,
   "measure_only": 1,
-  "kind_clash": 4,
+  "kind_clash": 2,
   "person": 6,
-  "items": 13
+  "items": 11
  },
  "places": [
   {
@@ -72,7 +72,7 @@
    "owner": "investor",
    "label": "Total Contribution",
    "printed_label": "(2) Total Contribution ($0.20/Share) $",
-   "must": true,
+   "must": false,
    "x0": 403.6,
    "y0": 549.3,
    "x1": 462.3,
@@ -84,7 +84,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Total Contribution"
    },
@@ -99,7 +99,7 @@
    "owner": "investor",
    "label": "Date of Investor's check",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 397.7,
    "y0": 571.8,
    "x1": 462.3,
@@ -111,7 +111,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date of Investor's check"
    },
@@ -126,7 +126,7 @@
    "owner": "investor",
    "label": "Registered owner",
    "printed_label": "(3) Registered owner",
-   "must": true,
+   "must": false,
    "x0": 297.9,
    "y0": 605.5,
    "x1": 468.1,
@@ -138,7 +138,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Registered owner"
    },
@@ -153,7 +153,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "(4) Mailing address",
-   "must": true,
+   "must": false,
    "x0": 297.9,
    "y0": 650.5,
    "x1": 468.1,
@@ -165,7 +165,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -180,7 +180,7 @@
    "owner": "investor",
    "label": "City, state and ZIP",
    "printed_label": "City, State & zip",
-   "must": true,
+   "must": false,
    "x0": 303.8,
    "y0": 673.0,
    "x1": 474.0,
@@ -192,7 +192,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City, state and ZIP"
    },
@@ -207,7 +207,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "(6) Birth Date",
-   "must": true,
+   "must": false,
    "x0": 292.0,
    "y0": 729.3,
    "x1": 409.4,
@@ -219,7 +219,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
@@ -232,9 +232,63 @@
    "page": 2,
    "kind": "blank",
    "owner": "investor",
+   "label": "Yes",
+   "printed_label": "(7) Employee or Affiliate: Yes",
+   "must": false,
+   "x0": 368.3,
+   "y0": 33.3,
+   "x1": 403.6,
+   "y1": 48.8,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "Yes"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p02-001",
+   "block": "B03"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "No",
+   "printed_label": "No",
+   "must": false,
+   "x0": 444.7,
+   "y0": 33.3,
+   "x1": 479.9,
+   "y1": 48.8,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "No"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p02-002",
+   "block": "B03"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "(8) Social Security: #",
-   "must": true,
+   "must": false,
    "x0": 309.6,
    "y0": 55.8,
    "x1": 344.9,
@@ -246,13 +300,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
    "cand": "underscore",
    "what": "tax number",
-   "id": "p02-001",
+   "id": "p02-003",
    "block": "B03"
   },
   {
@@ -261,7 +315,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "/",
-   "must": true,
+   "must": false,
    "x0": 350.7,
    "y0": 55.8,
    "x1": 386.0,
@@ -273,13 +327,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-002",
+   "id": "p02-004",
    "block": "B03"
   },
   {
@@ -288,7 +342,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "/ /",
-   "must": true,
+   "must": false,
    "x0": 391.8,
    "y0": 55.8,
    "x1": 427.0,
@@ -300,13 +354,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-003",
+   "id": "p02-005",
    "block": "B03"
   },
   {
@@ -332,7 +386,7 @@
     "label": "U.S. Citizen"
    },
    "cand": "tick",
-   "id": "p02-004",
+   "id": "p02-006",
    "block": "B03"
   },
   {
@@ -358,13 +412,13 @@
     "label": "Other"
    },
    "cand": "tick",
-   "id": "p02-005",
+   "id": "p02-007",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "#",
    "printed_label": "#",
    "must": false,
@@ -376,7 +430,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -385,7 +439,7 @@
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-006",
+   "id": "p02-008",
    "block": "B03"
   },
   {
@@ -394,7 +448,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "/",
-   "must": true,
+   "must": false,
    "x0": 250.9,
    "y0": 112.0,
    "x1": 286.2,
@@ -406,13 +460,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-007",
+   "id": "p02-009",
    "block": "B03"
   },
   {
@@ -421,7 +475,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "/ /",
-   "must": true,
+   "must": false,
    "x0": 292.0,
    "y0": 112.0,
    "x1": 327.3,
@@ -433,19 +487,19 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-008",
+   "id": "p02-010",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "U.S. Citizen",
    "printed_label": "U.S. Citizen",
    "must": false,
@@ -457,7 +511,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -465,7 +519,7 @@
     "label": "U.S. Citizen"
    },
    "cand": "tick",
-   "id": "p02-009",
+   "id": "p02-011",
    "block": "B03"
   },
   {
@@ -491,13 +545,13 @@
     "label": "Other"
    },
    "cand": "tick",
-   "id": "p02-010",
+   "id": "p02-012",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Taxpayer ID #",
    "printed_label": "Taxpayer ID #",
    "must": false,
@@ -509,7 +563,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -518,34 +572,7 @@
    },
    "cand": "underscore",
    "what": "tax number",
-   "id": "p02-011",
-   "block": "B03"
-  },
-  {
-   "page": 2,
-   "kind": "blank",
-   "owner": "co-investor",
-   "label": "Text",
-   "printed_label": "/",
-   "must": false,
-   "x0": 321.4,
-   "y0": 168.3,
-   "x1": 356.6,
-   "y1": 183.8,
-   "printed_as": "measure candidate: underscore",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "co-investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "Text"
-   },
-   "cand": "underscore",
-   "what": "text",
-   "id": "p02-012",
+   "id": "p02-013",
    "block": "B03"
   },
   {
@@ -554,7 +581,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "/ /",
-   "must": true,
+   "must": false,
    "x0": 362.5,
    "y0": 168.3,
    "x1": 397.7,
@@ -566,19 +593,19 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-013",
+   "id": "p02-014",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "U.S. Citizen",
    "printed_label": "U.S. Citizen",
    "must": false,
@@ -590,7 +617,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -598,7 +625,7 @@
     "label": "U.S. Citizen"
    },
    "cand": "tick",
-   "id": "p02-014",
+   "id": "p02-015",
    "block": "B03"
   },
   {
@@ -624,13 +651,13 @@
     "label": "Other"
    },
    "cand": "tick",
-   "id": "p02-015",
+   "id": "p02-016",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Text",
    "printed_label": "(9) Telephone (H) ( )",
    "must": false,
@@ -642,7 +669,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -651,13 +678,13 @@
    },
    "cand": "underscore",
    "what": "phone",
-   "id": "p02-016",
+   "id": "p02-017",
    "block": "B03"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Individual Ownership",
    "printed_label": "",
    "must": false,
@@ -669,7 +696,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -677,7 +704,7 @@
     "label": "Individual Ownership"
    },
    "cand": "tick",
-   "id": "p02-017",
+   "id": "p02-018",
    "block": "B04"
   },
   {
@@ -703,13 +730,13 @@
     "label": "IRA or Keogh"
    },
    "cand": "tick",
-   "id": "p02-018",
+   "id": "p02-019",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Joint Tenants with Rights of Survivorship",
    "printed_label": "",
    "must": false,
@@ -721,7 +748,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -729,13 +756,13 @@
     "label": "Joint Tenants with Rights of Survivorship"
    },
    "cand": "tick",
-   "id": "p02-019",
+   "id": "p02-020",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Trust/Date Trust Established",
    "printed_label": "[ ] Trust/Date Trust Established",
    "must": false,
@@ -747,7 +774,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -756,13 +783,13 @@
    },
    "cand": "underscore",
    "what": "date",
-   "id": "p02-020",
+   "id": "p02-021",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Trust/Date Trust Established",
    "printed_label": "",
    "must": false,
@@ -774,7 +801,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -782,13 +809,13 @@
     "label": "Trust/Date Trust Established"
    },
    "cand": "tick",
-   "id": "p02-021",
+   "id": "p02-022",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Pension/Trust",
    "printed_label": "",
    "must": false,
@@ -800,7 +827,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -808,13 +835,13 @@
     "label": "Pension/Trust"
    },
    "cand": "tick",
-   "id": "p02-022",
+   "id": "p02-023",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Tenants in Common",
    "printed_label": "",
    "must": false,
@@ -826,7 +853,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -834,7 +861,7 @@
     "label": "Tenants in Common"
    },
    "cand": "tick",
-   "id": "p02-023",
+   "id": "p02-024",
    "block": "B04"
   },
   {
@@ -860,13 +887,13 @@
     "label": "Tenants by the"
    },
    "cand": "tick",
-   "id": "p02-024",
+   "id": "p02-025",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Corporate Ownership",
    "printed_label": "",
    "must": false,
@@ -878,7 +905,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -886,7 +913,7 @@
     "label": "Corporate Ownership"
    },
    "cand": "tick",
-   "id": "p02-025",
+   "id": "p02-026",
    "block": "B04"
   },
   {
@@ -912,13 +939,13 @@
     "label": "Partnership"
    },
    "cand": "tick",
-   "id": "p02-026",
+   "id": "p02-027",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Other",
    "printed_label": "[ ] Other",
    "must": false,
@@ -930,7 +957,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -939,13 +966,13 @@
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-027",
+   "id": "p02-028",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "tickbox",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Other",
    "printed_label": "",
    "must": false,
@@ -957,7 +984,7 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -965,13 +992,13 @@
     "label": "Other"
    },
    "cand": "tick",
-   "id": "p02-028",
+   "id": "p02-029",
    "block": "B04"
   },
   {
    "page": 2,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Registered Owner",
    "printed_label": "Registered Owner",
    "must": false,
@@ -983,7 +1010,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -992,7 +1019,7 @@
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p02-029",
+   "id": "p02-030",
    "block": "B05"
   },
   {
@@ -1012,23 +1039,23 @@
     "kind": "name",
     "owner": "someone else",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": true,
     "label": "Print Name of Custodian or Trustee"
    },
    "cand": "underscore",
    "what": "name",
-   "id": "p02-030",
+   "id": "p02-031",
    "block": "B05"
   },
   {
    "page": 2,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Authorized Signature",
-   "must": true,
+   "must": false,
    "x0": 162.9,
    "y0": 573.3,
    "x1": 333.1,
@@ -1037,15 +1064,15 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
    "cand": "underscore",
-   "id": "p02-031",
+   "id": "p02-032",
    "block": "B05"
   },
   {
@@ -1054,7 +1081,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date",
-   "must": true,
+   "must": false,
    "x0": 69.0,
    "y0": 595.8,
    "x1": 192.2,
@@ -1066,21 +1093,21 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
    "cand": "underscore",
-   "id": "p02-032",
+   "id": "p02-033",
    "block": "B05"
   },
   {
    "page": 2,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Signature",
-   "must": true,
+   "must": false,
    "x0": 98.3,
    "y0": 618.3,
    "x1": 303.8,
@@ -1089,15 +1116,15 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
    "cand": "underscore",
-   "id": "p02-033",
+   "id": "p02-034",
    "block": "B05"
   },
   {
@@ -1106,7 +1133,7 @@
    "owner": "investor",
    "label": "Date Received",
    "printed_label": "Date Received",
-   "must": true,
+   "must": false,
    "x0": 121.8,
    "y0": 44.5,
    "x1": 403.6,
@@ -1118,7 +1145,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date Received"
    },
@@ -1131,9 +1158,36 @@
    "page": 3,
    "kind": "blank",
    "owner": "investor",
+   "label": "Date Accepted/Rejected",
+   "printed_label": "Date Accepted/Rejected",
+   "must": false,
+   "x0": 168.8,
+   "y0": 67.0,
+   "x1": 403.6,
+   "y1": 82.5,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Date Accepted/Rejected"
+   },
+   "cand": "underscore",
+   "what": "date",
+   "id": "p03-002",
+   "block": "B06"
+  },
+  {
+   "page": 3,
+   "kind": "blank",
+   "owner": "investor",
    "label": "Subscriber's Check Amount",
    "printed_label": "Subscriber's Check Amount",
-   "must": true,
+   "must": false,
    "x0": 192.2,
    "y0": 89.5,
    "x1": 327.2,
@@ -1145,13 +1199,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Subscriber's Check Amount"
    },
    "cand": "underscore",
    "what": "amount",
-   "id": "p03-002",
+   "id": "p03-003",
    "block": "B06"
   },
   {
@@ -1160,7 +1214,7 @@
    "owner": "investor",
    "label": "Check No",
    "printed_label": "Check No",
-   "must": true,
+   "must": false,
    "x0": 92.4,
    "y0": 112.0,
    "x1": 204.0,
@@ -1172,13 +1226,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Check No"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p03-003",
+   "id": "p03-004",
    "block": "B06"
   },
   {
@@ -1187,7 +1241,7 @@
    "owner": "investor",
    "label": "Date Check",
    "printed_label": "Date Check",
-   "must": true,
+   "must": false,
    "x0": 274.4,
    "y0": 112.0,
    "x1": 368.3,
@@ -1199,13 +1253,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date Check"
    },
    "cand": "underscore",
    "what": "date",
-   "id": "p03-004",
+   "id": "p03-005",
    "block": "B06"
   },
   {
@@ -1214,7 +1268,7 @@
    "owner": "investor",
    "label": "Deposited",
    "printed_label": "Deposited",
-   "must": true,
+   "must": false,
    "x0": 92.4,
    "y0": 134.5,
    "x1": 280.3,
@@ -1226,13 +1280,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Deposited"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p03-005",
+   "id": "p03-006",
    "block": "B06"
   },
   {
@@ -1241,7 +1295,7 @@
    "owner": "investor",
    "label": "MR #",
    "printed_label": "MR #",
-   "must": true,
+   "must": false,
    "x0": 57.2,
    "y0": 157.0,
    "x1": 151.1,
@@ -1253,13 +1307,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "MR #"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p03-006",
+   "id": "p03-007",
    "block": "B06"
   }
  ],
@@ -1275,10 +1329,10 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -1289,7 +1343,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -1310,7 +1364,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Birth Date"
    },
@@ -1337,7 +1391,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
@@ -1351,67 +1405,26 @@
    "block": "B02"
   },
   {
-   "type": "kind-clash",
+   "type": "measure-only",
    "page": 2,
    "box": [
-    368.3,
-    33.3,
-    403.6,
-    48.8
+    321.4,
+    168.3,
+    356.6,
+    183.8
    ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Yes"
-   },
-   "caption": "(7) Employee or Affiliate: Yes",
+   "caption": "/",
    "cand": {
     "kind": "underscore",
-    "family": "line"
+    "family": "line",
+    "why": "run of underscores"
    },
    "proposed": {
-    "kind": "tickbox",
+    "kind": "blank",
     "owner": "investor",
     "what": "text"
    },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
    "item": "i004",
-   "block": "B03"
-  },
-  {
-   "type": "kind-clash",
-   "page": 2,
-   "box": [
-    444.7,
-    33.3,
-    479.9,
-    48.8
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "No"
-   },
-   "caption": "No",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i005",
    "block": "B03"
   },
   {
@@ -1425,10 +1438,10 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -1439,38 +1452,15 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
-   "item": "i006",
+   "item": "i005",
    "block": "B05"
   },
   {
-   "type": "measure-only",
-   "page": 3,
-   "box": [
-    168.8,
-    67.0,
-    403.6,
-    82.5
-   ],
-   "caption": "Date Accepted/Rejected",
-   "cand": {
-    "kind": "underscore",
-    "family": "line",
-    "why": "run of underscores"
-   },
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "date"
-   },
-   "item": "i007",
-   "block": "B06"
-  },
-  {
-   "item": "i008",
+   "item": "i006",
    "type": "person",
    "page": 1,
    "box": [
@@ -1486,7 +1476,7 @@
    "heading": "SUBSCRIPTION AGREEMENT"
   },
   {
-   "item": "i009",
+   "item": "i007",
    "type": "person",
    "page": 1,
    "box": [
@@ -1502,7 +1492,7 @@
    "heading": "Co-Owner:"
   },
   {
-   "item": "i010",
+   "item": "i008",
    "type": "person",
    "page": 2,
    "box": [
@@ -1518,7 +1508,7 @@
    "heading": ""
   },
   {
-   "item": "i011",
+   "item": "i009",
    "type": "person",
    "page": 2,
    "box": [
@@ -1529,12 +1519,12 @@
    ],
    "block": "B04",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": ""
   },
   {
-   "item": "i012",
+   "item": "i010",
    "type": "person",
    "page": 2,
    "box": [
@@ -1545,12 +1535,12 @@
    ],
    "block": "B05",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": ""
   },
   {
-   "item": "i013",
+   "item": "i011",
    "type": "person",
    "page": 3,
    "box": [
@@ -1648,11 +1638,11 @@
     "p02-013",
     "p02-014",
     "p02-015",
-    "p02-016"
+    "p02-016",
+    "p02-017"
    ],
    "items": [
-    "i004",
-    "i005"
+    "i004"
    ]
   },
   {
@@ -1672,7 +1662,6 @@
     "<PAGE>"
    ],
    "places": [
-    "p02-017",
     "p02-018",
     "p02-019",
     "p02-020",
@@ -1683,7 +1672,8 @@
     "p02-025",
     "p02-026",
     "p02-027",
-    "p02-028"
+    "p02-028",
+    "p02-029"
    ],
    "items": []
   },
@@ -1704,14 +1694,14 @@
     "standards set forth in the Prospectus."
    ],
    "places": [
-    "p02-029",
     "p02-030",
     "p02-031",
     "p02-032",
-    "p02-033"
+    "p02-033",
+    "p02-034"
    ],
    "items": [
-    "i006"
+    "i005"
    ]
   },
   {
@@ -1733,11 +1723,10 @@
     "p03-003",
     "p03-004",
     "p03-005",
-    "p03-006"
+    "p03-006",
+    "p03-007"
    ],
-   "items": [
-    "i007"
-   ]
+   "items": []
   }
  ]
 }

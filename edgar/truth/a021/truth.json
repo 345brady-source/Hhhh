@@ -1,0 +1,581 @@
+{
+ "file": "set-a/a021/doc.pdf",
+ "id": "a021",
+ "pages": 22,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ],
+  "17": [
+   612.0,
+   792.0
+  ],
+  "18": [
+   612.0,
+   792.0
+  ],
+  "19": [
+   612.0,
+   792.0
+  ],
+  "20": [
+   612.0,
+   792.0
+  ],
+  "21": [
+   612.0,
+   792.0
+  ],
+  "22": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text",
+  "17": "text",
+  "18": "text",
+  "19": "text",
+  "20": "text",
+  "21": "text",
+  "22": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   21
+  ],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "2": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "3": {
+   "total": 3,
+   "tickbox": 3,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "4": {
+   "total": 3,
+   "tickbox": 3,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "21": {
+   "total": 9,
+   "tickbox": 1,
+   "initials": 0,
+   "blank": 7,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 23,
+  "tickbox": 15,
+  "initials": 0,
+  "blank": 7,
+  "signature": 1,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 22
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements",
+  "17": "bootstrap, reviewed disagreements",
+  "18": "bootstrap, reviewed disagreements",
+  "19": "bootstrap, reviewed disagreements",
+  "20": "bootstrap, reviewed disagreements",
+  "21": "bootstrap, reviewed disagreements",
+  "22": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "I represent and warrant that the Subscriber is a United Stat",
+   "printed_label": "",
+   "must": false,
+   "x0": 69.7,
+   "y0": 286.3,
+   "x1": 78.7,
+   "y1": 296.2,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "I represent and warrant that the International Subscriber is",
+   "printed_label": "[",
+   "must": false,
+   "x0": 73.1,
+   "y0": 322.3,
+   "x1": 82.1,
+   "y1": 332.2,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p01-002"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Accredited Investor Status. I represent and warrant that the",
+   "printed_label": "[",
+   "must": false,
+   "x0": 73.1,
+   "y0": 425.8,
+   "x1": 82.1,
+   "y1": 435.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p01-003"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Qualified Purchaser Status. I represent and warrant that the",
+   "printed_label": "[",
+   "must": false,
+   "x0": 73.1,
+   "y0": 473.8,
+   "x1": 82.1,
+   "y1": 483.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p01-004"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "An employee benefit plan (within the meaning of Section 3(3)",
+   "printed_label": "(\u201cERISA\u201d)),",
+   "must": false,
+   "x0": 33.7,
+   "y0": 180.5,
+   "x1": 42.7,
+   "y1": 190.5,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p02-001"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "An entity 25% or more of the value of any class of equity of",
+   "printed_label": "provided",
+   "must": false,
+   "x0": 33.7,
+   "y0": 251.0,
+   "x1": 42.7,
+   "y1": 261.0,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p02-002"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "A \u201cbenefit plan investor\u201d based on the immediately preceding",
+   "printed_label": "Code",
+   "must": false,
+   "x0": 33.7,
+   "y0": 308.8,
+   "x1": 42.7,
+   "y1": 318.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p02-003"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "The Subscriber acknowledges that the Subscription Informatio",
+   "printed_label": "Subscriber\u2019s",
+   "must": false,
+   "x0": 33.7,
+   "y0": 398.8,
+   "x1": 42.7,
+   "y1": 408.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p02-004"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "The Subscriber agrees that at any time in the future at whic",
+   "printed_label": "be",
+   "must": false,
+   "x0": 33.7,
+   "y0": 26.8,
+   "x1": 42.7,
+   "y1": 36.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-001"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "The Subscriber agrees on behalf of the Subscriber and the Su",
+   "printed_label": "consideration,",
+   "must": false,
+   "x0": 33.7,
+   "y0": 84.5,
+   "x1": 42.7,
+   "y1": 94.5,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-002"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "The Subscriber acknowledges and agrees that the Subscriber h",
+   "printed_label": "following",
+   "must": false,
+   "x0": 33.7,
+   "y0": 176.8,
+   "x1": 42.7,
+   "y1": 186.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-003"
+  },
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "I represent and warrant to the Company that the answers prov",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 26.8,
+   "x1": 42.7,
+   "y1": 36.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-001"
+  },
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "I agree to be bound (or, if I am an authorized representativ",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 98.8,
+   "x1": 42.7,
+   "y1": 108.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-002"
+  },
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "I represent and warrant to the Company that all questions an",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 230.8,
+   "x1": 42.7,
+   "y1": 240.7,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-003"
+  },
+  {
+   "page": 21,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "By checking this box and clicking the \u201cI Agree\u201d button, I ag",
+   "printed_label": "Agreement",
+   "must": false,
+   "x0": 33.7,
+   "y0": 48.5,
+   "x1": 42.7,
+   "y1": 58.5,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p21-001"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "/s/ [SIGNATORY NAME]",
+   "printed_label": "/s/ [SIGNATORY NAME]",
+   "must": false,
+   "x0": 231.0,
+   "y0": 106.7,
+   "x1": 578.2,
+   "y1": 122.2,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "name",
+   "id": "p21-002"
+  },
+  {
+   "page": 21,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "/s/",
+   "printed_label": "[SIGNATORY NAME]",
+   "must": false,
+   "x0": 231.0,
+   "y0": 120.2,
+   "x1": 578.2,
+   "y1": 135.7,
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p21-003"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name",
+   "printed_label": "[SIGNATORY TITLE]",
+   "must": false,
+   "x0": 231.0,
+   "y0": 133.7,
+   "x1": 578.2,
+   "y1": 149.2,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p21-004"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "[INVESTMENT SIGN DATE]",
+   "printed_label": "[INVESTMENT SIGN DATE]",
+   "must": false,
+   "x0": 231.0,
+   "y0": 147.2,
+   "x1": 578.2,
+   "y1": 162.7,
+   "printed_as": "item i002 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "date",
+   "id": "p21-005"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "INVESTMENT SIGN DATE",
+   "printed_label": "$[PURCHASE AMOUNT]",
+   "must": false,
+   "x0": 231.0,
+   "y0": 160.7,
+   "x1": 578.2,
+   "y1": 176.2,
+   "printed_as": "measure candidate: rule",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p21-006"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "$",
+   "printed_label": "",
+   "must": false,
+   "x0": 231.0,
+   "y0": 174.2,
+   "x1": 578.2,
+   "y1": 189.7,
+   "printed_as": "measure candidate: rule",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p21-007"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Number of General Sale",
+   "printed_label": "Number of General Sale",
+   "must": false,
+   "x0": 133.7,
+   "y0": 186.2,
+   "x1": 168.7,
+   "y1": 201.7,
+   "printed_as": "item i003 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "text",
+   "id": "p21-008"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "blank",
+   "printed_label": "",
+   "must": false,
+   "x0": 231.0,
+   "y0": 271.7,
+   "x1": 578.2,
+   "y1": 287.2,
+   "printed_as": "item i005 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p21-009"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:10:52Z",
+ "bootstrap": {
+  "labels": "labels/a021.json",
+  "run": "out-33/set-a/a021/result.json",
+  "auto": 24,
+  "confirmed_no": 5,
+  "items": 5,
+  "kept": 4,
+  "blocks": 21,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 9827
+ }
+}
