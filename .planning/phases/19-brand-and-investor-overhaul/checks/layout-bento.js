@@ -96,6 +96,7 @@ const tokenRgb = (fr, names) =>
 /** The Home grid and its tiles, measured (the grid: the parent of the total tile). */
 const homeTiles = (fr) =>
   ev(fr, () => {
+    const px = (n) => Math.round(n * 10) / 10;
     const cv = document.createElement('canvas');
     cv.width = cv.height = 1;
     const cx = cv.getContext('2d', { willReadFrequently: true });
@@ -138,9 +139,6 @@ const homeTiles = (fr) =>
       const fig = el.querySelector('figure[data-slot], [data-slot] img');
       const fr = fig ? (fig.closest('figure') || fig).getBoundingClientRect() : null;
       return { name, x: px(r.left - gr.left), y: px(r.top + scrollY), w: px(r.width), h: px(r.height), radius: s.borderTopLeftRadius, shadow: s.boxShadow, bg: rgb(s.backgroundColor), photo: fr ? Math.round((fr.width / fr.height) * 1000) / 1000 : 0, nopic: el.classList.contains('ip-nopic') };
-      function px(n) {
-        return Math.round(n * 10) / 10;
-      }
     });
     // the ground under the tiles: the nearest opaque background above the grid
     let e = grid;
