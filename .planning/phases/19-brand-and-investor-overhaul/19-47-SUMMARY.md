@@ -24,7 +24,8 @@ Branch wip/19-47, from 1f15363 (025ae47b + the parked brief). Not called done: t
   nature (it guards the failure path) and its last run was cut by a stopped process. GREEN on the final tree, all ten
   layouts: UPDATEPICS19: PASS (parts run: 4)
 - SAME SCREENS investor-desktop,investor-phone vs bd6a7ed0, each layout: SAME SCREENS: PASS (parts run: 2) x10
-- MANAGED SAME 19: PASS (parts run: 4); FRAME19: PASS (parts run: 7); LAYOUTS19: see the report
+- MANAGED SAME 19: PASS (parts run: 4); FRAME19: PASS (parts run: 7)
+- LAYOUTS19, run as three groups of layouts (office,cinematic,bento,quarterly / split,monolith,atrium / gallery,nightdesk,timeline): LAYOUTS19: PASS (parts run: 6) x3. A first single run was cut at 2 h by the runner (261 "browser closed" lines after 9327 passes, 0 real failures) and was rerun.
 - server: 718 tests, 718 pass, 0 fail (716 + 2)
 - SLOPLINT19 (Hallmark 04977e1): only bento WARN 4, nightdesk WARN 5, office WARN 13; investor19.css 0/0/0
 - SHOTS19 --screens updates,home --layouts (ten) --photos mock --update-picture: SHOTS19: PASS (screens: 2), 40 files
