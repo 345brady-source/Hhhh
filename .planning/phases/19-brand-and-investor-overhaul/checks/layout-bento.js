@@ -13,7 +13,7 @@
 //            --lay-surface; Ask me anything a pill. At 390: every tile one column wide (the grid's width), 20px radius, 12px
 //            gaps, in the order cover, total, figures, notices, investments, documents, updates, offerings, firm; investment
 //            photos 16:9; each investment's three figures on one line. Shots home-desktop.png and home-phone.png beside the
-//            mockup's (mockups/layouts/shots/j-desk.png, j-phone.png).
+//            mockup's (mockups/layouts/shots/j-desk.png, j-phone.png). Corners: Square gives every tile 4px (never 0), Round 24px.
 //   pages    photos 'mock': every L9 screen at 1280, 1024 and 390, light and dark: body.lay-bento; the page title (the first
 //            h1 shown) in the layout's display family (body --font-display); lib19.floors empty; no sideways scroll; every
 //            text node 4.5:1 on its ground (3:1 at 24px and larger); on the investor-frame screens the mast as above at 1280
@@ -399,6 +399,18 @@ const parts = {
         }
         check(`${w}: the cover tile is drawn with the mockup's photo (${cover ? 'yes' : 'no'})`, !!cover, names);
         check(`${w}: no script error`, A.errors.length === 0, errs(A));
+      } finally {
+        await close(A);
+      }
+    }
+    // Corners (19-26 L4): Square gives the tiles 4px, never 0; Round the mockup's 24px
+    for (const radius of ['sharp', 'round']) {
+      const { A, fr } = await Z.open(S, { layout: KEY, screen: 'home', size: 'desktop', photos: 'mock', tenant: { radius } });
+      try {
+        const h = await homeTiles(fr);
+        const want = radius === 'sharp' ? 4 : 24;
+        const bad = h.error ? [h.error] : h.tiles.filter((t) => Math.abs(parseFloat(t.radius) - want) > 0.5).map((t) => `${t.name} ${t.radius}`);
+        check(`1280 Corners ${radius === 'sharp' ? 'Square' : 'Round'}: every tile's radius ${want}px (${bad.length ? 'not: ' + bad.join(', ') : 'all'})`, bad.length === 0, bad);
       } finally {
         await close(A);
       }
