@@ -59,9 +59,10 @@
 //             draw the picture at its place (right of, left of or above the form) at 1280, the form (.sg-card) on paper (no
 //             ground) or on a plate that shows (--ip-plate as the form resolves it, with an edge or a ground other than the
 //             page's), floors, no page error, no request to another origin; the emailed link is opened in a fresh context
-//   settings  new: diy.html, the Owner, #console-page-signin under office: the form area selected shows Picture (Left / Right /
-//             Above) and Form (On paper / On a plate), every control pc-set; Right then On a plate saves right-plate and the
-//             canvas draws .si-v.si-right.si-on-plate
+//   settings  new: diy.html, the Owner, #console-page-signin under office: the form area selected shows Layout with the six
+//             FIXED_VARIANTS.signin.form values in order ("Picture left, form on paper" ... "Picture above, form on a plate"),
+//             none pressed while none is published, every control pc-set; "Picture right, form on a plate" saves right-plate
+//             and the canvas draws .si-v.si-right.si-on-plate (released through 19-48's fixed-area branch)
 //   variants/phone "the plate" is read on the form (a layout may set --ip-plate on the card) and must show (edge or ground)
 // Screenshots: P6_OUT/signin19.
 // The last line is "SIGNIN19: PASS (parts run: N)" or "SIGNIN19: FAIL (parts run: N) - <failed parts>".
@@ -332,18 +333,17 @@ const parts = {
         return b ? b.id : '';
       });
       check('the Sign-in page has its form area', !!id);
-      await fr.waitForSelector('#view .pc-set [data-field="variant.place"]', { timeout: 8000 }).catch(() => {});
+      await fr.waitForSelector('#view .pc-set [data-field="variant"]', { timeout: 8000 }).catch(() => {});
+      const WORDS = ['Picture left, form on paper', 'Picture left, form on a plate', 'Picture right, form on paper', 'Picture right, form on a plate', 'Picture above, form on paper', 'Picture above, form on a plate'];
       const panel = await ev(fr, () => {
-        const lab = (f) => Array.from(document.querySelectorAll(`#view .pc-set [data-field="${f}"]`)).map((b) => b.textContent.trim());
+        const btns = Array.from(document.querySelectorAll('#view .pc-set [data-field="variant"]'));
         const leg = Array.from(document.querySelectorAll('#view .pc-set .ps-group legend')).map((l) => l.textContent.trim());
-        const keys = Array.from(document.querySelectorAll('#view .pc-set [data-field^="variant."]')).every((b) => b.getAttribute('data-action') === 'pc-set');
-        return { place: lab('variant.place'), surface: lab('variant.surface'), leg, keys };
+        return { words: btns.map((x) => x.textContent.trim()), values: btns.map((x) => x.getAttribute('data-value')), leg, keys: btns.every((x) => x.getAttribute('data-action') === 'pc-set'), pressed: btns.filter((x) => x.getAttribute('aria-pressed') === 'true').length };
       });
-      check(`the panel: Picture ${panel.place.join(' / ')}; Form ${panel.surface.join(' / ')}`, panel.leg.join('|') === 'Picture|Form' && panel.place.join('|') === 'Left|Right|Above' && panel.surface.join('|') === 'On paper|On a plate', panel);
-      check('every variant control carries pc-set', panel.keys && panel.place.length === 3);
-      await T.press(fr, '#view .pc-set [data-field="variant.place"][data-value="right"]');
-      await fr.waitForTimeout(300);
-      await T.press(fr, '#view .pc-set [data-field="variant.surface"][data-value="plate"]');
+      const VARIANTS = require(path.join(ROOT, 'assets/js/pageschema.js')).FIXED_VARIANTS.signin.form;
+      check(`the panel: Layout with ${panel.words.length} choices (${panel.words.join(' / ')})`, panel.leg.join('|') === 'Layout' && panel.words.join('|') === WORDS.join('|') && panel.values.join('|') === VARIANTS.join('|'), panel);
+      check('every variant control carries pc-set; none pressed while no variant is published', panel.keys && panel.words.length === 6 && panel.pressed === 0, panel);
+      await T.press(fr, '#view .pc-set [data-field="variant"][data-value="right-plate"]');
       await fr.waitForTimeout(300);
       const v = await ev(fr, (id) => {
         const st = window.CVPortal.pageCreator.state();
@@ -351,7 +351,7 @@ const parts = {
         const pressed = Array.from(document.querySelectorAll('#view .pc-set [aria-pressed="true"]')).map((x) => x.textContent.trim());
         return { variant: b && b.variant, pressed };
       }, id);
-      check(`choosing Right then On a plate saves right-plate (${v.variant}); both shown pressed`, v.variant === 'right-plate' && v.pressed.join('|') === 'Right|On a plate', v);
+      check(`choosing "Picture right, form on a plate" saves right-plate (${v.variant}), shown pressed`, v.variant === 'right-plate' && v.pressed.join('|') === 'Picture right, form on a plate', v);
       const drew = await fr
         .waitForFunction(() => {
           const f = document.querySelector('#view iframe.pc-canvas');

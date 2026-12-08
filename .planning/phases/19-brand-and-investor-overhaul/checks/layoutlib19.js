@@ -18,6 +18,7 @@
 //                           page) in every slot; 'broken': each investment a picture record whose file is absent; 'none':
 //                           no cover and no investment picture. Saves and draws the page again.
 //   emptyBlocks(fr)         elements in main at least 160x96 with no visible text, img, svg, canvas or control inside
+//   seedUpdatePicture(fr, o)  plan 19-47: a notice to the investor with a picture uploaded as the sponsor's (o.broken: no file)
 //   tabular(fr)             .ip-num and td.num shown whose computed font-variant-numeric lacks tabular-nums
 //   overflow(fr)            the page's scrollWidth minus innerWidth
 //   textOverPhoto(fr, A)    every text box over a [data-slot] picture: the ratio of its colour to the screenshot's pixels under
@@ -208,6 +209,42 @@ async function seedPhotos(fr, key, photos) {
   );
   await fr.waitForTimeout(400);
   return r;
+}
+
+/**
+ * Plan 19-47: a notice to Davis Family Trust dated the clock's day carrying a picture: the mockups' stairwell photo uploaded
+ * through NS.pictures.accept (slot update) as the sponsor's own upload, or with o.broken a listed record with no file; with
+ * o.alt as its description and o.subject as its subject. Saves and draws the page again; resolves to the picture id.
+ */
+async function seedUpdatePicture(fr, o) {
+  o = o || {};
+  const b64 = fs.readFileSync(path.join(MOCK, 'img/stairwell.jpg')).toString('base64');
+  return fr.evaluate(
+    async ({ b64, broken, alt, subject, investor, day }) => {
+      const NS = window.CVPortal;
+      const w = NS.state.ws;
+      const t = w.tenant;
+      const inv = w.investors.find((i) => i.title === investor);
+      let id;
+      if (broken) {
+        id = 'pic-' + 'b40c0f00' + 'deadbeef';
+        t.pictures = Array.isArray(t.pictures) ? t.pictures : [];
+        if (!t.pictures.some((x) => x.id === id)) t.pictures.push({ id, small: '', w: 1600, h: 1067, bytes: 1000, smallBytes: 0, type: 'image/jpeg', kind: 'photo', alt: '', decorative: false, focal: { x: 50, y: 50 }, added: '2026-12-01' });
+      } else {
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const rec = await NS.pictures.accept(new File([u8], 'stairwell.jpg', { type: 'image/jpeg' }), 'update');
+        id = rec.id;
+      }
+      w.notices = w.notices || [];
+      w.notices.push({ id: 'n-p1947', date: day, kind: 'custom', audience: 'all', investors: [inv.id], includePending: true, quarter: '', docName: '', subject, body: 'The four stairwells were finished this week, ahead of the schedule we shared in October.', recipients: [inv.id], sentBy: 'sponsor', sentByName: 'Admin', picture: id, pictureAlt: alt });
+      NS.app.save(true);
+      NS.app.render();
+      return id;
+    },
+    { b64, broken: !!o.broken, alt: o.alt || 'A motel stairwell painted in pale green, seen from the landing', subject: o.subject || 'Construction update: the stairwells are finished', investor: INVESTOR, day: DAY }
+  );
 }
 
 /* ---------- opening a screen ---------- */
@@ -424,4 +461,4 @@ async function baseText(S, screen, size) {
   return baseCache[key];
 }
 
-module.exports = { Y, X, DAY, FIRM, INVESTOR, MOCK, LAYOUTS, KEYS, readLayouts, mockPhotos, mockSlots, seedPhotos, open, settle, emptyBlocks, tabular, overflow, textOverPhoto, baseText, baseTree, visibleText };
+module.exports = { Y, X, DAY, FIRM, INVESTOR, MOCK, LAYOUTS, KEYS, readLayouts, mockPhotos, mockSlots, seedPhotos, seedUpdatePicture, open, settle, emptyBlocks, tabular, overflow, textOverPhoto, baseText, baseTree, visibleText };

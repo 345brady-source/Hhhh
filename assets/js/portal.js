@@ -78,6 +78,22 @@
    */
   /** Plan 19-44 (ruling B4): true in the self-serve edition, where a page's content is drawn by NS.layout.renderPage. */
   const paged = () => !!(NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderPage);
+  /**
+   * Plan 19-50: the content area's variant on pageKey (pageSchema FIXED_VARIANTS) from the document compose draws
+   * (NS.blocks.doc: the draft in preview and the page creator, else the published one); '' with none, in the managed
+   * edition, or for a value the page does not take.
+   */
+  function contentVariant(pageKey) {
+    if (!paged() || !NS.blocks || !NS.blocks.doc || !NS.pageSchema) return '';
+    try {
+      const d = NS.blocks.doc(pageKey, NS.blocks.ctx ? NS.blocks.ctx(NS.state.ws.tenant) : undefined);
+      const b = d && Array.isArray(d.blocks) ? d.blocks.find((x) => x && x.type === 'fixed' && x.area === 'content') : null;
+      const ok = ((NS.pageSchema.FIXED_VARIANTS[pageKey] || {}).content || []);
+      return b && typeof b.variant === 'string' && ok.indexOf(b.variant) >= 0 ? b.variant : '';
+    } catch (e) {
+      return '';
+    }
+  }
   function shell(inner, active, opts) {
     if (NS.EDITION.diy && NS.frame && NS.frame.shell) return NS.frame.shell(inner, active, opts);
     const t = T();
@@ -695,6 +711,18 @@
   /* ---------- Updates ---------- */
   const TOPIC = { call: 'Capital call', documents: 'Documents', quarterly: 'Quarterly report' };
   /** News for one investor, newest first: every notice they were sent, and the latest update on each of their investments. */
+  const postPicOk = (id) => !!(NS.EDITION && NS.EDITION.diy && typeof id === 'string' && id && NS.pictures && NS.pictures.get && NS.pictures.get(id));
+  /**
+   * Plan 19-47: a post's picture as `<figure class="<cls>" data-slot="update">` (NS.pictures.img, 16:9 by the stylesheet),
+   * its alt the notice's own description when the sponsor wrote one, else the library's; '' for a post without one.
+   */
+  function postPic(x, cls, o) {
+    if (!x.pic || !postPicOk(x.pic)) return '';
+    let img = NS.pictures.img(x.pic, o);
+    if (!img) return '';
+    if (x.picAlt) img = img.replace(/ alt="[^"]*"/, ` alt="${h(String(x.picAlt).slice(0, 150))}"`);
+    return `<figure class="${cls}" data-slot="update">${img}</figure>`;
+  }
   function postsFor(inv, v) {
     const w = W();
     const t = T();
@@ -704,7 +732,10 @@
         const o = n.audience === 'all' ? null : w.offerings.find((x) => x.id === n.audience);
         const about = NS.noticeInvestment(w, inv, n);
         const call = /^call/.test(n.kind || '');
-        return { id: n.id, date: n.date, topic: call ? TOPIC.call : TOPIC[n.kind] || (o ? 'Investment update' : 'Firm update'), title: NS.mergeNotice(n.subject, inv, t, n, about), body: NS.mergeNotice(n.body, inv, t, n, about), about: o ? o.name : '', notice: true, call: call && o ? o.id : '', off: o ? o.id : 'all' };
+        const post = { id: n.id, date: n.date, topic: call ? TOPIC.call : TOPIC[n.kind] || (o ? 'Investment update' : 'Firm update'), title: NS.mergeNotice(n.subject, inv, t, n, about), body: NS.mergeNotice(n.body, inv, t, n, about), about: o ? o.name : '', notice: true, call: call && o ? o.id : '', off: o ? o.id : 'all' };
+        // plan 19-47 (O29): the update's picture, self-serve only, when the firm's pictures list it
+        if (postPicOk(n.picture)) Object.assign(post, { pic: n.picture, picAlt: typeof n.pictureAlt === 'string' ? n.pictureAlt : '' });
+        return post;
       });
     (v ? v.positions : []).forEach((p) => {
       if (p.offering.update) out.push({ id: 'u-' + p.offering.id, date: '', topic: 'Investment update', title: p.offering.name, body: p.offering.update, about: '', link: p.offering.id });
@@ -715,7 +746,7 @@
     const posts = postsFor(inv, v).slice(0, 4);
     return `<section class="sec" aria-label="Latest updates">
       ${sec('Latest updates', '<a class="sec-link" href="#updates">All updates</a>')}
-      ${posts.length ? `<div class="list">${posts.map((x) => `<a href="#updates"><span class="list-title">${h(x.title)}</span><span class="list-meta">${[x.date ? date(x.date) : '', h(x.topic)].filter(Boolean).join(' · ')}</span></a>`).join('')}</div>` : `<p class="empty">No updates from ${h(T().shortName)} yet.</p>`}
+      ${posts.length ? `<div class="list">${posts.map((x) => `<a href="#updates">${postPic(x, 'up-pic', { sizes: '(max-width: 900px) 40vw, 240px' })}<span class="list-title">${h(x.title)}</span><span class="list-meta">${[x.date ? date(x.date) : '', h(x.topic)].filter(Boolean).join(' · ')}</span></a>`).join('')}</div>` : `<p class="empty">No updates from ${h(T().shortName)} yet.</p>`}
     </section>`;
   }
   NS.views.updates = {
@@ -730,10 +761,10 @@
           posts.length
             ? `<section class="sec feed" aria-label="Updates">${posts
                 .map(
-                  (x) => `<article class="post">
+                  (x, i) => `<article class="post">
                     ${x.date ? `<time class="post-date" datetime="${h(x.date)}">${date(x.date, 'long')}</time>` : '<span class="post-date">Latest</span>'}
                     <div class="post-body">
-                      <h2>${h(x.title)}</h2>
+                      ${postPic(x, 'post-pic', { sizes: '(max-width: 900px) 100vw, 640px', eager: i === 0 })}<h2>${h(x.title)}</h2>
                       <span class="post-topic">${h(x.topic)}${x.about ? ` · ${h(x.about)}` : ''}</span>
                       ${x.body ? `<p>${h(x.body)}</p>` : ''}
                       <div class="post-foot">${
@@ -750,6 +781,10 @@
             : `<p class="empty">No updates yet. News and notices from ${h(t.shortName)} appear here.</p>`
         }`;
       return shell(paged() ? NS.layout.renderPage('updates', [{ area: 'content', html: body }]) : body, 'updates');
+    },
+    after() {
+      // plan 19-47: the posts' pictures given their source; a missing or failed one removed (self-serve only)
+      if (NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.after && typeof document !== 'undefined' && document.querySelector('main [data-slot="update"]')) NS.layout.after(document.querySelector('main'));
     }
   };
 
@@ -767,6 +802,7 @@
     recentDocs: (v) => recentDocsHTML(v),
     updates: (inv, v) => updatesHTML(inv, v),
     posts: (inv, v) => postsFor(inv, v),
+    postPic: (x, cls, o) => postPic(x, cls, o),
     offer: (inv) => offerHTML(inv),
     callsDue: (inv) => callsDueHTML(inv),
     notices: (inv) => noticesHTML(inv),
@@ -1038,16 +1074,20 @@
       const bank = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
       const wire = NS.achRecord && NS.achRecord.wireDetails(inv) ? NS.achRecord.wireMasked(inv) : null;
       const paidTo = wire ? `Paid by wire to the account ending ${wire.ending}` : bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
-      const body = `${title('Distributions', paidTo)}
-        <dl class="figs">
+      const variant = contentVariant('distributions');
+      const figsHTML = `<dl class="figs">
           ${fig('Total received', usdc(v.totals.received), 'All investments, to date')}
           ${fig(`Received in ${NS.dates.today().slice(0, 4)}`, usdc(v.totals.ytd), 'Year to date')}
           ${fig('Scheduled', usdc(v.totals.scheduled), v.totals.scheduled ? 'Approved, not yet paid' : 'None scheduled')}
-        </dl>
-        <section class="sec">
+        </dl>`;
+      const chartHTML = `<section class="sec">
           ${sec('Received by year')}
           <div class="chart" data-chart="annual"></div>
-        </section>
+        </section>`;
+      // 19-50: 'chart-above' draws the chart's section first; no variant and 'chart-beside' keep today's order (the beside
+      // arrangement is the layout's CSS on section[data-variant])
+      const body = `${title('Distributions', paidTo)}
+        ${variant === 'chart-above' ? chartHTML + figsHTML : figsHTML + chartHTML}
         <section class="sec">
           ${sec('Payment history')}
           <div class="filters">
@@ -1058,7 +1098,7 @@
           ${paymentsTable(shown, true)}
           ${list.length > shown.length ? `<button class="link-btn more" type="button" data-action="dist-all">Show all ${list.length} payments</button>` : ''}
         </section>`;
-      return shell(paged() ? NS.layout.renderPage('distributions', [{ area: 'content', html: body }]) : body, 'distributions');
+      return shell(paged() ? NS.layout.renderPage('distributions', [{ area: 'content', html: body, variant }]) : body, 'distributions');
     },
     after() {
       const host = document.querySelector('[data-chart="annual"]');
@@ -1119,6 +1159,22 @@
         .join('')}</tbody>
     </table></div>`;
   }
+  /**
+   * Plan 19-50, Documents 'Grouped by year': the filtered list split by the year of each document's date, newest year
+   * first, each year's rows in the list's order and drawn by docsTable exactly as Table draws them; a row with no date last
+   * under 'Undated'. No document: docsTable's own empty line.
+   */
+  function docsByYear(docs) {
+    if (!docs.length) return docsTable(docs, true);
+    const groups = {};
+    docs.forEach((d) => {
+      const y = /^\d{4}/.test(String(d.date || '')) ? String(d.date).slice(0, 4) : 'Undated';
+      (groups[y] = groups[y] || []).push(d);
+    });
+    const years = Object.keys(groups).filter((y) => y !== 'Undated').sort().reverse();
+    if (groups.Undated) years.push('Undated');
+    return `<div class="doc-years">${years.map((y) => `<section class="doc-year" aria-label="${h(y)}">${sec(h(y))}${docsTable(groups[y], true)}</section>`).join('')}</div>`;
+  }
   /** Documents for an investor with no investments yet (a new subscriber): what they signed, and the offering documents they were given. */
   function earlyDocuments() {
     const inv = viewer();
@@ -1143,6 +1199,7 @@
       const fc = ui.docCat || 'all';
       const cats = Array.from(new Set(all.map((d) => d.cat)));
       const list = all.filter((d) => (fo === 'all' || d.offeringId === fo) && (fc === 'all' || d.cat === fc));
+      const variant = contentVariant('documents');
       const body = `${title('Documents', 'Reports, tax documents, statements and agreements for your account')}
         ${NS.runHooks('documentsTop', v.investor)}
         <section class="sec" aria-label="Documents">
@@ -1151,9 +1208,9 @@
           <label for="d-cat"><span>Type</span><select id="d-cat" data-change="doc-cat"><option value="all">All types</option>${cats.map((c) => `<option${fc === c ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
           <p class="filters-sum">${list.length} of ${all.length} documents</p>
         </div>
-        ${docsTable(list, true)}
+        ${variant === 'by-year' ? docsByYear(list) : docsTable(list, true)}
         </section>`;
-      return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body }]) : body, 'documents');
+      return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body, variant }]) : body, 'documents');
     }
   };
   NS.changes['doc-off'] = (el) => {
