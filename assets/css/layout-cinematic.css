@@ -97,7 +97,7 @@ body.edition-diy.lay-cinematic .ip .ip-home[data-layout="cinematic"] { --cin-in:
 
 /* the opening: the cover filling the first screen, the account laid over its foot */
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open { position: relative; min-height: 100svh; display: grid; align-items: end; background: var(--lay-dark); }
-body.edition-diy.lay-cinematic .ip .ip-home .cin-open > .hm-banner { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; height: auto; max-height: none; aspect-ratio: auto; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open > .hm-banner { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: clip; height: auto; max-height: none; aspect-ratio: auto; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open > .hm-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; border-radius: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open-in {
   position: relative; z-index: 1; padding: var(--cin-open-pad) var(--cin-in) var(--space-16);
@@ -113,13 +113,15 @@ body.edition-diy.lay-cinematic .ip .ip-home .cin-open [data-part="total"] { marg
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot { margin: 0; padding: 0; border: 0; font: 400 var(--cin-line)/1.5 var(--font-body); font-style: normal; color: var(--lay-on-dark); }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot strong:first-of-type { display: block; margin: var(--space-1) 0 var(--space-2); font: 500 var(--cin-total)/0.95 var(--font-display); letter-spacing: -0.02em; color: var(--lay-on-dark); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot strong:nth-of-type(2) { color: var(--lay-accent-on-dark); font-weight: 600; }
-body.edition-diy.lay-cinematic .ip .ip-home .cin-open .cin-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .cin-sep { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
 /* no cover: an onyx block as high as what it holds */
 body.edition-diy.lay-cinematic .ip .ip-home.ip-nocover .cin-open { min-height: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home.ip-nocover .cin-open-in { padding-top: var(--space-16); background: var(--lay-dark); }
 
+/* the layout's measure: one 76rem column for the statement, the chapters' heading and the closing */
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement, body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head, body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { max-width: 76rem; margin-inline: auto; }
 /* the statement: four figures under an ink rule, the ladder, the notices ruled above and below */
-body.edition-diy.lay-cinematic .ip .ip-home .cin-statement { max-width: 76rem; margin: 0 auto; padding: var(--space-16) var(--space-12) var(--space-6); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement { padding: var(--space-16) var(--space-12) var(--space-6); }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-label .sec-head { margin: 0 0 var(--space-3); padding: 0; border: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-label .sec-head h2 { font: 500 var(--type-m)/1.3 var(--font-body); letter-spacing: normal; color: var(--lay-muted); }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-statement > [data-part="ladder"] { margin-top: var(--space-6); }
@@ -137,7 +139,7 @@ body.edition-diy.lay-cinematic .ip .ip-main .kpis .kpi-note { display: block; ma
 
 /* the investments: each a full-width chapter, its photo behind an onyx panel at the foot, left */
 body.edition-diy.lay-cinematic .ip .ip-home .cin-chapters { margin: 0; padding: 0; border: 0; background: none; }
-body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head { max-width: 76rem; margin: var(--space-14) auto var(--space-6); padding: 0 var(--space-12); display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); border: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head { margin-block: var(--space-14) var(--space-6); padding: 0 var(--space-12); display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); border: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head h2 { margin: 0; font: 500 var(--cin-ch)/1.1 var(--font-display); color: var(--lay-ink); }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv {
   position: relative; min-height: 78svh; margin: 0 0 var(--space-1); padding: 0; border: 0; border-radius: 0; background: var(--lay-dark);
@@ -145,7 +147,7 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv {
   grid-template-rows: minmax(0, 1fr) var(--space-8) auto auto auto auto var(--space-8) var(--space-12);
 }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv::before { content: ""; grid-column: 2; grid-row: 2 / 8; z-index: 1; background: var(--lay-dark); border-top: 2px solid var(--lay-accent-on-dark); }
-body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { grid-column: 1 / -1; grid-row: 1 / -1; margin: 0; z-index: 0; overflow: hidden; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { grid-column: 1 / -1; grid-row: 1 / -1; margin: 0; z-index: 0; overflow: clip; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > :not(.ip-inv-pic) { grid-column: 2; z-index: 2; margin-inline: var(--space-8); min-width: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-type { grid-row: 3; margin-block: 0 var(--space-2); font-size: var(--cin-note); color: var(--lay-on-dark-2); }
@@ -171,7 +173,7 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic > .ip-inv-type { or
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic > :not(.ip-inv-pic) { margin-inline: 0; max-width: 48rem; }
 
 /* the closing: recent documents and the latest updates beside the onyx firm block and the open offerings */
-body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { max-width: 76rem; margin: 0 auto; padding: var(--space-16) var(--space-12); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); align-items: start; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { padding: var(--space-16) var(--space-12); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); align-items: start; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-docs, body.edition-diy.lay-cinematic .ip .ip-home .cin-side, body.edition-diy.lay-cinematic .ip .ip-home .cin-firm { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-closing .sec, body.edition-diy.lay-cinematic .ip .ip-home .cin-statement .sec { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 body.edition-diy.lay-cinematic .ip .ip-home .cin-closing .sec-head { padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--lay-ink); }
@@ -215,7 +217,7 @@ body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .field input { backgrou
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .link-btn { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help { border-top: 1px solid var(--cin-stone); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help h2, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help a { color: var(--lay-on-dark); }
-body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { grid-row: 1; grid-column: 1; margin: 0; border-radius: 0; aspect-ratio: auto; overflow: hidden; background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { grid-row: 1; grid-column: 1; margin: 0; border-radius: 0; aspect-ratio: auto; overflow: clip; background: var(--lay-dark); }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: absolute; inset: 0; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(.auth-engrave) { display: none; }
@@ -227,6 +229,9 @@ body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head .help-entry span { font-f
 body.edition-diy.lay-cinematic .pt-auth h1, body.edition-diy.lay-cinematic .pt-auth .ivf-h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
 body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .ob-form, body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .auth-card, body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .dr-sec { border-radius: 0; box-shadow: none; border-top: 2px solid var(--lay-accent); }
 body.edition-diy.lay-cinematic .pt-auth .ob-steps { border-radius: 0; }
+
+/* pressed: links and controls this layout styles dim while pressed (the mockup's 0.8), no shift */
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv a:active, body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head a:active, body.edition-diy.lay-cinematic .ip .ip-home .cin-closing a:active, body.edition-diy.lay-cinematic .ip .ip-home .cin-closing button:active, body.edition-diy.lay-cinematic .ip .ip-nav a:active, body.edition-diy.lay-cinematic .ip .ip-head .ip-out:active, body.edition-diy.lay-cinematic .ip .ip-head .help-entry:active, body.edition-diy.lay-cinematic .ip .ip-foot a:active, body.edition-diy.lay-cinematic .pt-auth .ip-foot a:active, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .link-btn:active, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .btn:active, body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head .help-entry:active { opacity: 0.8; }
 
 /* ---------- phones (900px and under; the mockup's phone arrangement) ---------- */
 @media (max-width: 56.25rem) {
