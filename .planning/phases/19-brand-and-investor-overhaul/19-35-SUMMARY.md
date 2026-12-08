@@ -27,7 +27,14 @@ files:
    --qy-d-* dark); token blocks (a)/(b) hold var() references only. With 498b480e (wip/19-l6root) cherry-picked in a scratch
    worktree (not committed here): `LAYOUTS19: PASS (parts run: 1)` (own) and `LAYOUTS19: PASS (parts run: 2)` (contrast,
    honours: 119 text nodes per run, 0 under 4.5:1, light and dark). Without 498b480e, 'own' on this branch refuses the
-   :root rule until the orchestrator merges it. :active states added (REFLEX 26b); no overflow-x: hidden.
+   :root rule until the orchestrator merges it. :active states added (REFLEX 26b).
+   Orchestrator's sloplint on 8b704e2c (1 FAIL, 1 REFLEX, 2 WARN), answered in the next commit: FAIL 34 `overflow: hidden`
+   -> `overflow: clip` (three rules); REFLEX 24b the drop cap's padding -> var(--space-2) var(--space-3) 0 0 (8px 12px);
+   WARN F3 `text-wrap: balance` on the page titles, section heads, Home's account title and the sign-in title; WARN F7 kept
+   by design: the flat-on-paper recipe (no ground, no border but rules, no radius, no shadow, no padding) repeated on .sec,
+   .figs, notices, banners and the flows' panels IS the layout's signature (a journal sets every section on the same paper
+   under rules), so each selector strips today's plate the same way on purpose. After the fix, with 498b480e in a scratch
+   worktree: `LAYOUTS19: PASS (parts run: 3)` (own, contrast, honours) and on the branch `LAYOUT QUARTERLY: PASS (parts run: 1)` (home).
 4. **First-run bugs caught by the checks and fixed** (each in its own commit): figures lost tabular digits under my `font:`
    shorthands (LAYOUTS19 screens, 13 figures per Home screen); the contents' investment links were 26px tall on phones;
    P.posts' links did not match today's update links (SAME SCREENS condition 1); the contents' numbers "01" were text, not a
@@ -161,4 +168,5 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 - e512490d fix(19-35): Home figures keep tabular lining digits under the font shorthands
 - 081e16ec feat(19-35): pressed states
 - 4ab665d6 docs(19-35): SUMMARY
-- (this commit) refactor(19-35): the :root palette (ruling (a))
+- 8b704e2c refactor(19-35): the :root palette (ruling (a))
+- (this commit) fix(19-35): sloplint FAIL 34, REFLEX 24b, WARN F3
