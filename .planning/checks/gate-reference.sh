@@ -75,11 +75,11 @@ gate_run retflow $O/retflow.txt 'RETURNS FLOW (7)' "grep -qx 'RETURNS FLOW: PASS
 gate_run invflow $O/invflow.txt 'INVESTOR FLOW (6)' "grep -qx 'INVESTOR FLOW: PASS (parts run: 6)' $O/invflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/investor-flow.js
 gate_run payflow $O/payflow.txt 'PAYOUTS FLOW (7)' "grep -qx 'PAYOUTS FLOW: PASS (parts run: 7)' $O/payflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/payouts-flow.js
 # Phase 14 (plan 14-11): the Messages and Data room phone flows, the server flows and the honesty check.
-gate_run msg14 $O/msg14.txt 'MESSAGES FLOW (7)' "grep -qx 'MESSAGES FLOW: PASS (parts run: 7)' $O/msg14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/messages-flow.js
+gate_run msg14 $O/msg14.txt 'MESSAGES FLOW (7)' "grep -qx 'MESSAGES FLOW: PASS (parts run: 7)' $O/msg14.txt" -- env P14_BASE=$O/base-tree NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/messages-flow.js
 gate_run room14 $O/room14.txt 'DATAROOM FLOW (8)' "grep -qx 'DATAROOM FLOW: PASS (parts run: 8)' $O/room14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/dataroom-flow.js
 gate_run srv14 $O/srv14.txt 'SERVER FLOW (6)' "grep -qx 'SERVER FLOW: PASS (parts run: 6)' $O/srv14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/server-flow.js
 gate_run roomsrv14 $O/roomsrv14.txt 'ROOM SERVER FLOW (6)' "grep -qx 'ROOM SERVER FLOW: PASS (parts run: 6)' $O/roomsrv14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js
-gate_run honest14 $O/honest14.txt 'HONEST 14 (6)' "grep -qx 'HONEST 14: PASS (parts run: 6)' $O/honest14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/phase14-honest.js
+gate_run honest14 $O/honest14.txt 'HONEST 14 (6)' "grep -qx 'HONEST 14: PASS (parts run: 6)' $O/honest14.txt" -- env P14_BASE=$O/base-tree NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/phase14-honest.js
 # Phase 15 (plan 15-11): the phase's browser flows: console sign-in, the roles, the investors' sign-in and the honesty and
 # white-label sweep of every no-server path.
 gate_run p15signin $O/p15signin.txt 'SIGNIN FLOW (6)' "grep -qx 'SIGNIN FLOW: PASS (parts run: 6)' $O/p15signin.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/signin-flow.js
