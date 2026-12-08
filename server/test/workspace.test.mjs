@@ -435,3 +435,75 @@ test('minimization', async () => {
     assert.equal(ok.status, 200, ok.text);
   });
 });
+
+/** Fix staff-invite: a new investor exactly as assets/js/invitations.js create() builds one (payment: the empty default). */
+const invited = (id, email) => ({
+  id,
+  contact: 'New Investor',
+  title: 'New Investor',
+  type: 'individual',
+  taxType: 'individual',
+  email,
+  phone: '',
+  address: '',
+  tinLast4: '',
+  accreditation: { basis: '', date: '' },
+  taxForm: '',
+  edelivery: false,
+  onboarding: { status: 'invited', step: 0, invited: '2026-12-08', completed: '', source: 'invitation', invitationId: 'inv-staff-1', offeringId: '' },
+  payment: { method: 'check', bank: null },
+  positions: []
+});
+
+test('staff invites a new investor: the empty default payment is allowed, any other payment still needs pay', async () => {
+  await withServer({ env: { DATA_KEY: key(), PUBLIC_URL: ORIGIN } }, async (base, server) => {
+    const owner = await seeded(base, server);
+    const staff = await member(base, server, owner.ws, 'team');
+
+    // Refused: a new investor carrying bank data, or any payment other than the exact empty default.
+    const bad = [
+      { method: 'ach', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_ONE, type: 'checking' } },
+      { method: 'check', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_ONE, type: 'checking' } },
+      { method: 'check', bank: {} },
+      { method: 'wire', bank: null },
+      { method: 'ach', bank: null },
+      { method: 'check', bank: null, extra: 1 },
+      { method: 'check' }
+    ];
+    for (const payment of bad) {
+      const s = await read(base, staff);
+      const w = clone(s.ws);
+      w.investors.push(Object.assign(invited('HRC-2001', 'bad@investor.example'), { payment }));
+      const r = await save(base, staff, s.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.pay, code: 'section' }], JSON.stringify(payment));
+    }
+
+    // Refused: Staff changing an existing investor's payment, even to the empty default.
+    for (const change of [(i) => (i.payment = { method: 'check', bank: null }), (i) => (i.payment.method = 'wire'), (i) => delete i.payment]) {
+      const s = await read(base, staff);
+      const w = clone(s.ws);
+      change(w.investors[0]);
+      const r = await save(base, staff, s.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.pay, code: 'section' }]);
+    }
+    assert.equal((await read(base, owner)).ws.investors.length, 2, 'nothing was saved by the refused attempts');
+
+    // Allowed: the new investor exactly as the console's invitation builds it.
+    const s = await read(base, staff);
+    const w = clone(s.ws);
+    w.investors.push(invited('HRC-2001', 'new.investor@investor.example'));
+    const r = await save(base, staff, s.version, w);
+    assert.equal(r.status, 200, r.text);
+    const o = await read(base, owner);
+    assert.equal(o.ws.investors.length, 3);
+    assert.deepEqual(o.ws.investors[2].payment, { method: 'check', bank: null });
+    assert.deepEqual(o.ws.investors.slice(0, 2).map((i) => i.payment.bank.account), [ACCOUNT_ONE, ACCOUNT_TWO], 'the stored accounts are untouched');
+
+    // Once stored, that investor's payment is an existing one: Staff still cannot change it.
+    const t = await read(base, staff);
+    const x = clone(t.ws);
+    x.investors[2].payment = { method: 'ach', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_TWO, type: 'checking' } };
+    const no = await save(base, staff, t.version, x);
+    assert.deepEqual([no.status, no.body], [403, { error: REFUSALS.pay, code: 'section' }]);
+  });
+});
