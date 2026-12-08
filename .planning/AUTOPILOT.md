@@ -279,3 +279,9 @@ Nothing is running. Every piece of work is committed and pushed:
 - 09:29Z: no owner answer on the 01.4-19 date question. Ruling (default, owner can overrule): "this __ day of ____, 20__" stays a typed blank (kind blank, what=date), matching the labelled sheets. Why: keeps the gold labels as adjudicated, needs no relabelling, and the investor still sees one dated blank. Sent to the 01.4-19 builder.
 - 19-floors: esign document fields at 390 are 8px on the scaled page. The design types in a 44px tray (readOnly + inputmode=none) and taps a 44px .sf-hit. Approved a floors-check correction only under strict conditions (readOnly+inputmode=none with tray, .sf-hit ≥44 and topmost at the field centre) plus negative tests.
 - editor.js regression bisected to 77180cf0 (18-06, console navy top bar, Dec 5): drag offset up to 121px, palette drag dead, desktop pass aborts. Fix session on wip/editor-fix.
+- 09:50Z editor fix merged to main (e2f703a5, fieldeditor.js only). Cause: the top bar plus the phase-18 page head pushed the editor 342px down, and sizeUp's 520px floor left the drop targets below the view.
+  - Fix: a 680px floor at every non-phone width, and one scroll on first open to show the whole editor (194px at 1440x900).
+  - editor.js 104/104 here on main, and 104/104 on wip/19-integ-w4 with the fix (54/64 without).
+  - signing-step 75/75, CONSOLE FRAME 4, HELP PREVIEW 6.
+  - The scroll on open is a behaviour change for the owner to check.
+- 19-floors: Tab looped on esign 390 (a keyboard trap). Approved the signflow.js change on condition that Tab plus Enter still fills the field, verified by a probe.
