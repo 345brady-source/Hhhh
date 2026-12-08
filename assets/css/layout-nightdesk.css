@@ -8,10 +8,8 @@
  *   (b) the light variant, written twice with the same declarations: under :root[data-theme="light"] and inside
  *       @media (prefers-color-scheme: light) under :root:not([data-theme="dark"]); its ground is LAYOUTS.nightdesk.alt.ground
  *       (#F1F5F9), the ground brand.js measures the light accents against.
- * The (a) and (b) tokens are !important (--lay-mast-bg aside): investor19.css's default dark block
- * (:root:not([data-theme="light"]) body.edition-diy.lay in a dark device, :root[data-theme="dark"] body.edition-diy.lay)
- * outranks the plain (a) selector, so without it a dark device or Appearance Dark would draw today's dark B tokens. The (b)
- * blocks outrank (a) by their :root prefix, so light still wins in light. --lay-mast-bg is left to the Header color rule.
+ * investor19.css's default dark block outranks the plain (a) selector; the orchestrator's merge makes that block skip
+ * .lay-nightdesk (19-40 SUMMARY, Deviation 1), so (a) holds in a dark device and under Appearance Dark.
  * Recorded difference from the mockup (orchestrator ruling N3): the mockup's muted #94A3B8 measures 7.87:1 on #020617 and
  * 7.25:1 on the panel, under FRAME19's 8.3:1; muted is #CBD5E1 (13.59:1 and 12.52:1), equal to the second ink, so muted text
  * is set apart by size and weight only.
@@ -22,40 +20,40 @@
  */
 body.edition-diy.lay-nightdesk:not(.mode-console) {
   --lay-key: nightdesk;
-  --lay-bg: #020617 !important; --lay-surface: #0E1223 !important; --lay-surface-2: #1E293B !important;
-  --lay-ink: #F1F5F9 !important; --lay-ink-2: #CBD5E1 !important; --lay-muted: #CBD5E1 !important;
-  --lay-line: #334155 !important; --lay-rule: #475569 !important;
-  --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
-  --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #0E1223;
-  --nd-seg-1: var(--lay-accent-on-dark) !important; --nd-seg-2: var(--lay-accent-2-on-dark) !important; --nd-seg-3: #EAB308 !important;
-  --nd-seg-4: #A78BFA !important; --nd-seg-5: #F472B6 !important; --nd-seg-6: #2DD4BF !important;
-  --nd-gap: var(--lay-surface) !important; --nd-track: #1E293B !important; --nd-link: var(--lay-accent-on-dark) !important;
-  --nd-hover: #131A2E !important; --nd-gain: var(--lay-accent-on-dark) !important;
+  --lay-bg: #020617; --lay-surface: #0E1223; --lay-surface-2: #1E293B;
+  --lay-ink: #F1F5F9; --lay-ink-2: #CBD5E1; --lay-muted: #CBD5E1;
+  --lay-line: #334155; --lay-rule: #475569;
+  --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #0E1223;
+  --nd-seg-1: var(--lay-accent-on-dark); --nd-seg-2: var(--lay-accent-2-on-dark); --nd-seg-3: #EAB308;
+  --nd-seg-4: #A78BFA; --nd-seg-5: #F472B6; --nd-seg-6: #2DD4BF;
+  --nd-gap: var(--lay-surface); --nd-track: #1E293B; --nd-link: var(--lay-accent-on-dark);
+  --nd-hover: #131A2E; --nd-gain: var(--lay-accent-on-dark);
 }
 :root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console) {
   --lay-key: nightdesk;
-  --lay-bg: #F1F5F9 !important; --lay-surface: #FFFFFF !important; --lay-surface-2: #E2E8F0 !important;
-  --lay-ink: #0F172A !important; --lay-ink-2: #1E293B !important; --lay-muted: #334155 !important;
-  --lay-line: #CBD5E1 !important; --lay-rule: #94A3B8 !important;
-  --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
-  --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #020617;
-  --nd-seg-1: var(--lay-accent) !important; --nd-seg-2: var(--lay-accent-2) !important; --nd-seg-3: #A16207 !important;
-  --nd-seg-4: #6D28D9 !important; --nd-seg-5: #BE185D !important; --nd-seg-6: #0F766E !important;
-  --nd-gap: var(--lay-surface) !important; --nd-track: #E2E8F0 !important; --nd-link: var(--lay-accent) !important;
-  --nd-hover: #F8FAFC !important; --nd-gain: var(--lay-accent) !important;
+  --lay-bg: #F1F5F9; --lay-surface: #FFFFFF; --lay-surface-2: #E2E8F0;
+  --lay-ink: #0F172A; --lay-ink-2: #1E293B; --lay-muted: #334155;
+  --lay-line: #CBD5E1; --lay-rule: #94A3B8;
+  --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #020617;
+  --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: #A16207;
+  --nd-seg-4: #6D28D9; --nd-seg-5: #BE185D; --nd-seg-6: #0F766E;
+  --nd-gap: var(--lay-surface); --nd-track: #E2E8F0; --nd-link: var(--lay-accent);
+  --nd-hover: #F8FAFC; --nd-gain: var(--lay-accent);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console) {
     --lay-key: nightdesk;
-    --lay-bg: #F1F5F9 !important; --lay-surface: #FFFFFF !important; --lay-surface-2: #E2E8F0 !important;
-    --lay-ink: #0F172A !important; --lay-ink-2: #1E293B !important; --lay-muted: #334155 !important;
-    --lay-line: #CBD5E1 !important; --lay-rule: #94A3B8 !important;
-    --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
-    --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #020617;
-    --nd-seg-1: var(--lay-accent) !important; --nd-seg-2: var(--lay-accent-2) !important; --nd-seg-3: #A16207 !important;
-    --nd-seg-4: #6D28D9 !important; --nd-seg-5: #BE185D !important; --nd-seg-6: #0F766E !important;
-    --nd-gap: var(--lay-surface) !important; --nd-track: #E2E8F0 !important; --nd-link: var(--lay-accent) !important;
-    --nd-hover: #F8FAFC !important; --nd-gain: var(--lay-accent) !important;
+    --lay-bg: #F1F5F9; --lay-surface: #FFFFFF; --lay-surface-2: #E2E8F0;
+    --lay-ink: #0F172A; --lay-ink-2: #1E293B; --lay-muted: #334155;
+    --lay-line: #CBD5E1; --lay-rule: #94A3B8;
+    --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
+    --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #020617;
+    --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: #A16207;
+    --nd-seg-4: #6D28D9; --nd-seg-5: #BE185D; --nd-seg-6: #0F766E;
+    --nd-gap: var(--lay-surface); --nd-track: #E2E8F0; --nd-link: var(--lay-accent);
+    --nd-hover: #F8FAFC; --nd-gain: var(--lay-accent);
   }
 }
 
@@ -185,7 +183,7 @@ body.edition-diy.lay-nightdesk .ip .nd-rail .notice-text strong { font: 400 0.93
 body.edition-diy.lay-nightdesk .ip .nd-rail .notice-date { font: 400 0.8125rem/1.3 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-nightdesk .ip .nd-rail .notice-actions .link-btn { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-rule); text-underline-offset: 0.2em; }
 body.edition-diy.lay-nightdesk .ip .nd-rail .notice-actions .link-btn:hover { color: var(--nd-link); }
-body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > .hm-banner { height: auto; margin: 0; padding: 0; background: none; aspect-ratio: 16 / 10; overflow: hidden; }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > .hm-banner { height: auto; margin: 0; padding: 0; background: none; aspect-ratio: 16 / 10; overflow: clip; }
 body.edition-diy.lay-nightdesk .ip .nd-rail > .hm-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 body.edition-diy.lay-nightdesk .ip .nd-rail .list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-nightdesk .ip .nd-rail .list > li:first-child { padding-top: 0; }
