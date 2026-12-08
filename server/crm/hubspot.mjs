@@ -58,6 +58,8 @@ export const ASSUMED = Object.freeze({
   // The default association of deals to contacts (no type id needed).
   associate: Object.freeze({ method: 'POST', path: (v) => `/crm/associations/${v}/deals/contacts/batch/associate/default`, scope: 'crm.objects.deals.write', shape: 'results' }),
   // [ASSUMED] the contact search (lifecycle stage Lead, a text query; 200 per page at most; results lag new writes).
+  // Used from plan 17-06 on by leads(): body { filterGroups: [lifecyclestage EQ lead], query?, properties: [firstname,
+  // lastname, email, phone], limit: 50, after? }.
   contactSearch: Object.freeze({ method: 'POST', path: (v) => `/crm/objects/${v}/contacts/search`, scope: 'crm.objects.contacts.read', shape: 'results[].id, properties; paging.next.after' })
 });
 
@@ -214,6 +216,31 @@ export async function upsertDeal(ctx, ref, fields) {
 export async function updateDeal(ctx, id, fields) {
   await call(ctx, ASSUMED.dealPatch, [id], { properties: fields });
   return { id };
+}
+/**
+ * The CRM's leads (plan 17-06, CRM-12; C-02): contacts at lifecycle stage Lead, a text query on name and email (trimmed,
+ * at most 100 characters, left out when empty), 50 per page, `after` for the next page. Only four properties are asked
+ * for and only four keys returned: { leads: [{ id, name, email, phone }], after } (every value a string of at most 200
+ * characters; a row whose id is not 1 to 20 digits is dropped). [ASSUMED] the search row (contactSearch) and its paging.
+ */
+export async function leads(ctx, { q, after } = {}) {
+  const query = typeof q === 'string' ? q.trim().slice(0, 100) : '';
+  const next = typeof after === 'string' && /^[A-Za-z0-9_-]{1,100}$/.test(after) ? after : '';
+  const body = { filterGroups: [{ filters: [{ propertyName: 'lifecyclestage', operator: 'EQ', value: 'lead' }] }], properties: ['firstname', 'lastname', 'email', 'phone'], limit: 50 };
+  if (query) body.query = query;
+  if (next) body.after = next;
+  const data = obj(await call(ctx, ASSUMED.contactSearch, [], body));
+  const s = (x) => (typeof x === 'string' ? x.slice(0, 200) : '');
+  const list = (Array.isArray(data.results) ? data.results : [])
+    .map((r) => {
+      const p = obj(obj(r).properties);
+      const id = idOf(obj(r).id);
+      return id ? { id, name: [s(p.firstname).trim(), s(p.lastname).trim()].filter(Boolean).join(' ').slice(0, 200), email: s(p.email), phone: s(p.phone) } : null;
+    })
+    .filter(Boolean);
+  const a = obj(obj(obj(data.paging).next)).after;
+  const more = typeof a === 'string' || typeof a === 'number' ? String(a) : '';
+  return { leads: list, after: /^[A-Za-z0-9_-]{1,100}$/.test(more) ? more : '' };
 }
 /** The deal associated with each contact, by the default association. */
 export async function associate(ctx, dealId, contactIds) {
