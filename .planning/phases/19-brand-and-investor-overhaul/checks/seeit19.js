@@ -404,7 +404,7 @@ const parts = {
       const get1 = await srv.call('GET', '/v1/workspace', { cookie });
       check('served: no PUT /v1/workspace and no other write call during the previews', writes.length === 0, writes);
       check('served: the stored workspace is byte-identical before and after', get0.status === 200 && get1.status === 200 && get0.text === get1.text, { before: get0.status, after: get1.status });
-      const still = await srv.call('GET', '/v1/session', { cookie });
+      const still = await srv.call('GET', '/v1/auth/me', { cookie });
       check('served: the Owner is still signed in', still.status === 200, still.status);
     } finally {
       if (B) await B.context.close();
