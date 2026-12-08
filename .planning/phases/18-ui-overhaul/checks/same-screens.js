@@ -389,6 +389,15 @@ async function studioRec(W, key) {
     await press(W, W.fr.locator('#view [data-action="studio-tab"]').nth(tabs.indexOf(n)));
     await rec(W, `${key} › ${n}`);
   }
+  // 19-11 (orchestrator ruling 2026-12-08): the Header color line is read through lookOf; P19-STUDIO's legacy-nav mapping
+  // reads the stored header colour, theme.nav, the direction and lookOf's colour from the page
+  const first = W.records[`${key} › ${S18.STUDIO_SECTIONS[0]}`];
+  if (first)
+    first.p19nav = await ev(W, () => {
+      const t = window.CVPortal.state.ws.tenant;
+      const look = window.CVPortal.brand.lookOf(t);
+      return { legacy: t.nav === undefined ? null : t.nav, themeNav: t.theme && t.theme.nav !== undefined ? t.theme.nav : null, direction: look.direction, look: look.nav };
+    });
 }
 const CONSOLE = {
   page: 'diy.html',
@@ -1415,6 +1424,7 @@ async function standIn(st) {
   };
 }
 async function selftest({ check, S }) {
+  S18.navLegacySelftest19(check);
   for (const st of STANDINS.concat(STANDINS_19)) {
     let si = null;
     try {

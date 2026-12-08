@@ -92,12 +92,24 @@ async function loadSave({ check, S }) {
     const v1 = srv.opened(o.up.workspace);
     check('the firm’s first workspace is stored on the server (version 1)', !!v1 && v1.version >= 1, v1 ? v1.version : 0);
 
+    // 19-11 re-base (BR-14): the support fields are in the Brand Studio's Pages section and are saved as a draft until Publish
     await page.evaluate(() => (location.hash = 'console-brand'));
+    await until(page, () => !!document.querySelector('#view [data-action="studio-tab"][data-section="pages"]'), null, 10000);
+    await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
     const brand = await until(page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
     check('the Portal and brand page shows the support phone field', brand);
     if (brand) {
+      const before = await page.evaluate(() => window.CVPortal.state.ws.tenant.support.phone);
       await page.fill('#tb-support-phone', PHONE_NEW);
       await page.locator('#tb-support-phone').dispatchEvent('change');
+      const drafted = await page.evaluate(() => {
+        const t = window.CVPortal.state.ws.tenant;
+        return { live: t.support.phone, draft: ((t.draft && t.draft.fields) || {})['support.phone'] };
+      });
+      check('before Publish the live tenant is unchanged and the draft holds the new phone (19-11, BR-14)', drafted.live === before && drafted.draft === PHONE_NEW, drafted);
+      await page.locator('#view [data-action="studio-publish"]').click();
+      const live = await until(page, (p) => window.CVPortal.state.ws.tenant.support.phone === p && !window.CVPortal.state.ws.tenant.draft, PHONE_NEW, 10000);
+      check('Publish changes puts it in the live tenant and clears the draft', live);
     }
     let v2 = null;
     for (let i = 0; i < 30; i++) {
@@ -110,6 +122,8 @@ async function loadSave({ check, S }) {
     await page.reload();
     await consoleOpen(page, o.up.workspace);
     await page.evaluate(() => (location.hash = 'console-brand'));
+    await until(page, () => !!document.querySelector('#view [data-action="studio-tab"][data-section="pages"]'), null, 10000);
+    await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
     await until(page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
     const shown = await page.evaluate(() => (document.querySelector('#tb-support-phone') || {}).value || '');
     check('a reload shows the saved change', shown === PHONE_NEW, shown);

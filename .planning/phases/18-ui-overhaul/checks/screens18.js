@@ -278,7 +278,52 @@ const HERO_HINT_OLD = /^A wide photo across the top of each investor’s home pa
 /** Count of each key in list. */
 const tally19 = (l) => l.reduce((m, x) => ((m[key19(x)] = (m[key19(x)] || 0) + 1), m), {});
 /** null when the joined studio record j keeps Portal and brand as P19-STUDIO says, else the first reason it does not. */
+/*
+ * 19-11 (orchestrator ruling 2026-12-08, owner list): the legacy stored header colour tenant.nav 'light' was the old default
+ * (the sample tenants store it). With no theme.nav stored, lookOf resolves it under direction B to Graphite, and the studio
+ * shows lookOf's colour as chosen. Exactly this is accepted: the base's checked White (tenant:nav light) is expected
+ * unchecked, and lookOf's colour (graphite) checked. Any other colour shown for legacy 'light' under B (White included) is
+ * refused. Returns { b } (b with that one action mapped, or unchanged when the case does not arise) or { why }.
+ */
+const isNav19 = (a) => a.tag === 'input' && a.type === 'radio' && a.bind === 'tenant:nav';
+function navLegacy19(b, j) {
+  const white = b.content.actions.find((a) => isNav19(a) && a.value === 'light' && a.checked === true);
+  const n = j.p19nav;
+  if (!white || !n || n.legacy !== 'light' || n.themeNav !== null || n.direction !== 'b') return { b };
+  const shown = j.content.actions.filter((a) => isNav19(a) && a.checked === true).map((a) => a.value);
+  const uniq = shown.filter((v, i) => shown.indexOf(v) === i);
+  if (n.look !== 'graphite' || uniq.length !== 1 || uniq[0] !== n.look) return { why: `Header color: the legacy 'light' header under direction B must show lookOf's ${n.look} as chosen, not ${uniq.join(', ') || 'nothing'}` };
+  const off = Object.assign({}, white, { checked: false });
+  const b2 = clone(b);
+  b2.content.actions = b.content.actions.map((a) => (a === white ? off : a));
+  return { b: b2 };
+}
+/** The stand-ins of the mapping (no browser): one control that must pass and three faults that must fail. */
+function navLegacySelftest19(check) {
+  const act = (value, name, checked) => ({ tag: 'input', type: 'radio', bind: 'tenant:nav', name, checked, value });
+  const rec = (actions, heads) => ({ content: { lines: [], actions }, heads: (heads || []).map((text) => ({ text })), charts: [] });
+  const base = rec([act('light', 'White', true), act('brand', 'Brand color', false)], ['Header and navigation']);
+  const plan = (checked, nav) => {
+    const acts = [act('light', 'White', checked === 'light'), act('brand', 'Brand color', checked === 'brand'), act('graphite', 'Graphite', checked === 'graphite')];
+    const secs = {};
+    STUDIO_SECTIONS.forEach((n) => (secs[n] = rec(n === 'Theme' ? acts : [], n === 'Theme' ? ['Header and navigation'] : [])));
+    return Object.assign(rec(acts, ['Header and navigation']), { p19studio: secs, p19nav: Object.assign({ legacy: 'light', themeNav: null, direction: 'b', look: 'graphite' }, nav || {}) });
+  };
+  const ok = studioWhyNot(base, plan('graphite'));
+  check(`control nav-legacy-graphite passes (P19-STUDIO): legacy 'light' under B shown as Graphite ${ok === null ? 'accepted' : `refused: ${ok}`}`, ok === null);
+  [
+    ['fault nav-legacy-brand', plan('brand')],
+    ['fault nav-legacy-white', plan('light')],
+    ['fault nav-legacy-direction-a', plan('graphite', { direction: 'a', look: 'light' })]
+  ].forEach(([name, p]) => {
+    const why = studioWhyNot(base, p);
+    check(`${name} caught: ${why || 'nothing failed'}`, !!why);
+  });
+}
 function studioWhyNot(b, j) {
+  const mapped = navLegacy19(b, j);
+  if (mapped.why) return mapped.why;
+  b = mapped.b;
   const secs = j.p19studio;
   const heads = (n) => secs[n].heads.map((x) => x.text);
   const want = { lines: b.content.lines.slice(), actions: b.content.actions.slice(), heads: b.heads.slice() };
@@ -779,4 +824,4 @@ const DIALOGS = [
   { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
-module.exports = { RELOCATE_19, studioWhyNot, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

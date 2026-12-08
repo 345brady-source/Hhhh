@@ -678,13 +678,29 @@ function contactPart(vp) {
     check('the tax-form-request email shows no phone, hours or disclosure the sponsor did not enter', req.heading === 'Tax form request email' && !placeholders(req.shown) && !placeholders(req.sent) && /Questions\? Contact Investor Relations at investors@harborridge\.example\./.test(req.sent), placeholders(req.shown + req.sent) || `${req.heading}: ${req.sent.slice(-200)}`);
     // the sponsor enters their support contact and a disclosure on Portal and brand
     const ENTERED = { phone: '(646) 867-5309', hours: 'Weekdays, 9 to 5 Eastern', disclosure: 'Shares are offered to accredited investors only.' };
-    await asAdmin(J, 'console-brand', '#tb-support-phone');
+    // 19-11 re-base (BR-14): the support fields are in the Brand Studio's Pages section and are saved as a draft until Publish
+    await asAdmin(J, 'console-brand', '.st-tabs');
+    await press(fr.locator('#view [data-action="studio-tab"][data-section="pages"]'));
+    await fr.waitForSelector('#tb-support-phone');
     const blank = await fr.evaluate(() => ({ phone: document.getElementById('tb-support-phone').value, hours: document.getElementById('tb-support-hours').value, disclosure: document.getElementById('tb-disclaimer').value }));
     check('Portal and brand shows Phone, Hours and Footer disclosure empty for the sponsor to fill in', blank.phone === '' && blank.hours === '' && blank.disclosure === '', blank);
     await fr.fill('#tb-support-phone', ENTERED.phone);
     await fr.fill('#tb-support-hours', ENTERED.hours);
     await fr.fill('#tb-disclaimer', ENTERED.disclosure);
     await fr.waitForTimeout(600);
+    const drafted = await fr.evaluate(() => {
+      const t = window.CVPortal.state.ws.tenant;
+      const d = (t.draft && t.draft.fields) || {};
+      return { live: [t.support.phone || '', t.support.hours || '', t.disclaimer || ''], draft: [d['support.phone'], d['support.hours'], d.disclaimer] };
+    });
+    check('before Publish the live portal is unchanged and the draft holds the three values (19-11, BR-14)', drafted.live.join('') === '' && JSON.stringify(drafted.draft) === JSON.stringify([ENTERED.phone, ENTERED.hours, ENTERED.disclosure]), drafted);
+    await press(fr.locator('#view [data-action="studio-publish"]'));
+    await fr.waitForTimeout(400);
+    const published = await fr.evaluate(() => {
+      const t = window.CVPortal.state.ws.tenant;
+      return { live: [t.support.phone, t.support.hours, t.disclaimer], draft: !!t.draft };
+    });
+    check('Publish changes puts them in the live portal and clears the draft', JSON.stringify(published.live) === JSON.stringify([ENTERED.phone, ENTERED.hours, ENTERED.disclosure]) && !published.draft, published);
     const b1 = stepOf(await setupList(J), BRAND_STEP);
     check('once the sponsor has entered their support contact the step is complete', !!b1 && b1.done && b1.button === 'Review', b1);
     await asInvestor(J, J.inv.investorId);
