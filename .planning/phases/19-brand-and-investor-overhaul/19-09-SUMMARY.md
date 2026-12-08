@@ -45,7 +45,16 @@ Task 1 verify (exit 0, `VERIFY1 rc=0`):
 ```
 FRAME19: PASS (parts run: 6)
 ```
-Task 2 verify (final tree): see "Task 2, final run" below.
+Task 2 verify, final run on babd7210 (product files as 1ffcc8f8), `VERIFY2 rc=1` because of PHONE LAYOUT (pre-existing, item 2):
+```
+FRAME19: PASS (parts run: 11)
+PHONE LAYOUT: FAIL (parts run: 8) - sample-phone, owner-phone
+HELP CHAT: PASS (parts run: 10)
+HELP PREVIEW: PASS (parts run: 6)
+REAL FIRM: PASS (parts run: 9)
+```
+FRAME19 printed `NOTE the tree changed while part theme ran; its result is not kept for a rerun`: the SUMMARY commit
+(docs only) landed during the run; no product file or check changed.
 
 Task 3 verify, run as written on 77e11592 (one command, then reruns named):
 ```
@@ -145,7 +154,7 @@ Reruns on 1ffcc8f8: `FRAME19: PASS (parts run: 1)` (footer), `REAL FIRM: PASS (p
 - 1ffcc8f8 footer support line in today's markup
 - (this SUMMARY)
 
-Server tests: base 686 pass (the plan's floor 676; wave 1 added tests), after: see "Task 2, final run". +0 declared.
+Server tests: base 686 pass (the plan's floor 676; wave 1 added tests), after 686 pass, 0 fail. +0 declared.
 
 ## Screens (owner's pictures; scratchpad/exec-19-09/shots19, 390x844 and 1280x800, each with -full)
 home, investments, distributions, documents, updates, messages, account; each `-a-phone`, `-a-desktop`, `-b-phone`,
