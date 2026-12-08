@@ -1,0 +1,214 @@
+{
+ "file": "set-a/a048/doc.pdf",
+ "id": "a048",
+ "pages": 5,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   5
+  ],
+  "firm_pages": [
+   5
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 3,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 3,
+   "signature": 0,
+   "date": 0
+  },
+  "5": {
+   "total": 4,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 2,
+   "date": 1
+  }
+ },
+ "counts_total": {
+  "total": 7,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 4,
+  "signature": 2,
+  "date": 1
+ },
+ "counts_by_owner": {
+  "firm": 2,
+  "investor": 5
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "and unconditionally subscribes",
+   "printed_label": "(the \u201cCommon Stock\u201d),",
+   "must": false,
+   "x0": 454.3,
+   "y0": 333.6,
+   "x1": 522.2,
+   "y1": 349.1,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "an aggregate consideration of",
+   "printed_label": "later than four",
+   "must": false,
+   "x0": 499.7,
+   "y0": 360.6,
+   "x1": 559.6,
+   "y1": 376.1,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p01-002"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "the Company to purchase",
+   "printed_label": "",
+   "must": false,
+   "x0": 226.9,
+   "y0": 455.1,
+   "x1": 278.8,
+   "y1": 470.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-003"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Executed this",
+   "printed_label": "Executed this",
+   "must": false,
+   "x0": 137.7,
+   "y0": 71.1,
+   "x1": 167.7,
+   "y1": 86.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p05-001"
+  },
+  {
+   "page": 5,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": false,
+   "x0": 304.6,
+   "y0": 150.6,
+   "x1": 556.6,
+   "y1": 166.1,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p05-002"
+  },
+  {
+   "page": 5,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 77.3,
+   "y0": 285.6,
+   "x1": 299.3,
+   "y1": 301.1,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p05-003"
+  },
+  {
+   "page": 5,
+   "kind": "date",
+   "owner": "firm",
+   "label": "Date signed",
+   "printed_label": "DATE",
+   "must": true,
+   "x0": 77.3,
+   "y0": 339.6,
+   "x1": 257.3,
+   "y1": 355.1,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p05-004"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:56:01Z",
+ "bootstrap": {
+  "labels": "labels/a048.json",
+  "run": "out-33/set-a/a048/result.json",
+  "auto": 7,
+  "confirmed_no": 0,
+  "items": 0,
+  "kept": 0,
+  "blocks": 6,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 276
+ }
+}

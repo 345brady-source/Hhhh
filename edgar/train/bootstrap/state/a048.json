@@ -1,0 +1,165 @@
+{
+ "id": "a048",
+ "answers": {},
+ "blocks": {
+  "B01": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B02": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B03": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B04": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B05": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ],
+  "B06": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ]
+ },
+ "confirms": {
+  "k001": "yes",
+  "k002": "yes",
+  "k003": "yes",
+  "k004": "yes",
+  "k005": "yes",
+  "k006": "yes",
+  "k007": "yes"
+ },
+ "confirm_items": [
+  {
+   "item": "k001",
+   "type": "confirm",
+   "place": "p01-001",
+   "page": 1,
+   "box": [
+    454.3,
+    333.6,
+    522.2,
+    349.1
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k002",
+   "type": "confirm",
+   "place": "p01-002",
+   "page": 1,
+   "box": [
+    499.7,
+    360.6,
+    559.6,
+    376.1
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k003",
+   "type": "confirm",
+   "place": "p01-003",
+   "page": 1,
+   "box": [
+    226.9,
+    455.1,
+    278.8,
+    470.6
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k004",
+   "type": "confirm",
+   "place": "p05-001",
+   "page": 5,
+   "box": [
+    137.7,
+    71.1,
+    167.7,
+    86.6
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k005",
+   "type": "confirm",
+   "place": "p05-002",
+   "page": 5,
+   "box": [
+    304.6,
+    150.6,
+    556.6,
+    166.1
+   ],
+   "kind": "signature",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k006",
+   "type": "confirm",
+   "place": "p05-003",
+   "page": 5,
+   "box": [
+    77.3,
+    285.6,
+    299.3,
+    301.1
+   ],
+   "kind": "signature",
+   "owner": "firm",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k007",
+   "type": "confirm",
+   "place": "p05-004",
+   "page": 5,
+   "box": [
+    77.3,
+    339.6,
+    257.3,
+    355.1
+   ],
+   "kind": "date",
+   "owner": "firm",
+   "why": "every auto place (geometry not trusted)"
+  }
+ ],
+ "cost": {
+  "pixels": 0,
+  "chars": 147,
+  "commands": 2,
+  "sheets": 0
+ },
+ "done": "2026-12-08T06:56:01Z"
+}

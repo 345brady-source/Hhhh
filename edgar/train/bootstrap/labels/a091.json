@@ -1,7 +1,7 @@
 {
  "id": "a091",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:47:44Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -45,18 +45,18 @@
   "6": "text",
   "7": "text"
  },
- "run": "out-18/set-a/a091/result.json",
+ "run": "out-33/set-a/a091/result.json",
  "candidates": "b694eec6d56cee16-f01586d5.json",
  "counts": {
   "fields": 13,
   "counted_candidates": 13,
   "pairs": 13,
-  "auto": 9,
+  "auto": 10,
   "reader_only": 0,
   "measure_only": 0,
-  "kind_clash": 4,
+  "kind_clash": 3,
   "person": 9,
-  "items": 13
+  "items": 12
  },
  "places": [
   {
@@ -65,7 +65,7 @@
    "owner": "investor",
    "label": "and agrees to purchase",
    "printed_label": "(\"Subscriber\") hereby subscribes to and agrees to purchase",
-   "must": true,
+   "must": false,
    "x0": 454.4,
    "y0": 672.6,
    "x1": 526.4,
@@ -77,7 +77,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "and agrees to purchase"
    },
@@ -196,7 +196,7 @@
    "owner": "investor-individual",
    "label": "executed by Subscriber effective",
    "printed_label": "Agreement has been executed by Subscriber effective",
-   "must": true,
+   "must": false,
    "x0": 381.8,
    "y0": 264.6,
    "x1": 465.8,
@@ -208,7 +208,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "executed by Subscriber effective"
    },
@@ -247,10 +247,37 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "firm",
+   "owner": "investor",
+   "label": "TEN ENT: As tenants by the entireties",
+   "printed_label": "M Street",
+   "must": false,
+   "x0": 33.7,
+   "y0": 254.1,
+   "x1": 69.7,
+   "y1": 269.6,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "TEN ENT: As tenants by the entireties"
+   },
+   "cand": "underscore",
+   "what": "address",
+   "id": "p07-001",
+   "block": "B08"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "investor",
    "label": "Agreed and accepted, effective",
    "printed_label": "Agreed and accepted, effective",
-   "must": true,
+   "must": false,
    "x0": 185.1,
    "y0": 305.1,
    "x1": 287.1,
@@ -259,16 +286,16 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Agreed and accepted, effective"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p07-001",
+   "id": "p07-002",
    "block": "B09"
   },
   {
@@ -294,7 +321,7 @@
     "label": "Signature"
    },
    "cand": "underscore",
-   "id": "p07-002",
+   "id": "p07-003",
    "block": "B09"
   }
  ],
@@ -396,39 +423,7 @@
    "block": "B08"
   },
   {
-   "type": "kind-clash",
-   "page": 7,
-   "box": [
-    33.7,
-    254.1,
-    69.7,
-    269.6
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "TEN ENT: As tenants by the entireties"
-   },
-   "caption": "M Street",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "address"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
    "item": "i004",
-   "block": "B08"
-  },
-  {
-   "item": "i005",
    "type": "person",
    "page": 2,
    "box": [
@@ -444,7 +439,7 @@
    "heading": "ISSUER"
   },
   {
-   "item": "i006",
+   "item": "i005",
    "type": "person",
    "page": 3,
    "box": [
@@ -460,7 +455,7 @@
    "heading": ""
   },
   {
-   "item": "i007",
+   "item": "i006",
    "type": "person",
    "page": 3,
    "box": [
@@ -476,7 +471,7 @@
    "heading": ""
   },
   {
-   "item": "i008",
+   "item": "i007",
    "type": "person",
    "page": 3,
    "box": [
@@ -492,7 +487,7 @@
    "heading": ""
   },
   {
-   "item": "i009",
+   "item": "i008",
    "type": "person",
    "page": 5,
    "box": [
@@ -508,7 +503,7 @@
    "heading": "IS COMMUNICATED TO SUCH PURCHASER, WHICHEVER OCCURS LATER."
   },
   {
-   "item": "i010",
+   "item": "i009",
    "type": "person",
    "page": 6,
    "box": [
@@ -524,7 +519,7 @@
    "heading": "SUBSCRIPTION AGREEMENT SIGNATURE PAGE FOR INDIVIDUALS"
   },
   {
-   "item": "i011",
+   "item": "i010",
    "type": "person",
    "page": 6,
    "box": [
@@ -540,7 +535,7 @@
    "heading": "SUBSCRIPTION AGREEMENT SIGNATURE PAGE FOR INDIVIDUALS"
   },
   {
-   "item": "i012",
+   "item": "i011",
    "type": "person",
    "page": 7,
    "box": [
@@ -556,7 +551,7 @@
    "heading": ""
   },
   {
-   "item": "i013",
+   "item": "i012",
    "type": "person",
    "page": 7,
    "box": [
@@ -567,7 +562,7 @@
    ],
    "block": "B09",
    "proposed": {
-    "owner": "firm"
+    "owner": "investor"
    },
    "heading": ""
   }
@@ -734,11 +729,12 @@
     "Note: If two purchasers are signing, please check the manner in which the ownership is to be legally held (the",
     "indicated manner shall be construed as if written out in full accordance with applicable laws or regulations):"
    ],
-   "places": [],
+   "places": [
+    "p07-001"
+   ],
    "items": [
     "i002",
-    "i003",
-    "i004"
+    "i003"
    ]
   },
   {
@@ -758,8 +754,8 @@
     "M Street Gallery, Inc."
    ],
    "places": [
-    "p07-001",
-    "p07-002"
+    "p07-002",
+    "p07-003"
    ],
    "items": []
   }

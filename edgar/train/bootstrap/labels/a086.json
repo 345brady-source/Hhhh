@@ -1,7 +1,7 @@
 {
  "id": "a086",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:47:44Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -75,18 +75,18 @@
   "12": "text",
   "13": "text"
  },
- "run": "out-18/set-a/a086/result.json",
+ "run": "out-33/set-a/a086/result.json",
  "candidates": "e4ffc74ffabb04fd-f01586d5.json",
  "counts": {
   "fields": 101,
   "counted_candidates": 108,
   "pairs": 96,
-  "auto": 65,
+  "auto": 69,
   "reader_only": 5,
   "measure_only": 12,
-  "kind_clash": 31,
+  "kind_clash": 27,
   "person": 44,
-  "items": 92
+  "items": 88
  },
  "places": [
   {
@@ -95,7 +95,7 @@
    "owner": "investor",
    "label": "period shall begin on",
    "printed_label": "The offering period shall begin on",
-   "must": true,
+   "must": false,
    "x0": 292.0,
    "y0": 629.5,
    "x1": 380.1,
@@ -107,12 +107,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "period shall begin on"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p02-001",
    "block": "B04"
   },
@@ -122,7 +122,7 @@
    "owner": "investor",
    "label": "on and terminate on",
    "printed_label": "termination date number of Securities",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 640.8,
    "x1": 121.8,
@@ -134,12 +134,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "on and terminate on"
    },
    "cand": "underscore",
-   "what": "date",
+   "what": "amount",
    "id": "p02-002",
    "block": "B03"
   },
@@ -149,7 +149,7 @@
    "owner": "investor",
    "label": "to not later than",
    "printed_label": "termination date to not later than",
-   "must": true,
+   "must": false,
    "x0": 239.2,
    "y0": 652.0,
    "x1": 327.2,
@@ -161,7 +161,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "to not later than"
    },
@@ -176,7 +176,7 @@
    "owner": "investor",
    "label": "below. Number of Shares",
    "printed_label": "$",
-   "must": true,
+   "must": false,
    "x0": 192.2,
    "y0": 337.0,
    "x1": 315.5,
@@ -188,7 +188,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "below. Number of Shares"
    },
@@ -230,7 +230,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Print Name of Investor",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 382.0,
    "x1": 315.5,
@@ -242,7 +242,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -257,7 +257,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature of Investor",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 415.8,
    "x1": 315.5,
@@ -269,7 +269,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -283,7 +283,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 449.5,
    "x1": 315.5,
@@ -295,7 +295,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -364,7 +364,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Social Security Number",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 550.8,
    "x1": 315.5,
@@ -376,7 +376,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -388,10 +388,10 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor name",
    "printed_label": "Print Name of Joint Investor",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 584.5,
    "x1": 315.5,
@@ -400,10 +400,10 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor name"
    },
@@ -415,10 +415,10 @@
   {
    "page": 7,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Signature of Joint Investor",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 618.3,
    "x1": 315.5,
@@ -427,10 +427,10 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -457,7 +457,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -488,7 +488,7 @@
     "label": "day of"
    },
    "cand": "dateparts",
-   "what": "date",
+   "what": "text",
    "id": "p08-001",
    "block": "B08"
   },
@@ -524,7 +524,7 @@
    "owner": "investor-entity",
    "label": "Number of Shares",
    "printed_label": "$",
-   "must": true,
+   "must": false,
    "x0": 192.2,
    "y0": 247.0,
    "x1": 315.5,
@@ -536,7 +536,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Number of Shares"
    },
@@ -578,7 +578,7 @@
    "owner": "investor-entity",
    "label": "Print Name of Investor Entity",
    "printed_label": "Print Name of Investor Entity",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 292.0,
    "x1": 315.5,
@@ -590,7 +590,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Print Name of Investor Entity"
    },
@@ -605,7 +605,7 @@
    "owner": "investor-entity",
    "label": "Name and title",
    "printed_label": "Print Name and Title of Authorized Signatory",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 325.8,
    "x1": 315.5,
@@ -617,7 +617,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name and title"
    },
@@ -632,7 +632,7 @@
    "owner": "investor-entity",
    "label": "Signature",
    "printed_label": "Signature of Authorized Signatory",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 359.5,
    "x1": 315.5,
@@ -644,7 +644,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -658,7 +658,7 @@
    "owner": "investor-entity",
    "label": "Tax I.D. Number of Investor Entity",
    "printed_label": "Tax I.D. Number of Investor Entity",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 393.3,
    "x1": 315.5,
@@ -670,7 +670,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Tax I.D. Number of Investor Entity"
    },
@@ -685,7 +685,7 @@
    "owner": "investor-entity",
    "label": "Address",
    "printed_label": "Address",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 427.0,
    "x1": 315.5,
@@ -697,7 +697,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -739,7 +739,7 @@
    "owner": "investor-entity",
    "label": "Shares to be Registered as Follows",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 517.0,
    "x1": 315.5,
@@ -751,7 +751,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Shares to be Registered as Follows"
    },
@@ -762,11 +762,11 @@
   },
   {
    "page": 8,
-   "kind": "blank",
-   "owner": "firm",
+   "kind": "date",
+   "owner": "investor",
    "label": "day of",
    "printed_label": "Accepted as of the",
-   "must": true,
+   "must": false,
    "x0": 145.3,
    "y0": 584.5,
    "x1": 315.5,
@@ -774,16 +774,15 @@
    "printed_as": "measure candidate: dateparts",
    "auto": true,
    "field": {
-    "kind": "text",
-    "owner": "firm",
+    "kind": "date",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "day of"
    },
    "cand": "dateparts",
-   "what": "date",
    "id": "p08-012",
    "block": "B12"
   },
@@ -819,7 +818,7 @@
    "owner": "investor",
    "label": "Age",
    "printed_label": "Age",
-   "must": true,
+   "must": false,
    "x0": 403.6,
    "y0": 404.5,
    "x1": 503.3,
@@ -831,7 +830,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Age"
    },
@@ -846,7 +845,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Social Security Number",
-   "must": true,
+   "must": false,
    "x0": 227.5,
    "y0": 427.0,
    "x1": 350.7,
@@ -858,7 +857,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -873,7 +872,7 @@
    "owner": "investor",
    "label": "No. of Dependents",
    "printed_label": "No. of Dependents",
-   "must": true,
+   "must": false,
    "x0": 485.7,
    "y0": 427.0,
    "x1": 503.4,
@@ -885,12 +884,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "No. of Dependents"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "tax number",
    "id": "p09-003",
    "block": "B14"
   },
@@ -900,7 +899,7 @@
    "owner": "investor",
    "label": "Marital Status",
    "printed_label": "Marital Status",
-   "must": true,
+   "must": false,
    "x0": 180.5,
    "y0": 449.5,
    "x1": 350.7,
@@ -912,7 +911,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Marital Status"
    },
@@ -927,7 +926,7 @@
    "owner": "investor",
    "label": "Citizenship",
    "printed_label": "Citizenship",
-   "must": true,
+   "must": false,
    "x0": 450.5,
    "y0": 449.5,
    "x1": 503.4,
@@ -939,7 +938,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Citizenship"
    },
@@ -954,7 +953,7 @@
    "owner": "investor",
    "label": "Residence Address and Telephone Number",
    "printed_label": "Residence Address and Telephone Number",
-   "must": true,
+   "must": false,
    "x0": 321.4,
    "y0": 472.0,
    "x1": 503.4,
@@ -966,7 +965,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Residence Address and Telephone Number"
    },
@@ -981,7 +980,7 @@
    "owner": "investor",
    "label": "Are licensed to drive",
    "printed_label": "Are licensed to drive?",
-   "must": true,
+   "must": false,
    "x0": 274.4,
    "y0": 550.8,
    "x1": 503.4,
@@ -993,7 +992,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Are licensed to drive"
    },
@@ -1008,7 +1007,7 @@
    "owner": "investor",
    "label": "Are registered to vote",
    "printed_label": "Are registered to vote?",
-   "must": true,
+   "must": false,
    "x0": 280.3,
    "y0": 573.3,
    "x1": 503.4,
@@ -1020,7 +1019,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Are registered to vote"
    },
@@ -1035,7 +1034,7 @@
    "owner": "investor",
    "label": "File income tax returns",
    "printed_label": "File income tax returns?",
-   "must": true,
+   "must": false,
    "x0": 286.2,
    "y0": 595.8,
    "x1": 503.4,
@@ -1047,7 +1046,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "File income tax returns"
    },
@@ -1062,7 +1061,7 @@
    "owner": "investor",
    "label": "Employer and Position",
    "printed_label": "Employer and Position?",
-   "must": true,
+   "must": false,
    "x0": 274.4,
    "y0": 618.3,
    "x1": 503.4,
@@ -1074,7 +1073,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Employer and Position"
    },
@@ -1089,7 +1088,7 @@
    "owner": "investor",
    "label": "Business Address and Telephone Number",
    "printed_label": "Business Address and Telephone Number",
-   "must": true,
+   "must": false,
    "x0": 315.5,
    "y0": 640.8,
    "x1": 503.3,
@@ -1101,7 +1100,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Business Address and Telephone Number"
    },
@@ -1264,7 +1263,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1291,7 +1290,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1318,7 +1317,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1386,7 +1385,7 @@
    "owner": "investor",
    "label": "income",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 339.0,
    "y0": 168.3,
    "x1": 368.3,
@@ -1398,7 +1397,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "income"
    },
@@ -1413,7 +1412,7 @@
    "owner": "investor",
    "label": "b) Individual income during 2006",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 339.0,
    "y0": 190.8,
    "x1": 368.3,
@@ -1425,7 +1424,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "b) Individual income during 2006"
    },
@@ -1440,7 +1439,7 @@
    "owner": "investor",
    "label": "income",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 339.0,
    "y0": 213.3,
    "x1": 368.3,
@@ -1452,7 +1451,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "income"
    },
@@ -1467,7 +1466,7 @@
    "owner": "investor",
    "label": "c) Estimated income during 2007",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 339.0,
    "y0": 235.8,
    "x1": 368.3,
@@ -1479,7 +1478,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "c) Estimated income during 2007"
    },
@@ -1507,7 +1506,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1534,7 +1533,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1548,7 +1547,7 @@
    "owner": "investor",
    "label": "laws and regulations Yes",
    "printed_label": "various securities laws and regulations: Yes",
-   "must": true,
+   "must": false,
    "x0": 350.7,
    "y0": 685.8,
    "x1": 368.3,
@@ -1560,7 +1559,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "laws and regulations Yes"
    },
@@ -1575,7 +1574,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "the Securities is illiquid. Yes",
-   "must": true,
+   "must": false,
    "x0": 274.4,
    "y0": 55.8,
    "x1": 292.0,
@@ -1587,7 +1586,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Yes"
    },
@@ -1602,7 +1601,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "Subscription Agreement. Yes",
-   "must": true,
+   "must": false,
    "x0": 250.9,
    "y0": 123.3,
    "x1": 268.6,
@@ -1614,7 +1613,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Yes"
    },
@@ -1625,11 +1624,11 @@
   },
   {
    "page": 11,
-   "kind": "blank",
+   "kind": "date",
    "owner": "investor",
    "label": "day of",
    "printed_label": "to the best of my knowledge",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 427.0,
    "x1": 198.1,
@@ -1637,16 +1636,15 @@
    "printed_as": "measure candidate: dateparts",
    "auto": true,
    "field": {
-    "kind": "text",
+    "kind": "date",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "day of"
    },
    "cand": "dateparts",
-   "what": "date",
    "id": "p11-003",
    "block": "B24"
   },
@@ -1656,7 +1654,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature of Prospective Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 472.0,
    "x1": 227.5,
@@ -1668,7 +1666,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -1682,7 +1680,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature of Prospective Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 517.0,
    "x1": 227.5,
@@ -1694,7 +1692,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -1708,7 +1706,7 @@
    "owner": "investor",
    "label": "Company or Entity Name",
    "printed_label": "Company or Entity Name",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 562.0,
    "x1": 227.5,
@@ -1720,7 +1718,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Company or Entity Name"
    },
@@ -1735,7 +1733,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 57.2,
    "y0": 607.0,
    "x1": 227.5,
@@ -1747,7 +1745,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -1786,9 +1784,117 @@
    "page": 13,
    "kind": "blank",
    "owner": "investor",
-   "label": "Name",
+   "label": "(xiii) a self-directed employee benefit plan within the mean",
+   "printed_label": "ERISA, with investors",
+   "must": false,
+   "x0": 33.7,
+   "y0": 33.3,
+   "x1": 80.7,
+   "y1": 48.8,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "(xiii) a self-directed employee benefit plan within the mean"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p13-001",
+   "block": "B38"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "(xiv) a director or officer of Premier Nursing Products Corp",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 78.3,
+   "x1": 80.7,
+   "y1": 93.8,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "(xiv) a director or officer of Premier Nursing Products Corp"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p13-002",
+   "block": "B39"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "(xv) a trust with total assets in excess of $5,000,000, not",
+   "printed_label": "the specific sophisticated",
+   "must": false,
+   "x0": 33.7,
+   "y0": 100.8,
+   "x1": 80.7,
+   "y1": 116.3,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "(xv) a trust with total assets in excess of $5,000,000, not"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p13-003",
+   "block": "B39"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "(xvi) an entity all of the equity owners of which are accred",
+   "printed_label": "investors",
+   "must": false,
+   "x0": 33.7,
+   "y0": 145.8,
+   "x1": 80.7,
+   "y1": 161.3,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "(xvi) an entity all of the equity owners of which are accred"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p13-004",
+   "block": "B40"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
    "printed_label": "Print Name",
-   "must": true,
+   "must": false,
    "x0": 268.6,
    "y0": 269.5,
    "x1": 485.7,
@@ -1800,13 +1906,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "underscore",
    "what": "name",
-   "id": "p13-001",
+   "id": "p13-005",
    "block": "B42"
   },
   {
@@ -1815,7 +1921,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date",
-   "must": true,
+   "must": false,
    "x0": 268.6,
    "y0": 314.5,
    "x1": 485.7,
@@ -1827,12 +1933,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date signed"
    },
    "cand": "underscore",
-   "id": "p13-002",
+   "id": "p13-006",
    "block": "B43"
   }
  ],
@@ -1898,7 +2004,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -1952,7 +2058,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -1975,17 +2081,17 @@
    ],
    "field": {
     "kind": "text",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Accepted as of the"
    },
    "caption": "Accepted as of the",
    "proposed": {
     "kind": "blank",
-    "owner": "firm",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i006",
@@ -2002,7 +2108,7 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2016,7 +2122,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -2034,7 +2140,7 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2048,7 +2154,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -2066,7 +2172,7 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2080,7 +2186,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -2121,7 +2227,7 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2135,7 +2241,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -2175,8 +2281,8 @@
     363.8
    ],
    "field": {
-    "kind": "signature",
-    "owner": "someone else",
+    "kind": "initials",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2189,11 +2295,11 @@
     "family": "line"
    },
    "proposed": {
-    "kind": "signature",
-    "owner": "third-party",
+    "kind": "initials",
+    "owner": "investor",
     "what": "text"
    },
-   "question": "reader signature (sign) on a underscore candidate the measure reads as line",
+   "question": "reader initials (sign) on a underscore candidate the measure reads as line",
    "item": "i013",
    "block": "B17"
   },
@@ -2254,7 +2360,7 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -2268,7 +2374,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
@@ -2620,11 +2726,11 @@
    "box": [
     32.7,
     426,
-    87.5,
+    87.6,
     441.8
    ],
    "field": {
-    "kind": "checkbox",
+    "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
@@ -2634,7 +2740,7 @@
    },
    "caption": "to the best",
    "proposed": {
-    "kind": "tickbox",
+    "kind": "blank",
     "owner": "investor",
     "what": "text"
    },
@@ -2939,13 +3045,13 @@
     622.5
    ],
    "field": {
-    "kind": "signature",
+    "kind": "initials",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Signature"
+    "label": "Initials"
    },
    "caption": "subdivisions, employees,",
    "cand": {
@@ -2953,11 +3059,11 @@
     "family": "line"
    },
    "proposed": {
-    "kind": "signature",
+    "kind": "initials",
     "owner": "investor",
     "what": "text"
    },
-   "question": "reader signature (sign) on a underscore candidate the measure reads as line",
+   "question": "reader initials (sign) on a underscore candidate the measure reads as line",
    "item": "i039",
    "block": "B35"
   },
@@ -3029,134 +3135,6 @@
    "type": "kind-clash",
    "page": 13,
    "box": [
-    33.7,
-    33.3,
-    80.7,
-    48.8
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "(xiii) a self-directed employee benefit plan within the mean"
-   },
-   "caption": "ERISA, with investors",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i042",
-   "block": "B38"
-  },
-  {
-   "type": "kind-clash",
-   "page": 13,
-   "box": [
-    33.7,
-    78.3,
-    80.7,
-    93.8
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "(xiv) a director or officer of Premier Nursing Products Corp"
-   },
-   "caption": "",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i043",
-   "block": "B39"
-  },
-  {
-   "type": "kind-clash",
-   "page": 13,
-   "box": [
-    33.7,
-    100.8,
-    80.7,
-    116.3
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "(xv) a trust with total assets in excess of $5,000,000, not"
-   },
-   "caption": "the specific sophisticated",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i044",
-   "block": "B39"
-  },
-  {
-   "type": "kind-clash",
-   "page": 13,
-   "box": [
-    33.7,
-    145.8,
-    80.7,
-    161.3
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "(xvi) an entity all of the equity owners of which are accred"
-   },
-   "caption": "investors",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i045",
-   "block": "B40"
-  },
-  {
-   "type": "kind-clash",
-   "page": 13,
-   "box": [
     268.6,
     179.5,
     485.7,
@@ -3167,7 +3145,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature *"
    },
@@ -3182,7 +3160,7 @@
     "what": "text"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
-   "item": "i046",
+   "item": "i042",
    "block": "B40"
   },
   {
@@ -3214,7 +3192,7 @@
     "what": "title"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
-   "item": "i047",
+   "item": "i043",
    "block": "B41"
   },
   {
@@ -3237,11 +3215,11 @@
     "owner": "investor",
     "what": null
    },
-   "item": "i048",
+   "item": "i044",
    "block": "B44"
   },
   {
-   "item": "i049",
+   "item": "i045",
    "type": "person",
    "page": 1,
    "box": [
@@ -3257,7 +3235,7 @@
    "heading": "PREMIER NURSING PRODUCTS CORP."
   },
   {
-   "item": "i050",
+   "item": "i046",
    "type": "person",
    "page": 1,
    "box": [
@@ -3273,7 +3251,7 @@
    "heading": "COMPLETED SUBSCRIPTION DOCUMENTS."
   },
   {
-   "item": "i051",
+   "item": "i047",
    "type": "person",
    "page": 2,
    "box": [
@@ -3289,7 +3267,7 @@
    "heading": ""
   },
   {
-   "item": "i052",
+   "item": "i048",
    "type": "person",
    "page": 2,
    "box": [
@@ -3305,7 +3283,7 @@
    "heading": ""
   },
   {
-   "item": "i053",
+   "item": "i049",
    "type": "person",
    "page": 7,
    "box": [
@@ -3321,7 +3299,7 @@
    "heading": "[SIGNATURE PAGE FOR INDIVIDUAL INVESTORS]"
   },
   {
-   "item": "i054",
+   "item": "i050",
    "type": "person",
    "page": 7,
    "box": [
@@ -3337,7 +3315,7 @@
    "heading": "Signature of Investor"
   },
   {
-   "item": "i055",
+   "item": "i051",
    "type": "person",
    "page": 7,
    "box": [
@@ -3353,7 +3331,7 @@
    "heading": "Signature of Joint Investor"
   },
   {
-   "item": "i056",
+   "item": "i052",
    "type": "person",
    "page": 8,
    "box": [
@@ -3369,7 +3347,7 @@
    "heading": ""
   },
   {
-   "item": "i057",
+   "item": "i053",
    "type": "person",
    "page": 8,
    "box": [
@@ -3385,7 +3363,7 @@
    "heading": "PREMIER NURSING PRODUCTS CORP."
   },
   {
-   "item": "i058",
+   "item": "i054",
    "type": "person",
    "page": 8,
    "box": [
@@ -3401,7 +3379,7 @@
    "heading": "TRUST AND OTHER BUSINESS ENTITIES]"
   },
   {
-   "item": "i059",
+   "item": "i055",
    "type": "person",
    "page": 8,
    "box": [
@@ -3417,7 +3395,7 @@
    "heading": "Signature of Authorized Signatory"
   },
   {
-   "item": "i060",
+   "item": "i056",
    "type": "person",
    "page": 8,
    "box": [
@@ -3433,7 +3411,7 @@
    "heading": "Signature of Authorized Signatory"
   },
   {
-   "item": "i061",
+   "item": "i057",
    "type": "person",
    "page": 8,
    "box": [
@@ -3449,7 +3427,7 @@
    "heading": "PREMIER NURSING PRODUCTS CORP."
   },
   {
-   "item": "i062",
+   "item": "i058",
    "type": "person",
    "page": 9,
    "box": [
@@ -3465,7 +3443,7 @@
    "heading": "INFORMATION REQUIRED OF EACH PROSPECTIVE INVESTOR:"
   },
   {
-   "item": "i063",
+   "item": "i059",
    "type": "person",
    "page": 9,
    "box": [
@@ -3481,7 +3459,7 @@
    "heading": ""
   },
   {
-   "item": "i064",
+   "item": "i060",
    "type": "person",
    "page": 10,
    "box": [
@@ -3497,7 +3475,7 @@
    "heading": ""
   },
   {
-   "item": "i065",
+   "item": "i061",
    "type": "person",
    "page": 10,
    "box": [
@@ -3508,12 +3486,12 @@
    ],
    "block": "B17",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
   {
-   "item": "i066",
+   "item": "i062",
    "type": "person",
    "page": 10,
    "box": [
@@ -3529,7 +3507,7 @@
    "heading": ""
   },
   {
-   "item": "i067",
+   "item": "i063",
    "type": "person",
    "page": 10,
    "box": [
@@ -3545,7 +3523,7 @@
    "heading": ""
   },
   {
-   "item": "i068",
+   "item": "i064",
    "type": "person",
    "page": 10,
    "box": [
@@ -3561,7 +3539,7 @@
    "heading": ""
   },
   {
-   "item": "i069",
+   "item": "i065",
    "type": "person",
    "page": 10,
    "box": [
@@ -3577,7 +3555,7 @@
    "heading": ""
   },
   {
-   "item": "i070",
+   "item": "i066",
    "type": "person",
    "page": 11,
    "box": [
@@ -3593,7 +3571,7 @@
    "heading": ""
   },
   {
-   "item": "i071",
+   "item": "i067",
    "type": "person",
    "page": 11,
    "box": [
@@ -3609,7 +3587,7 @@
    "heading": ""
   },
   {
-   "item": "i072",
+   "item": "i068",
    "type": "person",
    "page": 11,
    "box": [
@@ -3625,7 +3603,7 @@
    "heading": ""
   },
   {
-   "item": "i073",
+   "item": "i069",
    "type": "person",
    "page": 11,
    "box": [
@@ -3641,7 +3619,7 @@
    "heading": ""
   },
   {
-   "item": "i074",
+   "item": "i070",
    "type": "person",
    "page": 11,
    "box": [
@@ -3657,7 +3635,7 @@
    "heading": "Signature of Prospective Investor"
   },
   {
-   "item": "i075",
+   "item": "i071",
    "type": "person",
    "page": 11,
    "box": [
@@ -3673,7 +3651,7 @@
    "heading": "Signature of Prospective Investor"
   },
   {
-   "item": "i076",
+   "item": "i072",
    "type": "person",
    "page": 11,
    "box": [
@@ -3689,7 +3667,7 @@
    "heading": "Signature of Prospective Investor"
   },
   {
-   "item": "i077",
+   "item": "i073",
    "type": "person",
    "page": 12,
    "box": [
@@ -3705,7 +3683,7 @@
    "heading": ""
   },
   {
-   "item": "i078",
+   "item": "i074",
    "type": "person",
    "page": 12,
    "box": [
@@ -3721,7 +3699,7 @@
    "heading": "jointly, in excess of $1,000,000;"
   },
   {
-   "item": "i079",
+   "item": "i075",
    "type": "person",
    "page": 12,
    "box": [
@@ -3737,7 +3715,7 @@
    "heading": "jointly, in excess of $1,000,000;"
   },
   {
-   "item": "i080",
+   "item": "i076",
    "type": "person",
    "page": 12,
    "box": [
@@ -3753,7 +3731,7 @@
    "heading": "jointly, in excess of $1,000,000;"
   },
   {
-   "item": "i081",
+   "item": "i077",
    "type": "person",
    "page": 12,
    "box": [
@@ -3769,7 +3747,7 @@
    "heading": ""
   },
   {
-   "item": "i082",
+   "item": "i078",
    "type": "person",
    "page": 12,
    "box": [
@@ -3785,7 +3763,7 @@
    "heading": ""
   },
   {
-   "item": "i083",
+   "item": "i079",
    "type": "person",
    "page": 12,
    "box": [
@@ -3801,7 +3779,7 @@
    "heading": ""
   },
   {
-   "item": "i084",
+   "item": "i080",
    "type": "person",
    "page": 12,
    "box": [
@@ -3817,7 +3795,7 @@
    "heading": ""
   },
   {
-   "item": "i085",
+   "item": "i081",
    "type": "person",
    "page": 12,
    "box": [
@@ -3833,7 +3811,7 @@
    "heading": ""
   },
   {
-   "item": "i086",
+   "item": "i082",
    "type": "person",
    "page": 13,
    "box": [
@@ -3849,7 +3827,7 @@
    "heading": ""
   },
   {
-   "item": "i087",
+   "item": "i083",
    "type": "person",
    "page": 13,
    "box": [
@@ -3865,7 +3843,7 @@
    "heading": ""
   },
   {
-   "item": "i088",
+   "item": "i084",
    "type": "person",
    "page": 13,
    "box": [
@@ -3881,7 +3859,7 @@
    "heading": ""
   },
   {
-   "item": "i089",
+   "item": "i085",
    "type": "person",
    "page": 13,
    "box": [
@@ -3897,7 +3875,7 @@
    "heading": "Signature (Individual or Entity)*"
   },
   {
-   "item": "i090",
+   "item": "i086",
    "type": "person",
    "page": 13,
    "box": [
@@ -3913,7 +3891,7 @@
    "heading": "Signature (Individual or Entity)*"
   },
   {
-   "item": "i091",
+   "item": "i087",
    "type": "person",
    "page": 13,
    "box": [
@@ -3929,7 +3907,7 @@
    "heading": "Signature (Individual or Entity)*"
   },
   {
-   "item": "i092",
+   "item": "i088",
    "type": "person",
    "page": 13,
    "box": [
@@ -4801,10 +4779,10 @@
    "context": [
     "11/14/26, 10:12 AM ex 99-1.txt"
    ],
-   "places": [],
-   "items": [
-    "i042"
-   ]
+   "places": [
+    "p13-001"
+   ],
+   "items": []
   },
   {
    "page": 13,
@@ -4822,11 +4800,11 @@
     "ERISA, with investment decisions made solely by persons that are accredited",
     "investors within the meaning of Rule 501(a) of Regulation D;"
    ],
-   "places": [],
-   "items": [
-    "i043",
-    "i044"
-   ]
+   "places": [
+    "p13-002",
+    "p13-003"
+   ],
+   "items": []
   },
   {
    "page": 13,
@@ -4844,10 +4822,11 @@
     "the specific purpose of acquiring the Shares, whose purchase is directed by a",
     "sophisticated person as described in Rule 506(b)(2)(ii) of Regulation D; or"
    ],
-   "places": [],
+   "places": [
+    "p13-004"
+   ],
    "items": [
-    "i045",
-    "i046"
+    "i042"
    ]
   },
   {
@@ -4868,7 +4847,7 @@
    ],
    "places": [],
    "items": [
-    "i047"
+    "i043"
    ]
   },
   {
@@ -4888,7 +4867,7 @@
     "Title (If Signed on Behalf of Entity)"
    ],
    "places": [
-    "p13-001"
+    "p13-005"
    ],
    "items": []
   },
@@ -4909,7 +4888,7 @@
     "Print Name"
    ],
    "places": [
-    "p13-002"
+    "p13-006"
    ],
    "items": []
   },
@@ -4930,7 +4909,7 @@
    ],
    "places": [],
    "items": [
-    "i048"
+    "i044"
    ]
   }
  ]

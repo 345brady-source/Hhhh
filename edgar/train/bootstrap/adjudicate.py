@@ -471,6 +471,17 @@ def cmd_done(a):
         for k in ('x0', 'y0', 'x1', 'y1'):
             q[k] = SL.r1(q[k])
     sizes = lab['page_sizes']
+    for q in places:  # plan 24 fix: a candidate's box can run past the page edge; clip it to the page
+        W, H = (sizes.get(str(q['page'])) or [1e9, 1e9])[:2]
+        q['x0'], q['x1'] = max(0.0, q['x0']), min(float(W), q['x1'])
+        q['y0'], q['y1'] = max(0.0, q['y0']), min(float(H), q['y1'])
+    # plan 24 fix: rules printed closer than a box's writing room (By/Name/Title stacked 7.5 pt apart) give boxes that
+    # overlap; the writing room of the lower rule ends at the rule above it (its y0 is raised to the upper box's y1)
+    for q in places:
+        for r in places:
+            if q is r or q['page'] != r['page'] or not overlap_half(q, r) or r['y1'] - q['y1'] < 3:
+                continue
+            r['y0'] = max(r['y0'], q['y1'])
     s = dict(file=os.path.relpath(pdf, BS.EDGAR), id=i, pages=lab['pages'], page_size_pt=sizes.get('1'), page_sizes=sizes, page_kinds=lab['page_kinds'],
              coordinates='PDF points, origin top-left, y grows downward (boxes from the measure\'s candidates or the reader\'s fields, as reviewed).',
              signing=dict(investor_pages=[], firm_pages=[], co_investor=False, third_parties=[], kind='from the reviewed signature blocks'),

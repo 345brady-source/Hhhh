@@ -1,0 +1,61 @@
+{
+ "id": "a002",
+ "answers": {},
+ "blocks": {
+  "B01": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B02": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ]
+ },
+ "confirms": {
+  "k001": "yes",
+  "k002": "yes"
+ },
+ "confirm_items": [
+  {
+   "item": "k001",
+   "type": "confirm",
+   "place": "p04-001",
+   "page": 4,
+   "box": [
+    94.0,
+    160.4,
+    282.3,
+    175.9
+   ],
+   "kind": "signature",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k002",
+   "type": "confirm",
+   "place": "p04-002",
+   "page": 4,
+   "box": [
+    94.0,
+    277.1,
+    282.3,
+    292.6
+   ],
+   "kind": "signature",
+   "owner": "firm",
+   "why": "every auto place (geometry not trusted)"
+  }
+ ],
+ "cost": {
+  "pixels": 257792,
+  "chars": 930,
+  "commands": 4,
+  "sheets": 1
+ },
+ "done": "2026-12-08T06:48:00Z"
+}
