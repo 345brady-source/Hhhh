@@ -238,6 +238,10 @@ body.edition-diy.lay-atrium .pt-auth .current .ob-num, body.edition-diy.lay-atri
 body.edition-diy.lay-atrium .pt-auth .fl-cover { border-radius: var(--at-pic) var(--at-pic) 0 0; overflow: hidden; }
 body.edition-diy.lay-atrium .pt-auth .ob-form .ob-actions { border-top-color: var(--lay-line); }
 
+body.edition-diy.lay-atrium .pt-auth .pt-main a:not(.btn) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-atrium .pt-auth .pt-main a:not(.btn):hover { color: var(--lay-accent); }
+body.edition-diy.lay-atrium .pt-auth .dr-tbc { background: var(--lay-surface-2); color: var(--lay-ink); }
+
 /* ---------- the footer, centred ---------- */
 body.edition-diy.lay-atrium .pt .ip-foot { border-top-color: var(--lay-line); text-align: center; }
 body.edition-diy.lay-atrium .pt .ip-foot-in { justify-items: center; }
@@ -262,6 +266,7 @@ body.edition-diy.lay-atrium .pt .ip-foot-disc { margin-inline: auto; }
   body.edition-diy.lay-atrium .ip .ip-at-invs { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding: var(--space-10) 0; }
   body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics dd { font-size: var(--at-h2-phone); }
   body.edition-diy.lay-atrium .ip .ip-main .notice { align-items: center; }
+  body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
   body.edition-diy.lay-atrium .ip .pt-title h1 { font-size: var(--at-display-phone); gap: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {

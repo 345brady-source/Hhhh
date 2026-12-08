@@ -13,7 +13,7 @@
 //            mockup's (n-desk.png, n-phone.png)
 //   pages    photos 'mock': every L9 screen at 1280, 1024 and 390, light and dark: body.lay-atrium; the mast as the layout
 //            draws it (frame screens: at 1280 the lockup centred in the top bar, the tabs centred under it; at 390 the
-//            lockup at the left); the page title (the first h1 shown) in the layout's display family; lib19.floors empty;
+//            lockup at the left); the page title (the first h1 shown, else the first h2 of main) in the layout's display family; lib19.floors empty;
 //            every text node >= 4.5:1 (3:1 at 24px and larger) on its computed ground; no sideways scroll. A new
 //            subscriber's Home (an investor of the sample with no positions; NOTE and skip when the sample has none) draws
 //            the new subscriber's part (data-part="newSubscriber") inside the layout's Home
@@ -182,7 +182,8 @@ const mastOf = (fr) =>
   });
 const titleFace = (fr) =>
   ev(fr, () => {
-    const h = Array.from(document.querySelectorAll('h1')).find((e) => {
+    // the first h1 shown; a page whose h1 is only for screen readers (a custom page) shows its title as the first h2
+    const h = Array.from(document.querySelectorAll('h1')).concat(Array.from(document.querySelectorAll('main h2'))).find((e) => {
       const s = getComputedStyle(e);
       const r = e.getBoundingClientRect();
       return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 1 && r.height > 1 && s.clipPath !== 'inset(50%)';
