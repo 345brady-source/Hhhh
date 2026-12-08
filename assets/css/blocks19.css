@@ -121,6 +121,8 @@ body.edition-diy .ipg-mosaic.ipg-n2 { grid-template-rows: minmax(0, 1fr); aspect
 body.edition-diy .ipg-mosaic:is(.ipg-n1, .ipg-n2) > :first-child { grid-row: auto; }
 body.edition-diy .ip-sec > .ipg-offering, body.edition-diy .ip-sec .pt-title + .ipg-offering { margin-block: var(--space-6); }
 body.edition-diy .ipg-offering .ipg-all .btn { min-height: 44px; }
+/* each layout's own corners on the offering's photos (0 where the layout is square) */
+body.edition-diy .ipg-offering :is(.ipg-fig, .ipg-slide) img { border-radius: var(--lay-panel-radius, 0); }
 /* the viewer: a modal dialog, one picture at a time shown whole */
 body.edition-diy .ipg-viewer { inline-size: min(100vw - 2 * var(--space-4), 1200px); max-inline-size: none; max-block-size: calc(100dvh - 2 * var(--space-4)); padding: var(--space-4); border: 1px solid var(--lay-line, var(--ip-rule)); border-radius: var(--lay-panel-radius, var(--r-md)); background: var(--lay-surface, var(--ip-paper)); color: var(--lay-ink, var(--fg)); --ipb-ink-2: var(--lay-muted, var(--fg-2)); }
 body.edition-diy .ipg-viewer::backdrop { background: var(--scrim); }
