@@ -177,6 +177,8 @@ function inlineParts(raw) {
       return { headers: h, body: Buffer.from(rest.join('\r\n\r\n').replace(/\s+/g, ''), 'base64') };
     });
 }
+/** The HTML part as rendered (quoted-printable gives CRLF line ends). */
+const htmlOf = (raw) => parts(raw).html.replace(/\r\n/g, '\n');
 const headerValue = (h, name) => (new RegExp(`^${name}: (.*)$`, 'mi').exec(h) || [])[1];
 async function sendOne(store, msgOver, sendOver = {}) {
   const srv = await fakeSmtp({});
@@ -224,11 +226,11 @@ test('6 header id missing from tenant.pictures or unreadable: no header part and
     const { out, raw } = await sendOne(store, { header: HEADER });
     assert.equal(out.emailStatus, 'sent', name);
     assert.deepEqual(inlineParts(raw).map((p) => headerValue(p.headers, 'Content-ID')), ['<logo@firm>'], name);
-    assert.equal(parts(raw).html, plain, `${name}: the email as it is without a header picture`);
+    assert.equal(htmlOf(raw), plain, `${name}: the email as it is without a header picture`);
   }
   const { raw } = await sendOne(pictureStore({ pictures: [{ id: PIC, alt: ALT }], email: { header: PIC } }, { [PIC]: { bytes: JPEG, type: 'image/jpeg' } }), {});
   const ps = inlineParts(raw);
   assert.equal(ps.length, 1);
   assert.equal(ps[0].headers, 'Content-Type: image/png; name="logo.png"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <logo@firm>\r\nContent-Disposition: inline; filename="logo.png"');
-  assert.equal(parts(raw).html, plain);
+  assert.equal(htmlOf(raw), plain);
 });
