@@ -18,7 +18,7 @@
 //   pages    photos 'mock': every L9 screen (layouts19's list) at 1280, 1024 and 390, light and dark: body lay lay-office; the
 //            mast (investor-frame screens and any page drawn in the frame (esign): the rail at 1280 and none at 1024 and 390, the header at the document's top there; the
 //            sign-in screens and the flows: their head across the top in the rail's colour); the page title in the layout's
-//            display family; lib19.floors empty; every text node 4.5:1 on its ground (3:1 at 24px and larger); no sideways
+//            display family; on phones every ledger row (table.tbl-stack) at most two lines (the name, then the figures); lib19.floors empty; every text node 4.5:1 on its ground (3:1 at 24px and larger); no sideways
 //            scroll; no script error. A new subscriber's Home (an investor of the sample with no positions; NOTE and skip when
 //            the sample has none) draws P.newSubscriber inside the layout.
 //   nophoto  photos 'none' and 'broken', 1280 and 390: no [data-slot] in main; layoutlib19.emptyBlocks empty; every holding row
@@ -257,6 +257,38 @@ const mastOf = (fr, frame) =>
     return { head: { top: Math.round(r.top + scrollY), w: Math.round(r.width), bg }, want, width: innerWidth };
   }, { frame, kit: COLOUR_KIT.toString() });
 
+/**
+ * Every ledger (a stacked table, .tbl-stack) in main: each body row's shown cells grouped into lines by their top edge (cells
+ * whose tops lie within 4px share a line); a row drawn on more than two lines is listed.
+ */
+const ledgerLines = (fr) =>
+  ev(fr, () => {
+    const shown = (el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    };
+    const tables = Array.from(document.querySelectorAll('main table.tbl-stack')).filter(shown);
+    const bad = [];
+    let rows = 0;
+    tables.forEach((t, ti) => {
+      Array.from(t.querySelectorAll('tbody tr')).filter(shown).forEach((tr, ri) => {
+        rows++;
+        const tops = Array.from(tr.children).filter(shown).map((c) => c.getBoundingClientRect().top).sort((a, b) => a - b);
+        let lines = 0;
+        let last = -1e9;
+        tops.forEach((y) => {
+          if (y - last > 4) {
+            lines++;
+            last = y;
+          }
+        });
+        if (lines > 2) bad.push(`table ${ti + 1} row ${ri + 1} "${(tr.children[0] || tr).textContent.trim().slice(0, 24)}": ${lines} lines`);
+      });
+    });
+    return { tables: tables.length, rows, bad };
+  });
+
 const titleFace = (fr) =>
   ev(fr, () => {
     const shown = (el) => {
@@ -396,6 +428,13 @@ const parts = {
             check(`${label}: every text node meets 4.5:1 on its ground (${tg.length} measured, ${low.length} under: ${low.slice(0, 2).map((x) => `"${x.text}" ${x.ratio}:1`).join(', ') || 'none'})`, low.length === 0, low.slice(0, 5));
             const o = await Z.overflow(fr);
             check(`${label}: no sideways scroll (${o})`, o <= 0, o);
+            if (size === 'phone') {
+              const lg = await ledgerLines(fr);
+              if (lg.rows) {
+                const long = lg.bad;
+                check(`${label}: every ledger row on the phone is at most two lines, the name then the figures (${lg.rows} rows in ${lg.tables} ledgers; ${long.length} longer${long.length ? ': ' + long.slice(0, 2).join(' | ') : ''})`, long.length === 0, long.slice(0, 5));
+              }
+            }
             check(`${label}: no script error`, A.errors.length === 0, errs(A));
           } finally {
             await close(A);
