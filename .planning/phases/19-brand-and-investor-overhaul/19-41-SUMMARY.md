@@ -147,3 +147,29 @@ of the SHOTS19 pictures is the sample's own control, not the layout.
   contradict each other; the check is not mine to loosen. Waiting for the orchestrator's ruling (a cssLint change admitting
   one `:root` literal block per layout, or the stamp's waiver). No `overflow-x: hidden` in the file (the nav uses `auto`);
   `:active` states exist (links and buttons, opacity 0.8).
+
+## Second round (orchestrator's rulings, 2026-12-08)
+
+Failures first: on this branch alone `LAYOUTS19: FAIL (parts run: 5) - own`. The only failing line is the L6 lint
+rejecting the `:root` palette (078ac3ed, kept by ruling (a)). With 498b480e (wip/19-l6root) cherry-picked into a scratch
+copy, not committed: `LAYOUTS19: PASS (parts run: 1)` (own).
+
+Changes: ce42bff9 overflow `clip` (4 places, the WARN/FAIL at line 183 included); the feed skips a notice the banner already
+shows word for word (deviation 2 resolved). 078ac3ed every colour literal once at `:root` (--tl-l-*, --tl-d-*); the lay
+blocks read them with var(); values unchanged. acdeabb2 `text-wrap: balance` on the nine display-head rules (WARN F3).
+WARN F7 kept: the repeated recipe (no ground, no border, no radius, no shadow) is one role, "take the plate away", applied
+to every box that the default layout draws as a plate (sections, notices, figures, empty boxes, sign-in card and form,
+the flows' panels). Timeline draws no plates. Varying it would put plates back.
+
+Verify lines (tree 078ac3ed + acdeabb2):
+```
+SAME SCREENS: PASS (parts run: 2)            (P19_LAYOUT=timeline; with the notice skipped)
+LAYOUT TIMELINE: PASS (parts run: 2)         (home,nophoto)
+LAYOUTS19: FAIL (parts run: 5) - own         (photos, facts, honours, contrast PASS; own = the :root rule, see above)
+LAYOUTS19: PASS (parts run: 1)               (screens --screens home,signin)
+MANAGED SAME 19: PASS (parts run: 4)
+SHOTS19: PASS (screens: 21) / PASS (screens: 2) / PASS (screens: 3)
+```
+Floors: with wip/19-floors 8cbc3190 merged into a scratch copy (not committed): `LAYOUT TIMELINE: PASS (parts run: 1)`
+(pages, all 21 screens x 3 widths x 2 appearances) and `LAYOUTS19: PASS (parts run: 1)` (screens, all 21): all 44
+inherited lines gone in each.
