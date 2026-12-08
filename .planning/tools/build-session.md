@@ -33,13 +33,31 @@ is reported NOT RUN (orchestrator decision, as 15-06 and 15-18; the owner's iPho
 - Read .planning/AUTOPILOT.md's latest lines. Phase 18's new look (18-01..18-06, 18-08) is on main; if a check compares
   against screens phase 18 changed, report it rather than loosening the check.
 
+## Data hand-back (reader plans; orchestrator, Dec 8)
+A cloud machine's $S is lost when the machine is reclaimed. If the plan wrote data under $S (sheets, state, labels,
+runs, models, manifests, collected sets), before you stop push it to `data/ID` (never to reader-data, never force):
+1. `git fetch -q origin reader-data && git worktree add -q --no-checkout -B data/ID $S/../handback-ID origin/reader-data && git -C $S/../handback-ID reset -q`
+   (no checkout: reader-data holds sealed held-out files, and checking them out breaks their seal. The tree stays
+   empty; stage only your own files by path with `git add <paths>`, never `git add -A`, `.` or `commit -a`.)
+2. The sealed list without reading any sealed file: `cd $S/edgar/train && python3 -I -c "import sys; sys.path.insert(0,'.'); import guard; print('\n'.join(sorted(str(p) for p in guard.sealed_paths(None))))" > $S/../sealed-ID.txt`
+3. Candidates: files under $S/edgar and $S/build the plan created or changed (`find -newer` a setup-extracted file you
+   never touched). Exclude every sealed path; any path with /heldout/, /blind/, real-agreement/, owner-set/; any
+   held-out id; any file over 50 MB (list those). Never open a sealed file.
+4. Copy into the worktree at the same relative path; `guard.py --artifacts --root <worktree>` where it applies (its
+   seal part may name sealed files as absent from this empty tree: that is expected, report it); `git add` the copied
+   paths; check `git diff --cached --stat` lists only them; commit `data(ID): ...` with the trailer lines; push.
+   Report file count, MB, folders, size exclusions and the guard line. Leave out reruns you replaced (a crashed run)
+   and regenerable caches unless the plan needs them later; list what you left out.
+The orchestrator merges `data/ID` into reader-data.
+
 ## Known, not yours
 - The owner's confidential agreement comes from origin/reader-data (setup above); never quote its text in committed files.
 - Owner MEASURE fails on pins.json's hash: the backup is older than the recorded hash. Report "stale pins.json backup".
 - Chromium 158's "Permissions policy violation: focus-without-user-activation" line is filtered by the harness.
 
 ## Rules
-No paid API calls; no API key is ever used. Never open any SCRATCH/blind/ folder. Never commit real-agreement/ or
+No paid API calls; no API key is ever used. Never open any SCRATCH/blind/ folder. Never glob or grep a folder that
+holds held-out ids (truth/*, measure/*, set-*/): read your own ids by name only (a glob broke 39 seals on Dec 8). Never commit real-agreement/ or
 owner-set/ files, or personal data. Do not edit files outside the plan's file list unless a check breaks only because
 of the plan's intended change; then make the smallest fix and record it in the SUMMARY. If a dependency is missing or
 the plan needs an outside input (owner file, API key, account), write that in the SUMMARY, push, and stop.
