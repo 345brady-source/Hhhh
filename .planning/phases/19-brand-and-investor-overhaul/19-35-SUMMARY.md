@@ -22,12 +22,12 @@ files:
    script errors pass on all 21 screens at 1280, 1024 and 390.
 2. **LAYOUTS19 --layouts quarterly**: split in two runs (a screens run exceeds 30 minutes): `--only own,photos,facts,honours,contrast`
    PASS (5); `--only screens` FAIL on 44 floors lines, identical to the start tree (`comm` empty both ways).
-3. **SLOPLINT19: NOT RUN (sloplint.mjs missing).** CSS file for the orchestrator: `assets/css/layout-quarterly.css`.
-   Conflict to decide (orchestrator note of 10:33 UTC): Hallmark wants colour literals only in a `:root` token rule
-   (`--qy-l-*` / `--qy-d-*`), but LAYOUTS19 'own' (this plan's verify, L6 lint) refuses a `:root` rule ("selector not
-   prefixed body.edition-diy.lay-quarterly: :root | a colour literal outside the token blocks"). I made the change, ran
-   'own', saw it FAIL, and reverted to literals inside the L6 token blocks (own PASS). The values are the same either way; the
-   change is two minutes once the lint and Hallmark agree. :active states were added (REFLEX 26b).
+3. **SLOPLINT19: NOT RUN (sloplint.mjs missing)** on assets/css/layout-quarterly.css; the orchestrator runs it. Ruling (a)
+   (orchestrator, 10:41 UTC) applied: every colour literal is declared once in a `:root` palette rule (--qy-l-* light,
+   --qy-d-* dark); token blocks (a)/(b) hold var() references only. With 498b480e (wip/19-l6root) cherry-picked in a scratch
+   worktree (not committed here): `LAYOUTS19: PASS (parts run: 1)` (own) and `LAYOUTS19: PASS (parts run: 2)` (contrast,
+   honours: 119 text nodes per run, 0 under 4.5:1, light and dark). Without 498b480e, 'own' on this branch refuses the
+   :root rule until the orchestrator merges it. :active states added (REFLEX 26b); no overflow-x: hidden.
 4. **First-run bugs caught by the checks and fixed** (each in its own commit): figures lost tabular digits under my `font:`
    shorthands (LAYOUTS19 screens, 13 figures per Home screen); the contents' investment links were 26px tall on phones;
    P.posts' links did not match today's update links (SAME SCREENS condition 1); the contents' numbers "01" were text, not a
@@ -160,4 +160,5 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 - 014cb614 fix(19-35): the contents' investment links keep a 44px target on phones
 - e512490d fix(19-35): Home figures keep tabular lining digits under the font shorthands
 - 081e16ec feat(19-35): pressed states
-- (this commit) docs(19-35): SUMMARY
+- 4ab665d6 docs(19-35): SUMMARY
+- (this commit) refactor(19-35): the :root palette (ruling (a))
