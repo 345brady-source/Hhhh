@@ -103,6 +103,8 @@ const identityDoc = (d) => !!d && typeof d === 'object' && /^(identity|verificat
 const PERSONAL_FIELDS = Object.freeze(['email', 'phone', 'address', 'contact']);
 const ACH_NUMBERS = Object.freeze(['ach.odfiRouting', 'ach.destinationRouting', 'ach.immediateOrigin', 'ach.companyId', 'ach.offset.routing', 'ach.offset.account']);
 const BANK_NUMBERS = Object.freeze(['payment.bank.routing', 'payment.bank.account']);
+/** The payment assets/js/invitations.js gives every new investor: no bank account, nothing to release. */
+const EMPTY_PAYMENT = JSON.stringify({ method: 'check', bank: null });
 
 /**
  * One line per top-level key of the workspace; a later plan adds lines only (phase 14's 14-08: inbox and rooms). A line:
@@ -339,6 +341,9 @@ function changesOf(stored, next) {
         const s = byId.get(idOf(x, n));
         for (const f of subs)
           if (!same(s && isObject(s) ? s[f] : undefined, isObject(x) ? x[f] : undefined)) {
+            // a NEW investor with exactly the empty default the console gives every new investor holds no bank data:
+            // 'operate' (the investor line's write) covers it. Anything else, or any change to a stored investor, needs 'pay'.
+            if (key === 'investors' && f === 'payment' && !s && isObject(x) && JSON.stringify(x.payment) === EMPTY_PAYMENT) continue;
             needs.push({ key, permission: line.each[f], item: isObject(x) && x.id !== undefined ? String(x.id) : '' });
             // logged for an investor already stored; a new investor's account is part of 'Workspace saved' (still needs pay)
             if (key === 'investors' && f === 'payment' && s) banks.push(isObject(x) && x.id !== undefined ? String(x.id) : `#${n}`);
