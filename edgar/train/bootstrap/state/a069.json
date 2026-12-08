@@ -1,0 +1,368 @@
+{
+ "id": "a069",
+ "answers": {
+  "i001": {
+   "do": "drop"
+  },
+  "i002": {
+   "do": "drop"
+  }
+ },
+ "blocks": {
+  "B01": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B02": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B03": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B04": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B05": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B06": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B07": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B08": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B09": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B10": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B11": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ],
+  "B12": [
+   {
+    "owner": "none",
+    "cond": ""
+   }
+  ]
+ },
+ "confirms": {
+  "k001": "no",
+  "k002": "no",
+  "k003": "no",
+  "k004": "no",
+  "k005": "no",
+  "k006": "no",
+  "k007": "no",
+  "k008": "no",
+  "k009": "no",
+  "k010": "no",
+  "k011": "no",
+  "k012": "no",
+  "k013": "no",
+  "k014": "no",
+  "k015": "no",
+  "k016": "no",
+  "k017": "no"
+ },
+ "confirm_items": [
+  {
+   "item": "k001",
+   "type": "confirm",
+   "place": "p12-001",
+   "page": 12,
+   "box": [
+    330.7,
+    133.4,
+    498.0,
+    148.9
+   ],
+   "kind": "signature",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k002",
+   "type": "confirm",
+   "place": "p13-001",
+   "page": 13,
+   "box": [
+    249.6,
+    204.9,
+    299.6,
+    220.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k003",
+   "type": "confirm",
+   "place": "p13-002",
+   "page": 13,
+   "box": [
+    85.8,
+    209.1,
+    94.8,
+    219.1
+   ],
+   "kind": "tickbox",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k004",
+   "type": "confirm",
+   "place": "p13-003",
+   "page": 13,
+   "box": [
+    264.9,
+    288.9,
+    324.9,
+    304.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k005",
+   "type": "confirm",
+   "place": "p13-004",
+   "page": 13,
+   "box": [
+    85.8,
+    299.1,
+    94.8,
+    309.1
+   ],
+   "kind": "tickbox",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k006",
+   "type": "confirm",
+   "place": "p13-005",
+   "page": 13,
+   "box": [
+    143.2,
+    446.1,
+    258.0,
+    461.6
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k007",
+   "type": "confirm",
+   "place": "p13-006",
+   "page": 13,
+   "box": [
+    143.2,
+    470.9,
+    258.0,
+    486.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k008",
+   "type": "confirm",
+   "place": "p13-007",
+   "page": 13,
+   "box": [
+    143.2,
+    495.6,
+    258.0,
+    511.1
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k009",
+   "type": "confirm",
+   "place": "p13-008",
+   "page": 13,
+   "box": [
+    143.2,
+    520.4,
+    258.0,
+    535.9
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k010",
+   "type": "confirm",
+   "place": "p13-009",
+   "page": 13,
+   "box": [
+    143.2,
+    545.1,
+    258.0,
+    560.6
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k011",
+   "type": "confirm",
+   "place": "p13-010",
+   "page": 13,
+   "box": [
+    449.2,
+    569.9,
+    545.2,
+    585.4
+   ],
+   "kind": "date",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k012",
+   "type": "confirm",
+   "place": "p14-001",
+   "page": 14,
+   "box": [
+    286.2,
+    120.9,
+    336.2,
+    136.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k013",
+   "type": "confirm",
+   "place": "p14-002",
+   "page": 14,
+   "box": [
+    410.6,
+    132.9,
+    495.5,
+    148.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k014",
+   "type": "confirm",
+   "place": "p14-003",
+   "page": 14,
+   "box": [
+    95.8,
+    192.9,
+    145.8,
+    208.4
+   ],
+   "kind": "date",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k015",
+   "type": "confirm",
+   "place": "p14-004",
+   "page": 14,
+   "box": [
+    330.0,
+    193.4,
+    497.2,
+    208.9
+   ],
+   "kind": "signature",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k016",
+   "type": "confirm",
+   "place": "p14-005",
+   "page": 14,
+   "box": [
+    330.0,
+    217.4,
+    497.2,
+    232.9
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k017",
+   "type": "confirm",
+   "place": "p14-006",
+   "page": 14,
+   "box": [
+    66.7,
+    290.1,
+    186.0,
+    305.6
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  }
+ ],
+ "cost": {
+  "pixels": 2933728,
+  "chars": 6120,
+  "commands": 11,
+  "sheets": 5
+ },
+ "done": "2026-12-08T06:57:00Z"
+}

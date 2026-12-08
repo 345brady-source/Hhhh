@@ -1,0 +1,230 @@
+{
+ "file": "set-a/a063/doc.pdf",
+ "id": "a063",
+ "pages": 4,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   4
+  ],
+  "firm_pages": [
+   4
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "4": {
+   "total": 9,
+   "tickbox": 3,
+   "initials": 0,
+   "blank": 4,
+   "signature": 2,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 9,
+  "tickbox": 3,
+  "initials": 0,
+  "blank": 4,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 8
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "(i)",
+   "printed_label": "",
+   "must": false,
+   "x0": 38.8,
+   "y0": 206.4,
+   "x1": 44.8,
+   "y1": 216.4,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-001"
+  },
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "(ii)",
+   "printed_label": "",
+   "must": false,
+   "x0": 38.8,
+   "y0": 231.2,
+   "x1": 44.8,
+   "y1": 241.2,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-002"
+  },
+  {
+   "page": 4,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "(iii)",
+   "printed_label": "",
+   "must": false,
+   "x0": 38.8,
+   "y0": 255.9,
+   "x1": 44.8,
+   "y1": 265.9,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p04-003"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "Address of Subscriber",
+   "must": false,
+   "x0": 127.9,
+   "y0": 454.7,
+   "x1": 262.8,
+   "y1": 470.2,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p04-004"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "(Subscriber\u2019s Email Address)",
+   "printed_label": "(Subscriber\u2019s Email Address)",
+   "must": false,
+   "x0": 156.6,
+   "y0": 478.7,
+   "x1": 301.5,
+   "y1": 494.2,
+   "printed_as": "measure candidate: underscore",
+   "what": "email",
+   "origin": "auto",
+   "id": "p04-005"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "(Subscriber\u2019s ID Number if applicable)",
+   "printed_label": "(Subscriber\u2019s ID Number if applicable)",
+   "must": false,
+   "x0": 196.0,
+   "y0": 502.7,
+   "x1": 340.9,
+   "y1": 518.2,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p04-006"
+  },
+  {
+   "page": 4,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "Signature of Subscriber",
+   "must": false,
+   "x0": 135.9,
+   "y0": 526.7,
+   "x1": 340.8,
+   "y1": 542.2,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p04-007"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Title of Signing Person",
+   "printed_label": "of Signing Person (if Subscriber is a Company)",
+   "must": false,
+   "x0": 249.7,
+   "y0": 550.7,
+   "x1": 349.6,
+   "y1": 566.2,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p04-008"
+  },
+  {
+   "page": 4,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "Signature of Authorized Signatory",
+   "must": true,
+   "x0": 176.4,
+   "y0": 633.6,
+   "x1": 296.4,
+   "y1": 649.1,
+   "printed_as": "measure candidate: rule",
+   "origin": "auto",
+   "id": "p04-009"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:56:31Z",
+ "bootstrap": {
+  "labels": "labels/a063.json",
+  "run": "out-33/set-a/a063/result.json",
+  "auto": 9,
+  "confirmed_no": 0,
+  "items": 0,
+  "kept": 0,
+  "blocks": 3,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 2975
+ }
+}

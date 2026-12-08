@@ -1,0 +1,429 @@
+{
+ "file": "set-a/a044/doc.pdf",
+ "id": "a044",
+ "pages": 14,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   4
+  ],
+  "firm_pages": [
+   4
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "4": {
+   "total": 9,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 7,
+   "signature": 2,
+   "date": 0
+  },
+  "14": {
+   "total": 8,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 8,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 17,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 15,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 16
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Number of Units",
+   "printed_label": "Number of Units",
+   "must": false,
+   "x0": 105.0,
+   "y0": 53.9,
+   "x1": 251.2,
+   "y1": 69.4,
+   "printed_as": "measure candidate: rule",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p04-001"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "Aggregate Purchase Price: $",
+   "must": false,
+   "x0": 146.2,
+   "y0": 86.9,
+   "x1": 251.2,
+   "y1": 102.4,
+   "printed_as": "measure candidate: rule",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p04-002"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Investor name",
+   "printed_label": "",
+   "must": false,
+   "x0": 410.2,
+   "y0": 168.6,
+   "x1": 578.2,
+   "y1": 184.1,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p04-003"
+  },
+  {
+   "page": 4,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": false,
+   "x0": 407.2,
+   "y0": 203.9,
+   "x1": 578.2,
+   "y1": 219.4,
+   "printed_as": "measure candidate: rule",
+   "origin": "auto",
+   "id": "p04-004"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name",
+   "printed_label": "Print Name",
+   "must": false,
+   "x0": 410.2,
+   "y0": 215.9,
+   "x1": 578.2,
+   "y1": 231.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p04-005"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Title",
+   "printed_label": "Title",
+   "must": false,
+   "x0": 414.7,
+   "y0": 227.9,
+   "x1": 578.2,
+   "y1": 243.4,
+   "printed_as": "measure candidate: rule",
+   "what": "title",
+   "origin": "auto",
+   "id": "p04-006"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "Address",
+   "must": false,
+   "x0": 397.5,
+   "y0": 239.9,
+   "x1": 578.2,
+   "y1": 255.4,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p04-007"
+  },
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address line 2",
+   "printed_label": "",
+   "must": false,
+   "x0": 360.7,
+   "y0": 253.4,
+   "x1": 578.2,
+   "y1": 268.9,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p04-008"
+  },
+  {
+   "page": 4,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 51.0,
+   "y0": 342.6,
+   "x1": 251.2,
+   "y1": 358.1,
+   "printed_as": "measure candidate: rule",
+   "origin": "auto",
+   "id": "p04-009"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "1. The exact name that your Shares and",
+   "printed_label": "1. The exact name that your Shares and",
+   "must": false,
+   "x0": 234.0,
+   "y0": 133.4,
+   "x1": 403.5,
+   "y1": 148.9,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-001"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "2. The relationship between the Investor and",
+   "printed_label": "2. The relationship between the Investor and",
+   "must": false,
+   "x0": 234.0,
+   "y0": 175.4,
+   "x1": 403.5,
+   "y1": 190.9,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p14-002"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "of the registered holder",
+   "printed_label": "3. The mailing address of the registered holder",
+   "must": false,
+   "x0": 234.0,
+   "y0": 217.4,
+   "x1": 403.5,
+   "y1": 232.9,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p14-003"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Taxpayer ID",
+   "printed_label": "",
+   "must": false,
+   "x0": 234.0,
+   "y0": 247.4,
+   "x1": 403.5,
+   "y1": 262.9,
+   "printed_as": "measure candidate: rule",
+   "what": "tax number",
+   "origin": "auto",
+   "id": "p14-004"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "DTC Participant broker-dealer at",
+   "printed_label": "5. Name of DTC Participant (broker-dealer at",
+   "must": false,
+   "x0": 234.0,
+   "y0": 301.4,
+   "x1": 403.5,
+   "y1": 316.9,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-005"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "which the account or accounts to be credited with the Shares",
+   "printed_label": "",
+   "must": false,
+   "x0": 234.0,
+   "y0": 343.4,
+   "x1": 403.5,
+   "y1": 358.9,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p14-006"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "at DTC Participant being",
+   "printed_label": "7. Name of Account at DTC Participant being",
+   "must": false,
+   "x0": 234.0,
+   "y0": 362.9,
+   "x1": 403.5,
+   "y1": 378.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-007"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "8. Account Number at DTC Participant being",
+   "printed_label": "8. Account Number at DTC Participant being",
+   "must": false,
+   "x0": 234.0,
+   "y0": 392.9,
+   "x1": 403.5,
+   "y1": 408.4,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p14-008"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:55:44Z",
+ "bootstrap": {
+  "labels": "labels/a044.json",
+  "run": "out-33/set-a/a044/result.json",
+  "auto": 18,
+  "confirmed_no": 1,
+  "items": 3,
+  "kept": 0,
+  "blocks": 9,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 6662
+ }
+}

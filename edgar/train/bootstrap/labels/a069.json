@@ -1,7 +1,7 @@
 {
  "id": "a069",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:27Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -80,7 +80,7 @@
   "13": "text",
   "14": "text"
  },
- "run": "out-18/set-a/a069/result.json",
+ "run": "out-33/set-a/a069/result.json",
  "candidates": "faeb77f515180644-f01586d5.json",
  "counts": {
   "fields": 18,
@@ -100,7 +100,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 330.7,
    "y0": 133.4,
    "x1": 498.0,
@@ -112,7 +112,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -143,7 +143,7 @@
     "label": "to exercise the Warrant to purchase"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p13-001",
    "block": "B03"
   },
@@ -179,7 +179,7 @@
    "owner": "investor",
    "label": "Warrant with respect to",
    "printed_label": "to exercise the Warrant with respect to",
-   "must": true,
+   "must": false,
    "x0": 264.9,
    "y0": 288.9,
    "x1": 324.9,
@@ -191,7 +191,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Warrant with respect to"
    },
@@ -204,7 +204,7 @@
    "page": 13,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 85.8,
@@ -220,7 +220,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p13-004",
@@ -232,7 +232,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 143.2,
    "y0": 446.1,
    "x1": 258.0,
@@ -244,7 +244,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -259,7 +259,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address",
-   "must": true,
+   "must": false,
    "x0": 143.2,
    "y0": 470.9,
    "x1": 258.0,
@@ -271,7 +271,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -340,7 +340,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "TIN",
-   "must": true,
+   "must": false,
    "x0": 143.2,
    "y0": 545.1,
    "x1": 258.0,
@@ -352,7 +352,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -367,7 +367,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Dated",
-   "must": true,
+   "must": false,
    "x0": 449.2,
    "y0": 569.9,
    "x1": 545.2,
@@ -379,7 +379,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -393,7 +393,7 @@
    "owner": "investor",
    "label": "Warrant to purchase shares",
    "printed_label": "represented by the within Warrant to purchase shares",
-   "must": true,
+   "must": false,
    "x0": 286.2,
    "y0": 120.9,
    "x1": 336.2,
@@ -405,7 +405,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Warrant to purchase shares"
    },
@@ -420,7 +420,7 @@
    "owner": "investor",
    "label": "Warrant relates and appoints",
    "printed_label": "to which the within Warrant relates, and appoints",
-   "must": true,
+   "must": false,
    "x0": 410.6,
    "y0": 132.9,
    "x1": 495.5,
@@ -432,7 +432,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Warrant relates and appoints"
    },
@@ -447,7 +447,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Dated",
-   "must": true,
+   "must": false,
    "x0": 95.8,
    "y0": 192.9,
    "x1": 145.8,
@@ -459,7 +459,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -473,7 +473,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 330.0,
    "y0": 193.4,
    "x1": 497.2,
@@ -485,7 +485,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -539,7 +539,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -586,7 +586,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "assigns and transfers unto"
    },
@@ -598,7 +598,7 @@
    "proposed": {
     "kind": "blank",
     "owner": "investor",
-    "what": "text"
+    "what": "amount"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
    "item": "i002",

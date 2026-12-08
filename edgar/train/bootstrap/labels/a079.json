@@ -1,7 +1,7 @@
 {
  "id": "a079",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:27Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -20,18 +20,18 @@
   "1": "text",
   "2": "text"
  },
- "run": "out-18/set-a/a079/result.json",
+ "run": "out-33/set-a/a079/result.json",
  "candidates": "d5db97e756e0caa0-f01586d5.json",
  "counts": {
   "fields": 17,
   "counted_candidates": 18,
   "pairs": 17,
-  "auto": 13,
+  "auto": 16,
   "reader_only": 0,
   "measure_only": 1,
-  "kind_clash": 4,
+  "kind_clash": 1,
   "person": 11,
-  "items": 16
+  "items": 13
  },
  "places": [
   {
@@ -40,7 +40,7 @@
    "owner": "investor",
    "label": "herein an aggregate of",
    "printed_label": "the purchase price",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 215.8,
    "x1": 123.7,
@@ -52,7 +52,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "herein an aggregate of"
    },
@@ -94,7 +94,7 @@
    "owner": "investor",
    "label": "or",
    "printed_label": "or $",
-   "must": true,
+   "must": false,
    "x0": 414.0,
    "y0": 229.3,
    "x1": 522.0,
@@ -106,7 +106,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "or"
    },
@@ -117,8 +117,8 @@
   },
   {
    "page": 1,
-   "kind": "signature",
-   "owner": "third-party",
+   "kind": "initials",
+   "owner": "investor",
    "label": "IN WITNESS WHEREOF, the undersigned has executed this Subscr",
    "printed_label": "undersigned has executed this Subscription Agreement this",
    "must": false,
@@ -129,8 +129,8 @@
    "printed_as": "measure candidate: underscore",
    "auto": true,
    "field": {
-    "kind": "signature",
-    "owner": "someone else",
+    "kind": "initials",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -147,7 +147,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 674.8,
    "x1": 201.7,
@@ -159,7 +159,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -170,10 +170,10 @@
   {
    "page": 1,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Signature",
-   "must": true,
+   "must": false,
    "x0": 204.7,
    "y0": 674.8,
    "x1": 390.7,
@@ -182,10 +182,10 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -212,7 +212,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -226,7 +226,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Street Address",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 52.3,
    "x1": 201.7,
@@ -238,7 +238,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -253,7 +253,7 @@
    "owner": "investor",
    "label": "#9; Street Address",
    "printed_label": "#9; Street Address",
-   "must": true,
+   "must": false,
    "x0": 204.7,
    "y0": 52.3,
    "x1": 390.7,
@@ -265,7 +265,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "#9; Street Address"
    },
@@ -280,7 +280,7 @@
    "owner": "investor",
    "label": "City, state and ZIP",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 103.3,
    "x1": 201.7,
@@ -292,7 +292,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City, state and ZIP"
    },
@@ -307,7 +307,7 @@
    "owner": "investor",
    "label": "#9; City, State, Zip Code",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 204.7,
    "y0": 103.3,
    "x1": 390.7,
@@ -319,7 +319,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "#9; City, State, Zip Code"
    },
@@ -327,6 +327,87 @@
    "what": "address",
    "id": "p02-004",
    "block": "B08"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Husband and Wife, as Community Property",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 179.8,
+   "x1": 75.7,
+   "y1": 195.3,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Husband and Wife, as Community Property"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p02-005",
+   "block": "B09"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Joint Tenants with Rights of Survivorship",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 205.3,
+   "x1": 75.7,
+   "y1": 220.8,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Joint Tenants with Rights of Survivorship"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p02-006",
+   "block": "B09"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Tenants-in-Common",
+   "printed_label": "Note: The",
+   "must": false,
+   "x0": 33.7,
+   "y0": 230.8,
+   "x1": 75.7,
+   "y1": 246.3,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Tenants-in-Common"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p02-007",
+   "block": "B09"
   },
   {
    "page": 2,
@@ -351,7 +432,7 @@
     "label": "Signature"
    },
    "cand": "underscore",
-   "id": "p02-005",
+   "id": "p02-008",
    "block": "B10"
   },
   {
@@ -377,7 +458,7 @@
     "label": "Date signed"
    },
    "cand": "underscore",
-   "id": "p02-006",
+   "id": "p02-009",
    "block": "B11"
   }
  ],
@@ -438,103 +519,7 @@
    "block": "B06"
   },
   {
-   "type": "kind-clash",
-   "page": 2,
-   "box": [
-    33.7,
-    179.8,
-    75.7,
-    195.3
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "Husband and Wife, as Community Property"
-   },
-   "caption": "",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
    "item": "i003",
-   "block": "B09"
-  },
-  {
-   "type": "kind-clash",
-   "page": 2,
-   "box": [
-    33.7,
-    205.3,
-    75.7,
-    220.8
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "Joint Tenants with Rights of Survivorship"
-   },
-   "caption": "",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i004",
-   "block": "B09"
-  },
-  {
-   "type": "kind-clash",
-   "page": 2,
-   "box": [
-    33.7,
-    230.8,
-    75.7,
-    246.3
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "Tenants-in-Common"
-   },
-   "caption": "Note: The",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i005",
-   "block": "B09"
-  },
-  {
-   "item": "i006",
    "type": "person",
    "page": 1,
    "box": [
@@ -550,7 +535,7 @@
    "heading": "LUTCAM, INC."
   },
   {
-   "item": "i007",
+   "item": "i004",
    "type": "person",
    "page": 1,
    "box": [
@@ -566,7 +551,7 @@
    "heading": "LUTCAM, INC."
   },
   {
-   "item": "i008",
+   "item": "i005",
    "type": "person",
    "page": 1,
    "box": [
@@ -582,7 +567,7 @@
    "heading": ""
   },
   {
-   "item": "i009",
+   "item": "i006",
    "type": "person",
    "page": 1,
    "box": [
@@ -593,12 +578,12 @@
    ],
    "block": "B04",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
   {
-   "item": "i010",
+   "item": "i007",
    "type": "person",
    "page": 1,
    "box": [
@@ -614,7 +599,7 @@
    "heading": "Signature(s) for Investors"
   },
   {
-   "item": "i011",
+   "item": "i008",
    "type": "person",
    "page": 1,
    "box": [
@@ -630,7 +615,7 @@
    "heading": "Signature Signature"
   },
   {
-   "item": "i012",
+   "item": "i009",
    "type": "person",
    "page": 2,
    "box": [
@@ -646,7 +631,7 @@
    "heading": ""
   },
   {
-   "item": "i013",
+   "item": "i010",
    "type": "person",
    "page": 2,
    "box": [
@@ -662,7 +647,7 @@
    "heading": ""
   },
   {
-   "item": "i014",
+   "item": "i011",
    "type": "person",
    "page": 2,
    "box": [
@@ -678,7 +663,7 @@
    "heading": "IF JOINT OWNERSHIP, CHECK ONE:"
   },
   {
-   "item": "i015",
+   "item": "i012",
    "type": "person",
    "page": 2,
    "box": [
@@ -694,7 +679,7 @@
    "heading": "LUTCAM, INC."
   },
   {
-   "item": "i016",
+   "item": "i013",
    "type": "person",
    "page": 2,
    "box": [
@@ -896,12 +881,12 @@
     "City, State, Zip Code #9; City, State, Zip Code",
     "IF JOINT OWNERSHIP, CHECK ONE:"
    ],
-   "places": [],
-   "items": [
-    "i003",
-    "i004",
-    "i005"
-   ]
+   "places": [
+    "p02-005",
+    "p02-006",
+    "p02-007"
+   ],
+   "items": []
   },
   {
    "page": 2,
@@ -920,7 +905,7 @@
     "LUTCAM, INC."
    ],
    "places": [
-    "p02-005"
+    "p02-008"
    ],
    "items": []
   },
@@ -941,7 +926,7 @@
     "By"
    ],
    "places": [
-    "p02-006"
+    "p02-009"
    ],
    "items": []
   }

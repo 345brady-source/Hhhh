@@ -1,0 +1,256 @@
+{
+ "file": "set-a/a040/doc.pdf",
+ "id": "a040",
+ "pages": 12,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [
+   11
+  ],
+  "co_investor": true,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "10": {
+   "total": 4,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 3,
+   "signature": 1,
+   "date": 0
+  },
+  "11": {
+   "total": 3,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 7,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 5,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "co-investor": 2,
+  "firm": 1,
+  "investor": 4
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 10,
+   "kind": "blank",
+   "owner": "co-investor",
+   "label": "Co-investor name",
+   "printed_label": "Name of Joint Subscriber (if any) (Print)",
+   "must": false,
+   "x0": 33.7,
+   "y0": 607.0,
+   "x1": 204.0,
+   "y1": 622.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p10-001"
+  },
+  {
+   "page": 10,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Act of State of",
+   "printed_label": "Uniform Gifts to Minors Act of State of",
+   "must": false,
+   "x0": 479.9,
+   "y0": 629.5,
+   "x1": 503.3,
+   "y1": 645.0,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p10-002"
+  },
+  {
+   "page": 10,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "/s/ Timothy P. Halter, Chairman [ ] Other",
+   "printed_label": "/s/ Timothy P. Halter, Chairman [ ] Other",
+   "must": false,
+   "x0": 280.3,
+   "y0": 663.3,
+   "x1": 503.3,
+   "y1": 678.8,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "text",
+   "id": "p10-003"
+  },
+  {
+   "page": 10,
+   "kind": "signature",
+   "owner": "co-investor",
+   "label": "Co-investor signature",
+   "printed_label": "Signature of Joint Subscriber (if any)",
+   "must": false,
+   "x0": 33.7,
+   "y0": 708.3,
+   "x1": 204.0,
+   "y1": 723.8,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p10-004"
+  },
+  {
+   "page": 11,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Taxpayer ID",
+   "printed_label": "Social Security or Taxpayer Identification Numbe",
+   "must": false,
+   "x0": 33.7,
+   "y0": 89.5,
+   "x1": 204.0,
+   "y1": 105.0,
+   "printed_as": "measure candidate: underscore",
+   "what": "tax number",
+   "origin": "auto",
+   "id": "p11-001"
+  },
+  {
+   "page": 11,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Phone",
+   "printed_label": "Telephone ( )",
+   "must": false,
+   "x0": 121.8,
+   "y0": 269.5,
+   "x1": 274.4,
+   "y1": 285.0,
+   "printed_as": "measure candidate: underscore",
+   "what": "phone",
+   "origin": "auto",
+   "id": "p11-002"
+  },
+  {
+   "page": 11,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Glenn A. Little, Chief Executive Officer",
+   "printed_label": "Glenn A. Little, Chief Executive Officer",
+   "must": false,
+   "x0": 268.6,
+   "y0": 615.9,
+   "x1": 503.4,
+   "y1": 631.4,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p11-003"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:11:47Z",
+ "bootstrap": {
+  "labels": "labels/a040.json",
+  "run": "out-33/set-a/a040/result.json",
+  "auto": 6,
+  "confirmed_no": 0,
+  "items": 1,
+  "kept": 1,
+  "blocks": 5,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 2717
+ }
+}

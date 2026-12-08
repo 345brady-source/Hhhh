@@ -1,0 +1,112 @@
+{
+ "file": "set-a/a105/doc.pdf",
+ "id": "a105",
+ "pages": 3,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "3": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 2,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 2,
+  "signature": 0,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "investor": 2
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 3,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Business: ( )",
+   "printed_label": "Business: ( )",
+   "must": false,
+   "x0": 96.2,
+   "y0": 36.9,
+   "x1": 161.2,
+   "y1": 52.4,
+   "printed_as": "item i002 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p03-001"
+  },
+  {
+   "page": 3,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Home: ( )",
+   "printed_label": "Home: ( )",
+   "must": false,
+   "x0": 347.5,
+   "y0": 36.9,
+   "x1": 412.5,
+   "y1": 52.4,
+   "printed_as": "item i004 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p03-002"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:02:32Z",
+ "bootstrap": {
+  "labels": "labels/a105.json",
+  "run": "out-33/set-a/a105/result.json",
+  "auto": 1,
+  "confirmed_no": 1,
+  "items": 4,
+  "kept": 2,
+  "blocks": 3,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 1853
+ }
+}

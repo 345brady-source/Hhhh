@@ -1,0 +1,163 @@
+{
+ "file": "set-a/a030/doc.pdf",
+ "id": "a030",
+ "pages": 9,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "2": {
+   "total": 3,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 2
+  }
+ },
+ "counts_total": {
+  "total": 3,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 1,
+  "signature": 0,
+  "date": 2
+ },
+ "counts_by_owner": {
+  "firm": 2,
+  "investor": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "blank",
+   "printed_label": "",
+   "must": false,
+   "x0": 39.5,
+   "y0": 38.7,
+   "x1": 59.0,
+   "y1": 47.6,
+   "printed_as": "item i003 (reader-only), kept on review",
+   "origin": "reader-only",
+   "what": "amount",
+   "id": "p02-001"
+  },
+  {
+   "page": 2,
+   "kind": "date",
+   "owner": "firm",
+   "label": "Conditions and Exhibits attached hereto) as of the",
+   "printed_label": "Conditions and Exhibits attached hereto) as of the",
+   "must": false,
+   "x0": 512.2,
+   "y0": 507.2,
+   "x1": 542.2,
+   "y1": 522.7,
+   "printed_as": "item i008 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p02-002"
+  },
+  {
+   "page": 2,
+   "kind": "date",
+   "owner": "firm",
+   "label": "of",
+   "printed_label": "of",
+   "must": false,
+   "x0": 51.1,
+   "y0": 519.2,
+   "x1": 151.0,
+   "y1": 534.7,
+   "printed_as": "item i009 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p02-003"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:51:57Z",
+ "bootstrap": {
+  "labels": "labels/a030.json",
+  "run": "out-33/set-a/a030/result.json",
+  "auto": 1,
+  "confirmed_no": 1,
+  "items": 9,
+  "kept": 3,
+  "blocks": 9,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 3382
+ }
+}

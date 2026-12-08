@@ -1,7 +1,7 @@
 {
  "id": "a105",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:28Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -25,7 +25,7 @@
   "2": "text",
   "3": "text"
  },
- "run": "out-18/set-a/a105/result.json",
+ "run": "out-33/set-a/a105/result.json",
  "candidates": "0afa5c779a85c0d9-f01586d5.json",
  "counts": {
   "fields": 1,
@@ -45,7 +45,7 @@
    "owner": "investor",
    "label": "Statement deemed effective on",
    "printed_label": "Registration Statement deemed effective on",
-   "must": true,
+   "must": false,
    "x0": 261.6,
    "y0": 474.9,
    "x1": 301.6,
@@ -57,7 +57,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Statement deemed effective on"
    },

@@ -1,7 +1,7 @@
 {
  "id": "b003",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:05Z",
+ "made": "2026-12-08T06:48:28Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -30,7 +30,7 @@
   "3": "text",
   "4": "text"
  },
- "run": "out-18/set-b/b003/result.json",
+ "run": "out-33/set-b/b003/result.json",
  "candidates": "4cec0437a2abb42e-f01586d5.json",
  "counts": {
   "fields": 75,
@@ -494,7 +494,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 145.5,
    "y0": 158.9,
    "x1": 578.2,
@@ -506,7 +506,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -703,7 +703,7 @@
    "owner": "investor",
    "label": "State of",
    "printed_label": "State of",
-   "must": true,
+   "must": false,
    "x0": 209.8,
    "y0": 259.9,
    "x1": 277.3,
@@ -715,7 +715,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State of"
    },
@@ -730,7 +730,7 @@
    "owner": "investor",
    "label": "DOB of Minor",
    "printed_label": "DOB of Minor",
-   "must": true,
+   "must": false,
    "x0": 421.3,
    "y0": 259.9,
    "x1": 485.1,
@@ -742,7 +742,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "DOB of Minor"
    },
@@ -939,7 +939,7 @@
    "owner": "investor",
    "label": "Name of Corporation/Plan Name/Other",
    "printed_label": "Distributions Instructions",
-   "must": true,
+   "must": false,
    "x0": 147.7,
    "y0": 323.9,
    "x1": 578.2,
@@ -951,7 +951,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name of Corporation/Plan Name/Other"
    },
@@ -1044,7 +1044,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 147.7,
    "y0": 449.1,
    "x1": 578.2,
@@ -1056,7 +1056,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Address"
    },
@@ -1176,7 +1176,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name of Investor/Trustee SSN/TIN",
-   "must": true,
+   "must": false,
    "x0": 147.7,
    "y0": 529.4,
    "x1": 578.2,
@@ -1188,7 +1188,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Investor name"
    },
@@ -1230,7 +1230,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 289.5,
    "y0": 539.9,
    "x1": 578.2,
@@ -1242,7 +1242,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -1309,7 +1309,7 @@
    "owner": "investor",
    "label": "Email",
    "printed_label": "(ii) has verified that the form of ownership",
-   "must": true,
+   "must": false,
    "x0": 147.7,
    "y0": 183.6,
    "x1": 578.2,
@@ -1321,7 +1321,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Email"
    },
@@ -1336,7 +1336,7 @@
    "owner": "investor",
    "label": "N A ABA Routing",
    "printed_label": "made to UMB Bank, N.A., ABA Routing #",
-   "must": true,
+   "must": false,
    "x0": 358.0,
    "y0": 409.9,
    "x1": 433.0,
@@ -1348,7 +1348,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "N A ABA Routing"
    },
@@ -1363,7 +1363,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "#",
-   "must": true,
+   "must": false,
    "x0": 157.3,
    "y0": 418.1,
    "x1": 224.8,
@@ -1375,7 +1375,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Text"
    },
@@ -1390,7 +1390,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "FBO",
-   "must": true,
+   "must": false,
    "x0": 241.2,
    "y0": 418.1,
    "x1": 346.2,
@@ -1402,7 +1402,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -1417,7 +1417,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 289.5,
    "y0": 531.6,
    "x1": 578.2,
@@ -1429,7 +1429,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -1477,7 +1477,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -1512,7 +1512,7 @@
    "proposed": {
     "kind": "blank",
     "owner": "investor",
-    "what": "email"
+    "what": "tax number"
    },
    "item": "i003",
    "block": "B02"
@@ -1531,7 +1531,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "ZIP code"
    },
@@ -1585,7 +1585,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "ZIP code"
    },
@@ -1605,18 +1605,18 @@
     446.7,
     519,
     579.2,
-    528.1
+    528.2
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
-   "caption": "Custodian/Brokerage Acct. Number",
+   "caption": "",
    "proposed": {
     "kind": "blank",
     "owner": "investor",
@@ -1630,16 +1630,16 @@
    "page": 1,
    "box": [
     495.5,
-    554.9,
+    555,
     579.2,
-    564.4
+    564.5
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "ZIP code"
    },
@@ -1753,7 +1753,7 @@
    "page": 2,
    "box": [
     436.6,
-    535.4,
+    535.5,
     579.2,
     544.9
    ],
@@ -1762,7 +1762,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -1835,7 +1835,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Initials"
    },
@@ -1862,7 +1862,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Initials"
    },
@@ -1894,7 +1894,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Initials"
    },
@@ -1949,7 +1949,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -1976,7 +1976,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -2084,7 +2084,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "City"
    },
@@ -2111,7 +2111,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "ZIP code"
    },
@@ -2129,7 +2129,7 @@
    "page": 4,
    "box": [
     439.2,
-    171.6,
+    171.7,
     579.2,
     181.1
    ],
@@ -2165,7 +2165,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -2192,7 +2192,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -2277,7 +2277,7 @@
     446.7,
     519,
     579.2,
-    528.1
+    528.2
    ],
    "block": "B05",
    "proposed": {
@@ -2291,9 +2291,9 @@
    "page": 1,
    "box": [
     495.5,
-    554.9,
+    555,
     579.2,
-    564.4
+    564.5
    ],
    "block": "B06",
    "proposed": {
@@ -2696,7 +2696,7 @@
     446.7,
     519,
     579.2,
-    528.1
+    528.2
    ],
    "heading": "Custodian Information (if applicable):",
    "context": [
@@ -2715,9 +2715,9 @@
    "block": "B06",
    "box": [
     495.5,
-    554.9,
+    555,
     579.2,
-    564.4
+    564.5
    ],
    "heading": "Custodian Information (if applicable):",
    "context": [

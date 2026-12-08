@@ -1,7 +1,7 @@
 {
  "id": "a019",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:48:26Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -90,7 +90,7 @@
   "15": "text",
   "16": "text"
  },
- "run": "out-18/set-a/a019/result.json",
+ "run": "out-33/set-a/a019/result.json",
  "candidates": "06ff4e6dc80232c9-f01586d5.json",
  "counts": {
   "fields": 10,
@@ -110,7 +110,7 @@
    "owner": "investor",
    "label": "an Offering Circular dated",
    "printed_label": "Subscription Agreement, Subscriber acknowledges",
-   "must": true,
+   "must": false,
    "x0": 66.7,
    "y0": 288.9,
    "x1": 221.6,
@@ -122,7 +122,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "an Offering Circular dated"
    },
@@ -137,7 +137,7 @@
    "owner": "investor",
    "label": "may accept subscriptions until",
    "printed_label": "of Shares\u201d). The Company may accept subscriptions until",
-   "must": true,
+   "must": false,
    "x0": 397.9,
    "y0": 456.9,
    "x1": 542.8,
@@ -149,7 +149,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "may accept subscriptions until"
    },
@@ -164,7 +164,7 @@
    "owner": "investor",
    "label": "understands and acknowledges that",
    "printed_label": "Relationship. Each Subscriber understands and acknowledges that",
-   "must": true,
+   "must": false,
    "x0": 407.3,
    "y0": 384.9,
    "x1": 467.3,
@@ -176,7 +176,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "understands and acknowledges that"
    },
@@ -191,7 +191,7 @@
    "owner": "investor",
    "label": "understands and acknowledges that",
    "printed_label": "Subscriber further understands and acknowledges that",
-   "must": true,
+   "must": false,
    "x0": 288.9,
    "y0": 420.9,
    "x1": 408.9,
@@ -203,7 +203,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "understands and acknowledges that"
    },
@@ -231,7 +231,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -245,7 +245,7 @@
    "owner": "investor",
    "label": "print name of owner or joint owners",
    "printed_label": "(print name of owner or joint owners)",
-   "must": true,
+   "must": false,
    "x0": 66.7,
    "y0": 384.9,
    "x1": 281.6,
@@ -257,7 +257,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "print name of owner or joint owners"
    },
@@ -272,7 +272,7 @@
    "owner": "investor",
    "label": "on",
    "printed_label": "Subscription is accepted by Elegance Spirits, Inc. on",
-   "must": true,
+   "must": false,
    "x0": 299.6,
    "y0": 60.9,
    "x1": 364.6,
@@ -284,12 +284,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "on"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p14-001",
    "block": "B08"
   }
@@ -309,7 +309,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "irrevocably subscribes"
    },
@@ -321,7 +321,7 @@
    "proposed": {
     "kind": "blank",
     "owner": "investor",
-    "what": "text"
+    "what": "amount"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
    "item": "i001",
@@ -373,7 +373,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Initials"
    },
