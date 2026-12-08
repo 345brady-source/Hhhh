@@ -325,7 +325,7 @@ const survey = (fr) =>
         padTop: parseFloat(st.paddingTop),
         inside: r.left >= -0.5 && r.right <= vw + 0.5,
         bold: s.querySelectorAll('b, strong, script, iframe').length,
-        marks: s.textContent.split(MARK).length - 1,
+        marks: s.textContent.split(MARK).length - 1 + Array.from(s.querySelectorAll('img[alt]')).filter((i) => i.getAttribute('alt') === MARK).length,
         linesBr: lines.map((e) => e.querySelectorAll('br').length),
         links: Array.from(s.querySelectorAll('a')).map((a) => ({ href: a.getAttribute('href'), text: a.textContent.trim() })),
         align: (s.querySelector('h2, h3, p') ? getComputedStyle(s.querySelector('h2, h3, p')).textAlign : ''),
@@ -433,7 +433,7 @@ const parts = {
           const bold = Object.keys(B).filter((k) => B[k].bold);
           check(`${label}: no b, strong, script or iframe element made from a sponsor string`, bold.length === 0, bold);
           const withMark = drawn.filter((b) => b.type !== 'divider' && b.type !== 'spacer' && b.type !== 'cta' && B[b.id] && B[b.id].marks < 1);
-          check(`${label}: '<b>x</b>' shows literally in every block that carries it`, withMark.length === 0, withMark.map((b) => b.id));
+          check(`${label}: '<b>x</b>' shows literally (as text, or as a logo's alt) in every block that carries it`, withMark.length === 0, withMark.map((b) => b.id));
           const brs = drawn.filter((b) => (b.text === LINES || b.quote === LINES || b.line === LINES) && B[b.id] && !(B[b.id].linesBr.length >= 1 && B[b.id].linesBr.every((n) => n === 1)));
           check(`${label}: 'First line\\nSecond line' drawn with exactly one br`, brs.length === 0, brs.map((b) => `${b.id}: ${JSON.stringify(B[b.id].linesBr)}`));
           // links: only Call to action, only the fixed routes
