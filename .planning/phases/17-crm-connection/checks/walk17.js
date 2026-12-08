@@ -182,6 +182,7 @@ async function firm(S, ctx) {
 /** A console page reloaded, so it holds the server's current workspace (another person may have saved since). */
 async function fresh(page, f, hash) {
   await page.goto(f.srv.base + '/#' + hash);
+  await page.reload();
   await until(page, (id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('#view .cs-main')), f.up.workspace, 30000);
   await page.waitForTimeout(400);
 }
@@ -195,6 +196,50 @@ const panelHas = (page, words, ms) => until(page, (w) => !!document.getElementBy
 const contactsFor = (hub, email) => Array.from(hub.contacts.values()).filter((c) => String(c.properties.email || '').toLowerCase() === email);
 const dealsOf = (hub, contactId) => Array.from(hub.deals.values()).filter((d) => hub.associations.has(`${d.id}:${contactId}`));
 const mailTo = (f, email) => f.relay.messages.filter((m) => m.to.includes(email)).map((m) => f.smtp.parts(m.data).text || '');
+
+/**
+ * One person's invitation of the CRM's lead from the invite dialog (Staff in the walk): 'Choose from your CRM', the lead,
+ * the offering, Send. { ok: the dialog was used to the end, saved: the console's save of the new investor reached the
+ * server }.
+ */
+async function invite(check, f, sp, B, who, tag, touch, shotOf) {
+  const { srv, up } = f;
+  await press(sp.locator('#view [data-action="invite-toggle"]').first(), touch);
+  await until(sp, () => !!document.querySelector('#view form[data-form="invite-one"]'), null, 8000);
+  const lb = await until(sp, (b) => Array.from(document.querySelectorAll('#view [data-action="iv-crm-leads"]')).some((x) => x.textContent.trim() === b && x.offsetParent), W.lead, 10000);
+  check(`${tag}: ${who}'s invite dialog shows '${W.lead}'`, lb);
+  if (!lb) return { ok: false };
+  await press(sp.locator('#view [data-action="iv-crm-leads"]').first(), touch);
+  const listed = await until(sp, (id) => !!document.querySelector(`#view [data-action="iv-crm-pick"][data-id="${id}"]`), f.leadId, 10000);
+  check(`${tag}: ${who}: the CRM's lead is listed`, listed);
+  await shotOf(sp, B, `${who.toLowerCase()}-lead-list`);
+  if (!listed) return { ok: false };
+  await press(sp.locator(`#view [data-action="iv-crm-pick"][data-id="${f.leadId}"]`), touch);
+  await until(sp, () => !document.querySelector('#view [data-action="iv-crm-pick"]'), null, 5000);
+  const filled = await sp.evaluate(() => ({ first: document.getElementById('iv-contact').value, last: document.getElementById('iv-last').value, email: document.getElementById('iv-email').value }));
+  check(`${tag}: ${who}: picking the lead fills the name and email`, filled.first === LEAD.first && filled.last === LEAD.last && filled.email === EMAIL, filled);
+  await sp.evaluate(() => {
+    const d = document.getElementById('iv-more');
+    if (d) d.open = true;
+  });
+  await sp.selectOption('#iv-off', OFFER.id);
+  await sp.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((x) => x.remove()));
+  await press(sp.locator('#view form[data-form="invite-one"] button[type=submit]'), touch);
+  const sent = await until(sp, () => Array.from(document.querySelectorAll('#toasts .toast')).some((x) => /Invitation (emailed|for)/.test(x.innerText)), null, 20000);
+  const said = await sp.evaluate(() => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.innerText));
+  check(`${tag}: ${who} sends the invitation`, sent, said);
+  const saved = await poll(() => {
+    const got = srv.opened(up.workspace);
+    const inv = got && (got.ws.investors || []).find((x) => String(x.email || '').toLowerCase() === EMAIL);
+    if (inv) f.invId = inv.id;
+    return !!inv;
+  }, 10000);
+  check(`${tag}: ${who}'s console save of the new investor reaches the server`, saved, said);
+  const server = srv.server.store.list('invitations').filter((r) => r.workspace === up.workspace && r.crmContactId === f.leadId);
+  check(`${tag}: ${who}: the server's invitation holds the lead's id`, server.length >= 1, server.length);
+  await shotOf(sp, B, `${who.toLowerCase()}-invited`);
+  return { ok: true, saved };
+}
 
 /**
  * The whole owner path (the flow part; white-label and phone run it too). tag names the screenshots; touch makes every
@@ -256,44 +301,19 @@ async function walk(check, S, f, { tag, ctx, touch, upTo }) {
   sp.on('dialog', (d) => d.dismiss().catch(() => {}));
   await fresh(sp, f, 'console-investors');
   check(`${tag}: Staff is signed in as Staff`, (await sp.evaluate(() => window.CVPortal.state.role)) === 'team');
-  await press(sp.locator('#view [data-action="invite-toggle"]').first(), touch);
-  await until(sp, () => !!document.querySelector('#view form[data-form="invite-one"]'), null, 8000);
-  const lb = await until(sp, (b) => Array.from(document.querySelectorAll('#view [data-action="iv-crm-leads"]')).some((x) => x.textContent.trim() === b && x.offsetParent), W.lead, 10000);
-  check(`${tag}: Staff's invite dialog shows '${W.lead}'`, lb);
-  if (!lb) return { screens };
-  await press(sp.locator('#view [data-action="iv-crm-leads"]').first(), touch);
-  const listed = await until(sp, (id) => !!document.querySelector(`#view [data-action="iv-crm-pick"][data-id="${id}"]`), f.leadId, 10000);
-  check(`${tag}: the CRM's lead is listed`, listed);
-  await shotOf(sp, B, 'staff-lead-list');
-  if (!listed) return { screens };
-  await press(sp.locator(`#view [data-action="iv-crm-pick"][data-id="${f.leadId}"]`), touch);
-  await until(sp, () => !document.querySelector('#view [data-action="iv-crm-pick"]'), null, 5000);
-  const filled = await sp.evaluate(() => ({ first: document.getElementById('iv-contact').value, last: document.getElementById('iv-last').value, email: document.getElementById('iv-email').value }));
-  check(`${tag}: picking the lead fills the name and email`, filled.first === LEAD.first && filled.last === LEAD.last && filled.email === EMAIL, filled);
-  await sp.evaluate(() => {
-    const d = document.getElementById('iv-more');
-    if (d) d.open = true;
-  });
-  await sp.selectOption('#iv-off', OFFER.id);
-  await sp.evaluate(() => document.querySelectorAll('#toasts .toast').forEach((x) => x.remove()));
-  await press(sp.locator('#view form[data-form="invite-one"] button[type=submit]'), touch);
-  const sent = await until(sp, () => Array.from(document.querySelectorAll('#toasts .toast')).some((x) => /Invitation (emailed|for)/.test(x.innerText)), null, 20000);
-  const said = await sp.evaluate(() => Array.from(document.querySelectorAll('#toasts .toast')).map((x) => x.innerText));
-  check(`${tag}: Staff sends the invitation`, sent, said);
-  let saved = await poll(() => {
-    const got = srv.opened(up.workspace);
-    const inv = got && (got.ws.investors || []).find((x) => String(x.email || '').toLowerCase() === EMAIL);
-    if (inv) f.invId = inv.id;
-    return !!inv;
-  }, 10000);
-  check(`${tag}: Staff's console save of the new investor reaches the server`, saved, said);
-  const server = srv.server.store.list('invitations').filter((r) => r.workspace === up.workspace && r.crmContactId === f.leadId);
-  check(`${tag}: the server's invitation holds the lead's id`, server.length === 1, server.length);
-  await shotOf(sp, B, 'staff-invited');
+  const first = await invite(check, f, sp, B, 'Staff', tag, touch, shotOf);
   await B.context.close().catch(() => {});
+  if (!first.ok) return { screens };
+  if (!first.saved) {
+    // Finding (17-07 walkthrough, failure 1): the rest of the walk is still proven, with the Owner sending the same invitation.
+    console.log(`NOTE ${tag}: Staff's save of the new investor did not reach the server; the Owner sends the same invitation to go on with the walk`);
+    await fresh(page, f, 'console-investors');
+    const again = await invite(check, f, page, A, 'Owner', tag, touch, shotOf);
+    if (!again.ok || !again.saved) return { screens };
+  }
   const mail = await poll(() => mailTo(f, EMAIL).some((t) => /#invite-[A-Za-z0-9_-]+/.test(t)), 15000);
   check(`${tag}: the SMTP stand-in caught the investor's invitation`, mail);
-  if (!saved || !mail) return { screens };
+  if (!mail) return { screens };
 
   /* The investor's never-sent fields, as onboarding would have gathered them, saved by the Owner (fixture: lib17.planted). */
   await fresh(page, f, 'console-investors');
@@ -313,14 +333,14 @@ async function walk(check, S, f, { tag, ctx, touch, upTo }) {
   }, 10000);
 
   /* 3. The investor opens the invitation and starts onboarding. */
-  const text = mailTo(f, EMAIL).find((t) => /#invite-/.test(t));
-  const invite = text.match(/https?:\/\/\S+#invite-[A-Za-z0-9_-]+/)[0];
+  const text = mailTo(f, EMAIL).filter((t) => /#invite-/.test(t)).pop();
+  const inviteLink = text.match(/https?:\/\/\S+#invite-[A-Za-z0-9_-]+/)[0];
   const stop = (text.match(/https?:\/\/\S+#unsubscribe-[A-Za-z0-9_.-]+/) || [''])[0];
   const C = await srv.open(S, '', { context: ctx });
   f.contexts.push(C.context);
   f.C = C;
   const ip = C.page;
-  await ip.goto(invite);
+  await ip.goto(inviteLink);
   const welcome = await until(ip, () => !!document.getElementById('ob-esignConsent'), null, 20000);
   check(`${tag}: the invitation link opens the investor's Welcome step`, welcome, welcome ? '' : await ip.evaluate(() => document.body.innerText.slice(0, 300)));
   await shotOf(ip, C, 'investor-welcome');
@@ -371,6 +391,8 @@ async function walk(check, S, f, { tag, ctx, touch, upTo }) {
   }, 15000);
   check(`${tag}: the co-investor becomes a second contact, associated with the same deal (D-05)`, co, { contacts: contactsFor(hub, CO.email).map((c) => c.id), deals: hub.deals.size });
   await shot('owner-co-investor-added');
+  const x = page.locator('#dlg[open] [data-action="close-dialog"]').first();
+  if (await x.count()) await press(x, touch);
 
   /* 5. The investor stops offering emails through the caught message's link. */
   check(`${tag}: the caught invitation carries the stop link`, !!stop);
@@ -418,10 +440,14 @@ async function walk(check, S, f, { tag, ctx, touch, upTo }) {
   if (hasAp) {
     await shot('owner-requests-pending');
     await press(ap, touch);
-    await page.waitForTimeout(600);
-    // an approval may ask to confirm in the dialog
-    const confirm = page.locator('#dlg[open] button.cs-btn-primary, #dlg[open] button[type=submit]').first();
-    if (await confirm.count()) await press(confirm, touch);
+    // The console asks for a second press when the investor is not fully verified (console.js req-approve): the toast
+    // says so and the person presses Approve again.
+    const twice = await until(page, () => /Click Approve again to approve anyway\./.test(document.getElementById('toasts').innerText), null, 4000);
+    console.log(`NOTE ${tag}: Approve ${twice ? "asked to be pressed again (the investor is not fully verified); pressed again" : 'approved at the first press'}`);
+    if (twice) {
+      await shot('owner-requests-approve-again');
+      await press(page.locator('#view [data-action="req-approve"][data-id="rq-walk17"]'), touch);
+    }
     const rf = page.locator('#view [data-action="req-funded"][data-id="rq-walk17"]');
     const hasRf = await until(page, () => !!document.querySelector('#view [data-action="req-funded"][data-id="rq-walk17"]'), null, 10000);
     check(`${tag}: after 'Approve' the subscription shows 'Record funding'`, hasRf && /Record funding/.test(await rf.innerText()));
