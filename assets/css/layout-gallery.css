@@ -244,3 +244,7 @@ body.edition-diy.lay-gallery .pt-auth .fl-page .ob-form { border-radius: 0; }
 body.edition-diy.lay-gallery .pt-auth h1, body.edition-diy.lay-gallery .pt-auth .ob-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; color: var(--lay-ink); }
 body.edition-diy.lay-gallery .pt-auth .ob-num { background: var(--lay-bg); border-color: var(--lay-line); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-gallery .pt-auth .ob-steps [aria-current="step"] .ob-num { border-color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth .ivf-msg, body.edition-diy.lay-gallery .pt-auth .ob-form.sub-form { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+
+/* every row rule a 1px line, never dotted (the label card's rules) */
+body.edition-diy.lay-gallery .ip .ip-main .terms > div, body.edition-diy.lay-gallery .ip .ip-main .post, body.edition-diy.lay-gallery .ip .ip-main .tbl-docs tbody tr { border-bottom: 1px solid var(--lay-line); }
