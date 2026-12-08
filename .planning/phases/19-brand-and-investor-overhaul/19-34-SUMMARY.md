@@ -84,6 +84,21 @@ SHOTS19: PASS (screens: 3)
 ```
   The owner screenshots in $O/shots19/ were retaken on this tree.
 
+## SLOPLINT19 on 804a6e32 (run by the orchestrator: 1 FAIL, 3 REFLEX, 6 WARN), fixed
+
+- FAIL 34: `overflow: hidden` on the visually hidden labels (two rules) -> `overflow: clip`; no other overflow: hidden in the file.
+- REFLEX 24b: the phone investment tiles' margins onto the 4px scale: figures 16px 20px 20px, kind 16px 20px 4px, name 0 20px;
+  also the desktop kind's 2px and the time-to-exit row's 2px -> 4px.
+- WARN F3: `text-wrap: balance` on the display heads (Home greeting, page titles, sign-in title, section heads, investment names).
+- WARN 74 (kept): #0F172A, #1E293B, #64748B are default Tailwind slate swatches. They are kept because #0F172A is the
+  owner-approved mockup j's navy (`--navy`, the total tile and LAYOUTS bento dark/alt ground) and the dark tiles and rule
+  are its slate steps.
+- WARN F7 (kept): the same tile recipe (white, the layout's corner, the soft shadow, no edge) on 15 selectors is the layout's
+  signature: Bento is a board of identical tiles in different sizes (mockup j: `.tile` on every block). Varying it would
+  break the approved look.
+- Re-run on the fixed file: LAYOUTS19 `--only own,honours` with 498b480e in a scratch worktree: `LAYOUTS19: PASS (parts run: 2)`;
+  LAYOUT BENTO `--only home`: `LAYOUT BENTO: PASS (parts run: 1)`.
+
 ## Verify lines (verbatim)
 
 Step 0: base 4ff8b4fa…; server `# pass 715`.
@@ -204,4 +219,5 @@ Folder: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scrat
 - c919e70a fix(19-34): pressed state; SUMMARY on the orchestrator note
 - 16447996 refactor(19-34): the :root palette
 - 1932141e fix(checks): LAYOUTS19 honours corners probe (separate, for its own merge)
-- (this commit) docs(19-34): SUMMARY, rulings applied, Task 3 re-run
+- 804a6e32 docs(19-34): SUMMARY, rulings applied, Task 3 re-run
+- (this commit) fix(19-34): SLOPLINT19 findings (overflow clip, 4px scale, balanced display heads)
