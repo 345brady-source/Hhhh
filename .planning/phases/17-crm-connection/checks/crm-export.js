@@ -17,7 +17,8 @@
 //              request; the same columns; an investor unsubscribed on the server (its one-click route) reads 'yes'
 //   phone      390x844 with touch, no server: the button is tapped and the download happens; no horizontal overflow; the
 //              button is at least 44 px tall
-// In every part the file text and the panel give no lib17.vendorHits and no WORD_RE match.
+// In every part the file text and the panel give no lib17.vendorHits and no WORD_RE match (served: the button and its hint
+// only, since D-02 lets the served panel name the CRM, as 17-05 drew it).
 // Screenshots: <P6_OUT>/shots (export-*.png). The last line is "CRM EXPORT: PASS (parts run: N)" or
 // "CRM EXPORT: FAIL (parts run: N) - <failed parts>".
 //   NODE_PATH=$(npm root -g) P6_OUT=<folder> node crm-export.js [--part served,noserver,tokenmode,phone]
@@ -155,7 +156,8 @@ const parts = {
       const log = ((await srv.call('GET', '/v1/audit?limit=1000', { cookie: o.cookie })).body || {}).entries || [];
       const got2 = log.filter((e) => e.action === 'CRM file downloaded').map((e) => e.detail);
       check("served: the server change log has 'CRM file downloaded' with '1 rows' (the button's, then this check's own call)", got2.length === 2 && got2.every((d) => d === '1 rows'), got2);
-      clean(check, 'served', got ? got.text : '', p ? p.text : '');
+      // D-02: the served panel may name the CRM (17-05's lines); its new button and hint, and the file, may not.
+      clean(check, 'served', got ? got.text : '', p ? p.lines.filter((l) => l === BUTTON || l === HINT).join('\n') : '');
       check('served: no page error', !A.errors.length, A.errors.slice(0, 5));
       check('served: no request left this machine', !A.net.external.length, A.net.external.slice(0, 5));
     } finally {

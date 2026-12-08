@@ -1661,8 +1661,10 @@
   };
   function crmPanel(ws) {
     const wrap = (body) => `<section class="cs-panel" id="iv-crm" aria-labelledby="iv-crm-h"><div class="cs-panel-head"><h2 id="iv-crm-h">CRM</h2></div>${body}</section>`;
+    // Plan 17-04 (D-04, PD-29): the CRM file, in every mode; a separate element after the one line.
+    const fileRow = `<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-export"${crmState().busy ? ' disabled' : ''}>Download CRM file</button></div><p class="cs-hint">A spreadsheet file of the same fields, for any CRM.</p>`;
     // PD-20: a shared token or no server: one line, no request, no vendor name.
-    if (!SERVED()) return wrap(`<p class="cs-hint" id="iv-crm-line">${serverUrl(ws) ? 'Connecting your CRM needs the portal opened from your integration server, with your own sign-in.' : 'Connecting your CRM needs your integration server.'}</p>`);
+    if (!SERVED()) return wrap(`<p class="cs-hint" id="iv-crm-line">${serverUrl(ws) ? 'Connecting your CRM needs the portal opened from your integration server, with your own sign-in.' : 'Connecting your CRM needs your integration server.'}</p>${fileRow}`);
     const m = crmState();
     if (!m.loaded && !m.loading) {
       m.loading = true;
@@ -1712,6 +1714,7 @@
       out.push(`<h3>Sync log</h3><ul class="cs-list crm-log">${m.log.slice(0, 20).map(row).join('')}</ul>`);
     }
     if (d && !d.connected && (d.account || d.lastRunAt)) out.push(`<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-forget"${busy}>Forget this CRM's records</button></div>`);
+    out.push(fileRow);
     out.push(`<p class="cs-hint">Sent: names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages. Never sent: taxpayer numbers, bank details, ID documents or accreditation evidence.</p>
       <p class="cs-hint">People with access to your HubSpot account see the synced fields there, whatever their role in this portal.</p>
       <p class="cs-hint">Investors who turned offering emails off in the portal are marked "Offering emails turned off in the portal" in HubSpot: leave them out of your offering emails there. Email-law handling: To be confirmed with counsel.</p>
@@ -1833,6 +1836,38 @@
     m.busy = '';
     await crmLoad();
   }
+  /**
+   * 'Download CRM file' (plan 17-04; D-04, CRM-18, PD-29..PD-31): served, the server's file (GET /v1/crm/export, logged by
+   * the server); with a shared token or no server, the same file built here by assets/js/crm-map.js rows() and csv() and
+   * logged in the console's own change log. With a token the server's offering-email choices are read first (PD-30).
+   */
+  NS.actions['crm-export'] = async () => {
+    const m = crmState();
+    if (m.busy) return;
+    const ws = W();
+    if (SERVED()) {
+      try {
+        const r = await crmCall('GET', '/v1/crm/export');
+        await U.download(str(r && r.filename) || `crm-contacts-${today()}.csv`, str(r && r.csv), { mime: 'text/csv' });
+      } catch (e) {
+        U.toast(crmSaid(e));
+      }
+      return;
+    }
+    let stale = false;
+    if (serverUrl(ws)) {
+      try {
+        const r = await api(ws, 'GET', `/v1/messages/preferences?workspace=${encodeURIComponent(ws.tenant.id)}`);
+        if (NS.emails && NS.emails.applyPrefs(ws, r && r.preferences)) NS.app.save(true);
+      } catch (e) {
+        stale = true;
+      }
+    }
+    const rows = NS.crmMap.rows(ws, [], () => false);
+    NS.consoleKit.audit('CRM file downloaded', `${rows.length} rows`);
+    await U.download(`crm-contacts-${today()}.csv`, NS.crmMap.csv(rows), { mime: 'text/csv' });
+    if (stale) U.toast('The offering-email column shows the choices last read from your server.');
+  };
   NS.actions['crm-disconnect'] = (el) => crmEnd(el, 'DELETE', '/v1/crm/connection', () => crmAsk('crm-disconnect', 'Disconnect your CRM?', 'The access key is deleted now; what was synced stays in HubSpot.', 'Disconnect'));
   NS.actions['crm-forget'] = (el) => crmEnd(el, 'POST', '/v1/crm/forget', () => crmAsk('crm-forget', 'Forget what this portal sent to your CRM?', 'Links and the sync log are deleted here; nothing is deleted in HubSpot.', 'Forget'));
   NS.views['console-integrations'] = {
