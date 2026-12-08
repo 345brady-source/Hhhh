@@ -3,7 +3,7 @@
  * waive 3: none */
 /*
  * Night Desk (nightdesk): the investor layout drawn from mockup p.html (plan 19-40; slot from plan 19-29).
- * L6 contract (19-26-PLAN.md Layout rules): the token blocks hold every colour literal:
+ * L6 contract (19-26-PLAN.md Layout rules): the colour literals sit in one :root palette (--nd-d-*, --nd-l-*); the token blocks:
  *   (a) body.edition-diy.lay-nightdesk:not(.mode-console): the layout's own scheme, dark (MOCK/p.css :root);
  *   (b) the light variant, written twice with the same declarations: under :root[data-theme="light"] and inside
  *       @media (prefers-color-scheme: light) under :root:not([data-theme="dark"]); its ground is LAYOUTS.nightdesk.alt.ground
@@ -18,42 +18,82 @@
  * ledger's row keys use the same colours in the same order (layout-nightdesk.js cycles six).
  * Every other rule begins body.edition-diy.lay-nightdesk and aims inside .ip or .pt-auth; tokens and lengths only.
  */
+/* the palette (orchestrator ruling on SLOPLINT19 vs L6, LAYOUTS19 cssLint 498b480e): every colour literal once, here;
+ * --nd-d-* the dark scheme (a), --nd-l-* the light variant (b); the token blocks below hold only var() references */
+:root {
+  --nd-d-bg: #020617;
+  --nd-d-surface: #0E1223;
+  --nd-d-surface-2: #1E293B;
+  --nd-d-ink: #F1F5F9;
+  --nd-d-ink-2: #CBD5E1;
+  --nd-d-muted: #CBD5E1;
+  --nd-d-line: #334155;
+  --nd-d-rule: #475569;
+  --nd-d-dark: #020617;
+  --nd-d-on-dark: #F1F5F9;
+  --nd-d-on-dark-2: #CBD5E1;
+  --nd-d-mast-bg: #0E1223;
+  --nd-d-seg-3: #EAB308;
+  --nd-d-seg-4: #A78BFA;
+  --nd-d-seg-5: #F472B6;
+  --nd-d-seg-6: #2DD4BF;
+  --nd-d-track: #1E293B;
+  --nd-d-hover: #131A2E;
+  --nd-l-bg: #F1F5F9;
+  --nd-l-surface: #FFFFFF;
+  --nd-l-surface-2: #E2E8F0;
+  --nd-l-ink: #0F172A;
+  --nd-l-ink-2: #1E293B;
+  --nd-l-muted: #334155;
+  --nd-l-line: #CBD5E1;
+  --nd-l-rule: #94A3B8;
+  --nd-l-dark: #020617;
+  --nd-l-on-dark: #F1F5F9;
+  --nd-l-on-dark-2: #CBD5E1;
+  --nd-l-mast-bg: #020617;
+  --nd-l-seg-3: #A16207;
+  --nd-l-seg-4: #6D28D9;
+  --nd-l-seg-5: #BE185D;
+  --nd-l-seg-6: #0F766E;
+  --nd-l-track: #E2E8F0;
+  --nd-l-hover: #F8FAFC;
+}
 body.edition-diy.lay-nightdesk:not(.mode-console) {
   --lay-key: nightdesk;
-  --lay-bg: #020617; --lay-surface: #0E1223; --lay-surface-2: #1E293B;
-  --lay-ink: #F1F5F9; --lay-ink-2: #CBD5E1; --lay-muted: #CBD5E1;
-  --lay-line: #334155; --lay-rule: #475569;
-  --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
-  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #0E1223;
-  --nd-seg-1: var(--lay-accent-on-dark); --nd-seg-2: var(--lay-accent-2-on-dark); --nd-seg-3: #EAB308;
-  --nd-seg-4: #A78BFA; --nd-seg-5: #F472B6; --nd-seg-6: #2DD4BF;
-  --nd-gap: var(--lay-surface); --nd-track: #1E293B; --nd-link: var(--lay-accent-on-dark);
-  --nd-hover: #131A2E; --nd-gain: var(--lay-accent-on-dark);
+  --lay-bg: var(--nd-d-bg); --lay-surface: var(--nd-d-surface); --lay-surface-2: var(--nd-d-surface-2);
+  --lay-ink: var(--nd-d-ink); --lay-ink-2: var(--nd-d-ink-2); --lay-muted: var(--nd-d-muted);
+  --lay-line: var(--nd-d-line); --lay-rule: var(--nd-d-rule);
+  --lay-dark: var(--nd-d-dark); --lay-on-dark: var(--nd-d-on-dark); --lay-on-dark-2: var(--nd-d-on-dark-2);
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--nd-d-mast-bg);
+  --nd-seg-1: var(--lay-accent-on-dark); --nd-seg-2: var(--lay-accent-2-on-dark); --nd-seg-3: var(--nd-d-seg-3);
+  --nd-seg-4: var(--nd-d-seg-4); --nd-seg-5: var(--nd-d-seg-5); --nd-seg-6: var(--nd-d-seg-6);
+  --nd-gap: var(--lay-surface); --nd-track: var(--nd-d-track); --nd-link: var(--lay-accent-on-dark);
+  --nd-hover: var(--nd-d-hover); --nd-gain: var(--lay-accent-on-dark);
 }
 :root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console) {
   --lay-key: nightdesk;
-  --lay-bg: #F1F5F9; --lay-surface: #FFFFFF; --lay-surface-2: #E2E8F0;
-  --lay-ink: #0F172A; --lay-ink-2: #1E293B; --lay-muted: #334155;
-  --lay-line: #CBD5E1; --lay-rule: #94A3B8;
-  --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
-  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #020617;
-  --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: #A16207;
-  --nd-seg-4: #6D28D9; --nd-seg-5: #BE185D; --nd-seg-6: #0F766E;
-  --nd-gap: var(--lay-surface); --nd-track: #E2E8F0; --nd-link: var(--lay-accent);
-  --nd-hover: #F8FAFC; --nd-gain: var(--lay-accent);
+  --lay-bg: var(--nd-l-bg); --lay-surface: var(--nd-l-surface); --lay-surface-2: var(--nd-l-surface-2);
+  --lay-ink: var(--nd-l-ink); --lay-ink-2: var(--nd-l-ink-2); --lay-muted: var(--nd-l-muted);
+  --lay-line: var(--nd-l-line); --lay-rule: var(--nd-l-rule);
+  --lay-dark: var(--nd-l-dark); --lay-on-dark: var(--nd-l-on-dark); --lay-on-dark-2: var(--nd-l-on-dark-2);
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--nd-l-mast-bg);
+  --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: var(--nd-l-seg-3);
+  --nd-seg-4: var(--nd-l-seg-4); --nd-seg-5: var(--nd-l-seg-5); --nd-seg-6: var(--nd-l-seg-6);
+  --nd-gap: var(--lay-surface); --nd-track: var(--nd-l-track); --nd-link: var(--lay-accent);
+  --nd-hover: var(--nd-l-hover); --nd-gain: var(--lay-accent);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console) {
     --lay-key: nightdesk;
-    --lay-bg: #F1F5F9; --lay-surface: #FFFFFF; --lay-surface-2: #E2E8F0;
-    --lay-ink: #0F172A; --lay-ink-2: #1E293B; --lay-muted: #334155;
-    --lay-line: #CBD5E1; --lay-rule: #94A3B8;
-    --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #CBD5E1;
-    --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #020617;
-    --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: #A16207;
-    --nd-seg-4: #6D28D9; --nd-seg-5: #BE185D; --nd-seg-6: #0F766E;
-    --nd-gap: var(--lay-surface); --nd-track: #E2E8F0; --nd-link: var(--lay-accent);
-    --nd-hover: #F8FAFC; --nd-gain: var(--lay-accent);
+    --lay-bg: var(--nd-l-bg); --lay-surface: var(--nd-l-surface); --lay-surface-2: var(--nd-l-surface-2);
+    --lay-ink: var(--nd-l-ink); --lay-ink-2: var(--nd-l-ink-2); --lay-muted: var(--nd-l-muted);
+    --lay-line: var(--nd-l-line); --lay-rule: var(--nd-l-rule);
+    --lay-dark: var(--nd-l-dark); --lay-on-dark: var(--nd-l-on-dark); --lay-on-dark-2: var(--nd-l-on-dark-2);
+    --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--nd-l-mast-bg);
+    --nd-seg-1: var(--lay-accent); --nd-seg-2: var(--lay-accent-2); --nd-seg-3: var(--nd-l-seg-3);
+    --nd-seg-4: var(--nd-l-seg-4); --nd-seg-5: var(--nd-l-seg-5); --nd-seg-6: var(--nd-l-seg-6);
+    --nd-gap: var(--lay-surface); --nd-track: var(--nd-l-track); --nd-link: var(--lay-accent);
+    --nd-hover: var(--nd-l-hover); --nd-gain: var(--lay-accent);
   }
 }
 
