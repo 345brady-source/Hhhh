@@ -50,6 +50,13 @@ files:
   `--layouts gallery --only screens`: all 44 inherited lines go.
 - SAME SCREENS with and without 7b7211b6 (on 9a754884): both `SAME SCREENS: PASS (parts run: 2)`.
 
+SLOPLINT19 (orchestrator, 1953bc25): 0 FAIL, 0 REFLEX, 2 WARN.
+- F3 (no text-wrap: balance on display heads): fixed, balance on the six h1/h2-level head rules (6ea5a58e).
+- F7 (one container recipe on 11 selectors): kept on purpose. In this layout every section, panel and form is the same
+  label card (white, 1px line, square): the mockup's one surface, the "label card" the whole design is built on; varying
+  it by role would break the gallery's single vocabulary.
+After 6ea5a58e: `LAYOUTS19: PASS (parts run: 1)` (own, 498b480e in a scratch copy) and `LAYOUT GALLERY: PASS (parts run: 1)` (home).
+
 Task 3 lines re-run on 91bab434:
 ```
 LAYOUT GALLERY: FAIL (parts run: 3) - pages        (44 floors lines, identical to the start tree's: comm empty)
@@ -173,4 +180,6 @@ photos: home-gallery-nophoto-*, signin-gallery-nophoto-*. Home compares with MOC
 - 9a754884 fix(19-39): pressed state on links and buttons (REFLEX 26b)
 - 4532dccc docs(19-39): SUMMARY after the first note
 - cc2bc1e5 (and parent) overflow: clip; c4461b7e :root palette; 91bab434 card photo 2:1 under clip
-- (this commit) docs(19-39): SUMMARY after ruling (a)
+- 1953bc25 docs(19-39): SUMMARY after ruling (a)
+- 6ea5a58e text-wrap: balance on display heads (F3)
+- (this commit) docs(19-39): SUMMARY, sloplint WARNs
