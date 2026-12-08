@@ -24,6 +24,8 @@ body.edition-diy.lay-monolith:not(.mode-console) {
   --lay-line: var(--monolith-l-line); --lay-rule: var(--monolith-l-rule);
   --lay-dark: var(--monolith-l-dark); --lay-on-dark: var(--monolith-l-on-dark); --lay-on-dark-2: var(--monolith-l-on-dark-2);
   --lay-m-accent-ink: var(--lay-accent);
+  /* the header's focus ring in the ring colour of the mockup (its gold, the sponsor's accent: 19-26 L5) */
+  --ip-h-focus: var(--lay-accent);
   --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-l-mast-bg);
   /* the mockup's type sizes (m.css) */
   --lay-m-giant: clamp(4rem, 14vw, 12rem); --lay-m-line: clamp(1.75rem, 4.2vw, 3.75rem); --lay-m-title: clamp(2.5rem, 5vw, 4rem);
@@ -38,6 +40,7 @@ body.edition-diy.lay-monolith:not(.mode-console) {
   --lay-line: var(--monolith-d-line); --lay-rule: var(--monolith-d-rule);
   --lay-dark: var(--monolith-d-dark); --lay-on-dark: var(--monolith-d-on-dark); --lay-on-dark-2: var(--monolith-d-on-dark-2);
   --lay-m-accent-ink: var(--lay-accent-on-dark);
+  --ip-h-focus: var(--lay-accent-on-dark);
   --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-d-mast-bg);
 }
 @media (prefers-color-scheme: dark) {
@@ -48,13 +51,15 @@ body.edition-diy.lay-monolith:not(.mode-console) {
     --lay-line: var(--monolith-d-line); --lay-rule: var(--monolith-d-rule);
     --lay-dark: var(--monolith-d-dark); --lay-on-dark: var(--monolith-d-on-dark); --lay-on-dark-2: var(--monolith-d-on-dark-2);
     --lay-m-accent-ink: var(--lay-accent-on-dark);
+    --ip-h-focus: var(--lay-accent-on-dark);
     --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-d-mast-bg);
   }
 }
 
 /* ---------- Everywhere: square flat panels (controls keep the sponsor's Corners), the accent focus ring, links ---------- */
 body.edition-diy.lay-monolith .ip, body.edition-diy.lay-monolith .pt { --radius-panel: 0px; --r-card: 0px; }
-body.edition-diy.lay-monolith .pt :focus-visible, body.edition-diy.lay-monolith .pt .ip-head :focus-visible { outline: 2px solid var(--lay-m-accent-ink); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-monolith .pt :focus-visible { outline: 2px solid var(--lay-m-accent-ink); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-monolith .pt .ip-head :focus-visible { outline: 2px solid var(--ip-h-focus); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-monolith .pt .pt-main a:not(.btn):hover { color: var(--lay-m-accent-ink); }
 /* pressed: the mockup's a:active, button:active { opacity: 0.8 } (no movement, no layout shift) */
 body.edition-diy.lay-monolith .pt a:active, body.edition-diy.lay-monolith .pt button:active { opacity: 0.8; }

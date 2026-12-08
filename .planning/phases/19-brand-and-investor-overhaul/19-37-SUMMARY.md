@@ -228,6 +228,26 @@ LAYOUTS19: PASS (parts run: 5)     (the same; w6 + this file + the investor19 :w
 SAME SCREENS: PASS (parts run: 2)  (P19_LAYOUT=monolith, investor-desktop,investor-phone; w6 + this file)
 ```
 
+## Round 4 (orchestrator, on wip/19-integ-w10 289d985e): the header ring reads --ip-h-focus; 6bc26703
+
+Failures first: none in this round. The ruling's `--only ...,keyboard` has no part of that name: the keyboard
+assertions run inside `screens` (1280, light, frame screens), so they were run as `--only screens` on the ten frame screens.
+
+RED (w10 289d985e, `--layouts monolith --only screens --screens home`): `LAYOUTS19: FAIL (parts run: 1) - screens`.
+`keyboard: Ask me anything's ring is not the 2px solid ring in the header's focus colour ... "color":"rgb(0, 108, 149)",
+"focus":"rgb(0, 126, 174)"` (the ring in --lay-accent, the header token --focus).
+
+Change (6bc26703): `--ip-h-focus: var(--lay-accent)` in block (a), `var(--lay-accent-on-dark)` in both (b) blocks; the header
+ring reads `var(--ip-h-focus)` (the same colour as before). Check not changed. Ring against the header ground: light
+rgb(0, 108, 149) on white 5.87:1, dark rgb(91, 175, 220) on black 8.61:1 (floor 3:1).
+
+Verify (6bc26703):
+```
+LAYOUTS19: PASS (parts run: 5)     (--layouts monolith --only own,photos,facts,honours,contrast)
+LAYOUTS19: PASS (parts run: 1)     (--only screens, the ten frame screens: keyboard order, ring, Help by Enter and Space)
+SAME SCREENS: PASS (parts run: 2)  (P19_LAYOUT=monolith, investor-desktop,investor-phone, base 4ff8b4fa)
+```
+
 ## Commits
 
 - caff2004 test(19-37): LAYOUT MONOLITH (home, pages, nophoto)
