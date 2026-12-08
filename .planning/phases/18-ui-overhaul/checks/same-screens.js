@@ -880,6 +880,15 @@ const SETUP = {
     });
     if (sheet && !(await press(W, '#view .pc-bot [data-action="pc-library"]'))) throw new Error('could not open the library sheet');
   },
+  // studioDraft: the Studio's draft holds exactly one change (Density, Compact), any earlier draft discarded first
+  studioDraft: async (W) => {
+    await need19(W, 'studio');
+    await ev(W, () => {
+      const d = window.CVPortal.studio.draft;
+      d.discard();
+      d.set('theme.density', 'compact');
+    });
+  },
   // customPage: the draft holds one custom page, About us (as Add a page leaves it, PAGESADMIN19 custom-add)
   customPage: async (W) => {
     await need19(W, 'pagesAdmin');

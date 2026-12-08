@@ -1207,6 +1207,9 @@ const DIALOGS = [
   Object.assign(D('pagecreator.js', 1, 1018, 'Your last change is not saved yet. (the page creator, leaving while the last change could not be saved)', ['diy'], 'pcUnsaved', [{ press: '#view [data-action="pc-back"]' }]), { fresh: { since: '19-17', words: ['Your last change is not saved yet.', 'Leave without saving', 'Stay'], widthLike: 'coinvestor.js#6' } }),
   Object.assign(D('pagecreator.js', 2, 1106, 'Revert Home to the published version? (the page creator with a draft of Home)', ['diy'], 'pcDraft', [{ press: '#pc-revert' }]), { fresh: { since: '19-17', words: ['Revert Home to the published version? Your draft changes to Home are removed.', 'Revert Home', 'Keep draft'], widthLike: 'coinvestor.js#6' } }),
   Object.assign(D('pagesadmin.js', 1, 377, 'Delete the page About us? (Portal and brand, Pages, a custom page)', ['diy'], 'customPage', [{ route: 'console-brand' }, { press: '#view [data-action="studio-tab"][data-section="pages"]' }, { press: '#view [data-action="page-del"][data-slug="about-us"]' }]), { fresh: { since: '19-18', words: ['Delete the page About us? It is removed from the investor menu when you publish.', 'Delete page', 'Keep page'], widthLike: 'coinvestor.js#6' } }),
+  // fix-gate19a (orchestrator, round 3): the Brand Studio's Discard dialog, a served-style row until now, measured as a fresh
+  // row (its draft set to exactly one change so the title is fixed)
+  Object.assign(D('studio.js', 1, 758, 'Discard 1 changes? (the Brand Studio with one unpublished change)', ['diy'], 'studioDraft', [{ route: 'console-brand' }, { press: '#view [data-action="studio-discard"]' }]), { fresh: { since: '19-11', words: ['Discard 1 changes?', 'Your published portal stays as it is.', 'Discard changes', 'Keep editing'], widthLike: 'coinvestor.js#6' } }),
   // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
   // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
   { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
@@ -1214,7 +1217,6 @@ const DIALOGS = [
   // 19-11: the Brand Studio's Discard dialog. It has no counterpart on the base tree (the studio is new), so the static walk
   // cannot compare it; like the served rows it names the check part that opens it and checks its words exactly (STUDIO19
   // draft: "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing)
-  { file: 'studio.js', nth: 1, what: 'Discard {n} changes? (the Brand Studio draft; a new page, opened by STUDIO19 draft)', served: { check: '.planning/phases/19-brand-and-investor-overhaul/checks/studio19.js', part: 'draft', words: ['Discard changes', 'Keep editing'] } },
   // 19-14: the Pictures library's three dialogs, new pages with no base-tree counterpart; like the Studio's Discard row they
   // name the ASSETS19 part that opens them and checks their words
   { file: 'studio-assets.js', nth: 1, what: 'Remove picture? (a picture used on a page; opened by ASSETS19 pictures)', served: { check: '.planning/phases/19-brand-and-investor-overhaul/checks/assets19.js', part: 'pictures', words: ['Remove picture', 'Keep picture'] } },

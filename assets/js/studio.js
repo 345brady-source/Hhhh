@@ -756,10 +756,11 @@
     const n = count();
     if (!n) return;
     U.dialog(
-      `<div class="dlg-head"><div><h2>Discard ${n} changes?</h2></div></div>
+      `<div class="dlg-head"><div><h2>Discard ${n} changes?</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
       <div class="dlg-body"><p>Your published portal stays as it is.</p>
         <div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="studio-discard-yes">Discard changes</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>Keep editing</button></div>
-      </div>`
+      </div>`,
+      'dlg-es'
     );
   };
   NS.actions['studio-discard-yes'] = () => {
