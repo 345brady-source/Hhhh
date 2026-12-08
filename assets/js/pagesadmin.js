@@ -179,7 +179,7 @@
   function signinPanel() {
     const id = D.get('signin.picture');
     return `${picField('signin-picture', 'Sign-in picture', typeof id === 'string' ? id : '', homeCover())}
-      <ul class="st-pagelist pa-arrange"><li><span class="st-pagelist-name">Sign-in</span><a href="#console-page-signin">${SAY.arrange}</a></li><li><span class="st-pagelist-name">Invitations and activation</span><a href="#console-page-invitation">${SAY.arrange}</a></li></ul>`;
+      <ul class="pa-arrange"><li><span class="pa-arrange-name">Sign-in</span><a class="pa-link" href="#console-page-signin">${SAY.arrange}</a></li><li><span class="pa-arrange-name">Invitations and activation</span><a class="pa-link" href="#console-page-invitation">${SAY.arrange}</a></li></ul>`;
   }
 
   /* ---------- the invitation email thumbnail (emails.js, as preview19.js builds its email tile) ---------- */

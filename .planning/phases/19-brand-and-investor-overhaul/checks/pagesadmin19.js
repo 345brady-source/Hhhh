@@ -11,7 +11,7 @@
 //   template       no "Start from a template" panel and no pc-template control in any studio section; Theme › Layout holds
 //                  the ten layout cards (19-30); the Pages panels in plan order: Every investor page, Custom pages, Sign-in
 //                  and invitations, Investor home page, Investor onboarding, E-sign signer view, Emails, Support and
-//                  disclosures (the page list first, untitled)
+//                  disclosures (the page list first, untitled, still §8's nine entries)
 //   nav            Every investor page lists the investor menu in today's order; Home first with its Shown fixed on and no
 //                  Move up or Move down; no remove control; every label field maxlength 24 (typing 25 keeps 24; 25 forced
 //                  is refused with the field's error and nothing stored); rename Distributions to 'Payments', move
@@ -52,6 +52,7 @@ const FIRM = lib19.FIRM;
 const copy = lib19.copy;
 const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const HEADS = ['Every investor page', 'Custom pages', 'Sign-in and invitations', 'Investor home page', 'Investor onboarding', 'E-sign signer view', 'Emails', 'Support and disclosures'];
+const PAGES8 = ['Investor home page', 'Offering pages', 'Every investor page', 'Custom pages', 'Sign-in and invitations', 'Investor onboarding', 'E-sign signer view', 'Emails', 'Support and disclosures'];
 const KEYS = ['nav-set', 'page-add', 'page-del', 'page-del-yes', 'signin-picture', 'email-header', 'studio-set'];
 const refusedSentence = (field) => copy.TEMPLATES.errServerRefused.replace('{field}', field);
 
@@ -167,6 +168,9 @@ async function templatePart({ check, S }) {
     const heads = await fr.evaluate(() => Array.from(document.querySelectorAll('#view .st-section[data-section="pages"] > .st-panel > .cs-panel-head h2')).map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
     const first = await fr.evaluate(() => { const p = document.querySelector('#view .st-section[data-section="pages"] > .st-panel'); return p ? p.getAttribute('data-panel') : ''; });
     check('the Pages panels in plan order, the page list first', first === 'list' && JSON.stringify(heads) === JSON.stringify(HEADS), { first, heads });
+    // the section's page list (19-11) stays §8's nine: this plan's own lists are not read as entries of it
+    const list = await fr.evaluate(() => Array.from(document.querySelectorAll('#view .st-pagelist li')).map((li) => (li.querySelector('.st-pagelist-name') || {}).textContent));
+    check("the page list is still §8's nine entries", JSON.stringify(list) === JSON.stringify(PAGES8), list);
     await common(check, A, fr, 'template');
     await quiet(check, A, fr);
   } finally {
