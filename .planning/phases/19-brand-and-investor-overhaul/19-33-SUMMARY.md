@@ -48,6 +48,33 @@ files: [assets/css/layout-cinematic.css, assets/js/layout-cinematic.js, .plannin
    - The L6 lint rejects `:is(a, b)` lists, because it splits selectors on commas. They are written out as plain selectors.
 7. **The RED run was repeated from a clean worktree** at 4ff8b4fa, because my first RED run overlapped my edits.
 
+## Round 2 (orchestrator, 10:34 and 10:41 UTC): SLOPLINT19 fixes; final tree 519c6ad3
+
+Failures first:
+- LAYOUT CINEMATIC pages still fails, on the 44 inherited floors lines only. `comm` against the start tree is empty; 816 lines pass.
+- LAYOUTS19 own fails on this branch alone, because it needs the orchestrator's 498b480e (wip/19-l6root, ruling (a)). With 498b480e cherry-picked into a scratch copy: `LAYOUTS19: PASS (parts run: 1)`.
+
+Changes:
+- Every colour literal moved into one `:root` palette (--cin-l-* light, --cin-d-* dark). The lay blocks (a) and (b) now hold only var() references. Every computed colour is unchanged.
+- overflow hidden changed to clip in all 4 places.
+- `:active` (opacity 0.8) added on the links and controls this layout styles.
+- The 76rem measure is one shared rule.
+- WARN F7 is kept on purpose. The repeated recipe (background none, border 0, radius 0, shadow none) is this layout stripping today's plates from the notices, figure rows, sections and panels. Those boxes do one job: content ruled on ivory, the layout's single surface. Varying it would bring back the plates the mockup doesn't have.
+
+Lines (519c6ad3):
+```
+LAYOUT CINEMATIC: FAIL (parts run: 3) - pages                     (inherited floors only, 44 lines, comm empty)
+LAYOUTS19: PASS (parts run: 1)                                    (own; scratch copy with 498b480e)
+LAYOUTS19: PASS (parts run: 4)                                    (photos, facts, contrast, honours; contrast unchanged)
+SAME SCREENS: PASS (parts run: 2)                                 (scratch copy with the orchestrator's 7b7211b6)
+MANAGED SAME 19: PASS (parts run: 4)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+Orchestrator's SLOPLINT19 on 519c6ad3: 0 FAIL, 0 REFLEX, 1 WARN (F7, kept as above).
+Deviation 3 (the light logo on Home's cover photo) is left for frame.js, per the orchestrator.
+
 ## Verify lines (verbatim)
 
 Task 1 (RED, worktree at 4ff8b4fa with only the new check; pages run with `--screens home,signin` for speed, since the part fails either way):
