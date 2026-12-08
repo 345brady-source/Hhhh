@@ -32,6 +32,7 @@
  *   groupOf(investorType)  fits(field, investorType)  values(investor, offering, opts)  PREFILL  FOR_TYPES
  * Places for somebody else, shared by the reader for normal PDFs and the picture reader:
  *   asOther(proposal, party, sure, why)  isOther(field)  otherParty(text)  OTHER_NOTE
+ * The meaning layer's guard (plan 01.4-33): certain(proposal, page), a place printed so plainly that no model drops it
  * The label rule (a printed label that is only its kind's plain word keeps the standard word and its filling in):
  *   isPlainLabel(kind, text, person)
  */
@@ -2659,6 +2660,20 @@
       }
     });
   }
+  /*
+   * A certain printed place (D-07, plan 01.4-33; the same test plan 01.4-32 wrote): a proposal on an underscore run with
+   * 10 pt of free room over it, a tick box on a box character or a drawn square, or a form field of the PDF itself. The
+   * meaning layer's keep model never takes such a place away.
+   */
+  function certain(p, pg) {
+    if (!p || !pg) return false;
+    const x1 = p.x + p.w;
+    const foot = p.y + p.h;
+    if (p.type === 'checkbox')
+      return (pg.boxes || []).some((b) => (b.made === 'character' || b.made === 'square') && overlap(p.x, x1, b.x, b.x + b.w) >= 0.5 * b.w && overlap(p.y, foot, b.y, b.y + b.h) >= 0.5 * b.h);
+    if ((pg.forms || []).some((f) => overlap(p.x, x1, f.x0, f.x1) >= 0.5 * (f.x1 - f.x0) && overlap(p.y, foot, f.y0, f.y1) >= 0.5 * (f.y1 - f.y0))) return true;
+    return (pg.rules || []).some((r) => r.made === 'underscores' && r.clear >= 10 && overlap(p.x, x1, r.x0, r.x1) >= 0.5 * (r.x1 - r.x0) && Math.abs(foot - r.y) <= 4);
+  }
   const SIG_PAGE_SAID = /\bsignature pages?\b|\bsignature blocks?\b[^.]{0,60}\b(attached|below|hereto|follows|following)\b|\b(attached|below|hereto)\b[^.]{0,30}\bsignature blocks?\b/;
   function read(pages, ctx) {
     const cx = ctx || {};
@@ -3399,5 +3414,5 @@
     return { fields, dropped, merged, ignored, skipped };
   }
 
-  NS.placement = { read, analyze, labelOf, needsReview, reviewFields, reviewCount, confirm, statusOf, groupOf, fits, values, PREFILL, FOR_TYPES, asOther, isOther, otherParty, OTHER_NOTE, isPlainLabel, candidates, fromAnswer, acceptanceBlock, firmSignature, taxForm, taxPages };
+  NS.placement = { read, analyze, labelOf, needsReview, reviewFields, reviewCount, confirm, statusOf, groupOf, fits, values, PREFILL, FOR_TYPES, asOther, isOther, otherParty, OTHER_NOTE, isPlainLabel, certain, candidates, fromAnswer, acceptanceBlock, firmSignature, taxForm, taxPages };
 })(typeof window !== 'undefined' ? window.CVPortal : globalThis.CVPortal);

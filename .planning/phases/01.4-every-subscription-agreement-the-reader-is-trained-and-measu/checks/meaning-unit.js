@@ -359,7 +359,8 @@ function jointRes() {
     investorPages: [1], firmPages: [1]
   };
   const out = D([pg], r, fakeModel());
-  line(out.fields[1].role === 'investor' && out.fields[2].role === 'firm', 'boundary: a place on the line between two blocks takes the person of the block whose heading precedes it', out.fields.map((p) => p.role).join(','));
+  const mb = out.fields.map((p) => (p.meaning || {}).block);
+  line(out.fields[1].role === 'investor' && out.fields[2].role === 'firm' && mb[1] !== undefined && mb[1] === mb[0] && mb[1] !== mb[2], 'boundary: a place on the line between two blocks takes the person of the block whose heading precedes it', `${out.fields.map((p) => p.role).join(',')}; blocks ${mb.join(',')}`);
 }
 // noCaption: a rule with no caption gets the standard word of its kind and is not marked for that reason.
 {
