@@ -69,7 +69,7 @@
   }
   /** assets/js/integrations.js needsAccreditation for an offering, and selfCertified. */
   function needsVerified(ws, offering) {
-    const rule = ws && ws.rules && ws.rules.accreditationFor;
+    const rule = ws && ws.integrations && ws.integrations.rules && ws.integrations.rules.accreditationFor; // integrations.js ensure(ws).rules
     if (rule === 'all') return true;
     if (rule === 'none') return false;
     return /506\(c\)/.test(str(offering && offering.structure && offering.structure.exemption));
