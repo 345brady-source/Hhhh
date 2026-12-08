@@ -3,7 +3,21 @@
 Branch wip/19-03, start commit a47c2ba34e6ba5cb818e589281041cfaf483ec65 (server tests 676 pass, 0 fail; after: 676 pass, 0 fail).
 Owner check pending. Nothing here is ready until the owner has checked it on his iPhone (19-25).
 
-## Failures and blockers first
+## Update after the orchestrator's decisions (2026-12-08)
+
+- `BRAND19: PASS (cases run: 9)` and `MOBILE SYNC: PASS (cases run: 3)` after merging main (81a7e80d, data.js sync) into wip/19-03.
+- Orchestrator decision, scrim: the spec's 0.95 for on-band-2 was a measuring error; the guard is the linear-light rule
+  (on-band 0.86, on-band-2 0.923). BRAND19 asserts 0.923 +/- 0.01 (measured 0.93) and the 4.5:1 over white and black;
+  19-UI-SPEC §5.4 corrected to "on-band-2 text needs 0.923 (linear-light)".
+- Orchestrator decision, Brygada: known font defect for the owner. Brygada 1918's own tabular '7' is 600 units, every other
+  figure 620 (24 and 24.813px at 40px). BRAND19 asserts exactly that defect for Brygada (any other change fails) and equal
+  widths for Bona Nova, Hanken Grotesk and Ysabeau Office. Brygada is the managed edition's standard pair and direction A's;
+  in a figure column a '7' sits 0.8px narrower at 40px.
+- brand19 case mobile checks all four copies against their sources again (data.js is synced on main).
+- MANAGED SAME 19: the orchestrator runs it at merge after 19-01 lands.
+- Items 1 and 2 below are resolved by these decisions; item 3 (MANAGED SAME 19) stands until that run.
+
+## Failures and blockers first (as first reported)
 
 1. **BRAND19: FAIL (cases run: 9) - scrim, fonts.** Two lines fail; every other line passes (7 of 9 cases pass).
    - `FAIL scrim scrim(on-band-2, graphite) 0.93 is 0.95 +/- 0.01`. The spec (19-UI-SPEC §5.4) gives 0.86 for on-band and
