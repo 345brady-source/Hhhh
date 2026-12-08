@@ -10,6 +10,14 @@
 // Phase 19 (19-43): the samples' pair is 'layout', so the expected face is the one brand.js fontOf applies; the Brygada
 // stand-in is kept. The step numbers' face (re-base 1) is now NS.brand.fontOf(tenant).display as the page computes it inside
 // the same root (stepFace), not var(--font-display); the dialog title's line is unchanged.
+// Phase 19 (19-32, orchestrator ruling 2026-12-08: check faults from the layouts in general, old -> new):
+//   3. "the form is one panel": the panel's corners "rounded (radius > 0)" -> "the layout's own --lay-panel-radius" when the
+//      page is drawn under a layout (body.lay and the token set: 0 for a square layout such as Private Office); with no
+//      layout, radius > 0 as before. Negative case (invitation step 1): the same panel with a radius 7px off
+//      --lay-panel-radius is refused.
+//   4. toasts: the colours "--color-night / --color-on-night read on the console page before the role switch" -> "read on
+//      body when the toast is measured" (the toast sits on the investor page, where a layout maps --color-night onto its own
+//      --lay-dark). Negative case: the same toast given another background is refused.
 // Plan 18-11 (UI-01, UI-09, UI-10, UI-11; 18-UI-SPEC §7.5, §7.6, §7.8, §7.9, §7.10, §11 onboarding and dialog rows): the
 // investor's onboarding and invitations, the sponsor sign-up and join pages, every U.dialog call site and the toasts in
 // the regal look, measured in the portal itself in the sandboxed frame that refuses every connection (lib18.framedAt),
@@ -88,9 +96,22 @@ const stepFace = (fr, within) =>
     return f;
   }, within || '');
 // Phase 19 (19-19) re-base 2: the self-serve plate (1px border on every side, the panel corners; no shadow required).
+// Phase 19 (19-32) re-base 3: under a layout the corners are the layout's own --lay-panel-radius (old: radius > 0 always).
 const plateOk = async (fr, sel) => {
   const p = await X.panelOk(fr, sel);
-  return Object.assign({}, p, { ok: !!p.borders && !!p.radius });
+  const lay = await fr.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    const set = getComputedStyle(document.body).getPropertyValue('--lay-panel-radius').trim();
+    if (!el || !document.body.classList.contains('lay') || !set) return null;
+    const probe = document.createElement('i');
+    probe.style.cssText = 'position:absolute;width:10px;height:10px;border-radius:var(--lay-panel-radius)';
+    el.parentElement.appendChild(probe);
+    const want = getComputedStyle(probe).borderTopLeftRadius;
+    probe.remove();
+    return { want, got: getComputedStyle(el).borderTopLeftRadius };
+  }, sel);
+  const radius = lay ? lay.got === lay.want : !!p.radius;
+  return Object.assign({}, p, { lay, radius, ok: !!p.borders && radius });
 };
 async function go(fr, h, wait) {
   await fr.evaluate((h) => (location.hash = h), h);
@@ -200,6 +221,18 @@ async function invitationAt(S, size, check) {
         check(`1280 invitation step ${n}: "${s.count}" over a 2px progress rule filled in --brand-fill, role=progressbar, aria-valuenow ${stepN}`, !!s.bar && near(s.bar.h, 2) && s.bar.role === 'progressbar' && s.bar.now === stepN && s.bar.fill === brand['--brand-fill'], s.bar);
         const p = await plateOk(fr, '.ivf-form');
         check(`1280 invitation step ${n}: the form is one panel with 40px padding`, p.ok && !!s.form && s.form.pad[0] === '40px' && s.form.pad[1] === '40px', { p, pad: s.form && s.form.pad });
+        if (n === 1 && p.lay) {
+          // re-base 3's negative case: a radius 7px off the layout's --lay-panel-radius must still be refused
+          const was = await fr.evaluate((want) => {
+            const el = document.querySelector('.ivf-form');
+            const old = el.style.borderRadius;
+            el.style.borderRadius = `${(parseFloat(want) || 0) + 7}px`;
+            return old;
+          }, p.lay.want);
+          const neg = await plateOk(fr, '.ivf-form');
+          await fr.evaluate((old) => (document.querySelector('.ivf-form').style.borderRadius = old), was);
+          check(`1280 invitation step 1: negative case: a panel radius other than --lay-panel-radius is refused (${neg.lay && neg.lay.got} vs ${neg.lay && neg.lay.want})`, !neg.ok, neg);
+        }
         const prim = s.btns.find((b) => b.primary);
         const back = s.btns.find((b) => b.text === 'Back');
         const order = !back || (back.box.l < prim.box.l && near(prim.box.r, s.acts.box.r, 1) && near(back.box.l, s.acts.box.l, 1));
@@ -508,14 +541,24 @@ async function toastsPart(check, S) {
     await fr.selectOption('#demo-role', 'investor');
     await fr.waitForSelector('#toasts .toast', { timeout: 5000 });
     await fr.waitForTimeout(400);
-    const m = await fr.evaluate(() => {
-      const t = Array.from(document.querySelectorAll('#toasts .toast')).pop();
-      const cs = getComputedStyle(t);
-      const r = t.getBoundingClientRect();
-      return { bg: cs.backgroundColor, fg: cs.color, size: cs.fontSize, radius: cs.borderTopLeftRadius, mid: (r.left + r.right) / 2, w: innerWidth, bottom: innerHeight - r.bottom, text: t.textContent };
-    });
+    const measure = () =>
+      fr.evaluate(() => {
+        const t = Array.from(document.querySelectorAll('#toasts .toast')).pop();
+        const cs = getComputedStyle(t);
+        const r = t.getBoundingClientRect();
+        return { bg: cs.backgroundColor, fg: cs.color, size: cs.fontSize, radius: cs.borderTopLeftRadius, mid: (r.left + r.right) / 2, w: innerWidth, bottom: innerHeight - r.bottom, text: t.textContent };
+      });
+    const m = await measure();
+    // re-base 4: the colours read on body when the toast is measured (old: on the console page, before the role switch)
+    const tb = await tokens(fr, ['--color-night', '--color-on-night']);
+    const toastOk = (m) => m.bg === tb['--color-night'] && m.fg === tb['--color-on-night'] && m.size === '14px' && m.radius === '10px' && near(m.mid, m.w / 2, 2) && m.bottom >= 0 && m.bottom <= 64;
     await shot(A, 'toast-1280');
-    check('toast: --color-night background, --color-on-night 14px text, 10px radius, centred at the bottom', m.bg === tk['--color-night'] && m.fg === tk['--color-on-night'] && m.size === '14px' && m.radius === '10px' && near(m.mid, m.w / 2, 2) && m.bottom >= 0 && m.bottom <= 64, { m, tk });
+    check('toast: --color-night background, --color-on-night 14px text, 10px radius, centred at the bottom', toastOk(m), { m, tb, before: tk });
+    // re-base 4's negative case: the same toast on another background must still be refused
+    await fr.evaluate(() => (Array.from(document.querySelectorAll('#toasts .toast')).pop().style.background = 'rgb(1, 2, 3)'));
+    const neg = await measure();
+    await fr.evaluate(() => (Array.from(document.querySelectorAll('#toasts .toast')).pop().style.background = ''));
+    check(`toast: negative case: a background other than body's --color-night is refused (${neg.bg})`, !toastOk(neg), neg);
     const at = async (ms) => {
       const wait = t0 + ms - Date.now();
       if (wait > 0) await fr.waitForTimeout(wait);
