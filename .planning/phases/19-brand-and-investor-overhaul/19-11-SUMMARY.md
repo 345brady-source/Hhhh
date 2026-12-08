@@ -44,7 +44,54 @@ base_commit: 413b444 (origin/wip/19-integ; server tests at base: pass 686, fail 
    `emails-page.js` (388, 589), phase 15 `roles-flow.js` (254), phase 18 `brand-marks.js` (193, waits for `.cs-marks`, which is
    still in the first section). Not run: outside this plan's verify; listed for the gate.
 
-## Verify lines (verbatim)
+
+## Orchestrator rulings (2026-12-08) and what was done
+
+Recorded as orchestrator decisions. The first two need the owner's check.
+
+1. **Header color (1a, on the owner's list).** The studio keeps showing lookOf's colour. The legacy `tenant.nav 'light'` was the old stored default, and under direction B it resolves to **Graphite**. A sponsor who wants White now chooses it, and it is stored as `theme.nav 'light'`.
+   - P19-STUDIO (screens18.js `navLegacy19`) accepts exactly this mapping. same-screens.js studioRec reads the stored colour, `theme.nav`, the direction and lookOf's colour from the page.
+   - SAME SCREENS selftest has four record stand-ins. The control (Graphite shown) passes. The three faults are caught: Brand color shown, White shown, and direction A.
+2. **Words (1b).** Every new line the studio needs was added to 19-UI-SPEC §14 (five rows) and to lib19.copy, word for word as built. The rule was not widened. LIB19 SELF-TEST: PASS (cases run: 3), covering 44 §14 rows and 188 strings.
+   - **The three field errors I wrote, for the owner:**
+     - "Use an address that starts with https://."
+     - "Up to 4 links."
+     - "Enter a label of up to 32 characters."
+   - Also added: "Remove {label}" (the footer link's remove button).
+3. **Re-bases (3).** Each check now opens the Pages section, asserts that the live tenant is unchanged and the draft holds the value, presses Publish, then asserts the live tenant:
+   - real-firm.js (06)
+   - workspace-server.js (15): load-save and conflict
+   - emails-page.js (13): postal
+   - forms-flow.js (06): toggle-off opens Pages
+   
+   ROLES FLOW and BRAND MARKS needed no change. Their earlier failures were setup only: no P15_BASE, and a shallow clone.
+
+## Further fixes after the rulings
+- **DIALOGS:** the Brand Studio's Discard dialog has no base counterpart. It gets a row of the served-row shape naming STUDIO19 part `draft`, which opens it and checks its words. The draft part is a named function `draftPart` for this. **Please confirm this use of the served-row shape.**
+- **P19-FONT:** P19-STUDIO applies 19-02's P19-FONT to the base first, through P19-FONT's own `when` and `apply`. Before this, the stored-pair switch (Brygada to Bona Nova) was never applied on the joined studio record, because P19-STUDIO comes first in the rule table. P19-FONT itself is unchanged.
+- **Real 19-07 validator:** Publish passes `ctx.pictures` (the library ids) and `ctx.offerings` (the offerings with status 'Raising') to `NS.pageSchema.validate`, as server/lib/pages-schema.mjs does. Without them, any picture block would wrongly block Publish.
+  - STUDIO19 guard now proves that the template's default home page publishes through the real validator.
+  - 19-07's `NS.pageSchema` is frozen, so the guard part swaps in a copy of it with the stand-in `validate`.
+
+## Results on the merged tree (origin/wip/19-integ 77ee8834 merged; commit 193aef25, SAME SCREENS rerun on e0133010)
+```
+STUDIO19: PASS (parts run: 7)
+CONSOLE PAGES LOOK: PASS (parts run: 5)
+ROLES19: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+help-guide.test.mjs: # pass 9 / # fail 0
+server suite: # pass 705 / # fail 0
+REAL FIRM: PASS (parts run: 9)
+WORKSPACE SERVER: PASS (parts run: 7)      (P15_BASE = the start commit's diy.html, index.html, portal.html, assets)
+FORMS FLOW: PASS (cases run: 34)
+EMAILS PAGE: PASS (parts run: 8)
+ROLES FLOW: PASS (parts run: 7)             (P15_BASE as above)
+BRAND MARKS: PASS (cases run: 10)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)
+```
+The six named checks ran before the 19-integ merge. SAME SCREENS (all 11 parts, P18_BASE_COMMIT=bd6a7ed0): see the final line below.
+
+## Verify lines (verbatim, first build; superseded where above)
 
 RED (start tree, $O/red-1.txt):
 ```
