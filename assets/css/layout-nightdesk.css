@@ -290,6 +290,11 @@ body.edition-diy.lay-nightdesk .pt-auth :is(input:not([type="checkbox"]):not([ty
 
 /* ---------- the flows (invite, coinvestor, activation, join, esign, data room, tax link): head, panels, step list ---------- */
 body.edition-diy.lay-nightdesk .pt-auth .pt-head { border-bottom: 1px solid var(--lay-line); }
+/* the flows that draw their own header row (coinvestor, the data room, the tax link): the same dark mast as the frame */
+body.edition-diy.lay-nightdesk .pt-auth > .pt-head { background: var(--ip-h-bg); color: var(--ip-h-fg); }
+body.edition-diy.lay-nightdesk .pt-auth > .pt-head .wm-name { color: var(--ip-h-fg); }
+body.edition-diy.lay-nightdesk .pt-auth > .pt-head .wm-tag { color: var(--ip-h-muted); }
+body.edition-diy.lay-nightdesk .pt-auth > .pt-head .dr-back { color: var(--ip-h-fg); text-decoration-color: var(--ip-h-marker); }
 body.edition-diy.lay-nightdesk .pt-auth .pt-head .help-entry { color: var(--ip-h-muted); background: transparent; }
 body.edition-diy.lay-nightdesk .pt-auth .pt-head .help-entry:hover { color: var(--ip-h-fg); }
 body.edition-diy.lay-nightdesk .pt-auth :is(.ob-form), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-form), body.edition-diy.lay-nightdesk .pt-auth :is(.auth-card), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-msg), body.edition-diy.lay-nightdesk .pt-auth :is(.dr-rv-wrap > .sec) { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
