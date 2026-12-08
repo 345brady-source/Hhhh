@@ -26,7 +26,8 @@
  *                             pageSchema.defaultsFor(lookOf(t).template, pageKey, { hero: !!tenant.home.hero }).
  *   ctx(t)                    { t, ws, page, direction, preview, editor }: preview from ?preview19=1, editor from it with editor=1.
  *   guard(block, ctx)         the contrast guard: { ok, ratio, need: 4.5, role, text, ground, scrim? } for the block's ground in
- *                             the current appearance (ctx.tokens: a token set to judge instead); over a picture, the band layer's
+ *                             the current appearance (ctx.tokens: a token set to judge instead; ctx.body: the investor page's
+ *                             body whose computed tokens to read instead of this page's); over a picture, the band layer's
  *                             opacity from NS.brand.scrim and the text's worst ratio over a white and a black pixel.
  *   offeringGallery(o, ctx)   an offering's pictures in its mode (o.gallery, else the look's): grid (the mosaic with 'View all
  *                             {n} photos'; on phones a swipe strip) or slideshow (on phones without arrows).
@@ -168,11 +169,12 @@
     hexCache[s] = out;
     return out;
   }
-  /** The theme tokens in force on the investor page now (light or dark as shown), else derive's light set. */
-  function liveTokens(t) {
+  /** The theme tokens in force on the investor page now (light or dark as shown; body: that page's body), else derive's light set. */
+  function liveTokens(t, body) {
     const out = {};
-    if (typeof document !== 'undefined' && document.body && document.body.classList.contains('edition-diy')) {
-      const st = getComputedStyle(document.body);
+    const el = body && body.ownerDocument ? body : typeof document !== 'undefined' ? document.body : null;
+    if (el && el.classList.contains('edition-diy')) {
+      const st = el.ownerDocument.defaultView.getComputedStyle(el);
       TOKENS.forEach((k) => (out[k] = hexOf(st.getPropertyValue('--' + k))));
       if (TOKENS.every((k) => out[k])) return out;
     }
@@ -208,8 +210,8 @@
     const c = fill(ctx);
     const B = NS.brand;
     const tk = {};
-    const src = isObj(c.tokens) ? c.tokens : liveTokens(c.t);
-    const base = isObj(c.tokens) ? liveTokens(c.t) : src;
+    const base = liveTokens(c.t, c.body);
+    const src = isObj(c.tokens) ? c.tokens : base;
     TOKENS.forEach((k) => (tk[k] = B.normHex(has(src, k) ? src[k] : base[k]) || base[k]));
     const role = groundOf(block);
     if (role === 'picture') {
