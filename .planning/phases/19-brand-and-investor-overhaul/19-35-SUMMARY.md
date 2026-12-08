@@ -174,13 +174,10 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 ## Round 3 (orchestrator, 12:55 UTC): density and the header ring, on origin/wip/19-integ-w10 289d985e
 
 ### Failures (first)
-1. **SAME SCREENS (P19_LAYOUT=quarterly, investor parts): FAIL (parts run: 2) - investor-desktop, investor-phone** (3 lines),
-   condition (2): `base "$338,731.29" plan "1 of 3"`. On w10 the base tree's Home is drawn by the default layout, Office,
-   which shows each investment's value three times: its allocation bar's label (P.allocationBar, role img), Office's own
-   allocation legend (.ipo-kv), and the row. Quarterly shows each value once (its contents entry). The start tree fails the
-   same way (`ss-start.txt`: first missing figure the total, `$701,312`). Decision needed: Quarterly adds an allocation bar
-   and a legend (not in mockup k), or SAME SCREENS P19-LAYOUT compares against the base under the same layout or counts
-   presence, not multiplicity. Not added on my own; not loosened.
+1. None on this plan's lines. SAME SCREENS failed while I ran it against w10 (`base "$338,731.29" plan "1 of 3"`: w10's
+   default layout is Office, which repeats each value three times). Orchestrator ruling (13:14 UTC): compare against PRE19
+   bd6a7ed0 with GATE_FRESH=1. Re-run so: `SAME SCREENS: PASS (parts run: 2)` (ss-pre19.txt). The w10 run is kept as
+   ss.txt for the record.
 2. Partly fixed on the way: the total is now drawn as its own lead figure (m.total.value, `.qy-total`) with P.total's
    sentence as the caption, as Office draws it. This answers the first missing figure; the mockup's lead figure is the
    same element.
@@ -193,7 +190,8 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 - FRAME19: `FRAME19: FAIL (parts run: 7) - phone-tabs, phone-strip, phone-menu, footer, nav` (start tree: `... nav, theme`).
   12 FAIL lines now, 14 on the start tree; `comm`: none only now; only start: the two quarterly density lines. The 12 are
   19-31 Failure 1's Cinematic and Office lines.
-- LAYOUTS19 `--only own,photos,facts,honours,contrast`: PASS (5) before the total change; after it `honours` re-run PASS (1)
+- LAYOUTS19 `--only own,photos,facts,honours,contrast`, final tree, GATE_FRESH=1, P19_BASE_COMMIT=bd6a7ed0: `LAYOUTS19: PASS
+  (parts run: 5)` (l19-final.txt). Earlier: PASS (5) before the total change; after it `honours` re-run PASS (1)
   (density 8 vs 16; the first .ip-num is the figures' row again).
 - LAYOUTS19 `--only screens --screens home`: `LAYOUTS19: PASS (parts run: 1)` (keyboard order, ring, Help).
 - LAYOUT QUARTERLY `--only home,nophoto`: PASS (2); after the total change `--only home`: PASS (1).
