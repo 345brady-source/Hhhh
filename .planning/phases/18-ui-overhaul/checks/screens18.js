@@ -6,7 +6,8 @@
 //                         tokens of invitation and sign-in links, made by crypto, which the seeded random leaves alone)
 //   RULES                 C1..C7 and M: { id, why, when(base, ctx), apply(base, ctx) -> the expected plan record }; plan 19-02's
 //                         P19-AREA, P19-BLOCK, plan 19-28's P19-LAYOUT, P19-FRAME, P19-OQ4, P19-STUDIO, P19-SIGNIN (self-serve only; they read the record's
-//                         p19 part, same-screens.js readP19, and the joined studio record, joinStudio)
+//                         p19 part, same-screens.js readP19, and the joined studio record, joinStudio); P15-11-TEAM (plan
+//                         15-11's one Team hint sentence, merged after PRE19; added 2026-12-08)
 //   chartsSame(b, p)      §7.11 (CH): each chart's label identical; each note on the plan either a note of the base, a label
 //                         shown in the same section outside the chart, an amount shown there or named in the chart's own
 //                         label (in full, in cents or in charts.js compact form), or such a label followed by such an amount
@@ -372,7 +373,38 @@ function setByLayout19(r, j, layouts) {
   const said = `${L.label} sets this.`;
   return j.p19studio[r.section].content.lines.indexOf(said) >= 0 ? said : null;
 }
-function studioWhyNot(b, j, layouts) {
+/*
+ * Plan 19-15 (19-UI-SPEC §13.2, BR-22; admitted by the orchestrator fix task of 2026-12-08 on tree 8c207297, base PRE19
+ * bd6a7ed0): Preview › See it across the portal shows one tile per investor-facing surface, its name then "Open"
+ * (data-action preview-open, data-surface <key>). §13.2 names the surfaces; 19-15-SUMMARY "Tile names not in §14" lists
+ * the names preview19.js gives them. A tile name is admitted only at its own place: the line just before each "Open" of
+ * the Preview section, paired in order with that section's preview-open buttons, and only when it is the name of that
+ * button's surface: a fixed name below, or, for offering-<id>, a line the base tree already shows on some screen (the
+ * sponsor's offering name). Custom-page tiles (custom-<slug>) are not admitted: no sample has one, so none was proved.
+ */
+const TILES_19 = { 'sign-in': 'Sign-in', home: 'Home', documents: 'Documents', distributions: 'Distributions', messages: 'Messages', account: 'Account and security', email: 'Invitation email', esign: 'E-sign signer view', updates: 'Updates', room: 'Data room', activation: 'Account activation' };
+/** The indexes in j.content.lines of the Preview tile names P19-STUDIO admits (an empty set when the tiles do not pair). */
+function previewTiles19(j, ctx) {
+  const out = new Set();
+  const secs = j.p19studio || {};
+  const pv = secs.Preview;
+  if (!pv) return out;
+  const offset = STUDIO_SECTIONS.slice(0, STUDIO_SECTIONS.indexOf('Preview')).reduce((n, k) => n + (secs[k] ? secs[k].content.lines.length : 0), 0);
+  const opens = pv.content.actions.filter((a) => a.action === 'preview-open' && a.data && typeof a.data.surface === 'string');
+  const at = [];
+  pv.content.lines.forEach((t, i) => t === 'Open' && i > 0 && at.push(i - 1));
+  if (!opens.length || at.length !== opens.length) return out;
+  const baseLines = new Set();
+  Object.values((ctx && ctx.baseByKey) || {}).forEach((r) => r && r.content && r.content.lines.forEach((t) => baseLines.add(t)));
+  const ok = opens.every((a, n) => {
+    const name = pv.content.lines[at[n]];
+    const k = a.data.surface;
+    return TILES_19[k] ? TILES_19[k] === name : /^offering-/.test(k) ? baseLines.has(name) : false;
+  });
+  if (ok) at.forEach((i) => out.add(offset + i));
+  return out;
+}
+function studioWhyNot(b, j, layouts, ctx) {
   if (layouts === undefined) layouts = layouts19();
   // 19-11: P19-STUDIO compares the whole joined page, so 19-02's P19-FONT (the Typeface radios' one added pair and the
   // stored-pair switch) is applied to the base first, by its own when() and apply(), unchanged
@@ -455,7 +487,8 @@ function studioWhyNot(b, j, layouts) {
   const offers = (j.p19offers || []).concat(...STUDIO_SECTIONS.map((n) => (secs[n] && secs[n].p19offers) || []));
   const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0 || offers.indexOf(t) >= 0;
   const baseKeys = { lines: tally19(b.content.lines), actions: tally19(b.content.actions), heads: tally19(b.heads) };
-  const newLine = j.content.lines.find((t) => !baseKeys.lines[key19(t)] && !known(t));
+  const tiles = previewTiles19(j, ctx);
+  const newLine = j.content.lines.find((t, i) => !baseKeys.lines[key19(t)] && !known(t) && !tiles.has(i));
   if (newLine) return `a new line not in §14: ${newLine.slice(0, 160)}`;
   const newHead = j.heads.find((x) => !baseKeys.heads[key19(x)] && !known(x.text));
   if (newHead) return `a new heading not in §14 or §8: ${newHead.text}`;
@@ -542,6 +575,9 @@ const isOldMark = (a) => a.action === 'mark' && a.data && OLD_MARKS.some(([k]) =
 /** C5: inside the merged page's intake panel, h1 -> h2 and each h2 of the step's own panels -> h3, every text unchanged. */
 const c5 = (heads) => heads.map((x) => ({ level: x.level === 1 ? 2 : x.level === 2 ? 3 : x.level, text: x.text }));
 
+// plan 15-11's Team hint (rule P15-11-TEAM)
+const TEAM_HINT_OLD_15 = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+const TEAM_HINT_NEW_15 = 'A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo).';
 const RULES = [
   {
     id: 'C1',
@@ -762,7 +798,23 @@ const RULES = [
     id: 'P19-STUDIO',
     why: '19-UI-SPEC §8, §9 O25, §14 (BR-21): diy.html Portal and brand in four sections: the union of the sections\' records holds every base line, action and heading; each control of RELOCATE_19 is in its section and panel unchanged; the hero controls moved unchanged into Brand assets (19-11) or replaced by the Pictures library and the Hero hint (19-14); Configuration last; every new line, heading and control name a §14 string or a §8 name',
     when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && !!(ctx && ctx.plan && ctx.plan.p19studio),
-    apply: (b, ctx) => (studioWhyNot(b, ctx.plan) ? b : clone(ctx.plan))
+    apply: (b, ctx) => (studioWhyNot(b, ctx.plan, undefined, ctx) ? b : clone(ctx.plan))
+  },
+  {
+    // Added by the orchestrator fix task of 2026-12-08 (tree 8c207297): phase 19's SAME SCREENS compares with PRE19
+    // bd6a7ed0, and plan 15-11 (merged to main after PRE19, commit 2773d09c; 15-11-SUMMARY deviation 4, phase 13's C-18
+    // marker) rewrote this one Team hint on purpose. Exactly that sentence, nothing else on the page.
+    id: 'P15-11-TEAM',
+    why: '15-11-SUMMARY deviation 4 (C-18): self-serve Team, the preview hint "Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in." becomes "A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo)."',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-team' && b.content.lines.indexOf(TEAM_HINT_OLD_15) >= 0 && !!(ctx && ctx.plan) && ctx.plan.content.lines.indexOf(TEAM_HINT_OLD_15) < 0,
+    apply: (b) => {
+      const e = clone(b);
+      e.content.lines = e.content.lines.map((t) => (t === TEAM_HINT_OLD_15 ? TEAM_HINT_NEW_15 : t));
+      e.content.actions.forEach((a) => {
+        if (a.described === TEAM_HINT_OLD_15) a.described = TEAM_HINT_NEW_15;
+      });
+      return e;
+    }
   },
   {
     id: 'P19-FONT',

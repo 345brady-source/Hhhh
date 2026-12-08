@@ -38,7 +38,8 @@
 //             worst ratio and its primary printed; the managed --brand-fill is phase 18's rule for all of them
 //   picker    Portal and brand (diy.html, 1280 and the phone): 24 mark buttons with the §8 labels in order; Kestrel Bay
 //             (stored 'wing') has exactly one pressed, Chevrons, and its console lockup draws Chevrons; the stored key
-//             stays 'wing'; pressing Crest stores 'crest'
+//             stays 'wing'; pressing Crest puts 'crest' in the Brand Studio draft (stored key still 'wing'), and Publish
+//             changes then stores 'crest' (re-based 2026-12-08 for 19-14; see the case)
 //   NODE_PATH=$(npm root -g) node brand-marks.js [--case marks,letters,old,new,contrast,fill,radii,pair,report,picker]
 // The last line is "BRAND MARKS: PASS (cases run: N)" or "BRAND MARKS: FAIL (cases run: N) - <failed cases>".
 const fs = require('fs');
@@ -457,10 +458,17 @@ const cases = {
       const b = SB.derive(t);
       const changed = [];
       for (const side of ['light', 'dark', 'paper']) for (const k of Object.keys(b[side])) if (a[side][k] !== b[side][k]) changed.push(`${side} ${k}: ${b[side][k]} -> ${a[side][k]}`);
-      const added = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => !(k in b[side])).sort().join(' ')}`);
+      // Re-based 2026-12-08 (orchestrator fix task, tree 8c207297): plan 19-26 (L5) adds the self-serve layout accents
+      // lay-accent, lay-accent-2, lay-accent-on-dark and lay-accent-2-on-dark; their values are BRAND19 case layouts'
+      // (>= 4.5:1, managed derive carries none). Here they are set aside by name, as brand19.js's 19-03 case does, and
+      // the check below proves the lay-* set is exactly those four, so any other new token still fails this case.
+      const LAY = ['lay-accent', 'lay-accent-2', 'lay-accent-2-on-dark', 'lay-accent-on-dark'];
+      const added = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => !(k in b[side]) && !/^lay-/.test(k)).sort().join(' ')}`);
+      const lay = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => /^lay-/.test(k)).sort().join(' ')}`);
       const rows = JSON.stringify(a.report) === JSON.stringify(b.report);
       check(`${t.name} (self-serve): every token the tree before 18-03 derives keeps its value; report rows equal`, changed.length === 0 && rows && a.primary === b.primary && a.accent === b.accent, changed.slice(0, 4).concat(rows ? [] : ['report rows differ']));
       check(`${t.name} (self-serve): only brand-fill, brand-fill-ink and ${DIY_TOKENS.join(', ')} are new`, JSON.stringify(added) === JSON.stringify([`light: ${newSet}`, `dark: ${newSet}`, 'paper: ']), added);
+      check(`${t.name} (self-serve): the lay-* tokens are exactly 19-26's four (${LAY.join(', ')}), light and dark`, JSON.stringify(lay) === JSON.stringify([`light: ${LAY.join(' ')}`, `dark: ${LAY.join(' ')}`, 'paper: ']), lay);
     }
     const PR = consolePresets();
     check(`the console's nine colour presets read from console.js (${PR.length})`, PR.length === 9, PR);
@@ -520,13 +528,26 @@ const cases = {
         await fr.locator('.cs-marks').first().scrollIntoViewIfNeeded();
         await fr.waitForTimeout(200);
         await A.page.screenshot({ path: path.join(L.OUT, `picker-${sizeName(size)}.png`) });
+        // Re-based 2026-12-08 (orchestrator fix task, tree 8c207297): since plan 19-14 the self-serve Logo picker writes
+        // the Brand Studio draft (NS.studio.draft, 19-11) and the tenant changes only on Publish changes (19-UI-SPEC §8,
+        // O34). So pressing Crest must put 'crest' in the draft and leave the stored key 'wing' (investors see nothing
+        // yet); pressing Publish changes must then store 'crest'. Same marks, one more step, and the draft leak is caught.
         await T.press(fr, '.cs-mark[data-mark="crest"]');
-        await fr.waitForFunction(() => window.CVPortal.state.ws.tenant.logo.type === 'crest', null, { timeout: 5000 }).catch(() => {});
-        const after = await fr.evaluate(() => ({
+        await fr.waitForFunction(() => window.CVPortal.studio.draft.get('logo.type') === 'crest', null, { timeout: 5000 }).catch(() => {});
+        const drafted = await fr.evaluate(() => ({
+          draft: window.CVPortal.studio.draft.get('logo.type'),
           stored: window.CVPortal.state.ws.tenant.logo.type,
           pressed: Array.from(document.querySelectorAll('.cs-mark[aria-pressed="true"]')).map((b) => b.getAttribute('data-mark'))
         }));
-        check(`${tag}: pressing Crest stores 'crest' and presses Crest only`, after.stored === 'crest' && JSON.stringify(after.pressed) === '["crest"]', after);
+        check(`${tag}: pressing Crest puts 'crest' in the Brand Studio draft, presses Crest only, and leaves the stored key 'wing' until Publish`, drafted.draft === 'crest' && drafted.stored === 'wing' && JSON.stringify(drafted.pressed) === '["crest"]', drafted);
+        await T.press(fr, '[data-action="studio-publish"]');
+        await fr.waitForFunction(() => window.CVPortal.state.ws.tenant.logo.type === 'crest', null, { timeout: 5000 }).catch(() => {});
+        const after = await fr.evaluate(() => ({
+          stored: window.CVPortal.state.ws.tenant.logo.type,
+          draft: window.CVPortal.state.ws.tenant.draft ? Object.keys(window.CVPortal.state.ws.tenant.draft.fields || {}) : [],
+          pressed: Array.from(document.querySelectorAll('.cs-mark[aria-pressed="true"]')).map((b) => b.getAttribute('data-mark'))
+        }));
+        check(`${tag}: Publish changes stores 'crest', empties the draft and presses Crest only`, after.stored === 'crest' && after.draft.length === 0 && JSON.stringify(after.pressed) === '["crest"]', after);
         await T.quiet(check, A, fr);
       } finally {
         await A.context.close();
