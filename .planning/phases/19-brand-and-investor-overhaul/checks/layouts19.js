@@ -9,7 +9,7 @@
 //             token is set in both appearance blocks (the own-scheme block (a); the other-scheme block (b) written twice, under
 //             the :root data-theme selector and inside the prefers-color-scheme media query); NS.layout.impl(key).home is a
 //             function; the CSS passes the L6 scoping lint (every selector prefixed body.edition-diy.lay-<key>, optionally
-//             after the :root data-theme prefix, and aimed inside .ip or .pt-auth; the token blocks only as (a) / (b); no
+//             after the :root data-theme prefix, and aimed inside .ip or .pt-auth; the token blocks only as (a) / (b), plus one :root palette of --<p>-l-*/--<p>-d-* literals; no
 //             @import, @font-face, url() or colour literal outside them) and assets/js/layout-<key>.js the L6 script lint
 //             (it registers '<key>'; no NS.state, tenant, ws, document, innerHTML, fetch, eval, Function, setTimeout)
 //   screens   every L9 screen at 1280, 1024 and 390, light and dark, photos 'mock': lib19.floors empty, overflow 0, tabular
@@ -185,7 +185,21 @@ function cssLint(key, css) {
   const dB2 = need('(b) inside prefers-color-scheme', blockB2);
   if (dA && typeof dA === 'object' && (dA['--lay-key'] || '').replace(/['"]/g, '') !== key) fails.push(`--lay-key in (a) is ${dA['--lay-key'] || '(none)'}, not ${key}`);
   if (dB1 && dB2 && typeof dB1 === 'object' && typeof dB2 === 'object' && JSON.stringify(dB1) !== JSON.stringify(dB2)) fails.push('the two (b) blocks differ');
-  const tokenRule = (r) => blockA.indexOf(r) >= 0 || blockB1.indexOf(r) >= 0 || blockB2.indexOf(r) >= 0;
+  // orchestrator (Dec 8; SLOPLINT19 vs L6): Hallmark takes colour literals only in an html/:root token rule, so a layout
+  // may also hold ONE palette rule: selector exactly :root, outside any @media, every declaration a custom property named
+  // --<p>-l-* (light) or --<p>-d-* (dark), all with one prefix <p> that is not lay. Its values are the literals the token
+  // blocks (a)/(b) then read with var(). Old: literals only in (a)/(b). New: also in this palette rule.
+  const PAL_NAME = /^--([a-z]+)-[ld]-[a-z0-9-]+$/;
+  const palette = R.filter((r) => !r.media && !r.at && norm(r.selector) === ':root');
+  if (palette.length > 1) fails.push(`palette rule :root: ${palette.length} found (one at most)`);
+  palette.forEach((r) => {
+    const names = r.body.split(';').map((d) => d.trim()).filter(Boolean).map((d) => (/^(--[a-z0-9-]+)\s*:/i.exec(d) || [])[1] || d.slice(0, 30));
+    const bad = names.filter((n) => !PAL_NAME.test(n));
+    if (bad.length) fails.push(`palette rule :root holds more than --<p>-l-*/--<p>-d-* properties: ${bad.slice(0, 3).join(', ')}`);
+    const pre = new Set(names.filter((n) => PAL_NAME.test(n)).map((n) => PAL_NAME.exec(n)[1]));
+    if (pre.size > 1 || pre.has('lay')) fails.push(`palette rule :root: one prefix wanted, not lay (${Array.from(pre).join(', ')})`);
+  });
+  const tokenRule = (r) => blockA.indexOf(r) >= 0 || blockB1.indexOf(r) >= 0 || blockB2.indexOf(r) >= 0 || palette.indexOf(r) >= 0;
   const PREFIX = new RegExp(`^(?:(?::root\\[data-theme="(?:light|dark)"\\]|:root:not\\(\\[data-theme="(?:light|dark)"\\]\\)) )?body\\.edition-diy\\.lay-${key}(?::not\\(\\.mode-console\\))? (.+)$`);
   R.forEach((r) => {
     if (tokenRule(r)) return;
