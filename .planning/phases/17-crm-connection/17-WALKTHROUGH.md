@@ -1,12 +1,13 @@
 # Phase 17 walkthrough (plan 17-07): what was seen, failures first
 
 Tree walked: wip/17-07 from origin/wip/17-on-w12 at ffd9e9f8 (phase 19 integration tree + phase 17 17-01..17-06 +
-fix-staff-invite + fix-gate19b). Everything ran on the CRM stand-in and the SMTP stand-in only: no real CRM account, no
+fix-staff-invite + fix-gate19b), walked again after merging origin/wip/17-on-w12 80da480e (fix-gate19a ab307b4a) at
+d7ddc589, with the same result. Server tests on the merged tree: 755 pass, 0 fail. Everything ran on the CRM stand-in and the SMTP stand-in only: no real CRM account, no
 key, no paid call, never-issued fixture values. Nothing here is ready, working or done until the owner has checked it
 (Task 3 below).
 
 Check: `.planning/phases/17-crm-connection/checks/walk17.js`. Last line of the full run:
-`WALK17: FAIL (parts run: 4) - flow, white-label, phone` (128 PASS lines, 3 FAIL lines, all three the same finding 1).
+`WALK17: FAIL (parts run: 4) - flow, white-label, phone` (128 PASS lines, 3 FAIL lines, all three the same finding 1; the same on both trees).
 The preview part passed.
 
 ## Failures and findings (first)
