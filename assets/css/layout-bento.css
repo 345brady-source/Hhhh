@@ -10,7 +10,8 @@
  *       by a 1px ring in the shadow, the total tile one step darker.
  * The tiles' corner: --lay-panel-radius is the sponsor's Corners (--radius-panel: Round and Soft 22px, Square 4px) mapped
  * so Round gives the mockup's 24px (phones 20px) and Square 4px, never 0. Accents (L5): --lay-accent on white and on the
- * grey ground, --lay-accent-on-dark on the total tile; the focus ring --focus as brand.js derives it. Every other selector
+ * grey ground, --lay-accent-on-dark on the total tile; the focus ring --focus as brand.js derives it, and in the header
+ * --ip-h-focus (the accent on the light bar, the on-dark accent in dark). Every other selector
  * begins body.edition-diy.lay-bento and targets a descendant of .ip or .pt-auth.
  */
 :root {
@@ -51,6 +52,7 @@ body.edition-diy.lay-bento:not(.mode-console) {
   --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
   --lay-shadow: var(--bento-l-shadow);
   --lay-mast-bg: var(--bento-l-mast-bg);
+  --ip-h-focus: var(--lay-accent);
 }
 :root[data-theme="dark"] body.edition-diy.lay-bento:not(.mode-console) {
   --lay-key: bento;
@@ -61,6 +63,7 @@ body.edition-diy.lay-bento:not(.mode-console) {
   --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
   --lay-shadow: var(--bento-d-shadow);
   --lay-mast-bg: var(--bento-d-mast-bg);
+  --ip-h-focus: var(--lay-accent-on-dark);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-bento:not(.mode-console) {
@@ -72,6 +75,7 @@ body.edition-diy.lay-bento:not(.mode-console) {
     --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
     --lay-shadow: var(--bento-d-shadow);
     --lay-mast-bg: var(--bento-d-mast-bg);
+    --ip-h-focus: var(--lay-accent-on-dark);
   }
 }
 
@@ -80,6 +84,9 @@ body.edition-diy.lay-bento:not(.mode-console) {
 body.edition-diy.lay-bento .ip, body.edition-diy.lay-bento .pt-auth { --container: 76rem; }
 body.edition-diy.lay-bento .ip, body.edition-diy.lay-bento .pt-auth { background: var(--lay-bg); color: var(--lay-ink-2); }
 body.edition-diy.lay-bento .ip :focus-visible, body.edition-diy.lay-bento .pt-auth :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
+/* the header's ring in the header's focus colour: the accent on the light bar, the on-dark accent in dark (token blocks above);
+ * investor19.css sets the light brand step on a Brand color or Graphite bar (19-31 ruling: the ring reads --ip-h-focus) */
+body.edition-diy.lay-bento .ip .ip-head :focus-visible, body.edition-diy.lay-bento .pt-auth .pt-head :focus-visible, body.edition-diy.lay-bento .pt-auth .ip-fl-head :focus-visible { outline-color: var(--ip-h-focus); }
 body.edition-diy.lay-bento .ip .ip-main a:hover { color: var(--lay-accent); }
 /* pressed (the mockup's common.css): a little lighter, the bounds unchanged */
 body.edition-diy.lay-bento .ip a:active, body.edition-diy.lay-bento .ip button:active, body.edition-diy.lay-bento .pt-auth a:active, body.edition-diy.lay-bento .pt-auth button:active { opacity: 0.8; }
