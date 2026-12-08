@@ -9,7 +9,9 @@
  * The settings of a sponsor block in the page creator's right column and phone sheet (plan 19-21; BR-10, BR-08, BR-24,
  * BR-25, BR-28; 19-UI-SPEC §11.2, §14, §15). Amended 2026-12-08 (19-26): no offering pictures panel (19-30 owns Investment
  * photos); the Team people editor and the fixed areas' variants are held for the owner's answer to 19-42's question 3, so a
- * fixed area shows only the page creator's own name, position and moves.
+ * fixed area shows only the page creator's own name, position and moves. Amended 2026-12-08 (19-49): the Sign-in page's form
+ * area is released: Picture (Left / Right / Above) and Form (On paper / On a plate), saved as one FIXED_VARIANTS.signin.form
+ * value (19-UI-SPEC §11.1 "picture left / right / above; form on paper or on a plate").
  *
  *   render(block, ctx)   the panel: Layout (BLOCKS[type].variants), the pictures (Choose from your pictures, Focal point and
  *                        description, Remove; a caption per gallery picture, a required company name per logo), the
@@ -87,6 +89,18 @@
     spacer: { 24: '24 px', 48: '48 px', 96: '96 px' },
     logos: { 4: '4 logos', 6: '6 logos', 8: '8 logos' },
     cta: { button: 'Button', 'button-text': 'Button with a line of text' }
+  };
+  // 19-49: the sign-in form area's two choices (§11.1); the saved value is '<place>-<surface>' (FIXED_VARIANTS.signin.form)
+  const SI_PLACE = { left: 'Left', right: 'Right', above: 'Above' };
+  const SI_SURFACE = { paper: 'On paper', plate: 'On a plate' };
+  const SI_SAY = { place: 'Picture', surface: 'Form' };
+  const siList = () => (PS() && PS().FIXED_VARIANTS.signin && PS().FIXED_VARIANTS.signin.form) || [];
+  /** The sign-in form area (a fixed block with area 'form' on the signin page): its variant split, else null. */
+  const siForm = (b) => {
+    if (!isObj(b) || b.type !== 'fixed' || b.area !== 'form' || !siList().length) return null;
+    const v = siList().indexOf(b.variant) >= 0 ? b.variant : siList()[0];
+    const [place, surface] = v.split('-');
+    return { place, surface };
   };
   const BG = { none: 'None', color: 'Color', picture: 'Picture', tint: 'Tint' };
   const ROLE = { paper: 'Paper', plate: 'Plate', rail: 'Rail', tint: 'Tint', band: 'Band', brand: 'Brand' };
@@ -256,6 +270,12 @@
   }
   function render(block, ctx) {
     const b = isObj(block) ? block : null;
+    const sf = b && PS() && (!ctx || !ctx.page || ctx.page === 'signin') ? siForm(b) : null;
+    if (sf) {
+      const places = Object.keys(SI_PLACE).filter((p) => siList().indexOf(`${p}-${sf.surface}`) >= 0);
+      const surfaces = Object.keys(SI_SURFACE).filter((x) => siList().indexOf(`${sf.place}-${x}`) >= 0);
+      return `<div class="ps" data-block="${esc(b.id)}" data-attention="false">${seg(b, 'variant.place', SI_SAY.place, SI_PLACE, places, sf.place)}${seg(b, 'variant.surface', SI_SAY.surface, SI_SURFACE, surfaces, sf.surface)}</div>`;
+    }
     if (!b || b.type === 'fixed' || !PS() || !PS().BLOCKS[b.type]) return '';
     const spec = PS().BLOCKS[b.type];
     const show = isObj(b.show) ? b.show : { phone: true, desktop: true };
@@ -279,6 +299,15 @@
   /* ---------- apply: one setting changed, as a copy ---------- */
   function apply(block, field, value) {
     const b = clone(block);
+    const sf = PS() ? siForm(b) : null;
+    if (sf) {
+      // 19-49: one of the two choices changed; the other kept; a value outside FIXED_VARIANTS leaves the block as it was
+      const f = String(field || '');
+      const next = f === 'variant.place' ? `${value}-${sf.surface}` : f === 'variant.surface' ? `${sf.place}-${value}` : '';
+      if (siList().indexOf(next) < 0) return block;
+      b.variant = next;
+      return b;
+    }
     if (!isObj(b) || !PS() || !PS().BLOCKS[b.type]) return block;
     const spec = PS().BLOCKS[b.type];
     const S = PS().SETTINGS;

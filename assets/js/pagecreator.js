@@ -426,10 +426,16 @@
    * saved and kept as a step like every change. false: unchanged or refused (the status says why). The column is drawn
    * again even while one of its controls has focus, and that control keeps it.
    */
+  /** 19-49: the Sign-in page's form area (a fixed block whose variants the page settings offer). */
+  function siFormArea(b) {
+    const V = NS.pageSchema && NS.pageSchema.FIXED_VARIANTS;
+    return !!cur && cur.pageKey === 'signin' && !!b && b.type === 'fixed' && b.area === 'form' && !!V && !!V.signin && Array.isArray(V.signin.form) && V.signin.form.length > 0;
+  }
   function update(id, field, value) {
     const b = blockOf(id);
     const st = NS.pageCreator.settings;
-    if (!b || b.type === 'fixed' || !st || typeof st.apply !== 'function') return false;
+    // 19-49: of the fixed areas only the Sign-in page's form takes a setting (its variant)
+    if (!b || (b.type === 'fixed' && !siFormArea(b)) || !st || typeof st.apply !== 'function') return false;
     const nb = st.apply(clone(b), field, value);
     if (!isObj(nb) || JSON.stringify(nb) === JSON.stringify(b)) return false;
     const next = clone(cur.doc);
@@ -512,7 +518,7 @@
     const fixed = b.type === 'fixed';
     const st = NS.pageCreator.settings;
     let more = '';
-    if (!fixed && st && typeof st.render === 'function') {
+    if ((!fixed || siFormArea(b)) && st && typeof st.render === 'function') {
       try {
         more = String(st.render(clone(b), { page: cur.pageKey, doc: clone(cur.doc), t: T() }) || '');
       } catch (e) {

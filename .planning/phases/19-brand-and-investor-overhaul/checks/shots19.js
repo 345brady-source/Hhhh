@@ -18,6 +18,8 @@
 //   --photos mock|none  with --layouts: before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
 //                     (mock) or none; files of --photos none carry -nophoto
 //   --appearance light|dark  with --layouts (default light): dark stores tenant.appearance 'dark'; files carry -dark
+//   --signin-variant v  with --layouts (19-49): the published sign-in page's form variant v (FIXED_VARIANTS.signin.form);
+//                     files carry -<v> after the layout
 //   files with --layouts: <name>-<layout>[-nophoto][-dark]-phone.png / -desktop.png (+ -full); index.txt names the layout,
 //   the appearance and whether photos were placed.
 //   New screens: signin-code (the two-step code), reset (#reset, Forgot your password?) and accept (choosing a password
@@ -45,6 +47,8 @@ const OUT = arg('--out');
 const layouts = list(arg('--layouts'));
 const photos = arg('--photos');
 const appearance = arg('--appearance') || 'light';
+// 19-49: --signin-variant <FIXED_VARIANTS.signin.form value> with --layouts: the published sign-in page's form variant
+const siVariant = arg('--signin-variant');
 /** The firm the openers open and the investor (by title) sample() chooses; use() sets them (plan 19-29). */
 const DEF = { firm: Y.FIRM, investor: '' };
 function use(o) {
@@ -494,10 +498,11 @@ async function main() {
         if (!here) break;
         for (const size of ['phone', 'desktop']) {
           if (!here) break;
-          const file = v.layout ? `${name}-${v.layout}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
+          const file = v.layout ? `${name}-${v.layout}${siVariant ? '-' + siVariant : ''}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
           const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
           try {
-            if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: appearance === 'dark' ? { appearance: 'dark' } : null });
+            const tn = Object.assign({}, appearance === 'dark' ? { appearance: 'dark' } : {}, siVariant ? { pages: { published: { signin: { version: 1, page: 'signin', blocks: [{ id: 'f-form', type: 'fixed', area: 'form', variant: siVariant }] } } } } : {});
+            if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: Object.keys(tn).length ? tn : null });
             else await Y.look(A.context, { direction: v.dir });
             const fr = await A.reload();
             if (LIB) {
@@ -520,7 +525,7 @@ async function main() {
             if (errs.length) console.log(`FAIL ${file}: script errors: ${JSON.stringify(errs.slice(0, 2)).slice(0, 400)}`);
             if (!nv.ok || outside.length || errs.length) ok = false;
             else console.log(`PASS ${file}.png`);
-            const which = v.layout ? `layout ${v.layout}, appearance ${appearance}, ${photos === 'mock' ? "photos placed from the layout's mockup" : photos === 'none' ? 'no photos' : 'photos as the sample has them'}` : `direction ${v.dir.toUpperCase()}`;
+            const which = v.layout ? `layout ${v.layout}${siVariant ? `, sign-in form variant ${siVariant}` : ''}, appearance ${appearance}, ${photos === 'mock' ? "photos placed from the layout's mockup" : photos === 'none' ? 'no photos' : 'photos as the sample has them'}` : `direction ${v.dir.toUpperCase()}`;
             index.push(`${file}.png  ${which}, ${size === 'phone' ? 'iPhone 13 (390x844)' : 'desktop (1280x800)'}: ${what} (the visible part; ${file}-full.png is the whole page)`);
           } catch (e) {
             if (e instanceof NotHere) {
