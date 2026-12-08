@@ -892,6 +892,7 @@ Opened by the link in a tax document email, on any device. Enter the last four d
 
 ## skip
 custom-page: a page the sponsor builds from blocks in Portal and brand, Pages; every word on it is the sponsor's own
+console-page: the page creator, opened from Portal and brand, Pages; its entry is written with the Brand Studio entry
 co: the co-investor's sign-in link; it signs the co-investor in and opens their agreement on its signing page, with no screen of its own beyond two plain messages for a link that does not work
 console-new-client: the managed edition's page for adding a client; the self-serve edition does not have it
 confirm: the page an email confirmation link opens; it says the address is confirmed, before any console or portal page opens, where Help is not offered
