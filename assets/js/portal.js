@@ -753,12 +753,54 @@
     }
   };
 
+  /**
+   * Plan 19-29: the self-serve Home is drawn by NS.layout (layouts.js) from one model built on these, portal.js's own
+   * functions (references, not copies), so no layout formats a figure. newSubscriber gives the pieces of the new
+   * subscriber's Home exactly as the branch below draws them.
+   */
+  NS.portalKit.homeParts = {
+    totals: (v) => portfolioTotals(v),
+    amt: (c) => amt(c),
+    portfolio: (v, x) => portfolioHTML(v, x),
+    investments: (v, x) => investmentsHTML(v, x),
+    overview: () => overviewHTML(),
+    recentDocs: (v) => recentDocsHTML(v),
+    updates: (inv, v) => updatesHTML(inv, v),
+    posts: (inv, v) => postsFor(inv, v),
+    offer: (inv) => offerHTML(inv),
+    callsDue: (inv) => callsDueHTML(inv),
+    notices: (inv) => noticesHTML(inv),
+    openOfferings: (inv, label) => openOfferingsHTML(inv, label),
+    allDocs: (v) => allDocs(v),
+    holdBar: (x) => holdBar(x),
+    date: (d, f) => date(d, f),
+    todayIso: () => todayIso(),
+    viewer: () => viewer(),
+    vm: () => vm(),
+    newSubscriber: (inv) => {
+      const setup = NS.inviteFlow ? NS.inviteFlow.openFor(W(), inv) : null;
+      const open = openOfferingsHTML(inv, 'Latest offerings');
+      return {
+        resume: setup ? `<div class="done-box"><p class="lede">Finish setting up your account. Your progress so far is saved.</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">Continue account setup</a></div>` : '',
+        hooks: NS.runHooks('investmentsTop', inv),
+        requests: myRequests(inv).length ? `<section class="sec">${sec('Your requests')}${requestsHTML(inv, null, true)}</section>` : '',
+        open,
+        emptyLine: `<p class="empty">${open ? 'You have no investments yet. Offerings open for investment are listed above.' : 'No investments are recorded for this account yet. Your investments will appear here once your subscription is accepted and funded.'}</p>`
+      };
+    }
+  };
+
   NS.views.overview = {
     mode: 'portal',
     render() {
       const v = vm();
       const inv = viewer();
       if (!inv) return noAccount();
+      // plan 19-29: the self-serve Home through the tenant's layout (NS.layout); the managed edition below is today's code
+      if (NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderHome) {
+        const r = NS.layout.renderHome(NS.layout.model(v, inv));
+        return shell(r.html, 'overview', { banner: r.banner });
+      }
       const t = T();
       const img = B.safeImage((t.home || {}).hero);
       const banner = img ? `<div class="hm-banner"><img src="${img}" alt=""></div>` : '';
@@ -795,6 +837,10 @@
         'overview',
         { banner }
       );
+    },
+    after() {
+      // plan 19-29: the self-serve Home's pictures given their source; a missing or failed one removed (ip-nopic, ip-nocover)
+      if (NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.after && typeof document !== 'undefined') NS.layout.after(document.querySelector('main'));
     }
   };
 

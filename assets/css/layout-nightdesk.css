@@ -1,0 +1,15 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom, from UI UX Pro Max: colour "Financial Dashboard" (deep night navy, slate lines, signal green), type IBM Plex Sans · signature: the current value drawn as a ring, divided by investment from the real values, beside the account like the dial on a trading desk · copy: verbatim from the portal
+ * critique: a desk at night: one dial, one ledger, a rail of papers on the right; quiet colour, every number lined up.
+ * waive 3: none */
+/*
+ * Night Desk (nightdesk): the investor layout drawn from mockup p.html (plan 19-29 slot; built by its own layout plan).
+ * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
+ *   (a) body.edition-diy.lay-nightdesk:not(.mode-console) { --lay-key: nightdesk; --lay-bg ...; }
+ *   (b) the light variant, written twice with the same declarations: under :root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console)
+ *       and inside @media (prefers-color-scheme: light) under :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console).
+ * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
+ * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
+ * Every other selector begins body.edition-diy.lay-nightdesk (optionally after the same :root data-theme prefix) and targets a
+ * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
+ * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ */

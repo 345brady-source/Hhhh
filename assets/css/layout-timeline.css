@@ -1,0 +1,15 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: colour "Magazine/Blog" (editorial black on paper; its pink accent swapped for the Hospitality gold), type Source Serif 4 over Public Sans · signature: Home reads as the account's diary: the summary holds still on the left while every notice, update and statement runs down the right in date order · copy: verbatim from the portal
+ * critique: a record kept by date, not a dashboard: one quiet summary column, one long feed with the sponsor's photographs inside the entries.
+ * waive 3: none */
+/*
+ * Timeline (timeline): the investor layout drawn from mockup q.html (plan 19-29 slot; built by its own layout plan).
+ * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
+ *   (a) body.edition-diy.lay-timeline:not(.mode-console) { --lay-key: timeline; --lay-bg ...; }
+ *   (b) the dark variant, written twice with the same declarations: under :root[data-theme="dark"] body.edition-diy.lay-timeline:not(.mode-console)
+ *       and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]) body.edition-diy.lay-timeline:not(.mode-console).
+ * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
+ * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
+ * Every other selector begins body.edition-diy.lay-timeline (optionally after the same :root data-theme prefix) and targets a
+ * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
+ * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ */

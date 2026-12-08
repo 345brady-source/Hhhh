@@ -6,12 +6,27 @@
 // viewport) with a -full shot beside each, and <out>/index.txt: one line per file saying what it shows. Every screen recorded
 // is also scanned with noVendor (no vendor, model or library name, no forbidden word) and must make no outside request.
 //   NODE_PATH=$(npm root -g) node shots19.js --screens home,signin,studio-assets --directions a,b --out <dir>
-// Screens: signin, home, investments, investment, offerings, subscribe, distributions, documents, updates, messages, account,
+// Screens: signin, signin-code, reset, accept, home, investments, investment, offerings, subscribe, distributions, documents, updates, messages, account,
 // invite, activation, join, esign, dataroom, coinvestor, taxdoc, custom-page, studio-assets, studio-theme, studio-pages,
 // studio-preview, editor, editor-sheet, preview-as, emails. A screen whose page this tree does not have yet prints
 // "NOTE <name> not on this tree" and is not counted. Before the Brand Studio's sections exist (19-11), studio-assets is the
 // whole Portal and brand page. Each opener uses the sample data the app ships (no fixture data invented).
 // Last line "SHOTS19: PASS (screens: N)" (N = screens taken) or "SHOTS19: FAIL (screens: N) - <screens>".
+// Plan 19-29 (19-26 L9): the layouts and three more sign-in screens.
+//   --layouts k1,k2   (lib19.LAYOUT_KEYS) in place of --directions: each layout is stored as tenant.theme.layout (lib19.look)
+//                     and every screen opens Kestrel Bay as Davis Family Trust (the L9 sample), clock 2026-12-07
+//   --photos mock|none  with --layouts: before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
+//                     (mock) or none; files of --photos none carry -nophoto
+//   --appearance light|dark  with --layouts (default light): dark stores tenant.appearance 'dark'; files carry -dark
+//   files with --layouts: <name>-<layout>[-nophoto][-dark]-phone.png / -desktop.png (+ -full); index.txt names the layout,
+//   the appearance and whether photos were placed.
+//   New screens: signin-code (the two-step code), reset (#reset, Forgot your password?) and accept (choosing a password
+//   from an invitation link). Their pages exist only behind the sign-in server; the sandboxed frame has none, so the
+//   opener stands in for the server inside the page (NS.session on, the person at the code stage, the server's answer to
+//   the invitation link's check) and the app's own route, gate and view draw the screen in the investor's look.
+//   NODE_PATH=$(npm root -g) node shots19.js --screens home,signin-code --layouts office --photos mock --out <dir>
+// Exports (plan 19-29, for layoutlib19.open): { NAMES, OPEN, sample, use, DAY }; use({ firm, investor }) sets the firm the
+// openers open and the investor (by title) sample() chooses; main() runs only when the file is run itself.
 const fs = require('fs');
 const path = require('path');
 const Y = require('./lib19.js');
@@ -20,13 +35,24 @@ const L = X.L;
 const T = X.T;
 
 const DAY = '2026-12-07';
-const NAMES = ['signin', 'home', 'investments', 'investment', 'offerings', 'subscribe', 'distributions', 'documents', 'updates', 'messages', 'account', 'invite', 'activation', 'join', 'esign', 'dataroom', 'coinvestor', 'taxdoc', 'custom-page', 'studio-assets', 'studio-theme', 'studio-pages', 'studio-preview', 'editor', 'editor-sheet', 'preview-as', 'emails'];
+const NAMES = ['signin', 'signin-code', 'reset', 'accept', 'home', 'investments', 'investment', 'offerings', 'subscribe', 'distributions', 'documents', 'updates', 'messages', 'account', 'invite', 'activation', 'join', 'esign', 'dataroom', 'coinvestor', 'taxdoc', 'custom-page', 'studio-assets', 'studio-theme', 'studio-pages', 'studio-preview', 'editor', 'editor-sheet', 'preview-as', 'emails'];
 const argv = process.argv.slice(2);
 const arg = (k) => (argv.indexOf(k) >= 0 ? argv[argv.indexOf(k) + 1] || '' : '');
 const list = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
 const screens = list(arg('--screens'));
 const directions = list(arg('--directions') || 'a,b');
 const OUT = arg('--out');
+const layouts = list(arg('--layouts'));
+const photos = arg('--photos');
+const appearance = arg('--appearance') || 'light';
+/** The firm the openers open and the investor (by title) sample() chooses; use() sets them (plan 19-29). */
+const DEF = { firm: Y.FIRM, investor: '' };
+function use(o) {
+  o = o || {};
+  if (o.firm) DEF.firm = o.firm;
+  if (o.investor !== undefined) DEF.investor = o.investor || '';
+  return Object.assign({}, DEF);
+}
 
 class NotHere extends Error {}
 const notHere = (why) => {
@@ -42,7 +68,7 @@ const route = async (fr, h, wait) => {
 const hasView = (fr, v) => ev(fr, (v) => !!(window.CVPortal.views && window.CVPortal.views[v]), v);
 /** lib10.sample with the firm named: the sample firm opened, the demo role set, the investor chosen. */
 async function sample(fr, role, investor) {
-  const firm = Y.FIRM;
+  const firm = DEF.firm;
   const open = () => ev(fr, (id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), firm);
   if (!(await open())) {
     if (!(await fr.locator('#demo-role').count()) && (await fr.locator(`[data-action=diy-sample][data-id=${firm}]`).count())) await fr.click(`[data-action=diy-sample][data-id=${firm}]`);
@@ -52,16 +78,16 @@ async function sample(fr, role, investor) {
   if (!(await fr.locator('#demo-role').count())) await route(fr, 'console', 700);
   const viewer = await ev(
     fr,
-    ({ role, investor }) => {
+    ({ role, investor, title }) => {
       const NS = window.CVPortal;
       const w = NS.state.ws;
       if (role !== 'investor') return '';
-      const inv = investor ? w.investors.find((i) => i.id === investor) : w.investors.find((i) => i.onboarding.status === 'complete' && i.positions.length);
+      const inv = investor ? w.investors.find((i) => i.id === investor) : (title && w.investors.find((i) => i.title === title)) || w.investors.find((i) => i.onboarding.status === 'complete' && i.positions.length);
       if (!inv) throw new Error(`no investor ${investor || 'activated with an investment'} in the sample`);
       NS.state.viewer = inv.id;
       return inv.id;
     },
-    { role, investor: investor || '' }
+    { role, investor: investor || '', title: DEF.investor }
   );
   await fr.waitForSelector('#demo-role', { state: 'attached', timeout: 20000 });
   await ev(fr, (role) => {
@@ -138,12 +164,62 @@ async function studioTab(fr, label, name) {
   notHere('the Brand Studio has no ' + label + ' section yet');
 }
 
+/**
+ * The sign-in server's part stood in for inside the page (the sandboxed frame refuses every connection): signin.js's
+ * reset, accept and two-step code pages exist only behind that server. NS.session reads as on, the person as the sample
+ * investor at the given stage, and NS.session.api answers the invitation link's and the reset link's checks the way the
+ * server does (team/accept: the firm, the investor's name and email, kind investor); any other call is refused. The
+ * investor's look comes from signin.js's own audience switch (NS.signin.code('investor')). Nothing is saved.
+ */
+async function serverStandIn(fr, stage) {
+  await sample(fr, 'investor');
+  await ev(fr, (stage) => {
+    const NS = window.CVPortal;
+    const w = NS.state.ws;
+    const t = w.tenant;
+    const inv = w.investors.find((i) => i.id === NS.state.viewer) || w.investors[0];
+    const S = NS.session;
+    const person = { kind: 'investor', name: inv.contact || inv.title, email: inv.email };
+    S.on = true;
+    S.me = () => ({ stage, person, workspace: { id: t.id, name: t.name } });
+    S.person = () => person;
+    S.role = () => 'investor';
+    S.kind = () => 'investor';
+    S.workspaceId = () => t.id;
+    S.api = async (m, p) => {
+      if (/^\/v1\/team\/accept\?/.test(p)) return { firm: t.name, name: inv.contact || inv.title, email: inv.email, role: '', kind: 'investor' };
+      if (p === '/v1/auth/reset/check') return { firm: t.name, twoStep: false };
+      throw Object.assign(new Error('Not available here.'), { status: 0 });
+    };
+    NS.signin.code('investor');
+  }, stage);
+  await fr.waitForTimeout(400);
+}
+
 /** Each screen: opens it on fr (the sample firm already chosen by the opener) and resolves to one line saying what it shows. */
 const OPEN = {
   signin: async (fr) => {
     await sample(fr, 'investor');
     await route(fr, 'sign-in');
     return 'Sign-in page, as an investor sees it before signing in';
+  },
+  'signin-code': async (fr) => {
+    await serverStandIn(fr, 'code');
+    await route(fr, 'signin-code', 900);
+    await fr.waitForSelector('.sg-investor form[data-form=signin-code]', { timeout: 10000 });
+    return "Two-step sign-in, the code an investor with two-step on enters after the password (the sign-in server's answers stood in for in the page)";
+  },
+  reset: async (fr) => {
+    await serverStandIn(fr, 'code');
+    await route(fr, 'reset', 900);
+    await fr.waitForSelector('.sg-investor form[data-form=reset-request]', { timeout: 10000 });
+    return 'Forgot your password?, the reset request from the firm\'s sign-in page (the sign-in server stood in for in the page)';
+  },
+  accept: async (fr) => {
+    await serverStandIn(fr, 'code');
+    await route(fr, 'accept-' + 'p19AcceptTokenAbc123XyZ'.padEnd(43, 'x'), 1200);
+    await fr.waitForSelector('.sg-investor form[data-form=accept]', { timeout: 10000 });
+    return "Choosing a password, an investor opening the firm's invitation link (the server's answer to the link stood in for in the page)";
   },
   home: async (fr) => {
     await sample(fr, 'investor');
@@ -225,7 +301,10 @@ const OPEN = {
   esign: async (fr, A) => {
     await sample(fr, 'admin');
     const ag = await agreement(A, fr);
-    const inv = await ev(fr, () => (window.CVPortal.state.ws.investors.find((i) => i.onboarding.status === 'complete' && i.positions.length) || {}).id);
+    const inv = await ev(fr, (title) => {
+      const all = window.CVPortal.state.ws.investors;
+      return ((title && all.find((i) => i.title === title)) || all.find((i) => i.onboarding.status === 'complete' && i.positions.length) || {}).id;
+    }, DEF.investor);
     const env = await ev(fr, (a) => {
       const NS = window.CVPortal;
       const ws = NS.state.ws;
@@ -384,12 +463,18 @@ async function main() {
     process.exit(1);
   }
   const unknown = screens.filter((s) => NAMES.indexOf(s) < 0);
-  const badDir = directions.filter((d) => ['a', 'b'].indexOf(d) < 0);
-  if (!screens.length || unknown.length || badDir.length || !directions.length) {
-    console.log(`FAIL ${!screens.length ? 'no screen named' : ''}${unknown.length ? `unknown screens: ${unknown.join(', ')} (known: ${NAMES.join(', ')})` : ''}${badDir.length || !directions.length ? ` directions must be a and/or b, not ${directions.join(',')}` : ''}`);
+  const badDir = layouts.length ? [] : directions.filter((d) => ['a', 'b'].indexOf(d) < 0);
+  const badLay = layouts.filter((k) => Y.LAYOUT_KEYS.indexOf(k) < 0);
+  const badOpt = (photos && (!layouts.length || ['mock', 'none'].indexOf(photos) < 0)) || ['light', 'dark'].indexOf(appearance) < 0 || (appearance !== 'light' && !layouts.length);
+  if (!screens.length || unknown.length || badDir.length || (!layouts.length && !directions.length) || badLay.length || badOpt) {
+    console.log(`FAIL ${!screens.length ? 'no screen named' : ''}${unknown.length ? `unknown screens: ${unknown.join(', ')} (known: ${NAMES.join(', ')})` : ''}${badDir.length || (!layouts.length && !directions.length) ? ` directions must be a and/or b, not ${directions.join(',')}` : ''}${badLay.length ? ` unknown layouts: ${badLay.join(', ')} (known: ${Y.LAYOUT_KEYS.join(', ')})` : ''}${badOpt ? ' --photos mock|none and --appearance light|dark go with --layouts' : ''}`);
     console.log('SHOTS19: FAIL (screens: 0) - arguments');
     process.exit(1);
   }
+  // plan 19-29: each layout opens Kestrel Bay as Davis Family Trust (19-26 L9); without --layouts the directions as before
+  const variants = layouts.length ? layouts.map((k) => ({ layout: k })) : directions.map((d) => ({ dir: d }));
+  if (layouts.length) use({ firm: 'kestrel-bay', investor: 'Davis Family Trust' });
+  const LIB = layouts.length && photos ? require('./layoutlib19.js') : null;
   const miss = L.missingVendor();
   if (miss) {
     console.log(`NOT RUN: the vendor file ${miss} is missing`);
@@ -405,15 +490,20 @@ async function main() {
     for (const name of screens) {
       let here = true;
       let ok = true;
-      for (const dir of directions) {
+      for (const v of variants) {
         if (!here) break;
         for (const size of ['phone', 'desktop']) {
           if (!here) break;
-          const file = `${name}-${dir}-${size}`;
+          const file = v.layout ? `${name}-${v.layout}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
           const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
           try {
-            await Y.look(A.context, { direction: dir });
+            if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: appearance === 'dark' ? { appearance: 'dark' } : null });
+            else await Y.look(A.context, { direction: v.dir });
             const fr = await A.reload();
+            if (LIB) {
+              await sample(fr, 'admin');
+              await LIB.seedPhotos(fr, v.layout, photos);
+            }
             const what = await OPEN[name](fr, A);
             await fr.waitForFunction(() => !document.querySelector('#view .rb-wait, #view [aria-busy="true"]'), null, { timeout: 15000 }).catch(() => {});
             await fr.evaluate(() => (document.fonts ? document.fonts.ready : null)).catch(() => {});
@@ -430,7 +520,8 @@ async function main() {
             if (errs.length) console.log(`FAIL ${file}: script errors: ${JSON.stringify(errs.slice(0, 2)).slice(0, 400)}`);
             if (!nv.ok || outside.length || errs.length) ok = false;
             else console.log(`PASS ${file}.png`);
-            index.push(`${file}.png  direction ${dir.toUpperCase()}, ${size === 'phone' ? 'iPhone 13 (390x844)' : 'desktop (1280x800)'}: ${what} (the visible part; ${file}-full.png is the whole page)`);
+            const which = v.layout ? `layout ${v.layout}, appearance ${appearance}, ${photos === 'mock' ? "photos placed from the layout's mockup" : photos === 'none' ? 'no photos' : 'photos as the sample has them'}` : `direction ${v.dir.toUpperCase()}`;
+            index.push(`${file}.png  ${which}, ${size === 'phone' ? 'iPhone 13 (390x844)' : 'desktop (1280x800)'}: ${what} (the visible part; ${file}-full.png is the whole page)`);
           } catch (e) {
             if (e instanceof NotHere) {
               here = false;
@@ -452,15 +543,17 @@ async function main() {
   } finally {
     await S.stop();
   }
-  const head = [`SHOTS19 ${new Date().toISOString().slice(0, 10)}: ${Y.FIRM}, clock ${DAY}, directions ${directions.join(', ')}; phone = Chromium with the iPhone 13 profile (390x844), desktop = 1280x800.`];
+  const head = [`SHOTS19 ${new Date().toISOString().slice(0, 10)}: ${DEF.firm}${DEF.investor ? ` as ${DEF.investor}` : ''}, clock ${DAY}, ${layouts.length ? `layouts ${layouts.join(', ')}, appearance ${appearance}${photos ? `, photos ${photos}` : ''}` : `directions ${directions.join(', ')}`}; phone = Chromium with the iPhone 13 profile (390x844), desktop = 1280x800.`];
   fs.writeFileSync(path.join(OUT, 'index.txt'), head.concat(index, notes).join('\n') + '\n');
   console.log(`index: ${path.join(OUT, 'index.txt')} (${index.length} files)`);
   const n = taken.length + failed.length;
   console.log(failed.length ? `SHOTS19: FAIL (screens: ${n}) - ${failed.join(', ')}` : `SHOTS19: PASS (screens: ${n})`);
   process.exit(failed.length ? 1 : 0);
 }
-main().catch((e) => {
-  console.log(`FAIL ${String(e && e.stack ? e.stack : e).slice(0, 500)}`);
-  console.log('SHOTS19: FAIL (screens: 0) - crashed');
-  process.exit(1);
-});
+module.exports = { NAMES, OPEN, sample, use, DAY };
+if (require.main === module)
+  main().catch((e) => {
+    console.log(`FAIL ${String(e && e.stack ? e.stack : e).slice(0, 500)}`);
+    console.log('SHOTS19: FAIL (screens: 0) - crashed');
+    process.exit(1);
+  });

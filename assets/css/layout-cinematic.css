@@ -1,0 +1,15 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom, from UI UX Pro Max: style "Parallax Storytelling" (full-screen chapters, motion left out), colour "E-commerce Luxury" (onyx and gold), type Cormorant Garamond over Inter · signature: Home opens on the sponsor's photograph filling the screen, and each investment is its own full-width photographic chapter · copy: verbatim from the portal
+ * critique: an account told in chapters: one photograph per screen, the figures set on onyx beneath it, gold only where something is current.
+ * waive 3: none */
+/*
+ * Cinematic (cinematic): the investor layout drawn from mockup i.html (plan 19-29 slot; built by its own layout plan).
+ * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
+ *   (a) body.edition-diy.lay-cinematic:not(.mode-console) { --lay-key: cinematic; --lay-bg ...; }
+ *   (b) the dark variant, written twice with the same declarations: under :root[data-theme="dark"] body.edition-diy.lay-cinematic:not(.mode-console)
+ *       and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]) body.edition-diy.lay-cinematic:not(.mode-console).
+ * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
+ * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
+ * Every other selector begins body.edition-diy.lay-cinematic (optionally after the same :root data-theme prefix) and targets a
+ * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
+ * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ */
