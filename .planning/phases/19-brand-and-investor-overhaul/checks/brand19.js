@@ -265,7 +265,8 @@ const cases = {
     const t = { colors: { primary: '#7A2E3A', accent: '#B38B59' } };
     const m = B.derive(t);
     const d = B.derive(t, { diy: true });
-    const added = (side) => Object.keys(d[side]).filter((k) => !(k in m[side]));
+    // 19-26: the four --lay-accent tokens are case layouts' (L5); this case holds the band and tint tokens of 19-03.
+    const added = (side) => Object.keys(d[side]).filter((k) => !(k in m[side]) && !/^lay-/.test(k));
     const changed = (side) => Object.keys(m[side]).filter((k) => d[side][k] !== m[side][k]);
     check(`light gains exactly ${NEW_TOKENS.join(', ')} (${added('light').join(', ')})`, J(added('light').sort()) === J(NEW_TOKENS.slice().sort()), added('light'));
     check(`dark gains exactly the same eight (${added('dark').join(', ')})`, J(added('dark').sort()) === J(NEW_TOKENS.slice().sort()), added('dark'));

@@ -633,6 +633,11 @@
   // Prospectus's; nothing else changes.
   NS.DEFAULT_DIRECTION = 'b';
 
+  // The standard investor layout (19-26 L3): 'office', the recorded standard B mapped through brand.js LEGACY_LAYOUT, so a
+  // firm that never chose a layout keeps its nearest look (orchestrator ruling; recorded decision 1, 19-CONTEXT.md,
+  // 2026-12-08 05:08 UTC). One line to change.
+  NS.DEFAULT_LAYOUT = 'office';
+
   /*
    * Self-serve defaults (19-UI-SPEC §11.6, OQ-5), applied once at load in the self-serve edition only; the managed
    * edition's data is never touched. New firms, and the samples that stored the previous standard pair 'brygada', show
