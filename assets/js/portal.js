@@ -1879,14 +1879,30 @@
    */
   function siLook(t) {
     const k = B.lookOf ? B.lookOf(t || {}) : { direction: 'b', nav: 'graphite' };
-    const pub = t && t.pages && t.pages.published && t.pages.published.signin;
+    // 19-49: the document blocks.js draws (the draft in the page creator's preview and canvas, else the published one)
+    const pub = t && NS.blocks && typeof NS.blocks.doc === 'function' ? NS.blocks.doc('signin', { t }) : t && t.pages && t.pages.published && t.pages.published.signin;
     const area = pub && Array.isArray(pub.blocks) ? pub.blocks.find((b) => b && b.type === 'fixed' && b.area === 'form') : null;
     const v = area && typeof area.variant === 'string' ? area.variant.split('-') : [];
     const place = ['left', 'right', 'above'].indexOf(v[0]) >= 0 ? v[0] : 'left';
     // 19-44: the published sign-in page's form variant, else 'paper' for every layout (no longer the direction's)
     const surface = ['paper', 'plate'].indexOf(v[1]) >= 0 ? v[1] : 'paper';
-    return { k, place, surface };
+    // 19-49: set when the sponsor published one of FIXED_VARIANTS' values (the root then takes si-v, which the ten layouts
+    // draw); none published leaves each layout's own sign-in as it was
+    const list = (NS.pageSchema && NS.pageSchema.FIXED_VARIANTS && NS.pageSchema.FIXED_VARIANTS.signin && NS.pageSchema.FIXED_VARIANTS.signin.form) || [];
+    const set = !!area && list.indexOf(area.variant) >= 0;
+    return { k, place, surface, set };
   }
+  /**
+   * 19-49: the published sign-in form variant for signin.js's investor screens (reset, choose a new password, two-step,
+   * invitation): { cls: the root's classes, art: the sign-in picture's HTML or '' }; null when no variant is published.
+   */
+  NS.signinVariant = function (t) {
+    const L = t ? siLook(t) : null;
+    if (!L || !L.set) return null;
+    const served = SERVED();
+    const none = served && SI.brand && SI.brand.signin && SI.brand.signin.hasPicture === false;
+    return { cls: ` si-v si-${L.place} si-on-${L.surface}`, art: none ? '' : siPicture(t, served) };
+  };
   /** The sign-in picture's id in the workspace in memory (see siLook), '' when none. */
   function siPictureId(t) {
     const si = t.signin || {};
@@ -1973,13 +1989,16 @@
       // Plan 19-12: the firm's look (body classes, header colour, picture place and form surface).
       if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
       const L = t ? siLook(t) : null;
-      const root = L ? ` ip-si si-${L.place} si-on-${L.surface}` : '';
+      const root = L ? ` ip-si si-${L.place} si-on-${L.surface}${L.set ? ' si-v' : ''}` : '';
       const logo = t ? B.lockup(t, { dark: !!L && L.k.nav !== 'light' }) : '';
       const foot = W() ? footer() : t ? siFoot(t) : '';
       if (SI.code && !served) {
+        // 19-49: a published variant draws the picture here as on the sign-in page
+        const cpic = L && L.set ? siPicture(t, served) : '';
+        const calt = /\salt="[^"]+"/.test(cpic);
         return `<div class="pt pt-auth${root}">
         <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span></div></header>
-        <main class="pt-main" id="main" tabindex="-1"><div class="auth"><div class="auth-card">
+        <main class="pt-main" id="main" tabindex="-1"><div class="auth${cpic ? ' has-art' : ''}"><div class="auth-card">
           <form class="auth-form" data-form="si-code" novalidate>
             <h1>Two-step sign-in</h1>
             <p class="lede">Enter the 6-digit code from your authenticator app.</p>
@@ -1988,7 +2007,7 @@
             <p class="field-error" id="si-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" type="submit">Sign in</button>
             <div class="auth-links"><button class="link-btn" type="button" data-action="si-restart">Back to sign-in</button></div>
-          </form></div></div></main>
+          </form></div>${cpic ? `<div class="auth-art"${calt ? '' : ' aria-hidden="true"'}>${cpic}</div>` : ''}</div></main>
         ${W() ? footer() : ''}
       </div>`;
       }
@@ -2024,17 +2043,7 @@
       const t = siFirm();
       if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
       // Plan 19-12: the workspace's picture gets its source (pictures.js); a picture that cannot be read leaves the ground.
-      const art = SELF() ? document.querySelector('.pt-auth .auth-art') : null;
-      const img = art ? art.querySelector('img.si-img') : null;
-      if (img) {
-        img.addEventListener('error', () => {
-          art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
-          art.setAttribute('aria-hidden', 'true');
-          const cv = art.querySelector('canvas');
-          if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
-        });
-        if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(art);
-      }
+      if (SELF()) siArt(document.querySelector('.pt-auth .auth-art'), t);
       if (!SERVED()) return;
       // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
       if (NS.session.person() && !SI.leaving) {
@@ -2056,25 +2065,57 @@
       }
       const id = siTenant();
       if (!W() && SI.brand && SI.brandFor === id) B.apply(siFirm());
-      if (id && !SI.loading && (!SI.brand || SI.brandFor !== id)) {
-        SI.loading = true;
-        NS.session.api('GET', '/v1/workspace/brand?workspace=' + encodeURIComponent(id)).then(
-          (b) => {
-            SI.loading = false;
-            SI.brand = b;
-            SI.brandFor = id;
-            SI.tenant = id;
-            const t = siFirm();
-            if (t && !W()) B.apply(t);
-            if (NS.app.state.route === 'sign-in') NS.app.render();
-          },
-          () => {
-            SI.loading = false;
-            SI.brandFor = id;
-          }
-        );
-      }
+      siBrand('sign-in');
     }
+  };
+  /**
+   * Served, no workspace: the firm's brand (GET /v1/workspace/brand), asked once per firm; the page is drawn again when it
+   * arrives if the route is still `route` (19-49: signin.js's screens ask too, so an emailed link opened fresh, such as
+   * "Choose a new password", takes the firm's look and its published sign-in variant).
+   */
+  function siBrand(route) {
+    const id = siTenant();
+    if (!id || SI.loading || SI.brandFor === id) return; // asked once per firm (an answer or a refusal)
+    SI.loading = true;
+    NS.session.api('GET', '/v1/workspace/brand?workspace=' + encodeURIComponent(id)).then(
+      (b) => {
+        SI.loading = false;
+        SI.brand = b;
+        SI.brandFor = id;
+        SI.tenant = id;
+        const t = siFirm();
+        if (t && !W()) B.apply(t);
+        if (NS.app.state.route === route) NS.app.render();
+      },
+      () => {
+        SI.loading = false;
+        SI.brandFor = id;
+      }
+    );
+  }
+  /**
+   * The sign-in picture in place (art: its .auth-art): the preview's picture gets its source (pictures.js); a picture that
+   * cannot be read leaves the engraved ground. 19-49: also run by signin.js's screens drawing a published variant
+   * (NS.signinArt), where a picture with no source left is the ground too.
+   */
+  function siArt(art, t) {
+    const img = art ? art.querySelector('img.si-img') : null;
+    if (!img) return;
+    const ground = () => {
+      art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
+      art.setAttribute('aria-hidden', 'true');
+      const cv = art.querySelector('canvas');
+      if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
+    };
+    img.addEventListener('error', ground);
+    if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate)
+      NS.pictures.hydrate(art).then(() => {
+        if (art.isConnected && !img.getAttribute('src') && img.getAttribute('data-pic') !== 'hero') ground();
+      });
+  }
+  NS.signinArt = (art) => siArt(art, siFirm());
+  NS.signinBrand = () => {
+    if (SERVED() && !W()) siBrand(NS.app.state.route);
   };
   /** Served: the server checks the password; then the code, the set-up the firm requires, or the investor's own portal. */
   async function servedSignIn(email, password) {

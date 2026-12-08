@@ -1,5 +1,5 @@
 // gate: browser
-// last "SIGNIN19: PASS (parts run: 4)"
+// last "SIGNIN19: PASS (parts run: 6)"
 // Plan 19-12 (BR-19, BR-02, BR-17, BR-24, BR-25): the investor sign-in pages in the sponsor's brand, measured in the portal:
 // diy.html in the sandboxed frame that refuses every connection (lib18.framedAt), the sample firm (lib19 FIRM) and its
 // first activated investor, clock 2026-12-07; the served parts behind the integration server (phase 15's lib15.servedPortal).
@@ -28,7 +28,7 @@
 //             the two-step set-up, an invitation link that is not valid): each in .sg-investor.ip-si with the firm's header
 //             colour (.ip-hc-graphite; the header row's background the band), its heading in the display face, and its
 //             words today's (the start commit's strings, listed below)
-//   NODE_PATH=$(npm root -g) node signin19.js [--only variants,phone,served,screens]
+//   NODE_PATH=$(npm root -g) node signin19.js [--only variants,settings,phone,served,screens,flows]
 // Phase 19 (19-31) re-base: looks A and B are retired; the ten layouts replace them (a stored direction 'a' opens quarterly,
 // 'b' office, none the default office). Each removed or changed assertion, old -> new (and what covers it now):
 //   layout-a, layout-b  (A's 4:5 picture and form on paper; B's 3:2 picture, form on a plate in a graphite column, at 1280
@@ -47,6 +47,23 @@
 //   screens   (stored direction 'b' -> office) ".sg-investor.ip-si.ip-hc-graphite" -> ".sg-investor.ip-si, and body
 //             lay-hc-graphite (office draws a header surface)"; "the header row on the band" -> "the header row in the
 //             header colour the layout resolves for Graphite (its own --ip-h-bg; office: its navy rail)"; the rest unchanged
+// Plan 19-49 (the sign-in form variants released; BR-17, 19-UI-SPEC §11.1 "picture left / right / above; form on paper or
+// on a plate" for sign-in and code, reset, accept), amended assertions:
+//   variants  run under each of the ten layouts (LAYOUT_KEYS) instead of office alone, for every value of pageschema's
+//             FIXED_VARIANTS.signin.form read at run time (six, not two); 'left' adds "the picture left of the form"; at 390
+//             each variant also: the picture above the form, the form's ground as at 1280, no sideways scroll, floors
+//   phone     run under each of the ten layouts instead of office alone
+//   flows     new: served, a firm with a sign-in picture, the ten layouts in turn, each with one published variant (the six
+//             in turn, so each variant is drawn by at least one layout): the reset request, "Choose a new password" (a
+//             real emailed link through the SMTP stand-in) and the two-step code each carry .si-<place>.si-on-<surface>,
+//             draw the picture at its place (right of, left of or above the form) at 1280, the form (.sg-card) on paper (no
+//             ground) or on a plate that shows (--ip-plate as the form resolves it, with an edge or a ground other than the
+//             page's), floors, no page error, no request to another origin; the emailed link is opened in a fresh context
+//   settings  new: diy.html, the Owner, #console-page-signin under office: the form area selected shows Layout with the six
+//             FIXED_VARIANTS.signin.form values in order ("Picture left, form on paper" ... "Picture above, form on a plate"),
+//             none pressed while none is published, every control pc-set; "Picture right, form on a plate" saves right-plate
+//             and the canvas draws .si-v.si-right.si-on-plate (released through 19-48's fixed-area branch)
+//   variants/phone "the plate" is read on the form (a layout may set --ip-plate on the card) and must show (edge or ground)
 // Screenshots: P6_OUT/signin19.
 // The last line is "SIGNIN19: PASS (parts run: N)" or "SIGNIN19: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -187,7 +204,10 @@ const layoutOf = (fr) =>
       cardBg: card ? getComputedStyle(card).backgroundColor : '',
       formBg: form ? getComputedStyle(form).backgroundColor : '',
       band: bodyStyle.getPropertyValue('--band').trim(),
-      plate: getComputedStyle(root || document.body).getPropertyValue('--ip-plate').trim(),
+      // 19-49: the plate as the form resolves it (a layout may set --ip-plate on the card, e.g. cinematic's dark card)
+      plate: getComputedStyle(form || root || document.body).getPropertyValue('--ip-plate').trim(),
+      formEdge: form ? parseFloat(getComputedStyle(form).borderTopWidth) || 0 : 0,
+      groundBg: root ? getComputedStyle(root).backgroundColor : '',
       headBg: head ? getComputedStyle(head).backgroundColor : '',
       hBg: root ? getComputedStyle(root).getPropertyValue('--ip-h-bg').trim() : '',
       primaries: Array.from(document.querySelectorAll('.pt-auth .btn-primary')).filter(vis).length,
@@ -243,21 +263,26 @@ const SIGNIN_PAGE = (variant) => ({ pages: { published: { signin: { version: 1, 
 
 const parts = {
   async variants({ check, S }) {
-    for (const dir of ['office']) {
-      for (const variant of ['right-paper', 'above-plate']) {
+    const VARIANTS = require(path.join(ROOT, 'assets/js/pageschema.js')).FIXED_VARIANTS.signin.form;
+    check(`the sign-in form has six variants (${VARIANTS.join(', ')})`, VARIANTS.length === 6, VARIANTS);
+    for (const dir of Y.LAYOUT_KEYS) {
+      for (const variant of VARIANTS) {
+        const [place, surface] = variant.split('-');
+        const ground = async (fr, g, tag) => {
+          const plate = await rgb(fr, g.plate);
+          if (surface === 'paper') check(`${tag}: the form on paper (no plate: ${g.cardBg} / ${g.formBg})`, /rgba\(0, 0, 0, 0\)|transparent/.test(g.cardBg) && /rgba\(0, 0, 0, 0\)|transparent/.test(g.formBg), { cardBg: g.cardBg, formBg: g.formBg });
+          else check(`${tag}: the form on a plate that shows (${g.formBg} / ${g.cardBg}; the plate ${plate}; edge ${g.formEdge}px)`, (g.formBg === plate || g.cardBg === plate) && (g.formEdge >= 1 || g.formBg !== g.groundBg), { cardBg: g.cardBg, formBg: g.formBg, plate, edge: g.formEdge, ground: g.groundBg });
+        };
         const { A, fr, pic } = await signinAt(S, 1280, { layout: dir, tenant: SIGNIN_PAGE(variant) });
         try {
           check(`${dir} ${variant}: the sign-in picture is accepted`, pic.ok, pic.msg);
           const g = await layoutOf(fr);
           await shot(A, `${dir}-signin-${variant}-1280`);
-          const [place, surface] = variant.split('-');
           check(`${dir} ${variant}: root .si-${place}.si-on-${surface}`, ['si-' + place, 'si-on-' + surface].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), g.root);
           if (place === 'right') check(`${dir} ${variant}: the picture right of the form`, !!g.art && !!g.card && g.art.l >= g.card.r - 1, { art: g.art, card: g.card });
+          else if (place === 'left') check(`${dir} ${variant}: the picture left of the form`, !!g.art && !!g.card && g.art.r <= g.card.l + 1, { art: g.art, card: g.card });
           else check(`${dir} ${variant}: the picture above the form`, !!g.art && !!g.card && g.art.b <= g.card.t + 1, { art: g.art, card: g.card });
-          const plate = await rgb(fr, g.plate);
-          const band = await rgb(fr, g.band);
-          if (surface === 'paper') check(`${dir} ${variant}: the form on paper (no plate: ${g.cardBg})`, /rgba\(0, 0, 0, 0\)|transparent/.test(g.cardBg) && /rgba\(0, 0, 0, 0\)|transparent/.test(g.formBg), { cardBg: g.cardBg, formBg: g.formBg });
-          else check(`${dir} ${variant}: the form on a plate (${g.formBg} / ${g.cardBg}; the plate ${plate})`, g.formBg === plate || g.cardBg === plate, { cardBg: g.cardBg, formBg: g.formBg, plate, band });
+          await ground(fr, g, `${dir} ${variant}`);
           check(`${dir} ${variant}: the body is lay lay-${dir}`, g.body.split(/\s+/).indexOf('lay') >= 0 && g.body.split(/\s+/).indexOf('lay-' + dir) >= 0, g.body);
           check(`${dir} ${variant}: the picture loaded, alt the picture's, object-position its focal point (${g.img && g.img.pos})`, !!g.img && g.img.loaded && g.img.alt === ALT && g.img.pos === `${FOCAL.x}% ${FOCAL.y}%`, g.img);
           const words = await todayWords(fr);
@@ -265,15 +290,90 @@ const parts = {
           check(`${dir} ${variant}: every word of today's sign-in is present (${words.length})`, missing.length === 0, missing);
           check(`${dir} ${variant}: the demo line is shown`, g.text.indexOf('Demo: sample investors sign in with any password here; a live portal checks it on its server.') >= 0);
           check(`${dir} ${variant}: exactly one primary button (${g.primaries})`, g.primaries === 1, g.primaries);
+          check(`${dir} ${variant}: no sideways scroll at 1280`, !g.wide);
           await common(check, A, fr, `${dir} ${variant} 1280`, { focus: false, motion: false });
         } finally {
           await A.context.close();
         }
+        const P = await signinAt(S, 390, { layout: dir, tenant: SIGNIN_PAGE(variant) });
+        try {
+          const g = await layoutOf(P.fr);
+          await shot(P.A, `${dir}-signin-${variant}-390`);
+          check(`${dir} ${variant} 390: the picture above the form`, !!g.art && !!g.form && g.art.b <= g.form.t + 1, { art: g.art, form: g.form });
+          await ground(P.fr, g, `${dir} ${variant} 390`);
+          check(`${dir} ${variant} 390: no sideways scroll`, !g.wide);
+          await common(check, P.A, P.fr, `${dir} ${variant} 390`, { focus: false, motion: false });
+        } finally {
+          await P.A.context.close();
+        }
       }
     }
   },
+  async settings({ check, S }) {
+    // 19-49: the page creator offers the sign-in form area's variant (Picture / Form) and the canvas draws the draft's
+    const { A } = await X.framedAt(S, 'desktop', { page: 'diy.html', freeze: DAY });
+    try {
+      await Y.look(A.context, { layout: 'office' });
+      const fr = await A.reload();
+      await ev(fr, (id) => window.CVPortal.app.setClient(id, 'console'), Y.FIRM);
+      await fr.waitForFunction((id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), Y.FIRM, { timeout: 20000 });
+      await fr.waitForSelector('#demo-role', { state: 'attached' });
+      await ev(fr, () => {
+        const el = document.getElementById('demo-role');
+        el.value = 'owner';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await ev(fr, () => (location.hash = 'console-page-signin'));
+      await fr.waitForSelector('#view .pc', { timeout: 10000 });
+      await fr.waitForFunction(() => document.querySelectorAll('#view .pc-ov .pc-blk').length > 0, null, { timeout: 15000 });
+      const id = await ev(fr, () => {
+        const st = window.CVPortal.pageCreator.state();
+        const b = st.doc.blocks.find((x) => x.type === 'fixed' && x.area === 'form');
+        if (b) window.CVPortal.pageCreator.select(b.id);
+        return b ? b.id : '';
+      });
+      check('the Sign-in page has its form area', !!id);
+      await fr.waitForSelector('#view .pc-set [data-field="variant"]', { timeout: 8000 }).catch(() => {});
+      const WORDS = ['Picture left, form on paper', 'Picture left, form on a plate', 'Picture right, form on paper', 'Picture right, form on a plate', 'Picture above, form on paper', 'Picture above, form on a plate'];
+      const panel = await ev(fr, () => {
+        const btns = Array.from(document.querySelectorAll('#view .pc-set [data-field="variant"]'));
+        const leg = Array.from(document.querySelectorAll('#view .pc-set .ps-group legend')).map((l) => l.textContent.trim());
+        return { words: btns.map((x) => x.textContent.trim()), values: btns.map((x) => x.getAttribute('data-value')), leg, keys: btns.every((x) => x.getAttribute('data-action') === 'pc-set'), pressed: btns.filter((x) => x.getAttribute('aria-pressed') === 'true').length };
+      });
+      const VARIANTS = require(path.join(ROOT, 'assets/js/pageschema.js')).FIXED_VARIANTS.signin.form;
+      check(`the panel: Layout with ${panel.words.length} choices (${panel.words.join(' / ')})`, panel.leg.join('|') === 'Layout' && panel.words.join('|') === WORDS.join('|') && panel.values.join('|') === VARIANTS.join('|'), panel);
+      check('every variant control carries pc-set; none pressed while no variant is published', panel.keys && panel.words.length === 6 && panel.pressed === 0, panel);
+      await T.press(fr, '#view .pc-set [data-field="variant"][data-value="right-plate"]');
+      await fr.waitForTimeout(300);
+      const v = await ev(fr, (id) => {
+        const st = window.CVPortal.pageCreator.state();
+        const b = st.doc.blocks.find((x) => x.id === id);
+        const pressed = Array.from(document.querySelectorAll('#view .pc-set [aria-pressed="true"]')).map((x) => x.textContent.trim());
+        return { variant: b && b.variant, pressed };
+      }, id);
+      check(`choosing "Picture right, form on a plate" saves right-plate (${v.variant}), shown pressed`, v.variant === 'right-plate' && v.pressed.join('|') === 'Picture right, form on a plate', v);
+      const drew = await fr
+        .waitForFunction(() => {
+          const f = document.querySelector('#view iframe.pc-canvas');
+          const d = f && f.contentDocument;
+          const r = d && d.querySelector('.pt-auth');
+          return !!r && ['si-v', 'si-right', 'si-on-plate'].every((c) => r.classList.contains(c));
+        }, null, { timeout: 10000 })
+        .then(() => true, () => false);
+      const cls = await ev(fr, () => {
+        const f = document.querySelector('#view iframe.pc-canvas');
+        const r = f && f.contentDocument && f.contentDocument.querySelector('.pt-auth');
+        return r ? r.className : '';
+      });
+      check(`the canvas draws the draft: .si-v.si-right.si-on-plate (${cls})`, drew, cls);
+      await A.page.screenshot({ path: path.join(OUT(), 'settings-signin-right-plate-1280.png') }).catch(() => {});
+      check('settings: no script error', A.errors.length === 0, A.errors.slice(0, 3));
+    } finally {
+      await A.context.close();
+    }
+  },
   async phone({ check, S }) {
-    for (const dir of ['office']) {
+    for (const dir of Y.LAYOUT_KEYS) {
       for (const w of [390, 375]) {
         const { A, fr } = await signinAt(S, w, { layout: dir });
         try {
@@ -466,6 +566,147 @@ const parts = {
     } finally {
       for (const x of X2) await x.context.close().catch(() => {});
       await srv.close();
+    }
+  },
+  async flows({ check, S }) {
+    const P = await pics();
+    const I = require(path.join(ROOT, '.planning/phases/15-security/checks/investor-signin.js'));
+    const { servedPortal } = require(path.join(ROOT, '.planning/phases/15-security/checks/lib15.js'));
+    const { fakeSmtp, parts: mailParts } = await import(require('url').pathToFileURL(path.join(ROOT, 'server/test/smtp-fake.mjs')).href);
+    const VARIANTS = require(path.join(ROOT, 'assets/js/pageschema.js')).FIXED_VARIANTS.signin.form;
+    const relay = await fakeSmtp();
+    const srv = await servedPortal({ env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: 'notices@platform-mail.example' } });
+    const X2 = [];
+    try {
+      const o = await I.ownerConsole(S, srv);
+      X2.push(o.A);
+      const [one, two] = await I.seedFirm(o.A.page, 2);
+      const wid = o.up.workspace;
+      const pic = await signinPicture(o.A.page.mainFrame(), P.soft);
+      check('flows: the Owner uploads the sign-in picture', pic.ok, pic.msg);
+      srv.server.store.put('senders', { id: wid, workspace: wid, address: 'notices@harborridge.example', domain: 'harborridge.example', status: 'ready', records: [] });
+      // one: a sign-in with two-step on (the code screen); two: a sign-in that asks for a reset link (choose a new password)
+      const me = await I.investorPerson(srv, wid, one);
+      const si = await srv.call('POST', '/v1/auth/signin', { body: { email: one.email, password: me.password, workspace: wid } });
+      await srv.fullSession(si.cookie);
+      await I.investorPerson(srv, wid, two);
+      let token = '';
+      /** The screen as it stands: root classes, the picture and the form (.sg-card) boxes, the form's ground, the plate. */
+      const screen = (page) =>
+        page.evaluate(() => {
+          const box = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || r.width <= 1 || r.height <= 1) return null;
+            return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+          };
+          const root = document.querySelector('.sg-investor');
+          const card = root ? root.querySelector('.sg-card') : null;
+          const wrap = root ? root.querySelector('.auth-card') : null;
+          const art = root ? root.querySelector('.auth-art') : null;
+          const img = art ? art.querySelector('img') : null;
+          const d = document.createElement('div');
+          d.style.color = card || root ? getComputedStyle(card || root).getPropertyValue('--ip-plate') : '';
+          document.body.appendChild(d);
+          const plate = getComputedStyle(d).color;
+          d.remove();
+          return {
+            root: root ? root.className : '',
+            body: document.body.className,
+            card: box(card),
+            cardBg: card ? getComputedStyle(card).backgroundColor : '',
+            wrapBg: wrap ? getComputedStyle(wrap).backgroundColor : '',
+            art: box(art),
+            img: img ? { loaded: img.complete && img.naturalWidth > 0, alt: img.getAttribute('alt') } : null,
+            plate,
+            edge: card ? parseFloat(getComputedStyle(card).borderTopWidth) || 0 : 0,
+            ground: root ? getComputedStyle(root).backgroundColor : '',
+            wide: document.documentElement.scrollWidth > innerWidth + 1
+          };
+        });
+      async function judge(page, tag, place, surface) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForFunction(() => {
+          const i = document.querySelector('.sg-investor .auth-art img');
+          return !i || (i.complete && i.naturalWidth > 0);
+        }, null, { timeout: 10000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const g = await screen(page);
+        await page.screenshot({ path: path.join(OUT(), `flow-${tag.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`) }).catch(() => {});
+        check(`${tag}: .sg-investor.ip-si.si-${place}.si-on-${surface}`, ['sg-investor', 'ip-si', 'si-' + place, 'si-on-' + surface].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), g.root);
+        check(`${tag}: the picture shown, loaded, alt the picture's`, !!g.img && g.img.loaded && g.img.alt === ALT, g.img);
+        if (place === 'right') check(`${tag}: the picture right of the form`, !!g.art && !!g.card && g.art.l >= g.card.r - 1, { art: g.art, card: g.card });
+        else if (place === 'left') check(`${tag}: the picture left of the form`, !!g.art && !!g.card && g.art.r <= g.card.l + 1, { art: g.art, card: g.card });
+        else check(`${tag}: the picture above the form`, !!g.art && !!g.card && g.art.b <= g.card.t + 1, { art: g.art, card: g.card });
+        const none = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c);
+        if (surface === 'paper') check(`${tag}: the form on paper (no ground: ${g.cardBg} / ${g.wrapBg})`, none(g.cardBg) && none(g.wrapBg), { cardBg: g.cardBg, wrapBg: g.wrapBg });
+        else check(`${tag}: the form on a plate that shows (${g.cardBg}; the plate ${g.plate}; edge ${g.edge}px)`, g.cardBg === g.plate && (g.edge >= 1 || g.cardBg !== g.ground), { cardBg: g.cardBg, plate: g.plate, edge: g.edge, ground: g.ground });
+        check(`${tag}: no sideways scroll`, !g.wide);
+        const f = await Y.floors(page, { focus: false, motion: false });
+        check(`${tag}: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+      }
+      for (let n = 0; n < Y.LAYOUT_KEYS.length; n++) {
+        const dir = Y.LAYOUT_KEYS[n];
+        const variant = VARIANTS[n % VARIANTS.length];
+        const [place, surface] = variant.split('-');
+        await o.A.page.evaluate(
+          ({ dir, variant }) => {
+            const NS = window.CVPortal;
+            const t = NS.state.ws.tenant;
+            t.theme = Object.assign({}, t.theme, { layout: dir });
+            t.pages = Object.assign({}, t.pages, { published: Object.assign({}, (t.pages || {}).published, { signin: { version: 1, page: 'signin', blocks: [{ id: 'f-form', type: 'fixed', area: 'form', variant }] } }) });
+            NS.app.save(true);
+          },
+          { dir, variant }
+        );
+        const got = await I.stored(srv, wid, (ws) => ws.tenant.theme && ws.tenant.theme.layout === dir && ws.tenant.pages.published.signin.blocks[0].variant === variant);
+        check(`flows ${dir}: stored with ${variant}`, !!got && got.ws.tenant.theme.layout === dir);
+        // the reset request
+        const sp = await I.signInPage(S, srv, wid);
+        X2.push(sp.B);
+        const page = sp.B.page;
+        await page.click('[data-action=forgot]');
+        await page.waitForSelector('form[data-form=reset-request]', { timeout: 10000 });
+        check(`flows ${dir}: body lay lay-${dir}`, (await page.evaluate(() => document.body.className)).split(/\s+/).indexOf('lay-' + dir) >= 0);
+        await judge(page, `${dir} ${variant} reset request`, place, surface);
+        // choose a new password: a real emailed link (asked for once)
+        if (!token) {
+          await page.fill('#sg-email', two.email);
+          await page.click('form[data-form=reset-request] button[type=submit]');
+          const re = /#reset-([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/;
+          for (let i = 0; i < 100 && !token; i++) {
+            await srv.server.signin.settled();
+            const m = relay.messages.filter((x) => x.to.includes(two.email) && re.test(mailParts(x.data).text || '')).pop();
+            if (m) token = re.exec(mailParts(m.data).text)[1];
+            else await new Promise((r) => setTimeout(r, 100));
+          }
+          check('flows: the SMTP stand-in received the #reset- link', !!token);
+        }
+        if (token) {
+          // the emailed link opened fresh, as from the email: a new context, nothing in memory
+          const R = await srv.open(S, '', {});
+          X2.push(R);
+          await R.page.goto(`${srv.base}/?tenant=${encodeURIComponent(wid)}#reset-${token}`);
+          await R.page.waitForSelector('form[data-form=reset-confirm] #sg-new', { timeout: 15000 }).catch(() => {});
+          await R.page.waitForSelector('.sg-investor.si-v', { timeout: 10000 }).catch(() => {});
+          await judge(R.page, `${dir} ${variant} choose a new password`, place, surface);
+          await R.context.close().catch(() => {});
+        }
+        // the two-step code
+        const sp2 = await I.signInPage(S, srv, wid);
+        X2.push(sp2.B);
+        await I.typeSignIn(sp2.B.page, one.email, me.password);
+        await sp2.B.page.waitForSelector('form[data-form=signin-code]', { timeout: 15000 }).catch(() => {});
+        await judge(sp2.B.page, `${dir} ${variant} two-step code`, place, surface);
+        for (const x of [sp.B, sp2.B]) await x.context.close().catch(() => {});
+      }
+      check('flows: no page error', !X2.some((x) => x.errors.length), [].concat(...X2.map((x) => x.errors)).slice(0, 5));
+      check('flows: no request to another origin', !X2.some((x) => x.net.external.length), [].concat(...X2.map((x) => x.net.external)).slice(0, 5));
+    } finally {
+      for (const x of X2) await x.context.close().catch(() => {});
+      await srv.close();
+      if (relay.close) await relay.close();
     }
   }
 };

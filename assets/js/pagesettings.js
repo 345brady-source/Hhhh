@@ -103,14 +103,23 @@
     return isObj(b) && b.type === 'fixed' && RELEASED[base] && RELEASED[base][b.area] ? RELEASED[base][b.area] : null;
   };
   // 19-48: the fixed areas' variants released for Home and one investment (19-UI-SPEC §11.1 words); other pages' stay held
-  const FIXED_PAGES = ['home', 'investment'];
+  const FIXED_PAGES = ['home', 'investment', 'signin'];
   const FIXED_VARIANT = {
     'account-notices': { beside: 'Side by side', stacked: 'Stacked' },
     portfolio: { 'with-ladder': 'With the ladder', 'without-ladder': 'Without the ladder' },
     investments: { rows: 'Rows', plates: 'Plates', cards: 'Cards' },
     'latest-updates': { beside: 'Side by side', stacked: 'Stacked' },
     'recent-documents': { beside: 'Side by side', stacked: 'Stacked' },
-    heading: { 'gallery-above': 'Gallery above the figures', 'gallery-below': 'Gallery below the figures' }
+    heading: { 'gallery-above': 'Gallery above the figures', 'gallery-below': 'Gallery below the figures' },
+    // 19-49: the Sign-in page's form area (FIXED_VARIANTS.signin.form)
+    form: {
+      'left-paper': 'Picture left, form on paper',
+      'left-plate': 'Picture left, form on a plate',
+      'right-paper': 'Picture right, form on paper',
+      'right-plate': 'Picture right, form on a plate',
+      'above-paper': 'Picture above, form on paper',
+      'above-plate': 'Picture above, form on a plate'
+    }
   };
   /** The variants a fixed block of page may take here ([]: none released). */
   function fixedValues(b, page) {
