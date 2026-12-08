@@ -128,7 +128,7 @@ body.edition-diy.lay-monolith .ip .ip-home .ip-invs-list > li { margin: 0; paddi
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3) var(--space-6); margin: 0; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv::before { content: ""; order: 3; flex-basis: 100%; height: 0; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name { order: 1; flex: 1 1 0; min-width: 0; margin: 0; font: 800 var(--lay-m-line)/1.05 var(--font-display); letter-spacing: -0.04em; overflow-wrap: break-word; text-wrap: balance; }
-body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a { color: var(--lay-ink); text-decoration: none; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lay-ink); text-decoration: none; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a:hover { color: var(--lay-accent); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs { display: contents; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div { order: 5; display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--lay-m-body); color: var(--lay-muted); }
