@@ -1954,17 +1954,7 @@
       const t = siFirm();
       if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
       // Plan 19-12: the workspace's picture gets its source (pictures.js); a picture that cannot be read leaves the ground.
-      const art = SELF() ? document.querySelector('.pt-auth .auth-art') : null;
-      const img = art ? art.querySelector('img.si-img') : null;
-      if (img) {
-        img.addEventListener('error', () => {
-          art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
-          art.setAttribute('aria-hidden', 'true');
-          const cv = art.querySelector('canvas');
-          if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
-        });
-        if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(art);
-      }
+      if (SELF()) siArt(document.querySelector('.pt-auth .auth-art'), t);
       if (!SERVED()) return;
       // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
       if (NS.session.person() && !SI.leaving) {
@@ -2014,6 +2004,27 @@
       }
     );
   }
+  /**
+   * The sign-in picture in place (art: its .auth-art): the preview's picture gets its source (pictures.js); a picture that
+   * cannot be read leaves the engraved ground. 19-49: also run by signin.js's screens drawing a published variant
+   * (NS.signinArt), where a picture with no source left is the ground too.
+   */
+  function siArt(art, t) {
+    const img = art ? art.querySelector('img.si-img') : null;
+    if (!img) return;
+    const ground = () => {
+      art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
+      art.setAttribute('aria-hidden', 'true');
+      const cv = art.querySelector('canvas');
+      if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
+    };
+    img.addEventListener('error', ground);
+    if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate)
+      NS.pictures.hydrate(art).then(() => {
+        if (art.isConnected && !img.getAttribute('src') && img.getAttribute('data-pic') !== 'hero') ground();
+      });
+  }
+  NS.signinArt = (art) => siArt(art, siFirm());
   NS.signinBrand = () => {
     if (SERVED() && !W()) siBrand(NS.app.state.route);
   };

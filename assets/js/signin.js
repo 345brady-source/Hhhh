@@ -136,7 +136,18 @@
       const v = hc && NS.signinVariant ? NS.signinVariant(look) : null;
       if (v) {
         const alt = /\salt="[^"]+"/.test(v.art);
-        if (/data-pic=/.test(v.art) && NS.pictures && NS.pictures.hydrate) Promise.resolve().then(() => NS.pictures.hydrate(document.querySelector('.sg-investor .auth-art')));
+        // the picture gets its source (or the engraved ground) once the screen is in place
+        if (v.art && NS.signinArt) {
+          let tries = 0;
+          const place = () => {
+            const a = document.querySelector('.sg-investor .auth-art');
+            if (a && !a.hasAttribute('data-sg-art')) {
+              a.setAttribute('data-sg-art', '');
+              NS.signinArt(a);
+            } else if (!a && ++tries < 20) setTimeout(place, 50);
+          };
+          setTimeout(place, 0);
+        }
         return `<div class="pt pt-auth sg sg-investor${hc}${v.cls}"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="auth${v.art ? ' has-art' : ''}"><div class="auth-card"><div class="sg-card">${demoLine()}${inner}</div></div>${v.art ? `<div class="auth-art"${alt ? '' : ' aria-hidden="true"'}>${v.art}</div>` : ''}</div></main></div>`;
       }
       return `<div class="pt pt-auth sg sg-investor${hc}"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="sg-solo"><div class="sg-card">${demoLine()}${inner}</div></div></main></div>`;
