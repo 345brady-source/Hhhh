@@ -5,7 +5,8 @@
  * firm or the workspace, never touches the page, its markup or the network, never runs code from text or timers, and
  * formats no figure (every figure comes from m).
  *
- * The mockup's order: the account title on the left and the total on the right; the four figures under a rule; the
+ * The mockup's order: the account title on the left and the total on the right; today's Portfolio heading and its ladder
+ * (kept: their words, link and figures are today's); the four figures under a rule; the
  * investments as a row of large cards scrolled sideways (a focusable region, §14 "Investments, scroll sideways"), each card
  * its photo, the counter (§14 "{i} of {n}", two digits), the name, the kind, its figures and the time to exit; then the
  * notices, the updates and the open offerings; then Recent documents beside the firm. A new subscriber: the heading, the
@@ -37,7 +38,7 @@
     let rest = s.slice(shut + 9, end);
     const comma = /^,/.test(rest) ? ',' : '';
     if (comma) rest = rest.slice(1);
-    return `${s.slice(0, at)}<p class="pf-foot g-total-p">${label ? `<span class="g-total-label">${label}</span> ` : ''}<strong class="g-total ip-num">${figure}</strong>${comma ? `<span class="g-comma">${comma}</span>` : ''}${rest.trim() ? ` <span class="g-total-note">${rest.trim()}</span>` : ''}</p>${s.slice(end + 4)}`;
+    return `${s.slice(0, at)}<p class="pf-foot g-total-p">${label ? `<span class="g-total-label">${label}</span> ` : ''}<strong class="g-total">${figure}</strong>${comma ? `<span class="g-comma">${comma}</span>` : ''}${rest.trim() ? ` <span class="g-total-note">${rest.trim()}</span>` : ''}</p>${s.slice(end + 4)}`;
   }
 
   /** One investment as a card: its photo, the counter "{i} of {n}", the name, the kind, its figures and the time to exit. */
@@ -61,7 +62,7 @@
     if (m.empty) {
       return `<div class="g-top">${P.heading(m)}</div>${P.notices(m)}${P.newSubscriber(m)}<div class="g-pair g-pair-one">${P.firm(m)}</div>`;
     }
-    return `<div class="g-top">${P.heading(m)}${total(m, P)}</div>${P.figures(m)}${gallery(m, P)}${P.notices(m)}${P.updates(m)}${P.offerings(m)}<div class="g-pair">${P.docs(m)}${P.firm(m)}</div>`;
+    return `<div class="g-top">${P.heading(m)}${total(m, P)}</div>${m._src && m._src.portfolioHead ? `<div class="g-figs-head">${m._src.portfolioHead}</div>` : ''}${P.ladder(m)}${P.figures(m)}${gallery(m, P)}${P.notices(m)}${P.updates(m)}${P.offerings(m)}<div class="g-pair">${P.docs(m)}${P.firm(m)}</div>`;
   }
 
   NS.layout.register('gallery', { home });
