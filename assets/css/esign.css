@@ -989,13 +989,15 @@ input.fe-well { width: 44px; padding: 0 var(--space-2xs); text-align: center; }
   .fe-rail > .fe-sec-read { display: none; }
   .es-read-again { display: inline; }
 }
-/* Phones: the signing page's own controls have a 44px box (19-UI-SPEC §15 floors). The back link and Decline (no edge, no fill)
-   give the room back with negative margins, so they sit as before; the guide's zoom well and its buttons are 44px like Start
-   and Finish beside them. */
+/* Phones: the signing page's own controls have a 44px box (19-UI-SPEC §15 floors), and the guide keeps its height to the pixel,
+   so it covers no more of the page on a small phone (SIGN-05 at 320px). The back link and Decline (no edge, no fill) give the
+   room back with negative margins; each zoom button's box reaches 44x44 past its well's edge, its fill clipped to the well's
+   32x30 as before; Start and Finish are 44px tall and give the 4px back. */
 @media (max-width: 900px) {
-  .es-back-link { min-height: 44px; margin-block: -10px; }
-  .es-decline { min-height: 44px; margin-block: -6px; }
-  .sf-zoom { height: 44px; }
-  .sf-zoom-btn { min-width: 44px; height: 44px; margin-block: -1px; }
-  .sf-bar .sf-acts .btn { min-height: 44px; }
+  body.edition-diy:not(.mode-console) .es-back-link { min-height: 44px; margin-block: -10px; }
+  body.edition-diy:not(.mode-console) .es-decline { min-height: 44px; margin-block: -6px; }
+  body.edition-diy:not(.mode-console) .sf-zoom-btn { box-sizing: border-box; min-width: 44px; height: 44px; margin: -7px -6px; padding: 7px 6px; background-clip: content-box; }
+  body.edition-diy:not(.mode-console) .sf-zoom-btn:focus-visible { outline-offset: -5px; }
+  body.edition-diy:not(.mode-console) .sf-zoom-fit { min-width: 64px; }
+  body.edition-diy:not(.mode-console) .sf-bar .sf-acts .btn { min-height: 44px; margin-block: -2px; }
 }

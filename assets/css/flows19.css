@@ -66,10 +66,10 @@ body.edition-diy .fl-page :is(.check, .choice-row) input:focus-visible { outline
   body.edition-diy .fl-page > .ip-block { padding-bottom: var(--space-6); }
   body.edition-diy .fl-cover { width: 100%; max-width: 240px; margin-bottom: var(--space-4); }
   /* the 24px box is drawn in the middle of a 44px box (portal.css draws it); the margins are the old ones less 10px a side */
-  body.edition-diy .fl-page :is(.check, .choice-row) input:is([type="checkbox"], [type="radio"]) { width: 44px; height: 44px; margin: -10px -7px -7px -6px; }
-  body.edition-diy .fl-page .choice-row input[type="radio"] { margin: -10px -7px -10px -5px; }
-  body.edition-diy .fl-page :is(.check, .choice-row) input:is([type="checkbox"], [type="radio"])::before { inset: 10px; }
-  body.edition-diy .fl-page :is(.check, .choice-row) input:focus-visible { outline-offset: -8px; }
+  body.edition-diy:not(.mode-console) .fl-page :is(.check, .choice-row) input:is([type="checkbox"], [type="radio"]) { width: 44px; height: 44px; margin: -10px -7px -7px -6px; }
+  body.edition-diy:not(.mode-console) .fl-page .choice-row input[type="radio"] { margin: -10px -7px -10px -5px; }
+  body.edition-diy:not(.mode-console) .fl-page :is(.check, .choice-row) input:is([type="checkbox"], [type="radio"])::before { inset: 10px; }
+  body.edition-diy:not(.mode-console) .fl-page :is(.check, .choice-row) input:focus-visible { outline-offset: -8px; }
 }
 @media (max-width: 640px) {
   body.edition-diy .fl-page .ob-form :is(input, select, textarea) { font-size: max(1rem, 16px); }
