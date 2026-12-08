@@ -279,8 +279,8 @@ const RELOCATE_19 = [
   { what: 'Logo: the marks, monogram letters, logo file, white tile', control: 'logo', section: 'Brand assets', panels: ['Logo'], match: (a) => a.action === 'mark' || a.change === 'logo-file' || bind19('logo.letters', 'logo.plate')(a) },
   { what: 'Color: primary, accent, the presets', control: 'color', section: 'Brand assets', panels: ['Color'], match: (a) => a.action === 'preset' || bind19('colors.primary', 'colors.accent')(a) },
   { what: 'Typeface', control: 'type', section: 'Theme', panels: ['Type and layout'], match: bind19('font') },
-  { what: 'Header style (White, Brand color)', control: 'headerColor', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
-  { what: 'Header shape (Side rail, Band, Top bar, Centered)', control: 'headerShape', section: 'Theme', panels: ['Header and navigation'], match: (a) => a.change === 'studio-set' && !!a.data && a.data.path === 'theme.header' },
+  { what: 'Header style (White, Brand color)', control: 'headerColor', legend: 'Header color', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
+  { what: 'Header shape (Side rail, Band, Top bar, Centered)', control: 'headerShape', legend: 'Header', section: 'Theme', panels: ['Header and navigation'], match: (a) => a.change === 'studio-set' && !!a.data && a.data.path === 'theme.header' },
   { what: 'Corners', control: 'corners', section: 'Theme', panels: ['Buttons, corners and density'], match: bind19('radius') },
   { what: 'Appearance', control: 'appearance', section: 'Theme', panels: ['Type and layout'], match: bind19('appearance') },
   { what: 'About your firm and the headline figures', section: 'Pages', panels: ['Investor home page'], match: bind19('home.about', 'home.m1v', 'home.m1l', 'home.m2v', 'home.m2l', 'home.m3v', 'home.m3l') },
@@ -405,6 +405,7 @@ function studioWhyNot(b, j, layouts) {
   // control is "control <id> missing".
   const admitted = [];
   const setLines = [];
+  const legends = [];
   for (const r of RELOCATE_19) {
     const sec = secs[r.section];
     const absent = b.content.actions.filter(r.match).filter((a) => !sec.content.actions.some((x) => A(x) === A(a)));
@@ -416,8 +417,14 @@ function studioWhyNot(b, j, layouts) {
     }
     admitted.push(...absent);
     setLines.push(said);
+    // plan 19-30: the control's group legend goes with it (one per absent control group)
+    if (r.legend) legends.push(r.legend);
   }
   if (admitted.length) {
+    legends.forEach((t) => {
+      const i = want.lines.indexOf(t);
+      if (i >= 0) want.lines.splice(i, 1);
+    });
     want.actions = want.actions.filter((a) => admitted.indexOf(a) < 0);
     admitted.forEach((a) =>
       [a.name, a.described].forEach((t) => {
