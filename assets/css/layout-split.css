@@ -8,7 +8,8 @@
  *   (b) the dark variant (the layout's own navy as the ground, the paper as the ink; brand.js measures the sponsor's accents
  *       against that navy, LAYOUTS.split alt), written twice with the same declarations: under :root[data-theme="dark"] and
  *       inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]).
- * The mockup's gold (rules' marker, the link underline and hover, the focus ring, the multiple) is the sponsor's colour,
+ * The mockup's gold (rules' marker, the link underline and hover, the focus ring, the multiple) is the sponsor's colour (the ring through --ip-h-focus, set
+ * in the token blocks: --lay-accent light, --lay-accent-on-dark dark),
  * var(--lay-accent) (L5). The type pair (Cormorant over Montserrat, or the sponsor's) is applied by brand.js (--font-display,
  * --font-body). Header color is not honoured (no header surface: the mast lies unfilled on the page ground). Corners reach the
  * controls only (--radius-inner, --r-pill); the layout's own sections and photographs keep their square edges.
@@ -26,7 +27,7 @@
 
 /* ---------- (a) the layout's own scheme ---------- */
 body.edition-diy.lay-split:not(.mode-console) {
-  --lay-key: split;
+  --lay-key: split; --ip-h-focus: var(--lay-accent);
   --lay-bg: var(--split-l-bg); --lay-surface: var(--split-l-surface); --lay-surface-2: var(--split-l-surface-2);
   --lay-ink: var(--split-l-ink); --lay-ink-2: var(--split-l-ink-2); --lay-muted: var(--split-l-muted);
   --lay-line: var(--split-l-line); --lay-rule: var(--split-l-rule);
@@ -42,7 +43,7 @@ body.edition-diy.lay-split:not(.mode-console) {
 
 /* ---------- (b) the dark variant ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-split:not(.mode-console) {
-  --lay-key: split;
+  --lay-key: split; --ip-h-focus: var(--lay-accent-on-dark);
   --lay-bg: var(--split-d-bg); --lay-surface: var(--split-d-surface); --lay-surface-2: var(--split-d-surface-2);
   --lay-ink: var(--split-d-ink); --lay-ink-2: var(--split-d-ink-2); --lay-muted: var(--split-d-muted);
   --lay-line: var(--split-d-line); --lay-rule: var(--split-d-rule);
@@ -51,7 +52,7 @@ body.edition-diy.lay-split:not(.mode-console) {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-split:not(.mode-console) {
-    --lay-key: split;
+    --lay-key: split; --ip-h-focus: var(--lay-accent-on-dark);
     --lay-bg: var(--split-d-bg); --lay-surface: var(--split-d-surface); --lay-surface-2: var(--split-d-surface-2);
     --lay-ink: var(--split-d-ink); --lay-ink-2: var(--split-d-ink-2); --lay-muted: var(--split-d-muted);
     --lay-line: var(--split-d-line); --lay-rule: var(--split-d-rule);
@@ -62,8 +63,8 @@ body.edition-diy.lay-split:not(.mode-console) {
 
 /* ---------- the frame: ground, type, focus ---------- */
 body.edition-diy.lay-split .ip, body.edition-diy.lay-split .pt-auth { background: var(--lay-bg); color: var(--lay-ink-2); font-size: var(--ls-body); font-variant-numeric: lining-nums; }
-body.edition-diy.lay-split .ip :focus-visible, body.edition-diy.lay-split .pt-auth :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
-body.edition-diy.lay-split .ip .ip-head :focus-visible { outline-color: var(--lay-accent); }
+body.edition-diy.lay-split .ip :focus-visible, body.edition-diy.lay-split .pt-auth :focus-visible { outline: 2px solid var(--ip-h-focus); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-split .ip .ip-head :focus-visible { outline-color: var(--ip-h-focus); }
 body.edition-diy.lay-split .ip h1, body.edition-diy.lay-split .ip h2, body.edition-diy.lay-split .ip h3, body.edition-diy.lay-split .pt-auth h1, body.edition-diy.lay-split .pt-auth h2 { color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-split .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 body.edition-diy.lay-split .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--lay-accent); }
