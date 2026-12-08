@@ -14,15 +14,20 @@
  * the mast lies on the cover (investor19.css maps the control; this file lays the Home mast over the photo).
  * Every other selector begins body.edition-diy.lay-cinematic and targets a descendant of .ip or .pt-auth.
  */
+:root {
+  /* the layout's palette (sloplint: literals live in :root tokens); l = the ivory scheme, d = the onyx (dark) scheme */
+  --cin-l-ivory: #FAFAF9; --cin-l-stone-100: #F5F5F4; --cin-l-ink: #0C0A09; --cin-l-onyx-2: #292524; --cin-l-stone-600: #57534E; --cin-l-stone-200: #E7E5E4; --cin-l-stone-500: #78716C; --cin-l-onyx: #1C1917; --cin-l-ivory-muted: #D6D3D1; --cin-l-stone-700: #44403C; --cin-l-ivory-40: rgb(250 250 249 / 0.4); --cin-l-scrim: rgb(12 10 9 / 0.88); --cin-l-scrim-0: rgb(12 10 9 / 0);
+  --cin-d-onyx: #1C1917; --cin-d-onyx-2: #292524; --cin-d-stone-700: #44403C; --cin-d-ivory: #FAFAF9; --cin-d-stone-200: #E7E5E4; --cin-d-stone-400: #A8A29E; --cin-d-ink: #0C0A09; --cin-d-ivory-muted: #D6D3D1; --cin-d-ivory-40: rgb(250 250 249 / 0.4);
+}
 body.edition-diy.lay-cinematic:not(.mode-console) {
   --lay-key: cinematic;
-  --lay-bg: #FAFAF9; --lay-surface: #FAFAF9; --lay-surface-2: #F5F5F4;
-  --lay-ink: #0C0A09; --lay-ink-2: #292524; --lay-muted: #57534E;
-  --lay-line: #E7E5E4; --lay-rule: #78716C;
-  --lay-dark: #1C1917; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #1C1917;
-  --cin-dark-2: #292524; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
-  --cin-scrim: rgb(12 10 9 / 0.88); --cin-scrim-0: rgb(12 10 9 / 0);
+  --lay-bg: var(--cin-l-ivory); --lay-surface: var(--cin-l-ivory); --lay-surface-2: var(--cin-l-stone-100);
+  --lay-ink: var(--cin-l-ink); --lay-ink-2: var(--cin-l-onyx-2); --lay-muted: var(--cin-l-stone-600);
+  --lay-line: var(--cin-l-stone-200); --lay-rule: var(--cin-l-stone-500);
+  --lay-dark: var(--cin-l-onyx); --lay-on-dark: var(--cin-l-ivory); --lay-on-dark-2: var(--cin-l-ivory-muted);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--cin-l-onyx);
+  --cin-dark-2: var(--cin-l-onyx-2); --cin-stone: var(--cin-l-stone-700); --cin-on-dark-line: var(--cin-l-ivory-40);
+  --cin-scrim: var(--cin-l-scrim); --cin-scrim-0: var(--cin-l-scrim-0);
   --cin-total: 6.5rem; --cin-total-phone: 4rem; --cin-title: 4rem; --cin-title-phone: 2.5rem;
   --cin-fig: 2.25rem; --cin-fig-phone: 1.75rem; --cin-ch: 2.75rem; --cin-ch-phone: 2rem;
   --cin-inv: 2.25rem; --cin-inv-phone: 1.75rem; --cin-inv-fig: 1.625rem; --cin-inv-fig-phone: 1.375rem;
@@ -32,22 +37,22 @@ body.edition-diy.lay-cinematic:not(.mode-console) {
 }
 :root[data-theme="dark"] body.edition-diy.lay-cinematic:not(.mode-console) {
   --lay-key: cinematic;
-  --lay-bg: #1C1917; --lay-surface: #292524; --lay-surface-2: #44403C;
-  --lay-ink: #FAFAF9; --lay-ink-2: #E7E5E4; --lay-muted: #A8A29E;
-  --lay-line: #44403C; --lay-rule: #A8A29E;
-  --lay-dark: #0C0A09; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #0C0A09;
-  --cin-dark-2: #1C1917; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
+  --lay-bg: var(--cin-d-onyx); --lay-surface: var(--cin-d-onyx-2); --lay-surface-2: var(--cin-d-stone-700);
+  --lay-ink: var(--cin-d-ivory); --lay-ink-2: var(--cin-d-stone-200); --lay-muted: var(--cin-d-stone-400);
+  --lay-line: var(--cin-d-stone-700); --lay-rule: var(--cin-d-stone-400);
+  --lay-dark: var(--cin-d-ink); --lay-on-dark: var(--cin-d-ivory); --lay-on-dark-2: var(--cin-d-ivory-muted);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--cin-d-ink);
+  --cin-dark-2: var(--cin-d-onyx); --cin-stone: var(--cin-d-stone-700); --cin-on-dark-line: var(--cin-d-ivory-40);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-cinematic:not(.mode-console) {
     --lay-key: cinematic;
-    --lay-bg: #1C1917; --lay-surface: #292524; --lay-surface-2: #44403C;
-    --lay-ink: #FAFAF9; --lay-ink-2: #E7E5E4; --lay-muted: #A8A29E;
-    --lay-line: #44403C; --lay-rule: #A8A29E;
-    --lay-dark: #0C0A09; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
-    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #0C0A09;
-    --cin-dark-2: #1C1917; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
+    --lay-bg: var(--cin-d-onyx); --lay-surface: var(--cin-d-onyx-2); --lay-surface-2: var(--cin-d-stone-700);
+    --lay-ink: var(--cin-d-ivory); --lay-ink-2: var(--cin-d-stone-200); --lay-muted: var(--cin-d-stone-400);
+    --lay-line: var(--cin-d-stone-700); --lay-rule: var(--cin-d-stone-400);
+    --lay-dark: var(--cin-d-ink); --lay-on-dark: var(--cin-d-ivory); --lay-on-dark-2: var(--cin-d-ivory-muted);
+    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--cin-d-ink);
+    --cin-dark-2: var(--cin-d-onyx); --cin-stone: var(--cin-d-stone-700); --cin-on-dark-line: var(--cin-d-ivory-40);
   }
 }
 
