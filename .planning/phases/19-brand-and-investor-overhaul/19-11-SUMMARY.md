@@ -180,3 +180,30 @@ studio-pages-b-desktop.png, studio-pages-b-phone.png (each with a -full.png). Di
 STUDIO19 layout shots: .../exec-19-11/checks-out/studio19-layout-desktop.png, studio19-layout-phone.png.
 
 Owner check pending. Nothing here is ready until the SAME SCREENS ruling is made and the owner has checked it on his iPhone.
+
+## FINAL (merged tree: origin/wip/19-integ 4f9f864c merged at a02565a3; head 2e733d8d adds only the STUDIO19 plant)
+
+Failures: none. SLOPLINT19 was NOT RUN here (sloplint.mjs is missing); the orchestrator runs it.
+
+```
+server suite: # pass 711 / # fail 0
+SAME SCREENS: PASS (parts run: 11)          (P18_BASE_COMMIT=bd6a7ed0)
+STUDIO19: PASS (parts run: 7)
+CONSOLE PAGES LOOK: PASS (parts run: 5)
+FORMS FLOW: PASS (cases run: 34)
+EMAILS PAGE: PASS (parts run: 8)
+ROLES FLOW: PASS (parts run: 7)             (P15_BASE = the start commit's pages and assets)
+BRAND MARKS: PASS (cases run: 10)
+REAL FIRM: PASS (parts run: 9)
+WORKSPACE SERVER: PASS (parts run: 7)       (P15_BASE as above)
+```
+
+The DIALOGS served-shape row is confirmed by the orchestrator, on condition that the plant fails. It does:
+
+```
+NOTE plant discard-word: studio.js served with "Keep going" for "Keep editing"
+FAIL draft the dialog reads "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing :: {"text":"Discard 1 changes? Your published portal stays as it is. Discard changes Keep going","buttons":["Discard changes","Keep going"]}
+STUDIO19: FAIL (parts run: 1) - draft
+```
+
+Owner check pending: the Header color default (Graphite for the legacy 'light') and the three field errors.
