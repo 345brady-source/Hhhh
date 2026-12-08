@@ -8,7 +8,8 @@
  * Desktop: two columns. The summary (.tl-sum, 21rem, sticky on tall windows): the cover 3:2, the account title and line,
  * the portfolio (its heading, the total with its multiple, the four figures 2x2 between rules, the ladder), "Investments"
  * with each name, value, invested, distributions and time to exit, and the investor-relations contact. The feed (.tl-feed):
- * today's notices, "Activity" (m.activity, newest first: each entry its date and its body behind the accent rule; an update
+ * today's notices, "Activity" (m.activity, newest first, holding what today's Home holds: every notice and update and the
+ * four recent documents; each entry its date and its body behind the accent rule; an update
  * entry about an investment carries that investment's photo 2:1 and "Read the update"), then today's latest updates, recent
  * documents, open offerings and the firm. Phones: the same in one column, the summary first.
  * Every part keeps its section[data-part][data-area], so the sponsor's published blocks land between this layout's sections.
@@ -45,9 +46,20 @@
     return `<li class="${cls}">${when}<div class="tl-item">${body}</div></li>`;
   }
 
+  /** The feed holds what today's Home holds: every notice and update, and the recent documents (m.docList's first four, as P.docs). */
+  function feedOf(m) {
+    const recent = m.docList.slice(0, 4).map((d) => d.id);
+    return m.activity.filter((a) => {
+      if (a.kind === 'notice' || a.kind === 'update') return true;
+      const id = (/data-id="([^"]*)"/.exec(a.action) || ['', ''])[1];
+      return recent.indexOf(id) >= 0;
+    });
+  }
+
   function activity(m) {
-    if (!m.activity.length) return '';
-    return `<section class="tl-act" data-part="activity" data-area="latest-updates"><h2 class="tl-h">Activity</h2><ol class="ip-activity tl-list">${m.activity.map((a) => entry(m, a)).join('')}</ol></section>`;
+    const feed = feedOf(m);
+    if (!feed.length) return '';
+    return `<section class="tl-act" data-part="activity" data-area="latest-updates"><h2 class="tl-h">Activity</h2><ol class="ip-activity tl-list">${feed.map((a) => entry(m, a)).join('')}</ol></section>`;
   }
 
   function home(m, P) {
