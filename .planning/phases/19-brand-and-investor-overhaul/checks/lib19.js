@@ -308,6 +308,35 @@ function floorsInFrame(o) {
     return r.width > 1 && r.height > 1 && r.right > vw + 1 && shown(el) && !clippedFit(el);
   });
   if (past.length) fails.push(`${past.length} elements past the right edge: ${past.slice(0, 3).map(name).join('; ')}`);
+  // old: every control under 44x44 on the phone failed, its own box measured -> new: an e-sign field on the page (a control
+  // with data-fid) also passes when its tap area does (orchestrator, wip/19-floors): signflow.js touchArea() lays a
+  // .sf-hit[data-for=<fid>] under each field the signer completes, sized by esign.css:486 (44px on a phone), and the field's
+  // own box stays its place on the page. It counts only when that .sf-hit is at least 44x44, holds the field's centre, and
+  // the topmost element at the field's centre (scrolled into view) is the hit or the field itself; otherwise it fails as before.
+  const hitPasses = (el) => {
+    const fid = el.getAttribute('data-fid');
+    const hit = fid && document.querySelector(`.sf-hit[data-for="${CSS.escape(fid)}"]`);
+    if (!hit) return false;
+    const field = el.closest('.es-f') || el;
+    const kept = [];
+    for (let n = field.parentElement; n; n = n.parentElement) kept.push([n, n.scrollLeft, n.scrollTop]);
+    const wx = window.scrollX;
+    const wy = window.scrollY;
+    try {
+      field.scrollIntoView({ block: 'center', inline: 'center' });
+      const hr = hit.getBoundingClientRect();
+      if (hr.width < 44 || hr.height < 44) return false;
+      const fb = field.getBoundingClientRect();
+      const cx = fb.left + fb.width / 2;
+      const cy = fb.top + fb.height / 2;
+      if (cx < hr.left || cx > hr.right || cy < hr.top || cy > hr.bottom) return false;
+      const top = document.elementFromPoint(cx, cy);
+      return !!top && (top === hit || field.contains(top));
+    } finally {
+      kept.forEach(([n, l, t]) => ((n.scrollLeft = l), (n.scrollTop = t)));
+      window.scrollTo(wx, wy);
+    }
+  };
   if (phone) {
     const allow = (o.allow24 || []).filter(Boolean);
     const small = [];
@@ -324,17 +353,31 @@ function floorsInFrame(o) {
         small.push(`${name(el)} ${w}x${h} (24px inside a 44px row allowed)`);
         return;
       }
-      if (w < 44 || h < 44) small.push(`${name(el)} ${w}x${h}`);
+      if ((w < 44 || h < 44) && !hitPasses(el)) small.push(`${name(el)} ${w}x${h}`);
     });
     if (small.length) fails.push(`${small.length} targets under 44x44 on the phone: ${small.slice(0, 4).join('; ')}`);
   }
   const fonts = [];
+  // old: every shown text input under 16px failed -> new: an input that is readOnly AND inputmode=none at the measured width is
+  // skipped where the page has a typing tray (.sf-tray-in), and then the tray's own input is measured instead and must be 16px
+  // or more, shown or not (orchestrator, wip/19-floors): on a phone signflow.js makes the e-sign fields on the page readOnly with
+  // inputmode=none and the signer types in the tray, so such a field never takes a keyboard and the browser never zooms on it.
+  const tray = document.querySelector('.sf-tray-in');
+  let trayed = 0;
   document.querySelectorAll('input, select, textarea').forEach((el) => {
     if (el.tagName === 'INPUT' && /^(hidden|checkbox|radio|range|color)$/.test(el.type)) return;
     if (!shown(el)) return;
+    if (tray && el !== tray && el.readOnly && el.getAttribute('inputmode') === 'none') {
+      trayed++;
+      return;
+    }
     const f = parseFloat(getComputedStyle(el).fontSize);
     if (f < 16) fails.push(`input font under 16px: ${name(el)} ${f}px`);
   });
+  if (trayed) {
+    const tf = parseFloat(getComputedStyle(tray).fontSize);
+    if (tf < 16) fails.push(`input font under 16px: the typing tray's input ${name(tray)} ${tf}px (it types for ${trayed} read-only fields)`);
+  }
   fonts.forEach((x) => fails.push(x));
   const mains = new Set(Array.from(document.querySelectorAll('main, [role="main"]')));
   if (mains.size !== 1) fails.push(`${mains.size} main landmarks (exactly one wanted)`);
@@ -376,7 +419,32 @@ async function focusRings(fr) {
     if (r.style === 'none' || r.width < 2) out.push(`focus on ${r.name} shows no 2px outline (${r.style} ${r.width}px)`);
     if (r.moving) out.push(`focus on ${r.name}: the outline has a transition (rings appear at once)`);
   }
-  if (seen.length < 5) out.push(`tabbing reached ${seen.length} controls (5 wanted)`);
+  // old: 5 controls wanted on every page -> new: min(5, the page's own count of keyboard-focusable controls) wanted, so a
+  // page with fewer than five controls (signin-code, reset, accept, coinvestor, taxdoc) passes only when Tab reaches every one
+  // of them (orchestrator, wip/19-floors). The count: controls in the tab order that are not hidden, disabled, inert or in a
+  // closed details/dialog; a radio group counts once (Tab stops on one radio of a group).
+  const own = await fr.evaluate(() => {
+    const sel = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable="true"]';
+    const radios = new Set();
+    let n = 0;
+    document.querySelectorAll(sel).forEach((el) => {
+      if (el.disabled || el.tabIndex < 0 || el.closest('[inert]')) return;
+      for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if (s.display === 'none' || s.visibility === 'hidden') return;
+        if (p.tagName === 'DIALOG' && !p.open) return;
+        if (p.tagName === 'DETAILS' && !p.open && p !== el && !(p.querySelector(':scope > summary') || { contains: () => false }).contains(el)) return;
+      }
+      if (el.tagName === 'INPUT' && el.type === 'radio' && el.name) {
+        if (radios.has(el.name)) return;
+        radios.add(el.name);
+      }
+      n++;
+    });
+    return n;
+  });
+  const want = Math.min(5, own);
+  if (seen.length < want) out.push(`tabbing reached ${seen.length} controls (${want} wanted; the page has ${own})`);
   await fr.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()).catch(() => {});
   return out;
 }
@@ -776,6 +844,34 @@ async function selfTest() {
           });
           const two = await floors(page.mainFrame(), {});
           check('a 14px input and an outline that fades in are both caught', two.some((x) => /input font under 16px/.test(x)) && two.some((x) => /outline has a transition/.test(x)) && two.some((x) => /reduced motion/.test(x)), two);
+          // wip/19-floors negatives: the tray rule and the tap-area rule do not let a plain small field through
+          await page.setContent(STANDIN);
+          await page.evaluate(() => {
+            document.getElementById('tiny').remove();
+            document.querySelector('main').insertAdjacentHTML(
+              'beforeend',
+              '<input class="sf-tray-in" aria-label="Tray" style="font-size:16px;width:200px;height:48px">' +
+                '<input id="ro" readonly aria-label="Read only" style="font-size:12px;width:200px;height:48px">' +
+                '<div style="position:relative;height:120px"><span class="sf-hit" data-for="f1" style="position:absolute;left:0;top:0;width:30px;height:30px"></span>' +
+                '<button class="es-f" data-fid="f1" aria-label="Field" style="position:absolute;left:5px;top:5px;min-width:0;min-height:0;width:20px;height:20px;margin:0;padding:0">f</button></div>'
+            );
+          });
+          const neg = await floors(page.mainFrame(), { focus: false, motion: false });
+          check('a read-only input without inputmode=none still fails the 16px floor, with a typing tray on the page', neg.some((x) => /input font under 16px: input#ro/.test(x)), neg);
+          check('a field whose .sf-hit is under 44px still fails the 44px target', neg.some((x) => /targets under 44x44/.test(x) && /Field/.test(x)), neg);
+          await page.evaluate(() => {
+            document.getElementById('ro').setAttribute('inputmode', 'none');
+            const hit = document.querySelector('.sf-hit');
+            hit.style.width = '44px';
+            hit.style.height = '44px';
+            hit.style.left = '0';
+            hit.style.top = '0';
+          });
+          const pos = await floors(page.mainFrame(), { focus: false, motion: false });
+          check('read-only with inputmode=none beside a 16px tray, and a field over a 44px .sf-hit holding its centre, both pass', pos.length === 0, pos);
+          await page.evaluate(() => (document.querySelector('.sf-tray-in').style.fontSize = '14px'));
+          const tr = await floors(page.mainFrame(), { focus: false, motion: false });
+          check("a typing tray under 16px fails in the read-only field's place", tr.some((x) => /typing tray's input/.test(x)), tr);
           await ctx.close();
         } finally {
           await browser.close();

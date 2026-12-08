@@ -275,6 +275,11 @@ body.edition-diy .ip-si > .pt-head :focus-visible { outline-color: var(--ip-h-fo
 body.edition-diy .ip-si .pt-logo .wm-tag { color: var(--ip-h-muted); }
 body.edition-diy .ip-si > .pt-head .sd-signin { min-height: 44px; color: var(--ip-h-fg); }
 body.edition-diy .ip-si > .pt-head .sd-signin:hover { color: var(--ip-h-fg-2); }
+/* Ask me anything in the header's ink, as on the flows' header (a phone draws it as the 44px button on its own ground) */
+@media (min-width: 901px) {
+  body.edition-diy .ip-si > .pt-head .help-entry { color: var(--ip-h-muted); border-color: var(--ip-h-edge); }
+  body.edition-diy .ip-si > .pt-head .help-entry:hover, body.edition-diy .ip-si > .pt-head .help-entry:active { color: var(--ip-h-fg); }
+}
 body.edition-diy .ip-si :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 body.edition-diy .ip-si .auth-form h1, body.edition-diy .ip-si .sd-h { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.1; color: var(--ip-ink); }
 body.edition-diy .ip-si .auth-form .lede, body.edition-diy .ip-si .sg-lede { color: var(--ip-ink-2); }
