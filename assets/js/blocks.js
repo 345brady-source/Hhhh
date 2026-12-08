@@ -548,7 +548,9 @@
     const draft = (c.preview || c.editor) && isObj(t.draft) && isObj(t.draft.pages) && isObj(t.draft.pages[key]) && Array.isArray(t.draft.pages[key].blocks);
     if (!pub && !draft) return null;
     const listed = (Array.isArray(pages.custom) ? pages.custom : []).find((x) => isObj(x) && x.slug === slug);
-    return { key, name: listed && filled(listed.name) ? listed.name.trim() : '' };
+    // plan 19-18: a page deleted from the list (Pages › Custom pages) is gone once published, though its document stays
+    if (!listed) return null;
+    return { key, name: filled(listed.name) ? listed.name.trim() : '' };
   }
   NS.views = NS.views || {};
   NS.views['custom-page'] = {
