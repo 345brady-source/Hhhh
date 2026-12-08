@@ -170,8 +170,8 @@ const parts = {
       check('one main', m.main === 1, m.main);
       await canvasBody(check, fr, 'desktop');
       await common(check, A, fr, 'layout-desktop');
-      // BR-28: Staff cannot open the route
-      await openAs(fr, 'staff');
+      // BR-28: Staff (roles.js key 'team') cannot open the route
+      await openAs(fr, 'team');
       await fr.evaluate(() => (location.hash = 'console-page-home'));
       await fr.waitForTimeout(600);
       const staff = await fr.evaluate(() => ({ pc: !!document.querySelector('#view .pc'), route: window.CVPortal.state.route }));
