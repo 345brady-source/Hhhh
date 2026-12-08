@@ -18,6 +18,8 @@
  *   NS.layout.after(root)      pictures hydrated, then every [data-slot] whose img has no src or fails to load (naturalWidth 0)
  *                              removed, ip-nopic added to its .ip-inv / .ip-post / table row, ip-nocover to .ip-home
  *   NS.layout.blockSlots(html, pageKey, ctx)  the slot rule as one function (Home here; every other investor page in 19-44)
+ *   NS.layout.renderPage(pageKey, sections)   19-44: [{ area, html }] -> `<section class="ip-sec" data-area>` each, the
+ *                              sponsor's published blocks of pageKey between them (blockSlots)
  *
  * Model m = NS.layout.model(v, inv): empty, hello, title, account, asOf, cover { id, html }, total { label, value, multiple,
  * sentence } | null, figures [{ key, label, value, note }], ladder, atCostNote, notices, investments [{ n, id, name, type,
@@ -377,10 +379,13 @@
   function storedDoc(pageKey, c) {
     const t = c.t || T();
     const pages = isObj(t.pages) ? t.pages : {};
-    const draft = (c.preview || c.editor) && isObj(t.draft) && isObj(t.draft.pages) ? t.draft.pages[pageKey] : null;
-    if (isObj(draft) && Array.isArray(draft.blocks)) return draft;
-    const pub = isObj(pages.published) ? pages.published[pageKey] : null;
-    return isObj(pub) && Array.isArray(pub.blocks) ? pub : null;
+    // 19-44: one investment's page ('investment:<id>') falls back to the 'investment' document, as blocks.js docOf does
+    const keys = String(pageKey).indexOf('investment:') === 0 ? [pageKey, 'investment'] : [pageKey];
+    const ok = (d) => isObj(d) && Array.isArray(d.blocks);
+    const from = (store) => (isObj(store) ? keys.map((k) => store[k]).find(ok) || null : null);
+    const draft = (c.preview || c.editor) && isObj(t.draft) ? from(t.draft.pages) : null;
+    if (draft) return draft;
+    return from(pages.published);
   }
   /**
    * html with the sponsor's blocks of pageKey's stored document inserted: each run of blocks between two areas right after
@@ -438,6 +443,32 @@
       else r.nodes.forEach((n) => root.insertBefore(n, root.firstChild));
     });
     return host.innerHTML;
+  }
+
+  /* ---------- every other investor-frame page (plan 19-44, ruling B4) ---------- */
+  /**
+   * sections [{ area, html, group }] in the page's order -> HTML: each section with html drawn as
+   * `<section class="ip-sec" data-area="<area>">` + html + `</section>` (one with empty html is not drawn); consecutive drawn
+   * sections with the same group 'cols' share today's `<div class="cols">` (one investment's Key terms and Latest update side
+   * by side). The sponsor's published blocks of pageKey are inserted by blockSlots: a run after the last section of the area
+   * it follows, else after the nearest earlier area that drew one, else before the first section. No layout registration is
+   * consulted: a layout styles these pages through its CSS.
+   */
+  function renderPage(pageKey, sections) {
+    const drawn = (Array.isArray(sections) ? sections : []).filter((x) => isObj(x) && String(x.html == null ? '' : x.html).trim());
+    let html = '';
+    for (let i = 0; i < drawn.length; i++) {
+      const sec = (x) => `<section class="ip-sec" data-area="${esc(x.area)}">${x.html}</section>`;
+      if (drawn[i].group === 'cols' && drawn[i + 1] && drawn[i + 1].group === 'cols') {
+        let j = i;
+        let run = '';
+        while (j < drawn.length && drawn[j].group === 'cols') run += sec(drawn[j++]);
+        html += `<div class="cols">${run}</div>`;
+        i = j - 1;
+      } else html += sec(drawn[i]);
+    }
+    const ctx = NS.blocks && NS.blocks.ctx ? NS.blocks.ctx(T()) : null;
+    return blockSlots(html, pageKey, ctx);
   }
 
   /* ---------- Home ---------- */
@@ -502,5 +533,5 @@
     );
   }
 
-  NS.layout = Object.assign(NS.layout || {}, { register, impl, current, model: modelFor, parts: P, renderHome, after, blockSlots });
+  NS.layout = Object.assign(NS.layout || {}, { register, impl, current, model: modelFor, parts: P, renderHome, renderPage, after, blockSlots });
 })(window.CVPortal);

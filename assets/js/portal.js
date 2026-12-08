@@ -76,6 +76,8 @@
    * sticky, the rows above scroll away). At 900px and under one bar: the lockup, Ask me anything as an icon button and the
    * Menu button, the tabs in the Menu as before. `opts.banner` is a full-width band shown above the page content (Home).
    */
+  /** Plan 19-44 (ruling B4): true in the self-serve edition, where a page's content is drawn by NS.layout.renderPage. */
+  const paged = () => !!(NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderPage);
   function shell(inner, active, opts) {
     if (NS.EDITION.diy && NS.frame && NS.frame.shell) return NS.frame.shell(inner, active, opts);
     const t = T();
@@ -723,8 +725,7 @@
       if (!inv) return noAccount();
       const t = T();
       const posts = postsFor(inv, vm());
-      return shell(
-        `${title('Updates', `News, notices and reports from ${h(t.name)}`)}
+      const body = `${title('Updates', `News, notices and reports from ${h(t.name)}`)}
         ${
           posts.length
             ? `<section class="sec feed" aria-label="Updates">${posts
@@ -747,9 +748,8 @@
                 )
                 .join('')}</section>`
             : `<p class="empty">No updates yet. News and notices from ${h(t.shortName)} appear here.</p>`
-        }`,
-        'updates'
-      );
+        }`;
+      return shell(paged() ? NS.layout.renderPage('updates', [{ area: 'content', html: body }]) : body, 'updates');
     }
   };
 
@@ -878,8 +878,7 @@
         )
         .join('');
       const scheduled = v.payments.filter((p) => p.status === 'scheduled');
-      return shell(
-        `${title('Investments', `${h(inv.title)} · Account ${h(inv.id)} · As of ${date(today, 'long')}`)}
+      const body = `${title('Investments', `${h(inv.title)} · Account ${h(inv.id)} · As of ${date(today, 'long')}`)}
         ${noticesHTML(inv)}
         ${callsDueHTML(inv)}
         ${NS.runHooks('investmentsTop', inv)}
@@ -914,9 +913,8 @@
         <section class="sec">
           ${sec('Recent distributions', '<a class="sec-link" href="#distributions">All distributions</a>')}
           ${byInvestmentTable(v.active)}
-        </section>`,
-        'investments'
-      );
+        </section>`;
+      return shell(paged() ? NS.layout.renderPage('investments', [{ area: 'content', html: body }]) : body, 'investments');
     }
   };
 
@@ -971,36 +969,48 @@
             </div>`;
       const dist = o.distribution || {};
       const next = NS.nextDistribution(W(), o);
-      return shell(
-        `<a class="back" href="#investments">${icon('back')}Investments</a>
-        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}
-        <dl class="figs">
+      // Plan 19-44: today's pieces in today's order, each in its pageSchema area (a piece with no area of its own joins the
+      // area before it: the term or time-to-exit section joins your-investment, calls and liquidity join capital-account)
+      const parts = [
+        { area: 'heading', html: `<a class="back" href="#investments">${icon('back')}Investments</a>
+        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}` },
+        { area: 'your-investment', html: `<dl class="figs">
           ${fig('Your investment', money(p.invested, o), `Funded ${date(p.date)}`)}
           ${fig('Distributions received', moneyc(p.received, o), `${pays.filter((q) => q.status === 'paid').length} payments`)}
           ${fig('Distributions', h(dist.frequency || '—'), [next ? `Next ${date(next.date)}` : '', h(dist.target || '')].filter(Boolean).join(' · '))}
           ${fig(h(x.label), h(x.value), h(x.state === 'exited' ? '' : NS.holdYear(o)))}
         </dl>
 
-        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}
-
-        ${capitalHTML(v.investor, o)}
+        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}` },
+        { area: 'capital-account', html: `${capitalHTML(v.investor, o)}
         ${callsHTML(v.investor, o)}
-        ${liquidityHTML(v.investor, o, p)}
-
-        <div class="cols">
-          <section class="sec">${sec('Key terms')}${(() => {
+        ${liquidityHTML(v.investor, o, p)}` },
+        { area: 'key-terms', group: 'cols', html: `<section class="sec">${sec('Key terms')}${(() => {
             const st = structureTerms(v.investor, o);
             return terms.length || st.length ? `<dl class="terms">${st.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}${terms.map((r) => `<div><dt>${h(r.label)}</dt><dd>${h(r.value)}</dd></div>`).join('')}</dl>` : '<p class="empty">No terms published.</p>';
-          })()}</section>
-          <section class="sec">${sec('Latest update')}${o.update ? `<p class="lede">${h(o.update)}</p><p class="meta">${h(t.shortName)}</p>` : '<p class="empty">No update published.</p>'}</section>
-        </div>
-
-        <section class="sec">
+          })()}</section>` },
+        { area: 'latest-update', group: 'cols', html: `<section class="sec">${sec('Latest update')}${o.update ? `<p class="lede">${h(o.update)}</p><p class="meta">${h(t.shortName)}</p>` : '<p class="empty">No update published.</p>'}</section>` },
+        { area: 'distributions', html: `<section class="sec">
           ${sec('Distributions from this investment', pays.length > 12 ? `<button class="sec-link link-btn" type="button" data-action="toggle-pays" data-id="${h(o.id)}">${showAll ? 'Show recent' : `Show all ${pays.length}`}</button>` : '')}
           ${paymentsTable(shown, false)}
-        </section>
+        </section>` },
+        { area: 'documents', html: `<section class="sec">${sec('Documents')}${docsTable(docs, false)}</section>` }
+      ];
+      if (paged()) return shell(NS.layout.renderPage('investment:' + o.id, parts), 'investments');
+      return shell(
+        `${parts[0].html}
+        ${parts[1].html}
 
-        <section class="sec">${sec('Documents')}${docsTable(docs, false)}</section>`,
+        ${parts[2].html}
+
+        <div class="cols">
+          ${parts[3].html}
+          ${parts[4].html}
+        </div>
+
+        ${parts[5].html}
+
+        ${parts[6].html}`,
         'investments'
       );
     }
@@ -1028,8 +1038,7 @@
       const bank = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
       const wire = NS.achRecord && NS.achRecord.wireDetails(inv) ? NS.achRecord.wireMasked(inv) : null;
       const paidTo = wire ? `Paid by wire to the account ending ${wire.ending}` : bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
-      return shell(
-        `${title('Distributions', paidTo)}
+      const body = `${title('Distributions', paidTo)}
         <dl class="figs">
           ${fig('Total received', usdc(v.totals.received), 'All investments, to date')}
           ${fig(`Received in ${NS.dates.today().slice(0, 4)}`, usdc(v.totals.ytd), 'Year to date')}
@@ -1048,9 +1057,8 @@
           </div>
           ${paymentsTable(shown, true)}
           ${list.length > shown.length ? `<button class="link-btn more" type="button" data-action="dist-all">Show all ${list.length} payments</button>` : ''}
-        </section>`,
-        'distributions'
-      );
+        </section>`;
+      return shell(paged() ? NS.layout.renderPage('distributions', [{ area: 'content', html: body }]) : body, 'distributions');
     },
     after() {
       const host = document.querySelector('[data-chart="annual"]');
@@ -1121,7 +1129,8 @@
     const offered = docs.length
       ? `<section class="sec">${sec('Offering documents', `<span class="hint">${docs.length} document${docs.length === 1 ? '' : 's'}</span>`)}<ul class="doc-list">${docs.map((d) => `<li><button class="link-btn" type="button" data-action="sub-doc" data-id="${h(d.id)}">${h(d.title)}</button> <span class="meta">${h((W().offerings.find((o) => o.id === d.offeringId) || {}).name || '')}</span></li>`).join('')}</ul></section>`
       : '';
-    return shell(`${title('Documents', 'Agreements you signed and the documents for your subscription')}${signing}${offered}${signing || offered ? '' : '<p class="empty">No documents yet. Statements, tax documents and agreements appear here once your subscription is accepted.</p>'}`, 'documents');
+    const body = `${title('Documents', 'Agreements you signed and the documents for your subscription')}${signing}${offered}${signing || offered ? '' : '<p class="empty">No documents yet. Statements, tax documents and agreements appear here once your subscription is accepted.</p>'}`;
+    return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body }]) : body, 'documents');
   }
   NS.views.documents = {
     mode: 'portal',
@@ -1134,8 +1143,7 @@
       const fc = ui.docCat || 'all';
       const cats = Array.from(new Set(all.map((d) => d.cat)));
       const list = all.filter((d) => (fo === 'all' || d.offeringId === fo) && (fc === 'all' || d.cat === fc));
-      return shell(
-        `${title('Documents', 'Reports, tax documents, statements and agreements for your account')}
+      const body = `${title('Documents', 'Reports, tax documents, statements and agreements for your account')}
         ${NS.runHooks('documentsTop', v.investor)}
         <section class="sec" aria-label="Documents">
         <div class="filters">
@@ -1144,9 +1152,8 @@
           <p class="filters-sum">${list.length} of ${all.length} documents</p>
         </div>
         ${docsTable(list, true)}
-        </section>`,
-        'documents'
-      );
+        </section>`;
+      return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body }]) : body, 'documents');
     }
   };
   NS.changes['doc-off'] = (el) => {
@@ -1567,8 +1574,7 @@
       const heldAs = NS.names ? NS.names.tenancyLabel(inv) : '';
       // Plan 06-26: a tax-form request the firm sent, offered here as on Home
       const taxAsk = NS.inviteFlow.taxAsk ? NS.inviteFlow.taxAsk(inv) : '';
-      return shell(
-        `${title('Account', `${h(inv.title)} · Account ${h(inv.id)}`)}
+      const body = `${title('Account', `${h(inv.title)} · Account ${h(inv.id)}`)}
         <div class="cols">
           <section class="sec">${sec('Investor')}<dl class="terms">
             ${row('Account title', h(inv.title))}
@@ -1615,9 +1621,8 @@
           </dl>${SELF() ? passwordForm(inv) : ''}${SELF() && sampleNoSignin(inv) ? `<p class="meta">${DEMO_SIGNIN}</p>` : ''}</section>
         </div>
         ${SELF() ? emailPrefsHTML(inv) : ''}
-        ${appearanceHTML()}`,
-        'account'
-      );
+        ${appearanceHTML()}`;
+      return shell(paged() ? NS.layout.renderPage('account', [{ area: 'content', html: body }]) : body, 'account');
     }
   };
   NS.views.account.after = () => {
@@ -1789,7 +1794,8 @@
     const area = pub && Array.isArray(pub.blocks) ? pub.blocks.find((b) => b && b.type === 'fixed' && b.area === 'form') : null;
     const v = area && typeof area.variant === 'string' ? area.variant.split('-') : [];
     const place = ['left', 'right', 'above'].indexOf(v[0]) >= 0 ? v[0] : 'left';
-    const surface = ['paper', 'plate'].indexOf(v[1]) >= 0 ? v[1] : k.direction === 'a' ? 'paper' : 'plate';
+    // 19-44: the published sign-in page's form variant, else 'paper' for every layout (no longer the direction's)
+    const surface = ['paper', 'plate'].indexOf(v[1]) >= 0 ? v[1] : 'paper';
     return { k, place, surface };
   }
   /** The sign-in picture's id in the workspace in memory (see siLook), '' when none. */
