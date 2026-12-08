@@ -206,3 +206,35 @@ the same 2: `comm` is empty both ways, for LAYOUTS19 and for my pages part.
 
 Round 2 commits: 10f03046 (RED), 6d71445a (ledgers, panel recipe, clip, balance, check grouping), c6748c27 (look-flows.js),
 4aaad953 (--space-3xs), and this SUMMARY.
+
+## Round 3 (orchestrator, 2026-12-08 12:55 UTC; start origin/wip/19-integ-w10 289d985e, which contains round 2)
+
+Failures first:
+- SIGNIN19 variants (2 lines) unchanged, by the ruling. The Studio does not offer the sign-in form variant for any layout:
+  - The page creator holds every fixed area's variant back pending the owner's answer to 19-42 question 3. It shows only
+    name, position and moves (assets/js/pagesettings.js header, lines 10-12).
+  - No other Studio screen writes a `pages.signin` form variant. FIXED_VARIANTS is read only by pageschema.js validate.
+  - So office changes nothing there. `comm` against the start tree: the same 2 lines, none new.
+- The `--only ...,keyboard` LAYOUTS19 run printed `LAYOUTS19: FAIL (parts run: 0) - unknown: keyboard`: LAYOUTS19 has no part
+  named keyboard. The header keyboard order and Help assertion lives in `screens`. It passes there (home and documents,
+  2 lines) in a `--only screens --screens home,documents` run: `LAYOUTS19: PASS (parts run: 1)`.
+
+Fixed:
+1. FRAME19 768: the holding name links keep the 44px target up to 1024px (was: 767px and under). Both start-tree lines are
+   gone; no new line. FRAME19's remaining FAIL lines hold no office line (cinematic, quarterly, as 19-31 Failure 1).
+2. INVESTOR PAGES LOOK home: the Home figures are nowrap on phones. The start line is gone:
+   `INVESTOR PAGES LOOK: PASS (parts run: 5)`.
+3. Sloplint: text-wrap: pretty on the running-text lines (the total's sentence, the page title's line). No raw
+   margin/padding/gap length equal to a --space-* token remains. The WARN 74 swatches are left as they are.
+
+Verify lines (tree 0c5a69c3; bases 289d985e):
+```
+FRAME19: FAIL (parts run: 7) - phone-tabs, phone-strip, phone-menu, footer, nav, theme   (office: 0 lines; my 2 start lines gone, none new)
+SIGNIN19: FAIL (parts run: 4) - variants                                                 (unchanged by ruling; comm empty)
+INVESTOR PAGES LOOK: PASS (parts run: 5)
+LAYOUTS19: PASS (parts run: 5)                    (--layouts office --only own,photos,facts,honours,contrast)
+LAYOUTS19: PASS (parts run: 1)                    (--only screens --screens home,documents: keyboard order and Help)
+LAYOUT PRIVATE OFFICE: PASS (parts run: 3)
+SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=office, investor-desktop, investor-phone)
+```
+Round 3 commits: 0c5a69c3 (fixes), and this SUMMARY.
