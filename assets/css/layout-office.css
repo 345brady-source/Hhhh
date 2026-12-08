@@ -3,7 +3,8 @@
  * waive 3: none */
 /*
  * Private Office (office): the investor layout drawn from mockup h.html (plan 19-32; 19-26 Layout rules L4-L9).
- * L6 contract: the token blocks hold every colour literal: (a) the mockup's own light scheme; (b) the dark variant (written
+ * L6 contract (with orchestrator ruling (a), 2026-12-08): every colour literal sits once in the :root palette rule
+ * (--ofc-l-* light, --ofc-d-* dark); the token blocks set only var() references to it: (a) the mockup's own light scheme; (b) the dark variant (written
  * twice, the same declarations: under :root[data-theme="dark"] and inside prefers-color-scheme: dark), the layout's navy
  * as the page ground (19-26 LAYOUTS alt grounds), never a grey inversion. Beside the L6 names each block sets three of the
  * layout's own: --lay-dark-2 (the rail's hover and rules), --lay-seg-3 (the allocation's third and later segments, hatched)
@@ -20,35 +21,40 @@
  * navy (--lay-dark); Brand color: the brand band (--lay-mast-bg); White: the white surface (--lay-mast-bg) with ink.
  * The lockup sits on the rail's colour at every size, so frame.js's choice of the dark or light lockup always matches it.
  */
+:root {
+  /* the Private Office palette (sloplint TOKEN_SEL; orchestrator ruling (a), LAYOUTS19 admits this one rule): light --ofc-l-*, dark --ofc-d-* */
+  --ofc-l-bg: #F1F5F9; --ofc-l-surface: #FFFFFF; --ofc-l-surface-2: #F8FAFC; --ofc-l-ink: #0F172A; --ofc-l-ink-2: #334155; --ofc-l-muted: #5B6B80; --ofc-l-line: #E2E8F0; --ofc-l-rule: #94A3B8; --ofc-l-dark: #0F172A; --ofc-l-on-dark: #F8FAFC; --ofc-l-on-dark-2: #94A3B8; --ofc-l-dark-2: #1E293B; --ofc-l-seg-3: #334155; --ofc-l-on-seg: #94A3B8;
+  --ofc-d-bg: #0F172A; --ofc-d-surface: #172033; --ofc-d-surface-2: #1E293B; --ofc-d-ink: #F8FAFC; --ofc-d-ink-2: #E2E8F0; --ofc-d-muted: #B4C0D0; --ofc-d-line: #2A3850; --ofc-d-rule: #64748B; --ofc-d-dark: #020617; --ofc-d-on-dark: #F8FAFC; --ofc-d-on-dark-2: #94A3B8; --ofc-d-dark-2: #1E293B; --ofc-d-seg-3: #64748B; --ofc-d-on-seg: #0F172A;
+}
 body.edition-diy.lay-office:not(.mode-console) {
   --lay-key: office;
-  --lay-bg: #F1F5F9; --lay-surface: #FFFFFF; --lay-surface-2: #F8FAFC;
-  --lay-ink: #0F172A; --lay-ink-2: #334155; --lay-muted: #5B6B80;
-  --lay-line: #E2E8F0; --lay-rule: #94A3B8;
-  --lay-dark: #0F172A; --lay-on-dark: #F8FAFC; --lay-on-dark-2: #94A3B8;
+  --lay-bg: var(--ofc-l-bg); --lay-surface: var(--ofc-l-surface); --lay-surface-2: var(--ofc-l-surface-2);
+  --lay-ink: var(--ofc-l-ink); --lay-ink-2: var(--ofc-l-ink-2); --lay-muted: var(--ofc-l-muted);
+  --lay-line: var(--ofc-l-line); --lay-rule: var(--ofc-l-rule);
+  --lay-dark: var(--ofc-l-dark); --lay-on-dark: var(--ofc-l-on-dark); --lay-on-dark-2: var(--ofc-l-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-surface);
-  --lay-dark-2: #1E293B; --lay-seg-3: #334155; --lay-on-seg: #94A3B8;
+  --lay-dark-2: var(--ofc-l-dark-2); --lay-seg-3: var(--ofc-l-seg-3); --lay-on-seg: var(--ofc-l-on-seg);
   --lay-fs-total: 3.5rem; --lay-fs-total-phone: 2.75rem; --lay-fs-title: 2rem; --lay-fs-h2: 1.125rem; --lay-fs-fig: 0.9375rem; --lay-fig-accent: var(--lay-accent);
 }
 :root[data-theme="dark"] body.edition-diy.lay-office:not(.mode-console) {
   --lay-key: office;
-  --lay-bg: #0F172A; --lay-surface: #172033; --lay-surface-2: #1E293B;
-  --lay-ink: #F8FAFC; --lay-ink-2: #E2E8F0; --lay-muted: #B4C0D0;
-  --lay-line: #2A3850; --lay-rule: #64748B;
-  --lay-dark: #020617; --lay-on-dark: #F8FAFC; --lay-on-dark-2: #94A3B8;
+  --lay-bg: var(--ofc-d-bg); --lay-surface: var(--ofc-d-surface); --lay-surface-2: var(--ofc-d-surface-2);
+  --lay-ink: var(--ofc-d-ink); --lay-ink-2: var(--ofc-d-ink-2); --lay-muted: var(--ofc-d-muted);
+  --lay-line: var(--ofc-d-line); --lay-rule: var(--ofc-d-rule);
+  --lay-dark: var(--ofc-d-dark); --lay-on-dark: var(--ofc-d-on-dark); --lay-on-dark-2: var(--ofc-d-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-surface);
-  --lay-dark-2: #1E293B; --lay-seg-3: #64748B; --lay-on-seg: #0F172A;
+  --lay-dark-2: var(--ofc-d-dark-2); --lay-seg-3: var(--ofc-d-seg-3); --lay-on-seg: var(--ofc-d-on-seg);
   --lay-fs-total: 3.5rem; --lay-fs-total-phone: 2.75rem; --lay-fs-title: 2rem; --lay-fs-h2: 1.125rem; --lay-fs-fig: 0.9375rem; --lay-fig-accent: var(--lay-ink);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-office:not(.mode-console) {
     --lay-key: office;
-    --lay-bg: #0F172A; --lay-surface: #172033; --lay-surface-2: #1E293B;
-    --lay-ink: #F8FAFC; --lay-ink-2: #E2E8F0; --lay-muted: #B4C0D0;
-    --lay-line: #2A3850; --lay-rule: #64748B;
-    --lay-dark: #020617; --lay-on-dark: #F8FAFC; --lay-on-dark-2: #94A3B8;
+    --lay-bg: var(--ofc-d-bg); --lay-surface: var(--ofc-d-surface); --lay-surface-2: var(--ofc-d-surface-2);
+    --lay-ink: var(--ofc-d-ink); --lay-ink-2: var(--ofc-d-ink-2); --lay-muted: var(--ofc-d-muted);
+    --lay-line: var(--ofc-d-line); --lay-rule: var(--ofc-d-rule);
+    --lay-dark: var(--ofc-d-dark); --lay-on-dark: var(--ofc-d-on-dark); --lay-on-dark-2: var(--ofc-d-on-dark-2);
     --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-surface);
-    --lay-dark-2: #1E293B; --lay-seg-3: #64748B; --lay-on-seg: #0F172A;
+    --lay-dark-2: var(--ofc-d-dark-2); --lay-seg-3: var(--ofc-d-seg-3); --lay-on-seg: var(--ofc-d-on-seg);
   --lay-fs-total: 3.5rem; --lay-fs-total-phone: 2.75rem; --lay-fs-title: 2rem; --lay-fs-h2: 1.125rem; --lay-fs-fig: 0.9375rem; --lay-fig-accent: var(--lay-ink);
   }
 }
@@ -299,6 +305,16 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label]::after { display: none; }
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label] > * { justify-self: start; }
 }
+
+/* ---------- pressed states (no layout shift: colour and ground only) ---------- */
+body.edition-diy.lay-office .ip .ip-nav a:active { color: var(--ipo-rail-fg-2); background: var(--ipo-rail-line); }
+body.edition-diy.lay-office .ip .ip-head .help-entry:active { background: var(--lay-bg); }
+body.edition-diy.lay-office .ip .ip-out:active { color: var(--lay-muted); }
+body.edition-diy.lay-office .ip .ip-inv-name a:active { color: var(--lay-ink-2); }
+body.edition-diy.lay-office .ip .ip-main .sec-link:active { color: var(--lay-muted); }
+body.edition-diy.lay-office .ip .ip-foot a:active { color: var(--lay-muted); }
+body.edition-diy.lay-office .pt-auth .pt-head .help-entry:active { color: var(--ipo-rail-fg); background: var(--ipo-rail-line); }
+body.edition-diy.lay-office .pt-auth .pt-head a:active { color: var(--ipo-rail-fg-2); }
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
