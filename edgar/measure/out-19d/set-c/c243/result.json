@@ -1,0 +1,4580 @@
+{
+ "id": "c243",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c243/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19d",
+ "when": "2026-12-08T11:07:40.369Z",
+ "row": {
+  "id": "c243",
+  "pages": 13,
+  "textPages": 13,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 2.2,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 132,
+  "marked": 24,
+  "allMarked": 18.2,
+  "fillCandidates": 150,
+  "fillWithField": 128,
+  "coverage": 85.3,
+  "strayOverText": 62,
+  "strayNoPlace": 3,
+  "placeNoField": 22,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 10,
+  "consoleErrors": 0,
+  "sponsorWork": 108,
+  "work": {
+   "removeOrMove": 62,
+   "markedOnly": 24,
+   "overlapsOnly": 0,
+   "add": 22,
+   "addSignature": 0,
+   "total": 108,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 126,
+   "firm": 6
+  },
+  "summary": "13 pages read. 62 tick boxes, 60 blanks and 10 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on pages 11 to 13. Your firm’s signature line was found on pages 11 and 13. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields se",
+  "totalSeconds": 3.3,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 1333,
+  "readingMs": 2151,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "13 pages read. 62 tick boxes, 60 blanks and 10 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on pages 11 to 13. Your firm’s signature line was found on pages 11 and 13. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "13 pages read. 62 tick boxes, 60 blanks and 10 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on pages 11 to 13. Your firm’s signature line was found on pages 11 and 13. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "9 fields need your review before investors can sign.",
+   "9 fields need your review before investors can sign.24 fields need your review before investors can sign.",
+   "24 fields need your review before investors can sign.",
+   "Confirm or move the 24 fields marked for review.",
+   "13 pages read. 62 tick boxes, 60 blanks and 10 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on pages 11 to 13. Your firm’s signature line was found on pages 11 and 13. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 24 fields marked for review.",
+   "24 fields need your review before investors can sign.",
+   "24 fields need your review before investors can sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 13,
+   "scanned": [],
+   "failed": [],
+   "places": 138,
+   "left": [],
+   "boxes": 62,
+   "blanks": 60,
+   "signatures": 10,
+   "initials": 0,
+   "investorPages": [
+    11,
+    12,
+    13
+   ],
+   "firmPages": [
+    11,
+    13
+   ],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   },
+   "sigNoLine": []
+  },
+  "signers": [
+   {
+    "id": "sg-mxelhu6gpe5uj",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxelhu6gzbjiv",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxelhu6gw3od6",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 24,
+  "editorPages": 13,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 7,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 274,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 574,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "text",
+   "words": 288,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 86,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 383,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "words": 279,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "text",
+   "words": 285,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "text",
+   "words": 542,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 10,
+   "kind": "text",
+   "words": 377,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 11,
+   "kind": "text",
+   "words": 80,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 12,
+   "kind": "text",
+   "words": 510,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 13,
+   "kind": "text",
+   "words": 202,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 157,
+  "fill": 150,
+  "byKind": {
+   "cell": 1,
+   "rule": 85,
+   "underscore": 5,
+   "rule (not counted)": 5,
+   "glyphbox": 59,
+   "cell (not counted)": 2
+  },
+  "signatureCaptions": [
+   {
+    "page": 3,
+    "word": "Signature",
+    "box": [
+     95.7,
+     85.9,
+     134,
+     95.9
+    ]
+   },
+   {
+    "page": 9,
+    "word": "by",
+    "box": [
+     351.8,
+     348.4,
+     361.8,
+     358.4
+    ]
+   },
+   {
+    "page": 11,
+    "word": "Signature",
+    "box": [
+     33.7,
+     85.9,
+     74.3,
+     95.9
+    ]
+   },
+   {
+    "page": 11,
+    "word": "Signature",
+    "box": [
+     46.2,
+     178.9,
+     84.6,
+     188.9
+    ]
+   },
+   {
+    "page": 11,
+    "word": "Signature",
+    "box": [
+     320.3,
+     204.4,
+     358.6,
+     214.4
+    ]
+   },
+   {
+    "page": 11,
+    "word": "Signature",
+    "box": [
+     46.2,
+     240.4,
+     84.6,
+     250.4
+    ]
+   },
+   {
+    "page": 11,
+    "word": "By:",
+    "box": [
+     33.7,
+     336.4,
+     48.2,
+     346.4
+    ]
+   },
+   {
+    "page": 12,
+    "word": "Initial",
+    "box": [
+     113.7,
+     189.4,
+     137.6,
+     199.4
+    ]
+   },
+   {
+    "page": 12,
+    "word": "By:",
+    "box": [
+     33.7,
+     592.9,
+     48.2,
+     602.9
+    ]
+   },
+   {
+    "page": 12,
+    "word": "By:",
+    "box": [
+     348.3,
+     592.9,
+     362.7,
+     602.9
+    ]
+   },
+   {
+    "page": 12,
+    "word": "(Signature)",
+    "box": [
+     81.8,
+     606.4,
+     126.7,
+     616.4
+    ]
+   },
+   {
+    "page": 12,
+    "word": "(Signature)",
+    "box": [
+     370.9,
+     606.4,
+     415.9,
+     616.4
+    ]
+   },
+   {
+    "page": 13,
+    "word": "Signature",
+    "box": [
+     46.2,
+     324.4,
+     84.6,
+     334.4
+    ]
+   },
+   {
+    "page": 13,
+    "word": "Signature",
+    "box": [
+     334.5,
+     349.9,
+     372.8,
+     359.9
+    ]
+   },
+   {
+    "page": 13,
+    "word": "Signature",
+    "box": [
+     46.2,
+     385.9,
+     84.6,
+     395.9
+    ]
+   },
+   {
+    "page": 13,
+    "word": "By:",
+    "box": [
+     33.7,
+     451.9,
+     48.2,
+     461.9
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {
+   "4": [
+    {
+     "page": 4,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      77.7,
+      685.7,
+      84.7,
+      692.2
+     ],
+     "label": "Individual",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 4,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      77.7,
+      709.7,
+      84.7,
+      716.2
+     ],
+     "label": "Joint Tenants with Right of Survivorship (Both signatures mu",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 4,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      77.7,
+      733.7,
+      84.7,
+      740.2
+     ],
+     "label": "Corporation, Limited Liability Company or Partnership (Corpo",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ],
+   "5": [
+    {
+     "page": 5,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      77.7,
+      43.6,
+      84.7,
+      50
+     ],
+     "label": "Trust",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 5,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      77.7,
+      118.6,
+      84.7,
+      125.1
+     ],
+     "label": "Other: Provide detailed information in the space immediately",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ],
+   "6": [
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.4,
+      76.6,
+      72.4,
+      83
+     ],
+     "label": "Check box if you are a U.S. citizen residing outside of the",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.4,
+      95.3,
+      72.4,
+      101.8
+     ],
+     "label": "Check this box if you are subject to backup withholding",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      60,
+      398.4,
+      67,
+      404.9
+     ],
+     "label": "I (We) have annual income from whatever source of at least $",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      60,
+      429.1,
+      67,
+      435.6
+     ],
+     "label": "I (We) have a net worth of at least $150,000, exclusive of h",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      60,
+      447.9,
+      67,
+      454.4
+     ],
+     "label": "I (We) reside in Iowa and I (We) have a net worth of $60,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      60,
+      478.6,
+      67,
+      485.1
+     ],
+     "label": "I (We) reside in Kansas and I (We) have a net worth of $60,0",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 6,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      60,
+      509.4,
+      67,
+      515.9
+     ],
+     "label": "I (We) reside in Nebraska and I (We) have a new worth of $65",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ],
+   "7": [
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      281.3,
+      117.6,
+      287.8
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      281.3,
+      199.2,
+      287.8
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      317.3,
+      117.6,
+      323.8
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      317.3,
+      199.2,
+      323.8
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      365.4,
+      117.6,
+      371.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      365.4,
+      199.2,
+      371.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      413.4,
+      117.6,
+      419.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      413.4,
+      199.2,
+      419.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      461.4,
+      117.6,
+      467.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      461.4,
+      199.2,
+      467.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      515.4,
+      117.6,
+      521.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      515.4,
+      199.2,
+      521.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      563.4,
+      117.6,
+      569.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      563.4,
+      199.2,
+      569.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      611.4,
+      117.6,
+      617.9
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 7,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      611.4,
+      199.2,
+      617.9
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ],
+   "8": [
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      94.6,
+      117.6,
+      101
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      94.6,
+      199.2,
+      101
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      110.6,
+      130.6,
+      117.6,
+      137.1
+     ],
+     "label": "Yes",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      192.2,
+      130.6,
+      199.2,
+      137.1
+     ],
+     "label": "No",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      94.2,
+      166.6,
+      101.2,
+      173.1
+     ],
+     "label": "Often",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      187,
+      166.6,
+      194,
+      173.1
+     ],
+     "label": "Occasional",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      298.9,
+      166.6,
+      305.9,
+      173.1
+     ],
+     "label": "Seldom",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      250.6,
+      59.2,
+      257.1
+     ],
+     "label": "Under $50,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      262.6,
+      59.2,
+      269.1
+     ],
+     "label": "$50,000 — $250,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      262.6,
+      324.9,
+      269.1
+     ],
+     "label": "Under $50,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      274.6,
+      59.2,
+      281.1
+     ],
+     "label": "$250,000 — $500,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      274.6,
+      324.9,
+      281.1
+     ],
+     "label": "$50,000 — $74,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      286.6,
+      59.2,
+      293.1
+     ],
+     "label": "$500,000 — $1,000,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      286.6,
+      324.9,
+      293.1
+     ],
+     "label": "$75,000 — $99,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      298.6,
+      59.2,
+      305.1
+     ],
+     "label": "Over $1,000,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      298.6,
+      324.9,
+      305.1
+     ],
+     "label": "Over $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      358.6,
+      59.2,
+      365.1
+     ],
+     "label": "Under $25,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      358.6,
+      324.9,
+      365.1
+     ],
+     "label": "Under $50,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      370.6,
+      59.2,
+      377.1
+     ],
+     "label": "$25,000 — $49,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      370.6,
+      324.9,
+      377.1
+     ],
+     "label": "$50,000 — $74,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      382.6,
+      59.2,
+      389.1
+     ],
+     "label": "$50,000 — $74,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      382.6,
+      324.9,
+      389.1
+     ],
+     "label": "$75,000 — $99,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      394.6,
+      59.2,
+      401.1
+     ],
+     "label": "Over $75,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      394.6,
+      324.9,
+      401.1
+     ],
+     "label": "Over $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      442.6,
+      59.2,
+      449.1
+     ],
+     "label": "Under $25,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      454.6,
+      59.2,
+      461.1
+     ],
+     "label": "$25,000 — $49,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      454.6,
+      324.9,
+      461.1
+     ],
+     "label": "Under $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      466.6,
+      59.2,
+      473.1
+     ],
+     "label": "$50,000 — $74,999",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      466.6,
+      324.9,
+      473.1
+     ],
+     "label": "Over $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      52.2,
+      478.6,
+      59.2,
+      485.1
+     ],
+     "label": "Over $75,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      514.6,
+      324.9,
+      521.1
+     ],
+     "label": "Under $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      526.6,
+      324.9,
+      533.1
+     ],
+     "label": "Over $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      562.6,
+      324.9,
+      569.1
+     ],
+     "label": "Under $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      317.9,
+      574.6,
+      324.9,
+      581.1
+     ],
+     "label": "Over $100,000",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ]
+  },
+  "strayNoPlace": {
+   "8": [
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      94.2,
+      166.6,
+      101.2,
+      173.1
+     ],
+     "label": "Often"
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      187,
+      166.6,
+      194,
+      173.1
+     ],
+     "label": "Occasional"
+    },
+    {
+     "page": 8,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      298.9,
+      166.6,
+      305.9,
+      173.1
+     ],
+     "label": "Seldom"
+    }
+   ]
+  },
+  "placeNoField": {
+   "2": [
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      317.8,
+      373.4,
+      367.8,
+      388.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      33.7,
+      385.4,
+      83.7,
+      400.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      336.7,
+      385.4,
+      386.7,
+      400.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 2,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      319.5,
+      155.4,
+      334.5,
+      170.9
+     ],
+     "why": "run of underscores"
+    },
+    {
+     "page": 2,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      275.5,
+      167.4,
+      290.5,
+      182.9
+     ],
+     "why": "run of underscores"
+    }
+   ],
+   "3": [
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      195.9,
+      290.9,
+      245.9,
+      306.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      44.6,
+      368.9,
+      94.6,
+      384.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 3,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      92.9,
+      111.9,
+      107.9,
+      127.4
+     ],
+     "why": "run of underscores"
+    }
+   ],
+   "4": [
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      33.7,
+      187.4,
+      197.2,
+      202.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      224.2,
+      187.4,
+      458.2,
+      202.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      486,
+      187.4,
+      578.2,
+      202.9
+     ],
+     "why": "drawn rule"
+    }
+   ],
+   "5": [
+    {
+     "page": 5,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      111.7,
+      152.1,
+      451.5,
+      167.6
+     ],
+     "why": "drawn rule"
+    }
+   ],
+   "7": [
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      33.7,
+      185.9,
+      149.2,
+      201.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      177,
+      185.9,
+      292.5,
+      201.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      319.5,
+      185.9,
+      435,
+      201.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      462.7,
+      185.9,
+      578.2,
+      201.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      177,
+      226.4,
+      292.5,
+      241.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      319.5,
+      226.4,
+      435,
+      241.9
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      462.7,
+      226.4,
+      578.2,
+      241.9
+     ],
+     "why": "drawn rule"
+    }
+   ],
+   "9": [
+    {
+     "page": 9,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      381,
+      332.4,
+      395.9,
+      347.9
+     ],
+     "why": "run of underscores"
+    }
+   ],
+   "11": [
+    {
+     "page": 11,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      277.3,
+      290.4,
+      292.2,
+      305.9
+     ],
+     "why": "run of underscores"
+    }
+   ],
+   "12": [
+    {
+     "page": 12,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      318,
+      136.4,
+      368,
+      151.9
+     ],
+     "why": "drawn rule"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 8,
+    "candidates": 14,
+    "fillCandidates": 13,
+    "fillWithField": 8,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 5,
+    "overlaps": 0,
+    "marked": 3
+   },
+   "3": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 4,
+    "fillCandidates": 3,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 3,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "text",
+    "fields": 3,
+    "candidates": 6,
+    "fillCandidates": 6,
+    "fillWithField": 3,
+    "strayOverText": 3,
+    "strayNoPlace": 0,
+    "placeNoField": 3,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 6,
+    "candidates": 7,
+    "fillCandidates": 7,
+    "fillWithField": 6,
+    "strayOverText": 2,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "text",
+    "fields": 19,
+    "candidates": 22,
+    "fillCandidates": 18,
+    "fillWithField": 18,
+    "strayOverText": 7,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 2
+   },
+   "7": {
+    "kind": "text",
+    "fields": 27,
+    "candidates": 35,
+    "fillCandidates": 34,
+    "fillWithField": 27,
+    "strayOverText": 16,
+    "strayNoPlace": 0,
+    "placeNoField": 7,
+    "overlaps": 0,
+    "marked": 2
+   },
+   "8": {
+    "kind": "text",
+    "fields": 34,
+    "candidates": 31,
+    "fillCandidates": 31,
+    "fillWithField": 31,
+    "strayOverText": 34,
+    "strayNoPlace": 3,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "9": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "10": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "11": {
+    "kind": "text",
+    "fields": 12,
+    "candidates": 13,
+    "fillCandidates": 13,
+    "fillWithField": 12,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 6
+   },
+   "12": {
+    "kind": "text",
+    "fields": 14,
+    "candidates": 15,
+    "fillCandidates": 15,
+    "fillWithField": 14,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 6
+   },
+   "13": {
+    "kind": "text",
+    "fields": 9,
+    "candidates": 9,
+    "fillCandidates": 9,
+    "fillWithField": 9,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 5
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxelhun80sbxy",
+   "page": 2,
+   "kind": "text",
+   "x0": 264.7,
+   "top": 136.4,
+   "x1": 316.7,
+   "bottom": 151.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "Amount"
+  },
+  {
+   "id": "fd-mxelhun8sf44s",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 276.7,
+   "x1": 548.5,
+   "bottom": 292.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "1. Subscriber’s Printed Name"
+  },
+  {
+   "id": "fd-mxelhun884io0",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 294.2,
+   "x1": 548.5,
+   "bottom": 305.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "title",
+   "label": "Title"
+  },
+  {
+   "id": "fd-mxelhun8ux749",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 315.7,
+   "x1": 548.5,
+   "bottom": 331.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "address",
+   "label": "3. Subscriber’s Address"
+  },
+  {
+   "id": "fd-mxelhun8lfi8m",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 333.2,
+   "x1": 548.5,
+   "bottom": 344.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "City, state and ZIP"
+  },
+  {
+   "id": "fd-mxelhun8e6326",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 346.7,
+   "x1": 548.5,
+   "bottom": 358.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "phone",
+   "label": "Phone"
+  },
+  {
+   "id": "fd-mxelhun8cn2wc",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 360.2,
+   "x1": 548.5,
+   "bottom": 371.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "email",
+   "label": "Email"
+  },
+  {
+   "id": "fd-mxelhun8vmixe",
+   "page": 2,
+   "kind": "text",
+   "x0": 34.9,
+   "top": 420.4,
+   "x1": 132.4,
+   "bottom": 433.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "purchasing in the following box"
+  },
+  {
+   "id": "fd-mxelhun8mnl6f",
+   "page": 4,
+   "kind": "checkbox",
+   "x0": 77.7,
+   "top": 685.7,
+   "x1": 84.7,
+   "bottom": 692.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Individual"
+  },
+  {
+   "id": "fd-mxelhun8t0ny5",
+   "page": 4,
+   "kind": "checkbox",
+   "x0": 77.7,
+   "top": 709.7,
+   "x1": 84.7,
+   "bottom": 716.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Joint Tenants with Right of Survivorship (Both signatures mu"
+  },
+  {
+   "id": "fd-mxelhun8fnwni",
+   "page": 4,
+   "kind": "checkbox",
+   "x0": 77.7,
+   "top": 733.7,
+   "x1": 84.7,
+   "bottom": 740.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Corporation, Limited Liability Company or Partnership (Corpo"
+  },
+  {
+   "id": "fd-mxelhun87xtd0",
+   "page": 5,
+   "kind": "checkbox",
+   "x0": 77.7,
+   "top": 43.6,
+   "x1": 84.7,
+   "bottom": 50,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Trust"
+  },
+  {
+   "id": "fd-mxelhun87exwq",
+   "page": 5,
+   "kind": "text",
+   "x0": 212,
+   "top": 62.1,
+   "x1": 452.5,
+   "bottom": 77.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "Trustee’s Name"
+  },
+  {
+   "id": "fd-mxelhun8f8nlc",
+   "page": 5,
+   "kind": "text",
+   "x0": 212,
+   "top": 87.6,
+   "x1": 452.5,
+   "bottom": 103.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Trust Date"
+  },
+  {
+   "id": "fd-mxelhun8y6bct",
+   "page": 5,
+   "kind": "checkbox",
+   "x0": 77.7,
+   "top": 118.6,
+   "x1": 84.7,
+   "bottom": 125.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Other: Provide detailed information in the space immediately"
+  },
+  {
+   "id": "fd-mxelhun8drpf4",
+   "page": 5,
+   "kind": "text",
+   "x0": 110.7,
+   "top": 127.3,
+   "x1": 452.5,
+   "bottom": 140.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8pqc8g",
+   "page": 5,
+   "kind": "text",
+   "x0": 110.7,
+   "top": 142.6,
+   "x1": 452.5,
+   "bottom": 154.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun82eb0w",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 65.4,
+   "top": 76.6,
+   "x1": 72.4,
+   "bottom": 83,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Check box if you are a U.S. citizen residing outside of the"
+  },
+  {
+   "id": "fd-mxelhun8ceewh",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 65.4,
+   "top": 95.3,
+   "x1": 72.4,
+   "bottom": 101.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Check this box if you are subject to backup withholding"
+  },
+  {
+   "id": "fd-mxelhun8k7ung",
+   "page": 6,
+   "kind": "text",
+   "x0": 219.5,
+   "top": 113.9,
+   "x1": 469,
+   "bottom": 129.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "taxId",
+   "label": "Taxpayer ID"
+  },
+  {
+   "id": "fd-mxelhun89y4c9",
+   "page": 6,
+   "kind": "text",
+   "x0": 219.5,
+   "top": 131.4,
+   "x1": 469,
+   "bottom": 142.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "taxId",
+   "label": "Joint Subscriber’s Social Security No."
+  },
+  {
+   "id": "fd-mxelhun8ibadd",
+   "page": 6,
+   "kind": "text",
+   "x0": 219.5,
+   "top": 144.9,
+   "x1": 469,
+   "bottom": 156.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "taxId",
+   "label": "Taxpayer ID"
+  },
+  {
+   "id": "fd-mxelhun8dyl9o",
+   "page": 6,
+   "kind": "text",
+   "x0": 123.5,
+   "top": 196.4,
+   "x1": 414.2,
+   "bottom": 211.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "Address"
+  },
+  {
+   "id": "fd-mxelhun86kzol",
+   "page": 6,
+   "kind": "text",
+   "x0": 123.5,
+   "top": 213.9,
+   "x1": 414.2,
+   "bottom": 225.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This blank has no label; it was read as a second address line.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "Address line 2"
+  },
+  {
+   "id": "fd-mxelhun86uhlw",
+   "page": 6,
+   "kind": "text",
+   "x0": 262.2,
+   "top": 253.4,
+   "x1": 511,
+   "bottom": 268.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "State of Principal Residence"
+  },
+  {
+   "id": "fd-mxelhun8x7a3c",
+   "page": 6,
+   "kind": "text",
+   "x0": 262.2,
+   "top": 270.9,
+   "x1": 511,
+   "bottom": 282.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "State where driver’s license is issued"
+  },
+  {
+   "id": "fd-mxelhun8pb8q9",
+   "page": 6,
+   "kind": "text",
+   "x0": 262.2,
+   "top": 284.4,
+   "x1": 511,
+   "bottom": 295.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "State where resident income taxes are filed"
+  },
+  {
+   "id": "fd-mxelhun8ty6ya",
+   "page": 6,
+   "kind": "text",
+   "x0": 76.2,
+   "top": 308,
+   "x1": 240.2,
+   "bottom": 321.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "a"
+  },
+  {
+   "id": "fd-mxelhun8ek16z",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 60,
+   "top": 398.4,
+   "x1": 67,
+   "bottom": 404.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "I (We) have annual income from whatever source of at least $"
+  },
+  {
+   "id": "fd-mxelhun85kgw7",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 60,
+   "top": 429.1,
+   "x1": 67,
+   "bottom": 435.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "I (We) have a net worth of at least $150,000, exclusive of h"
+  },
+  {
+   "id": "fd-mxelhun8uo2ap",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 60,
+   "top": 447.9,
+   "x1": 67,
+   "bottom": 454.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "I (We) reside in Iowa and I (We) have a net worth of $60,000"
+  },
+  {
+   "id": "fd-mxelhun8edcn5",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 60,
+   "top": 478.6,
+   "x1": 67,
+   "bottom": 485.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "I (We) reside in Kansas and I (We) have a net worth of $60,0"
+  },
+  {
+   "id": "fd-mxelhun8vwxfn",
+   "page": 6,
+   "kind": "checkbox",
+   "x0": 60,
+   "top": 509.4,
+   "x1": 67,
+   "bottom": 515.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "I (We) reside in Nebraska and I (We) have a new worth of $65"
+  },
+  {
+   "id": "fd-mxelhun8bfbo5",
+   "page": 6,
+   "kind": "text",
+   "x0": 198.3,
+   "top": 574.5,
+   "x1": 300.2,
+   "bottom": 590,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Name and Address of Employer"
+  },
+  {
+   "id": "fd-mxelhun8n0xlu",
+   "page": 6,
+   "kind": "text",
+   "x0": 65,
+   "top": 592,
+   "x1": 491.5,
+   "bottom": 604.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8sglel",
+   "page": 6,
+   "kind": "text",
+   "x0": 200.7,
+   "top": 614.2,
+   "x1": 491.5,
+   "bottom": 629.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Nature of Employer’s Business"
+  },
+  {
+   "id": "fd-mxelhun8gc90k",
+   "page": 7,
+   "kind": "text",
+   "x0": 188.7,
+   "top": 83.1,
+   "x1": 488.5,
+   "bottom": 98.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Dates of Employment"
+  },
+  {
+   "id": "fd-mxelhun8ygxl9",
+   "page": 7,
+   "kind": "text",
+   "x0": 70.2,
+   "top": 122.8,
+   "x1": 488.5,
+   "bottom": 136.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "title",
+   "label": "D. Current Position or Title and Responsibilities"
+  },
+  {
+   "id": "fd-mxelhun8ufsdh",
+   "page": 7,
+   "kind": "text",
+   "x0": 122,
+   "top": 146.1,
+   "x1": 488.5,
+   "bottom": 161.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Age"
+  },
+  {
+   "id": "fd-mxelhun8avo6c",
+   "page": 7,
+   "kind": "text",
+   "x0": 461.7,
+   "top": 201,
+   "x1": 579.2,
+   "bottom": 214.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "other",
+   "label": "DEGREE(S"
+  },
+  {
+   "id": "fd-mxelhun83ieb2",
+   "page": 7,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 203.4,
+   "x1": 150.2,
+   "bottom": 214.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8eyqfu",
+   "page": 7,
+   "kind": "text",
+   "x0": 176,
+   "top": 203.4,
+   "x1": 293.5,
+   "bottom": 214.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8w9p0x",
+   "page": 7,
+   "kind": "text",
+   "x0": 318.5,
+   "top": 203.4,
+   "x1": 436,
+   "bottom": 214.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8st2t0",
+   "page": 7,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 216.9,
+   "x1": 150.2,
+   "bottom": 228.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8z4m98",
+   "page": 7,
+   "kind": "text",
+   "x0": 176,
+   "top": 216.9,
+   "x1": 293.5,
+   "bottom": 228.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8szg0u",
+   "page": 7,
+   "kind": "text",
+   "x0": 318.5,
+   "top": 216.9,
+   "x1": 436,
+   "bottom": 228.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8ps8u3",
+   "page": 7,
+   "kind": "text",
+   "x0": 461.7,
+   "top": 216.9,
+   "x1": 579.2,
+   "bottom": 228.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8rboi9",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 281.3,
+   "x1": 117.6,
+   "bottom": 287.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8asu3l",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 281.3,
+   "x1": 199.2,
+   "bottom": 287.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8pywqy",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 317.3,
+   "x1": 117.6,
+   "bottom": 323.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun82xb8i",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 317.3,
+   "x1": 199.2,
+   "bottom": 323.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8pv4ar",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 365.4,
+   "x1": 117.6,
+   "bottom": 371.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8i8929",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 365.4,
+   "x1": 199.2,
+   "bottom": 371.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun875vxx",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 413.4,
+   "x1": 117.6,
+   "bottom": 419.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8syuhr",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 413.4,
+   "x1": 199.2,
+   "bottom": 419.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8bxgdx",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 461.4,
+   "x1": 117.6,
+   "bottom": 467.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8ks4jg",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 461.4,
+   "x1": 199.2,
+   "bottom": 467.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8czai0",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 515.4,
+   "x1": 117.6,
+   "bottom": 521.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun89zci6",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 515.4,
+   "x1": 199.2,
+   "bottom": 521.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8rqrgh",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 563.4,
+   "x1": 117.6,
+   "bottom": 569.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8w4zzc",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 563.4,
+   "x1": 199.2,
+   "bottom": 569.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8cwc0a",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 611.4,
+   "x1": 117.6,
+   "bottom": 617.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8l3sbl",
+   "page": 7,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 611.4,
+   "x1": 199.2,
+   "bottom": 617.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8zfux3",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 94.6,
+   "x1": 117.6,
+   "bottom": 101,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun8f4aiw",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 94.6,
+   "x1": 199.2,
+   "bottom": 101,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8yc14f",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 110.6,
+   "top": 130.6,
+   "x1": 117.6,
+   "bottom": 137.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxelhun82rvp9",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 192.2,
+   "top": 130.6,
+   "x1": 199.2,
+   "bottom": 137.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxelhun8itu3m",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 94.2,
+   "top": 166.6,
+   "x1": 101.2,
+   "bottom": 173.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Often"
+  },
+  {
+   "id": "fd-mxelhun85x800",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 187,
+   "top": 166.6,
+   "x1": 194,
+   "bottom": 173.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Occasional"
+  },
+  {
+   "id": "fd-mxelhun8ak45e",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 298.9,
+   "top": 166.6,
+   "x1": 305.9,
+   "bottom": 173.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Seldom"
+  },
+  {
+   "id": "fd-mxelhun8udlka",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 250.6,
+   "x1": 59.2,
+   "bottom": 257.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $50,000"
+  },
+  {
+   "id": "fd-mxelhun8x7zpm",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 262.6,
+   "x1": 59.2,
+   "bottom": 269.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$50,000 — $250,000"
+  },
+  {
+   "id": "fd-mxelhun8cdrsl",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 262.6,
+   "x1": 324.9,
+   "bottom": 269.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $50,000"
+  },
+  {
+   "id": "fd-mxelhun8favzj",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 274.6,
+   "x1": 59.2,
+   "bottom": 281.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$250,000 — $500,000"
+  },
+  {
+   "id": "fd-mxelhun8434t3",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 274.6,
+   "x1": 324.9,
+   "bottom": 281.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$50,000 — $74,999"
+  },
+  {
+   "id": "fd-mxelhun876hxo",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 286.6,
+   "x1": 59.2,
+   "bottom": 293.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$500,000 — $1,000,000"
+  },
+  {
+   "id": "fd-mxelhun87zfx2",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 286.6,
+   "x1": 324.9,
+   "bottom": 293.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$75,000 — $99,999"
+  },
+  {
+   "id": "fd-mxelhun8ylekx",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 298.6,
+   "x1": 59.2,
+   "bottom": 305.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $1,000,000"
+  },
+  {
+   "id": "fd-mxelhun85pbi9",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 298.6,
+   "x1": 324.9,
+   "bottom": 305.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $100,000"
+  },
+  {
+   "id": "fd-mxelhun8m7sgm",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 358.6,
+   "x1": 59.2,
+   "bottom": 365.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $25,000"
+  },
+  {
+   "id": "fd-mxelhun87x67v",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 358.6,
+   "x1": 324.9,
+   "bottom": 365.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $50,000"
+  },
+  {
+   "id": "fd-mxelhun8cwae1",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 370.6,
+   "x1": 59.2,
+   "bottom": 377.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$25,000 — $49,999"
+  },
+  {
+   "id": "fd-mxelhun8cq76v",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 370.6,
+   "x1": 324.9,
+   "bottom": 377.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$50,000 — $74,999"
+  },
+  {
+   "id": "fd-mxelhun8w62ha",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 382.6,
+   "x1": 59.2,
+   "bottom": 389.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$50,000 — $74,999"
+  },
+  {
+   "id": "fd-mxelhun80uyb2",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 382.6,
+   "x1": 324.9,
+   "bottom": 389.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$75,000 — $99,999"
+  },
+  {
+   "id": "fd-mxelhun8kvac4",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 394.6,
+   "x1": 59.2,
+   "bottom": 401.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $75,000"
+  },
+  {
+   "id": "fd-mxelhun8of6su",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 394.6,
+   "x1": 324.9,
+   "bottom": 401.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $100,000"
+  },
+  {
+   "id": "fd-mxelhun8wel2b",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 442.6,
+   "x1": 59.2,
+   "bottom": 449.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $25,000"
+  },
+  {
+   "id": "fd-mxelhun8t3klk",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 454.6,
+   "x1": 59.2,
+   "bottom": 461.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$25,000 — $49,999"
+  },
+  {
+   "id": "fd-mxelhun8eat1b",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 454.6,
+   "x1": 324.9,
+   "bottom": 461.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $100,000"
+  },
+  {
+   "id": "fd-mxelhun83wnqr",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 466.6,
+   "x1": 59.2,
+   "bottom": 473.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "$50,000 — $74,999"
+  },
+  {
+   "id": "fd-mxelhun8pbwfk",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 466.6,
+   "x1": 324.9,
+   "bottom": 473.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $100,000"
+  },
+  {
+   "id": "fd-mxelhun80f744",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 52.2,
+   "top": 478.6,
+   "x1": 59.2,
+   "bottom": 485.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $75,000"
+  },
+  {
+   "id": "fd-mxelhun876ed9",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 514.6,
+   "x1": 324.9,
+   "bottom": 521.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $100,000"
+  },
+  {
+   "id": "fd-mxelhun8qgxmb",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 526.6,
+   "x1": 324.9,
+   "bottom": 533.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $100,000"
+  },
+  {
+   "id": "fd-mxelhun8atdci",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 562.6,
+   "x1": 324.9,
+   "bottom": 569.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Under $100,000"
+  },
+  {
+   "id": "fd-mxelhun8877a3",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 317.9,
+   "top": 574.6,
+   "x1": 324.9,
+   "bottom": 581.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Over $100,000"
+  },
+  {
+   "id": "fd-mxelhun8qak8t",
+   "page": 11,
+   "kind": "date",
+   "x0": 56.5,
+   "top": 98.9,
+   "x1": 157.4,
+   "bottom": 114.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "date",
+   "label": "Co-investor date"
+  },
+  {
+   "id": "fd-mxelhun8hhedx",
+   "page": 11,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 139.3,
+   "x1": 292.7,
+   "bottom": 152.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "investorName",
+   "label": "Name of Individual Subscriber"
+  },
+  {
+   "id": "fd-mxelhun8scs87",
+   "page": 11,
+   "kind": "text",
+   "x0": 319.2,
+   "top": 139.3,
+   "x1": 579.2,
+   "bottom": 152.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxelhun86rex5",
+   "page": 11,
+   "kind": "signature",
+   "x0": 32.7,
+   "top": 164.8,
+   "x1": 292.7,
+   "bottom": 178.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature of Individual"
+  },
+  {
+   "id": "fd-mxelhun8ugpxk",
+   "page": 11,
+   "kind": "text",
+   "x0": 319.2,
+   "top": 164.8,
+   "x1": 579.2,
+   "bottom": 178.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "Name and title"
+  },
+  {
+   "id": "fd-mxelhun8fnluk",
+   "page": 11,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 190.3,
+   "x1": 292.7,
+   "bottom": 203.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "investorName",
+   "label": "Name of Joint Individual Subscriber"
+  },
+  {
+   "id": "fd-mxelhun8bodki",
+   "page": 11,
+   "kind": "signature",
+   "x0": 319.2,
+   "top": 190.3,
+   "x1": 579.2,
+   "bottom": 203.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun824age",
+   "page": 11,
+   "kind": "signature",
+   "x0": 32.7,
+   "top": 215.8,
+   "x1": 292.7,
+   "bottom": 229.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature of Joint Individual Subscriber"
+  },
+  {
+   "id": "fd-mxelhun8zkmh8",
+   "page": 11,
+   "kind": "text",
+   "x0": 76.1,
+   "top": 289.4,
+   "x1": 128,
+   "bottom": 304.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "other",
+   "label": "Dated this"
+  },
+  {
+   "id": "fd-mxelhun8k46ho",
+   "page": 11,
+   "kind": "text",
+   "x0": 156.3,
+   "top": 289.4,
+   "x1": 257.2,
+   "bottom": 304.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "other",
+   "label": "day of"
+  },
+  {
+   "id": "fd-mxelhun830y76",
+   "page": 11,
+   "kind": "signature",
+   "x0": 49.7,
+   "top": 329.8,
+   "x1": 151.6,
+   "bottom": 346.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun8vto17",
+   "page": 11,
+   "kind": "text",
+   "x0": 48,
+   "top": 349.4,
+   "x1": 150,
+   "bottom": 364.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "title",
+   "label": "Title"
+  },
+  {
+   "id": "fd-mxelhun8hc5cz",
+   "page": 12,
+   "kind": "text",
+   "x0": 167.1,
+   "top": 88.4,
+   "x1": 218.1,
+   "bottom": 103.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Date of Subscription Agreement"
+  },
+  {
+   "id": "fd-mxelhun8w1wr7",
+   "page": 12,
+   "kind": "text",
+   "x0": 264.4,
+   "top": 118.4,
+   "x1": 315.4,
+   "bottom": 133.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "Amount"
+  },
+  {
+   "id": "fd-mxelhun8fuj81",
+   "page": 12,
+   "kind": "text",
+   "x0": 195.1,
+   "top": 136.4,
+   "x1": 247.1,
+   "bottom": 151.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Minimum Investment of"
+  },
+  {
+   "id": "fd-mxelhun81lve9",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 154.4,
+   "x1": 94.7,
+   "bottom": 169.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "other",
+   "label": "Number of Units subscribed"
+  },
+  {
+   "id": "fd-mxelhun8zcvh2",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 172.4,
+   "x1": 92.2,
+   "bottom": 187.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Commitment amount"
+  },
+  {
+   "id": "fd-mxelhun8knqgl",
+   "page": 12,
+   "kind": "text",
+   "x0": 42.4,
+   "top": 189.9,
+   "x1": 81.8,
+   "bottom": 199.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8sv2f5",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 201.9,
+   "x1": 92.2,
+   "bottom": 211.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8yxds8",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 554.8,
+   "x1": 289.7,
+   "bottom": 568.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "OBLIGOR/DEBTOR"
+  },
+  {
+   "id": "fd-mxelhun8jkavq",
+   "page": 12,
+   "kind": "text",
+   "x0": 347,
+   "top": 554.8,
+   "x1": 579.2,
+   "bottom": 568.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "JOINT OBLIGOR/DEBTOR"
+  },
+  {
+   "id": "fd-mxelhun8ap991",
+   "page": 12,
+   "kind": "signature",
+   "x0": 80.7,
+   "top": 580.4,
+   "x1": 289.7,
+   "bottom": 605.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun83ghf4",
+   "page": 12,
+   "kind": "signature",
+   "x0": 370.2,
+   "top": 580.4,
+   "x1": 579.2,
+   "bottom": 605.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun8cmmsj",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 617.9,
+   "x1": 289.7,
+   "bottom": 631.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This label sits above its line, which can also belong to the line before.",
+   "confidence": "low",
+   "fine": "title",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun849jtc",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 643.4,
+   "x1": 289.7,
+   "bottom": 656.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxelhun8pkp2l",
+   "page": 12,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 661.5,
+   "x1": 289.7,
+   "bottom": 677,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "address",
+   "label": "Address of Obligor"
+  },
+  {
+   "id": "fd-mxelhun855u65",
+   "page": 13,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 284.8,
+   "x1": 291.2,
+   "bottom": 298.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "investorName",
+   "label": "Name of Individual Member"
+  },
+  {
+   "id": "fd-mxelhun8fyh45",
+   "page": 13,
+   "kind": "text",
+   "x0": 320.7,
+   "top": 284.8,
+   "x1": 579.2,
+   "bottom": 298.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxelhun8dp6jz",
+   "page": 13,
+   "kind": "signature",
+   "x0": 32.7,
+   "top": 310.3,
+   "x1": 291.2,
+   "bottom": 323.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature of Individual"
+  },
+  {
+   "id": "fd-mxelhun8mup69",
+   "page": 13,
+   "kind": "text",
+   "x0": 320.7,
+   "top": 310.3,
+   "x1": 579.2,
+   "bottom": 323.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "investorName",
+   "label": "Name and title"
+  },
+  {
+   "id": "fd-mxelhun8l9xsj",
+   "page": 13,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 335.8,
+   "x1": 291.2,
+   "bottom": 349.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "investorName",
+   "label": "Name of Joint Individual Member"
+  },
+  {
+   "id": "fd-mxelhun8ib0nm",
+   "page": 13,
+   "kind": "signature",
+   "x0": 320.7,
+   "top": 335.8,
+   "x1": 579.2,
+   "bottom": 349.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "entity",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun84wb0j",
+   "page": 13,
+   "kind": "signature",
+   "x0": 32.7,
+   "top": 361.3,
+   "x1": 291.2,
+   "bottom": 374.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature of Joint Individual Member"
+  },
+  {
+   "id": "fd-mxelhun8opwyh",
+   "page": 13,
+   "kind": "signature",
+   "x0": 48.2,
+   "top": 445.3,
+   "x1": 149.1,
+   "bottom": 462.4,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxelhun8uf9f8",
+   "page": 13,
+   "kind": "text",
+   "x0": 46.5,
+   "top": 465,
+   "x1": 147.5,
+   "bottom": 480.4,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "title",
+   "label": "Title"
+  }
+ ],
+ "pictures": []
+}

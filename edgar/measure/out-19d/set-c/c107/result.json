@@ -1,0 +1,3422 @@
+{
+ "id": "c107",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c107/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19d",
+ "when": "2026-12-08T11:01:23.105Z",
+ "row": {
+  "id": "c107",
+  "pages": 22,
+  "textPages": 10,
+  "picturePages": 12,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 14.8,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 93,
+  "marked": 92,
+  "allMarked": 98.9,
+  "fillCandidates": 145,
+  "fillWithField": 83,
+  "coverage": 57.2,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 62,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 0,
+  "consoleErrors": 0,
+  "sponsorWork": 154,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 92,
+   "overlapsOnly": 0,
+   "add": 62,
+   "addSignature": 0,
+   "total": 154,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 92,
+   "someone else": 1
+  },
+  "summary": "22 pages read. 2 tick boxes, 91 blanks and 0 signature lines got a field, each on a place the agreement prints. Pages 2, 5, 8, 11, 14 and 17 had no text, so the portal read them from the picture of each page. Check the fields on those pages. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found,",
+  "totalSeconds": 17.4,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 14114,
+  "readingMs": 14795,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "22 pages read. 2 tick boxes, 91 blanks and 0 signature lines got a field, each on a place the agreement prints. Pages 2, 5, 8, 11, 14 and 17 had no text, so the portal read them from the picture of each page. Check the fields on those pages. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "22 pages read. 2 tick boxes, 91 blanks and 0 signature lines got a field, each on a place the agreement prints. Pages 2, 5, 8, 11, 14 and 17 had no text, so the portal read them from the picture of each page. Check the fields on those pages. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "22 pages read. 2 tick boxes, 91 blanks and 0 signature lines got a field, each on a place the agreement prints. Pages 2, 5, 8, 11, 14 and 17 had no text, so the portal read them from the picture of each page. Check the fields on those pages. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 22,
+   "scanned": [],
+   "failed": [],
+   "places": 94,
+   "left": [],
+   "boxes": 2,
+   "blanks": 91,
+   "signatures": 0,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [
+    2,
+    5,
+    8,
+    11,
+    14,
+    17
+   ],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 5,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   },
+   "sigNoLine": []
+  },
+  "signers": [
+   {
+    "id": "sg-mxel9hbitoboj",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxel9hbib5rck",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxel9hbinoku7",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 28,
+  "editorPages": 22,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 8,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.099,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "mixed",
+   "words": 302,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.049,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.081,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "mixed",
+   "words": 214,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.02,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.194,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "mixed",
+   "words": 653,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.248,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 10,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 11,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.321,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 12,
+   "kind": "mixed",
+   "words": 473,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.06,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 13,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 14,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.378,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 15,
+   "kind": "mixed",
+   "words": 565,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.011,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 16,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 17,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.202,
+     "box": [
+      153,
+      36,
+      639.7,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 18,
+   "kind": "mixed",
+   "words": 655,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.081,
+     "box": [
+      153,
+      0,
+      639.7,
+      126
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 19,
+   "kind": "text",
+   "words": 476,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 20,
+   "kind": "text",
+   "words": 33,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 21,
+   "kind": "text",
+   "words": 124,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 22,
+   "kind": "text",
+   "words": 140,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 189,
+  "fill": 145,
+  "byKind": {
+   "tick": 50,
+   "box": 1,
+   "rule": 68,
+   "tick (not counted)": 6,
+   "tintbox (not counted)": 6,
+   "rule (not counted)": 32,
+   "tintbox": 26
+  },
+  "signatureCaptions": [],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "2": [
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      574.6,
+      78.5,
+      583.9,
+      88.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      262.1,
+      191.5,
+      269.3,
+      199.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      347.8,
+      191.5,
+      355,
+      199.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      225.4,
+      187.9,
+      233.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      482.4,
+      225.4,
+      489.6,
+      233.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      344.9,
+      226.8,
+      350.6,
+      232.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      265.7,
+      187.9,
+      273.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      343.4,
+      187.9,
+      351.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      355,
+      187.9,
+      362.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      365,
+      187.9,
+      373
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      366.5,
+      340.6,
+      373.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      376.6,
+      187.9,
+      383.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      377.3,
+      340.6,
+      384.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      386.6,
+      187.9,
+      394.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      388.1,
+      340.6,
+      396
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      397.4,
+      187.9,
+      405.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      409,
+      187.9,
+      416.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      432.7,
+      340.6,
+      440.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      440.6,
+      187.9,
+      448.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      444.2,
+      340.6,
+      451.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      450.7,
+      187.9,
+      458.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      462.2,
+      187.9,
+      470.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      473.8,
+      187.9,
+      481
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180.7,
+      484.6,
+      187.9,
+      492.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      334.1,
+      221.4,
+      476.6,
+      236.9
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      483.1,
+      221.4,
+      612,
+      236.9
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "3": [
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      223.9,
+      28.5,
+      401,
+      44
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      357.1,
+      47.9,
+      610.6,
+      63.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      423.4,
+      28.5,
+      499,
+      44
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      522,
+      28.5,
+      555.1,
+      44
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      575.3,
+      28.5,
+      609.1,
+      44
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "5": [
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      222.5,
+      249.1,
+      229.7,
+      256.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      276.5,
+      249.1,
+      284.4,
+      256.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      401,
+      249.1,
+      408.2,
+      256.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      222.5,
+      369.4,
+      229.7,
+      377.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      276.5,
+      369.4,
+      284.4,
+      377.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      401,
+      369.4,
+      408.2,
+      377.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      222.5,
+      493.2,
+      229.7,
+      500.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      276.5,
+      493.2,
+      284.4,
+      500.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      401,
+      493.2,
+      408.2,
+      500.4
+     ],
+     "why": "enclosed light rectangle"
+    }
+   ],
+   "6": [
+    {
+     "page": 6,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      227.5,
+      39.6,
+      391.7,
+      55.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 6,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      414,
+      39.6,
+      489.6,
+      55.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 6,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      512.6,
+      39.6,
+      550.8,
+      55.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 6,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      571,
+      39.6,
+      612,
+      55.1
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "8": [
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180,
+      169.2,
+      187.9,
+      177.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180,
+      204.5,
+      187.2,
+      212.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180,
+      226.1,
+      187.2,
+      234.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      259.2,
+      236.2,
+      265.7,
+      241.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185.8,
+      306,
+      193,
+      313.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185.8,
+      320.4,
+      193,
+      328.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      327.6,
+      330.5,
+      334.8,
+      338.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      213.1,
+      342.7,
+      220.3,
+      349.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      327.6,
+      342.7,
+      334.8,
+      349.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185.8,
+      373,
+      193,
+      380.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      213.1,
+      383,
+      220.3,
+      391
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      327.6,
+      383,
+      334.8,
+      391
+     ],
+     "why": "enclosed light rectangle"
+    }
+   ],
+   "9": [
+    {
+     "page": 9,
+     "kind": "tintbox",
+     "src": "pixel",
+     "box": [
+      409,
+      63.4,
+      603.4,
+      80.6
+     ],
+     "why": "light rectangle on a tinted ground"
+    }
+   ],
+   "18": [
+    {
+     "page": 18,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      180,
+      38.2,
+      187.2,
+      46.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 18,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      332.6,
+      38.2,
+      339.8,
+      46.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 18,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      481.7,
+      38.2,
+      488.9,
+      46.1
+     ],
+     "why": "enclosed light rectangle"
+    }
+   ],
+   "19": [
+    {
+     "page": 19,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      90,
+      474.6,
+      157.5,
+      490.1
+     ],
+     "why": "drawn rule"
+    }
+   ],
+   "21": [
+    {
+     "page": 21,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      331.5,
+      338.1,
+      460.5,
+      353.6
+     ],
+     "why": "drawn rule"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "picture",
+    "fields": 11,
+    "candidates": 45,
+    "fillCandidates": 35,
+    "fillWithField": 9,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 26,
+    "overlaps": 0,
+    "marked": 11
+   },
+   "3": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 5,
+    "fillCandidates": 5,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 5,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "picture",
+    "fields": 34,
+    "candidates": 44,
+    "fillCandidates": 40,
+    "fillWithField": 31,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 9,
+    "overlaps": 0,
+    "marked": 34
+   },
+   "6": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 4,
+    "fillCandidates": 4,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 4,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "picture",
+    "fields": 8,
+    "candidates": 22,
+    "fillCandidates": 19,
+    "fillWithField": 7,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 12,
+    "overlaps": 0,
+    "marked": 8
+   },
+   "9": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "10": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "11": {
+    "kind": "picture",
+    "fields": 21,
+    "candidates": 22,
+    "fillCandidates": 21,
+    "fillWithField": 21,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 21
+   },
+   "12": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "13": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "14": {
+    "kind": "picture",
+    "fields": 6,
+    "candidates": 7,
+    "fillCandidates": 3,
+    "fillWithField": 3,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 6
+   },
+   "15": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "16": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "17": {
+    "kind": "picture",
+    "fields": 12,
+    "candidates": 13,
+    "fillCandidates": 11,
+    "fillWithField": 11,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 12
+   },
+   "18": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 3,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 3,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "19": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 8,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "20": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "21": {
+    "kind": "text",
+    "fields": 1,
+    "candidates": 4,
+    "fillCandidates": 2,
+    "fillWithField": 1,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "22": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxel9r2qc3z2t",
+   "page": 2,
+   "kind": "text",
+   "x0": 261.7,
+   "top": 167.5,
+   "x1": 357.7,
+   "bottom": 181,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "Investment Amount $"
+  },
+  {
+   "id": "fd-mxel9r2qjih5s",
+   "page": 2,
+   "kind": "text",
+   "x0": 506.7,
+   "top": 344.2,
+   "x1": 612.2,
+   "bottom": 359.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Custodian N"
+  },
+  {
+   "id": "fd-mxel9r2qctqy2",
+   "page": 2,
+   "kind": "text",
+   "x0": 506,
+   "top": 361.7,
+   "x1": 612.2,
+   "bottom": 375.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Custodian Tax"
+  },
+  {
+   "id": "fd-mxel9r2q7wvmz",
+   "page": 2,
+   "kind": "text",
+   "x0": 505.2,
+   "top": 377.8,
+   "x1": 612.2,
+   "bottom": 391.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Client Account #"
+  },
+  {
+   "id": "fd-mxel9r2qc7e54",
+   "page": 2,
+   "kind": "text",
+   "x0": 467.2,
+   "top": 405.5,
+   "x1": 605.2,
+   "bottom": 432.5,
+   "owner": "someone else",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This place is for someone else to complete (a custodian, a broker, a representative or the like), and the portal has no signer for them. It is optional and nobody is asked to complete it: keep it for your records, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "Custodian: w Exempt Tn"
+  },
+  {
+   "id": "fd-mxel9r2qmmqbc",
+   "page": 2,
+   "kind": "text",
+   "x0": 214.2,
+   "top": 431,
+   "x1": 304.7,
+   "bottom": 438.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "oo"
+  },
+  {
+   "id": "fd-mxel9r2qjk146",
+   "page": 2,
+   "kind": "text",
+   "x0": 359,
+   "top": 443.2,
+   "x1": 446.4,
+   "bottom": 453.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "0 ne"
+  },
+  {
+   "id": "fd-mxel9r2q2i2np",
+   "page": 2,
+   "kind": "text",
+   "x0": 207.5,
+   "top": 479,
+   "x1": 304.7,
+   "bottom": 494.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "O othe"
+  },
+  {
+   "id": "fd-mxel9r2qyoc92",
+   "page": 2,
+   "kind": "text",
+   "x0": 217.2,
+   "top": 529.3,
+   "x1": 555.2,
+   "bottom": 544.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Entity N"
+  },
+  {
+   "id": "fd-mxel9r2qs8pug",
+   "page": 2,
+   "kind": "text",
+   "x0": 447.5,
+   "top": 549.2,
+   "x1": 555.2,
+   "bottom": 564.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Formation mm dd yyyy"
+  },
+  {
+   "id": "fd-mxel9r2q3xl6b",
+   "page": 2,
+   "kind": "text",
+   "x0": 224.1,
+   "top": 549.6,
+   "x1": 348.9,
+   "bottom": 565.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Tax 1D Number"
+  },
+  {
+   "id": "fd-mxel9r2qmpana",
+   "page": 5,
+   "kind": "text",
+   "x0": 252.5,
+   "top": 162.1,
+   "x1": 612.2,
+   "bottom": 177.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxel9r2q93wmj",
+   "page": 5,
+   "kind": "text",
+   "x0": 249.5,
+   "top": 183.8,
+   "x1": 392.4,
+   "bottom": 199.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "taxId",
+   "label": "Taxpayer ID"
+  },
+  {
+   "id": "fd-mxel9r2qph7b5",
+   "page": 5,
+   "kind": "text",
+   "x0": 480.5,
+   "top": 183.8,
+   "x1": 612.9,
+   "bottom": 199.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Birth mm dd fyyyy"
+  },
+  {
+   "id": "fd-mxel9r2qqkj1u",
+   "page": 5,
+   "kind": "text",
+   "x0": 257,
+   "top": 203.4,
+   "x1": 392.4,
+   "bottom": 218.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "Address"
+  },
+  {
+   "id": "fd-mxel9r2q91hj5",
+   "page": 5,
+   "kind": "text",
+   "x0": 413,
+   "top": 203.4,
+   "x1": 489.9,
+   "bottom": 218.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ity"
+  },
+  {
+   "id": "fd-mxel9r2qqszwx",
+   "page": 5,
+   "kind": "text",
+   "x0": 511.2,
+   "top": 203.4,
+   "x1": 551.4,
+   "bottom": 218.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "State"
+  },
+  {
+   "id": "fd-mxel9r2qj8sam",
+   "page": 5,
+   "kind": "text",
+   "x0": 569.7,
+   "top": 203.4,
+   "x1": 612.9,
+   "bottom": 218.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "te of Birth (mm/dd fyyyy"
+  },
+  {
+   "id": "fd-mxel9r2q2tbtp",
+   "page": 5,
+   "kind": "text",
+   "x0": 222.5,
+   "top": 222.9,
+   "x1": 392.4,
+   "bottom": 238.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Arlcire"
+  },
+  {
+   "id": "fd-mxel9r2qq5g7k",
+   "page": 5,
+   "kind": "text",
+   "x0": 445.9,
+   "top": 222.9,
+   "x1": 612.9,
+   "bottom": 238.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Number"
+  },
+  {
+   "id": "fd-mxel9r2qn1baq",
+   "page": 5,
+   "kind": "text",
+   "x0": 327.5,
+   "top": 242.4,
+   "x1": 392.4,
+   "bottom": 257.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "itizenship: OJ uS. Citizen [O Resident"
+  },
+  {
+   "id": "fd-mxel9r2qzzzvu",
+   "page": 5,
+   "kind": "text",
+   "x0": 543.5,
+   "top": 242.4,
+   "x1": 612.9,
+   "bottom": 257.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Form W-88EN is require"
+  },
+  {
+   "id": "fd-mxel9r2qtihvp",
+   "page": 5,
+   "kind": "text",
+   "x0": 251.7,
+   "top": 283,
+   "x1": 612.9,
+   "bottom": 298.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxel9r2q2c21v",
+   "page": 5,
+   "kind": "text",
+   "x0": 480.5,
+   "top": 304,
+   "x1": 612.9,
+   "bottom": 319.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Birth mm dd fyyyy"
+  },
+  {
+   "id": "fd-mxel9r2qdpp04",
+   "page": 5,
+   "kind": "text",
+   "x0": 249.5,
+   "top": 304.7,
+   "x1": 392.4,
+   "bottom": 320.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "rity Number"
+  },
+  {
+   "id": "fd-mxel9r2qbnyuf",
+   "page": 5,
+   "kind": "text",
+   "x0": 257,
+   "top": 324.3,
+   "x1": 392.4,
+   "bottom": 339.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Residential Street Addre"
+  },
+  {
+   "id": "fd-mxel9r2qimioc",
+   "page": 5,
+   "kind": "text",
+   "x0": 413,
+   "top": 324.3,
+   "x1": 489.9,
+   "bottom": 339.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ity"
+  },
+  {
+   "id": "fd-mxel9r2qh7n8d",
+   "page": 5,
+   "kind": "text",
+   "x0": 511.2,
+   "top": 324.3,
+   "x1": 551.4,
+   "bottom": 339.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Mate"
+  },
+  {
+   "id": "fd-mxel9r2qu45n4",
+   "page": 5,
+   "kind": "text",
+   "x0": 569.7,
+   "top": 324.3,
+   "x1": 612.2,
+   "bottom": 339.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "ste of Birth (mm/dd fyyyy) ity"
+  },
+  {
+   "id": "fd-mxel9r2qe1zjl",
+   "page": 5,
+   "kind": "text",
+   "x0": 222.5,
+   "top": 343,
+   "x1": 392.4,
+   "bottom": 358.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "email",
+   "label": "Email"
+  },
+  {
+   "id": "fd-mxel9r2qjgkhq",
+   "page": 5,
+   "kind": "text",
+   "x0": 445.9,
+   "top": 343,
+   "x1": 612.9,
+   "bottom": 358.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Number"
+  },
+  {
+   "id": "fd-mxel9r2q4n5na",
+   "page": 5,
+   "kind": "text",
+   "x0": 327.5,
+   "top": 363.3,
+   "x1": 392.4,
+   "bottom": 378.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "itizenship: 0 US. Citizen [OJ Resid"
+  },
+  {
+   "id": "fd-mxel9r2qswpqh",
+   "page": 5,
+   "kind": "text",
+   "x0": 543.5,
+   "top": 363.3,
+   "x1": 612.9,
+   "bottom": 378.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "FormW 88EN is required"
+  },
+  {
+   "id": "fd-mxel9r2qr4we5",
+   "page": 5,
+   "kind": "text",
+   "x0": 252.5,
+   "top": 406.1,
+   "x1": 612.2,
+   "bottom": 421.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxel9r2qahdtc",
+   "page": 5,
+   "kind": "text",
+   "x0": 480.5,
+   "top": 427.5,
+   "x1": 612.9,
+   "bottom": 443,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Birth mm dd fyyyy"
+  },
+  {
+   "id": "fd-mxel9r2qjqebf",
+   "page": 5,
+   "kind": "text",
+   "x0": 249.5,
+   "top": 427.9,
+   "x1": 392.4,
+   "bottom": 443.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "rity Number"
+  },
+  {
+   "id": "fd-mxel9r2qrwh4f",
+   "page": 5,
+   "kind": "text",
+   "x0": 257,
+   "top": 447.4,
+   "x1": 392.4,
+   "bottom": 463,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "Address"
+  },
+  {
+   "id": "fd-mxel9r2qck2cm",
+   "page": 5,
+   "kind": "text",
+   "x0": 413,
+   "top": 447.4,
+   "x1": 489.9,
+   "bottom": 463,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ity"
+  },
+  {
+   "id": "fd-mxel9r2q96qqh",
+   "page": 5,
+   "kind": "text",
+   "x0": 511.2,
+   "top": 447.4,
+   "x1": 551.4,
+   "bottom": 463,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "State"
+  },
+  {
+   "id": "fd-mxel9r2q9a5y9",
+   "page": 5,
+   "kind": "text",
+   "x0": 569.7,
+   "top": 447.4,
+   "x1": 612.2,
+   "bottom": 463,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "te of Birth (mm/dd fyyyy"
+  },
+  {
+   "id": "fd-mxel9r2qf13w1",
+   "page": 5,
+   "kind": "text",
+   "x0": 222.5,
+   "top": 466.6,
+   "x1": 392.4,
+   "bottom": 482.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Aclctre"
+  },
+  {
+   "id": "fd-mxel9r2q5a4gv",
+   "page": 5,
+   "kind": "text",
+   "x0": 445.9,
+   "top": 466.6,
+   "x1": 612.9,
+   "bottom": 482.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Number"
+  },
+  {
+   "id": "fd-mxel9r2q88dpt",
+   "page": 5,
+   "kind": "text",
+   "x0": 327.5,
+   "top": 486.5,
+   "x1": 392.4,
+   "bottom": 502,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "itizenship: J US. Citizen [0 Resident"
+  },
+  {
+   "id": "fd-mxel9r2q7q1vm",
+   "page": 5,
+   "kind": "text",
+   "x0": 543.5,
+   "top": 486.5,
+   "x1": 612.2,
+   "bottom": 502,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Form W-88EN is requir"
+  },
+  {
+   "id": "fd-mxel9r2q3aybc",
+   "page": 5,
+   "kind": "text",
+   "x0": 213.3,
+   "top": 560.4,
+   "x1": 393.2,
+   "bottom": 576,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "email",
+   "label": "Email Addr"
+  },
+  {
+   "id": "fd-mxel9r2qsa9w0",
+   "page": 8,
+   "kind": "text",
+   "x0": 180.5,
+   "top": 50.9,
+   "x1": 612.2,
+   "bottom": 66.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxel9r2q28itd",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 444,
+   "top": 331.9,
+   "x1": 450.7,
+   "bottom": 339.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Per"
+  },
+  {
+   "id": "fd-mxel9r2qmvbml",
+   "page": 8,
+   "kind": "text",
+   "x0": 470,
+   "top": 336.3,
+   "x1": 609.2,
+   "bottom": 351.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ther"
+  },
+  {
+   "id": "fd-mxel9r2q7gf8g",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 444,
+   "top": 343.9,
+   "x1": 450.7,
+   "bottom": 350.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "ther"
+  },
+  {
+   "id": "fd-mxel9r2qhb59t",
+   "page": 8,
+   "kind": "text",
+   "x0": 269.7,
+   "top": 354.4,
+   "x1": 438.9,
+   "bottom": 367.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "merits"
+  },
+  {
+   "id": "fd-mxel9r2qp52m2",
+   "page": 8,
+   "kind": "text",
+   "x0": 303.5,
+   "top": 394.5,
+   "x1": 438.9,
+   "bottom": 410,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Nameof Financial Institut"
+  },
+  {
+   "id": "fd-mxel9r2qfa41p",
+   "page": 8,
+   "kind": "text",
+   "x0": 504.4,
+   "top": 408.8,
+   "x1": 609.2,
+   "bottom": 424.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Account Number"
+  },
+  {
+   "id": "fd-mxel9r2q5heo5",
+   "page": 8,
+   "kind": "text",
+   "x0": 282.5,
+   "top": 412.3,
+   "x1": 439,
+   "bottom": 424.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ABA Routing Number"
+  },
+  {
+   "id": "fd-mxel9r2qq2p6o",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 175,
+   "x1": 493.4,
+   "bottom": 196.7,
+   "owner": "investor",
+   "signer": "the Compan for Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "w supplemented)"
+  },
+  {
+   "id": "fd-mxel9r2qk1myj",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 175,
+   "x1": 548.2,
+   "bottom": 196.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2ql3f7x",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 175,
+   "x1": 602.2,
+   "bottom": 196.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qmtoix",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 209.5,
+   "x1": 493.4,
+   "bottom": 232,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "d and appropriate only as a"
+  },
+  {
+   "id": "fd-mxel9r2q7tp9j",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 209.5,
+   "x1": 548.2,
+   "bottom": 232,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qu7af1",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 209.5,
+   "x1": 602.2,
+   "bottom": 232,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qkobxj",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 256.1,
+   "x1": 493.4,
+   "bottom": 278.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "(we) have due authority to execute"
+  },
+  {
+   "id": "fd-mxel9r2q352il",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 256.1,
+   "x1": 548.2,
+   "bottom": 278.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qwxj8n",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 256.1,
+   "x1": 602.2,
+   "bottom": 278.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qew6fb",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 306.4,
+   "x1": 493.4,
+   "bottom": 328.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2q58q6q",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 306.4,
+   "x1": 548.2,
+   "bottom": 328.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qs88q8",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 306.4,
+   "x1": 602.2,
+   "bottom": 328.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qba5na",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 362.7,
+   "x1": 493.4,
+   "bottom": 385.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "irements imposed by my (our"
+  },
+  {
+   "id": "fd-mxel9r2qn2e0m",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 362.7,
+   "x1": 548.2,
+   "bottom": 385.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qdam81",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 362.7,
+   "x1": 602.2,
+   "bottom": 385.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2quns6x",
+   "page": 11,
+   "kind": "text",
+   "x0": 456.7,
+   "top": 425.8,
+   "x1": 493.4,
+   "bottom": 448.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "rogram. “Liquid net wort"
+  },
+  {
+   "id": "fd-mxel9r2qnhe52",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 425.8,
+   "x1": 548.2,
+   "bottom": 448.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qc3yqj",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 425.8,
+   "x1": 602.2,
+   "bottom": 448.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qjlk1p",
+   "page": 11,
+   "kind": "text",
+   "x0": 457.5,
+   "top": 518.2,
+   "x1": 494.2,
+   "bottom": 540.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "n addition, | am (we are) a New its affiliates, and other no"
+  },
+  {
+   "id": "fd-mxel9r2qvjxgq",
+   "page": 11,
+   "kind": "text",
+   "x0": 511.5,
+   "top": 518.2,
+   "x1": 548.2,
+   "bottom": 540.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2qfh180",
+   "page": 11,
+   "kind": "text",
+   "x0": 565.5,
+   "top": 518.2,
+   "x1": 602.2,
+   "bottom": 540.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2q4hrwz",
+   "page": 14,
+   "kind": "text",
+   "x0": 189.7,
+   "top": 435.6,
+   "x1": 381.7,
+   "bottom": 458.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2q2pvd9",
+   "page": 14,
+   "kind": "text",
+   "x0": 405.7,
+   "top": 435.6,
+   "x1": 604.4,
+   "bottom": 458.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2rhvklv",
+   "page": 14,
+   "kind": "text",
+   "x0": 189.7,
+   "top": 479.1,
+   "x1": 381.7,
+   "bottom": 501.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2rezbkg",
+   "page": 14,
+   "kind": "text",
+   "x0": 405.7,
+   "top": 479.1,
+   "x1": 604.4,
+   "bottom": 501.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2r4mx93",
+   "page": 14,
+   "kind": "text",
+   "x0": 189.7,
+   "top": 522.7,
+   "x1": 381.7,
+   "bottom": 544.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2rcyz1h",
+   "page": 14,
+   "kind": "text",
+   "x0": 405.7,
+   "top": 522.7,
+   "x1": 604.4,
+   "bottom": 545.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2rgp9wq",
+   "page": 17,
+   "kind": "text",
+   "x0": 352.2,
+   "top": 129.8,
+   "x1": 612.2,
+   "bottom": 145.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Name of Participating Broker/Dealer or Financial Institt"
+  },
+  {
+   "id": "fd-mxel9r2r49kq5",
+   "page": 17,
+   "kind": "text",
+   "x0": 341,
+   "top": 149.3,
+   "x1": 612.2,
+   "bottom": 164.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "text",
+   "label": "Name of Participating Broker/Dealer or Financial Institt Nam"
+  },
+  {
+   "id": "fd-mxel9r2ry5wua",
+   "page": 17,
+   "kind": "text",
+   "x0": 267.5,
+   "top": 168.1,
+   "x1": 436.7,
+   "bottom": 183.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Rep/Advisor Number/Te"
+  },
+  {
+   "id": "fd-mxel9r2rjlnlv",
+   "page": 17,
+   "kind": "text",
+   "x0": 484.4,
+   "top": 168.1,
+   "x1": 612.9,
+   "bottom": 183.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Number"
+  },
+  {
+   "id": "fd-mxel9r2r2hgz9",
+   "page": 17,
+   "kind": "text",
+   "x0": 236.5,
+   "top": 187.2,
+   "x1": 402.2,
+   "bottom": 202.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Mailing Street Addr"
+  },
+  {
+   "id": "fd-mxel9r2rkwais",
+   "page": 17,
+   "kind": "text",
+   "x0": 422.7,
+   "top": 187.2,
+   "x1": 501.9,
+   "bottom": 202.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxel9r2r43gmq",
+   "page": 17,
+   "kind": "text",
+   "x0": 523.2,
+   "top": 187.2,
+   "x1": 558.9,
+   "bottom": 202.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ale"
+  },
+  {
+   "id": "fd-mxel9r2rbolle",
+   "page": 17,
+   "kind": "text",
+   "x0": 577.2,
+   "top": 187.2,
+   "x1": 612.9,
+   "bottom": 202.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "ale"
+  },
+  {
+   "id": "fd-mxel9r2r462vu",
+   "page": 17,
+   "kind": "text",
+   "x0": 223,
+   "top": 206.4,
+   "x1": 402.2,
+   "bottom": 221.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "address",
+   "label": "Fmail Address"
+  },
+  {
+   "id": "fd-mxel9r2rqe4ow",
+   "page": 17,
+   "kind": "text",
+   "x0": 455.7,
+   "top": 206.4,
+   "x1": 612.9,
+   "bottom": 221.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "phone",
+   "label": "Phone Num"
+  },
+  {
+   "id": "fd-mxel9r2rpxrlx",
+   "page": 17,
+   "kind": "text",
+   "x0": 189,
+   "top": 384.5,
+   "x1": 381,
+   "bottom": 407,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2r3s2lh",
+   "page": 17,
+   "kind": "text",
+   "x0": 404.9,
+   "top": 384.5,
+   "x1": 602.9,
+   "bottom": 407,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxel9r2rgf82q",
+   "page": 21,
+   "kind": "text",
+   "x0": 330.5,
+   "top": 384.4,
+   "x1": 461.4,
+   "bottom": 399.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  }
+ ],
+ "pictures": []
+}

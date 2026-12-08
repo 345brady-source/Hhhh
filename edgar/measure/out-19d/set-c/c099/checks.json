@@ -1,0 +1,613 @@
+{
+ "fields": 89,
+ "strayOverText": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    373.2,
+    297.9,
+    379.7,
+    303.9
+   ],
+   "label": "Series 3",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    458.6,
+    297.9,
+    465.1,
+    303.9
+   ],
+   "label": "Series 4",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    373.2,
+    319.5,
+    379.7,
+    325.5
+   ],
+   "label": "Series 5",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    384.8,
+    139.9,
+    390.9
+   ],
+   "label": "Individual Ownership/Sole Proprietor",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    338.8,
+    384.8,
+    345.3,
+    390.9
+   ],
+   "label": "Trust other than a Grantor or Revocable Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    395.6,
+    139.9,
+    401.6
+   ],
+   "label": "Joint Tenants with Right of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    338.8,
+    395.6,
+    345.3,
+    401.6
+   ],
+   "label": "Estate",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    418.3,
+    395.6,
+    424.8,
+    401.6
+   ],
+   "label": "UGMA/UTMA (Minor)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    406.4,
+    139.9,
+    412.4
+   ],
+   "label": "Tenants in",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    229.6,
+    406.4,
+    236.1,
+    412.4
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    338.8,
+    406.4,
+    345.3,
+    412.4
+   ],
+   "label": "Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    428.0,
+    139.9,
+    434.0
+   ],
+   "label": "Grantor or Other",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    228.0,
+    428.0,
+    234.5,
+    434.0
+   ],
+   "label": "C Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    338.8,
+    428.0,
+    345.3,
+    434.0
+   ],
+   "label": "Limited Liability Company (Enter the tax classification",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    449.5,
+    139.9,
+    455.6
+   ],
+   "label": "Other (specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    228.0,
+    449.5,
+    234.5,
+    455.6
+   ],
+   "label": "S Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    56.3,
+    460.3,
+    62.8,
+    466.3
+   ],
+   "label": "Non-Taxable Investors (check only one)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    471.1,
+    139.9,
+    477.1
+   ],
+   "label": "IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    195.7,
+    471.1,
+    202.1,
+    477.1
+   ],
+   "label": "Profit Sharing",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    274.3,
+    471.1,
+    280.8,
+    477.1
+   ],
+   "label": "Defined Benefit",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    133.4,
+    481.9,
+    139.9,
+    487.9
+   ],
+   "label": "Pension",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    195.7,
+    481.9,
+    202.1,
+    487.9
+   ],
+   "label": "SEP",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    274.3,
+    481.9,
+    280.8,
+    487.9
+   ],
+   "label": "Other (specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    56.3,
+    492.7,
+    62.8,
+    498.7
+   ],
+   "label": "Exempt payee (check this box if the investor is exempt from",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    458.6,
+    297.9,
+    465.1,
+    303.9
+   ],
+   "label": "Series 4"
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    418.3,
+    395.6,
+    424.8,
+    401.6
+   ],
+   "label": "UGMA/UTMA (Minor)"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    242.0,
+    356.4,
+    578.9,
+    371.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    52.7,
+    574.7,
+    222.5,
+    590.2
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    242.0,
+    574.7,
+    578.9,
+    590.2
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    55.0,
+    371.7,
+    64.0,
+    380.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    210.2,
+    338.8,
+    289.3,
+    354.3
+   ],
+   "why": "one of 4 places on one line (captions under the line)"
+  },
+  {
+   "page": 7,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    289.3,
+    338.8,
+    389.1,
+    354.3
+   ],
+   "why": "one of 4 places on one line (captions under the line)"
+  },
+  {
+   "page": 7,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    389.1,
+    338.8,
+    578.9,
+    354.3
+   ],
+   "why": "one of 4 places on one line (captions under the line)"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 2,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 50,
+   "candidates": 49,
+   "fillCandidates": 46,
+   "fillWithField": 42,
+   "strayOverText": 24,
+   "strayNoPlace": 2,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 18
+  },
+  "5": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 14,
+   "fillCandidates": 14,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "6": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 5,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 23,
+   "fillCandidates": 17,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 82,
+ "fillWithField": 75,
+ "signatureCaptions": 9,
+ "signatureFields": 4,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 24,
+  "markedOnly": 21,
+  "overlapsOnly": 0,
+  "add": 7,
+  "addSignature": 0,
+  "total": 52
+ }
+}
