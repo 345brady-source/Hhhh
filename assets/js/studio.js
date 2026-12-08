@@ -221,6 +221,15 @@
     } finally {
       if (probe) probe.done();
     }
+    // plan 19-45: an investment's photos each need a description (19-UI-SPEC §10 slot table: alt text required)
+    const recs = Array.isArray(after.pictures) ? after.pictures : [];
+    Object.keys(d.offerings || {}).forEach((id) => {
+      const v = d.offerings[id] || {};
+      (Array.isArray(v.pictures) ? v.pictures : []).forEach((p) => {
+        const r = recs.find((x) => x && x.id === picId(p));
+        if (!r || r.decorative || !String(r.alt || '').trim()) n += 1;
+      });
+    });
     if (n > 0) return { ok: false, n };
     const changed = Object.keys(d.fields || {});
     changed.forEach((p) => NS.app.setPath(t, p, clone(d.fields[p])));
@@ -411,6 +420,15 @@
     const v = get('offerings.' + id);
     return v && Array.isArray(v.pictures) ? v.pictures : [];
   };
+  // Plan 19-45: each investment holds up to pageSchema LIMITS.offering photos (its gallery on its own page); the sponsor adds
+  // them (each new one first, as 19-30), orders them, describes each (required) and picks the gallery's mode.
+  const GAL_MAX = () => (NS.pageSchema && NS.pageSchema.LIMITS && NS.pageSchema.LIMITS.offering) || 12;
+  /** A picture's record with the draft applied (its description lives in the draft until Publish). */
+  const picRec = (id) => (applied().pictures || []).find((p) => p && p.id === id) || null;
+  const described = (id) => {
+    const r = picRec(id);
+    return !!r && !r.decorative && String(r.alt || '').trim() !== '';
+  };
   panel('assets', 'investment-photos', {
     title: 'Investment photos',
     showsOn: ON.photos,
@@ -420,12 +438,28 @@
       const errs = S().ui.offeringPhotoErr || {};
       const rows = offs
         .map((o, i) => {
-          const pic = picId(offeringPics(o.id)[0]);
+          const list = offeringPics(o.id).map(picId).filter(Boolean);
+          const pic = list[0] || '';
           const thumb = pic && NS.pictures && NS.pictures.img ? NS.pictures.img(pic, { sizes: '160px' }) : '';
           const err = errs[o.id] || '';
+          const cur = get('offerings.' + o.id) || {};
+          const mode = cur.gallery === 'grid' || cur.gallery === 'slideshow' ? cur.gallery : B.lookOf(applied()).gallery === 'grid' ? 'grid' : 'slideshow';
+          const items = list
+            .map((id, k) => {
+              const im = NS.pictures && NS.pictures.img ? NS.pictures.img(id, { sizes: '160px' }) : '';
+              const pre = `st-gal-${i}-${k}`;
+              const bad = !described(id);
+              const alt = NS.studio.altField ? NS.studio.altField(id, pre, { invalid: bad }) : '';
+              return `<li class="st-gal-item" data-pic-id="${h(id)}"><div class="st-photo-thumb">${im}</div><div class="st-gal-main">${alt}${bad ? `<span class="cs-error" id="${pre}-alt-err">Describe this picture before you publish.</span>` : ''}
+                <div class="cs-row"><button class="cs-btn" type="button" data-action="offering-photo-move" data-id="${h(o.id)}" data-i="${k}" data-by="-1" aria-label="Move up: Picture ${k + 1}"${k === 0 ? ' disabled' : ''}>${icon('up')}Move up</button><button class="cs-btn" type="button" data-action="offering-photo-move" data-id="${h(o.id)}" data-i="${k}" data-by="1" aria-label="Move down: Picture ${k + 1}"${k === list.length - 1 ? ' disabled' : ''}>${icon('down')}Move down</button><button class="cs-btn" type="button" data-action="offering-photo-remove" data-id="${h(o.id)}" data-i="${k}" aria-label="Remove: Picture ${k + 1}">Remove</button></div></div></li>`;
+            })
+            .join('');
+          const full = list.length >= GAL_MAX();
+          const modes = list.length > 1 ? `<fieldset class="cs-field st-gal-mode"><legend>Picture gallery</legend><div class="cs-row" role="group">${[['grid', 'Mosaic with a large first picture'], ['slideshow', 'Slideshow']].map(([v, l]) => `<button class="cs-btn" type="button" data-action="offering-gallery" data-id="${h(o.id)}" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`).join('')}</div></fieldset>` : '';
           return `<li class="st-photo" data-row="${h(o.id)}"><div class="st-photo-thumb">${thumb}</div><div class="st-photo-main"><p class="st-photo-name">${h(o.name)}</p>
-            <div class="cs-row"><label class="cs-btn cs-upload" for="st-photo-${i}">${icon('up')}${pic && thumb ? 'Replace photo' : 'Upload photo'}<input type="file" id="st-photo-${i}" class="sr-only" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-change="offering-photo" data-id="${h(o.id)}" aria-label="Photo for ${h(o.name)}"></label>${pic ? `<button class="cs-btn" type="button" data-action="offering-photo-remove" data-id="${h(o.id)}">Remove</button>` : ''}</div>
-            <span class="cs-error" id="st-photo-${i}-err" role="alert"${err ? '' : ' hidden'}>${h(err)}</span></div></li>`;
+            <div class="cs-row"><label class="cs-btn cs-upload${full ? ' is-disabled' : ''}" for="st-photo-${i}">${icon('up')}Upload photo<input type="file" id="st-photo-${i}" class="sr-only" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-change="offering-photo" data-id="${h(o.id)}" aria-label="Photo for ${h(o.name)}"${full ? ' disabled' : ''}></label></div>
+            <span class="cs-error" id="st-photo-${i}-err" role="alert"${err ? '' : ' hidden'}>${h(err)}</span>
+            ${items ? `<ol class="st-gal">${items}</ol>` : ''}${modes}</div></li>`;
         })
         .join('');
       return `<p class="cs-hint">One photo for each investment, shown with it on your investors' home page.</p>${rows ? `<ul class="st-photos">${rows}</ul>` : ''}`;
@@ -772,33 +806,64 @@
   NS.changes['offering-photo'] = async (el) => {
     if (!canConfigure() || !NS.pictures || typeof NS.pictures.accept !== 'function') return;
     const id = el.getAttribute('data-id');
-    const file = el.files && el.files[0];
-    if (!id || !file || !(W().offerings || []).some((o) => o.id === id)) return;
+    const files = el.files ? Array.from(el.files) : [];
+    if (!id || !files.length || !(W().offerings || []).some((o) => o.id === id)) return;
     const errs = (S().ui.offeringPhotoErr = S().ui.offeringPhotoErr || {});
     errs[id] = '';
-    let rec;
-    try {
-      rec = await NS.pictures.accept(file, 'offering');
-    } catch (e) {
-      errs[id] = e && e.message ? e.message : '';
-      el.value = '';
-      NS.app.render();
-      return;
+    // plan 19-45: several files at once, each in turn put first (as 19-30's one), never past the gallery's limit
+    for (const file of files) {
+      if (offeringPics(id).length >= GAL_MAX()) break;
+      let rec;
+      try {
+        rec = await NS.pictures.accept(file, 'offering');
+      } catch (e) {
+        errs[id] = e && e.message ? e.message : '';
+        break;
+      }
+      // a draft that holds its own list of pictures takes the new one too, or Publish would drop it (as 19-14's uploads)
+      const d = T().draft;
+      if (d && d.fields && Array.isArray(d.fields.pictures) && !d.fields.pictures.some((p) => p && p.id === rec.id)) d.fields.pictures.push(clone(rec));
+      const cur = get('offerings.' + id) || {};
+      const rest = offeringPics(id).filter((p) => picId(p) !== rec.id);
+      set('offerings.' + id, Object.assign({}, cur, { pictures: [rec.id].concat(rest) }));
     }
-    // a draft that holds its own list of pictures takes the new one too, or Publish would drop it (as 19-14's uploads)
-    const d = T().draft;
-    if (d && d.fields && Array.isArray(d.fields.pictures) && !d.fields.pictures.some((p) => p && p.id === rec.id)) d.fields.pictures.push(clone(rec));
-    const cur = get('offerings.' + id) || {};
-    const rest = offeringPics(id).slice(1).filter((p) => picId(p) !== rec.id);
-    set('offerings.' + id, Object.assign({}, cur, { pictures: [rec.id].concat(rest) }));
+    el.value = '';
     NS.app.render();
   };
   NS.actions['offering-photo-remove'] = (el) => {
     if (!canConfigure()) return;
     const id = el.getAttribute('data-id');
-    if (!id || !offeringPics(id).length) return;
+    const k = Number(el.getAttribute('data-i')) || 0;
+    const list = offeringPics(id);
+    if (!id || !list[k]) return;
     const cur = get('offerings.' + id) || {};
-    set('offerings.' + id, Object.assign({}, cur, { pictures: offeringPics(id).slice(1) }));
+    set('offerings.' + id, Object.assign({}, cur, { pictures: list.filter((p, j) => j !== k) }));
+    NS.app.render();
+  };
+  /* Plan 19-45: Move up / Move down within an investment's photos; the first is its photo on Home. */
+  NS.actions['offering-photo-move'] = (el) => {
+    if (!canConfigure()) return;
+    const id = el.getAttribute('data-id');
+    const k = Number(el.getAttribute('data-i'));
+    const to = k + Number(el.getAttribute('data-by'));
+    const list = offeringPics(id).slice();
+    if (!id || !(k >= 0 && k < list.length && to >= 0 && to < list.length)) return;
+    const [p] = list.splice(k, 1);
+    list.splice(to, 0, p);
+    const cur = get('offerings.' + id) || {};
+    set('offerings.' + id, Object.assign({}, cur, { pictures: list }));
+    NS.app.render();
+    const b = document.querySelector(`#view [data-action="offering-photo-move"][data-id="${CSS.escape(id)}"][data-i="${to}"][data-by="${el.getAttribute('data-by')}"]:not(:disabled)`) || document.querySelector(`#view [data-action="offering-photo-move"][data-id="${CSS.escape(id)}"][data-i="${to}"]:not(:disabled)`);
+    if (b) b.focus();
+  };
+  /* Plan 19-45: the gallery's mode on the investment's page: Mosaic with a large first picture (grid) or Slideshow. */
+  NS.actions['offering-gallery'] = (el) => {
+    if (!canConfigure()) return;
+    const id = el.getAttribute('data-id');
+    const v = el.getAttribute('data-v');
+    if (!id || (v !== 'grid' && v !== 'slideshow') || !(W().offerings || []).some((o) => o.id === id)) return;
+    const cur = get('offerings.' + id) || {};
+    set('offerings.' + id, Object.assign({}, cur, { pictures: offeringPics(id).slice(), gallery: v }));
     NS.app.render();
   };
   /* Footer links (O21): up to four, label up to 32 characters, https addresses only. */
