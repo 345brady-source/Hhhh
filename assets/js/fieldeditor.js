@@ -1263,11 +1263,30 @@
     // lie across its top, it is never so low that the document is squeezed.
     const narrow = window.matchMedia('(max-width: 900px)').matches;
     const compact = window.matchMedia('(max-width: 1279px)').matches;
-    const hgt = Math.round(narrow ? Math.max(440, window.innerHeight - gap - 12) : Math.max(compact ? 680 : 520, window.innerHeight - top - gap));
+    // The console's top bar and page head leave less than that on a laptop (342px of 900 at 1440 wide, 404 of 768 at 1024):
+    // the editor keeps the room its fields to add and the document need, and the page scrolls it into view (fitIn).
+    const hgt = Math.round(narrow ? Math.max(440, window.innerHeight - gap - 12) : Math.max(680, window.innerHeight - top - gap));
     if (hgt === cur.st.h && cur.sized) return;
     cur.sized = true;
     cur.st.h = hgt;
     cur.root.style.setProperty('--fe-h', hgt + 'px');
+  }
+  /**
+   * When the editor first opens beside the console's menu (wider than a phone) and its foot lies below the screen, the page is scrolled just enough to show
+   * all of it, never past its top: the page head's Save and Cancel stay on screen above it where there is room.
+   */
+  function fitIn() {
+    cur.fitted = true;
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    // after the frame: a new page is put at the top of the screen once it is drawn (app.js toTop)
+    const root = cur.root;
+    requestAnimationFrame(() => {
+      if (!live() || cur.root !== root || drag) return;
+      const gap = document.body.classList.contains('has-demo') ? 72 : 24;
+      const r = root.getBoundingClientRect();
+      const by = Math.min(r.bottom - (window.innerHeight - gap), r.top - 12);
+      if (by > 0) window.scrollBy(0, by);
+    });
   }
   /** A page's image is loaded when the page comes near the part in view and let go when it is far from it. */
   function watch() {
@@ -1293,6 +1312,8 @@
 
   /** Called after every render of the page: takes hold of the editor now on screen, or lets go when there is none. */
   function mount(ctx) {
+    // a page drawn again under an open editor keeps where the page is; only an editor opening anew is brought into view
+    const fitted = !!(cur && ctx && cur.env.id === ctx.env.id && cur.fitted);
     if (cur) {
       if (cur.ro) cur.ro.disconnect();
       if (cur.io) cur.io.disconnect();
@@ -1309,7 +1330,7 @@
     }
     const st = stateOf(ctx.env);
     const q = (s) => root.querySelector(s);
-    cur = { ctx, env: ctx.env, st, root, rail: q('.fe-rail'), bar: q('.fe-bar'), scroll: q('.fe-scroll'), doc: q('.fe-doc'), props: q('.fe-props'), carry: q('.fe-carry'), rc: null, over: null, guides: null, tick: 0, sized: false };
+    cur = { ctx, env: ctx.env, st, root, rail: q('.fe-rail'), bar: q('.fe-bar'), scroll: q('.fe-scroll'), doc: q('.fe-doc'), props: q('.fe-props'), carry: q('.fe-carry'), rc: null, over: null, guides: null, tick: 0, sized: false, fitted };
     // The fields may have been changed from outside the editor since it last looked (a field confirmed, say): that is a step too.
     const now = JSON.stringify(ctx.env.fields);
     if (st.last == null) st.last = now;
@@ -1322,6 +1343,7 @@
     }
     sizeUp();
     if (!ctx.pages) return;
+    if (!cur.fitted) fitIn();
     applyZoom();
     cur.scroll.scrollTop = st.top;
     cur.scroll.scrollLeft = st.left;
