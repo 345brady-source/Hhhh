@@ -1578,6 +1578,7 @@ async function standIn(st) {
 }
 async function selftest({ check, S }) {
   S18.navLegacySelftest19(check);
+  S18.studioHonourSelftest19(check);
   for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;
     try {

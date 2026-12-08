@@ -334,6 +334,29 @@ function navLegacySelftest19(check) {
     check(`${name} caught: ${why || 'nothing failed'}`, !!why);
   });
 }
+/*
+ * Plan 19-28's stand-ins of the layout amendment (no browser): the Header shape control (19-11, theme.header; set by every
+ * layout, 19-26 L4) absent from Theme with the line "Bento sets this." under layout bento must pass; absent without the line
+ * must fail. LAYOUTS from this tree's brand.js once 19-26 lands; before, 19-26 L2/L4's bento entry as a record stand-in.
+ */
+function studioHonourSelftest19(check) {
+  const real = layouts19();
+  const lays = real && real.bento ? real : { bento: { label: 'Bento', honours: ['identity', 'logo', 'color', 'type', 'corners', 'buttons', 'density', 'phoneNav', 'navItems', 'footer', 'photos', 'appearance', 'headerColor'] } };
+  const from = real && real.bento ? "this tree's brand.js" : "19-26 L2/L4 (this tree's brand.js has no LAYOUTS yet)";
+  const shape = (value, name, checked) => ({ tag: 'input', type: 'radio', change: 'studio-set', data: { path: 'theme.header' }, name, checked, value });
+  const rec = (lines, actions, heads) => ({ content: { lines, actions }, heads: heads.map((text) => ({ level: 3, text })), charts: [], meta: {} });
+  const base = rec(['Header and navigation', 'Side rail', 'Band'], [shape('rail', 'Side rail', true), shape('band', 'Band', false)], ['Header and navigation']);
+  const plan = (line) => {
+    const secs = {};
+    STUDIO_SECTIONS.forEach((n) => (secs[n] = n === 'Theme' ? rec(['Header and navigation'].concat(line ? [line] : []), [], ['Header and navigation']) : rec([], [], [])));
+    const j = rec([].concat(...STUDIO_SECTIONS.map((n) => secs[n].content.lines)), [], ['Header and navigation']);
+    return Object.assign(j, { p19studio: secs, meta: { layout: 'bento' } });
+  };
+  const ok = studioWhyNot(base, plan(`${lays.bento.label} sets this.`), lays);
+  check(`control studio-honour-control passes (P19-STUDIO): Header shape absent under bento with "${lays.bento.label} sets this." (layouts: ${from}) ${ok === null ? 'accepted' : `refused: ${ok}`}`, ok === null);
+  const why = studioWhyNot(base, plan(null), lays);
+  check(`fault studio-honour-fault caught: ${why || 'nothing failed'}`, !!why);
+}
 function studioWhyNot(b, j) {
   // 19-11: P19-STUDIO compares the whole joined page, so 19-02's P19-FONT (the Typeface radios' one added pair and the
   // stored-pair switch) is applied to the base first, by its own when() and apply(), unchanged
@@ -990,4 +1013,4 @@ function layouts19(dir) {
   return out;
 }
 
-module.exports = { layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
