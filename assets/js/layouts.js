@@ -425,7 +425,14 @@
     const lastOf = (a) => {
       const all = Array.from(root.querySelectorAll(`[data-area="${a}"]`)).filter((e) => !e.closest('.ip-block'));
       let el = all[all.length - 1] || null;
-      while (el && el.parentElement && el.parentElement !== root && root.contains(el.parentElement) && el.parentElement.getAttribute('data-area') === a) el = el.parentElement;
+      // the area's outermost box holding it: climbing through wrappers without an area (an investment row's li and the
+      // list's ol), so a block after the area lands after the whole list, never inside its last row; never through a
+      // wrapper of another area
+      for (let p = el && el.parentElement; p && p !== root && root.contains(p); p = p.parentElement) {
+        if (!p.hasAttribute('data-area')) continue;
+        if (p.getAttribute('data-area') !== a) break;
+        el = p;
+      }
       return el;
     };
     runs.forEach((r) => {
