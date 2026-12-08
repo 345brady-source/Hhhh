@@ -291,3 +291,7 @@ Nothing is running. Every piece of work is committed and pushed:
   - The measure's candidate finder misses sign-here X places that the gold sheets confirm. Builder to fix it, validated on gold only, and re-measure base and new on that same measure.
   - Not merged. Data on data/01.4-19-r2 (a3170db5, 321 MB), held.
 - 10:25Z gate on w4 4ff8b4fa (in progress): BRAND19 FAIL directions, defaults. Cause: 19-43's a72d2d1e sets TENANT_TEMPLATE.font = 'layout', and the samples' brygada/bonanova become 'layout'. That's the plan's intent, but BRAND19 still asserts the direction's pair. 19-43's fails.txt didn't list it (unlisted, not a product fault). Owner of the fix: 19-31's brand19.js re-base. Add it to 19-31's brief: the defaults part, `font 'layout'`. FRAME19 and FLOWS19 FAIL are on 19-43's expected list (re-based by 19-31).
+- 10:55Z 19-33 (cinematic, wip/19-33 f0bdb913) reported.
+  - SAME SCREENS failed on the investor's name on the cover. Fixed in the check: wip/19-ss-frame 7b7211b6, the investors' own names read as account data (a first try with frame words was reverted: the phone base shows no name). On 19-33: SAME SCREENS PASS 2; selftest PASS.
+  - SLOPLINT19 FAIL 0->47: the plans' L6 put literals in body.lay-<key> blocks, and Hallmark only accepts html/:root token rules. Ruling: literals as --<key>-l/d-* tokens at :root; lay blocks hold only var(). Sent to all ten W4 builders. 19-33 sent back to fix that, overflow clip, and :active.
+  - Floors inherited (comm-equal to the start tree).
