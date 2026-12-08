@@ -152,17 +152,6 @@ body.edition-diy.lay-nightdesk .ip .nd-main > .nd-portfolio-head { margin-bottom
 /* the top panel: the ring beside the account and the total */
 body.edition-diy.lay-nightdesk .ip .nd-top { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: calc(var(--ip-plate-pad) + var(--space-2)); }
 body.edition-diy.lay-nightdesk .ip .nd-top-noring, body.edition-diy.lay-nightdesk .ip .nd-top-new { grid-template-columns: minmax(0, 1fr); }
-body.edition-diy.lay-nightdesk .ip .nd-dial { display: grid; gap: var(--space-5); justify-items: center; min-width: 0; }
-body.edition-diy.lay-nightdesk .ip .nd-key { display: grid; gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
-body.edition-diy.lay-nightdesk .ip .nd-key li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--space-2); align-items: baseline; }
-body.edition-diy.lay-nightdesk .ip .nd-kn { color: var(--lay-muted); min-width: 0; }
-body.edition-diy.lay-nightdesk .ip .nd-kv { color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-body.edition-diy.lay-nightdesk .ip .nd-sw { width: 10px; height: 10px; background: var(--nd-seg-1); }
-body.edition-diy.lay-nightdesk .ip .nd-sw-2 { background: var(--nd-seg-2); }
-body.edition-diy.lay-nightdesk .ip .nd-sw-3 { background: var(--nd-seg-3); }
-body.edition-diy.lay-nightdesk .ip .nd-sw-4 { background: var(--nd-seg-4); }
-body.edition-diy.lay-nightdesk .ip .nd-sw-5 { background: var(--nd-seg-5); }
-body.edition-diy.lay-nightdesk .ip .nd-sw-6 { background: var(--nd-seg-6); }
 body.edition-diy.lay-nightdesk .ip .nd-ring { position: relative; width: 15rem; aspect-ratio: 1; border-radius: 50%; }
 body.edition-diy.lay-nightdesk .ip .nd-ring-in { position: absolute; inset: 22px; border-radius: 50%; background: var(--lay-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); text-align: center; }
 body.edition-diy.lay-nightdesk .ip .nd-ring-in span { font-size: 0.8125rem; color: var(--lay-muted); }
@@ -173,11 +162,11 @@ body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { gap: var(--space-1)
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head h1 { font: 600 2rem/1.2 var(--font-display); letter-spacing: 0; color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head p { font-size: 0.9375rem; color: var(--lay-muted); }
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head .hm-asof { margin-top: var(--space-1); font-size: 0.8125rem; font-style: normal; }
-/* the total: its label and value at 56px (m.total, as Private Office draws it), today's sentence under it */
-body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total-label { margin: var(--space-6) 0 0; font-size: 0.9375rem; color: var(--lay-muted); }
-body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total { margin: var(--space-1) 0 0; font: 600 3.5rem/1.05 var(--font-display); letter-spacing: -0.02em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
-body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot { margin: var(--space-2) 0 0; font: 400 0.9375rem/1.5 var(--font-body); color: var(--lay-ink-2); }
+/* the total: today's sentence, its first figure set at 56px on a line of its own, the multiple on the next line */
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot { margin: var(--space-6) 0 0; font: 400 0.9375rem/1.5 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong { font-weight: 600; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font: 600 3.5rem/1.05 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong::before { content: "\A"; white-space: pre; }
 body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:nth-of-type(2) { color: var(--nd-gain); }
 
 /* the four figures: one bordered row of four */
@@ -265,7 +254,7 @@ body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact strong { color: var(--la
   body.edition-diy.lay-nightdesk .ip .nd-top { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: var(--space-6) var(--space-4); gap: var(--space-6); text-align: center; }
   body.edition-diy.lay-nightdesk .ip .nd-ring { width: 13rem; }
   body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { align-items: center; }
-  body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total { font-size: 2.75rem; }
+  body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font-size: 2.75rem; }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div { padding: var(--space-4); }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div:nth-child(3) { border-left: 0; }
@@ -278,8 +267,6 @@ body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact strong { color: var(--la
 /* phones: every ledger in two-line rows: the row's name, then its figures side by side, each under its column's name */
 @media (max-width: 56.25rem) {
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-scroll:has(.tbl-stack) { border: 1px solid var(--lay-line); }
-  /* the column heads stay in the page, visually hidden: each figure shows its column's name above it (data-label) */
-  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack thead { display: block; position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--lay-line); }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr:first-child { padding-top: var(--space-4); }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(th[scope="row"]), body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(.td-lead) { flex: 1 1 100%; }
