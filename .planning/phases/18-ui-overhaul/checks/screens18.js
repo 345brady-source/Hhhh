@@ -553,19 +553,25 @@ const RULES = [
   },
   {
     id: 'P19-FONT',
-    why: '19-UI-SPEC §3, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair, unchecked; nothing else',
+    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); nothing else',
     when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && !b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key),
-    apply: (b) => {
+    apply: (b, ctx) => {
       const e = clone(b);
+      const sw = !!(ctx && ctx.plan && ctx.plan.meta.font === NEW_FONT_19.key && b.meta.font === NEW_FONT.key);
       const radios = e.content.actions.filter(isFontRadio);
       const last = radios[radios.length - 1];
       const old = FONT_LABELS[last.value] || (last.value === NEW_FONT.key ? NEW_FONT.label : '');
       if (!old || !last.name.endsWith(old)) return b;
-      const add = Object.assign(clone(last), { value: NEW_FONT_19.key, name: last.name.slice(0, last.name.length - old.length) + NEW_FONT_19.label, checked: false });
+      const add = Object.assign(clone(last), { value: NEW_FONT_19.key, name: last.name.slice(0, last.name.length - old.length) + NEW_FONT_19.label, checked: sw });
+      if (sw)
+        e.content.actions.forEach((a) => {
+          if (isFontRadio(a) && a.value === NEW_FONT.key) a.checked = false;
+        });
       e.content.actions.splice(e.content.actions.lastIndexOf(last) + 1, 0, add);
       const j = e.content.lines.lastIndexOf(last.name);
       if (j < 0) return b;
       e.content.lines.splice(j + 1, 0, add.name);
+      e.meta.font = sw ? NEW_FONT_19.key : b.meta.font;
       return e;
     }
   },
