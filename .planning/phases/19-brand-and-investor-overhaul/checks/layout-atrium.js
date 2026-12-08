@@ -221,7 +221,7 @@ const parts = {
         const name = size === 'desktop' ? 'home-desktop.png' : 'home-phone.png';
         await A.page.screenshot({ path: path.join(OUT(), name) });
         await A.page.screenshot({ path: path.join(OUT(), name.replace('.png', '-full.png')), fullPage: true });
-        const mock = path.join(Z.MOCK, size === 'desktop' ? 'n-desk.png' : 'n-phone.png');
+        const mock = path.join(Z.MOCK, 'shots', size === 'desktop' ? 'n-desk.png' : 'n-phone.png');
         if (fs.existsSync(mock)) fs.copyFileSync(mock, path.join(OUT(), path.basename(mock)));
         check(`home ${w}: no script error`, A.errors.length === 0, errs(A));
       } finally {
