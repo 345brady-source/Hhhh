@@ -37,7 +37,9 @@
 //             (Outlined draws outlined), density (compact vs generous changes .ip-num row padding), phoneNav (tabs, strip and
 //             menu each draw their navigation at 390), footer (two links show), logo (the logo image shows in the mast),
 //             appearance (light, dark and system with the device emulated both ways switch --lay-bg between the layout's
-//             two blocks), corners (Square vs Round changes a button's radius; for bento the first Home section that draws a
+//             two blocks; in dark, Dark and Follow device on a dark device, --lay-bg equals the layout's own dark value as its
+//             stylesheet declares it, var() resolved through its :root palette: the default dark never stands in), corners
+//             (Square vs Round changes a button's radius; for bento the first Home section that draws a
 //             surface changes its radius too, never to 0, and a tile held at one radius is caught),
 //             headerColor (White / Brand color / Graphite change --lay-mast-bg where LAYOUTS mastSurface is true, and
 //             nothing where it is false)
@@ -403,6 +405,44 @@ function ratio(a, b) {
     return 0;
   }
 }
+
+/* ---------- the layout's own dark ground, as its stylesheet declares it ---------- */
+/**
+ * { value, why }: the --lay-bg of the layout's dark token block (the light layouts' (b) block under :root[data-theme="dark"];
+ * Night Desk's own-scheme block (a)), with var(--x) resolved through the stylesheet's own `:root` palette rule; value ''
+ * (and why) when the stylesheet has no such block (a layout not built yet).
+ */
+function ownDarkBg(key) {
+  const file = path.join(ROOT, `assets/css/layout-${key}.css`);
+  if (!fs.existsSync(file)) return { value: '', why: 'no stylesheet' };
+  const R = rules(fs.readFileSync(file, 'utf8'));
+  const norm = (s) => s.replace(/\s+/g, ' ').replace(/'/g, '"').trim();
+  const base = `body.edition-diy.lay-${key}:not(.mode-console)`;
+  const sel = key === 'nightdesk' ? base : `:root[data-theme="dark"] ${base}`;
+  const decl = (body, name) => {
+    const m = new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+?)\\s*(?:;|$)`).exec(body);
+    return m ? m[1] : '';
+  };
+  const block = R.find((r) => !r.media && norm(r.selector) === sel);
+  if (!block) return { value: '', why: 'no dark token block' };
+  let v = decl(block.body, '--lay-bg');
+  if (!v) return { value: '', why: 'its dark block sets no --lay-bg' };
+  const palette = R.filter((r) => !r.media && norm(r.selector) === ':root');
+  for (let i = 0; i < 4; i++) {
+    const m = /^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/.exec(v);
+    if (!m) break;
+    const hit = palette.map((r) => decl(r.body, m[1])).find(Boolean);
+    if (!hit) break;
+    v = hit;
+  }
+  return { value: v, why: '' };
+}
+/** A value that may still be var(--x) (a token another stylesheet defines) resolved on the page's :root; else as given. */
+const resolveVar = (fr, v) =>
+  ev(fr, (v) => {
+    const m = /^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/.exec(v);
+    return m ? getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim() || v : v;
+  }, v);
 
 /* ---------- the header keyboard and Help (from FRAME19, moved here per 19-31) ---------- */
 async function keyboard(fr, A) {
@@ -874,19 +914,28 @@ const parts = {
       }
       // appearance
       if (H('appearance')) {
+        // the layout's own dark --lay-bg as its stylesheet declares it (ownDarkBg), drawn in the same page as rgb() for the comparison
+        const own = ownDarkBg(k);
         const bg = async (appearance, scheme) => {
           const { A, fr } = await Z.open(S, { layout: k, screen: 'home', size: 'desktop', appearance, scheme });
           try {
-            return (await varsOf(fr, ['--lay-bg']))['--lay-bg'];
+            const v = (await varsOf(fr, ['--lay-bg']))['--lay-bg'];
+            const [rgb, want] = await rgbOf(fr, [v, own.value ? await resolveVar(fr, own.value) : '']);
+            return { v, rgb, want };
           } finally {
             await close(A);
           }
         };
-        const li = await bg('light', 'dark');
-        const dk = await bg('dark', 'light');
-        const sl = await bg('system', 'light');
-        const sd = await bg('system', 'dark');
+        const L1 = await bg('light', 'dark');
+        const D1 = await bg('dark', 'light');
+        const L2 = await bg('system', 'light');
+        const D2 = await bg('system', 'dark');
+        const [li, dk, sl, sd] = [L1.v, D1.v, L2.v, D2.v];
         check(`${k} appearance: light, dark and system (device light / dark) switch --lay-bg between the layout's two blocks (${li} / ${dk} / ${sl} / ${sd})`, !!li && !!dk && li !== dk && sl === li && sd === dk, { li, dk, sl, sd });
+        // the layout's own dark block applies (not the default dark of investor19.css): Appearance Dark and Follow device on a dark device
+        if (!own.value) console.log(`NOTE ${k} appearance: ${own.why}; its own dark block not checked`);
+        else
+          check(`${k} appearance: in dark (Dark; Follow device, device dark) --lay-bg is the layout's own dark value ${own.value} = ${D1.want} (${D1.rgb} / ${D2.rgb})`, !!D1.want && D1.rgb === D1.want && D2.rgb === D2.want, { own, D1, D2 });
       }
       // corners
       if (H('corners')) {
