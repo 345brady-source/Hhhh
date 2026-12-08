@@ -601,23 +601,12 @@
       eager = false;
       list.push({ id: p.id, html, cap: p.cap });
     });
-    if (!list.length) return c.editor ? `<section class="ipg-offering ipb-standing">${standIn()}</section>` : '';
+    if (!list.length) return c.editor ? `<section class="ipg-offering ipb-standing" data-part="gallery">${standIn()}</section>` : '';
     const name = filled(o.name) ? ` aria-label="${esc(o.name)}"` : '';
-    if (mode === 'slideshow') return `<section class="ipg-offering ipg-offering--slideshow"${name}>${slideshow('o-' + idOf(o.id), list, o.name, c)}</section>`;
+    if (mode === 'slideshow') return `<section class="ipg-offering ipg-offering--slideshow" data-part="gallery"${name}>${slideshow('o-' + idOf(o.id), list, o.name, c)}</section>`;
     const strip = `<div class="ipg-strip" role="region" tabindex="0" aria-label="${SAY.swipe}">${list.map((p) => `<figure class="ipg-fig">${NS.pictures.img(p.id, { sizes: '86vw' })}</figure>`).join('')}</div>`;
-    return `<section class="ipg-offering ipg-offering--grid"${name}>${mosaic(list, 'o-' + idOf(o.id), o.name, c)}${strip}</section>`;
+    return `<section class="ipg-offering ipg-offering--grid" data-part="gallery"${name}>${mosaic(list, 'o-' + idOf(o.id), o.name, c)}${strip}</section>`;
   }
-  /**
-   * Plan 19-45: where one investment's page draws its offering's gallery: the fixed heading area's variant in the page's
-   * document ('investment:<id>', else 'investment'; the draft in preview and the page creator): 'below' for gallery-below,
-   * else 'above' (no variant = gallery-above).
-   */
-  function galleryPlace(offeringId, ctx) {
-    const d = docOf('investment:' + String(offeringId == null ? '' : offeringId), ctx);
-    const h = d && Array.isArray(d.blocks) ? d.blocks.find((b) => isObj(b) && b.type === 'fixed' && b.area === 'heading') : null;
-    return h && h.variant === 'gallery-below' ? 'below' : 'above';
-  }
-
   /* ---------- custom pages (#p-<slug>) ---------- */
   const SLUG = /^[a-z]+(-[a-z]+)*$/;
   function customEntry(t, slug, c) {
@@ -654,5 +643,5 @@
     }
   };
 
-  Object.assign(NS.blocks, { render, compose, doc: docOf, ctx: ctxOf, guard, offeringGallery, galleryPlace });
+  Object.assign(NS.blocks, { render, compose, doc: docOf, ctx: ctxOf, guard, offeringGallery });
 })(window.CVPortal);

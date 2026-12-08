@@ -1039,10 +1039,9 @@
       // Plan 19-45: the offering's gallery (self-serve edition) in the offering's mode, above or below the figures by the
       // heading area's variant
       const gal = paged() && NS.blocks && NS.blocks.offeringGallery ? NS.blocks.offeringGallery(o, NS.blocks.ctx(t)) : '';
-      const galBelow = !!gal && NS.blocks.galleryPlace(o.id, NS.blocks.ctx(t)) === 'below';
       const parts = [
         { area: 'heading', html: `<a class="back" href="#investments">${icon('back')}Investments</a>
-        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}${gal && !galBelow ? gal : ''}` },
+        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}${gal || ''}` },
         { area: 'your-investment', html: `<dl class="figs">
           ${fig('Your investment', money(p.invested, o), `Funded ${date(p.date)}`)}
           ${fig('Distributions received', moneyc(p.received, o), `${pays.filter((q) => q.status === 'paid').length} payments`)}
@@ -1050,7 +1049,7 @@
           ${fig(h(x.label), h(x.value), h(x.state === 'exited' ? '' : NS.holdYear(o)))}
         </dl>
 
-        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}${galBelow ? gal : ''}` },
+        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}` },
         { area: 'capital-account', html: `${capitalHTML(v.investor, o)}
         ${callsHTML(v.investor, o)}
         ${liquidityHTML(v.investor, o, p)}` },

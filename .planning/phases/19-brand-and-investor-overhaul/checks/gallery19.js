@@ -79,6 +79,10 @@ const state = (fr) =>
     const count = (dlg || main || document).querySelector(dlg ? '.ipg-count' : '.ipg-offering .ipg-count');
     return {
       gallery: !!g,
+      // 19-48's contract: the gallery carries data-part="gallery"; drawn in the heading section, moved by gallery-below
+      part: !!(g && g.getAttribute('data-part') === 'gallery'),
+      inHead: !!(g && g.closest('section.ip-sec[data-area="heading"]')),
+      afterYI: !!(g && g.previousElementSibling && g.previousElementSibling.matches('section.ip-sec[data-area="your-investment"]')),
       mode: g ? (g.classList.contains('ipg-offering--slideshow') ? 'slideshow' : 'grid') : '',
       before: !!(g && figs && g.compareDocumentPosition(figs) & Node.DOCUMENT_POSITION_FOLLOWING),
       after: !!(g && figs && g.compareDocumentPosition(figs) & Node.DOCUMENT_POSITION_PRECEDING),
@@ -129,7 +133,7 @@ const parts = {
             await setMode(fr, 'grid');
             await Z.settle(fr, A, size);
             let s = await state(fr);
-            check(`${label}: mosaic: the gallery is drawn above the figures (no variant), every picture described`, s.gallery && s.mode === 'grid' && s.before && s.imgs.every((a) => !!a), s);
+            check(`${label}: mosaic: the gallery is drawn above the figures (no variant), in the heading area with data-part="gallery", every picture described`, s.gallery && s.mode === 'grid' && s.before && s.part && s.inHead && s.imgs.every((a) => !!a), s);
             await A.page.screenshot({ path: path.join(OUT(), `${k}-mosaic-${w}-${appearance}.png`) });
             if (size === 'desktop') {
               check(`${label}: 'View all 6 photos' shown, ${Math.round(s.allH)}px >= 44`, s.all === 'View all 6 photos' && s.allH >= 44 && Y.copy.has(s.all, 'viewAllPhotos'), s.all);
@@ -168,7 +172,7 @@ const parts = {
               check(`${label}: Escape closes the viewer and focus is back on 'View all 6 photos'`, !s.open && s.focusAll, s);
               await setMode(fr, 'grid', 'gallery-below');
               s = await state(fr);
-              check(`${label}: heading variant gallery-below: the gallery after the figures`, s.gallery && s.after && !s.before, s);
+              check(`${label}: heading variant gallery-below: the gallery moved right after the Your investment section`, s.gallery && s.after && !s.before && s.part && !s.inHead && s.afterYI, s);
             } else {
               check(`${label}: the swipe strip shown, a focusable region, scroll-snap '${s.snap}', the mosaic hidden`, s.strip && s.stripTab === '0' && /x mandatory/.test(s.snap) && !s.mosaic, s);
             }
