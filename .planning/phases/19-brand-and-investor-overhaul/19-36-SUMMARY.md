@@ -231,3 +231,8 @@ SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=split, base w4 4ff
 three times (the row, the allocation key, the allocation bar's label). Split draws it once, as mockup l does. Any layout
 without office's allocation bar and key fails the same way against a w10 base. Against PRE19 and against w4 (today's Home,
 the default composition) it passes.
+
+Ruling after round 4: SAME SCREENS for layout plans compares against PRE19 (P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0), never an
+integration tree; Split does not copy office's allocation figures; 9fe1883f reverted (4da15296): drawing the total aria-hidden
+with the sentence sr-only to satisfy a check is not wanted. bd2cf689 (the ring) is cherry-picked into w10. After the revert,
+layout-split.css and layout-split.js are identical to w10 dceded85.
