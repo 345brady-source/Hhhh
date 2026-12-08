@@ -872,6 +872,13 @@ const SETUP = {
     });
     await W.fr.waitForTimeout(300);
     if (!added) throw new Error('could not add a Divider');
+    // on a phone, Revert sits in the library sheet that "Add a block" in the bottom bar opens (editor19.css: .pc-lib is a
+    // sheet shown with .pc.lib-open); on a desktop the library is a column and the bar is not shown
+    const sheet = await ev(W, () => {
+      const bar = document.querySelector('#view .pc-bot');
+      return !!bar && getComputedStyle(bar).display !== 'none' && bar.getClientRects().length > 0;
+    });
+    if (sheet && !(await press(W, '#view .pc-bot [data-action="pc-library"]'))) throw new Error('could not open the library sheet');
   },
   // customPage: the draft holds one custom page, About us (as Add a page leaves it, PAGESADMIN19 custom-add)
   customPage: async (W) => {
