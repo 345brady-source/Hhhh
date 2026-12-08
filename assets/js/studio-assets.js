@@ -7,6 +7,8 @@
  */
 (function (NS) {
   'use strict';
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   if (!NS) return;
   NS.studio = NS.studio || {};
   const E = NS.EDITION || {};
@@ -65,7 +67,7 @@
     darkHint: 'This logo is hard to see on a dark background. Upload a logo for dark backgrounds.',
     choose: 'Choose from your pictures',
     picN: (i) => `Picture ${i}`,
-    removeAsk: (n) => `This picture is used in ${n} places. Removing it removes it from those places when you publish.`,
+    removeAsk: (n) => `This picture is used in ${n === 1 ? '1 place' : `${n} places`}. Removing it removes it from those places when you publish.`,
     removeYes: 'Remove picture',
     removeNo: 'Keep picture',
     heroHint: "A wide photo across the top of each investor's home page and beside the sign-in form. JPG, PNG, WebP or HEIC."
@@ -107,7 +109,7 @@
   function bar() {
     const n = D.count();
     const s = document.querySelector('#view .st-draft-text strong');
-    if (s) s.textContent = `${n} changes not yet published.`;
+    if (s) s.textContent = `${changesN(n)} not yet published.`;
     document.querySelectorAll('#view [data-action="studio-publish"], #view [data-action="studio-discard"]').forEach((b) => (b.disabled = !n));
   }
 

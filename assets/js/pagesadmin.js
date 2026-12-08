@@ -20,6 +20,8 @@
    * drawn here.
    */
   const U = NS.ui;
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   const { h } = U;
   const D = NS.studio.draft;
   const S = () => NS.state;
@@ -276,7 +278,7 @@
   function barNow() {
     const n = D.count();
     const s = document.querySelector('#view .st-draft-text strong');
-    if (s) s.textContent = `${n} changes not yet published.`;
+    if (s) s.textContent = `${changesN(n)} not yet published.`;
     document.querySelectorAll('#view .st-draft [data-action="studio-discard"], #view .st-draft [data-action="studio-publish"]').forEach((b) => (b.disabled = !n));
   }
   function navSet(el) {

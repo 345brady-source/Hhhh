@@ -26,6 +26,8 @@
  */
 (function (NS) {
   'use strict';
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   if (!NS) return;
   NS.pageCreator = NS.pageCreator || {};
   const E = NS.EDITION || {};
@@ -70,12 +72,12 @@
     moveUp: 'Move up',
     moveDown: 'Move down',
     addBlock: 'Add block',
-    saved: (n) => `Draft saved. ${n} changes not published.`,
+    saved: (n) => `Draft saved. ${changesN(n)} not published.`,
     release: (b) => `${b}: release to place it here`,
     moved: (b, i, n) => `${b} moved to position ${i} of ${n}.`,
     added: (b, a) => `${b} added after ${a}.`,
     removed: (b) => `${b} removed.`,
-    blocked: (n) => `${n} blocks need attention before you can publish.`,
+    blocked: (n) => `${n === 1 ? '1 block needs' : `${n} blocks need`} attention before you can publish.`,
     limit: 'This page has 30 blocks, the most a page can hold. Remove one to add another.',
     failed: 'Your changes could not be saved. Check your connection and try again.',
     refused: (f) => `This page could not be saved: ${f} is not valid. Undo the last change and try again.`,
