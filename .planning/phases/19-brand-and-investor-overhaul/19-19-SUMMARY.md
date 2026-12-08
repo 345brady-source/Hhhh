@@ -43,12 +43,14 @@ FLOWS19: FAIL (parts run: 8) - head, picture, words, dir-a, dir-b, phone, floors
 
 Task 1 verify (as written):
 ```
-TASK1_PLACEHOLDER
+FLOWS19: PASS (parts run: 3)
+STATUS MATH: PASS (cases run: 13)
+VERIFY1=0
 ```
 
 Task 2 verify (as written), line by line:
 ```
-FLOWS19_T2_PLACEHOLDER
+FLOWS19: PASS (parts run: 8)                                              (205 PASS, 0 FAIL; NOTE WebKit not run printed once)
 FLOWS LOOK: FAIL (parts run: 6) - dialogs-desktop, dialogs-phone        (pre-existing, item 1)
 SAME SCREENS: PASS (parts run: 2)                                         (flows-desktop, flows-phone; 23 phone screens recorded on both trees)
 MANAGED SAME 19: PASS (parts run: 4)
@@ -110,7 +112,7 @@ Nothing invented beyond them; no new words.
 - 27c0af61 test(19-19): FLOWS19 check, RED (8 parts fail on the start tree)
 - 071a0d62 feat(19-19): self-serve flow heads, sponsor picture above the steps, flows19.css, HEADER_19_19
 - f13e0fd9 test(19-19): FLOWS LOOK re-based by name for the phase 19 flow look (display face, plate)
-- (this SUMMARY)
+- 923e1578 docs(19-19): SUMMARY; then the final verify lines filled in
 
 ## Screenshots for the owner (scratchpad exec-19-19)
 
