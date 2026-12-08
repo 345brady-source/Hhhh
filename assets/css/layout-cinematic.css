@@ -285,5 +285,5 @@ body.edition-diy.lay-cinematic .ip .ipb-team .ipb-h { font-family: var(--font-di
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-person-pic { margin-bottom: var(--space-4); }
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-firm-fig); line-height: 1.15; color: var(--lay-ink); }
-body.edition-diy.lay-cinematic .ip .ipb-team .ipb-role { font-size: var(--type-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--lay-muted); }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-role { font-family: var(--font-body); font-size: var(--cin-small); color: var(--lay-muted); }
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }

@@ -315,7 +315,7 @@ body.edition-diy.lay-quarterly .pt .ip-foot a:hover { color: var(--lay-accent); 
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic { padding: var(--space-1); border: 1px solid var(--lay-rule); }
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; color: var(--lay-ink); }
-body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
 @media (min-width: 56.3125rem) {
   body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: 0; }

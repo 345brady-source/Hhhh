@@ -293,5 +293,5 @@ body.edition-diy.lay-atrium .ip .ipb-team .ipb-person { justify-items: center; t
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-4); }
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--at-inv-name); line-height: 1.25; color: var(--lay-ink); }
-body.edition-diy.lay-atrium .ip .ipb-team .ipb-role { font-size: var(--at-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-role { font-family: var(--font-body); font-size: var(--at-s); color: var(--lay-muted); }
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
