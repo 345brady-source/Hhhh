@@ -15,7 +15,8 @@
 //             turning off Phones and then Desktops leaves one of them on
 //   contrast  under layouts office and quarterly: for a Text section on None, each Color role (paper, plate, rail, tint,
 //             band, brand) and Tint, the panel reads "Text on this background {r}:1 Pass" with r = NS.blocks.guard(block,
-//             ctx).ratio floored to one decimal (ctx: the one Publish judges with); a Picture background with a light
+//             {}).ratio floored to one decimal, run on the investor page in the canvas (the layout's own tokens: under
+//             Quarterly the paper ground is not the console's); a Picture background with a light
 //             picture reads Pass and the guard lays its tint (scrim) under the text; a forced failing role shows §14's
 //             contrast error (role alert) and Publish shows "1 blocks need attention before you can publish."
 //   pictures  Hero: Choose from your pictures opens the library and fills the block (the canvas draws that picture);
@@ -81,7 +82,11 @@ async function editor(S, size, o) {
 /** Adds a block of the type after the selected one through the library button; resolves to its id (selected). */
 async function addBlock(fr, type) {
   const before = await fr.evaluate(() => window.CVPortal.pageCreator.state().doc.blocks.map((b) => b.id));
-  await fr.evaluate((t) => document.querySelector(`#view .pc-lib .pc-lb[data-type="${t}"]`).click(), type);
+  const sel = `#view .pc-lib .pc-lb[data-type="${type}"]`;
+  // the phone library is a sheet: open it first, as the sponsor does with Add block
+  if (!(await fr.evaluate((s) => document.querySelector(s).getClientRects().length > 0, sel))) await T.press(fr, '#view .pc-bot [data-action="pc-library"]');
+  await fr.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
+  await T.press(fr, sel);
   await fr.waitForTimeout(250);
   const s = await fr.evaluate(() => {
     const st = window.CVPortal.pageCreator.state();
@@ -133,13 +138,14 @@ async function press(fr, sel) {
   await fr.waitForTimeout(200);
 }
 const opt = (field, value) => `${SET} button[data-field="${field}"][data-value="${value}"]`;
-/** The check's own reading of the panel's ratio: the guard Publish runs, with the same ctx, floored to one decimal. */
+/** The check's own reading of the panel's ratio: NS.blocks.guard on the investor page in the canvas (the layout's own
+ *  tokens), floored to one decimal. */
 const expected = (fr, id) =>
   fr.evaluate((id) => {
     const NS = window.CVPortal;
     const b = NS.pageCreator.state().doc.blocks.find((x) => x.id === id);
-    const after = NS.studio.draft.applied();
-    const g = NS.blocks.guard(b, NS.blocks.ctx(after));
+    const w = document.querySelector('#view iframe.pc-canvas').contentWindow;
+    const g = w.CVPortal.blocks.guard(JSON.parse(JSON.stringify(b)), {});
     return { ok: g.ok, ratio: g.ratio, r: (Math.floor(g.ratio * 10) / 10).toFixed(1), scrim: g.scrim == null ? null : g.scrim, role: g.role };
   }, id);
 async function upload(fr, list) {
@@ -279,15 +285,18 @@ const parts = {
         const p = await panel(fr);
         check(`${layout}: a light picture behind the text: Pass with the guard's tint laid under the text`, !!b.background && b.background.kind === 'picture' && b.background.picture === light && e.ok && e.scrim != null && p.contrast === `${copy.textOnBackground} ${e.r}:1 Pass`, { bg: b.background, e, got: p.contrast });
         if (layout === 'office') {
-          // a forced failing role: the guard says band fails for this block
+          // a forced failing role: the guard says band fails for this block, in the console (Publish) and in the canvas
           await fr.evaluate((id) => {
-            const B = window.CVPortal.blocks;
-            const real = B.guard;
-            B.guard = (blk, ctx) => {
-              const r = real(blk, ctx);
-              if (blk && blk.id === id && blk.background && blk.background.role === 'band') return Object.assign({}, r, { ok: false, ratio: 3.14 });
-              return r;
+            const force = (B) => {
+              const real = B.guard;
+              B.guard = (blk, ctx) => {
+                const r = real(blk, ctx);
+                if (blk && blk.id === id && blk.background && blk.background.role === 'band') return Object.assign({}, r, { ok: false, ratio: 3.14 });
+                return r;
+              };
             };
+            force(window.CVPortal.blocks);
+            force(document.querySelector('#view iframe.pc-canvas').contentWindow.CVPortal.blocks);
           }, id);
           await press(fr, opt('background.kind', 'color'));
           await press(fr, opt('background.role', 'band'));
