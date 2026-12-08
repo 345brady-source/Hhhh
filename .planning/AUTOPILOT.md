@@ -285,3 +285,8 @@ Nothing is running. Every piece of work is committed and pushed:
   - signing-step 75/75, CONSOLE FRAME 4, HELP PREVIEW 6.
   - The scroll on open is a behaviour change for the owner to check.
 - 19-floors: Tab looped on esign 390 (a keyboard trap). Approved the signflow.js change on condition that Tab plus Enter still fills the field, verified by a probe.
+- 10:20Z 01.4-19 round 2 (581338b9):
+  - Gold kind back to 36. Gold found 2942 -> 2956. Held-out A strays 552 -> 553 (gate still FAIL). Whole-set strays 1364 -> 1373.
+  - Ruling (c): keep the sign-here X evidence. The sheets confirm it (b090, a109), and picking between rules by held-out A would be tuning on held-out.
+  - The measure's candidate finder misses sign-here X places that the gold sheets confirm. Builder to fix it, validated on gold only, and re-measure base and new on that same measure.
+  - Not merged. Data on data/01.4-19-r2 (a3170db5, 321 MB), held.
