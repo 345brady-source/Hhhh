@@ -59,7 +59,8 @@ const LAYOUTS = [
   { key: 'quarterly', label: 'Quarterly', display: 'Cormorant Garamond', body: 'Libre Baskerville', dw: 600 },
   { key: 'split', label: 'Split Screen', display: 'Cormorant', body: 'Montserrat', dw: 600 },
   { key: 'monolith', label: 'Monolith', display: 'Inter', body: 'Inter', dw: 900 },
-  { key: 'atrium', label: 'Atrium', display: 'Cinzel', body: 'Josefin Sans', dw: 500 },
+  // figures: Atrium's pair has no tabular figures (19-27); its figures are set in Cormorant Garamond (19-CONTEXT.md, 2026-12-08 06:09 UTC)
+  { key: 'atrium', label: 'Atrium', display: 'Cinzel', body: 'Josefin Sans', figures: 'Cormorant Garamond', dw: 500 },
   { key: 'gallery', label: 'Gallery', display: 'Bodoni Moda', body: 'Geist', dw: 500 },
   { key: 'nightdesk', label: 'Night Desk', display: 'IBM Plex Sans', body: 'IBM Plex Sans', dw: 600 },
   { key: 'timeline', label: 'Timeline', display: 'Source Serif 4', body: 'Public Sans', dw: 600 }
@@ -263,7 +264,7 @@ const parts = {
             console.log(`MEASURE ${f} tabular-nums at 40px: '1111' ${t.a}, '8888' ${t.b}${t.loaded ? '' : ' (not loaded)'}`);
           }
           check('every family of the pairs loaded for the figures', fams.every((f) => tab[f].loaded > 0), fams.filter((f) => !tab[f].loaded));
-          for (const l of LAYOUTS) check(`${l.label}: at least one face of ${l.display} / ${l.body} has tabular figures`, yes[l.display] || yes[l.body], { [l.display]: yes[l.display], [l.body]: yes[l.body] });
+          for (const l of LAYOUTS) check(`${l.label}: at least one face of ${l.display} / ${l.body}${l.figures ? ` (figures: ${l.figures})` : ''} has tabular figures`, l.figures ? yes[l.figures] : yes[l.display] || yes[l.body], Object.assign({ [l.display]: yes[l.display], [l.body]: yes[l.body] }, l.figures ? { [l.figures]: yes[l.figures] } : {}));
         }
         await fr.evaluate(async (rows) => {
           for (const r of rows) {
