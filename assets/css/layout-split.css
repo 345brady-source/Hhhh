@@ -18,14 +18,20 @@
  * The sections are a ledger: no plates, a hairline between sections, headings in the display face.
  */
 
+/* ---------- the palette: every colour of the layout, once (light --split-l-*, dark --split-d-*); the blocks below read it ---------- */
+:root {
+  --split-l-bg: #FAF8F4; --split-l-surface: #FFFDF9; --split-l-surface-2: #F6F3EC; --split-l-ink: #172554; --split-l-ink-2: #334155; --split-l-muted: #5B6472; --split-l-line: #DED8CC; --split-l-rule: #9C9384; --split-l-dark: #172554; --split-l-on-dark: #FAF8F4; --split-l-on-dark-2: #C9D0DE; --split-l-mast-bg: #FAF8F4;
+  --split-d-bg: #172554; --split-d-surface: #132049; --split-d-surface-2: #101C42; --split-d-ink: #FAF8F4; --split-d-ink-2: #DDE2EC; --split-d-muted: #AEB8CC; --split-d-line: #34457E; --split-d-rule: #7D8AAE; --split-d-dark: #0E1838; --split-d-on-dark: #FAF8F4; --split-d-on-dark-2: #C9D0DE; --split-d-mast-bg: #172554;
+}
+
 /* ---------- (a) the layout's own scheme ---------- */
 body.edition-diy.lay-split:not(.mode-console) {
   --lay-key: split;
-  --lay-bg: #FAF8F4; --lay-surface: #FFFDF9; --lay-surface-2: #F6F3EC;
-  --lay-ink: #172554; --lay-ink-2: #334155; --lay-muted: #5B6472;
-  --lay-line: #DED8CC; --lay-rule: #9C9384;
-  --lay-dark: #172554; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #FAF8F4;
+  --lay-bg: var(--split-l-bg); --lay-surface: var(--split-l-surface); --lay-surface-2: var(--split-l-surface-2);
+  --lay-ink: var(--split-l-ink); --lay-ink-2: var(--split-l-ink-2); --lay-muted: var(--split-l-muted);
+  --lay-line: var(--split-l-line); --lay-rule: var(--split-l-rule);
+  --lay-dark: var(--split-l-dark); --lay-on-dark: var(--split-l-on-dark); --lay-on-dark-2: var(--split-l-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--split-l-mast-bg);
   --ls-col: 48rem; --ls-sec: calc(var(--space-6) + var(--space-1) + var(--ip-row-pad)); --ls-sec-phone: calc(var(--space-4) + var(--ip-row-pad)); --ls-pad: 3rem; --ls-cover: 41.6667vw; --ls-cover-mid: 40vw; --ls-band: min(44vh, 24rem);
   --ls-body: 0.9375rem; --ls-small: 0.875rem; --ls-xs: 0.8125rem; --ls-label: 0.75rem; --ls-field: 1rem;
   --ls-lockup: 1.75rem; --ls-lockup-phone: 1.5rem; --ls-tab: 0.8125rem;
@@ -37,20 +43,20 @@ body.edition-diy.lay-split:not(.mode-console) {
 /* ---------- (b) the dark variant ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-split:not(.mode-console) {
   --lay-key: split;
-  --lay-bg: #172554; --lay-surface: #132049; --lay-surface-2: #101C42;
-  --lay-ink: #FAF8F4; --lay-ink-2: #DDE2EC; --lay-muted: #AEB8CC;
-  --lay-line: #34457E; --lay-rule: #7D8AAE;
-  --lay-dark: #0E1838; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #172554;
+  --lay-bg: var(--split-d-bg); --lay-surface: var(--split-d-surface); --lay-surface-2: var(--split-d-surface-2);
+  --lay-ink: var(--split-d-ink); --lay-ink-2: var(--split-d-ink-2); --lay-muted: var(--split-d-muted);
+  --lay-line: var(--split-d-line); --lay-rule: var(--split-d-rule);
+  --lay-dark: var(--split-d-dark); --lay-on-dark: var(--split-d-on-dark); --lay-on-dark-2: var(--split-d-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--split-d-mast-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-split:not(.mode-console) {
     --lay-key: split;
-    --lay-bg: #172554; --lay-surface: #132049; --lay-surface-2: #101C42;
-    --lay-ink: #FAF8F4; --lay-ink-2: #DDE2EC; --lay-muted: #AEB8CC;
-    --lay-line: #34457E; --lay-rule: #7D8AAE;
-    --lay-dark: #0E1838; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
-    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #172554;
+    --lay-bg: var(--split-d-bg); --lay-surface: var(--split-d-surface); --lay-surface-2: var(--split-d-surface-2);
+    --lay-ink: var(--split-d-ink); --lay-ink-2: var(--split-d-ink-2); --lay-muted: var(--split-d-muted);
+    --lay-line: var(--split-d-line); --lay-rule: var(--split-d-rule);
+    --lay-dark: var(--split-d-dark); --lay-on-dark: var(--split-d-on-dark); --lay-on-dark-2: var(--split-d-on-dark-2);
+    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--split-d-mast-bg);
   }
 }
 
@@ -58,7 +64,7 @@ body.edition-diy.lay-split:not(.mode-console) {
 body.edition-diy.lay-split .ip, body.edition-diy.lay-split .pt-auth { background: var(--lay-bg); color: var(--lay-ink-2); font-size: var(--ls-body); font-variant-numeric: lining-nums; }
 body.edition-diy.lay-split .ip :focus-visible, body.edition-diy.lay-split .pt-auth :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-split .ip .ip-head :focus-visible { outline-color: var(--lay-accent); }
-body.edition-diy.lay-split .ip h1, body.edition-diy.lay-split .ip h2, body.edition-diy.lay-split .ip h3, body.edition-diy.lay-split .pt-auth h1, body.edition-diy.lay-split .pt-auth h2 { color: var(--lay-ink); }
+body.edition-diy.lay-split .ip h1, body.edition-diy.lay-split .ip h2, body.edition-diy.lay-split .ip h3, body.edition-diy.lay-split .pt-auth h1, body.edition-diy.lay-split .pt-auth h2 { color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-split .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 body.edition-diy.lay-split .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--lay-accent); }
 body.edition-diy.lay-split .ip .ip-num, body.edition-diy.lay-split .ip td.num, body.edition-diy.lay-split .ip .num { font-variant-numeric: lining-nums tabular-nums; }
