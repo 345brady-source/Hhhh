@@ -37,7 +37,8 @@
 //             (Outlined draws outlined), density (compact vs generous changes .ip-num row padding), phoneNav (tabs, strip and
 //             menu each draw their navigation at 390), footer (two links show), logo (the logo image shows in the mast),
 //             appearance (light, dark and system with the device emulated both ways switch --lay-bg between the layout's
-//             two blocks), corners (Square vs Round changes a button's radius; for bento a tile's radius too, never to 0),
+//             two blocks), corners (Square vs Round changes a button's radius; for bento the first Home section that draws a
+//             surface changes its radius too, never to 0, and a tile held at one radius is caught),
 //             headerColor (White / Brand color / Graphite change --lay-mast-bg where LAYOUTS mastSurface is true, and
 //             nothing where it is false)
 //   contrast  photos 'white' and 'black', light and dark: every text box over a photo >= 4.5:1 (3:1 at 24px and larger)
@@ -889,22 +890,49 @@ const parts = {
       }
       // corners
       if (H('corners')) {
-        const rad = async (radius) => {
+        // 19-34 (orchestrator ruling, Dec 8): the tile probe reads the first Home section that draws a surface.
+        // Old: the first of 'main .ip-home > section, main .ip-home section' (in Bento the greeting, drawn on the ground with no
+        // corner, so the line read 0px vs 0px). New: the first of those sections, direct children first, whose background is
+        // not transparent or whose border is wider than 0; '' (and the line FAILs) when no section draws one.
+        // fixed: a stylesheet laid over the page (the negative case: every surfaced section held at one radius).
+        const rad = async (radius, fixed) => {
           const { A, fr } = await Z.open(S, { layout: k, screen: 'home', size: 'desktop', tenant: { radius } });
           try {
-            return await ev(fr, () => {
+            return await ev(fr, (fixed) => {
+              if (fixed) {
+                const st = document.createElement('style');
+                st.textContent = fixed;
+                document.head.appendChild(st);
+              }
               let b = document.querySelector('main .btn, header .help-entry');
-              const tile = document.querySelector('main .ip-home > section, main .ip-home section');
-              return { btn: b ? getComputedStyle(b).borderTopLeftRadius : '', tile: tile ? getComputedStyle(tile).borderTopLeftRadius : '' };
-            });
+              const cands = Array.from(document.querySelectorAll('main .ip-home > section')).concat(Array.from(document.querySelectorAll('main .ip-home section')));
+              const surfaced = (el) => {
+                const s = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
+                const bg = s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent';
+                const edge = ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(s[`border${d}Width`]) > 0 && s[`border${d}Style`] !== 'none');
+                return r.width > 0 && r.height > 0 && (bg || edge);
+              };
+              const tile = cands.find(surfaced) || null;
+              const what = tile ? `${tile.tagName.toLowerCase()}${tile.getAttribute('data-part') ? '[data-part=' + tile.getAttribute('data-part') + ']' : ''}` : '';
+              return { btn: b ? getComputedStyle(b).borderTopLeftRadius : '', tile: tile ? getComputedStyle(tile).borderTopLeftRadius : '', what };
+            }, fixed || '');
           } finally {
             await close(A);
           }
         };
+        const tileOk = (sq, ro) => !!sq.tile && !!ro.tile && sq.tile !== ro.tile && parseFloat(sq.tile) > 0;
         const sq = await rad('sharp');
         const ro = await rad('round');
         check(`${k} corners: Square vs Round changes a button's radius (${sq.btn} vs ${ro.btn})`, sq.btn !== ro.btn, { sq, ro });
-        if (k === 'bento') check(`${k} corners: a tile's radius changes and is never 0 (${sq.tile} vs ${ro.tile})`, sq.tile !== ro.tile && parseFloat(sq.tile) > 0, { sq, ro });
+        if (k === 'bento') {
+          check(`${k} corners: a surfaced tile's radius changes and is never 0 (${sq.what || 'no surfaced section'}: ${sq.tile || '-'} vs ${ro.tile || '-'})`, tileOk(sq, ro), { sq, ro });
+          // negative case: a layout whose surfaced tile keeps one radius under both settings must FAIL the line above
+          const hold = 'main .ip-home section { border-radius: 24px !important; }';
+          const nsq = await rad('sharp', hold);
+          const nro = await rad('round', hold);
+          check(`${k} corners (negative case): a surfaced tile held at one radius under both settings is caught (${nsq.tile || '-'} vs ${nro.tile || '-'}: ${tileOk(nsq, nro) ? 'passed, wrongly' : 'fails, as it must'})`, !tileOk(nsq, nro) && !!nsq.what, { nsq, nro });
+        }
       }
       // header colour
       {
