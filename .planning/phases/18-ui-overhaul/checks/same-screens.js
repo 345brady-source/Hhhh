@@ -674,12 +674,22 @@ function servedRowCheck(r) {
   const table = src.slice(at, src.indexOf('}', at) + 1);
   const key = String(s.part || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const m = new RegExp(`(?:^|[{,\\s])(?:'${key}'|"${key}"|${key})\\s*(?::\\s*([A-Za-z_$][\\w$]*)|(?=[,}\\s]))`).exec(table);
-  if (!s.part || !m) return { ok: false, why: `${s.check} defines no part ${s.part}` };
-  const fn = m[1] || s.part;
-  const start = src.search(new RegExp(`(?:async\\s+)?function\\s+${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+  // 19-14: runParts(parts, ...) with the table an object of methods: the part is a method `  async <part>(` of that object
+  const tableVar = /^runParts\(\s*(?:[\w$]+\.)*?([A-Za-z_$][\w$]*)\s*,/.exec(table.replace(/^L\./, ''));
+  const asMethod = !m && tableVar && new RegExp(`const\\s+${tableVar[1]}\\s*=\\s*\\{`).test(src) && new RegExp(`\\n  (?:async\\s+)?${key}\\s*\\(`).test(src);
+  if (!s.part || (!m && !asMethod)) return { ok: false, why: `${s.check} defines no part ${s.part}` };
+  const fn = (m && m[1]) || s.part;
+  let start = src.search(new RegExp(`(?:async\\s+)?function\\s+${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+  let close = '\n}\n';
+  if (start < 0) {
+    // 19-14: a part written as a method of the parts object (`  async pictures({ check, S }) {`); its body ends at its own
+    // two-space closing brace, never the whole table's
+    start = src.search(new RegExp(`\\n  (?:async\\s+)?${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+    close = '\n  }';
+  }
   if (start < 0) return { ok: false, why: `${s.check} has no function ${fn} for part ${s.part}` };
-  const end = src.indexOf('\n}\n', start);
-  const body = src.slice(start, end < 0 ? src.length : end + 2);
+  const end = src.indexOf(close, start + 1);
+  const body = src.slice(start, end < 0 ? src.length : end + close.length);
   const missing = words.filter((w) => body.indexOf(w) < 0);
   if (missing.length) return { ok: false, why: `part ${s.part} (${fn}) does not mention ${JSON.stringify(missing)}` };
   return { ok: true };
