@@ -33,7 +33,59 @@ Start tree: origin/wip/19-integ 413b4449 (phase 19 wave 1 merged; orchestrator's
 7. **SHOTS19 was taken before commit 1ffcc8f8** (the footer's support line back to today's markup: one row of spans, the
    same words). The footer in those pictures is the one-item-per-line form; the words are the same.
 
-## Verify lines (verbatim)
+## Merged tree (origin/wip/19-integ 77ee8834 merged into wip/19-09: 5a2d4660; FRAME19 additions 7606dfe5)
+Orchestrator's request (Dec 8): merge 77ee8834 and run the checks on the merged tree. The comparison checks take 77ee8834
+as their base (only this plan's change differs); FOUNDATION LOOK also with P18_BASE_COMMIT=bd6a7ed0 (PRE19) as asked.
+Failures first:
+```
+SAME SCREENS: FAIL (parts run: 2) - investor-phone        (P18_BASE_COMMIT=77ee8834; assigned to 19-02 by the orchestrator: P19-OQ4 through lookOf)
+PHONE LAYOUT: FAIL (parts run: 8) - sample-phone, owner-phone   (pre-existing: sign-up Security links 18px)
+CSP PAGES: FAIL (parts run: 4) - console-webkit, portal-webkit  (WebKit missing: NOT RUN)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)
+FOUNDATION LOOK: FAIL (parts run: 6) - tokens             (no P18_BASE_COMMIT)
+```
+Passing:
+```
+FRAME19: PASS (parts run: 11)                             (with the carried assertions, 7606dfe5)
+HELP CHAT: PASS (parts run: 10)
+HELP PREVIEW: PASS (parts run: 6)
+REAL FIRM: PASS (parts run: 9)
+MESSAGES FLOW: PASS (parts run: 7)                        (exec-14-04/base-commit.txt = 77ee8834)
+INVESTOR FRAME: PASS (parts run: 5)
+MANAGED SAME 19: PASS (parts run: 4)                      (P19_BASE_COMMIT=77ee8834)
+SHOTS19: PASS (screens: 7)                                (scratchpad/exec-19-09/merged/shots19)
+FOUNDATION LOOK: PASS (parts run: 6)                      (P18_BASE_COMMIT=77ee8834, and again with bd6a7ed0)
+server: # pass 705, # fail 0
+```
+
+## INVESTOR FRAME's removed assertions, each with what covers it on the self-serve frame (orchestrator's question 1)
+Carried into FRAME19 (7606dfe5) where nothing covered it before; every carried line ran and passed on the merged tree
+(counts of PASS lines in that run in brackets).
+| INVESTOR FRAME (18-09) assertion removed | Now on the self-serve frame |
+|---|---|
+| desktop: exactly one .help-entry | FRAME19 every screen: "exactly one .help-entry, shown, opening Help" |
+| desktop: button type button, data-action help-open, aria-haspopup dialog, aria-hidden svg, words | FRAME19 every screen (hooksOf.helpOk now also tag, type, svg, exact words) |
+| desktop: at the right end of the tab row, right of the tabs | the design moved it (§2): FRAME19 rail (lockup, Ask, tabs, investor top to bottom), band (lockup, Ask, investor left to right in the 76px row), top (one row), centered (layout), keyboard order |
+| desktop: at most 240px wide and over 100px | FRAME19 band "Ask <= 280px" (§2); every desktop header but the top bar: "shows its words, more than 100px wide" (25) |
+| desktop: italic Brygada 1918 in --color-ink-3 | the face follows the direction: FRAME19 "A's Ask me anything in the display face, italic" (12); colour: "legible on its ground >= 4.5:1" (45) |
+| desktop: footer holds no help-open control | FRAME19 every screen "the footer holds no help-open control" (45) |
+| desktop: brand header, Ask legible >= 4.5:1 | FRAME19 "legible on its ground" on every header colour (theme hooks run band/graphite, brand via lookOf; dark) |
+| mid: entry count, right end <= 220px, no overlap with the tabs, engraved field | FRAME19 rail and band at 1024: "nothing in the header overlaps, every tab inside the window" (2), "shows its words" |
+| narrow: one .help-entry in the DOM at 768 and 390 | FRAME19 every screen; phone-tabs now also at 768 (22 lines) |
+| narrow: 44x44 with a 1px border, words visually hidden, accessible name | FRAME19 phones and top bar: "a 44x44 icon button with a 1px border, its words visually hidden, its accessible name" (27) |
+| narrow: lockup, Ask, Menu left to right | FRAME19 phone-menu "one bar with the lockup, Ask me anything and Menu, left to right" |
+| narrow: Menu open, still one .help-entry, page as wide as the window | FRAME19 phone-tabs and phone-menu "Menu open: still one .help-entry, the page as wide as the window" |
+| invitation (diy.html): invitation, its message page, join raising / not raising, sign-in, bank update and activation branches, co message at 1280 and 390 | carried verbatim (only the opener and labels) into FRAME19 part footer: "invitation pages ..." (30) |
+| keys: Tab order tabs then Ask, left to right | FRAME19 rail and band 1280: "from the lockup Tab goes through the header in its order", "in the order they are seen" (2) |
+| keys: Ask's ring 2px solid --focus offset 2px, no transition | FRAME19: "2px solid ring in the header's focus colour, offset 2px, at once" (2; e.g. #953747 vs #953747) |
+| keys: Enter and Space open Help; Escape closes, focus returns | FRAME19: "Enter/Space on Ask me anything opens the Help dialog" (4) and "Escape closes it and focus returns" |
+
+## FOUNDATION LOOK (orchestrator's question 2)
+No dark assertion was dropped. The only change is the light expectation of 'investor Home <size> light' on diy.html in
+direction B (no shadow, §5.3 plates, instead of the steel-tinted underlay). 'investor Home <size> dark' (desktop and
+phone) still runs unchanged (complete box, no shadow) and passes; nothing to add to FRAME19 part dark.
+
+## Verify lines (verbatim, before the merge)
 RED (start tree plus the check, $O/red-1.txt):
 ```
 FRAME19: FAIL (parts run: 11) - rail, band, top, centered, phone-tabs, phone-strip, phone-menu, footer, nav, dark, theme
