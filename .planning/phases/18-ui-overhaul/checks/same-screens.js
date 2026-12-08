@@ -1362,6 +1362,11 @@ const PHONE_NAV = (v) => E1('assets/js/portal.js', "    const banner = (opts && 
 // an offering picture's caption stored in ws.offerings (19-05 data contract: offering.pictures [{ id, caption }]) while Home draws
 const CAPTION = "${h((W().offerings[0].pictures = [{ id: 'pic-0123456789abcdef', caption: 'North elevation at dusk' }])[0].caption)}";
 const HOME = at('investor', 'overview');
+/** The Kestrel Bay sample's stored type pair (brygada at the selftest commit) changed to key. */
+const KESTREL_FONT = (key) => E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',", `      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: '${key}',`);
+/** A type pair added to brand.js FONTS after the last one, on the self-serve edition only (as 19-03 adds bonanova). */
+const FONT_19 = (key, label) =>
+  E1('assets/js/brand.js', "  // panel and control: the panel system's --radius-panel and --radius-inner", `  if (NS.EDITION && NS.EDITION.diy) FONTS.${key} = { label: '${label}', note: 'Stand-in', display: 'Georgia, serif', body: 'system-ui, sans-serif', css: [] };\n  // panel and control: the panel system's --radius-panel and --radius-inner`);
 const ST19 = (name, kind, edits, o) => Object.assign({ name, kind, edits, part: 'investor-desktop', size: 'desktop', walks: [HOME], commit: SELFTEST_COMMIT_19 }, o || {});
 const STANDINS_19 = [
   ST19('fault-area-figure', 'fault', [HOME_19(), E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
@@ -1373,7 +1378,13 @@ const STANDINS_19 = [
   ST19('fault-managed', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', '<button type="button" class="link-btn">View all 9 photos</button>')] })], { walks: [at('investor', 'overview', 'index.html')] }),
   ST19('pass-reorder', 'control', [HOME_19({ main: ['account-notices', 'latest-updates', 'portfolio', 'investments'], side: ['company-overview', 'recent-documents', 'latest-offerings'] })], { rule: 'P19-AREA' }),
   ST19('pass-block', 'control', [HOME_19({ blocks: [block19('text', 'b-about', '<h2>Team</h2><p>${h(t.home.about)}</p>'), block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">View all 9 photos</button><p>1 of 9</p>`)] })], { rule: 'P19-BLOCK' }),
-  ST19('pass-oq4', 'control', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('strip')], { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' })
+  ST19('pass-oq4', 'control', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('strip')], { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' }),
+  // P19-FONT (19-03's one added type pair): the pair added after the last, self-serve only, PASSes; any other pair FAILs
+  ST19('pass-font', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
+  ST19('fault-font-other', 'fault', [FONT_19('lora', 'Lora & Inter')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] }),
+  // 19-03 also moves a firm that stored brygada to bonanova (self-serve): PASSes; moved to any other pair it FAILs
+  ST19('pass-font-switch', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('bonanova')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
+  ST19('fault-font-switch-other', 'fault', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('manrope')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] })
 ];
 const stCache = {};
 async function selftestTree(commit) {

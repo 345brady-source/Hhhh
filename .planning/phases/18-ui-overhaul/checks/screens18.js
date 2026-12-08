@@ -130,7 +130,7 @@ function copyTable() {
     pieces.forEach((p) => p.split(/,\s+|:\s+/).forEach((q) => q.trim() && wide.push(q.trim())));
     // a piece must hold a word of its own: a bare slot ("{name}") would match any text
     const worded = (p) => /[A-Za-z]{2,}/.test(p.replace(/\{[^}]+\}/g, ''));
-    rows.push({ element: m[1], pieces: pieces.filter(worded).map(pieceRe), wide: wide.concat(pieces).filter(worded).map(pieceRe) });
+    rows.push({ element: m[1], raw: pieces, pieces: pieces.filter(worded).map(pieceRe), wide: wide.concat(pieces).filter(worded).map(pieceRe) });
   });
   copyCache = { rows };
   return copyCache;
@@ -147,17 +147,21 @@ function lib19Copy() {
 const fullMatch = (v, text) => (v instanceof RegExp ? new RegExp('^(?:' + v.source + ')$', v.flags.replace('g', '')).test(text) : typeof v === 'string' && v === text);
 /**
  * copy19.investor(text): an investor string of §14 exactly (the "Investor (new)" row); copy19.any(text): any §14 string
- * (the studio's new lines). lib19.copy is used when present (its keys naming "investor" for the investor strings; when
- * none does, the table read here), else the table read from 19-UI-SPEC §14 by line.
+ * (the studio's new lines). lib19.copy is used when present: its investor strings are the keys whose template
+ * (copy.TEMPLATES) is one piece of that row (chosen by the text, not the key's name: a key such as previewAsInvestor is a
+ * sponsor string); without lib19, the table read here from 19-UI-SPEC §14 by line.
  */
+const investorRows = () => copyTable().rows.filter((r) => /^Investor/.test(r.element));
 const copy19 = {
   investor(text) {
     const lib = lib19Copy();
-    if (lib) {
-      const ks = Object.keys(lib).filter((k) => /investor/i.test(k));
+    const tpl = lib && lib.TEMPLATES;
+    if (lib && tpl) {
+      const raw = [].concat(...investorRows().map((r) => r.raw));
+      const ks = Object.keys(tpl).filter((k) => raw.indexOf(tpl[k]) >= 0);
       if (ks.length) return ks.some((k) => fullMatch(lib[k], text));
     }
-    return copyTable().rows.filter((r) => /^Investor/.test(r.element)).some((r) => r.pieces.some((re) => re.test(text)));
+    return investorRows().some((r) => r.pieces.some((re) => re.test(text)));
   },
   any(text) {
     const lib = lib19Copy();
@@ -243,6 +247,8 @@ function joinStudio(baseRecs, planRecs) {
   });
 }
 
+// 19-03 (19-UI-SPEC §3, §14 "New pair", OQ-5): brand.js FONTS.bonanova, self-serve only
+const NEW_FONT_19 = { key: 'bonanova', label: 'Bona Nova & Hanken' };
 const isMenu19 = (a) => a.tag === 'button' && a.action === 'nav-toggle' && a.name === 'Menu';
 const blockText19 = (t, p) => !L.VENDORS.test(t) && !L.VENDOR_RE.test(t) && !L.WORD_RE.test(t) && (copy19.investor(t) || sponsorText(t, p.p19.strings));
 /*
@@ -544,6 +550,30 @@ const RULES = [
     why: '19-UI-SPEC §8, §9 O25, §14 (BR-21): diy.html Portal and brand in four sections: the union of the sections\' records holds every base line, action and heading; each control of RELOCATE_19 is in its section and panel unchanged; the hero controls moved unchanged into Brand assets (19-11) or replaced by the Pictures library and the Hero hint (19-14); Configuration last; every new line, heading and control name a §14 string or a §8 name',
     when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && !!(ctx && ctx.plan && ctx.plan.p19studio),
     apply: (b, ctx) => (studioWhyNot(b, ctx.plan) ? b : clone(ctx.plan))
+  },
+  {
+    id: 'P19-FONT',
+    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && !b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key),
+    apply: (b, ctx) => {
+      const e = clone(b);
+      const sw = !!(ctx && ctx.plan && ctx.plan.meta.font === NEW_FONT_19.key && b.meta.font === NEW_FONT.key);
+      const radios = e.content.actions.filter(isFontRadio);
+      const last = radios[radios.length - 1];
+      const old = FONT_LABELS[last.value] || (last.value === NEW_FONT.key ? NEW_FONT.label : '');
+      if (!old || !last.name.endsWith(old)) return b;
+      const add = Object.assign(clone(last), { value: NEW_FONT_19.key, name: last.name.slice(0, last.name.length - old.length) + NEW_FONT_19.label, checked: sw });
+      if (sw)
+        e.content.actions.forEach((a) => {
+          if (isFontRadio(a) && a.value === NEW_FONT.key) a.checked = false;
+        });
+      e.content.actions.splice(e.content.actions.lastIndexOf(last) + 1, 0, add);
+      const j = e.content.lines.lastIndexOf(last.name);
+      if (j < 0) return b;
+      e.content.lines.splice(j + 1, 0, add.name);
+      e.meta.font = sw ? NEW_FONT_19.key : b.meta.font;
+      return e;
+    }
   },
   {
     id: 'P19-SIGNIN',
