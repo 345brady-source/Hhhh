@@ -24,20 +24,23 @@
   }
 
   /**
-   * The total tile: the label and the total large, each on its own line as the default composition draws them (hidden from
-   * screen readers, which read the sentence), then today's sentence as one paragraph whose first half ("Total value
-   * $702,153, ") is kept for reading but hidden on screen, so the note under the figure reads "1.40x the amount
-   * contributed." Every word and figure is today's.
+   * The total tile: today's sentence as one paragraph (so it reads and records as today's line), its parts set apart by
+   * inline elements only: the lead ("Total value") as the label, the total large, the separator kept for reading but hidden
+   * on screen, the multiple's clause as the note. Every word and figure is today's.
    */
   function total(m, P) {
     const t = m.total;
     const plain = () => P.total(m).replace('<section ', '<section class="bt-tile bt-total" ');
     if (!t) return plain();
     const s = String(t.sentence || '');
+    const a0 = s.indexOf('<strong>');
     const a = s.indexOf('</strong>');
     const b = a < 0 ? -1 : s.indexOf('<strong>', a);
-    if (a < 0 || b < 0) return plain();
-    return `<section class="bt-tile bt-total" data-part="total" data-area="portfolio"><p class="bt-total-label" aria-hidden="true">${t.label}</p><p class="bt-total-value ip-num" aria-hidden="true">${t.value}</p><p class="bt-total-line"><span class="bt-vh">${s.slice(0, b)}</span><span class="bt-total-note">${s.slice(b)}</span></p></section>`;
+    if (a0 < 0 || a < 0 || b < 0) return plain();
+    const lead = s.slice(0, a0);
+    const value = s.slice(a0 + 8, a);
+    const sep = s.slice(a + 9, b);
+    return `<section class="bt-tile bt-total" data-part="total" data-area="portfolio"><p class="bt-total-line"><span class="bt-total-label">${lead}</span><strong class="bt-total-value ip-num">${value}</strong><span class="bt-vh">${sep}</span><span class="bt-total-note">${s.slice(b)}</span></p></section>`;
   }
 
   NS.layout.register('bento', {

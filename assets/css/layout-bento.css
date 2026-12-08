@@ -144,7 +144,7 @@ body.edition-diy.lay-bento .ip .ip-home .hm-banner[data-part="cover"] img { disp
 /* the total: navy, the figure large in the display face, the multiple in the sponsor's light step */
 body.edition-diy.lay-bento .ip .ip-home .bt-grid > .bt-total { grid-column: 1 / span 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 34rem; background: var(--lay-dark); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-line { margin: 0; font: 400 var(--type-m)/1.5 var(--font-body); color: var(--lay-on-dark); }
-body.edition-diy.lay-bento .ip .ip-home .bt-total-label { display: block; margin: 0; font-size: var(--type-s); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-bento .ip .ip-home .bt-total-label { display: block; font-size: var(--type-s); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-value { display: block; margin: var(--space-1) 0 var(--space-2); font: var(--display-weight) 4.5rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-on-dark); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-note { display: block; }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-note strong { font-weight: 600; color: var(--lay-accent-on-dark); font-variant-numeric: lining-nums tabular-nums; }

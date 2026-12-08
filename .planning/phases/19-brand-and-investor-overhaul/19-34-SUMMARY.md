@@ -127,6 +127,12 @@ SAME SCREENS: PASS (parts run: 2)  base 4ff8b4fa
 ```
 WARN 74 swatches left as they are.
 
+**Orchestrator ruling, 13:14 UTC:** phase 19 layout runs compare SAME SCREENS against PRE19 (P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0),
+never against an integration tree. The orchestrator's fresh run on w10: bento `SAME SCREENS: PASS (parts run: 2)` against
+bd6a7ed0 without e8c39aae. 2a21a039 (the ring) is cherry-picked into w10 as a3a1aa8d. e8c39aae's total-tile change (lines
+hidden from screen readers to satisfy a check against the wrong base) is not wanted; it is reverted on this branch, so the
+total tile is again today's single sentence. Nothing more to do on bento.
+
 ## Verify lines (verbatim)
 
 Step 0: base 4ff8b4fa…; server `# pass 715`.
