@@ -28,6 +28,9 @@
 //   dialogs-desktop   every DIALOGS row (screens18.js) on every edition it names: set up, opened, recorded, closed by its
 //                     X; the table is compared with `grep -o "U.dialog(" assets/js/*.js` at run time
 //   dialogs-phone     the same on the phone
+// Plan 19-28: P19_LAYOUT=<key> opens this tree's self-serve investor walks (diy.html) with tenant.theme.layout = key (the
+// base tree is opened as it is); key must be one of this tree's NS.brand.LAYOUTS (assets/js/brand.js read in a vm), else
+// the run stops with "P19_LAYOUT must be one of ...". Unset, the walks are unchanged.
 // Every part also checks, on each screen of this tree, no vendor, model or library name and no forbidden word that the
 // base tree's screen does not have, and no request outside the page's origin.
 //   P18_BASE=<dir> | P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node same-screens.js [--only selftest,...]
@@ -45,6 +48,37 @@ const DAY = '2026-11-27';
 const SELFTEST_COMMIT = process.env.P18_SELFTEST_COMMIT || 'd36521bc4a0a9bf259dc67324c8802985d78bd5c';
 // plan 19-02's stand-ins are built from its own start commit (the P19 rules read the phase 19 markup injected into today's Home)
 const SELFTEST_COMMIT_19 = process.env.P19_SELFTEST_COMMIT || 'a47c2ba34e6ba5cb818e589281041cfaf483ec65';
+// plan 19-28: the layout this tree's self-serve investor walks open under (P19_LAYOUT), checked against this tree's LAYOUTS
+const P19_LAYOUT = process.env.P19_LAYOUT || '';
+if (P19_LAYOUT) {
+  const lays = S18.layouts19();
+  const keys = lays ? Object.keys(lays) : [];
+  if (keys.indexOf(P19_LAYOUT) < 0) {
+    console.log(`P19_LAYOUT must be one of ${keys.length ? keys.join(', ') : "this tree's NS.brand.LAYOUTS keys (assets/js/brand.js has no LAYOUTS)"}, not ${P19_LAYOUT}`);
+    process.exit(1);
+  }
+}
+/** Runs in the page before its own scripts: every seeded workspace's tenant.theme.layout = key (lib19.look's mechanism). */
+function layoutScript(key) {
+  const NS = (window.CVPortal = window.CVPortal || {});
+  let fn;
+  Object.defineProperty(NS, 'seedWorkspace', {
+    configurable: true,
+    enumerable: true,
+    get: () => fn,
+    set: (orig) => {
+      fn = function () {
+        const ws = orig.apply(this, arguments);
+        if (ws && ws.tenant) {
+          const th = ws.tenant.theme;
+          ws.tenant.theme = th && typeof th === 'object' && !Array.isArray(th) ? th : {};
+          ws.tenant.theme.layout = key;
+        }
+        return ws;
+      };
+    }
+  });
+}
 const made = [];
 process.on('exit', () => made.forEach((t) => X.removeTree(t)));
 let p4 = null;
@@ -101,7 +135,11 @@ async function rec(W, key, o) {
     // a page still drawing (reports' preview, a reading in progress) is read once it has settled
     await W.fr.waitForFunction(() => !document.querySelector('#view .rb-wait, #view [aria-busy="true"]'), null, { timeout: 15000 }).catch(() => {});
     const r = await X.record(W.fr, Object.assign({ key, size: W.size }, o || {}));
-    if (!r.dialog && !r.meta.console && r.meta.edition === 'diy' && S18.P19_PAGES.indexOf(r.meta.page) >= 0) r.p19 = await readP19(W);
+    if (!r.dialog && !r.meta.console && r.meta.edition === 'diy' && S18.P19_PAGES.indexOf(r.meta.page) >= 0) {
+      r.p19 = await readP19(W);
+      // plan 19-28 (P19-LAYOUT): the layout the page is drawn under (body class lay-<key>), when it carries one
+      if (r.p19.layout) r.meta.layout = r.p19.layout;
+    }
     W.records[key] = r;
   } catch (e) {
     W.errors[key] = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 200);
@@ -137,7 +175,9 @@ async function readP19(W) {
       } else if (Array.isArray(x)) x.forEach((y) => leaves(y, d + 1));
       else if (typeof x === 'object') Object.keys(x).forEach((k) => leaves(x[k], d + 1));
     };
-    if (parts.some((p) => p.kind === 'block')) {
+    // plan 19-28: the layout the page is drawn under (body lay-<key>, 19-26 L6) and the column headings of its tables
+    const lay = Array.from(document.body.classList).find((c) => /^lay-[a-z0-9]+$/.test(c));
+    if (parts.some((p) => p.kind === 'block') || lay) {
       leaves(t, 0);
       (ws.offerings || []).forEach((o) => {
         leaves(o.name, 0);
@@ -152,6 +192,8 @@ async function readP19(W) {
     const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
     const out = {
       parts,
+      layout: lay ? lay.slice(4) : '',
+      colHeads: view ? Array.from(view.querySelectorAll('thead th')).map((th) => sq(th.textContent)).filter(Boolean) : [],
       phoneNav: look ? look.phoneNav : th.phoneNav || '',
       direction: look ? look.direction : th.direction || '',
       stripEnd: last ? sq(last.textContent) : '',
@@ -407,6 +449,16 @@ async function studioRec(W, key) {
   // 19-11 (orchestrator ruling 2026-12-08): the Header color line is read through lookOf; P19-STUDIO's legacy-nav mapping
   // reads the stored header colour, theme.nav, the direction and lookOf's colour from the page
   const first = W.records[`${key} › ${S18.STUDIO_SECTIONS[0]}`];
+  // plan 19-28 (P19-STUDIO): the layout the studio is set to (brand.js layoutOf once 19-26 lands, else the stored key)
+  if (first) {
+    const lay = await ev(W, () => {
+      const NS = window.CVPortal;
+      const t = NS.state.ws.tenant;
+      if (NS.brand && typeof NS.brand.layoutOf === 'function') return NS.brand.layoutOf(t).layout || '';
+      return t.theme && typeof t.theme.layout === 'string' ? t.theme.layout : '';
+    });
+    if (lay) first.meta.layout = lay;
+  }
   if (first)
     first.p19nav = await ev(W, () => {
       const t = window.CVPortal.state.ws.tenant;
@@ -460,6 +512,11 @@ function investorWalk(page) {
   return {
     page,
     walk: async (W) => {
+      // plan 19-28: P19_LAYOUT opens this tree's self-serve walk under the layout (the base tree as it is)
+      if (P19_LAYOUT && page === 'diy.html' && W.tree.name === 'this tree') {
+        await W.A.context.addInitScript(`(${layoutScript.toString()})(${JSON.stringify(P19_LAYOUT)});`);
+        W.fr = await W.A.reload();
+      }
       await T.sample(W.fr, { role: 'investor' });
       await route(W, 'overview');
       const tabs = await ev(W, () => Array.from(document.querySelectorAll('.pt-nav a[href^="#"]')).map((a) => a.getAttribute('href').slice(1)).filter((h, i, a) => h && !/^(sign-in|sign-out)$/.test(h) && a.indexOf(h) === i));
@@ -1432,6 +1489,60 @@ const STANDINS_19 = [
   ST19('pass-font-switch', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('bonanova')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
   ST19('fault-font-switch-other', 'fault', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('manrope')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] })
 ];
+/*
+ * Plan 19-28's stand-ins (P19-LAYOUT). No layout exists at SELFTEST_COMMIT_19, so the control draws Home as a layout would:
+ * body classes 'lay lay-cinematic', Home's sections reordered (main: Portfolio, Investments, the account notices, updates;
+ * side: Recent documents, the company overview, Latest offerings), the account heading's line split from its type
+ * ("Account <id>" and "· <type>" on two lines) and a counter "01 of 03" beside the first investment; every figure and
+ * action kept. Each fault is that control plus one more edit. layout-rows draws the Home investments table as labelled rows
+ * (ruling B5): each investment under the label "Investment", then "Invested" and "Distributions" each on one line with its
+ * figure, "Value" and "Time to exit" each beside its cell; the same figures and links.
+ */
+const LAY_HOME = E1(
+  'assets/js/portal.js',
+  HOME_TODAY,
+  `            \${(document.body.classList.add('lay', 'lay-cinematic'), '')}${['portfolio', 'investments', 'account-notices', 'latest-updates'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </div>\n          <aside class="hm-side">\n            ${['recent-documents', 'company-overview', 'latest-offerings'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </aside>`
+);
+const LAY_SPLIT = E1('assets/js/portal.js', "<p>Account ${h(inv.id)}${typeLabel ? ` · ${h(typeLabel)}` : ''}</p>", "<p>Account ${h(inv.id)}</p>${typeLabel ? `<p>· ${h(typeLabel)}</p>` : ''}");
+const HOME_ROW = '                (p) => `<tr>\n                <th scope="row"><a href';
+const LAY_COUNTER = E1('assets/js/portal.js', HOME_ROW, '                (p, i) => `<tr>\n                <th scope="row">${i === 0 ? \'<p class="ip-count">01 of 03</p>\' : \'\'}<a href');
+const LAY_CONTROL = [LAY_HOME, LAY_SPLIT, LAY_COUNTER];
+const HOME_TABLE =
+  "          ? `<div class=\"tbl-scroll\"><table class=\"tbl tbl-stack\">\n" +
+  '            <thead><tr><th scope="col">Investment</th><th scope="col" class="num">Invested</th><th scope="col" class="num">Distributions</th><th scope="col" class="num">Value</th><th scope="col">Time to exit</th></tr></thead>\n' +
+  '            <tbody>${v.active\n' +
+  '              .map(\n' +
+  '                (p) => `<tr>\n' +
+  '                <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>\n' +
+  '                <td class="num" data-label="Invested">${money(p.invested, p.offering)}</td>\n' +
+  '                <td class="num" data-label="Distributions">${moneyc(p.received, p.offering)}</td>\n' +
+  '                <td class="num" data-label="Value">${valueCell(p)}</td>\n' +
+  '                <td class="col-hold" data-label="Time to exit">${holdBar(p.exit)}</td>\n' +
+  '              </tr>`\n' +
+  '              )\n' +
+  "              .join('')}</tbody></table></div>`\n";
+const HOME_ROWS =
+  '          ? `<div class="ip-rows">${v.active\n' +
+  '              .map(\n' +
+  '                (p) => `<div class="ip-row">\n' +
+  '                <p class="ip-lab">Investment</p><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span>\n' +
+  '                <p>Invested <b>${money(p.invested, p.offering)}</b></p>\n' +
+  '                <p>Distributions <b>${moneyc(p.received, p.offering)}</b></p>\n' +
+  '                <p class="ip-lab">Value</p><div>${valueCell(p)}</div>\n' +
+  '                <p class="ip-lab">Time to exit</p><div>${holdBar(p.exit)}</div>\n' +
+  '              </div>`\n' +
+  '              )\n' +
+  "              .join('')}</div>`\n";
+const LAY = (name, kind, more, o) => ST19(name, kind, LAY_CONTROL.concat(more || []), o);
+const STANDINS_28 = [
+  LAY('layout-control', 'control', [], { rule: 'P19-LAYOUT' }),
+  ST19('layout-rows', 'control', [LAY_HOME, LAY_SPLIT, E1('assets/js/portal.js', HOME_TABLE, HOME_ROWS)], { rule: 'P19-LAYOUT' }),
+  LAY('layout-figure', 'fault', [E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
+  LAY('layout-action', 'fault', [E1('assets/js/portal.js', '<button class="link-btn notice-dismiss" type="button" data-action="notice-dismiss" data-id="${h(n.id)}">Dismiss</button>', '')]),
+  LAY('layout-dropfig', 'fault', [E1('assets/js/portal.js', 'Distributed <b>${amt(x.dist)}</b>', 'Distributed')]),
+  LAY('layout-word', 'fault', [E1('assets/js/portal.js', '<h1>${h(inv.title)}</h1><p>Account', '<h1>${h(inv.title)}<br>Wealth</h1><p>Account')]),
+  LAY('layout-dropword', 'fault', [E1('assets/js/portal.js', "${sec('Recent documents', '<a class=\"sec-link\" href=\"#documents\">All documents</a>')}", '<a class="sec-link" href="#documents">All documents</a>')])
+];
 const stCache = {};
 async function selftestTree(commit) {
   commit = commit || SELFTEST_COMMIT;
@@ -1467,7 +1578,7 @@ async function standIn(st) {
 }
 async function selftest({ check, S }) {
   S18.navLegacySelftest19(check);
-  for (const st of STANDINS.concat(STANDINS_19)) {
+  for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;
     try {
       const src = await selftestTree(st.commit);
