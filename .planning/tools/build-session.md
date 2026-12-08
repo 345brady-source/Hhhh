@@ -51,7 +51,8 @@ The orchestrator merges `data/ID` into reader-data.
 - Chromium 158's "Permissions policy violation: focus-without-user-activation" line is filtered by the harness.
 
 ## Rules
-No paid API calls; no API key is ever used. Never open any SCRATCH/blind/ folder. Never commit real-agreement/ or
+No paid API calls; no API key is ever used. Never open any SCRATCH/blind/ folder. Never glob or grep a folder that
+holds held-out ids (truth/*, measure/*, set-*/): read your own ids by name only (a glob broke 39 seals on Dec 8). Never commit real-agreement/ or
 owner-set/ files, or personal data. Do not edit files outside the plan's file list unless a check breaks only because
 of the plan's intended change; then make the smallest fix and record it in the SUMMARY. If a dependency is missing or
 the plan needs an outside input (owner file, API key, account), write that in the SUMMARY, push, and stop.
