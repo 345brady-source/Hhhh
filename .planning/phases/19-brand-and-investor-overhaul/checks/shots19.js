@@ -291,6 +291,51 @@ const OPEN = {
     await sample(fr, 'investor');
     if (!(await hasView(fr, 'custom-page'))) notHere('custom pages are not on this tree yet');
     await route(fr, 'overview');
+    // plan 19-13: the sample firms publish no custom page, so the check's About us page (BLOCKS19) is published here
+    // first, its pictures drawn on a canvas and accepted through NS.pictures (nothing from the internet)
+    if (!(await ev(fr, () => !!document.querySelector('a[href^="#p-"]')))) {
+      await ev(fr, async () => {
+        const NS = window.CVPortal;
+        const t = NS.state.ws.tenant;
+        const ids = [];
+        for (const [a, b] of [['#7a2e3a', '#e8dcc8'], ['#2f5d50', '#c9a96e'], ['#1f3b57', '#8fb3c9'], ['#5b4a3a', '#d9c2a0']]) {
+          const cv = document.createElement('canvas');
+          cv.width = 2400;
+          cv.height = 1029;
+          const x = cv.getContext('2d');
+          x.fillStyle = a;
+          x.fillRect(0, 0, cv.width, cv.height);
+          x.fillStyle = b;
+          x.fillRect(cv.width * 0.3, cv.height * 0.25, cv.width * 0.4, cv.height * 0.5);
+          const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+          const rec = await NS.pictures.accept(new File([blob], 'p.png', { type: 'image/png' }), 'cover');
+          rec.alt = 'Sample picture ' + (ids.length + 1);
+          ids.push(rec.id);
+        }
+        t.team = [{ id: 'tm-1', name: 'Avery Stone', title: 'Managing Partner', photo: ids[1], bio: '' }, { id: 'tm-2', name: 'Jordan Hale', title: 'Principal', photo: ids[2], bio: '' }, { id: 'tm-3', name: 'Riley Shaw', title: 'Investor relations', photo: ids[3], bio: '' }];
+        t.pages = Object.assign({}, t.pages);
+        t.pages.published = Object.assign({}, t.pages.published, {
+          'custom:about-us': {
+            version: 1,
+            page: 'custom:about-us',
+            blocks: [
+              { id: 'b-hero', type: 'hero', variant: 'picture-only', heading: 'About us', text: '', pictures: [ids[0]] },
+              { id: 'b-text', type: 'text', variant: 'heading-beside', heading: 'Our firm', text: 'We buy and run apartment and medical office buildings.\nWe report to every investor each quarter.' },
+              { id: 'b-facts', type: 'facts', variant: '3', on: 'paper', items: [] },
+              { id: 'b-pt', type: 'picture-text', variant: 'picture-left', heading: 'How we work', text: 'Each property has its own plan.', pictures: [ids[1]] },
+              { id: 'b-team', type: 'team', variant: '3', heading: '' },
+              { id: 'b-gal', type: 'gallery', variant: 'masonry', columns: 3, heading: 'Our properties', pictures: ids, captions: [] },
+              { id: 'b-quote', type: 'quote', variant: 'rule', quote: 'We invest alongside our investors.', who: 'Managing Partner' },
+              { id: 'b-cta', type: 'cta', variant: 'button-text', line: 'See every investment you hold.', action: 'investments' }
+            ]
+          }
+        });
+        t.pages.custom = [{ slug: 'about-us', name: 'About us' }];
+        NS.app.save(true);
+      });
+      await route(fr, 'investments');
+      await route(fr, 'overview');
+    }
     const link = await ev(fr, () => (document.querySelector('a[href^="#p-"]') || { getAttribute: () => '' }).getAttribute('href').slice(1));
     if (!link) notHere('the sample firm has no published custom page');
     await route(fr, link);

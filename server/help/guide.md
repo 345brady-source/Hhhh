@@ -891,6 +891,7 @@ anchor: Open document
 Opened by the link in a tax document email, on any device. Enter the last four digits of the tax number you gave the firm and choose "Open document". If asked, first read how electronic delivery works and tick the box to consent. The pages then show; "Save" keeps a printable copy. After five wrong tries the link locks: ask the firm for a new one.
 
 ## skip
+custom-page: a page the sponsor builds from blocks in Portal and brand, Pages; every word on it is the sponsor's own
 co: the co-investor's sign-in link; it signs the co-investor in and opens their agreement on its signing page, with no screen of its own beyond two plain messages for a link that does not work
 console-new-client: the managed edition's page for adding a client; the self-serve edition does not have it
 confirm: the page an email confirmation link opens; it says the address is confirmed, before any console or portal page opens, where Help is not offered
