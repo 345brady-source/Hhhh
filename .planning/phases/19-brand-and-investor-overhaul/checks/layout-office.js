@@ -16,7 +16,7 @@
 //            figures in three equal columns under the name. A shot pair (home-desktop.png, home-phone.png) saved beside the
 //            mockup's own (mock-desktop.png, mock-phone.png).
 //   pages    photos 'mock': every L9 screen (layouts19's list) at 1280, 1024 and 390, light and dark: body lay lay-office; the
-//            mast (investor-frame screens: the rail at 1280 and none at 1024 and 390, the header across the top there; the
+//            mast (investor-frame screens and any page drawn in the frame (esign): the rail at 1280 and none at 1024 and 390, the header at the document's top there; the
 //            sign-in screens and the flows: their head across the top in the rail's colour); the page title in the layout's
 //            display family; lib19.floors empty; every text node 4.5:1 on its ground (3:1 at 24px and larger); no sideways
 //            scroll; no script error. A new subscriber's Home (an investor of the sample with no positions; NOTE and skip when
@@ -227,7 +227,7 @@ const mastOf = (fr, frame) =>
       const ask = document.querySelector('.ip .help-entry');
       const rail = shown(bar) && R(bar).width >= 200 && R(bar).height >= innerHeight - 1 ? { w: R(bar).width, left: R(bar).left, position: getComputedStyle(bar).position } : null;
       const top = ask && shown(ask) ? Math.round(R(ask).top) : -1;
-      return { rail, headTop: head ? Math.round(R(head).top) : -1, askTop: top, width: innerWidth };
+      return { rail, headTop: head ? Math.round(R(head).top + scrollY) : -1, askTop: top, width: innerWidth };
     }
     const heads = Array.from(document.querySelectorAll('.pt-auth .pt-head, .pt-auth .ip-fl-head, .ip-si > .pt-head, .es-doc-sign .pt-head, .pt-head')).filter(shown);
     const h = heads[0] || null;
@@ -370,8 +370,10 @@ const parts = {
             await A.page.screenshot({ path: path.join(OUT(), `${screen}-${size}-${appearance}.png`) });
             const body = await ev(fr, () => document.body.className.split(/\s+/));
             check(`${label}: body lay lay-office`, body.indexOf('lay') >= 0 && body.indexOf('lay-office') >= 0, body.join(' '));
-            const mast = await mastOf(fr, frame);
-            if (frame) {
+            // the signer's view (esign) is drawn inside the investor frame: a page holding .ip takes the frame's mast
+            const inFrame = frame || (await ev(fr, () => !!document.querySelector('.ip')));
+            const mast = await mastOf(fr, inFrame);
+            if (inFrame) {
               const ok = size === 'desktop' ? !!mast.rail && mast.rail.position === 'sticky' && mast.rail.w >= 248 && mast.rail.w <= 264 && Math.abs(mast.rail.left) <= 1 : !mast.rail && mast.headTop <= 1;
               check(`${label}: the mast (${size === 'desktop' ? 'the side rail' : 'no rail, the header across the top'}: ${mast.rail ? `rail ${mast.rail.w}px ${mast.rail.position}` : `no rail, header at ${mast.headTop}`})`, ok, mast);
             } else {

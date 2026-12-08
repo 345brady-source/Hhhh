@@ -191,6 +191,7 @@ body.edition-diy.lay-office .ip .ipo-kn { color: var(--lay-ink-2); }
 body.edition-diy.lay-office .ip .ipo-kv { color: var(--lay-ink); font-weight: 600; }
 /* the notices: one panel */
 body.edition-diy.lay-office .ip .ip-home > [data-part="notices"] { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+body.edition-diy.lay-office .ip .ip-main .notices { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-office .ip .ip-home > [data-part="notices"] .notices { margin: 0; background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 /* the two columns */
 body.edition-diy.lay-office .ip .ipo-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
@@ -230,6 +231,7 @@ body.edition-diy.lay-office .pt-auth { background: var(--lay-bg); color: var(--l
 body.edition-diy.lay-office .pt-auth .pt-head { border-bottom: 1px solid var(--ipo-rail-line); }
 body.edition-diy.lay-office .pt-auth .pt-head .pt-logo, body.edition-diy.lay-office .pt-auth .pt-head .wm-name, body.edition-diy.lay-office .pt-auth .pt-head .pt-logo a { color: var(--ipo-rail-fg); }
 body.edition-diy.lay-office .pt-auth .pt-head .wm-tag, body.edition-diy.lay-office .pt-auth .pt-head .ob-note { color: var(--ipo-rail-fg-2); }
+body.edition-diy.lay-office .pt-auth .pt-head .help-entry span { font-style: normal; font-family: var(--font-body); }
 body.edition-diy.lay-office .pt-auth .pt-head .help-entry { background: transparent; color: var(--ipo-rail-fg-2); border-color: var(--ipo-rail-fg-2); }
 body.edition-diy.lay-office .pt-auth .pt-head .help-entry:hover { color: var(--ipo-rail-fg); border-color: var(--ipo-rail-fg); }
 body.edition-diy.lay-office .pt-auth .pt-head a { color: var(--ipo-rail-fg); text-decoration-color: var(--ipo-rail-mark); }
@@ -240,6 +242,7 @@ body.edition-diy.lay-office .pt-auth .ob-steps li.current .ob-num, body.edition-
 body.edition-diy.lay-office .pt-auth .ivf-bar > span { background: var(--lay-accent); }
 body.edition-diy.lay-office .pt-auth .ip-foot { background: var(--lay-surface); border-top: 1px solid var(--lay-line); color: var(--lay-muted); }
 /* sign-in: the picture in a frame of the rail's colour at the left (5fr), the form on the working surface at the right (7fr) */
+body.edition-diy.lay-office .pt-auth.ip-si > .pt-main:has(.auth.has-art) { padding-top: 0; }
 body.edition-diy.lay-office .pt-auth.ip-si .auth.has-art { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; align-items: stretch; max-width: 80rem; margin-inline: auto; padding: 0; }
 body.edition-diy.lay-office .pt-auth.ip-si .auth.has-art > .auth-art { order: -1; grid-column: 1; grid-row: 1; aspect-ratio: auto; min-height: 100%; margin: 0; padding: var(--space-6); background: var(--ipo-rail); border-radius: 0; }
 body.edition-diy.lay-office .pt-auth.ip-si .auth.has-art > .auth-art img, body.edition-diy.lay-office .pt-auth.ip-si .auth.has-art > .auth-art canvas { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
@@ -283,6 +286,7 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
   body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-name, body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-type { padding-left: calc(72px + var(--space-4)); }
   body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-type { min-height: calc(56px - 1.35em); }
   body.edition-diy.lay-office .ip .ip-inv-figs > div:nth-child(-n + 3) { margin-top: var(--space-3); text-align: left; }
+  body.edition-diy.lay-office .ip .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody th[scope="row"], body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td:not(.num) { flex: 1 1 100%; }
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label] { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
