@@ -76,6 +76,9 @@ body.edition-diy .fl-page :is(.check, .choice-row) input:focus-visible { outline
   body.edition-diy .ip-fl-head .help-entry:active { background: var(--ip-h-bg); }
 }
 @media (max-width: 640px) {
+  /* the page keeps the portal's phone gutter (portal.css .pt-wrap), as the steps had before the flow pages, so a signing step's
+     document fills the width (signing-step SIGN-05) */
+  body.edition-diy .fl-page { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
   body.edition-diy .fl-page .ob-form :is(input, select, textarea) { font-size: max(1rem, 16px); }
   body.edition-diy .fl-page .ob-actions > .btn { min-height: 44px; }
 }
