@@ -47,14 +47,15 @@ async function call(base, method, path, { body, cookie, origin = ORIGIN } = {}) 
 const promote = (server, cookie) => server.store.put('sessions', { id: sha(cookie.split('=')[1]), stage: 'full', mfaAt: new Date().toISOString(), authAt: new Date().toISOString() });
 /**
  * An Owner signed up, the stand-in account connected, the default pipeline's suggested map saved with syncing on (stages
- * given in `over` replace the suggested ones; `on` false saves it with syncing off): { ws, cookie, map, key }.
+ * given in `over` replace the suggested ones; `on` false saves it with syncing off; `who` { firm, email, account } for
+ * another firm): { ws, cookie, map, key }.
  */
-async function connected(base, server, hub, over = {}, on = true) {
-  const r = await call(base, 'POST', '/v1/auth/signup', { body: { firm: 'Harbor Ridge Capital', name: 'Pat Owner', email: 'pat@harborridge.example', password: letters(16) } });
+async function connected(base, server, hub, over = {}, on = true, who = {}) {
+  const r = await call(base, 'POST', '/v1/auth/signup', { body: { firm: who.firm || 'Harbor Ridge Capital', name: 'Pat Owner', email: who.email || 'pat@harborridge.example', password: letters(16) } });
   assert.equal(r.status, 201, r.text);
   promote(server, r.cookie);
   server.store.put('workspaces', { id: r.body.workspace.id, confirmedAt: new Date().toISOString() });
-  const key = hub.addKey();
+  const key = hub.addKey(who.account ? { account: who.account } : {});
   const c = await call(base, 'PUT', '/v1/crm/connection', { cookie: r.cookie, body: { key } });
   assert.equal(c.status, 200, c.text);
   const p = await call(base, 'GET', '/v1/crm/pipelines', { cookie: r.cookie });
@@ -650,6 +651,120 @@ test('emailchange: an email changed to one another CRM contact holds is refused 
       await server.crm.run(owner.ws);
       assert.equal(writes(hub, from).filter((q) => q.method === 'PATCH' && q.path === `/crm/objects/2026-03/contacts/${ana.id}`).length, 1, 'a new email is sent again');
       assert.equal(hub.contacts.get(ana.id).properties.email, 'ana.new@investor.example');
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('removed: a contact and a deal deleted in the CRM are marked removed on the next change and never made again; the Owner links the deal again; Staff, an unknown key and another firm cannot', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      let v = await save(base, owner, 0, ws);
+      await server.crm.run(owner.ws);
+      const contact = byEmail(hub, 'ana@investor.example')[0];
+      const deal = dealByName(hub, 'Fund I · Ana Example')[0];
+      hub.deals.delete(deal.id);
+      hub.contacts.delete(contact.id);
+      ws.investors[0].contact = 'Ana Sample';
+      ws.investors[0].title = 'Ana Sample';
+      v = await save(base, owner, v, ws);
+      const out = await server.crm.run(owner.ws);
+      assert.equal(out.removed, 2, JSON.stringify(out));
+      const links = server.store.list('crmlinks').filter((l) => l.workspace === owner.ws);
+      assert.deepEqual(links.map((l) => [l.key, l.removed]).sort(), [['c:HRC-1001', true], ['d:HRC-1001:HRF-1', true]]);
+      assert.equal(crmlog(server, owner.ws).filter((e) => e.status === 'removed').length, 2);
+      ws.investors[0].phone = '(212) 555-0101';
+      v = await save(base, owner, v, ws);
+      const from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.deepEqual(objects(hub, from), [], 'no request for a removed record');
+      assert.deepEqual([hub.contacts.size, hub.deals.size], [0, 0], 'nothing made again');
+      // Staff cannot link again; an unknown key is refused; another firm cannot name this firm's record.
+      const staff = await member(base, server, owner.ws, 'team');
+      const st = await call(base, 'POST', '/v1/crm/sync', { cookie: staff.cookie, body: { relink: 'd:HRC-1001:HRF-1' } });
+      assert.equal(st.status, 403, st.text);
+      assert.equal(st.body.error, REFUSALS.configure);
+      const nope = await call(base, 'POST', '/v1/crm/sync', { cookie: owner.cookie, body: { relink: 'nope' } });
+      assert.equal(nope.status, 400, nope.text);
+      assert.equal(nope.body.error, 'Choose a record from the sync log.');
+      const before = server.store.list('crmlinks').find((l) => l.workspace === owner.ws && l.key === 'd:HRC-1001:HRF-1');
+      const other = await connected(base, server, hub, {}, true, { firm: 'Cedar Point Partners', email: 'lee@cedarpoint.example', account: { id: '990002' } });
+      const w3 = await call(base, 'POST', '/v1/crm/sync', { cookie: other.cookie, body: { relink: 'd:HRC-1001:HRF-1' } });
+      assert.equal(w3.status, 400, w3.text);
+      assert.equal(w3.body.error, 'Choose a record from the sync log.');
+      const after = server.store.list('crmlinks').find((l) => l.workspace === owner.ws && l.key === 'd:HRC-1001:HRF-1');
+      assert.deepEqual([after.removed, after.remoteId], [true, before.remoteId], "firm A's link is unchanged");
+      // The Owner links the deal again: the next run upserts a new deal.
+      const ok = await call(base, 'POST', '/v1/crm/sync', { cookie: owner.cookie, body: { relink: 'd:HRC-1001:HRF-1' } });
+      assert.equal(ok.status, 202, ok.text);
+      await server.crm.run(owner.ws);
+      assert.equal(dealByName(hub, 'Fund I · Ana Sample').length, 1, 'a new deal');
+      assert.equal(hub.contacts.size, 0, 'the removed contact stays removed');
+      const changes = (await call(base, 'GET', '/v1/audit', { cookie: owner.cookie })).body.entries;
+      assert.ok(changes.some((e) => e.action === 'CRM record linked again' && e.detail === 'd:HRC-1001:HRF-1'), 'the change log');
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('forget: refused while connected; the same account reconnected reuses its links, another account starts fresh; disconnect then forget deletes every CRM record of the firm; closing and purging a portal deletes them too, another firm’s stay', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      await save(base, owner, 0, ws);
+      await server.crm.run(owner.ws);
+      const no = await call(base, 'POST', '/v1/crm/forget', { cookie: owner.cookie, body: {} });
+      assert.equal(no.status, 409, no.text);
+      assert.equal(no.body.error, 'Disconnect your CRM first.');
+      const on = (cookie) => call(base, 'PUT', '/v1/crm/settings', { cookie, body: { pipelineId: 'default', stages: owner.map, on: true } });
+      // The same account again: the links are reused, nothing is made.
+      assert.equal((await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie, body: {} })).status, 200);
+      assert.equal((await call(base, 'PUT', '/v1/crm/connection', { cookie: owner.cookie, body: { key: hub.addKey() } })).status, 200);
+      assert.equal((await on(owner.cookie)).status, 200);
+      let from = hub.requests.length;
+      let out = await server.crm.run(owner.ws);
+      assert.deepEqual(writes(hub, from), [], 'the same account: no create');
+      assert.equal(out.sent, 0, JSON.stringify(out));
+      // Another account starts fresh.
+      assert.equal((await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie, body: {} })).status, 200);
+      assert.equal((await call(base, 'PUT', '/v1/crm/connection', { cookie: owner.cookie, body: { key: hub.addKey({ account: { id: '990002' } }) } })).status, 200);
+      assert.equal((await on(owner.cookie)).status, 200);
+      from = hub.requests.length;
+      out = await server.crm.run(owner.ws);
+      assert.equal(out.sent, 2, JSON.stringify(out));
+      assert.equal(writes(hub, from).filter((q) => q.path === '/crm/objects/2026-03/deals/batch/upsert').length, 1, 'the deal written as new');
+      assert.equal(server.store.list('crmlinks').filter((l) => l.workspace === owner.ws && l.account === '990002').length, 2);
+      // Disconnect, then forget.
+      assert.equal((await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie, body: {} })).status, 200);
+      const f = await call(base, 'POST', '/v1/crm/forget', { cookie: owner.cookie, body: {} });
+      assert.equal(f.status, 200, f.text);
+      assert.equal(server.store.list('crmlinks').filter((l) => l.workspace === owner.ws).length, 0);
+      assert.equal(crmlog(server, owner.ws).length, 0);
+      assert.equal(server.store.get('crm', owner.ws), null);
+      const changes = (await call(base, 'GET', '/v1/audit', { cookie: owner.cookie })).body.entries;
+      assert.ok(changes.some((e) => e.action === 'CRM records forgotten'), 'the change log');
+      // C-06: a second firm closed and purged leaves no CRM record; a third firm's stay.
+      const firmB = await connected(base, server, hub, {}, true, { firm: 'Cedar Point Partners', email: 'lee@cedarpoint.example' });
+      await save(base, firmB, 0, workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]));
+      await server.crm.run(firmB.ws);
+      const firmC = await connected(base, server, hub, {}, true, { firm: 'Elm Street Holdings', email: 'kim@elmstreet.example' });
+      await save(base, firmC, 0, workspace([CAL()], [sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000)]));
+      await server.crm.run(firmC.ws);
+      const three = (w) => [server.store.get('crm', w) ? 1 : 0, server.store.list('crmlinks').filter((l) => l.workspace === w).length, crmlog(server, w).length];
+      assert.ok(three(firmB.ws).every((n) => n > 0) && three(firmC.ws).every((n) => n > 0), JSON.stringify([three(firmB.ws), three(firmC.ws)]));
+      const cBefore = three(firmC.ws);
+      const closed = await call(base, 'POST', '/v1/workspace/close', { cookie: firmB.cookie, body: { confirm: 'Harbor Ridge Capital' } }); // the name in the firm's saved workspace
+      assert.equal(closed.status, 200, closed.text);
+      assert.deepEqual(server.closing.purge(Date.now() + 31 * 864e5), [firmB.ws]);
+      assert.deepEqual(three(firmB.ws), [0, 0, 0], 'no crm, crmlinks or crmlog record of the purged firm');
+      assert.deepEqual(three(firmC.ws), cBefore, "the third firm's stay");
     });
   } finally {
     await hub.close();

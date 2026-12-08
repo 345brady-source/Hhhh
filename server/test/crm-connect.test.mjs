@@ -1,10 +1,12 @@
-// gate: tests 6
+// gate: tests 7
 // Connecting the firm's CRM (plan 17-01; CRM-01, CRM-02, CRM-03 server side; 17-RESEARCH 3.9, 3.10, 4.1, 4.2): an Owner or
 // Admin with a sign-in in the last 10 minutes pastes an access key; the server checks the account and the scopes against
 // the CRM, makes the two properties, seals the key and never returns it; pipelines and a suggested stage map are read;
 // settings are saved; disconnecting deletes the key at once. Every call goes to the local stand-in (hubspot-fake.mjs):
 // no real account or key exists here. Every password and key is made by the test; full sessions are made by writing the
 // stage and mfaAt of the test's own session record. Fixtures use example addresses only. Nothing opened is printed.
+// Plan 17-03 (C-04, PD-16): the firm's Owner is told by email when a CRM account is connected; the notice names no CRM,
+// no account id and no key. Mail goes only to the local SMTP stand-in (smtp-fake.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, createHash } from 'node:crypto';
@@ -15,6 +17,7 @@ import { withServer, keysDeep } from './helpers.mjs';
 import { fakeHubspot, withCrmServer as withCrm, SIX } from './hubspot-fake.mjs';
 import { openStore } from '../lib/store.mjs';
 import { REFUSALS } from '../lib/roles.mjs';
+import { fakeSmtp, parts } from './smtp-fake.mjs';
 
 const ORIGIN = 'http://127.0.0.1';
 /** withCrmServer with this server's PUBLIC_URL set to the origin the calls send (as the other server tests do). */
@@ -317,5 +320,46 @@ test('disconnect: the key is deleted at once; the account and settings stay, syn
     });
   } finally {
     await hub.close();
+  }
+});
+
+test('notice: an accepted connect sends one notice to the Owner only, naming no CRM, account id or key; a refused connect sends nothing', async () => {
+  const hub = await fakeHubspot();
+  const relay = await fakeSmtp({});
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    await withCrmServer({ hub, env: { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(relay.port), SMTP_ALLOW_PLAIN: '1', MAIL_FROM: 'notices@platform-mail.example' } }, async (base, server) => {
+      const owner = await signedUp(base, server);
+      const ownerEmail = 'pata@harborridge.example';
+      const admin = await member(base, server, owner.ws, 'admin');
+      await server.signin.settled();
+      const from = relay.messages.length;
+      const key = hub.addKey();
+      const r = await connect(base, admin.cookie, key);
+      assert.equal(r.status, 200, r.text);
+      for (let i = 0; i < 100 && relay.messages.length === from; i++) await sleep(20);
+      await sleep(300);
+      const got = relay.messages.slice(from);
+      assert.equal(got.length, 1, 'one notice');
+      assert.deepEqual(got[0].to, [ownerEmail], 'to the Owner only, not the Admin who connected');
+      const head = got[0].data.split('\r\n\r\n')[0].replace(/\r\n[ \t]+/g, ' ');
+      assert.equal((/^Subject: (.*)$/m.exec(head) || [])[1], 'Harbor Ridge Capital A: a CRM account was connected to your console');
+      const p = parts(got[0].data);
+      for (const part of [p.text || '', p.html || '']) {
+        assert.ok(part.length > 0);
+        assert.ok(!/hubspot/i.test(part), 'no CRM name');
+        assert.ok(!part.includes('990001'), 'no account id');
+        assert.ok(!part.includes(key.slice(8, 20)) && !part.includes(key.slice(-8)), 'no part of the key');
+      }
+      assert.ok((p.text || '').includes('If you did not expect this, disconnect it on the Integrations page.'));
+      const again = relay.messages.length;
+      const bad = await connect(base, admin.cookie, `standin-${'0'.repeat(32)}`);
+      assert.equal(bad.status, 400, bad.text);
+      await sleep(400);
+      assert.equal(relay.messages.length, again, 'a refused connect sends nothing');
+    });
+  } finally {
+    await hub.close();
+    await relay.close();
   }
 });
