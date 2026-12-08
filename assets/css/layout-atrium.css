@@ -278,6 +278,8 @@ body.edition-diy.lay-atrium .pt .ip-foot-disc { margin-inline: auto; }
   body.edition-diy.lay-atrium .ip .ip-at-invs { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding: var(--space-10) 0; }
   body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics dd { font-size: var(--at-h2-phone); }
   body.edition-diy.lay-atrium .ip .ip-main .notice { align-items: center; }
+  /* a footer link keeps a 44px target on phones, however short its word (Security) */
+  body.edition-diy.lay-atrium .pt .ip-foot a { min-width: calc(var(--space-10) + var(--space-1)); justify-content: center; }
   body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
   body.edition-diy.lay-atrium .ip .pt-title h1 { font-size: var(--at-display-phone); gap: var(--space-4); }
 }
