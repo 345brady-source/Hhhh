@@ -61,8 +61,10 @@
   const lookOf = (t) => NS.brand.lookOf(t || {});
 
   /** The body classes of the markup contract for tenant t; removed when the edition is not self-serve. */
+  let lastT = null;
   function applyBody(t) {
     if (typeof document === 'undefined' || !document.body) return;
+    lastT = t || null;
     const cl = document.body.classList;
     BODY.concat(layClasses()).forEach((c) => cl.remove(c));
     if (!diy() || !t || !NS.brand || !NS.brand.lookOf) return;
@@ -75,11 +77,12 @@
 
   // plan 19-43: the flows that call neither applyBody nor the frame (join, coinvestor, the data room, the tax link) take the
   // body classes after the route's own render (app.js renders in its own hashchange and DOMContentLoaded handlers); console
-  // pages are left as the console draws them.
+  // pages are left as the console draws them. Without a workspace (a signed-out page such as the served sign-in) the
+  // tenant the page last applied itself is kept, so its own classes are not replaced by the defaults.
   const afterRoute = () =>
     setTimeout(() => {
       if (!diy() || !document.body || document.body.classList.contains('mode-console')) return;
-      applyBody(T());
+      applyBody(W() && W().tenant ? W().tenant : lastT || {});
     }, 0);
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('load', afterRoute);

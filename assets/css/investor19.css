@@ -389,7 +389,14 @@ body.edition-diy.lay:not(.mode-console) {
   --ip-h-rule: var(--band-2); --ip-h-field: var(--band-2); --ip-h-edge: var(--band-photo); --ip-h-hover: var(--band-2);
   --ip-h-marker: var(--brand-on-band); --ip-h-focus: var(--brand-on-band);
 }
-body.edition-diy.lay.lay-hc-brand .ip-head, body.edition-diy.lay.lay-hc-graphite .ip-head { --mark-p: var(--brand-on-band); --mark-a: var(--band-rule); --mark-ink: var(--band); }
+/* the sign-in and flow header rows still carry ip-hc-<nav> (signin.js, portal.js, onboarding.js): under the lay contract
+ * they take the body's header tokens, so a layout without a header surface draws them unfilled as the frame's */
+body.edition-diy.lay :is(.ip-hc-light, .ip-hc-brand, .ip-hc-graphite) {
+  --ip-h-bg: inherit; --ip-h-fg: inherit; --ip-h-fg-2: inherit; --ip-h-muted: inherit; --ip-h-rule: inherit; --ip-h-field: inherit;
+  --ip-h-edge: inherit; --ip-h-hover: inherit; --ip-h-marker: inherit; --ip-h-focus: inherit;
+}
+body.edition-diy.lay .ip-si:is(.ip-hc-brand, .ip-hc-graphite) > .pt-head, body.edition-diy.lay .ip-fl-head:is(.ip-hc-brand, .ip-hc-graphite) { --mark-p: inherit; --mark-a: inherit; --mark-ink: inherit; }
+body.edition-diy.lay:is(.lay-hc-brand, .lay-hc-graphite) :is(.ip-head, .ip-si > .pt-head, .ip-fl-head) { --mark-p: var(--brand-on-band); --mark-a: var(--band-rule); --mark-ink: var(--band); }
 /* links' underline in the sponsor's colour (L5) */
 body.edition-diy.lay .ip-main a { text-decoration-color: var(--lay-accent); }
 
@@ -435,6 +442,10 @@ body.edition-diy.lay .ip-fl-head .help-entry { font-style: normal; font-family: 
 body.edition-diy.lay .fl-page .ob-form { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); box-shadow: none; }
 body.edition-diy.lay .fl-page .ob-num { background: var(--ip-plate); }
 body.edition-diy.lay .fl-page .ob-form .ob-actions { border-top-color: var(--ip-rule); }
+@media (max-width: 56.25rem) {
+  /* the layout's own type sets the lockup wider than Bona Nova did: on a phone the note and Ask me anything keep one row (the row gap spaces them) */
+  body.edition-diy.lay .ip-fl-head .ob-note + .help-entry { margin-left: 0; }
+}
 
 /* B's blocks (blocks19.css look-b rules): plates and rails edged, figures on paper on a plate */
 body.edition-diy.lay :is(.ipb-bg-plate, .ipb-bg-rail) { border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); }
