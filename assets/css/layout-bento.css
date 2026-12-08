@@ -105,7 +105,7 @@ body.edition-diy.lay-bento .ip .ip-home .hm-banner[data-part="cover"] img { disp
 body.edition-diy.lay-bento .ip .ip-home .bt-grid > .bt-total { grid-column: 1 / span 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 34rem; background: var(--lay-dark); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-line { margin: 0; font: 400 var(--type-m)/1.5 var(--font-body); color: var(--lay-on-dark); }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-label { display: block; font-size: var(--type-s); color: var(--lay-on-dark-2); }
-body.edition-diy.lay-bento .ip .ip-home .bt-total-value { display: block; margin: var(--space-1) 0 var(--space-2); font: var(--display-weight) 4.5rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-on-dark); overflow-wrap: anywhere; }
+body.edition-diy.lay-bento .ip .ip-home .bt-total-value { display: block; margin: var(--space-1) 0 var(--space-2); font: var(--display-weight) 4.5rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-on-dark); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-note { display: block; }
 body.edition-diy.lay-bento .ip .ip-home .bt-total-note strong { font-weight: 600; color: var(--lay-accent-on-dark); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-bento .ip .ip-home .bt-total .pf-foot { margin: 0; font: 400 var(--type-m)/1.5 var(--font-body); color: var(--lay-on-dark); }
@@ -117,7 +117,7 @@ body.edition-diy.lay-bento .ip .ip-home .bt-grid > .bt-figs { grid-column: 1 / s
 body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis { margin: var(--space-4) 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; border: 0; }
 body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis > div { padding: 0; border: 0; }
 body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis dt { margin: 0; font: 400 0.8125rem/1.3 var(--font-body); color: var(--lay-muted); }
-body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis dd { order: 0; font: 600 1.5rem/1.25 var(--font-body); letter-spacing: -0.01em; color: var(--lay-ink); }
+body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis dd { order: 0; font: 600 1.5rem/1.25 var(--font-body); letter-spacing: -0.01em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-bento .ip .ip-home .bt-figs .kpis .kpi-note { font-size: 0.8125rem; color: var(--lay-muted); }
 body.edition-diy.lay-bento .ip .ip-home .bt-figs .pf-bars { margin: var(--space-6) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--lay-line); gap: var(--space-4); }
 body.edition-diy.lay-bento .ip .ip-home.ip-nocover .bt-grid > .bt-total, body.edition-diy.lay-bento .ip .ip-home.ip-nocover .bt-grid > .bt-figs { grid-column: 1 / -1; }

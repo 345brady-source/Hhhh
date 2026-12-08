@@ -15,7 +15,7 @@
 //            photos 16:9; each investment's three figures on one line. Shots home-desktop.png and home-phone.png beside the
 //            mockup's (mockups/layouts/shots/j-desk.png, j-phone.png). Corners: Square gives every tile 4px (never 0), Round 24px.
 //   pages    photos 'mock': every L9 screen at 1280, 1024 and 390, light and dark: body.lay-bento; the page title (the first
-//            h1 shown) in the layout's display family (body --font-display); lib19.floors empty; no sideways scroll; every
+//            h1 shown; on a custom page, which has none, its first heading in main) in the layout's display family (body --font-display); lib19.floors empty; no sideways scroll; every
 //            text node 4.5:1 on its ground (3:1 at 24px and larger); on the investor-frame screens the mast as above at 1280
 //            and 1024 (the bar on --lay-mast-bg, the current tab a pill), the page on --lay-bg and each section shown
 //            (main .ip-sec, .sec, .ip-home tiles) a tile on --lay-surface or --lay-dark with a 24px radius (20px at 390) and a
@@ -257,11 +257,13 @@ function ratio(a, b) {
 /** The page title (the first h1 shown) and its face against body --font-display. */
 const titleFace = (fr) =>
   ev(fr, () => {
-    const h = Array.from(document.querySelectorAll('h1')).find((e) => {
+    // the page title: the first h1 shown; a sponsor's custom page has none (it is built of blocks), so its first heading
+    const vis = (e) => {
       const s = getComputedStyle(e);
       const r = e.getBoundingClientRect();
       return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 1 && r.height > 1 && !e.closest('.sr-only, .vh');
-    });
+    };
+    const h = Array.from(document.querySelectorAll('h1')).find(vis) || Array.from(document.querySelectorAll('main h2')).find(vis);
     const disp = getComputedStyle(document.body).getPropertyValue('--font-display').split(',')[0].replace(/['"]/g, '').trim();
     if (!h) return { none: true, disp };
     return { face: getComputedStyle(h).fontFamily.split(',')[0].replace(/['"]/g, '').trim(), disp, text: h.textContent.trim().slice(0, 40) };
