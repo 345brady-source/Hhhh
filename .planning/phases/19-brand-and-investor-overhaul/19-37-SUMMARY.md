@@ -203,6 +203,31 @@ Commit: 731d9b3c fix(19-37): the palette in one :root rule (--monolith-l-*, --mo
   `LAYOUT MONOLITH: PASS (parts run: 1)` (--only home).
 - Commit: c631bcf2 fix(19-37): headings balanced (text-wrap: balance)
 
+## Dark accent (orchestrator, merged tree wip/19-integ-w6 c8c6d42e): 5e39bf08
+
+Failures first:
+- **The cause on w6 is not in this file.** On w6, Monolith's dark palette is not applied at all. `--lay-bg` reads the
+  default dark `oklch(17% 0.008 60)`, not black. c878af0f (`fix(19-40)`) changed investor19.css's two default dark
+  selectors to `...:not(.mode-console):not(.lay-nightdesk)`. That raises their specificity (0,6,1) above every layout's L6
+  dark block (0,5,1, a form fixed by the L6 lint), so none of the nine light layouts draws its own dark variant on w6.
+  The "1.40x" 4.2:1 line was the accent on that brown-black ground.
+  Proposed one-line fix (investor19.css, not this plan's file; tried in a scratch copy only):
+  `...:not(.mode-console):where(:not(.lay-nightdesk))` in both selectors keeps 19-40's skip at the old specificity.
+  With it, Monolith dark is black again (probe: `--lay-bg #000000`, ground rgb(0, 0, 0)).
+- LAYOUTS19 'honours appearance' does not catch this: default light vs default dark also switch --lay-bg.
+
+Change here (5e39bf08): token `--lay-m-accent-ink` = `var(--lay-accent)` in (a) and `var(--lay-accent-on-dark)` in both (b)
+blocks (19-26 L5: accent on dark grounds reads the on-dark token). The six text and ring uses read it: link hover, footer
+link hover, the multiple "1.40x", the investment name hover, both focus rings. Fills (ladder, hold window) keep
+--lay-accent. Light is unchanged.
+
+Verify (base for LAYOUTS19 = w6 head; SAME SCREENS base = 4ff8b4fa, as the plan):
+```
+LAYOUTS19: PASS (parts run: 5)     (--only own,photos,facts,honours,contrast; w6 + this file)
+LAYOUTS19: PASS (parts run: 5)     (the same; w6 + this file + the investor19 :where fix, scratch only)
+SAME SCREENS: PASS (parts run: 2)  (P19_LAYOUT=monolith, investor-desktop,investor-phone; w6 + this file)
+```
+
 ## Commits
 
 - caff2004 test(19-37): LAYOUT MONOLITH (home, pages, nophoto)
