@@ -424,11 +424,14 @@ const parts = {
           ({ o, DOC }) => {
             const NS = window.CVPortal;
             window.__g19 = { validated: [], guarded: [] };
-            NS.pageSchema = NS.pageSchema || {};
-            NS.pageSchema.validate = (doc) => {
-              window.__g19.validated.push(doc && doc.page);
-              return o.validate === 'fail' && doc && doc.page === 'home' ? { ok: false, path: 'blocks', code: 'fixed-missing' } : { ok: true };
-            };
+            // 19-07's NS.pageSchema is frozen: the stand-in is a copy of it with validate replaced
+            window.__realSchema = window.__realSchema || NS.pageSchema || {};
+            NS.pageSchema = Object.assign({}, window.__realSchema, {
+              validate: (doc) => {
+                window.__g19.validated.push(doc && doc.page);
+                return o.validate === 'fail' && doc && doc.page === 'home' ? { ok: false, path: 'blocks', code: 'fixed-missing' } : { ok: true };
+              }
+            });
             NS.blocks = NS.blocks || {};
             if (o.guard === 'absent') delete NS.blocks.guard;
             else
@@ -448,6 +451,22 @@ const parts = {
           return { err: err && !err.hidden ? err.textContent.replace(/\s+/g, ' ').trim() : '', published: !!(t.pages && t.pages.published && t.pages.published.home), draft: !!(t.draft && t.draft.pages && t.draft.pages.home), g: window.__g19 };
         });
       const clearPub = () => fr.evaluate(() => { const t = window.CVPortal.state.ws.tenant; if (t.pages && t.pages.published) delete t.pages.published.home; });
+      // the real validator (19-07) first: the template's default home page, put in the draft, publishes
+      const real = await fr.evaluate(() => {
+        const NS = window.CVPortal;
+        if (!NS.pageSchema || typeof NS.pageSchema.validate !== 'function' || typeof NS.pageSchema.defaultsFor !== 'function') return { absent: true };
+        const t = NS.state.ws.tenant;
+        if (t.pages && t.pages.published) delete t.pages.published.home;
+        const doc = NS.pageSchema.defaultsFor(NS.brand.lookOf(t).template, 'home');
+        NS.studio.draft.set('pages.home', doc);
+        NS.app.render();
+        return { absent: false };
+      });
+      if (!real.absent) {
+        await publish(fr);
+        const r0 = await result();
+        check("the real NS.pageSchema.validate (19-07): the template's default home page publishes", !r0.err && r0.published && !r0.draft, r0);
+      } else check('NOTE NS.pageSchema.validate is not on this tree (19-07): the real validator was not exercised', true);
       await clearPub();
       await stage({ validate: 'fail', guard: 'absent' });
       await publish(fr);

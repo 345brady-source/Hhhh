@@ -144,7 +144,10 @@
     const d = t.draft;
     if (!d || !count()) return { ok: true, n: 0 };
     const after = applied();
-    const ctxFor = (key) => (NS.blocks && typeof NS.blocks.ctx === 'function' ? NS.blocks.ctx(after) : { t: after, ws: W(), page: key, editor: false, direction: B.lookOf(after).direction });
+    // pageschema.js validate reads ctx.pictures (the library's ids, the draft's list when it has one) and ctx.offerings (the
+    // offerings open for investment), as the server's check does (server/lib/pages-schema.mjs)
+    const lists = { pictures: (Array.isArray(after.pictures) ? after.pictures : []).map((p) => p && p.id).filter(Boolean), offerings: (W().offerings || []).filter((o) => o && o.status === 'Raising').map((o) => o.id) };
+    const ctxFor = (key) => Object.assign({}, NS.blocks && typeof NS.blocks.ctx === 'function' ? NS.blocks.ctx(after) : { t: after, ws: W(), page: key, editor: false, direction: B.lookOf(after).direction }, lists);
     let n = 0;
     Object.keys(d.pages || {}).forEach((key) => {
       const doc = d.pages[key];
