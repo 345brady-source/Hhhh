@@ -20,7 +20,10 @@
 #    run (neither set) writes the base geometry, then this tree's run must end exactly "PHONE LAYOUT: PASS (parts run: 4)":
 #    "GATE ok   PHONE LAYOUT DESKTOP vs base".
 # 5. Phase 18's checks (gate18 step 6): every .js file in .planning/phases/18-ui-overhaul/checks by the marker rules,
-#    P18_BASE = the base tree; output in GATE_OUT/gate/p18-<name>.txt.
+#    P18_BASE = the base tree; output in GATE_OUT/gate/p18-<name>.txt. Except the checks in OWNBASE18 (offerings-page):
+#    they run with P18_BASE and P18_BASE_COMMIT both unset, so each takes its own base, the parent of the commit that
+#    added it (offerings-page: 82d6fe1, 18-08's start tree; its steps part compares the review with that tree's, and
+#    every tree from 18-08 on already holds the merged page). Orchestrator, 2026-12-08: offerings-steps-REPORT.md.
 # 6. Every phase 19 check: each .js file in this folder; "// gate: none" is skipped; any other carries "// gate: node" or
 #    "// gate: browser" and, on a later line within the first five, // last "<the exact last line of a full run>". It is
 #    run with P19_BASE_COMMIT and P18_BASE_COMMIT set to the base commit, output in GATE_OUT/gate/p19-<name>.txt, and
@@ -43,13 +46,13 @@
 # known, the base tree, phone-root, the screenshots, the checks' page captures and PDFs (checks-out), the reference copy
 # and a server/node_modules link the gate made are removed.
 # --self-test proves every step can fail, on stand-ins and with none of the long steps: the control passes and is not
-# counted; each of the ten faults (lastline, nomarker, reffail, count, p12, phone, p18, p19, statusmath, sloplint) ends
-# GATE FAIL and GATE_EXIT=1. Also checked, not counted: a sloplint that is not installed never passes, and
-# --only-phase19 passes with its own line and fails on a failing phase 19 check. Last line "GATE19 SELF-TEST: PASS (10)".
+# counted; each of the eleven faults (lastline, nomarker, reffail, count, p12, phone, p18, ownbase, p19, statusmath,
+# sloplint) ends GATE FAIL and GATE_EXIT=1. Also checked, not counted: a sloplint that is not installed never passes, and
+# --only-phase19 passes with its own line and fails on a failing phase 19 check. Last line "GATE19 SELF-TEST: PASS (11)".
 #
 # The GATE19_* variables are for the self-test's stand-ins only (GATE19_REF, GATE19_CHECKS, GATE19_CHECKS18,
 # GATE19_PHASE_ROOT holding one folder per phase number 12..16, GATE19_COUNTS, GATE19_PHONE, GATE19_STATUSMATH,
-# GATE19_OWNFONTS, GATE19_SLOPLINT, GATE19_CSS). They are read only together with GATE19_STANDIN=1, and a stand-in run
+# GATE19_OWNFONTS, GATE19_SLOPLINT, GATE19_CSS, GATE19_OWNBASE18). They are read only together with GATE19_STANDIN=1, and a stand-in run
 # that passes ends "GATE_EXIT=0 (stand-in)", never the passing line of a real gate.
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 ROOT="$PWD"
@@ -69,6 +72,7 @@ COUNTS=
 STATUSMATH=$P6/status-math.js
 OWNFONTS=.planning/checks/own-fonts.js
 SLOPLINT=$P19/checks/sloplint19.sh
+OWNBASE18="offerings-page"
 if [ "$GATE19_STANDIN" = 1 ]; then
   STANDIN=1
   REF="$GATE19_REF"
@@ -79,6 +83,7 @@ if [ "$GATE19_STANDIN" = 1 ]; then
   STATUSMATH="$GATE19_STATUSMATH"
   OWNFONTS="$GATE19_OWNFONTS"
   SLOPLINT="$GATE19_SLOPLINT"
+  OWNBASE18="${GATE19_OWNBASE18-$OWNBASE18}"
 fi
 ONLY=0
 FAIL=0
@@ -134,6 +139,9 @@ self_test() {
   mkdir -p "$T/p18-good" "$T/p18-lastline"
   printf '%s\n' '// gate: node' '// last "EIGHTEEN STAND IN: PASS (parts run: 1)"' 'if (!/\/gate\/base-tree$/.test(process.env.P18_BASE || "")) { console.log("FAIL P18_BASE is not the base tree"); process.exit(1); }' 'console.log("EIGHTEEN STAND IN: PASS (parts run: 1)");' > "$T/p18-good/stand-in18.js"
   printf '%s\n' '// gate: none' 'throw new Error("a file marked none must not be run");' > "$T/p18-good/lib18.js"
+  # Stand-in for a phase 18 check that runs against its own base (offerings-page): it passes only when the gate gives it
+  # neither P18_BASE nor P18_BASE_COMMIT, while stand-in18.js beside it still needs the base tree as P18_BASE.
+  printf '%s\n' '// gate: node' '// last "OFFERINGS STAND IN: PASS (parts run: 1)"' 'if (process.env.P18_BASE !== undefined || process.env.P18_BASE_COMMIT !== undefined) { console.log("FAIL the gate gave its base (P18_BASE " + process.env.P18_BASE + ", P18_BASE_COMMIT " + process.env.P18_BASE_COMMIT + ") to a check that runs against its own"); console.log("OFFERINGS STAND IN: FAIL (parts run: 1) - own base"); process.exit(1); }' 'console.log("OFFERINGS STAND IN: PASS (parts run: 1)");' > "$T/p18-good/offerings-page.js"
   printf '%s\n' '// gate: node' '// last "EIGHTEEN STAND IN: PASS (parts run: 2)"' 'console.log("EIGHTEEN STAND IN: PASS (parts run: 1)");' > "$T/p18-lastline/stand-in18.js"
   # Stand-in phase folders 12..16 (GATE19_PHASE_ROOT/<NN>), always run; each good one needs its base variable.
   for n in 12 13 14 15 16; do
@@ -185,9 +193,9 @@ self_test() {
   if [ "$(tail -n 1 "$C")" = 'GATE_EXIT=0 (stand-in)' ] && ! grep -q '^GATE FAIL' "$C" && grep -q '^GATE ok   stand-in step$' "$C" \
     && grep -q '^GATE ok   server tests 197 = base 161 + 36 declared$' "$C" && ! grep -qE '^GATE (ok|FAIL) +server tests [0-9]+$' "$C" \
     && grep -q '^GATE ok   PHASE 12 STAND IN$' "$C" && grep -q '^GATE ok   PHASE 13 STAND IN$' "$C" && grep -q '^GATE ok   PHASE 14 STAND IN$' "$C" && grep -q '^GATE ok   PHASE 15 STAND IN$' "$C" && grep -q '^GATE ok   PHASE 16 STAND IN$' "$C" \
-    && grep -q '^GATE ok   PHONE LAYOUT DESKTOP vs base$' "$C" && grep -q '^GATE ok   EIGHTEEN STAND IN$' "$C" && grep -q '^GATE ok   NINETEEN STAND IN$' "$C" \
+    && grep -q '^GATE ok   PHONE LAYOUT DESKTOP vs base$' "$C" && grep -q '^GATE ok   EIGHTEEN STAND IN$' "$C" && grep -q '^GATE ok   OFFERINGS STAND IN$' "$C" && grep -q '^GATE ok   NINETEEN STAND IN$' "$C" \
     && grep -q '^GATE ok   STATUS MATH$' "$C" && grep -q '^GATE ok   OWN FONTS$' "$C" && grep -q '^GATE ok   SLOPLINT19 (files: 2)$' "$C"; then
-    note 'control: every step passes on the good stand-ins (reference count line set aside, base tree and base commit passed to every check, phases 12..16 always, the phone comparison with PHONE_LAYOUT_18 and PHONE_LAYOUT_19, none files skipped; never the line of a real gate)' 1 control
+    note 'control: every step passes on the good stand-ins (reference count line set aside, base tree and base commit passed to every check but offerings-page, which gets neither, phases 12..16 always, the phone comparison with PHONE_LAYOUT_18 and PHONE_LAYOUT_19, none files skipped; never the line of a real gate)' 1 control
   else note 'control: every step passes on the good stand-ins' 0 control; fi
   run lastline GATE19_CHECKS="$T/p19-lastline"
   fails lastline "a phase 19 check whose last line differs from its marker" 'NINETEEN STAND IN'
@@ -203,6 +211,8 @@ self_test() {
   fails phone "a PHONE LAYOUT desktop comparison whose last line is not PHONE LAYOUT: PASS (parts run: 4)" 'PHONE LAYOUT DESKTOP vs base'
   run p18 GATE19_CHECKS18="$T/p18-lastline"
   fails p18 "a phase 18 check whose last line differs from its marker" 'EIGHTEEN STAND IN'
+  run ownbase GATE19_OWNBASE18=
+  fails ownbase "offerings-page given the gate's base tree instead of its own base (own-base list emptied)" 'OFFERINGS STAND IN'
   run p19 GATE19_CHECKS="$T/p19-fail"
   fails p19 "a phase 19 check that fails (prints its FAIL line, exit 1)" 'NINETEEN STAND IN'
   run statusmath GATE19_STATUSMATH="$T/statusmath-fail.js"
@@ -225,7 +235,7 @@ self_test() {
     sed 's/^/    /' "$T/onlyfail.txt"
   fi
   rm -rf "$T"
-  if [ -z "$BADS" ] && [ "$N" = 10 ]; then echo "GATE19 SELF-TEST: PASS ($N)"; exit 0; fi
+  if [ -z "$BADS" ] && [ "$N" = 11 ]; then echo "GATE19 SELF-TEST: PASS ($N)"; exit 0; fi
   echo "GATE19 SELF-TEST: FAIL ($N)${BADS:+ -$BADS}"
   exit 1
 }
@@ -289,12 +299,16 @@ base_tree() {
 }
 
 # ---------- 3, 5 and 6. the phase 12..16, phase 18 and phase 19 checks ----------
-check_env() { # the settings every check runs with
+check_env() { # the settings every check runs with; with "own", neither P18_BASE nor P18_BASE_COMMIT (OWNBASE18)
   local B="$G/base-tree"
+  if [ "$1" = own ]; then
+    printf '%s\n' env -u P10_ROOT -u P18_BASE -u P18_BASE_COMMIT P10_BASE="$B" P11_BASE="$B" P12_BASE="$B" P13_BASE="$B" P14_BASE="$B" P15_BASE="$B" P16_BASE="$B" P11_ROOT="$B" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots"
+    return
+  fi
   printf '%s\n' env -u P10_ROOT P18_BASE="$B" P10_BASE="$B" P11_BASE="$B" P12_BASE="$B" P13_BASE="$B" P14_BASE="$B" P15_BASE="$B" P16_BASE="$B" P11_ROOT="$B" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots"
 }
 run_checks() { # folder, prefix of the output files, extra VAR=value settings...; sets RAN
-  local dir="$1" pre="$2" f NAME KIND LAST OUTF GOT
+  local dir="$1" pre="$2" f NAME KIND LAST OUTF GOT OWN
   shift 2
   GN=$(npm root -g 2>/dev/null)
   BASEC=$(cat "$GATE_OUT/base-commit.txt")
@@ -311,10 +325,12 @@ run_checks() { # folder, prefix of the output files, extra VAR=value settings...
     fi
     RAN=$((RAN + 1))
     OUTF="$G/$pre$NAME.txt"
+    OWN=
+    if [ "$pre" = p18- ] && [[ " $OWNBASE18 " == *" $NAME "* ]]; then OWN=own; echo "NOTE $NAME.js runs against its own base (P18_BASE and P18_BASE_COMMIT unset)"; fi
     if [ "$KIND" = browser ]; then
-      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env) "$@" NODE_PATH="$GN" bash "$HEAVY" node "$f"
+      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env $OWN) "$@" NODE_PATH="$GN" bash "$HEAVY" node "$f"
     else
-      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env) "$@" node "$f"
+      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env $OWN) "$@" node "$f"
     fi
     GOT=$(tail -n 1 "$OUTF")
     if ! gate_ok "${LAST%%:*}" "test $(quote "$GOT") = $(quote "$LAST")"; then
