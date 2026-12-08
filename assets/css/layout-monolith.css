@@ -272,3 +272,10 @@ body.edition-diy.lay-monolith .pt-auth .ob-steps .current { color: var(--lay-ink
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-monolith .pt *, body.edition-diy.lay-monolith .pt *::before, body.edition-diy.lay-monolith .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- 19-48: the fixed areas' variants (variants19.css draws them) ---------- */
+/* in a half-width column the firm stacks and its heading and facts step down to the account's size */
+body.edition-diy.lay-monolith .ip .ip-main .ip-home .ip-vcol [data-part="firm"] { grid-template-columns: minmax(0, 1fr); padding: 0; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] > .sec-head, body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] > :not(.sec-head) { grid-column: 1; grid-row: auto; }
+body.edition-diy.lay-monolith .ip .ip-main .ip-home .ip-vcol [data-part="firm"] > .sec-head h2 { font-size: var(--lay-m-acct); letter-spacing: -0.02em; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] .ov-metrics dd { font-size: var(--lay-m-fact-phone); }

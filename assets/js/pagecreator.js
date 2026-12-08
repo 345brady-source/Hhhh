@@ -198,11 +198,20 @@
     const t = NS.studio && NS.studio.draft && NS.studio.draft.applied ? NS.studio.draft.applied() : T();
     return { pictures: (Array.isArray(t.pictures) ? t.pictures : []).map((p) => p && p.id).filter(Boolean), offerings: (W().offerings || []).filter((o) => o && o.status === 'Raising').map((o) => o.id) };
   };
+  function storedHas(pageKey) {
+    const t = T() || {};
+    const keys = String(pageKey).indexOf('investment:') === 0 ? [pageKey, 'investment'] : [pageKey];
+    const ok = (st) => isObj(st) && keys.some((k) => isObj(st[k]) && Array.isArray(st[k].blocks));
+    return ok(t.draft && t.draft.pages) || ok(t.pages && t.pages.published);
+  }
   function docFor(pageKey) {
     let d = null;
     if (NS.blocks && typeof NS.blocks.doc === 'function') d = NS.blocks.doc(pageKey, { t: T(), preview: true });
     else d = PS().defaultsFor('', pageKey, {});
     d = isObj(d) && Array.isArray(d.blocks) ? clone(d) : PS().defaultsFor('', pageKey, {});
+    // 19-48: a page with no stored document starts from the template without its fixed areas' variants: the layout draws
+    // each area as today until the sponsor chooses one
+    if (!storedHas(pageKey)) d.blocks.forEach((b) => b && b.type === 'fixed' && delete b.variant);
     d.version = 1;
     d.page = pageKey;
     return d;
@@ -429,8 +438,10 @@
   function update(id, field, value) {
     const b = blockOf(id);
     const st = NS.pageCreator.settings;
-    if (!b || b.type === 'fixed' || !st || typeof st.apply !== 'function') return false;
-    const nb = st.apply(clone(b), field, value);
+    // 19-50: a fixed area takes only its released variant (pagesettings.js RELEASED decides; anything else comes back unchanged)
+    if (!b || (b.type === 'fixed' && field !== 'variant') || !st || typeof st.apply !== 'function') return false;
+    const nb = st.apply(clone(b), field, value, cur.pageKey);
+    if (b.type === 'fixed' && isObj(nb) && Object.keys(nb).some((k) => k !== 'variant' && JSON.stringify(nb[k]) !== JSON.stringify(b[k]))) return false;
     if (!isObj(nb) || JSON.stringify(nb) === JSON.stringify(b)) return false;
     const next = clone(cur.doc);
     next.blocks[indexOf(id)] = nb;
@@ -512,7 +523,7 @@
     const fixed = b.type === 'fixed';
     const st = NS.pageCreator.settings;
     let more = '';
-    if (!fixed && st && typeof st.render === 'function') {
+    if (st && typeof st.render === 'function') {
       try {
         more = String(st.render(clone(b), { page: cur.pageKey, doc: clone(cur.doc), t: T() }) || '');
       } catch (e) {
@@ -800,16 +811,30 @@
   /* ---------- dragging (pointer; Move up / Move down and choosing a library block are the single-pointer ways) ---------- */
   let drag = null; // { kind: 'lib' | 'block', type, id, x, y, on, el }
   let swallow = false;
-  function gapAt(clientY) {
+  /**
+   * The place a drop at (clientX, clientY) goes to: { index, y, left, width } (overlay pixels). A sponsor block is drawn
+   * right after the block before it in the page's order (layouts.js blockSlots), while a layout draws its fixed areas
+   * where it sets them (side by side in some), so the only places offered are those a block is drawn at: at the foot of
+   * any drawn block (after it) and at the top of a drawn sponsor block (before it). The nearest to the pointer wins,
+   * the column under the pointer first.
+   */
+  function gapAt(clientX, clientY) {
     const r = root();
     const ov = r && r.querySelector('.pc-ov');
     if (!ov) return null;
     const o = ov.getBoundingClientRect();
+    const x = clientX - o.left;
     const y = clientY - o.top;
-    const list = places.filter((p) => !drag || p.id !== drag.id).slice().sort((a, b) => a.top - b.top || a.i - b.i);
-    for (const p of list) if (y < p.top + p.height / 2) return { index: p.i, y: p.top };
-    const last = list[list.length - 1];
-    return { index: cur.doc.blocks.length, y: last ? last.top + last.height : 0 };
+    const gaps = [];
+    places.forEach((p) => {
+      if (!p.drawn || (drag && p.id === drag.id)) return;
+      const b = cur.doc.blocks[p.i];
+      if (b && b.type !== 'fixed') gaps.push({ index: p.i, y: p.top, left: p.left, width: p.width });
+      gaps.push({ index: p.i + 1, y: p.top + p.height, left: p.left, width: p.width });
+    });
+    if (!gaps.length) return { index: cur.doc.blocks.length, y: 0, left: 0, width: ov.clientWidth };
+    const away = (g) => Math.abs(y - g.y) + Math.max(0, g.left - x, x - (g.left + g.width)) * 4;
+    return gaps.reduce((best, g) => (away(g) < away(best) ? g : best));
   }
   function showDrop(g, label) {
     const r = root();
@@ -828,6 +853,8 @@
     }
     if (el.textContent !== label) el.textContent = label;
     el.style.top = Math.max(0, g.y) + 'px';
+    el.style.left = g.left + 'px';
+    el.style.width = g.width + 'px';
   }
   function overCanvas(x, y) {
     const cv = root() && root().querySelector('.pc-cv');
@@ -871,7 +898,7 @@
     else if (e.clientY > cr.bottom - 40) cv.scrollTop += 12;
     if (!overCanvas(e.clientX, e.clientY)) return showDrop(null);
     const name = drag.kind === 'lib' ? BLOCK_NAMES[drag.type] : nameOf(drag.id);
-    showDrop(gapAt(e.clientY), SAY.release(name));
+    showDrop(gapAt(e.clientX, e.clientY), SAY.release(name));
   }
   function onUp(e) {
     if (!drag) return;
@@ -882,7 +909,7 @@
     swallow = true;
     setTimeout(() => (swallow = false), 0);
     showDrop(null);
-    const g = overCanvas(e.clientX, e.clientY) ? gapAt(e.clientY) : null;
+    const g = overCanvas(e.clientX, e.clientY) ? gapAt(e.clientX, e.clientY) : null;
     if (d.kind === 'block') cur.lifted = null;
     if (!g) return paintBoxes();
     if (d.kind === 'lib') {

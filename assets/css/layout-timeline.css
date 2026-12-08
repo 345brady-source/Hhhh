@@ -244,6 +244,9 @@ body.edition-diy.lay-timeline .ip .ip-home .tl-feed .ov-metrics { border-color: 
   body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"]:has(> .figs) > .figs .fig:first-child { padding-top: 0; }
   body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"]:has(> .figs) > .figs .fig:last-child { border-bottom: 0; }
   body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"]:has(> .figs) > .figs .fig dd { font-size: var(--tl-feed-h); line-height: 1.1; }
+  /* 19-50: Distributions 'chart-above': the chart across both columns, the summary column below it ('chart-beside' is this layout's own arrangement) */
+  body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-above"]:has(> .figs) > .sec:has(> .chart) { grid-column: 1 / -1; grid-row: 2; }
+  body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-above"]:has(> .figs) > .figs { grid-row: 3 / span 40; }
 }
 @media (min-width: 64.0625rem) and (min-height: 56rem) {
   body.edition-diy.lay-timeline .ip .ip-main .ip-sec[data-area="content"]:has(> .figs) > .figs { position: sticky; top: var(--space-6); }
