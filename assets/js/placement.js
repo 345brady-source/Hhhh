@@ -1497,13 +1497,16 @@
         const next = row.filter((o) => o !== g && o.x0 > g.x1).sort((a, b) => a.x0 - b.x0)[0];
         const x1 = Math.min(next ? next.x0 - 8 : pg.w - 36, g.x0 + 220);
         const y1 = g.y - 0.85 * g.h - 1;
-        return { x0: g.x0 - 2, x1: Math.max(x1, g.x1), y0: y1 - ROOM, y1 };
+        // A sign-here "X" at the room's left end stays in view: the field starts just after it.
+        const mark = (pg.items || []).find((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= g.x0 - 4 && it.x <= g.x0 + 14 && it.y >= y1 - ROOM && it.y <= y1 + 3);
+        const x0 = mark ? mark.x + (mark.w || 7) + 2 : g.x0 - 2;
+        return { x0, x1: Math.max(x1, g.x1), y0: y1 - ROOM, y1, edge: g.x0 - 2 };
       };
       // Evidence that the room is a writing line: a printed rule along its foot (one the reading set aside, or too short or
       // too cramped to be a blank of its own), or a sign-here "X" at its left end. Free paper alone is no place.
       const lined = (r) =>
         (pg.rules || []).some((q) => q && overlap(q.x0, q.x1, r.x0, r.x1) >= 0.5 * Math.min(q.x1 - q.x0, r.x1 - r.x0) && q.x1 - q.x0 >= 36 && q.y >= r.y1 - 8 && q.y <= r.y1 + 6) ||
-        (pg.items || []).some((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= r.x0 - 2 && it.x <= r.x0 + 14 && it.y >= r.y0 && it.y <= r.y1 + 3);
+        (pg.items || []).some((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= (r.edge != null ? r.edge : r.x0) - 2 && it.x <= (r.edge != null ? r.edge : r.x0) + 14 && it.y >= r.y0 && it.y <= r.y1 + 3);
       const place = (kind, g, r, label) => {
         const slot = { x0: r.x0, x1: r.x1, y: r.y1, clear: ROOM + 1, pad: null, line: null, fromText: false, cut: false, cell: false, table: false };
         const info = classify(label) || { kind, who: whoIn(plain(label)), forType: typeIn(plain(label)), optional: false, colon: false, by: false, text: label };
