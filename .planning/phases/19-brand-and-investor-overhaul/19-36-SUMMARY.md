@@ -179,3 +179,24 @@ LAYOUTS19: PASS (parts run: 1)                        (--layouts split --only sc
 ```
 (On 1f840f0b + wip/19-floors, before the esign change: `LAYOUTS19: FAIL (parts run: 1) - screens`, 4 lines, esign 1280/1024
 input 15.12px.)
+
+## Third round (ruling (a): L6's lint admits one :root palette rule, 498b480e)
+
+- Every colour literal now sits once in one `:root` rule: 12 light (`--split-l-*`) and 12 dark (`--split-d-*`). Block (a) and
+  both (b) blocks read them through var(); the values are unchanged, so contrast is unchanged. Commit fbb0a20b.
+- WARN F3: `text-wrap: balance` added to the display heads' rule (h1, h2, h3 of .ip; h1, h2 of .pt-auth).
+- WARN F7 (the same container recipe on 6 selectors: .ip-main .sec, the Home sections, .pt-title, figs, notices, ov-metrics):
+  **kept deliberately.** The ledger is the layout's signature: every section stands flat on the page with the same hairline
+  under it and no plate, so repeating one rule is the design, not an accident of copying.
+- Without 498b480e, LAYOUTS19 own on this branch fails on the :root rule, as expected. The orchestrator merges 498b480e.
+
+Runs on fbb0a20b:
+```
+LAYOUT SPLIT SCREEN: FAIL (parts run: 3) - pages      (the same 44 inherited floors lines: diff of the sorted lists empty)
+LAYOUTS19: PASS (parts run: 5)                        (own, photos, facts, honours, contrast; scratch copy with 498b480e cherry-picked, not committed)
+SAME SCREENS: PASS (parts run: 2)                     (P19_LAYOUT=split, investor parts, base 4ff8b4fa)
+MANAGED SAME 19: PASS (parts run: 4)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
