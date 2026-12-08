@@ -20,9 +20,19 @@
   // today's Home table heading (portal.js investmentsHTML): the words and the link, unchanged
   const INV_HEAD = '<div class="sec-head"><h2>Investments</h2><a class="sec-link" href="#investments">All investments</a></div>';
 
-  /** P.total with the comma between the two figures kept for reading but not drawn, so the total stands alone on its line. */
+  /**
+   * The total as the mockup sets it: its label, the figure alone and large, then the multiple's clause (the tail of today's
+   * sentence, from its second figure on), drawn from the model's own fields and hidden from assistive technology; today's
+   * sentence P.total kept whole beside it for screen readers (sr-only), so every word and figure stays as the portal says it.
+   * When the sentence does not have its usual shape, P.total is drawn as it is.
+   */
   function total(m, P) {
-    return P.total(m).replace('</strong>, <strong>', '</strong><span class="sr-only">, </span><strong>');
+    const t = P.total(m);
+    if (!m.total) return t;
+    const tail = (/<\/strong>, (<strong>[\s\S]*?)<\/p>/.exec(t) || [])[1];
+    if (!tail || t.indexOf('<p class="pf-foot">') < 0) return t;
+    const shown = `<div class="ls-total" aria-hidden="true"><p class="ls-total-label">${m.total.label}</p><p class="ls-total-value ip-num">${m.total.value}</p><p class="ls-total-note">${tail}</p></div>`;
+    return t.replace('<p class="pf-foot">', `${shown}<p class="pf-foot sr-only">`);
   }
 
   function home(m, P) {
