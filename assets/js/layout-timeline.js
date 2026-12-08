@@ -46,11 +46,13 @@
     return `<li class="${cls}">${when}<div class="tl-item">${body}</div></li>`;
   }
 
-  /** The feed holds what today's Home holds: every notice and update, and the recent documents (m.docList's first four, as P.docs). */
+  /** The feed holds what today's Home holds: every update, every notice the banner does not already show, and the recent documents (m.docList's first four, as P.docs). */
   function feedOf(m) {
     const recent = m.docList.slice(0, 4).map((d) => d.id);
     return m.activity.filter((a) => {
-      if (a.kind === 'notice' || a.kind === 'update') return true;
+      // a notice today's banner (P.notices) already shows word for word is not repeated as an entry
+      if (a.kind === 'notice') return m.notices.indexOf(a.text) < 0;
+      if (a.kind === 'update') return true;
       const id = (/data-id="([^"]*)"/.exec(a.action) || ['', ''])[1];
       return recent.indexOf(id) >= 0;
     });
