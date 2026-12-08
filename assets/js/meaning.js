@@ -650,7 +650,9 @@
       const fam = CAPTION_FAMILY[p.type];
       const named = !!fam && ((o.x && o.x[AT[`cap:fam:${fam}`]] + o.x[AT[`under:fam:${fam}`]] > 0) || count(wordsOf(p.label || ''), FAMS[fam], false, null) > 0);
       o.was = { type: p.type, role: p.role };
-      if (!named && o.kind && o.kind.p >= threshold(model, 'kind')) {
+      // A page read from its picture keeps the reader's kind: the models were trained without such pages (plan 31, D-28).
+      const pictured = !!(byPage[p.page] && byPage[p.page].pictured);
+      if (!named && !pictured && o.kind && o.kind.p >= threshold(model, 'kind')) {
         const t = TYPE_OF[o.kind.cls];
         if (t && p.type !== t) {
           p.type = t;
@@ -663,7 +665,7 @@
         }
         o.byModel = true;
       }
-      if (p.type === 'text' && o.what && o.what.p >= threshold(model, 'what')) {
+      if (!pictured && p.type === 'text' && o.what && o.what.p >= threshold(model, 'what')) {
         const kinds = WHAT_KINDS[o.what.cls] || ['other'];
         if (kinds.indexOf(p.kind) < 0) {
           p.kind = kinds[0];

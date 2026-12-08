@@ -393,6 +393,13 @@ function jointRes() {
   const out = D([pg], r, fakeModel({ allBlank: true }));
   line(out.fields[0].type === 'date' && out.fields[1].type === 'text', 'decide: a place whose caption names its kind keeps it (caption guard)', out.fields.map((p) => p.type).join(','));
 }
+// A page read from its picture keeps the reader's kind (the models were trained without such pages).
+{
+  const pg = { page: 1, w: 612, h: 792, pictured: true, items: [], rules: [{ x0: 300, x1: 450, y: 400, made: 'rule' }], boxes: [], forms: [] };
+  const r = { fields: [prop({ kind: 'date', type: 'date', x: 300, y: 386, w: 150, h: 14, label: '' })], investorPages: [], firmPages: [] };
+  const out = D([pg], r, fakeModel({ allBlank: true }));
+  line(out.fields[0].type === 'date', 'decide: a page read from its picture keeps the reader’s kind', out.fields.map((p) => p.type).join(','));
+}
 // No model (the file did not load): the rules' decisions stand, nothing dropped.
 {
   const r = jointRes();
