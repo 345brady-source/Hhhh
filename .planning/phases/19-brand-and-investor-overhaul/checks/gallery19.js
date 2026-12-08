@@ -234,13 +234,15 @@ const parts = {
               const b = im.getBoundingClientRect();
               return { ratio: b.width / b.height, loaded: im.naturalWidth > 0, alt: im.getAttribute('alt') };
             });
-            const covers = Array.from(document.querySelectorAll('main tbody th .inv-pic img')).map((i) => ({ w: Math.round(i.getBoundingClientRect().width), loaded: i.naturalWidth > 0 }));
-            return { rows: rows.length, pics, covers };
+            // Current investments: the table whose rows carry an Invested cell; a cover anywhere else is wrong
+            const covers = Array.from(document.querySelectorAll('main tbody tr:has(> td[data-label="Invested"]) > th .inv-pic img')).map((i) => ({ w: Math.round(i.getBoundingClientRect().width), loaded: i.naturalWidth > 0 }));
+            const all = document.querySelectorAll('main .inv-pic').length;
+            return { rows: rows.length, pics, covers, all };
           }, id);
           const withPic = r.pics.filter(Boolean);
           check(`${label}: the open offering's row carries a 3:2 cover, loaded and described (${JSON.stringify(withPic[0] || null)})`, withPic.length >= 1 && Math.abs(withPic[0].ratio - 1.5) <= 0.015 && withPic[0].loaded && !!withPic[0].alt, r);
           if (r.rows > 1) check(`${label}: the open offering with no photo has no cover`, r.pics.filter((x) => !x).length >= 1, r);
-          check(`${label}: each holding on Investments carries a 56px cover (${r.covers.map((c) => c.w).join(', ')})`, r.covers.length >= 1 && r.covers.every((c) => c.w === 56 && c.loaded), r.covers);
+          check(`${label}: each holding in Current investments carries a 56px cover (${r.covers.map((c) => c.w).join(', ')}), and no other table does (${r.all} drawn)`, r.covers.length >= 1 && r.covers.every((c) => c.w === 56 && c.loaded) && r.all === r.covers.length, r);
           await A.page.screenshot({ path: path.join(OUT(), `${k}-offerings-${size}.png`), fullPage: true });
           await ev(fr, (id) => window.CVPortal.app.go('subscribe-' + id), id);
           await fr.waitForTimeout(600);

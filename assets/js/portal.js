@@ -596,7 +596,7 @@
         const n = NS.nextDistribution(W(), p.offering);
         if (n && n.moved) moved = true;
         return `<tr>
-          <th scope="row">${holdingCover(p.offering)}<a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h((p.offering.distribution || {}).frequency || '')}</span></th>
+          <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h((p.offering.distribution || {}).frequency || '')}</span></th>
           <td class="nowrap" data-label="Last distribution">${last ? date(last.date) : '—'}</td>
           <td class="num" data-label="Amount">${last ? usdc(last.cents) : '—'}</td>
           <td data-label="Next distribution">${n ? `<span class="strong">${date(n.date)}</span><span class="sub">${n.scheduled ? 'Scheduled payment' : h(n.schedule)}</span>` : '<span class="sub">No set schedule</span>'}</td>
@@ -883,7 +883,7 @@
       const activeRows = v.active
         .map(
           (p) => `<tr>
-          <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>
+          <th scope="row">${holdingCover(p.offering)}<a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>
           <td class="num" data-label="Invested">${usd(p.invested)}</td>
           <td class="num" data-label="Distributions received">${usdc(p.received)}</td>
           <td class="nowrap" data-label="Date invested">${date(p.date)}</td>
