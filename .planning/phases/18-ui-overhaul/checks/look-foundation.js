@@ -5,6 +5,10 @@
 // profile (Chromium stands in for WebKit: the NOTE line says so). Until 18-03 the sample firms store 'funnel' and brand.js
 // writes Funnel over --font-display / --font-body, so the investor side's computed face is not asserted here (PC-18-02-1):
 // the console's fixed --cv-font tokens and the tokens.css defaults (read from the stylesheet) are.
+// Phase 19 (19-09) re-base (BR-27; only the self-serve investor surfaces, by name; console and index.html unchanged):
+//   panel  'investor Home <size> light: every outer panel ... the steel-tinted underlay' -> on diy.html in direction B
+//          (body.look-b, the self-serve standard) the plates of 19-UI-SPEC §5.3: 1px --color-rule on four sides,
+//          --radius-panel, no shadow. The dark case (no shadow) and every console case are unchanged.
 // Parts:
 //   fonts     on diy.html and index.html at 1280 and on the phone: the console's page title computes a font-family that
 //             starts "Brygada 1918" and that face is loaded from <origin>/assets/fonts/files/; Ysabeau Office 400 and 600,
@@ -305,8 +309,11 @@ const parts = {
               return { shadow, radius, outer: outer.map(look), inner: inner.map(look) };
             });
             const rule = want['--color-rule'];
-            const badOuter = r.outer.filter((p) => !(p.widths.every((w) => w === '1px') && p.styles.every((x) => x === 'solid') && p.colors.every((c) => near(c, rule)) && p.radius === r.radius && (theme === 'light' ? p.shadow === r.shadow && p.shadow !== 'none' : p.shadow === 'none')));
-            check(`${name} ${size} ${theme}: every outer panel (${r.outer.length}) is a complete box: 1px --color-rule on four sides, --radius-panel (${r.radius}), ${theme === 'light' ? 'the steel-tinted underlay' : 'no shadow'}`, r.outer.length > 0 && badOuter.length === 0, { want: { radius: r.radius, shadow: r.shadow, rule }, bad: badOuter.slice(0, 3) });
+            // Phase 19 (19-09) re-base: diy.html's investor Home wears the self-serve frame (body.look-b, the standard): its
+            // plates are 19-UI-SPEC §5.3's framed plates, 1px --color-rule, --radius-panel and no shadow in light too
+            const plate19 = await fr.evaluate(() => document.body.classList.contains('look-b'));
+            const badOuter = r.outer.filter((p) => !(p.widths.every((w) => w === '1px') && p.styles.every((x) => x === 'solid') && p.colors.every((c) => near(c, rule)) && p.radius === r.radius && (theme === 'light' && !(name === 'investor Home' && plate19) ? p.shadow === r.shadow && p.shadow !== 'none' : p.shadow === 'none')));
+            check(`${name} ${size} ${theme}: every outer panel (${r.outer.length}) is a complete box: 1px --color-rule on four sides, --radius-panel (${r.radius}), ${theme === 'light' && !(name === 'investor Home' && plate19) ? 'the steel-tinted underlay' : 'no shadow'}`, r.outer.length > 0 && badOuter.length === 0, { want: { radius: r.radius, shadow: r.shadow, rule }, bad: badOuter.slice(0, 3) });
             const badInner = r.inner.filter((p) => p.widths.slice(1).some((w) => w !== '0px') || p.shadow !== 'none');
             check(`${name} ${size} ${theme}: no panel inside a panel draws a box or a shadow (${r.inner.length} nested)`, badInner.length === 0, badInner.slice(0, 3));
           }
