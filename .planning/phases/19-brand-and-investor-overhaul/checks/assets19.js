@@ -648,7 +648,9 @@ const parts = {
       await fr.waitForTimeout(150);
       await T.press(fr, '#view #tb-logo-plate');
       await T.press(fr, '#view [data-action="mark"][data-mark="tower"]');
-      await T.press(fr, '#view [data-action="preset"] >> nth=3');
+      // a preset whose primary is not the firm's own (a value equal to the published one leaves the draft)
+      const nth = await fr.evaluate(() => Array.from(document.querySelectorAll('#view [data-action="preset"]')).findIndex((b) => b.getAttribute('data-p').toUpperCase() !== String(window.CVPortal.state.ws.tenant.colors.primary).toUpperCase()));
+      await T.press(fr, `#view [data-action="preset"] >> nth=${nth}`);
       await fr.fill('#view #tb-color-accent', '#2E5E8C');
       await fr.waitForTimeout(150);
       const img0 = await dget(fr, 'logo.image');
