@@ -311,7 +311,8 @@ async function investorPath(W) {
     return true;
   });
   if (step(W, "the footer links the investors' Security page", foot) && step(W, 'the Security page opens', await until(fr, () => location.hash === '#security', null, 8000))) await capture(W, "investors' Security page", { investor: true });
-  await fr.evaluate(() => document.querySelector('.pt-signout').click());
+  // 19-09's self-serve frame (frame.js) draws the top row's Sign out as .ip-out; the managed frame keeps .pt-signout
+  await fr.evaluate(() => document.querySelector('.pt-signout, .ip-out').click());
   if (!step(W, 'Sign out leads to the sign-in page', await until(fr, () => !!document.querySelector('#si-pass'), null, 10000))) return;
   await capture(W, 'investor sign-in (two-step on)', { investor: true, demo: true });
   await typeSignIn(fr, pending.email, pw);
