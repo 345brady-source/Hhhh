@@ -166,6 +166,9 @@ function controls(fr) {
         // the investor's header (18-09): the tab row at 1280, the one bar at 900px and under; the accessible name
         inHead: !!el.closest('.pt-head'),
         inTabs: !!el.closest('.pt-head .pt-tabs'),
+        // phase 19 (19-09): the self-serve frame's header (.ip-head; rail, band, top or centered) holds it instead of a tab
+        // row; one per header variant x phone navigation is asserted by FRAME19 (part theme, hooks)
+        inFrame: !!el.closest('.ip-head'),
         name: (el.getAttribute('aria-label') || el.textContent).trim(),
         spanHidden: (() => {
           const sp = el.querySelector(':scope > span');
@@ -440,8 +443,8 @@ async function investorAt(check, S, vp) {
       check(
         vp === 'phone'
           ? `${tag} ${route}: exactly one help control, the .help-entry in the phone bar: a 44x44 icon button named "Ask me anything", none in the footer`
-          : `${tag} ${route}: exactly one help control, the .help-entry in the tab row saying "Ask me anything", none in the footer`,
-        c.length === 1 && !c[0].inFoot && c[0].inHead && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].name === 'Ask me anything' && c[0].text === 'Ask me anything' && (vp === 'phone' ? Math.round(c[0].box.w) === 44 && Math.round(c[0].box.h) === 44 && c[0].spanHidden : c[0].inTabs && !c[0].spanHidden),
+          : `${tag} ${route}: exactly one help control, the .help-entry in the tab row (the self-serve frame: its header) saying "Ask me anything", none in the footer`,
+        c.length === 1 && !c[0].inFoot && c[0].inHead && c[0].tag === 'BUTTON' && c[0].entry && c[0].icon && c[0].name === 'Ask me anything' && c[0].text === 'Ask me anything' && (vp === 'phone' ? Math.round(c[0].box.w) === 44 && Math.round(c[0].box.h) === 44 && c[0].spanHidden : (c[0].inTabs || c[0].inFrame) && !c[0].spanHidden),
         c
       );
       if (c.length !== 1) return;

@@ -97,3 +97,20 @@ Before: 3 FAILs (selftest pass-block; console-desktop and console-phone admin co
   `PASS console-desktop admin console-brand (P19-FONT)`, `PASS console-phone admin console-brand (P19-FONT)`.
 - Count changed by a later plan's need: 19-02 Task 1's `grep -c "id: 'P19-"` now measures 7, expected 6 (P19-FONT added
   for 19-03). Reported, the check is not changed.
+
+## Follow-up 2: 19-09's direction-B phone strip (orchestrator; tree origin/wip/19-09 5a2d4660 = 19-integ + 19-09, holds f5700d79)
+
+Before (`--only investor-phone`, base bd6a7ed0): `FAIL investor-phone diy investor overview: frame lines 2 gone, 9 added:
+base "Kestrel BayCapital" plan "Kestrel Bay"` on every phone screen, and `diy investor menu open: not recorded (... the Menu
+button could not be pressed)`. Cause: readP19 read the stored tenant.theme.phoneNav; B's strip is lookOf's default.
+
+- readP19: phoneNav and direction from NS.brand.lookOf(tenant) (stored value only before lookOf exists); the tab nav's
+  links in order (href, text, aria-current), stored theme.navItems labels, the lockup's name, short name and tagline.
+- P19-OQ4 admits exactly: the Menu button gone; the strip's links equal to the base tree's menu items in order (stored
+  labels when present), Sign out last; the compact lockup (line "<name><tagline>" -> "<name>"). Nothing else.
+- investorWalk: with no Menu and lookOf's phoneNav 'strip', "investor menu open" records the strip as it stands and is
+  compared with the base tree's open menu.
+- Stand-ins (from a47c2ba, the strip emulated: phoneNav stored, no Menu, nav open, compact lockup): pass-oq4 PASS;
+  fault-strip-extra, fault-strip-missing, fault-strip-order, fault-lockup-name each FAIL.
+- After: `SAME SCREENS: PASS (parts run: 11)` (408 PASS lines), every phone investor screen `(P19-OQ4)`, including
+  `PASS investor-phone diy investor menu open (P19-OQ4)`; managed screens unchanged (`PASS investor-phone managed investor menu open`).
