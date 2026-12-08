@@ -58,8 +58,24 @@ and `SLOPLINT19: NOT RUN (sloplint.mjs missing)` / `SLOPLINT19 SELF-TEST: NOT RU
 
 Task 2 (`<automated>` block as written):
 ```
-VERIFY2_PLACEHOLDER (Task 2 verify still running when this was committed; replaced by its lines in the next commit)
+==> ms.txt <==
+PASS selftest the diy stand-in compared with --edition diy FAILs naming its screen
+NOTE the tree changed while part selftest ran; its result is not kept for a rerun
+MANAGED SAME 19: PASS (parts run: 4)
+
+==> ed.txt <==
+PASS console phone no script error on this tree that the base tree does not have
+PASS console phone screens recorded on both trees: 24 (at least 10)
+EDITION SAME 19 (diy): PASS (parts run: 2)
+
+==> sh.txt <==
+PASS studio-assets-b-desktop.png
+index: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-01/shots19/index.txt (12 files)
+SHOTS19: PASS (screens: 3)
+VERIFY2 rc=0
 ```
+
+("the tree changed" NOTE: this SUMMARY was committed while the selftest part ran; only the resume cache is affected.)
 
 ## What was built
 
