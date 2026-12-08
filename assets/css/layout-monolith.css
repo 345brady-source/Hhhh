@@ -80,14 +80,15 @@ body.edition-diy.lay-monolith .pt .ip-foot a:hover { color: var(--lay-accent); }
 body.edition-diy.lay-monolith .ip .ip-home { color: var(--lay-ink-2); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-num { font-variant-numeric: lining-nums tabular-nums; }
 /* the account title (24px, bold) and the total, one enormous number filling the width */
-body.edition-diy.lay-monolith .ip .ip-hero { padding: calc(2 * var(--space-12)) 0 var(--space-16); }
+/* Density reaches the space around the total: 96px over and 64px under it at Standard, a step less at Compact, more at Generous */
+body.edition-diy.lay-monolith .ip .ip-hero { padding: calc(2 * var(--space-12) - var(--space-3) + var(--ip-row-pad)) 0 calc(var(--space-16) - var(--space-3) + var(--ip-row-pad)); }
 body.edition-diy.lay-monolith .ip .ip-hero .hm-head { display: block; margin: 0; }
 body.edition-diy.lay-monolith .ip .ip-hero .hm-head > div { display: block; }
 body.edition-diy.lay-monolith .ip .ip-main .ip-hero .hm-head h1 { font: 700 var(--lay-m-acct)/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--lay-ink); }
 body.edition-diy.lay-monolith .ip .ip-hero .hm-head p { margin: var(--space-1) 0 0; font: 400 var(--lay-m-body)/1.5 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-monolith .ip .ip-hero .hm-asof { font-style: normal; }
 body.edition-diy.lay-monolith .ip .ip-hero .ip-total-sec { margin-top: var(--space-12); }
-body.edition-diy.lay-monolith .ip .ip-hero .ip-total { margin: 0 0 var(--space-10); font: 900 var(--lay-m-giant)/0.85 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); overflow-wrap: anywhere; }
+body.edition-diy.lay-monolith .ip .ip-hero .ip-total { margin: 0 0 var(--space-10); font: 900 var(--lay-m-giant)/0.85 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-monolith .ip .ip-hero .pf-foot { margin: 0; font: 400 var(--lay-m-note)/1.5 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-monolith .ip .ip-hero .pf-foot strong { font-weight: 700; color: var(--lay-ink); }
 body.edition-diy.lay-monolith .ip .ip-hero .pf-foot strong + strong { color: var(--lay-accent); }
@@ -103,7 +104,7 @@ body.edition-diy.lay-monolith .ip .ip-home .ip-figs { padding: var(--space-6) 0 
 body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--space-8); border: 0; }
 body.edition-diy.lay-monolith .ip .ip-main .ip-home .ip-figs .kpis > div { padding-inline: 0; border: 0; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis dt { order: 0; margin: 0; font: 400 var(--lay-m-small)/1.4 var(--font-body); color: var(--lay-muted); }
-body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis dd { order: 0; margin: 0; font: 800 var(--lay-m-fig)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--lay-ink); white-space: nowrap; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis dd { order: 0; margin: 0; font: 800 var(--lay-m-fig)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--lay-ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpi-note { font-size: var(--lay-m-small); color: var(--lay-muted); }
 /* the ladder under the figures, drawn in black and the sponsor's colour, square */
 body.edition-diy.lay-monolith .ip .ip-home .pf-bars { margin: var(--space-8) 0 0; gap: var(--space-4); }
@@ -133,11 +134,11 @@ body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a:hover { color: var(--l
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs { display: contents; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div { order: 5; display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--lay-m-body); color: var(--lay-muted); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs dt { margin: 0; font: inherit; color: var(--lay-muted); }
-body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs dd { margin: 0; font: inherit; color: var(--lay-ink-2); }
+body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs dd { margin: 0; font: inherit; color: var(--lay-ink-2); font-variant-numeric: lining-nums tabular-nums; }
 /* the value: first of the figures (layout-monolith.js), beside the name in the name's size; its label read, not shown */
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div:first-child { order: 2; flex: none; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div:first-child dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div:first-child dd { font: 800 var(--lay-m-line)/1.05 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); white-space: nowrap; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div:first-child dd { font: 800 var(--lay-m-line)/1.05 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div:first-child .sub { display: block; font: 400 var(--lay-m-small)/1.4 var(--font-body); letter-spacing: 0; color: var(--lay-muted); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-type { order: 4; margin: 0; font-size: var(--lay-m-body); color: var(--lay-muted); }
 /* time to exit: the line's words and a thin bar of the held time */
@@ -181,11 +182,11 @@ body.edition-diy.lay-monolith .ip .ip-main .ip-home .empty, body.edition-diy.lay
 }
 /* ---------- Home on a phone (390): the total still the full width, one block per investment, the value under the name ---------- */
 @media (max-width: 47.9375rem) {
-  body.edition-diy.lay-monolith .ip .ip-hero { padding: var(--space-12) 0 var(--space-10); }
+  body.edition-diy.lay-monolith .ip .ip-hero { padding: calc(var(--space-12) - var(--space-3) + var(--ip-row-pad)) 0 calc(var(--space-10) - var(--space-3) + var(--ip-row-pad)); }
   body.edition-diy.lay-monolith .ip .ip-hero .ip-total-sec { margin-top: var(--space-8); }
   body.edition-diy.lay-monolith .ip .ip-hero .ip-total { margin-bottom: var(--space-6); }
   body.edition-diy.lay-monolith .ip .ip-home .ip-figs { padding-bottom: var(--space-10); }
-  body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis dd { font-size: var(--lay-m-fig-phone); }
+  body.edition-diy.lay-monolith .ip .ip-home .ip-figs .kpis dd { font-size: var(--lay-m-fig-phone); font-variant-numeric: lining-nums tabular-nums; }
   body.edition-diy.lay-monolith .ip .ip-main .ip-home .notices { margin-bottom: var(--space-12); }
   body.edition-diy.lay-monolith .ip .ip-home .ip-inv { gap: var(--space-1) var(--space-4); }
   body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name { flex-basis: 100%; }
