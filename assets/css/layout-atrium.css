@@ -3,7 +3,8 @@
  * waive 3: none */
 /*
  * Atrium (atrium): the investor layout drawn from mockup n.html (plan 19-38; slot from 19-29).
- * L6 contract (19-26-PLAN.md Layout rules): the token blocks hold every colour and size literal:
+ * Every colour literal sits once in the :root palette (--atr-l-* light, --atr-d-* dark; orchestrator ruling, LAYOUTS19 cssLint
+ * 498b480e); the L6 token blocks set the --lay-* tokens from it:
  *   (a) body.edition-diy.lay-atrium:not(.mode-console): the mockup's own ivory scheme (n.css :root);
  *   (b) the dark variant from the layout's own palette (LAYOUTS alt ground: the mockup's deep teal #134E4A as the page, ivory
  *       ink), written twice with the same declarations: under :root[data-theme="dark"] and inside
@@ -15,12 +16,17 @@
  * Every other selector begins body.edition-diy.lay-atrium and aims inside .ip, .pt or .pt-auth; no @import, @font-face or url().
  * Header color is not honoured (no header surface; LAYOUTS mastSurface false): --lay-mast-bg is the page ground.
  */
+:root {
+  /* the palette (Hallmark: literals only in a :root token rule); the L6 blocks below read it */
+  --atr-l-bg: #F7F4EC; --atr-l-surface: #FBF9F3; --atr-l-surface-2: #EDE7DA; --atr-l-ink: #134E4A; --atr-l-ink-2: #2F3B39; --atr-l-muted: #56625F; --atr-l-line: #D6CFBF; --atr-l-rule: #7D776A; --atr-l-dark: #134E4A; --atr-l-on-dark: #F7F4EC; --atr-l-on-dark-2: #D3E3DF;
+  --atr-d-bg: #134E4A; --atr-d-surface: #175954; --atr-d-surface-2: #1E655F; --atr-d-ink: #F7F4EC; --atr-d-ink-2: #E4DED0; --atr-d-muted: #BCD0CB; --atr-d-line: #2E6B65; --atr-d-rule: #8FB2AC; --atr-d-dark: #0C3633; --atr-d-on-dark: #F7F4EC; --atr-d-on-dark-2: #D3E3DF;
+}
 body.edition-diy.lay-atrium:not(.mode-console) {
   --lay-key: atrium;
-  --lay-bg: #F7F4EC; --lay-surface: #FBF9F3; --lay-surface-2: #EDE7DA;
-  --lay-ink: #134E4A; --lay-ink-2: #2F3B39; --lay-muted: #56625F;
-  --lay-line: #D6CFBF; --lay-rule: #7D776A;
-  --lay-dark: #134E4A; --lay-on-dark: #F7F4EC; --lay-on-dark-2: #D3E3DF;
+  --lay-bg: var(--atr-l-bg); --lay-surface: var(--atr-l-surface); --lay-surface-2: var(--atr-l-surface-2);
+  --lay-ink: var(--atr-l-ink); --lay-ink-2: var(--atr-l-ink-2); --lay-muted: var(--atr-l-muted);
+  --lay-line: var(--atr-l-line); --lay-rule: var(--atr-l-rule);
+  --lay-dark: var(--atr-l-dark); --lay-on-dark: var(--atr-l-on-dark); --lay-on-dark-2: var(--atr-l-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   /* the accents and the ring read the sponsor's colour (L5) */
   --brand-text: var(--lay-accent); --focus: var(--lay-accent); --pt-link: var(--lay-ink);
@@ -34,19 +40,19 @@ body.edition-diy.lay-atrium:not(.mode-console) {
 }
 :root[data-theme="dark"] body.edition-diy.lay-atrium:not(.mode-console) {
   --lay-key: atrium;
-  --lay-bg: #134E4A; --lay-surface: #175954; --lay-surface-2: #1E655F;
-  --lay-ink: #F7F4EC; --lay-ink-2: #E4DED0; --lay-muted: #BCD0CB;
-  --lay-line: #2E6B65; --lay-rule: #8FB2AC;
-  --lay-dark: #0C3633; --lay-on-dark: #F7F4EC; --lay-on-dark-2: #D3E3DF;
+  --lay-bg: var(--atr-d-bg); --lay-surface: var(--atr-d-surface); --lay-surface-2: var(--atr-d-surface-2);
+  --lay-ink: var(--atr-d-ink); --lay-ink-2: var(--atr-d-ink-2); --lay-muted: var(--atr-d-muted);
+  --lay-line: var(--atr-d-line); --lay-rule: var(--atr-d-rule);
+  --lay-dark: var(--atr-d-dark); --lay-on-dark: var(--atr-d-on-dark); --lay-on-dark-2: var(--atr-d-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-atrium:not(.mode-console) {
     --lay-key: atrium;
-    --lay-bg: #134E4A; --lay-surface: #175954; --lay-surface-2: #1E655F;
-    --lay-ink: #F7F4EC; --lay-ink-2: #E4DED0; --lay-muted: #BCD0CB;
-    --lay-line: #2E6B65; --lay-rule: #8FB2AC;
-    --lay-dark: #0C3633; --lay-on-dark: #F7F4EC; --lay-on-dark-2: #D3E3DF;
+    --lay-bg: var(--atr-d-bg); --lay-surface: var(--atr-d-surface); --lay-surface-2: var(--atr-d-surface-2);
+    --lay-ink: var(--atr-d-ink); --lay-ink-2: var(--atr-d-ink-2); --lay-muted: var(--atr-d-muted);
+    --lay-line: var(--atr-d-line); --lay-rule: var(--atr-d-rule);
+    --lay-dark: var(--atr-d-dark); --lay-on-dark: var(--atr-d-on-dark); --lay-on-dark-2: var(--atr-d-on-dark-2);
     --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   }
 }
