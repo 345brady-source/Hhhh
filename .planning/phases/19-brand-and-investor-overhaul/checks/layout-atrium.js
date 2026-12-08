@@ -13,7 +13,8 @@
 //            mockup's (n-desk.png, n-phone.png)
 //   pages    photos 'mock': every L9 screen at 1280, 1024 and 390, light and dark: body.lay-atrium; the mast as the layout
 //            draws it (frame screens: at 1280 the lockup centred in the top bar, the tabs centred under it; at 390 the
-//            lockup at the left); the page title (the first h1 shown, else the first h2 of main) in the layout's display family; lib19.floors empty;
+//            lockup at the left); on sign-in the picture in an arch at most 24rem wide (18rem at 390) beside the form (above it
+//            at 390), its image inside it; the page title (the first h1 shown, else the first h2 of main) in the layout's display family; lib19.floors empty;
 //            every text node >= 4.5:1 (3:1 at 24px and larger) on its computed ground; no sideways scroll. A new
 //            subscriber's Home (an investor of the sample with no positions; NOTE and skip when the sample has none) draws
 //            the new subscriber's part (data-part="newSubscriber") inside the layout's Home
@@ -251,6 +252,22 @@ const parts = {
               const mt = await mastOf(fr);
               if (size === 'desktop') check(`${label}: the lockup centred in the top bar (mid ${mt.logo && mt.logo.mid} of ${mt.vw}) and the tabs centred under it (mid ${mt.tabsMid})`, !!mt.logo && Math.abs(mt.logo.mid - mt.vw / 2) <= 4 && mt.tabs > 0 && Math.abs(mt.tabsMid - mt.vw / 2) <= 4, mt);
               if (size === 'phone') check(`${label}: the lockup at the left (${mt.logo && mt.logo.l}px)`, !!mt.logo && mt.logo.l <= 24, mt);
+            }
+            if (screen === 'signin') {
+              // the sign-in picture: an arch beside the form (1280, 1024) or above it (390), never wider than the page's column
+              const si = await ev(fr, () => {
+                const art = document.querySelector('.auth-art');
+                const im = art && art.querySelector('img');
+                const h1 = document.querySelector('.auth-form h1');
+                if (!im) return { img: false };
+                const a = art.getBoundingClientRect();
+                const r = im.getBoundingClientRect();
+                const c = getComputedStyle(art);
+                const hr = h1 ? h1.getBoundingClientRect() : null;
+                return { img: true, inside: r.left >= a.left - 1 && r.right <= a.right + 1 && r.top >= a.top - 1 && r.bottom <= a.bottom + 1, w: Math.round(a.width), tl: parseFloat(c.borderTopLeftRadius), bl: parseFloat(c.borderBottomLeftRadius), beside: hr ? hr.left >= a.right - 1 || hr.right <= a.left + 1 : false, below: hr ? hr.top >= a.bottom - 1 : false };
+              });
+              const wide = size === 'phone' ? 18 * 16 : 24 * 16;
+              check(`${label}: the sign-in picture in an arch (${JSON.stringify(si)}) ${size === 'phone' ? 'above' : 'beside'} the form, at most ${wide}px wide, its image inside it`, si.img && si.inside && si.w <= wide + 1 && si.tl >= si.w / 2 - 0.5 && si.bl === 0 && (size === 'phone' ? si.below : si.beside), si);
             }
             const t = await titleFace(fr);
             check(`${label}: the page title in the display face Cinzel (${t ? `"${t.text}" ${t.face}` : 'no h1'})`, !!t && t.face === 'Cinzel', t);
