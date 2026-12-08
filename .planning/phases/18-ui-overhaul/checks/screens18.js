@@ -721,7 +721,7 @@ const RULES = [
   },
   {
     id: 'P19-LAYOUT',
-    why: '19-26 Layout rules L7 (words) and 19-CONTEXT.md\'s limit "figures, documents, required steps and legal text can be moved and restyled but not removed or altered" (plan 19-28, BR-27): on a self-serve investor page drawn under a layout (body lay-<key>), the content may move, split and restyle when (1) every base action (tag, href, data-action, data-id, name) is there at least as often, (2) every base figure at least as often, (3) every word of this tree a word of the base page (its frame included), of a sponsor string or of a §14 string, and (4) every base text line there, whole or split across adjacent lines (a column heading: each of its words anywhere); a counter "NN of NN" allowed',
+    why: '19-26 Layout rules L7 (words) and 19-CONTEXT.md\'s limit "figures, documents, required steps and legal text can be moved and restyled but not removed or altered" (plan 19-28, BR-27): on a self-serve investor page drawn under a layout (body lay-<key>), the content may move, split and restyle when (1) every base action (tag, href, data-action, data-id, name) is there at least as often, (2) every base figure at least as often, (3) every word of this tree a word of the base page, of a sponsor string or of a §14 string, and (4) every base text line there, whole or split across adjacent lines (a column heading: each of its words anywhere); a counter "NN of NN" allowed',
     when: (b, ctx) => isInvestor19(b, ctx) && !!ctx.plan.meta.layout,
     whyNot: (b, ctx) => layoutWhyNot19(b, ctx.plan),
     apply: (b, ctx) => {
@@ -949,10 +949,7 @@ function layoutWhyNot19(b, p) {
   const goneF = Object.keys(needF).find((k) => (haveF[k] || 0) < needF[k]);
   if (goneF) return { at: 'condition (2) a base figure is missing', base: goneF, plan: `${haveF[goneF] || 0} of ${needF[goneF]}` };
   // (3) every word of this tree: a word of the base page, of a sponsor string or of a §14 string
-  // orchestrator (19-33 report, Dec 8): a word the base page shows in its frame (the header: the investor's name, the firm,
-  // the tabs) is a word of the base page too, so a layout may repeat it in the content (Cinematic's "Jordan Davis" on the
-  // cover). Old: content, headings and column heads only. New: also b.frame.lines. Figures (2) and lines (4) unchanged.
-  const known = new Set(words19(shown19(b).concat((b.p19 && b.p19.colHeads) || [], (b.frame && b.frame.lines) || []).join(' ')));
+  const known = new Set(words19(shown19(b).concat((b.p19 && b.p19.colHeads) || []).join(' ')));
   words19(((p.p19 && p.p19.strings) || []).join(' ')).forEach((w) => known.add(w));
   const copyW = copyWordSet19();
   for (const t of shown19(p)) {
