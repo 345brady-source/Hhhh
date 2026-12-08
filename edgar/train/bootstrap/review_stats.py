@@ -58,7 +58,7 @@ def main():
             a = st['confirms'].get(c['item'])
             conf.append(dict(id=i, item=c['item'], kind=c['kind'], answer=a, why=NO_WHY.get((i, c['item'])) if a == 'no' else None))
     nconf = len(conf)
-    box_ok = sum(1 for c in conf if c['answer'] == 'yes' or c['why'] == 'kind')
+    box_ok = sum(1 for c in conf if c['answer'] == 'yes' or c['why'] == 'kind' or str(c['answer'] or '').startswith('kind='))
     both_ok = sum(1 for c in conf if c['answer'] == 'yes')
     unexplained = [c for c in conf if c['answer'] == 'no' and not c['why']]
     # cost

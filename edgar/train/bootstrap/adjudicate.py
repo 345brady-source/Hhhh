@@ -4,7 +4,7 @@
   python3 -I adjudicate.py next --batch <BATCH|id> [--labels labels|quality]
   python3 -I adjudicate.py answer <item> keep|drop|kind=<k>|owner=<o>|snap [more ...]   (the current document)
   python3 -I adjudicate.py block <blockId> owner=<o> [x<N|x>N]
-  python3 -I adjudicate.py confirm <item> yes|no
+  python3 -I adjudicate.py confirm <item> yes|no|kind=<k>
   python3 -I adjudicate.py sample --id <id> [--n 12] [--seed 20261115]     seeded auto places to confirm
   python3 -I adjudicate.py confirm-all --id <id>                             every auto place becomes a confirm item
   python3 -I adjudicate.py done --id <id>
@@ -16,7 +16,8 @@ view per page with every signature block outlined and numbered, and prints for e
 it (headings and captions read from the PDF's own words). Decide from the crop and, if unclear, the page; never from
 what the reader did. Items: reader-only (a reader field on no counted candidate), measure-only (a counted candidate
 with no field), kind-clash (both, kinds in different families), person (one per signature block), confirm (an auto
-place to confirm: yes = a place exactly there with that kind; no = not a place, or a different kind).
+place to confirm: yes = a place exactly there with that kind; kind=<k> = a place exactly there of kind k (plan 01.4-29:
+a wrong kind no longer drops a real place); no = not a place there).
 `done` writes the reviewed sheet (auto places minus confirmed-no, plus kept items, block persons applied):
 truth/<id>/truth.json with source bootstrap (check_sheet.py run, sha256 recorded in truth/sheet-hashes.json), or,
 for a document with a hand sheet, quality/reviewed/<id>.json (never over a hand sheet).
@@ -302,9 +303,7 @@ def cmd_answers(a):
         if k in items and items[k]['type'] != 'person':
             st['answers'][k] = parse_answer(v.split(','))
         elif k in confs:
-            if v not in ('yes', 'no'):
-                die('confirm answer yes|no for %s' % k)
-            st['confirms'][k] = v
+            st['confirms'][k] = confirm_value(v, k)
         elif k in blocks:
             parts = v.split(',')
             if not (parts[0] in OWNERS or parts[0] == 'none'):
@@ -337,14 +336,23 @@ def cmd_block(a):
     print('OK %s %s %s %s' % (i, a.item, owner, cond))
 
 
+def confirm_value(v, item):
+    """A confirm answer: yes, no, or kind=<k> (a place exactly there, of kind k)."""
+    if v in ('yes', 'no'):
+        return v
+    if v.startswith('kind=') and v[5:] in KINDS:
+        return v
+    die('confirm answer yes|no|kind=<k> for %s (kinds: %s)' % (item, ', '.join(KINDS)))
+
+
 def cmd_confirm(a):
     i = current(a.id)
     lab, st, _ = load(i)
     if a.item not in {c['item'] for c in st['confirm_items']}:
         die('no confirm item %s in %s' % (a.item, i))
-    if a.rest[:1] not in (['yes'], ['no']):
-        die('confirm <item> yes|no')
-    st['confirms'][a.item] = a.rest[0]
+    if len(a.rest) != 1:
+        die('confirm <item> yes|no|kind=<k>')
+    st['confirms'][a.item] = confirm_value(a.rest[0], a.item)
     cost(st, '', 0, False, ' '.join(['confirm', a.item] + a.rest))
     save(i, st)
     print('OK %s %s %s' % (i, a.item, a.rest[0]))
@@ -404,6 +412,7 @@ def cmd_done(a):
         die('NOT DONE %s: %d boxed items or confirms and %d blocks still to decide' % (i, len(boxed), len(pers)))
     pdf = pdf_of(i)
     no = {c['place'] for c in st['confirm_items'] if st['confirms'].get(c['item']) == 'no'}
+    rekind = {c['place']: st['confirms'][c['item']][5:] for c in st['confirm_items'] if str(st['confirms'].get(c['item']) or '').startswith('kind=')}
     places = []
     for p in lab['places']:
         if p['id'] in no:
@@ -411,6 +420,12 @@ def cmd_done(a):
         q = {k: p[k] for k in ('page', 'kind', 'owner', 'label', 'printed_label', 'must', 'x0', 'y0', 'x1', 'y1', 'printed_as') if k in p}
         if p['kind'] == 'blank':
             q['what'] = p.get('what') or 'text'
+        if p['id'] in rekind and rekind[p['id']] != q['kind']:
+            q['kind'] = rekind[p['id']]
+            q.pop('what', None)
+            if q['kind'] == 'blank':
+                q['what'] = 'text'
+            q['printed_as'] = (str(q.get('printed_as') or '') + '; kind corrected on confirm').lstrip('; ')
         q['origin'] = 'auto'
         q['block'] = p.get('block')
         places.append(q)
