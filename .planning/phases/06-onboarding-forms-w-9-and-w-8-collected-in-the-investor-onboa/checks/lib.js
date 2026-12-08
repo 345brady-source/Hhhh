@@ -548,7 +548,10 @@ async function finishAgreement(page) {
 const screenText = (page) => page.evaluate(() => document.body.innerText);
 
 // White label (D-30): no provider, model, vendor or library name, and no form of the forbidden word.
-const VENDORS = /pdf-lib|pdf\.js|Carrow|\bVale\b|DocuSign|SignNow|Adobe|HelloSign|Dropbox|PandaDoc|Powered by/i; // phase 5 record-check.js
+const VENDORS = /pdf-lib|pdf\.js|Carrow|\bVale\b|DocuSign|SignNow|Adobe|HelloSign|Dropbox|PandaDoc|Powered by|Hallmark|fontsource|UI UX Pro Max/i; // phase 5 record-check.js; plan 19-24 (BR-27): the tools phase 19 is built with
+// Plan 19-24 (BR-25, 19-UI-SPEC section 6): the template names, never shown inside an investor surface. 'Statement' is left
+// out: investor pages already use the word for account statements.
+const TEMPLATE_NAMES = /\b(Prospectus|Private bank|Portfolio first)\b/;
 const VENDOR_RE = /onnx|onnxruntime|microsoft|pytorch|torch|scikit|sklearn|anthropic|claude|\bopus\b|\bsonnet\b|\bhaiku\b/i; // the owner gate
 const WORD_RE = /\bbasic(s|ally)?\b/i;
 /*
@@ -803,4 +806,4 @@ async function runParts(parts, opts) {
   process.exit(failed.length ? 1 : 0);
 }
 
-module.exports = { finishTaxForm, OWNER_SHOTS, describeShots, ROOT, SCRATCH, VENDOR, OUT, missingVendor, serve, start, open, setupPortal, createInvitation, sandbox, heading, submit, fieldErrors, walk, screenText, leakCheck, stripLinkTokens, reporter, runParts, VENDORS, VENDOR_RE, WORD_RE, freePort, serverPortal, consoleRoute, inviteFromConsole, importFromConsole, finishAgreement };
+module.exports = { finishTaxForm, OWNER_SHOTS, describeShots, ROOT, SCRATCH, VENDOR, OUT, missingVendor, serve, start, open, setupPortal, createInvitation, sandbox, heading, submit, fieldErrors, walk, screenText, leakCheck, stripLinkTokens, reporter, runParts, VENDORS, VENDOR_RE, WORD_RE, TEMPLATE_NAMES, freePort, serverPortal, consoleRoute, inviteFromConsole, importFromConsole, finishAgreement };

@@ -63,6 +63,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readRaw, parseJson, send } from './http.mjs';
 import { REFUSALS, SAY as GUARD_SAY, allows, WORKSPACE_FILE, WORKSPACE_PICTURE } from './roles.mjs';
+import { validateTenantPages } from './pages-schema.mjs';
 
 const VIEW = createRequire(import.meta.url)('../../assets/js/investor-view.js'); // the investor's part (plan 15-15)
 
@@ -91,6 +92,7 @@ const SAY = Object.freeze({
   investor: 'This change cannot be made from your portal.',
   state: 'This bank account is not waiting for a confirmation.',
   picture: 'This file is not a picture the portal can use. Choose a JPG, PNG, WebP or HEIC file.', // 19-UI-SPEC 14
+  page: (field) => `This page could not be saved: ${field} is not valid. Undo the last change and try again.`, // 19-UI-SPEC 14 (plan 19-07)
   full: (used) => `Your pictures use ${Math.round((used / (1024 * 1024)) * 10) / 10} MB of 100 MB. Remove pictures you no longer use to add more.` // 19-UI-SPEC 14
 });
 
@@ -576,6 +578,11 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     }
     const fresh = needs.find((n) => FRESH.has(n.permission));
     if (fresh && !signin.fresh(auth.session)) throw refuse(401, SAY.fresh, 'fresh', `${fresh.key}: fresh`);
+    // plan 19-07 (BR-09, BR-11): the page documents are checked against the shared schema before the version is sealed
+    if (changed.includes('tenant')) {
+      const bad = validateTenantPages(next.tenant, next);
+      if (bad) throw fail(400, SAY.page(bad.path), { path: bad.path, code: bad.code });
+    }
     // D-04 (plan 15-15): the server writes the import's hold, and the at and by of an account leaving 'unconfirmed'
     const at = iso(now());
     const confirmed = [];

@@ -12,8 +12,12 @@
 //            current value segments = dist / scale and value / scale (scale = max(commitment, distributed + value), the
 //            base's own sums, read from its sentence) within 0.5%; a 2px ink marker at the commitment (row 1) and at the
 //            contributed amount (row 2); each visible label in .pf-bars is a figure-row label plus its figure-row amount;
-//            the figure row's four figures in Brygada 1918, 20-40px, single-line, their text boxes pairwise disjoint, on a
-//            1px --color-rule top hairline; the Total value line and "As of" in italic serif; the notice panel with a 4px
+//            the figure row's four figures in the firm's display face, 20-40px, single-line, their text boxes pairwise
+//            disjoint, on a 1px --color-rule top hairline; the Total value line and "As of" in italic in the display face
+//            (plan 19-03, OQ-5: the display face is the tenant's pair as brand.js apply() resolves it, FONTS[t.font] else
+//            Brygada & Ysabeau: Bona Nova for the self-serve standard pair, Brygada 1918 on the managed edition and for
+//            firms that chose the Brygada pair; stand-ins: a sans face forced on the figure row and on the Total value
+//            line must be refused, and with the firm's pair set to 'brygada' the same lines must read Brygada 1918); the notice panel with a 4px
 //            --brand-fill left border; desktop: the side column right of the main column; phone: figures 2x2, the side
 //            column below the main column
 //   ledgers  the investor ledgers (.tbl-stack) on Home, Investments, one investment, portfolio, Distributions and Documents
@@ -29,7 +33,7 @@
 //            column in charts.js compact form; one 1px --color-ink baseline; no gridlines, tick labels or axis box; column
 //            labels Ysabeau SC 12px; focus, ArrowLeft, ArrowLeft, ArrowRight move the tooltip with the base tree's texts
 //   pages    diy.html: Documents and Updates each a list panel (rows on 1px dotted --color-rule-dot rules, the last
-//            without; titles Brygada 1918 16px; dates Ysabeau SC 14px --color-ink-3); Account and preferences as sections
+//            without; titles in the firm's display face (as in home) 16px; dates Ysabeau SC 14px --color-ink-3); Account and preferences as sections
 //            in panels, heads on a 1px --color-rule line, rows on dotted rules, no panel inside a panel, the appearance
 //            setting present, choice rows bordered (--color-edge), 44px or taller, --radius-inner, the selected one ringed
 //            in --brand-fill; sign-in: the form in one panel (the only one), the plate at its right on the desktop; the
@@ -94,6 +98,18 @@ async function openAs(S, size, tree, o) {
   if (o.prep) await o.prep(fr);
   return { A, fr };
 }
+/** Plan 19-03: the firm's display face as brand.js apply() resolves it (FONTS[tenant.font], else FONTS.brygada), checked
+ *  against the --font-display the page computes. */
+async function displayFace(fr) {
+  return fr.evaluate(() => {
+    const NS = window.CVPortal;
+    const B = NS.brand;
+    const f = B.FONTS[NS.state.ws.tenant.font] || B.FONTS.brygada;
+    const first = (v) => String(v || '').split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+    return { face: first(f.display), applied: first(getComputedStyle(document.documentElement).getPropertyValue('--font-display')), font: NS.state.ws.tenant.font };
+  });
+}
+const faceRe = (face) => new RegExp(`^"?${String(face).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"?(,|$)`);
 async function go(fr, h, wait) {
   await fr.evaluate((h) => (location.hash = h), h);
   await fr.waitForTimeout(wait || 700);
@@ -283,8 +299,12 @@ async function homePart(check, S, size) {
     });
     check(`${tag}: each visible label in .pf-bars (${labs.length}) is a figure-row label plus its figure-row amount, the four of them`, labs.length === 4 && bad.length === 0 && left.length === 0, { labels: labs, figureRow: m.pairs });
     const figs = m.figs || [];
-    const badF = figs.filter((f) => !(/^"?Brygada 1918"?/.test(f.family) && f.size >= 20 - 0.01 && f.size <= 40 + 0.01 && f.white === 'nowrap' && f.lines === 1 && !f.cut));
-    check(`${tag}: the figure row's four figures are Brygada 1918, 20-40px, on one line, never cut`, figs.length === 4 && badF.length === 0, figs.map((f) => ({ text: f.text, family: f.family, size: f.size, lines: f.lines, white: f.white, cut: f.cut })));
+    const D = await displayFace(fr);
+    const FACE = faceRe(D.face);
+    check(`${tag}: the firm's display face as brand.js resolves it (font '${D.font}') is ${D.face}, the face the page applies (${D.applied})`, !!D.face && D.face === D.applied, D);
+    const figOk = (f) => FACE.test(f.family) && f.size >= 20 - 0.01 && f.size <= 40 + 0.01 && f.white === 'nowrap' && f.lines === 1 && !f.cut;
+    const badF = figs.filter((f) => !figOk(f));
+    check(`${tag}: the figure row's four figures are in the display face (${D.face}), 20-40px, on one line, never cut`, figs.length === 4 && badF.length === 0, figs.map((f) => ({ text: f.text, family: f.family, size: f.size, lines: f.lines, white: f.white, cut: f.cut })));
     const overlap = [];
     for (let i = 0; i < figs.length; i++)
       for (let j = i + 1; j < figs.length; j++) {
@@ -294,8 +314,33 @@ async function homePart(check, S, size) {
       }
     check(`${tag}: the four figures' text boxes are pairwise disjoint (never touching)`, figs.length === 4 && overlap.length === 0, overlap);
     check(`${tag}: the figure row sits on a 1px --color-rule top hairline`, m.hair === `1px solid ${want['--color-rule']}`, m.hair);
-    check(`${tag}: the Total value line is in italic serif (Brygada)`, !!m.foot && m.foot.style === 'italic' && /^"?Brygada 1918"?/.test(m.foot.family), m.foot);
-    check(`${tag}: the head's "As of" line is in italic serif (Brygada)`, !!m.asof && m.asof.style === 'italic' && /^"?Brygada 1918"?/.test(m.asof.family), m.asof);
+    const footOk = (x) => !!x && x.style === 'italic' && FACE.test(x.family);
+    check(`${tag}: the Total value line is in italic in the display face (${D.face})`, footOk(m.foot), m.foot);
+    check(`${tag}: the head's "As of" line is in italic in the display face (${D.face})`, footOk(m.asof), m.asof);
+    // stand-ins (plan 19-03): a sans face forced on the figure row and the Total value line must be refused
+    const sm = await fr.evaluate((fn) => {
+      const st = document.createElement('style');
+      st.id = 'p1903-standin';
+      st.textContent = "#main .kpis dd, #main .pf-foot { font-family: 'Hanken Grotesk', system-ui, sans-serif !important; }";
+      document.head.appendChild(st);
+      const out = new Function(`return (${fn})()`)();
+      st.remove();
+      return out;
+    }, measureHome.toString());
+    const sf = sm.figs || [];
+    check(`${tag}: stand-in, Hanken Grotesk forced on the figure row and the Total value line: both refused (${sf[0] && sf[0].family})`, sf.length === 4 && sf.every((f) => !figOk(f)) && !footOk(sm.foot), { figs: sf.map((f) => f.family), foot: sm.foot });
+    // stand-in (plan 19-03): the firm set to the Brygada pair: the same lines must read Brygada 1918
+    const bm = await fr.evaluate((fn) => {
+      const NS = window.CVPortal;
+      const t = NS.state.ws.tenant;
+      const was = t.font;
+      NS.brand.apply(Object.assign({}, t, { font: 'brygada' }));
+      const out = new Function(`return (${fn})()`)();
+      NS.brand.apply(Object.assign({}, t, { font: was }));
+      return out;
+    }, measureHome.toString());
+    const BRY1 = faceRe('Brygada 1918');
+    check(`${tag}: stand-in, the firm's pair set to 'brygada': the figure row, Total value and "As of" read Brygada 1918`, (bm.figs || []).length === 4 && bm.figs.every((f) => BRY1.test(f.family)) && !!bm.foot && BRY1.test(bm.foot.family) && !!bm.asof && BRY1.test(bm.asof.family), { figs: (bm.figs || []).map((f) => f.family), foot: bm.foot, asof: bm.asof });
     check(`${tag}: the notice panel has a 4px solid --brand-fill (${want['--brand-fill']}) left border, 1px on the other sides`, !!m.notice && m.notice.left === '4px solid' && m.notice.color === want['--brand-fill'] && m.notice.others.every((w) => w === '1px'), m.notice);
     if (size === 'desktop') {
       check(`${tag}: the side column stands right of the main column`, !!m.cols && m.cols.side.left >= m.cols.main.right - 0.5, m.cols);
@@ -746,7 +791,8 @@ async function pagesPart(check, S, size) {
     const dot = `1px dotted ${want['--color-rule-dot']}`;
     const rule1 = `1px solid ${want['--color-rule']}`;
     const SC = /^"?Ysabeau SC"?/;
-    const BRY = /^"?Brygada 1918"?/;
+    const DF = await displayFace(fr);
+    const BRY = faceRe(DF.face);
     const noRule = (r) => /^0px /.test(r) || / none /.test(r);
     for (const sc of DIY_PAGES) {
       await pageRoute(fr, sc);
@@ -761,7 +807,7 @@ async function pagesPart(check, S, size) {
         const badRule = rows.filter((r, i) => (i === rows.length - 1 ? !noRule(r.rule) : r.rule !== dot));
         check(`${at}: rows on 1px dotted --color-rule-dot rules, the last row without`, badRule.length === 0, badRule.slice(0, 3).map((r) => r.rule));
         const badTitle = rows.filter((r) => !(r.title && BRY.test(r.title.family) && r.title.size === '16px'));
-        check(`${at}: titles in Brygada 1918 16px`, badTitle.length === 0, badTitle.slice(0, 3).map((r) => r.title));
+        check(`${at}: titles in the display face (${DF.face}) 16px`, badTitle.length === 0, badTitle.slice(0, 3).map((r) => r.title));
         const badDate = rows.filter((r) => !(r.date && SC.test(r.date.family) && r.date.size === '14px' && r.date.color === want['--color-ink-3']));
         check(`${at}: dates in Ysabeau SC 14px --color-ink-3`, badDate.length === 0, badDate.slice(0, 3).map((r) => r.date));
       }
