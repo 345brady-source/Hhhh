@@ -226,7 +226,13 @@
     const k = B.markKey(L.type);
     const band = B.derive(t, { diy: true }).light.band;
     const r = dark ? darkRatio(dark, band) : undefined;
-    const darkTile = dark ? img(dark) : `<span class="as-lock">${markArt(t, k)}<span>${h(t.shortName || t.name)}</span></span>`;
+    // without a file, the firm's own lockup (the preview's markup), in the mark colours of each ground
+    const tk = B.derive(t, { diy: true });
+    const vars = (o) => `--mark-p:${h(o['mark-p'] || t.colors.primary)};--mark-a:${h(o['mark-a'] || t.colors.accent)};--mark-ink:${h(o['mark-ink'] || B.onColor(t.colors.primary))}`;
+    const drawn = Object.assign({}, t, { logo: Object.assign({}, L, { type: L.type === 'image' ? k : L.type }) });
+    // a picture of the logo: one image named by the firm's name (role img), as an uploaded file's img is
+    const lock = (o) => `<span class="as-lock" role="img" aria-label="${h(t.name)}" style="${vars(o)}">${B.lockup(drawn)}</span>`;
+    const darkTile = dark ? img(dark) : lock(tk.dark || {});
     // today's controls, markup unchanged (SAME SCREENS P19-STUDIO): Logo file, Monogram letters, the white tile, the marks
     const v = (p) => D.get(p);
     const letters = v('logo.letters');
@@ -236,7 +242,7 @@
       .join('');
     const uploaded = B.safeImage(L.image);
     return `<div class="as-files">
-        ${fig('', full ? img(full) : `<span class="as-lock">${markArt(t, k)}<span>${h(t.shortName || t.name)}</span></span>`, SAY.full, `<p class="cs-hint">${SAY.fullHint}</p>`, `${todayField}${warnLine('image')}`)}
+        ${fig('', full ? img(full) : lock(tk.light || {}), SAY.full, `<p class="cs-hint">${SAY.fullHint}</p>`, `${todayField}${warnLine('image')}`)}
         ${fig('', mark ? img(mark) : markArt(t, k), SAY.mark, `<p class="cs-hint">${SAY.markHint}</p>`, `<div class="cs-field">${upBtn('markImage', 'logo-mark-file', 'Upload image', SAY.mark)}${errLine('markImage')}</div>${warnLine('markImage')}`)}
         ${fig('as-tile-dark', darkTile, SAY.dark, dark ? '' : `<p class="cs-hint">${SAY.darkNotSet}</p>`, `${typeof r === 'number' && r < 3 ? `<p class="as-warn" role="status">${SAY.darkHint}</p>` : ''}<div class="cs-field">${upBtn('darkImage', 'logo-dark-file', SAY.uploadDark)}${errLine('darkImage')}</div>${warnLine('darkImage')}`)}
         ${fig('', ico ? img(ico) : `<span class="as-fav">${markArt(t, k)}${markArt(t, k)}</span>`, SAY.icon, `<p class="cs-hint">${SAY.iconHint}</p>`, `<div class="cs-field">${upBtn('icon', 'logo-icon-file', SAY.uploadIcon)}${errLine('icon')}</div>${warnLine('icon')}`)}
