@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A | FORM OF TERRA INCOME FUND 6, INC. SUBSCRIPTION ",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1577134/000114420415012986/v401005_n2.htm",
+  "cik": "1577134",
+  "accession": "0001144204-15-012986",
+  "issuer": "Terra Income Fund 6, Inc.  (TFSA)",
+  "form": "N-2",
+  "file_date": "2015-03-02",
+  "year": 2015,
+  "exhibit": "N-2",
+  "exhibit_description": "N-2",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "7d98a9dd66bfb7087e7c2d24e53ca783868f18b566fb94735d88299c03eaca40",
+  "doc_sha256": "6ba74d25f16dada4ed9b2957dd4bf98087743723ad74c490fff1442f30c2af13",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 18,
+  "text_pages": 18,
+  "features": {
+    "boxes": 0,
+    "tables": 91,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 114,
+    "underscores": 27
+  },
+  "broker_dealer": true,
+  "source_bytes": 223801,
+  "source_file": "source.htm.gz",
+  "id": "e1068",
+  "page_content": "real text"
+}

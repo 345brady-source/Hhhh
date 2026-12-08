@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Exhibit A - Subscription Agreement........51 | ADDITIONAL IN",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1306035/000102317505000150/eleiteprospectus.txt",
+  "cik": "1306035",
+  "accession": "0001023175-05-000150",
+  "issuer": "Elite Artz, Inc",
+  "form": "424B3",
+  "file_date": "2005-07-21",
+  "year": 2005,
+  "exhibit": "424B3",
+  "exhibit_description": "",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "039770973955c598f5e12cf571ec976a02a05151c7df17394f707b1e40e3388f",
+  "doc_sha256": "25b10d75ec7c7e480268bbc0550c8e7905ca82f850434ce7e3b058e540182a57",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 3,
+  "text_pages": 3,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 22
+  },
+  "broker_dealer": false,
+  "source_bytes": 8039,
+  "source_file": "source.txt.gz",
+  "id": "e1489",
+  "page_content": "real text"
+}

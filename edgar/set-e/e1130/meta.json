@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A: FORM OF SUBSCRIPTION AGREEMENT | YIELDSTREET PRI",
+    "end_heading": "APPENDIX A: PROXY VOTING POLICIES AND PR"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1762229/000110465923111696/tm2328810d1_424b3.htm",
+  "cik": "1762229",
+  "accession": "0001104659-23-111696",
+  "issuer": "YieldStreet Prism Fund Inc.",
+  "form": "424B3",
+  "file_date": "2023-10-26",
+  "year": 2023,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "fund or LP/LLC program",
+  "collected_as": "bd",
+  "source_sha256": "f51bf253e1d0a860bc1686b3c54bedc90e1c9d4cbeedaeb55623d063b73505b2",
+  "doc_sha256": "d2aa5a55afefdc0e0d362382d573ee5ef335834c3e00e75793649a873b614c80",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 23,
+  "text_pages": 23,
+  "features": {
+    "boxes": 0,
+    "tables": 26,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 1
+  },
+  "broker_dealer": false,
+  "source_bytes": 129591,
+  "source_file": "source.htm.gz",
+  "id": "e1130",
+  "page_content": "real text"
+}

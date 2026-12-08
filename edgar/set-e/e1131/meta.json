@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Annex F | Form of | SUBSCRIPTION AGREEMENT | SUBSCRIPTION AG",
+    "end_heading": "SCHEDULE A"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1884082/000119312522159725/d239003d424b3.htm",
+  "cik": "1884082",
+  "accession": "0001193125-22-159725",
+  "issuer": "Polestar Automotive Holding UK PLC  (PSNY, PLSAY, PSNYW)",
+  "form": "424B3",
+  "file_date": "2022-05-25",
+  "year": 2022,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "bc34c9513d2eba83221948ac22afcb33e3f9e330b3313100b69f27cbb3c8038e",
+  "doc_sha256": "fb7f56f5778679b3c5f84faf3a2e848cb2360af8b910d50219034a72bf63123e",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 21,
+  "text_pages": 21,
+  "features": {
+    "boxes": 0,
+    "tables": 2,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 2
+  },
+  "broker_dealer": true,
+  "source_bytes": 120463,
+  "source_file": "source.htm.gz",
+  "id": "e1131",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A | Ironwood Institutional Multi-Strategy Fund LLC",
+    "end_heading": "EXHIBIT INDEX"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1500233/000090514810002010/efc10-684_n2a.htm",
+  "cik": "1500233",
+  "accession": "0000905148-10-002010",
+  "issuer": "Ironwood Institutional Multi-Strategy Fund LLC",
+  "form": "N-2/A",
+  "file_date": "2010-10-18",
+  "year": 2010,
+  "exhibit": "N-2/A",
+  "exhibit_description": "",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "9e22dadcf5028f8a927e040773b6de2b3bd6136387eb46de04e6a30d3fffbfa4",
+  "doc_sha256": "6f52cede032dc7f2bc4675ed02e79513aee355bfa376569a5d33fc1d481f0ff0",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 7,
+  "text_pages": 7,
+  "features": {
+    "boxes": 0,
+    "tables": 35,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 3
+  },
+  "broker_dealer": false,
+  "source_bytes": 104822,
+  "source_file": "source.htm.gz",
+  "id": "e1076",
+  "page_content": "real text"
+}

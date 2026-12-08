@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT 10.3 | PLEDGE AGREEMENT",
+    "end_heading": "Exhibit 10.4"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1170848/000110465908017428/a08-8105_2424b3.htm",
+  "cik": "1170848",
+  "accession": "0001104659-08-017428",
+  "issuer": "SOUTHWEST CASINO CORP",
+  "form": "424B3",
+  "file_date": "2008-03-13",
+  "year": 2008,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "fund or LP/LLC program",
+  "collected_as": "bd",
+  "source_sha256": "dc8a1118ef5ea39ad6945c227a2756786fb9d741d4bcc0e8dea6389b008ed411",
+  "doc_sha256": "8907f722b71b5438f8ee367f3593b07431b5133ce4e62495834dc8d5447b9326",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 5,
+  "text_pages": 5,
+  "features": {
+    "boxes": 0,
+    "tables": 3,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": false,
+  "source_bytes": 54899,
+  "source_file": "source.htm.gz",
+  "id": "e1204",
+  "page_content": "real text"
+}

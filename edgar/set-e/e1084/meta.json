@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX B: | FORM OF SUBSCRIPTION AGREEMENT",
+    "end_heading": "APPENDIX A"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1650796/000165079618000006/savyon2018n_2.htm",
+  "cik": "1650796",
+  "accession": "0001650796-18-000006",
+  "issuer": "SAVYON TRUST GROUP,INC",
+  "form": "N-2",
+  "file_date": "2018-04-10",
+  "year": 2018,
+  "exhibit": "N-2",
+  "exhibit_description": "REGISTRATION STATEMENT",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "7ee7c5c9d62310d577c69d16e3ac39816b2e4e40c4815b6504ecbc1e8da6f139",
+  "doc_sha256": "11201ae416fc4220f8012bb491a4855dacf445ee1e34a248a8b6b0a4a3c57f32",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 11,
+  "text_pages": 11,
+  "features": {
+    "boxes": 0,
+    "tables": 38,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 5
+  },
+  "broker_dealer": true,
+  "source_bytes": 143922,
+  "source_file": "source.htm.gz",
+  "id": "e1084",
+  "page_content": "real text"
+}

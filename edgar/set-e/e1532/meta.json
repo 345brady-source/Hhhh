@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT A | SUBSCRIPTION AGREEMENT | COLOR IMAGING, INC.",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/820906/000091406203000062/colorimaging424b3103.txt",
+  "cik": "820906",
+  "accession": "0000914062-03-000062",
+  "issuer": "COLOR IMAGING INC",
+  "form": "424B3",
+  "file_date": "2003-01-24",
+  "year": 2003,
+  "exhibit": "424B3",
+  "exhibit_description": "RULE 424(B)(3) PROSPECTUS",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "9588aa9d14e6561cf4b5df0bccd25c1a1ccc81cb362bfac69f70b553a66d0221",
+  "doc_sha256": "faebc559ef62b1d2198079a53549864815606356f6f684b5b9c2b8d03d09be81",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 3,
+  "text_pages": 3,
+  "features": {
+    "boxes": 1,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 4
+  },
+  "broker_dealer": false,
+  "source_bytes": 7565,
+  "source_file": "source.txt.gz",
+  "id": "e1532",
+  "page_content": "real text"
+}

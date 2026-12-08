@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "ANNEX A | Form of Common Stock Subscription Agreement",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1407313/000107997407000444/datastorage424b3_872007.htm",
+  "cik": "1407313",
+  "accession": "0001079974-07-000444",
+  "issuer": "DATA STORAGE CONSULTING SERVICES, INC.",
+  "form": "424B3",
+  "file_date": "2007-08-14",
+  "year": 2007,
+  "exhibit": "424B3",
+  "exhibit_description": "PROSPECTUS",
+  "offering_kind": "fund or LP/LLC program",
+  "collected_as": "bd",
+  "source_sha256": "7f6b485af0318354626a418cefcb51fafef5f386b0d0b0a8415d548a28f607b6",
+  "doc_sha256": "1f34560192233325d542c38c13f86f9e5dca61e5b528e183148cff6dfced3e2e",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 4,
+  "text_pages": 4,
+  "features": {
+    "boxes": 0,
+    "tables": 22,
+    "questionnaire": true,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 19
+  },
+  "broker_dealer": false,
+  "source_bytes": 47610,
+  "source_file": "source.htm.gz",
+  "id": "e1080",
+  "page_content": "real text"
+}

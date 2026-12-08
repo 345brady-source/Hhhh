@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A: FORM OF SUBSCRIPTION AGREEMENT | NOT FOR EXECUTI",
+    "end_heading": "Appendix A"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1911066/000162828022019290/pcap-424b3.htm",
+  "cik": "1911066",
+  "accession": "0001628280-22-019290",
+  "issuer": "Nuveen Churchill Private Capital Income Fund",
+  "form": "424B3",
+  "file_date": "2022-07-22",
+  "year": 2022,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "cd6abc5f950fa03e8442076b0785bc71852a21ca927558ceceada78d58adea43",
+  "doc_sha256": "f7dfe7e992da9cc7e09c2b9642b3286109eb350f89e186d53710874876bd837f",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 13,
+  "text_pages": 13,
+  "features": {
+    "boxes": 0,
+    "tables": 25,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 124360,
+  "source_file": "source.htm.gz",
+  "id": "e1116",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A SUBSCRIPTION AGREEMENT | ADVISORS REIT I, INC. CU",
+    "end_heading": "PART II INFORMATION NOT REQUIRED IN PROS"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1325445/000104746905014750/a2157060zs-11.htm",
+  "cik": "1325445",
+  "accession": "0001047469-05-014750",
+  "issuer": "Advisors REIT I, Inc.",
+  "form": "S-11",
+  "file_date": "2005-05-13",
+  "year": 2005,
+  "exhibit": "S-11",
+  "exhibit_description": "FORM S-11",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "5e3353a3b9742aef6b8d7b2044f94c2af7f0963c76589a80e23fbe3a222f62b6",
+  "doc_sha256": "59f0e256c6aac93a1280770b144761d6f04e71d25f57ac402af75a6e3375c12b",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 6,
+  "text_pages": 6,
+  "features": {
+    "boxes": 0,
+    "tables": 8,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 26006,
+  "source_file": "source.htm.gz",
+  "id": "e1093",
+  "page_content": "real text"
+}

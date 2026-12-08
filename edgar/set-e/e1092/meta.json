@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT B | SUBSCRIPTION AGREEMENT",
+    "end_heading": "EXHIBIT C"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1077241/000102140801503510/dposam.txt",
+  "cik": "1077241",
+  "accession": "0001021408-01-503510",
+  "issuer": "T REIT INC",
+  "form": "POS AM",
+  "file_date": "2001-07-17",
+  "year": 2001,
+  "exhibit": "POS AM",
+  "exhibit_description": "SUPPLEMENT #8",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "1a338e5904cd61049c40ea296b9ab9dd4fa994a2f6390735637fc9d03ce4d113",
+  "doc_sha256": "583d5d952dc6e68338e3bcfedecbd30d4b6800cb1f181f3bd5980ce4b2b25962",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 10,
+  "text_pages": 10,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 114
+  },
+  "broker_dealer": true,
+  "source_bytes": 31806,
+  "source_file": "source.txt.gz",
+  "id": "e1092",
+  "page_content": "real text"
+}

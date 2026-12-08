@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT C | HANSEATIC DISCRETIONARY POOL, L.L.C. | SUBSCRIPT",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1077524/000106036903000013/hanspros.txt",
+  "cik": "1077524",
+  "accession": "0001060369-03-000013",
+  "issuer": "HANSEATIC DISCRETIONARY POOL LLC",
+  "form": "424B3",
+  "file_date": "2003-09-22",
+  "year": 2003,
+  "exhibit": "424B3",
+  "exhibit_description": "HANSEATIC DISCRETIONARY POOL LLC PROSPECTUS ADDENDUM",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "891518f5dec90d1f8dbc2a5632acca22124fe4ca82dfca362a2ed1d7d30bdd81",
+  "doc_sha256": "b5dbb50e8d50ce03c0ec0e0723866ab16cc0e673de2e3fb40ae4e89a8a870cc7",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 7,
+  "text_pages": 7,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 29
+  },
+  "broker_dealer": true,
+  "source_bytes": 21022,
+  "source_file": "source.txt.gz",
+  "id": "e1055",
+  "page_content": "real text"
+}

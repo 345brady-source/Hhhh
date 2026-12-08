@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX B: FORM OF SUBSCRIPTION AGREEMENT",
+    "end_heading": "APPENDIX C:"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1417321/000095012310112144/g22070b3e424b3.htm",
+  "cik": "1417321",
+  "accession": "0000950123-10-112144",
+  "issuer": "Green Realty Trust, Inc.",
+  "form": "424B3",
+  "file_date": "2010-12-09",
+  "year": 2010,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "0194ace9a44e51fa15332aaeed2e228c1082f78e997e88ff0c513c9afd9a0af7",
+  "doc_sha256": "763de1ffb312faa4efa953266f2cd110cb7fa5a15db5ae4fcc30ab28492d3109",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 9,
+  "text_pages": 9,
+  "features": {
+    "boxes": 0,
+    "tables": 29,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 90902,
+  "source_file": "source.htm.gz",
+  "id": "e1090",
+  "page_content": "real text"
+}

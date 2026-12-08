@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT A | SUBSCRIPTION AGREEMENT | Piedmont Community Bank",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1388337/000119312508163683/d424b3.htm",
+  "cik": "1388337",
+  "accession": "0001193125-08-163683",
+  "issuer": "Piedmont Community Bank Group, Inc.",
+  "form": "424B3",
+  "file_date": "2008-08-01",
+  "year": 2008,
+  "exhibit": "424B3",
+  "exhibit_description": "FINAL PROSPECTUS",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "a0c24d59114b3a2c85e93c092fbfef3d09935c96d201f714117d6196e9a78e80",
+  "doc_sha256": "a7dccb41416b0dce3bfd351bff8b07e9537f35df33572bc2e10b3089de380777",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 3,
+  "text_pages": 3,
+  "features": {
+    "boxes": 0,
+    "tables": 7,
+    "questionnaire": true,
+    "joint": true,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 1,
+    "underscores": 0
+  },
+  "broker_dealer": false,
+  "source_bytes": 30823,
+  "source_file": "source.htm.gz",
+  "id": "e1081",
+  "page_content": "real text"
+}

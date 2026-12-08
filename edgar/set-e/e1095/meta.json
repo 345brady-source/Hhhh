@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Annex E | Confidential | SUBSCRIPTION AGREEMENT | Dragoneer ",
+    "end_heading": "SCHEDULE A"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1818201/000119312521208876/d128753d424b3.htm",
+  "cik": "1818201",
+  "accession": "0001193125-21-208876",
+  "issuer": "Dragoneer Growth Opportunities Corp.  (CCCS)",
+  "form": "424B3",
+  "file_date": "2021-07-06",
+  "year": 2021,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "a743dc1b9c130cfbe3a20614a5e4b8875ca5baed7648dfb1c2bad572c6519d88",
+  "doc_sha256": "6bee64a79544aa16eaa6d9ee6d63d98e8f35bef0fd8d290ca052087421fc36c9",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 19,
+  "text_pages": 19,
+  "features": {
+    "boxes": 0,
+    "tables": 2,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 107518,
+  "source_file": "source.htm.gz",
+  "id": "e1095",
+  "page_content": "real text"
+}

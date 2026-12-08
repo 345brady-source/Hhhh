@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Exhibit B | Signature Page",
+    "end_heading": "EXHIBIT C"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1450722/000119312515154717/d915580dposam.htm",
+  "cik": "1450722",
+  "accession": "0001193125-15-154717",
+  "issuer": "Equinox Frontier Masters Fund",
+  "form": "POS AM",
+  "file_date": "2015-04-29",
+  "year": 2015,
+  "exhibit": "POS AM",
+  "exhibit_description": "POST-EFFECTIVE AMENDMENT NO. 2 TO FORM S-1",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "3120986a1aa331e16f52044704857bf902cbca0a13f1582f575c634f9a30ea4f",
+  "doc_sha256": "6b7b01100b02671852824f629b5b30db7e117c47da4d5644cebe410e6f52a797",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 24,
+  "text_pages": 24,
+  "features": {
+    "boxes": 0,
+    "tables": 107,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 205393,
+  "source_file": "source.htm.gz",
+  "id": "e1064",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Annex F | SUBSCRIPTION AGREEMENT | Ermenegildo Zegna Holdita",
+    "end_heading": "Annex G"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1877787/000119312521342328/d198909d424b3.htm",
+  "cik": "1877787",
+  "accession": "0001193125-21-342328",
+  "issuer": "Ermenegildo Zegna Holditalia S.p.A.  (ZGN)",
+  "form": "424B3",
+  "file_date": "2021-11-29",
+  "year": 2021,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "c898c203678e33146cc6dc74ca0da41926557cc9bf155b4ae498a13922fac1c6",
+  "doc_sha256": "e9a442564594507e3f6df1db86f294a26dc5b8cc7bc8bd0cc641fa24108953e2",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 20,
+  "text_pages": 19,
+  "features": {
+    "boxes": 0,
+    "tables": 23,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 119430,
+  "source_file": "source.htm.gz",
+  "id": "e1119",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX B | FINAL SUBSCRIPTION AGREEMENT",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1157294/000101540201503077/doc1.txt",
+  "cik": "1157294",
+  "accession": "0001015402-01-503077",
+  "issuer": "WEST METRO FINANCIAL SERVICES INC",
+  "form": "424B3",
+  "file_date": "2001-10-16",
+  "year": 2001,
+  "exhibit": "424B3",
+  "exhibit_description": "",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "f71cac95e877fcc992c53f795a2f7b204a359dcd429cb9c40fb5b06ec213bfc0",
+  "doc_sha256": "3a5bc75319c8f490385c1d144475e55d8e7732b3697b1977f3b359ea77178490",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 4,
+  "text_pages": 4,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": false,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 17
+  },
+  "broker_dealer": false,
+  "source_bytes": 7434,
+  "source_file": "source.txt.gz",
+  "id": "e1088",
+  "page_content": "real text"
+}

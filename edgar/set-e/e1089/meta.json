@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Appendix A | Subscription Agreement | Freedom Capital Corpor",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1617572/000089109215001843/e62871n2.htm",
+  "cik": "1617572",
+  "accession": "0000891092-15-001843",
+  "issuer": "Freedom Capital Corp/MD",
+  "form": "N-2",
+  "file_date": "2015-03-03",
+  "year": 2015,
+  "exhibit": "N-2",
+  "exhibit_description": "FORM N-2",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "fd452be9a3afb22c4ffa3b6bc8a489cf16fcd0f115e473c9e03af922ea77db2f",
+  "doc_sha256": "b122e06a88fa0441a8b38aec62c850ed5e0f56fea70eca3f16be213c0fc2354a",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 17,
+  "text_pages": 17,
+  "features": {
+    "boxes": 0,
+    "tables": 94,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 1,
+    "underscores": 7
+  },
+  "broker_dealer": true,
+  "source_bytes": 168205,
+  "source_file": "source.htm.gz",
+  "id": "e1089",
+  "page_content": "real text"
+}

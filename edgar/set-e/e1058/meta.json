@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX D | TRANSFER ON DEATH DESIGNATION | American Realty",
+    "end_heading": "APPENDIX E"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1583077/000114420414001599/v364866_424b3.htm",
+  "cik": "1583077",
+  "accession": "0001144204-14-001599",
+  "issuer": "American Realty Capital Hospitality Trust, Inc.",
+  "form": "424B3",
+  "file_date": "2014-01-10",
+  "year": 2014,
+  "exhibit": "424B3",
+  "exhibit_description": "FORM 424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "126b5c13301708b8a91faf392f37d6bf4bbba165c4bb0aa855459e7d518bbf2a",
+  "doc_sha256": "e2bd06e33592fbd68525c35f7f6f462c7b8f381918d9b11b346d144441d95fd1",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 5,
+  "text_pages": 5,
+  "features": {
+    "boxes": 0,
+    "tables": 24,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 15,
+    "underscores": 6
+  },
+  "broker_dealer": true,
+  "source_bytes": 57791,
+  "source_file": "source.htm.gz",
+  "id": "e1058",
+  "page_content": "real text"
+}

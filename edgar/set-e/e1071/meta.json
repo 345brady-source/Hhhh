@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX C | 866.907.2653 COLE CREDIT PROPERTY TRUST V, INC.",
+    "end_heading": "APPENDIX D"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1580988/000119312514101851/d685981d424b3.htm",
+  "cik": "1580988",
+  "accession": "0001193125-14-101851",
+  "issuer": "Cole Credit Property Trust V, Inc.",
+  "form": "424B3",
+  "file_date": "2014-03-17",
+  "year": 2014,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "b0c75538405ae078a143e78b983aea697d086446ba9240ac4a3581eaea393cb6",
+  "doc_sha256": "0ccd95b4624684a2ea66bf0abcd1e00ed07e573ddbdbd41f4432f79d14f980e0",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 3,
+  "text_pages": 3,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 2,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 33178,
+  "source_file": "source.htm.gz",
+  "id": "e1071",
+  "page_content": "real text"
+}

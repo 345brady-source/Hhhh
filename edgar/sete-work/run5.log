@@ -1,0 +1,41 @@
+search3 2001
+search3 2002
+search3 2003
+search3 2004
+search3 2005
+search3 2006
+search3 2007
+search3 2008
+search3 2009
+search3 2010
+search3 2011
+search3 2012
+search3 2013
+search3 2014
+search3 2015
+search3 2016
+search3 2017
+search3 2018
+search3 2019
+search3 2020
+search3 2021
+search3 2022
+search3 2023
+search3 2024
+search3 2025
+search3 2026
+candidate issuers 3435 buckets 24
+DOC e1668 2016-2020 fund or LP/LLC program browser-landscape 14
+DOC e1669 2006-2010 fund or LP/LLC program browser-portrait 3
+DOC e1670 2006-2010 fund or LP/LLC program browser-portrait 11
+DOC e1671 2006-2010 non-traded REIT / BDC / interv browser-landscape 17
+DOC e1672 2021-2026 non-traded REIT / BDC / interv browser-portrait 20
+DOC e1673 2021-2026 non-traded REIT / BDC / interv browser-portrait 12
+DOC e1674 2001-2005 fund or LP/LLC program browser-portrait 1
+DOC e1675 2006-2010 non-traded REIT / BDC / interv browser-portrait 8
+DOC e1676 2016-2020 fund or LP/LLC program browser-portrait 13
+DOC e1677 2011-2015 non-traded REIT / BDC / interv browser-portrait 12
+DOC e1678 2016-2020 non-traded REIT / BDC / interv browser-portrait 14
+DOC e1679 2021-2026 non-traded REIT / BDC / interv browser-portrait 10
+sources exhausted for open buckets
+RUN {'ev': 'run', 'docs_total': 1679, 'docs_this_run': 12, 'minutes': 6.2, 'log_lines': 415, 't': 1796728554.08}

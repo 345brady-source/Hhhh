@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT C | AEI INCOME & GROWTH FUND 27 LLC | SUBSCRIPTION A",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1403915/000140391507000008/fnd27a2.txt",
+  "cik": "1403915",
+  "accession": "0001403915-07-000008",
+  "issuer": "AEI Income & Growth Fund 27 LLC",
+  "form": "424B3",
+  "file_date": "2007-12-04",
+  "year": 2007,
+  "exhibit": "424B3",
+  "exhibit_description": "",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "81bb7390e8358dfab3b9836d6e20368b45ecb1fe53fee8791cde95a79d332570",
+  "doc_sha256": "2764442bc33fb5b1b1b7ada10b2916ec9b6acf5e4ebef210c5b38b275d28259d",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 7,
+  "text_pages": 7,
+  "features": {
+    "boxes": 44,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 21431,
+  "source_file": "source.txt.gz",
+  "id": "e1059",
+  "page_content": "real text"
+}

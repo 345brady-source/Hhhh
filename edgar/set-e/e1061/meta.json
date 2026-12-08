@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A | PLYMOUTH OPPORTUNITY REIT, INC. SUBSCRIPTION AG",
+    "end_heading": "APPENDIX B"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1515816/000095012311094657/b86091b3e424b3.htm",
+  "cik": "1515816",
+  "accession": "0000950123-11-094657",
+  "issuer": "Plymouth Opportunity REIT Inc.  (PLYM)",
+  "form": "424B3",
+  "file_date": "2011-11-03",
+  "year": 2011,
+  "exhibit": "424B3",
+  "exhibit_description": "424(B)(3)",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "44004821f448a4deabdf664e31ca32fe58699a182736667a1688624f78b59944",
+  "doc_sha256": "2625fc8275d41ba95f73b26594fcacc4db0a085aef8abebf908911c73e09aea6",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 21,
+  "text_pages": 21,
+  "features": {
+    "boxes": 0,
+    "tables": 32,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 118046,
+  "source_file": "source.htm.gz",
+  "id": "e1061",
+  "page_content": "real text"
+}

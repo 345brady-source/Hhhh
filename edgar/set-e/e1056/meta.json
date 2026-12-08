@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Appendix B | BADGER STATE ETHANOL, LLC SUBSCRIPTION APPLICAT",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1128546/000091205701510218/a2046533z424b3.htm",
+  "cik": "1128546",
+  "accession": "0000912057-01-510218",
+  "issuer": "BADGER STATE ETHANOL LLC",
+  "form": "424B3",
+  "file_date": "2001-04-24",
+  "year": 2001,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "abd4e72a9f9d44d17efee4ce487ae9170821cbc2ba5b1c8642ae1e15660dc9ea",
+  "doc_sha256": "2bad930eab36118a1bd64ceeb6b003793d2575ba6e3c2c23517a37fba623af97",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 6,
+  "text_pages": 6,
+  "features": {
+    "boxes": 0,
+    "tables": 6,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 2
+  },
+  "broker_dealer": true,
+  "source_bytes": 36757,
+  "source_file": "source.htm.gz",
+  "id": "e1056",
+  "page_content": "real text"
+}

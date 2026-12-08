@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "ANNEX E | FORM OF PIPE SUBSCRIPTION AGREEMENT",
+    "end_heading": "ANNEX F"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/2025774/000149315225013864/form424b3.htm",
+  "cik": "2025774",
+  "accession": "0001493152-25-013864",
+  "issuer": "Alps Global Holding Pubco",
+  "form": "424B3",
+  "file_date": "2025-09-17",
+  "year": 2025,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "1cb81707fe4615c9eb38c7e36c84db9908e744244d45c7a07c15a499cacc8ce7",
+  "doc_sha256": "2493b382ad0b3af231f8fbc9e8025accf4df224852ccf88881be8397e29bb628",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 21,
+  "text_pages": 21,
+  "features": {
+    "boxes": 0,
+    "tables": 53,
+    "questionnaire": true,
+    "joint": false,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 29
+  },
+  "broker_dealer": true,
+  "source_bytes": 201360,
+  "source_file": "source.htm.gz",
+  "id": "e1123",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT C | MORGAN STANLEY DEAN WITTER SPECTRUM SERIES",
+    "end_heading": "PART II"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1044646/000091205701007632/a2041378zposam.txt",
+  "cik": "1044646",
+  "accession": "0000912057-01-007632",
+  "issuer": "MORGAN STANLEY DEAN WITTER SPECTRUM COMMODITY L P",
+  "form": "POS AM",
+  "file_date": "2001-03-15",
+  "year": 2001,
+  "exhibit": "POS AM",
+  "exhibit_description": "POS AM",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "48d37c1a8ef2f21726bfc53ca07deee7a040359df9c896bfbf05419b6696b2e5",
+  "doc_sha256": "58178f5f5e83bb326d93cc50f195065b5f33437d89cc57b52c8757d705a50719",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 2,
+  "text_pages": 2,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 5153,
+  "source_file": "source.txt.gz",
+  "id": "e1067",
+  "page_content": "real text"
+}

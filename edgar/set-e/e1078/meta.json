@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT C | SUBSCRIPTION DOCUMENTS",
+    "end_heading": "PART II"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1061134/000091205701002241/a2035885zposam.txt",
+  "cik": "1061134",
+  "accession": "0000912057-01-002241",
+  "issuer": "ICON INCOME FUND EIGHT /DE",
+  "form": "POS AM",
+  "file_date": "2001-01-19",
+  "year": 2001,
+  "exhibit": "POS AM",
+  "exhibit_description": "POS AM",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "0bc3c2557675290a8390c707c8645d1f195b6d241707124a9456daad74f20077",
+  "doc_sha256": "4653c0983db23c34f7d13be31e85db0538d50ad8dbc0d3ea207591486ed02bab",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 9,
+  "text_pages": 9,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 31485,
+  "source_file": "source.txt.gz",
+  "id": "e1078",
+  "page_content": "real text"
+}

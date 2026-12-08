@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT B | FORM OF SUBSCRIPTION AGREEMENT | AND SIGNATURE P",
+    "end_heading": "PART II"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1176254/000095013402007744/d97951sv11.txt",
+  "cik": "1176254",
+  "accession": "0000950134-02-007744",
+  "issuer": "ABIC REALTY FUND I LP",
+  "form": "S-11",
+  "file_date": "2002-06-27",
+  "year": 2002,
+  "exhibit": "S-11",
+  "exhibit_description": "FORM S-11",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "4fc469a96bb5cad6c844de2bad28dbf53f735f3b13322b74c618cb593b160128",
+  "doc_sha256": "d3a584f94d9e50f4f0a3d00acf9004ce4d23958f5b95077106175d00fe56b981",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 3,
+  "text_pages": 3,
+  "features": {
+    "boxes": 25,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 8570,
+  "source_file": "source.txt.gz",
+  "id": "e1060",
+  "page_content": "real text"
+}

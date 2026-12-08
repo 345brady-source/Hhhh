@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX B | FORM OF | SUBSCRIPTION AGREEMENT",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1292045/000119312505020462/d424b3.htm",
+  "cik": "1292045",
+  "accession": "0001193125-05-020462",
+  "issuer": "Orange Hospitality, INC",
+  "form": "424B3",
+  "file_date": "2005-02-07",
+  "year": 2005,
+  "exhibit": "424B3",
+  "exhibit_description": "PROSPECTUS",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "465b98eaaa4aef2a5487c38f7035be2326347223c579cb68fc31220a9b1f4456",
+  "doc_sha256": "16da08ba0c5639bd1e3c60cf7563fdd1f734405bf6d1f06cbd9739e132aeed55",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 6,
+  "text_pages": 6,
+  "features": {
+    "boxes": 0,
+    "tables": 35,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 1,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 53050,
+  "source_file": "source.htm.gz",
+  "id": "e1063",
+  "page_content": "real text"
+}

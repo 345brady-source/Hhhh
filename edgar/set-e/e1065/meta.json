@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX C | u COLE u CREDIT PROPERTY TRUST III, INC. | Addi",
+    "end_heading": "APPENDIX D"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1425923/000095014408007436/g13173b3e424b3.htm",
+  "cik": "1425923",
+  "accession": "0000950144-08-007436",
+  "issuer": "Cole Credit Property Trust III, Inc.",
+  "form": "424B3",
+  "file_date": "2008-10-02",
+  "year": 2008,
+  "exhibit": "424B3",
+  "exhibit_description": "COLE CREDIT PROPERTY TRUST III, INC.",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "48a633086628a9ebd0835fdc2222f2101b5b5d0b66d1b83e064841a135bbf4fb",
+  "doc_sha256": "a8207c9b4ed9db70ffcf6725cd9303a12fbfc986705ac5f0e2485692ea324557",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 2,
+  "text_pages": 2,
+  "features": {
+    "boxes": 0,
+    "tables": 7,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 29264,
+  "source_file": "source.htm.gz",
+  "id": "e1065",
+  "page_content": "real text"
+}

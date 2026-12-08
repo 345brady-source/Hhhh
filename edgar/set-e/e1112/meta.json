@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Annex G | Final Form | SUBSCRIPTION AGREEMENT | [Investor Ad",
+    "end_heading": "Schedule A-1"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1822928/000119312521198888/d147763d424b3.htm",
+  "cik": "1822928",
+  "accession": "0001193125-21-198888",
+  "issuer": "Empower Ltd.  (HLLY, HLLY-WT)",
+  "form": "424B3",
+  "file_date": "2021-06-24",
+  "year": 2021,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "dcd8c62b8d4c9e5f445595f22e23470c776d084bd714db01ed9cf8b11042967c",
+  "doc_sha256": "9b1b516f3e420a6f9498ef78b33d8e10d4d39153ac737f163a71947742862f53",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 20,
+  "text_pages": 20,
+  "features": {
+    "boxes": 0,
+    "tables": 22,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": true,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 125899,
+  "source_file": "source.htm.gz",
+  "id": "e1112",
+  "page_content": "real text"
+}

@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "EXHIBIT B PAGE 2 PROFUTURES FINANCIAL GROUP",
+    "end_heading": "EXHIBIT B PAGE 4 PROFUTURES FINANCIAL GR"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1045702/000095013499001243/0000950134-99-001243.txt",
+  "cik": "1045702",
+  "accession": "0000950134-99-001243",
+  "issuer": "PROFUTURES LONG/SHORT GROWTH FUND LP",
+  "form": "424B3",
+  "file_date": "1999-02-23",
+  "year": 1999,
+  "exhibit": "424B3",
+  "exhibit_description": "complete submission text file",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "2864c9c4adf3bf17ff8358212fcf368aabd64988568dbaead7f6ee48c5fd3f1b",
+  "doc_sha256": "508a8d382e4ee8da055cb48bd5691b3c6e510b791bbeb140bb5c6c2bf8575c43",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 4,
+  "text_pages": 4,
+  "features": {
+    "boxes": 0,
+    "tables": 0,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 6
+  },
+  "broker_dealer": true,
+  "source_bytes": 7931,
+  "source_file": "source.txt.gz",
+  "id": "e1051",
+  "page_content": "real text"
+}

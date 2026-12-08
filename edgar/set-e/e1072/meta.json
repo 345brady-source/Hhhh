@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "Appendix A | FUNDCORE INSTITUTIONAL INCOME TRUST INC. SUBSCR",
+    "end_heading": "Appendix B"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1492459/000119312511092296/d424b3.htm",
+  "cik": "1492459",
+  "accession": "0001193125-11-092296",
+  "issuer": "FundCore Institutional Income Trust Inc.",
+  "form": "424B3",
+  "file_date": "2011-04-08",
+  "year": 2011,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "59e84f7cd0d631238464d14c16ff4e77fd7b71899074462d9f1171a7bccd6f10",
+  "doc_sha256": "6457b46fc2d63fbaa0a8fd653f39d9644fc7745b5a47a9dfe79ff2ecd4d1b60b",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 11,
+  "text_pages": 11,
+  "features": {
+    "boxes": 0,
+    "tables": 41,
+    "questionnaire": true,
+    "joint": false,
+    "custodian": false,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 0,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 75575,
+  "source_file": "source.htm.gz",
+  "id": "e1072",
+  "page_content": "real text"
+}

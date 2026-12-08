@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX C: | FORM OF SUBSCRIPTION AGREEMENT | Apollo Realty",
+    "end_heading": "END"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1882850/000119312522187215/d206981d424b3.htm",
+  "cik": "1882850",
+  "accession": "0001193125-22-187215",
+  "issuer": "Apollo Realty Income Solutions, Inc.",
+  "form": "424B3",
+  "file_date": "2022-07-01",
+  "year": 2022,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "940dff49ed2c24a07ae26cc34bbe663be7502835d861b9a6ea64b7b8621b191a",
+  "doc_sha256": "30a7d4e4644c9ea01776803fe25640f54b273ecd41c65ce45426a9730cd05360",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": true,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 10,
+  "text_pages": 10,
+  "features": {
+    "boxes": 0,
+    "tables": 34,
+    "questionnaire": false,
+    "joint": true,
+    "custodian": true,
+    "ira": true,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 10,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 343087,
+  "source_file": "source.htm.gz",
+  "id": "e1107",
+  "page_content": "real text"
+}

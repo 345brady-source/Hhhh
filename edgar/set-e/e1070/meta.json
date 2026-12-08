@@ -1,0 +1,50 @@
+{
+  "cut": {
+    "from": "prospectus appendix",
+    "start_heading": "APPENDIX A | SUBSCRIPTION AGREEMENT | To: Apple Hospitality ",
+    "end_heading": "Appendix A"
+  },
+  "url": "https://www.sec.gov/Archives/edgar/data/1191813/000091664102002098/d424b3.htm",
+  "cik": "1191813",
+  "accession": "0000916641-02-002098",
+  "issuer": "APPLE HOSPITALITY FIVE INC",
+  "form": "424B3",
+  "file_date": "2002-12-12",
+  "year": 2002,
+  "exhibit": "424B3",
+  "exhibit_description": "424B3",
+  "offering_kind": "non-traded REIT / BDC / interval or registered fund (broker-dealer form)",
+  "collected_as": "bd",
+  "source_sha256": "dc4d5fdc010e4c2366d0185fab73c713c5834508b6a533c283e1287c3bb18681",
+  "doc_sha256": "7bf10b91f8f513a1d21c2cceac7a46e1e5534b3ddbfff47949507efed5730be7",
+  "how_made": "browser-portrait",
+  "owner_method": false,
+  "print_settings": {
+    "browser": "Chromium (headless, Playwright)",
+    "paper": "Letter",
+    "orientation": "portrait",
+    "background_graphics": true,
+    "headers_and_footers": false,
+    "margins_in": 0.4,
+    "scale": 1.0
+  },
+  "pages": 7,
+  "text_pages": 7,
+  "features": {
+    "boxes": 0,
+    "tables": 38,
+    "questionnaire": false,
+    "joint": false,
+    "custodian": true,
+    "ira": false,
+    "brokerdealer": true,
+    "countersign": false,
+    "imgs": 1,
+    "underscores": 0
+  },
+  "broker_dealer": true,
+  "source_bytes": 63228,
+  "source_file": "source.htm.gz",
+  "id": "e1070",
+  "page_content": "real text"
+}
