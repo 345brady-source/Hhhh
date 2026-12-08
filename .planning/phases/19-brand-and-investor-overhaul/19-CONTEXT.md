@@ -75,3 +75,33 @@ recommendations recorded in the UI-SPEC and the mockups reviewed against it befo
 - Asked 22:55 UTC (artifact + push 23:05); no answer by 23:14. Default: **Direction B, "The Private Bank"**, is the standard template.
 - Why: the owner asked that the investor side "look nothing like it does now"; direction A keeps today's type pair (Brygada 1918 + Ysabeau Office), B changes it (Bona Nova + Hanken Grotesk) and the layout. A ships as a template the sponsor can choose. With B, OQ-4 (phone tab strip ending "Sign out") and OQ-5 (B's type pair as the standard) follow.
 - Reversible: the default template is one stored setting; the owner's later choice replaces it.
+
+## Owner's orders on the investor layouts (2026-12-08, verbatim)
+
+> can you include both layouts as a customization option?
+
+> create 10 different layouts in total and include them
+
+> they dont all have to follow the same private investment portal layout, be creative
+
+Interpretation (the orchestrator's, not the owner's words): the ten layouts are the Brand Studio's choices for the whole
+investor side and they replace looks A and B; stored 'a' and 'b' keep working by mapping to a layout. Approved Home
+mockups h..q are in mockups/layouts (plans 19-26 to 19-43).
+
+## 2026-12-08 05:08 UTC: no owner answer in 15 minutes; defaults applied
+
+Asked 04:51 UTC (push notification); no answer by 05:08 UTC. Recorded decisions, each a named constant the owner can
+change with one line:
+1. Default layout for a firm with nothing stored: **office** (Private Office), `NS.DEFAULT_LAYOUT` in assets/js/tenants.js.
+   Why: the recorded standard was B, and B maps to office, so a firm that never chose keeps its nearest look.
+2. Stored looks map **a -> quarterly, b -> office**, `LEGACY_LAYOUT` in assets/js/brand.js. Why: each A/B pair shares
+   structure with its layout (A editorial, serif-led, ruled -> Quarterly; B modern banking with a dark bar and plates ->
+   Private Office).
+3. Accent: **the sponsor's primary colour** in place of the mockups' gold (`--lay-accent` tokens derived in brand.js).
+   Why: the Brand Studio is the sponsor's own branding.
+4. Page creator: **kept**; the layout sets the arrangement and the sponsor's blocks sit between the layout's sections and on
+   custom pages (19-17, 19-18, 19-21 amended). Why: the owner asked for the page creator.
+Also ruled by the orchestrator (P5, for the owner's check in 19-42): nothing the investor or sponsor has today stops
+working; every layout honours Appearance (light/dark/system) with a dark token variant (Night Desk: a light variant);
+Header color and Corners keep working where the layout has that surface; Header shape is set by the layout; the Studio
+shows "{Layout} sets this." in place of a control a layout sets.
