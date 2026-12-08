@@ -270,21 +270,24 @@ const blockText19 = (t, p) => !L.VENDORS.test(t) && !L.VENDOR_RE.test(t) && !L.W
  * panel each moves to (19-UI-SPEC §8; panels by their §8 names). A control is matched by its record (data-bind, data-action,
  * data-change, its data-*), and must be found unchanged (the same record, its label included) in the named section, whose
  * headings hold one of the named panels. The hero controls are listed apart (HERO_19); Configuration stays last.
+ * Plan 19-28: control is the entry's name in 19-26 L4's honours lists (NS.brand.LAYOUTS[key].honours); an entry without one
+ * is never admitted absent. Header shape (19-11, theme.header) is listed so a layout may set it (19-26 L4).
  */
 const bind19 = (...ps) => (a) => ps.some((p) => a.bind === 'tenant:' + p);
 const RELOCATE_19 = [
-  { what: 'Identity: firm name, short name, logo tagline, legal entity, portal name, custom domain', section: 'Brand assets', panels: ['Identity'], match: bind19('name', 'shortName', 'tagline', 'legalName', 'portalName', 'domain') },
-  { what: 'Logo: the marks, monogram letters, logo file, white tile', section: 'Brand assets', panels: ['Logo'], match: (a) => a.action === 'mark' || a.change === 'logo-file' || bind19('logo.letters', 'logo.plate')(a) },
-  { what: 'Color: primary, accent, the presets', section: 'Brand assets', panels: ['Color'], match: (a) => a.action === 'preset' || bind19('colors.primary', 'colors.accent')(a) },
-  { what: 'Typeface', section: 'Theme', panels: ['Type and layout'], match: bind19('font') },
-  { what: 'Header style (White, Brand color)', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
-  { what: 'Corners', section: 'Theme', panels: ['Buttons, corners and density'], match: bind19('radius') },
-  { what: 'Appearance', section: 'Theme', panels: ['Type and layout'], match: bind19('appearance') },
+  { what: 'Identity: firm name, short name, logo tagline, legal entity, portal name, custom domain', control: 'identity', section: 'Brand assets', panels: ['Identity'], match: bind19('name', 'shortName', 'tagline', 'legalName', 'portalName', 'domain') },
+  { what: 'Logo: the marks, monogram letters, logo file, white tile', control: 'logo', section: 'Brand assets', panels: ['Logo'], match: (a) => a.action === 'mark' || a.change === 'logo-file' || bind19('logo.letters', 'logo.plate')(a) },
+  { what: 'Color: primary, accent, the presets', control: 'color', section: 'Brand assets', panels: ['Color'], match: (a) => a.action === 'preset' || bind19('colors.primary', 'colors.accent')(a) },
+  { what: 'Typeface', control: 'type', section: 'Theme', panels: ['Type and layout'], match: bind19('font') },
+  { what: 'Header style (White, Brand color)', control: 'headerColor', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
+  { what: 'Header shape (Side rail, Band, Top bar, Centered)', control: 'headerShape', section: 'Theme', panels: ['Header and navigation'], match: (a) => a.change === 'studio-set' && !!a.data && a.data.path === 'theme.header' },
+  { what: 'Corners', control: 'corners', section: 'Theme', panels: ['Buttons, corners and density'], match: bind19('radius') },
+  { what: 'Appearance', control: 'appearance', section: 'Theme', panels: ['Type and layout'], match: bind19('appearance') },
   { what: 'About your firm and the headline figures', section: 'Pages', panels: ['Investor home page'], match: bind19('home.about', 'home.m1v', 'home.m1l', 'home.m2v', 'home.m2l', 'home.m3v', 'home.m3l') },
   { what: 'Investor onboarding switches', section: 'Pages', panels: ['Investor onboarding'], match: (a) => typeof a.bind === 'string' && a.bind.indexOf('tenant:onboarding.') === 0 },
   { what: 'Support team, email, phone, hours', section: 'Pages', panels: ['Support and disclosures'], match: bind19('support.team', 'support.email', 'support.phone', 'support.hours') },
   { what: 'Sign-in heading and text', section: 'Pages', panels: ['Support and disclosures', 'Sign-in and invitations'], match: bind19('signin.headline', 'signin.sub') },
-  { what: 'Footer disclosure, postal address, Powered by', section: 'Pages', panels: ['Support and disclosures'], match: bind19('disclaimer', 'postalAddress', 'showPoweredBy') }
+  { what: 'Footer disclosure, postal address, Powered by', control: 'footer', section: 'Pages', panels: ['Support and disclosures'], match: bind19('disclaimer', 'postalAddress', 'showPoweredBy') }
 ];
 const isHero19 = (a) => a.change === 'hero-file' || a.action === 'hero-remove';
 const isCfg19 = (a) => a.action === 'cfg-copy' || a.action === 'cfg-reset';
@@ -357,7 +360,20 @@ function studioHonourSelftest19(check) {
   const why = studioWhyNot(base, plan(null), lays);
   check(`fault studio-honour-fault caught: ${why || 'nothing failed'}`, !!why);
 }
-function studioWhyNot(b, j) {
+/**
+ * Plan 19-28: the line that admits a RELOCATE_19 control absent from its section: "{Layout} sets this." shown in that section,
+ * when the joined record's layout (meta.layout) is a key of layouts (this tree's NS.brand.LAYOUTS) whose honours does not
+ * list the entry's control; else null.
+ */
+function setByLayout19(r, j, layouts) {
+  const key = j.meta && j.meta.layout;
+  const L = r.control && key && layouts && Object.prototype.hasOwnProperty.call(layouts, key) ? layouts[key] : null;
+  if (!L || (L.honours || []).indexOf(r.control) >= 0) return null;
+  const said = `${L.label} sets this.`;
+  return j.p19studio[r.section].content.lines.indexOf(said) >= 0 ? said : null;
+}
+function studioWhyNot(b, j, layouts) {
+  if (layouts === undefined) layouts = layouts19();
   // 19-11: P19-STUDIO compares the whole joined page, so 19-02's P19-FONT (the Typeface radios' one added pair and the
   // stored-pair switch) is applied to the base first, by its own when() and apply(), unchanged
   const font = RULES.find((r) => r.id === 'P19-FONT');
@@ -384,6 +400,32 @@ function studioWhyNot(b, j) {
     });
     want.lines = want.lines.filter((t) => !HERO_HINT_OLD.test(t));
   }
+  // plan 19-28: a RELOCATE_19 control absent from its section is admitted only when the layout does not honour it and the
+  // section shows "{Layout} sets this."; its name and description lines go with it. Under a layout, any other absent listed
+  // control is "control <id> missing".
+  const admitted = [];
+  const setLines = [];
+  for (const r of RELOCATE_19) {
+    const sec = secs[r.section];
+    const absent = b.content.actions.filter(r.match).filter((a) => !sec.content.actions.some((x) => A(x) === A(a)));
+    if (!absent.length) continue;
+    const said = setByLayout19(r, j, layouts);
+    if (!said) {
+      if (r.control && j.meta && j.meta.layout) return `control ${r.control} missing`;
+      continue;
+    }
+    admitted.push(...absent);
+    setLines.push(said);
+  }
+  if (admitted.length) {
+    want.actions = want.actions.filter((a) => admitted.indexOf(a) < 0);
+    admitted.forEach((a) =>
+      [a.name, a.described].forEach((t) => {
+        const i = t ? want.lines.indexOf(t) : -1;
+        if (i >= 0) want.lines.splice(i, 1);
+      })
+    );
+  }
   // every base line, action and heading is still there
   for (const g of ['lines', 'actions', 'heads']) {
     const have = tally19(g === 'lines' ? j.content.lines : g === 'actions' ? j.content.actions : j.heads);
@@ -392,7 +434,7 @@ function studioWhyNot(b, j) {
     if (gone) return `a base ${g === 'heads' ? 'heading' : g.slice(0, -1)} is missing: ${gone.slice(0, 160)}`;
   }
   // what is new is a repeat of a base item, or a §14 string, or a §8 section or panel name
-  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0;
+  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0;
   const baseKeys = { lines: tally19(b.content.lines), actions: tally19(b.content.actions), heads: tally19(b.heads) };
   const newLine = j.content.lines.find((t) => !baseKeys.lines[key19(t)] && !known(t));
   if (newLine) return `a new line not in §14: ${newLine.slice(0, 160)}`;
@@ -405,7 +447,7 @@ function studioWhyNot(b, j) {
     const mine = b.content.actions.filter(r.match);
     if (!mine.length) continue;
     const sec = secs[r.section];
-    const lost = mine.find((a) => !sec.content.actions.some((x) => A(x) === A(a)));
+    const lost = mine.find((a) => admitted.indexOf(a) < 0 && !sec.content.actions.some((x) => A(x) === A(a)));
     if (lost) return `${r.what}: ${lost.name || lost.bind || lost.action} is not in ${r.section} unchanged`;
     if (!r.panels.some((pn) => heads(r.section).indexOf(pn) >= 0)) return `${r.what}: ${r.section} has no panel ${r.panels.join(' or ')}`;
   }
