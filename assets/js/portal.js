@@ -6,6 +6,8 @@
  */
 (function (NS) {
   'use strict';
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '').trim()) ? '' : '.');
   const B = NS.brand;
   const U = NS.ui;
   const { h, usd, usdc, date, icon } = U;
@@ -1772,7 +1774,7 @@
         const kept = F.RETENTION.filter((r) => r.investor)
           .map((r) => row(r.record, `${r.kept}. ${r.then.replace(/\.$/, '')}.`))
           .join('');
-        const report = email ? `To report a security problem, contact <a href="mailto:${h(email)}">${h(email)}</a>.` : `To report a security problem, contact ${h(t.name)}.`;
+        const report = email ? `To report a security problem, contact <a href="mailto:${h(email)}">${h(email)}</a>.` : `To report a security problem, contact ${h(t.name)}${endDot(t.name)}`;
         return shell(
           `${title(`How ${h(short)} protects your account`)}
           <div class="sec-page">
@@ -2138,7 +2140,7 @@
       NS.app.go('reset');
       return;
     }
-    U.toast(SELF() ? `Password reset email ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}. If you cannot sign in, contact ${T().support.team || T().name}.` : 'A password reset link would be emailed to the address on file.');
+    U.toast(SELF() ? `Password reset email ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}. If you cannot sign in, contact ${T().support.team || T().name}${endDot(T().support.team || T().name)}` : 'A password reset link would be emailed to the address on file.');
   };
   NS.actions.activate = (el) => NS.startOnboarding(el.getAttribute('data-id'));
 
