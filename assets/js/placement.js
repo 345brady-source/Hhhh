@@ -727,9 +727,9 @@
   const MONTH_WORD = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
   /**
    * The role each blank of a date printed in parts plays, from the words printed between them (plan 01.4-19, D-20):
-   *   "this ___ day of ________, 20__"    day, month, yy        (a blank after a printed 19 or 20 is the year's last figures)
-   *   "the ___ day of ________, ____"     day, month, year
    *   "Date: ____ / ____ / ______"        month, day, year      (slashes after a date caption, as dates are written in the US)
+   * A date written in words ("this ___ day of ________, 20__") is not joined: the answer sheets call each of its blanks a
+   * typed blank (orchestrator ruling, 2026-12-08; the owner can overrule).
    * before: the words before the first blank on its line; between[i]: the words between blank i and blank i + 1; widths
    * in points. Returns the roles, or null when the blanks are not one date.
    */
@@ -741,20 +741,9 @@
     const gaps = between.map(low);
     // Slashes (or hyphens or dots) between the blanks, after a date caption: month, day, year.
     if (n === 3 && gaps.every((g) => /^[/.\-]$/.test(g)) && /\b(date|dated|born|birth|dob)\b[^.]*[:\uFF1A]?$/.test(b)) return ['month', 'day', widths[2] >= 24 ? 'year' : 'yy'];
-    const roles = [];
-    for (let i = 0; i < n; i++) {
-      const pre = i === 0 ? b : gaps[i - 1];
-      const post = i < n - 1 ? gaps[i] : '';
-      if (/^(st|nd|rd|th)?\s*day\b/.test(post)) roles.push('day');
-      else if (/(^|\s|,)(19|20)$/.test(pre) && widths[i] < 30) roles.push('yy');
-      else if (/\bday of( the month of)?$|^of$/.test(pre)) roles.push('month');
-      else if (i === n - 1 && /^,$/.test(pre) && roles.indexOf('month') >= 0) roles.push('year');
-      else return null;
-    }
-    // Every part named once, the day and the month both there; and the words between are only the date's own words.
-    if (new Set(roles).size !== n || roles.indexOf('day') < 0 || roles.indexOf('month') < 0) return null;
-    if (!gaps.every((g) => /^((st|nd|rd|th)?\s*day of( the month of)?|,?\s*(19|20)|,)$/.test(g) || MONTH_WORD.test(g))) return null;
-    return roles;
+    // "this __ day of ____, 20__" is a typed blank for each part, as the answer sheets have it (orchestrator ruling,
+    // 2026-12-08, the default while the owner has not answered): it is not joined into a date field.
+    return null;
   }
   /**
    * Blanks on one printed line that are the parts of one date (datePieceRoles) become ONE date field over them, whose

@@ -813,11 +813,13 @@ Subscriber will hold the units until the Fund lets it transfer them, and knows t
   },
 
   /* ---------- dates in parts and letter-box rows (Phase 01.4 plan 19, D-20, D-22: classes 6 and 16) ---------- */
-  // A date printed in three parts in a sentence: the day's blank before "day of", the month's blank, and a two-figure
-  // year after a printed 20. One date field over the three blanks, with three parts (day, month, yy).
+  // A date written in words in a sentence: the day's blank before "day of", the month's blank, and a two-figure year
+  // after a printed 20. Each blank stays a typed blank of its own, with no parts: the answer sheets call them typed
+  // blanks (orchestrator ruling, 2026-12-08, the default while the owner has not answered). Never joined into a date
+  // field filled with the signing date.
   dateInParts: {
     html: pg(`<h3 style="text-align:center">EXECUTION</h3><p>The Subscriber has signed this Agreement at the place named below.</p>
-<p>Signed this ${blank(inv('date', { other: false, parts: 3 }), `${U(6)} day of ${U(16)}, 20${U(3)}`)}.</p>
+<p>Signed this ${blank(inv('text', { other: false }), U(6))} day of ${blank(inv('text', { other: false }), U(16))}, 20${blank(inv('text', { other: false }), U(3))}.</p>
 <p>Signature: ${blank(inv('signature', { other: false }), U30)}</p>`)
   },
   // A date caption and three blanks parted by slashes: one date field with three parts (month, day, year).
