@@ -127,3 +127,23 @@ Light and dark, folder /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f39
 pages-light-desktop.png, pages-dark-desktop.png, pages-light-phone.png, pages-dark-phone.png (Every investor page);
 pages-signin-light-desktop.png, pages-signin-dark-desktop.png, pages-signin-light-phone.png, pages-signin-dark-phone.png
 (Sign-in and invitations). The sample firm is Ashwell Ridge; one custom page "About us" was added for these shots.
+
+## Fix on the merged tree (orchestrator, origin/wip/19-integ-w10 b320b69, 2026-12-08)
+
+**Failure first:** STUDIO19 `pages` FAILED on w10 (I had not run STUDIO19): the Pages section's list read eleven entries,
+§8's nine then "Sign-in" and "Invitations and activation". Cause: the Sign-in and invitations panel drew its two
+"Arrange this page" links in a list with the page list's own classes (`st-pagelist`, `st-pagelist-name`), which STUDIO19
+reads as the section's entries. The plan puts them inside that panel (must_have BR-19 / BR-17 (O26): "Pages › Sign-in and
+invitations has the sign-in picture ..., and links 'Arrange this page' to #console-page-signin and
+#console-page-invitation"; 19-UI-SPEC §8 Pages row lists nine panels, "Sign-in and invitations" one of them), so they are
+not entries: the list now has its own classes (`pa-arrange`, `pa-arrange-name`, `pa-link`).
+PAGESADMIN19 part template gains one line (a tightening): "the page list is still §8's nine entries".
+
+RED (w10, GATE_FRESH=1): `STUDIO19: FAIL (parts run: 1) - pages` (desktop and phone, the eleven entries above).
+After a7ddecb (GATE_FRESH=1 every run):
+```
+STUDIO19: PASS (parts run: 9)
+PAGESADMIN19: PASS (parts run: 8)
+ROLES19: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)     (P19_BASE_COMMIT=b320b69)
+```
