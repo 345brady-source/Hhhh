@@ -1,5 +1,5 @@
 // gate: browser
-// last "STUDIO19: PASS (parts run: 7)"
+// last "STUDIO19: PASS (parts run: 9)"
 // Plan 19-11 (BR-21, BR-04, BR-14, BR-28, BR-24, BR-25, O34): the self-serve Brand Studio, Portal and brand on diy.html, as
 // the Owner of Ashwell Ridge (Kestrel Bay when tenants.js has no Ashwell Ridge), in lib18.framedAt (the sandboxed frame that
 // refuses every connection). Words are read against 19-UI-SPEC §14 through lib19.copy, never against the base tree.
@@ -7,7 +7,7 @@
 // #demo, hidden while it measures) and lib18.noVendor on what it opens, and ends with no script error, nothing refused by the
 // policy and zero requests leaving the origin.
 // Parts:
-//   layout   1280 and the iPhone profile: h1 Portal and brand; the §14 title line in the display italic; today's sentence;
+//   page     (19-11's part "layout", renamed by 19-30 when "layout" became the layout picker) 1280 and the iPhone profile: h1 Portal and brand; the §14 title line in the display italic; today's sentence;
 //            the draft bar (§14 Draft bar, Publish changes, Discard changes, Preview as an investor with each investor and
 //            "a new investor, before sign-in"); four section tabs with their §14 descriptions in order; the open section's
 //            panel headings (Brand assets: Identity, Logo, Color, Pictures); Configuration the last panel and the §14
@@ -19,7 +19,7 @@
 //            'brand' in both tabs, lookOf(...).nav 'brand', the draft cleared; White again, Discard changes: the dialog's §14
 //            words, Keep editing keeps the change, Discard changes clears it and the published value stays
 //   theme    every option of every Theme control: the draft holds it at the storage path of 19-11's interfaces, and after
-//            Publish the tenant does (theme.header, theme.nav as a string, theme.phoneNav, theme.density, theme.buttons,
+//            Publish the tenant does (theme.header: since 19-30 set by the layout, not drawn, its line in place; theme.nav as a string, theme.phoneNav, theme.density, theme.buttons,
 //            theme.footer.layout, radius, font, appearance); Centered logo stores 'centered', never 'center'; no control
 //            writes theme.navItems or an array to theme.nav; lookOf(tenant) returns the chosen header and nav; the type
 //            list shows eight pairs, each "Aa" set in its own face (the face loaded), each with its label and note
@@ -34,7 +34,18 @@
 //   pages    1280 and the iPhone profile: the Pages section lists §8's nine entries in order; Investor home page, Investor
 //            onboarding and Support and disclosures hold today's fields with today's words; a change to Team name and to
 //            "Require consent to electronic delivery" goes to the draft and, after Publish, to the tenant
-//   NODE_PATH=$(npm root -g) node studio19.js [--only layout,draft,theme,footer,showson,guard,pages] [--plant discard-word]
+//   layout   (19-30) 1280 and the iPhone profile, Theme: the Layout panel's ten cards in 19-26 L2 order, each a radio
+//            name st-layout with its §14 label and note and a drawing (svg), exactly one checked (layoutOf's); desktop:
+//            choosing Bento adds one draft change and leaves tenant.theme.layout as it was; Publish makes it 'bento'; under
+//            bento Header shape is not drawn and "Bento sets this." shows once, Header color, Appearance and Corners are
+//            drawn and each writes its draft; under quarterly Header shape and Header color are not drawn, "Quarterly
+//            sets this." shows twice, Appearance drawn; the Typeface list's first radio is value 'layout', "The layout's
+//            own type", its 'Aa' in the layout's display family, with the note "{display} over {body}"
+//   photos   (19-30) 1280 and the iPhone profile, Brand assets › Investment photos: one row per offering, each file control
+//            named "Photo for {name}"; desktop: lib19's wide picture through a row's control puts the new picture first in
+//            the draft's offerings.<id>.pictures with a thumbnail; Remove takes it out; uploaded again and Publish: the
+//            offering's pictures[0] is that id; small.jpg shows the pipeline's §14 too-small sentence in the row
+//   NODE_PATH=$(npm root -g) node studio19.js [--only page,layout,photos,draft,theme,footer,showson,guard,pages] [--plant discard-word]
 // The last line is "STUDIO19: PASS (parts run: N)" or "STUDIO19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const fs = require('fs');
@@ -179,8 +190,186 @@ async function draftPart({ check, S }) {
   }
 }
 
+/* ---------- 19-30: the layout picker and the investment photos ---------- */
+const LAYOUT_KEYS = lib19.LAYOUT_KEYS;
+const sel19 = {
+  card: '#view input[type="radio"][name="st-layout"]',
+  shape: '#view input[data-path="theme.header"]',
+  color: '#view input[data-bind="tenant:nav"]',
+  appearance: '#view input[data-bind="tenant:appearance"]',
+  corners: '#view input[data-bind="tenant:radius"]',
+  font: '#view input[data-bind="tenant:font"]'
+};
+const setsLines = (fr) => fr.evaluate(() => Array.from(document.querySelectorAll('#view .st-section p')).map((p) => p.textContent.replace(/\s+/g, ' ').trim()).filter((t) => / sets this\.$/.test(t)));
+const count = (fr, s) => fr.locator(s).count();
+async function layoutPart({ check, S }) {
+  for (const size of ['desktop', 'phone']) {
+    const { A, fr } = await studio(S, size);
+    try {
+      await tab(fr, 'theme');
+      const cards = await fr.evaluate((s) =>
+        Array.from(document.querySelectorAll(s)).map((i) => {
+          const box = i.closest('label') || i.parentElement;
+          return { v: i.value, path: i.getAttribute('data-path'), checked: i.checked, text: box.textContent.replace(/\s+/g, ' ').trim(), svg: !!box.querySelector('svg') };
+        }),
+        sel19.card
+      );
+      const want = await fr.evaluate(() => window.CVPortal.brand.layoutOf(window.CVPortal.studio.draft.applied()).layout);
+      check(`${size}: ten layout cards in the L2 order, each writing theme.layout`, JSON.stringify(cards.map((c) => c.v)) === JSON.stringify(LAYOUT_KEYS) && cards.every((c) => c.path === 'theme.layout'), cards.map((c) => c.v));
+      const words = cards.filter((c, i) => c.text.indexOf(copy.layoutLabels[i]) < 0 || c.text.indexOf(copy.layoutNotes[i]) < 0);
+      check(`${size}: each card shows its §14 label and note`, cards.length === 10 && words.length === 0, words.map((c) => c.text));
+      check(`${size}: each card holds a drawing`, cards.length === 10 && cards.every((c) => c.svg), cards.filter((c) => !c.svg).map((c) => c.v));
+      check(`${size}: exactly one card checked, the layout in force (${want})`, cards.filter((c) => c.checked).length === 1 && (cards.find((c) => c.checked) || {}).v === want, cards.filter((c) => c.checked).map((c) => c.v));
+      const legend = await fr.evaluate((s) => {
+        const f = document.querySelector(s);
+        const fs = f && f.closest('fieldset');
+        return fs && fs.querySelector('legend') ? fs.querySelector('legend').textContent.trim() : '';
+      }, sel19.card);
+      check(`${size}: the cards sit under the legend "${copy.layoutPanel}"`, legend === copy.layoutPanel, legend);
+      if (size === 'desktop') {
+        const was = await tenantAt(fr, 'theme.layout');
+        await T.press(fr, `${sel19.card}[value="bento"]`);
+        await fr.waitForTimeout(200);
+        const d = await draftOf(fr);
+        check("choosing Bento: one draft change theme.layout 'bento', the tenant unchanged", !!d && d.fields && d.fields['theme.layout'] === 'bento' && Object.keys(d.fields).length === 1 && (await tenantAt(fr, 'theme.layout')) === was, [d, was]);
+        // under bento (draft applied)
+        const b = { shape: await count(fr, sel19.shape), color: await count(fr, sel19.color), appearance: await count(fr, sel19.appearance), corners: await count(fr, sel19.corners), sets: await setsLines(fr) };
+        check('under Bento: Header shape not drawn, "Bento sets this." once', b.shape === 0 && b.sets.filter((t) => t === 'Bento sets this.').length === 1 && b.sets.length === 1 && copy.has('Bento sets this.', 'layoutSets'), b);
+        check('under Bento: Header color, Appearance and Corners drawn', b.color === 3 && b.appearance === 3 && b.corners === 3, b);
+        const writes = [];
+        for (const [name, at, p] of [
+          ['Header color', sel19.color, 'theme.nav'],
+          ['Appearance', sel19.appearance, 'appearance'],
+          ['Corners', sel19.corners, 'radius']
+        ]) {
+          // an option not already chosen
+          const v = await fr.evaluate((s) => (Array.from(document.querySelectorAll(s)).find((i) => !i.checked) || {}).value, at);
+          await T.press(fr, `${at}[value="${v}"]`);
+          await fr.waitForTimeout(150);
+          const got = await fr.evaluate((p) => window.CVPortal.studio.draft.get(p), p);
+          if (got !== v) writes.push(`${name}: draft ${JSON.stringify(got)}`);
+        }
+        check('under Bento: Header color, Appearance and Corners each write their draft', writes.length === 0, writes);
+        await publish(fr);
+        const pub = await fr.evaluate(() => ({ layout: (window.CVPortal.state.ws.tenant.theme || {}).layout, of: window.CVPortal.brand.layoutOf(window.CVPortal.state.ws.tenant).layout, draft: window.CVPortal.state.ws.tenant.draft || null }));
+        check("Publish: tenant.theme.layout is 'bento', the draft cleared", pub.layout === 'bento' && pub.of === 'bento' && !pub.draft, pub);
+        // under quarterly
+        await T.press(fr, `${sel19.card}[value="quarterly"]`);
+        await fr.waitForTimeout(200);
+        const q = { shape: await count(fr, sel19.shape), color: await count(fr, sel19.color), appearance: await count(fr, sel19.appearance), corners: await count(fr, sel19.corners), sets: await setsLines(fr) };
+        check('under Quarterly: Header shape and Header color not drawn, "Quarterly sets this." twice', q.shape === 0 && q.color === 0 && q.sets.filter((t) => t === 'Quarterly sets this.').length === 2 && q.sets.length === 2, q);
+        check('under Quarterly: Appearance and Corners drawn', q.appearance === 3 && q.corners === 3, q);
+        // the layout's own type, first in the Typeface list
+        await fr
+          .waitForFunction(
+            () => {
+              const L = window.CVPortal.brand.LAYOUTS.quarterly;
+              const fam = L.display.split(',')[0].replace(/["']/g, '').trim();
+              return Array.from(document.fonts).some((f) => f.family.replace(/["']/g, '').trim() === fam && f.status === 'loaded');
+            },
+            null,
+            { timeout: 8000 }
+          )
+          .catch(() => {});
+        const first = await fr.evaluate((s) => {
+          const i = document.querySelector(s);
+          if (!i) return null;
+          const box = i.closest('.st-font') || i.parentElement;
+          const aa = box.querySelector('.cs-font-aa');
+          const L = window.CVPortal.brand.LAYOUTS.quarterly;
+          const unq = (x) => x.replace(/["']/g, '').trim();
+          const fam = aa ? unq(getComputedStyle(aa).fontFamily.split(',')[0]) : '';
+          return { v: i.value, label: (i.closest('label') || box).textContent.replace(/\s+/g, ' ').trim(), aa: aa ? aa.textContent : '', fam, want: unq(L.display.split(',')[0]), body: unq(L.body.split(',')[0]), note: (box.querySelector('.st-font-note') || { textContent: '' }).textContent.trim(), loaded: Array.from(document.fonts).some((f) => unq(f.family) === fam && f.status === 'loaded') };
+        }, sel19.font);
+        check("the Typeface list's first radio is value 'layout', \"The layout's own type\"", !!first && first.v === 'layout' && first.label.indexOf(copy.layoutOwnType) >= 0, first);
+        check("its 'Aa' is set in the layout's display face (loaded), its note '{display} over {body}'", !!first && first.aa === 'Aa' && first.fam === first.want && first.loaded && first.note === `${first.want} over ${first.body}` && copy.has(first.note, 'layoutPairNote'), first);
+        await T.press(fr, '#view [data-action="studio-discard"]');
+        await fr.waitForSelector('#dlg[open]');
+        await T.press(fr, '#dlg [data-action="studio-discard-yes"]');
+        await fr.waitForTimeout(200);
+      }
+      await lib19.shot(A.page, L.OUT, `studio19-layouts-${size}`);
+      await common(check, A, fr, `layout ${size}`);
+      await quiet(check, A, fr);
+    } finally {
+      await A.context.close();
+    }
+  }
+}
+async function photosPart({ check, S }) {
+  const dir = path.join(L.OUT, 'studio19-pictures');
+  fs.mkdirSync(dir, { recursive: true });
+  const P = await lib19.pictures(dir);
+  const file = (f) => ({ name: path.basename(f), mimeType: /\.png$/.test(f) ? 'image/png' : 'image/jpeg', buffer: fs.readFileSync(f) });
+  for (const size of ['desktop', 'phone']) {
+    const { A, fr } = await studio(S, size);
+    try {
+      await tab(fr, 'assets');
+      const rows = await fr.evaluate(() => {
+        const sec = document.getElementById('st-assets-investment-photos');
+        return {
+          head: sec ? (sec.querySelector('h2') || { textContent: '' }).textContent.trim() : '',
+          text: sec ? sec.textContent.replace(/\s+/g, ' ') : '',
+          inputs: sec ? Array.from(sec.querySelectorAll('input[type="file"]')).map((i) => ({ id: i.getAttribute('data-id'), name: i.getAttribute('aria-label') })) : [],
+          offerings: (window.CVPortal.state.ws.offerings || []).map((o) => ({ id: o.id, name: o.name }))
+        };
+      });
+      check(`${size}: Brand assets has the panel "${copy.investmentPhotos}" with its §14 hint`, rows.head === copy.investmentPhotos && rows.text.indexOf(copy.investmentPhotosHint) >= 0, rows.head);
+      check(
+        `${size}: one row per offering (${rows.offerings.length}), each control named "Photo for {name}"`,
+        rows.offerings.length > 0 && rows.inputs.length === rows.offerings.length && rows.offerings.every((o, i) => rows.inputs[i].id === o.id && rows.inputs[i].name === `Photo for ${o.name}` && copy.has(rows.inputs[i].name, 'photoFor')),
+        rows.inputs
+      );
+      if (size === 'desktop' && rows.offerings.length) {
+        const o = rows.offerings[0];
+        const inp = `#st-assets-investment-photos input[type="file"][data-id="${o.id}"]`;
+        const before = await fr.evaluate((id) => JSON.parse(JSON.stringify(((window.CVPortal.state.ws.offerings || []).find((x) => x.id === id) || {}).pictures || [])), o.id);
+        const upload = async (f) => {
+          await fr.setInputFiles(inp, file(f));
+          await fr.waitForFunction((id) => { const v = window.CVPortal.studio.draft.get('offerings.' + id); return !!(v && Array.isArray(v.pictures) && v.pictures[0]); }, o.id, { timeout: 8000 }).catch(() => {});
+          await fr.waitForTimeout(300);
+        };
+        await upload(P.wide);
+        const d1 = await fr.evaluate((id) => {
+          const v = window.CVPortal.studio.draft.get('offerings.' + id) || {};
+          const row = document.querySelector(`#st-assets-investment-photos [data-row="${id}"]`);
+          const img = row && row.querySelector('img[data-pic]');
+          const lib = (window.CVPortal.state.ws.tenant.pictures || []).map((p) => p.id);
+          return { first: (v.pictures || [])[0] || '', inLib: lib.indexOf((v.pictures || [])[0]) >= 0, thumb: img ? img.getAttribute('data-pic') : '', btn: row ? row.textContent.replace(/\s+/g, ' ') : '' };
+        }, o.id);
+        check('the wide picture through the row: the draft offering\'s pictures[0] is the new picture, with a thumbnail', !!d1.first && d1.inLib && d1.thumb === d1.first && before.indexOf(d1.first) < 0, d1);
+        check('the row now reads Replace photo', d1.btn.indexOf(copy.replacePhoto) >= 0, d1.btn);
+        const live1 = await fr.evaluate((id) => JSON.parse(JSON.stringify(((window.CVPortal.state.ws.offerings || []).find((x) => x.id === id) || {}).pictures || [])), o.id);
+        check('nothing live before Publish', JSON.stringify(live1) === JSON.stringify(before), live1);
+        await T.press(fr, `#st-assets-investment-photos [data-action="offering-photo-remove"][data-id="${o.id}"]`);
+        await fr.waitForTimeout(250);
+        const d2 = await fr.evaluate((id) => ((window.CVPortal.studio.draft.get('offerings.' + id) || {}).pictures || [])[0] || '', o.id);
+        check('Remove takes it out of the draft', d2 !== d1.first, d2);
+        await upload(P.wide);
+        const id1 = await fr.evaluate((id) => ((window.CVPortal.studio.draft.get('offerings.' + id) || {}).pictures || [])[0] || '', o.id);
+        await publish(fr);
+        const live2 = await fr.evaluate((id) => JSON.parse(JSON.stringify(((window.CVPortal.state.ws.offerings || []).find((x) => x.id === id) || {}).pictures || [])), o.id);
+        check("Publish: the offering's pictures[0] is that picture", !!id1 && live2[0] === id1, [id1, live2]);
+        await fr.setInputFiles(inp, file(P.small));
+        await fr.waitForTimeout(800);
+        const err = await fr.evaluate((id) => {
+          const row = document.querySelector(`#st-assets-investment-photos [data-row="${id}"]`);
+          const e = row && row.querySelector('.cs-error');
+          return e && !e.hidden ? e.textContent.trim() : '';
+        }, o.id);
+        check('small.jpg: the pipeline\'s sentence "This picture is 700 pixels wide. Choose one at least 1200 pixels wide."', err === 'This picture is 700 pixels wide. Choose one at least 1200 pixels wide.' && copy.has(err, 'errTooSmall'), err);
+      }
+      await lib19.shot(A.page, L.OUT, `studio19-photos-${size}`);
+      await common(check, A, fr, `photos ${size}`);
+      await quiet(check, A, fr);
+    } finally {
+      await A.context.close();
+    }
+  }
+}
+
 const parts = {
-  async layout({ check, S }) {
+  async page({ check, S }) {
     for (const size of ['desktop', 'phone']) {
       const { A, fr } = await studio(S, size);
       try {
@@ -272,8 +461,11 @@ const parts = {
       await tab(fr, 'theme');
       // control -> [selector of each option, stored path, stored value]
       const sel = (path, v) => `#view [data-path="${path}"][data-value="${v}"]`;
+      // 19-30: Header shape is set by every layout (19-26 L4), so it is not drawn: "{Layout} sets this." stands in its place
+      // (part layout checks the line); the other controls are honoured by the layout in force (office, the default)
+      const shape = await fr.evaluate(() => ({ n: document.querySelectorAll('#view input[data-path="theme.header"]').length, lay: window.CVPortal.brand.LAYOUTS[window.CVPortal.brand.layoutOf(window.CVPortal.studio.draft.applied()).layout].label, text: document.getElementById('view').innerText }));
+      check('Header shape: not drawn, "{Layout} sets this." in its place (19-30)', shape.n === 0 && shape.text.indexOf(`${shape.lay} sets this.`) >= 0, [shape.n, shape.lay]);
       const CONTROLS = [
-        ['Header', 'theme.header', [['Side rail', 'rail'], ['Band with tabs', 'band'], ['Top bar', 'top'], ['Centered logo', 'centered']], (v) => `#view input[data-path="theme.header"][value="${v}"]`],
         ['Header color', 'theme.nav', [['White', 'light'], ['Brand color', 'brand'], ['Graphite', 'graphite']], (v) => `#view input[data-bind="tenant:nav"][value="${v}"]`],
         ['Navigation on phones', 'theme.phoneNav', [['Bottom tabs', 'tabs'], ['Tab strip', 'strip'], ['Menu button', 'menu']], (v) => sel('theme.phoneNav', v)],
         ['Corners', 'radius', [['Square', 'sharp'], ['Rounded', 'soft'], ['Round', 'round']], (v) => `#view input[data-bind="tenant:radius"][value="${v}"]`],
@@ -283,7 +475,7 @@ const parts = {
         ['Appearance', 'appearance', [['Follow device', 'system'], ['Light', 'light'], ['Dark', 'dark']], (v) => `#view input[data-bind="tenant:appearance"][value="${v}"]`]
       ];
       const fonts = await fr.evaluate(() => Object.keys(window.CVPortal.brand.FONTS));
-      CONTROLS.push(['Typeface', 'font', fonts.map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"]`]);
+      CONTROLS.push(['Typeface', 'font', ['layout'].concat(fonts).map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"]`]);
       for (const [name, p, opts, at] of CONTROLS) {
         const bad = [];
         for (const [label, v] of opts) {
@@ -339,7 +531,8 @@ const parts = {
       const types = await fr.evaluate((unqSrc) => {
         const unq = eval(unqSrc);
         const F = window.CVPortal.brand.FONTS;
-        return Array.from(document.querySelectorAll('#view input[data-bind="tenant:font"]')).map((i) => {
+        // the pairs (FONTS keys); the first option, the layout's own type (19-30), is part layout's
+        return Array.from(document.querySelectorAll('#view input[data-bind="tenant:font"]')).filter((i) => !!F[i.value]).map((i) => {
           const box = i.closest('.st-font') || i.parentElement;
           const aa = box.querySelector('.cs-font-aa');
           const first = aa ? unq(getComputedStyle(aa).fontFamily.split(',')[0]) : '';
@@ -550,4 +743,4 @@ const parts = {
 };
 
 X.notePhone();
-L.runParts({ layout: parts.layout, draft: draftPart, theme: parts.theme, footer: parts.footer, showson: parts.showson, guard: parts.guard, pages: parts.pages }, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });
+L.runParts({ page: parts.page, layout: layoutPart, photos: photosPart, draft: draftPart, theme: parts.theme, footer: parts.footer, showson: parts.showson, guard: parts.guard, pages: parts.pages }, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });

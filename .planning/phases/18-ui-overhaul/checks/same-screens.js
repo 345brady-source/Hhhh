@@ -459,6 +459,8 @@ async function studioRec(W, key) {
     });
     if (lay) first.meta.layout = lay;
   }
+  // plan 19-30 (P19-STUDIO): the offerings' names, sponsor data that Brand assets › Investment photos shows, one row each
+  if (first) first.p19offers = await ev(W, () => ((window.CVPortal.state.ws || {}).offerings || []).map((o) => String(o.name || '').replace(/\s+/g, ' ').trim()).filter(Boolean));
   if (first)
     first.p19nav = await ev(W, () => {
       const t = window.CVPortal.state.ws.tenant;

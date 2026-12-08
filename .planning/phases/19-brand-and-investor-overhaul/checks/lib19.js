@@ -598,17 +598,48 @@ const TEMPLATES = {
   pictureN: 'Picture {i}',
   swipeMore: 'Pictures, swipe for more',
   aboutFirm: 'About {short name}',
-  team: 'Team'
+  team: 'Team',
+  // 19-30: the Layouts rows (studio and investor), word for word; the ten labels and notes of 19-26 L2 are layoutLabels and
+  // layoutNotes (arrays, LAYOUT_KEYS order), each label and note also a key of its own so copy19.any finds it
+  layoutPanel: 'Layout',
+  layoutSets: '{Layout} sets this.',
+  layoutOwnType: "The layout's own type",
+  layoutPairNote: '{display} over {body}',
+  investmentPhotos: 'Investment photos',
+  investmentPhotosHint: "One photo for each investment, shown with it on your investors' home page.",
+  uploadPhoto: 'Upload photo',
+  replacePhoto: 'Replace photo',
+  photoFor: 'Photo for {name}',
+  valueByInvestment: 'Current value by investment: {list}',
+  inThisAccount: 'In this account',
+  scrollSideways: 'Investments, scroll sideways',
+  readTheUpdate: 'Read the update'
 };
+const LAYOUT_COPY = [
+  ['Private Office', 'A navy side rail, every figure aligned'],
+  ['Cinematic', 'Your photo fills the screen; each investment is its own chapter'],
+  ['Bento', 'Tiles of different sizes on soft grey'],
+  ['Quarterly', 'The front page of a private quarterly'],
+  ['Split Screen', 'Your photo holds the left half while the account scrolls'],
+  ['Monolith', 'One very large total, the investments in large type'],
+  ['Atrium', 'Centred and symmetrical, photos in arches'],
+  ['Gallery', 'Investments as large photos to swipe through'],
+  ['Night Desk', 'Dark, with a value ring and a ledger'],
+  ['Timeline', "A summary beside the account's activity by date"]
+];
+LAYOUT_KEYS.forEach((k, i) => {
+  TEMPLATES['layoutLabel_' + k] = LAYOUT_COPY[i][0];
+  TEMPLATES['layoutNote_' + k] = LAYOUT_COPY[i][1];
+});
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SLOT = { r: '\\d+(?:\\.\\d+)?', used: '\\d+(?:\\.\\d+)?(?: [KMG]B)?' };
 const NUMERIC = ['n', 'i', 'w', 'rec', 'min', 'x', 'y'];
 function slotRe(t) {
-  const parts = t.split(/(\{[a-z ]+\})/);
+  const parts = t.split(/(\{[A-Za-z ]+\})/);
   return new RegExp(
     parts
       .map((p) => {
-        const m = /^\{([a-z ]+)\}$/.exec(p);
+        const m = /^\{([A-Za-z ]+)\}$/.exec(p);
         if (!m) return esc(p);
         if (SLOT[m[1]]) return SLOT[m[1]];
         return NUMERIC.indexOf(m[1]) >= 0 ? '\\d+' : '[^.]+';
@@ -617,7 +648,9 @@ function slotRe(t) {
   );
 }
 const copy = {};
-Object.keys(TEMPLATES).forEach((k) => (copy[k] = /\{[a-z ]+\}/.test(TEMPLATES[k]) ? slotRe(TEMPLATES[k]) : TEMPLATES[k]));
+Object.keys(TEMPLATES).forEach((k) => (copy[k] = /\{[A-Za-z ]+\}/.test(TEMPLATES[k]) ? slotRe(TEMPLATES[k]) : TEMPLATES[k]));
+Object.defineProperty(copy, 'layoutLabels', { value: LAYOUT_COPY.map((x) => x[0]), enumerable: false });
+Object.defineProperty(copy, 'layoutNotes', { value: LAYOUT_COPY.map((x) => x[1]), enumerable: false });
 Object.defineProperty(copy, 'TEMPLATES', { value: TEMPLATES, enumerable: false });
 Object.defineProperty(copy, 'has', {
   enumerable: false,

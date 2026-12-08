@@ -70,6 +70,24 @@ body.edition-diy .st-opt input:focus-visible + span { outline: 2px solid var(--c
 body.edition-diy .st-dia { width: 100%; height: auto; max-height: 64px; fill: none; stroke: var(--cv-ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 body.edition-diy .st-dia .st-fill { fill: var(--cv-panel-3); }
 
+/* the layouts (19-30): ten cards, each a drawing of its arrangement, its label and note; the sponsor's primary marks the photo or the large figure */
+body.edition-diy .st-lays { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+body.edition-diy .st-lay > span { align-content: start; }
+body.edition-diy .st-lay .cs-hint { font-size: var(--text-xs); line-height: 1.4; }
+body.edition-diy .st-lay-dia { max-height: none; aspect-ratio: 8 / 5; }
+body.edition-diy .st-dia .st-mark { fill: var(--st-primary, var(--cv-accent)); stroke: none; }
+/* a control the layout sets: one line in its place */
+body.edition-diy .st-sets { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 var(--space-sm); border-left: 2px solid var(--cv-line); color: var(--cv-ink-2); font: 400 var(--text-sm)/1.45 var(--cv-font); }
+
+/* investment photos (19-30): one row per offering, a 3:2 thumbnail, its name, Upload or Replace and Remove */
+body.edition-diy .st-photos { display: grid; margin: 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .st-photo { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: var(--space-md); min-height: 96px; padding: var(--space-sm) 0; border-top: 1px solid var(--cv-line); }
+body.edition-diy .st-photo:first-child { border-top: 0; }
+body.edition-diy .st-photo-thumb { aspect-ratio: 3 / 2; overflow: hidden; border: 1px solid var(--cv-line); border-radius: var(--cv-r-inner); background: var(--cv-panel-2); }
+body.edition-diy .st-photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy .st-photo-main { display: grid; gap: var(--space-xs); min-width: 0; }
+body.edition-diy .st-photo-name { margin: 0; overflow-wrap: anywhere; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+
 /* the type list: each pair in its own face, its note under it */
 body.edition-diy .st-fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
 body.edition-diy .st-font { display: grid; gap: var(--space-3xs); }
@@ -101,6 +119,8 @@ body.edition-diy .st-foot a { display: inline-flex; align-items: center; min-hei
   body.edition-diy .st-tab button { height: 48px; padding: 0 var(--space-md); }
   body.edition-diy .st-tab span { display: none; }
   body.edition-diy .st-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy .st-lays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy .st-photo { grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
   body.edition-diy .st-fonts { grid-template-columns: minmax(0, 1fr); }
   body.edition-diy .st-preview-as { flex-basis: 100%; }
   body.edition-diy .st-preview-as { min-width: 0; }

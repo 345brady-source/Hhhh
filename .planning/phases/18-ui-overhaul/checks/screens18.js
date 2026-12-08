@@ -279,8 +279,8 @@ const RELOCATE_19 = [
   { what: 'Logo: the marks, monogram letters, logo file, white tile', control: 'logo', section: 'Brand assets', panels: ['Logo'], match: (a) => a.action === 'mark' || a.change === 'logo-file' || bind19('logo.letters', 'logo.plate')(a) },
   { what: 'Color: primary, accent, the presets', control: 'color', section: 'Brand assets', panels: ['Color'], match: (a) => a.action === 'preset' || bind19('colors.primary', 'colors.accent')(a) },
   { what: 'Typeface', control: 'type', section: 'Theme', panels: ['Type and layout'], match: bind19('font') },
-  { what: 'Header style (White, Brand color)', control: 'headerColor', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
-  { what: 'Header shape (Side rail, Band, Top bar, Centered)', control: 'headerShape', section: 'Theme', panels: ['Header and navigation'], match: (a) => a.change === 'studio-set' && !!a.data && a.data.path === 'theme.header' },
+  { what: 'Header style (White, Brand color)', control: 'headerColor', legend: 'Header color', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
+  { what: 'Header shape (Side rail, Band, Top bar, Centered)', control: 'headerShape', legend: 'Header', section: 'Theme', panels: ['Header and navigation'], match: (a) => a.change === 'studio-set' && !!a.data && a.data.path === 'theme.header' },
   { what: 'Corners', control: 'corners', section: 'Theme', panels: ['Buttons, corners and density'], match: bind19('radius') },
   { what: 'Appearance', control: 'appearance', section: 'Theme', panels: ['Type and layout'], match: bind19('appearance') },
   { what: 'About your firm and the headline figures', section: 'Pages', panels: ['Investor home page'], match: bind19('home.about', 'home.m1v', 'home.m1l', 'home.m2v', 'home.m2l', 'home.m3v', 'home.m3l') },
@@ -405,6 +405,7 @@ function studioWhyNot(b, j, layouts) {
   // control is "control <id> missing".
   const admitted = [];
   const setLines = [];
+  const legends = [];
   for (const r of RELOCATE_19) {
     const sec = secs[r.section];
     const absent = b.content.actions.filter(r.match).filter((a) => !sec.content.actions.some((x) => A(x) === A(a)));
@@ -416,8 +417,14 @@ function studioWhyNot(b, j, layouts) {
     }
     admitted.push(...absent);
     setLines.push(said);
+    // plan 19-30: the control's group legend goes with it (one per absent control group)
+    if (r.legend) legends.push(r.legend);
   }
   if (admitted.length) {
+    legends.forEach((t) => {
+      const i = want.lines.indexOf(t);
+      if (i >= 0) want.lines.splice(i, 1);
+    });
     want.actions = want.actions.filter((a) => admitted.indexOf(a) < 0);
     admitted.forEach((a) =>
       [a.name, a.described].forEach((t) => {
@@ -425,6 +432,16 @@ function studioWhyNot(b, j, layouts) {
         if (i >= 0) want.lines.splice(i, 1);
       })
     );
+  }
+  // plan 19-30: today's Header colour group was legended "Header" (console.js before 19-11); 19-11 renamed it "Header color"
+  // (§14 Theme row) and the Header shape group's own legend "Header" matched it until 19-30 drew that group as its layout
+  // line. The legacy legend is read as "Header color" when the Theme section shows it, or goes with the control when the
+  // layout sets it.
+  if (b.content.actions.some((a) => a.bind === 'tenant:nav') && want.lines.filter((t) => t === 'Header').length > j.content.lines.filter((t) => t === 'Header').length) {
+    const i = want.lines.indexOf('Header');
+    const colorAdmitted = legends.indexOf('Header color') >= 0;
+    if (colorAdmitted) want.lines.splice(i, 1);
+    else if (secs.Theme.content.lines.indexOf('Header color') >= 0) want.lines[i] = 'Header color';
   }
   // every base line, action and heading is still there
   for (const g of ['lines', 'actions', 'heads']) {
@@ -434,7 +451,9 @@ function studioWhyNot(b, j, layouts) {
     if (gone) return `a base ${g === 'heads' ? 'heading' : g.slice(0, -1)} is missing: ${gone.slice(0, 160)}`;
   }
   // what is new is a repeat of a base item, or a §14 string, or a §8 section or panel name
-  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0;
+  // plan 19-30: an offering's name (sponsor data, the Investment photos rows; same-screens.js studioRec records them)
+  const offers = (j.p19offers || []).concat(...STUDIO_SECTIONS.map((n) => (secs[n] && secs[n].p19offers) || []));
+  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0 || offers.indexOf(t) >= 0;
   const baseKeys = { lines: tally19(b.content.lines), actions: tally19(b.content.actions), heads: tally19(b.heads) };
   const newLine = j.content.lines.find((t) => !baseKeys.lines[key19(t)] && !known(t));
   if (newLine) return `a new line not in §14: ${newLine.slice(0, 160)}`;
@@ -481,6 +500,34 @@ const isIntakeLink = (a) => a.tag === 'a' && a.href === '#console-intake' && a.n
 const FONT_LABELS = { funnel: 'Funnel', hanken: 'Hanken Grotesk', serif: 'Source Serif & Sans', plex: 'IBM Plex Sans', franklin: 'Public Sans', manrope: 'Manrope' };
 const NEW_FONT = { key: 'brygada', label: 'Brygada & Ysabeau' };
 const isFontRadio = (a) => a.tag === 'input' && a.type === 'radio' && a.bind === 'tenant:font';
+/*
+ * Plan 19-30 (19-26 L4, §14 "The layout's own type"): the Typeface radios gain one more option, first in the list: value
+ * 'layout', named "The layout's own type" after the same "Aa" as the pairs, checked only when the record's font is 'layout';
+ * nothing else. layoutFontWanted19: the base has no such radio and the plan's first Typeface radio is it.
+ */
+const LAYOUT_FONT_19 = { key: 'layout', label: "The layout's own type" };
+function layoutFontWanted19(b, ctx) {
+  if (b.content.actions.some((a) => isFontRadio(a) && a.value === LAYOUT_FONT_19.key)) return false;
+  const first = ctx && ctx.plan ? ctx.plan.content.actions.find(isFontRadio) : null;
+  return !!first && first.value === LAYOUT_FONT_19.key;
+}
+function addLayoutFont19(b, ctx) {
+  if (!layoutFontWanted19(b, ctx)) return b;
+  const e = clone(b);
+  const radios = e.content.actions.filter(isFontRadio);
+  const first = radios[0];
+  const old = FONT_LABELS[first.value] || (first.value === NEW_FONT.key ? NEW_FONT.label : first.value === NEW_FONT_19.key ? NEW_FONT_19.label : '');
+  if (!old || !first.name.endsWith(old)) return b;
+  const on = !!(ctx.plan.meta && ctx.plan.meta.font === LAYOUT_FONT_19.key);
+  const add = Object.assign(clone(first), { value: LAYOUT_FONT_19.key, name: first.name.slice(0, first.name.length - old.length) + LAYOUT_FONT_19.label, checked: on });
+  if (on) radios.forEach((a) => (a.checked = false));
+  e.content.actions.splice(e.content.actions.indexOf(first), 0, add);
+  const j = e.content.lines.indexOf(first.name);
+  if (j < 0) return b;
+  e.content.lines.splice(j, 0, add.name);
+  if (on) e.meta.font = LAYOUT_FONT_19.key;
+  return e;
+}
 // §8: the 24 marks in order, and the five old keys' new marks
 const MARKS24 = [
   ['crest', 'Crest'], ['escutcheon', 'Escutcheon'], ['seal', 'Seal'], ['cartouche', 'Cartouche'], ['keystone', 'Keystone'], ['portico', 'Portico'],
@@ -719,9 +766,10 @@ const RULES = [
   },
   {
     id: 'P19-FONT',
-    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); nothing else',
-    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && !b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key),
+    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); and (plan 19-30, 19-26 L4) one more, first in the list: value \'layout\', "The layout\'s own type" (§14), checked only when the record\'s font is \'layout\'; nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && (!b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key) || layoutFontWanted19(b, ctx)),
     apply: (b, ctx) => {
+      if (b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key)) return addLayoutFont19(b, ctx);
       const e = clone(b);
       const sw = !!(ctx && ctx.plan && ctx.plan.meta.font === NEW_FONT_19.key && b.meta.font === NEW_FONT.key);
       const radios = e.content.actions.filter(isFontRadio);
@@ -738,7 +786,7 @@ const RULES = [
       if (j < 0) return b;
       e.content.lines.splice(j + 1, 0, add.name);
       e.meta.font = sw ? NEW_FONT_19.key : b.meta.font;
-      return e;
+      return addLayoutFont19(e, ctx);
     }
   },
   {
