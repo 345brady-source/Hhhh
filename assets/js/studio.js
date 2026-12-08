@@ -27,6 +27,8 @@
    */
   const B = NS.brand;
   const U = NS.ui;
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   const { h, icon } = U;
   const K = NS.consoleKit;
   const S = () => NS.state;
@@ -690,10 +692,10 @@
     const blocked = S().studioBlocked || 0;
     const opts = (W().investors || []).map((i) => `<option value="${h(i.id)}"${S().ui.previewAs === i.id ? ' selected' : ''}>${h(i.title)}</option>`).join('') + `<option value="new"${S().ui.previewAs === 'new' ? ' selected' : ''}>a new investor, before sign-in</option>`;
     return `<div class="st-draft">
-      <p class="st-draft-text" role="status"><strong>${n} changes not yet published.</strong> Investors see the published portal until you publish.</p>
+      <p class="st-draft-text" role="status"><strong>${changesN(n)} not yet published.</strong> Investors see the published portal until you publish.</p>
       <label class="st-preview-as" for="st-preview-as"><span>Preview as an investor</span><select id="st-preview-as" data-change="preview-as">${opts}</select></label>
       <div class="cs-row"><button class="cs-btn" type="button" data-action="studio-discard"${n ? '' : ' disabled'}>Discard changes</button><button class="cs-btn cs-btn-primary" type="button" data-action="studio-publish"${n ? '' : ' disabled'}>Publish changes</button></div>
-      <p class="cs-error st-publish-err" role="alert"${blocked ? '' : ' hidden'}>${blocked ? `${blocked} blocks need attention before you can publish.` : ''}</p>
+      <p class="cs-error st-publish-err" role="alert"${blocked ? '' : ' hidden'}>${blocked ? `${blocked === 1 ? '1 block needs' : `${blocked} blocks need`} attention before you can publish.` : ''}</p>
     </div>`;
   }
   function configPanel() {
@@ -790,10 +792,11 @@
     const n = count();
     if (!n) return;
     U.dialog(
-      `<div class="dlg-head"><div><h2>Discard ${n} changes?</h2></div></div>
+      `<div class="dlg-head"><div><h2>Discard ${changesN(n)}?</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
       <div class="dlg-body"><p>Your published portal stays as it is.</p>
         <div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="studio-discard-yes">Discard changes</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>Keep editing</button></div>
-      </div>`
+      </div>`,
+      'dlg-es'
     );
   };
   NS.actions['studio-discard-yes'] = () => {
