@@ -36,13 +36,18 @@ is reported NOT RUN (orchestrator decision, as 15-06 and 15-18; the owner's iPho
 ## Data hand-back (reader plans; orchestrator, Dec 8)
 A cloud machine's $S is lost when the machine is reclaimed. If the plan wrote data under $S (sheets, state, labels,
 runs, models, manifests, collected sets), before you stop push it to `data/ID` (never to reader-data, never force):
-1. `git fetch -q origin reader-data && git worktree add -q -B data/ID $S/../handback-ID origin/reader-data`
+1. `git fetch -q origin reader-data && git worktree add -q --no-checkout -B data/ID $S/../handback-ID origin/reader-data && git -C $S/../handback-ID reset -q`
+   (no checkout: reader-data holds sealed held-out files, and checking them out breaks their seal. The tree stays
+   empty; stage only your own files by path with `git add <paths>`, never `git add -A`, `.` or `commit -a`.)
 2. The sealed list without reading any sealed file: `cd $S/edgar/train && python3 -I -c "import sys; sys.path.insert(0,'.'); import guard; print('\n'.join(sorted(str(p) for p in guard.sealed_paths(None))))" > $S/../sealed-ID.txt`
 3. Candidates: files under $S/edgar and $S/build the plan created or changed (`find -newer` a setup-extracted file you
    never touched). Exclude every sealed path; any path with /heldout/, /blind/, real-agreement/, owner-set/; any
    held-out id; any file over 50 MB (list those). Never open a sealed file.
-4. Copy into the worktree at the same relative path; `guard.py --artifacts --root <worktree>` where it applies; commit
-   `data(ID): ...` with the trailer lines; push. Report file count, MB, folders, size exclusions and the guard line.
+4. Copy into the worktree at the same relative path; `guard.py --artifacts --root <worktree>` where it applies (its
+   seal part may name sealed files as absent from this empty tree: that is expected, report it); `git add` the copied
+   paths; check `git diff --cached --stat` lists only them; commit `data(ID): ...` with the trailer lines; push.
+   Report file count, MB, folders, size exclusions and the guard line. Leave out reruns you replaced (a crashed run)
+   and regenerable caches unless the plan needs them later; list what you left out.
 The orchestrator merges `data/ID` into reader-data.
 
 ## Known, not yours
