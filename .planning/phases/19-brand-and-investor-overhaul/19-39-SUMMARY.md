@@ -34,19 +34,34 @@ files:
    tall; SAME SCREENS caught that Home had dropped today's Portfolio heading, its "View investments" link and the ladder
    (see Deviations 1).
 
-## After the orchestrator's note (SLOPLINT19 on 19-33; SAME SCREENS 7b7211b6)
+## After the orchestrator's notes (SLOPLINT19; ruling (a) on TOKEN_SEL vs L6, wip/19-l6root 498b480e)
 
-- **Hallmark TOKEN_SEL vs the LAYOUTS19 L6 lint: they conflict; not changed, ruling needed.** In a scratch copy I moved
-  every colour literal into one `:root { --gal-l-*; --gal-d-* }` rule and set the token blocks to var() references. The
-  LAYOUTS19 'own' lint, run offline on that copy (its cssLint), then fails:
-  `selector not prefixed body.edition-diy.lay-gallery: :root` and `a colour literal outside the token blocks: :root { #FAFAFA }`.
-  19-33's branch has the same lint. On the branch the literals stay in the (a)/(b) token blocks (LAYOUTS19 own PASS).
-  Ready to apply the :root form the moment the lint accepts a `:root` palette rule.
-- overflow-x: hidden: none in this file. REFLEX 26b: `:active` (opacity 0.8, no movement) added on links and buttons
-  (9a754884). After it: `LAYOUTS19: PASS (parts run: 2)` (own, honours).
-- SAME SCREENS (P19_LAYOUT=gallery, investor parts, base 4ff8b4fa) on 9a754884: without 7b7211b6
-  `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 (scratch copy, not committed) `SAME SCREENS: PASS (parts run: 2)`.
-  Gallery's Home does not show m.hello.
+- Ruling (a) applied: every colour literal is in one `:root` rule (--gallery-l-*, --gallery-d-*); the (a)/(b) blocks hold
+  var() references only; values unchanged (c4461b7e; its message still says "fails LAYOUTS19 own ... not for merge without
+  a ruling": written before the ruling arrived, no history rewritten). Also on wip/19-39-rootpalette (same commit).
+- overflow: hidden -> clip on .auth-art and .ip-inv-pic (cc2bc1e5 and its parent). My regression: under clip the card photo
+  frame lost 2:1 (1.333, 1.5, 0.75) because aspect-ratio's automatic minimum height applies; fixed with min-height: 0
+  (91bab434), photos 2:1 again.
+- REFLEX 26b: :active on links and buttons (opacity 0.8) (9a754884).
+- SLOPLINT19 WARNs: not named in the note; not yet confirmed or fixed. SLOPLINT19 itself: NOT RUN here (orchestrator runs it).
+- LAYOUTS19 own with 498b480e cherry-picked into a scratch copy (not committed): `LAYOUTS19: PASS (parts run: 1)`.
+  On the branch without it: own FAILs on exactly the two :root lines.
+- Floors: wip/19-floors (8cbc3190) merged into a scratch copy (not committed): `LAYOUTS19: PASS (parts run: 1)` for
+  `--layouts gallery --only screens`: all 44 inherited lines go.
+- SAME SCREENS with and without 7b7211b6 (on 9a754884): both `SAME SCREENS: PASS (parts run: 2)`.
+
+Task 3 lines re-run on 91bab434:
+```
+LAYOUT GALLERY: FAIL (parts run: 3) - pages        (44 floors lines, identical to the start tree's: comm empty)
+LAYOUTS19: FAIL (parts run: 6) - own, screens      (own: the :root palette, passes with 498b480e; screens: the same 44 inherited lines)
+SAME SCREENS: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+Owner screenshots in $O/shots19 were re-taken on 91bab434.
 
 ## Verify lines (verbatim)
 
@@ -156,4 +171,6 @@ photos: home-gallery-nophoto-*, signin-gallery-nophoto-*. Home compares with MOC
 - e4482352 fix(19-39): Home keeps Portfolio heading, link and ladder; card links 44px; phone ledgers; density probe
 - fbc776f5 docs(19-39): SUMMARY
 - 9a754884 fix(19-39): pressed state on links and buttons (REFLEX 26b)
-- (this commit) docs(19-39): SUMMARY, after the orchestrator's note
+- 4532dccc docs(19-39): SUMMARY after the first note
+- cc2bc1e5 (and parent) overflow: clip; c4461b7e :root palette; 91bab434 card photo 2:1 under clip
+- (this commit) docs(19-39): SUMMARY after ruling (a)
