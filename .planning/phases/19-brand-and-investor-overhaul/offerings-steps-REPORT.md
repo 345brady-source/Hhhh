@@ -49,3 +49,23 @@ because of this ("KEPT steps (from 12:58:36)"); with GATE_FRESH=1 they fail. Not
 2. Or re-base the check: base recorded at `.ik-panel` and C5 compared level for level when the base already has the
    merged page.
 3. Add P18_BASE/P18_BASE_COMMIT (and the other P1x_BASE) to the KEPT key.
+
+## Orchestrator decision (2026-12-08) and what was built
+(1) applied: gate19.sh step 5 runs the checks in OWNBASE18 (offerings-page only) with P18_BASE and P18_BASE_COMMIT unset,
+so the check takes its own base (82d6fe1); every other check runs as before. offerings-page.js not edited. (2) not
+done (orchestrator: no). (3) done by the orchestrator (d8d573a8).
+
+RED (self-test stand-in and fault added first, gate unchanged): `GATE19 SELF-TEST: FAIL (11) - control notrun`
+(`GATE FAIL OFFERINGS STAND IN ... OFFERINGS STAND IN: FAIL (parts run: 1) - own base`).
+After: `GATE19 SELF-TEST: PASS (11)`. The new stand-in offerings-page.js passes only with neither variable set, while
+stand-in18.js beside it still needs P18_BASE = the base tree (control asserts both lines). The new counted fault
+`ownbase` (GATE19_OWNBASE18 emptied) ends GATE FAIL OFFERINGS STAND IN and GATE_EXIT=1.
+
+OFFERINGS PAGE the gate's way (check_env own, heavy.sh, GATE_FRESH=1, base tree PRE19 bd6a7ed0 as the other P1x_BASE):
+`NOTE start tree: commit 82d6fe1...` then `OFFERINGS PAGE: PASS (parts run: 5)`.
+Negative (scratch worktree, console.js `ikField('Hard cap', 'structure.hardCap'...)` line removed, same command):
+```
+FAIL steps every line of the start tree's review (fields, quotes, chips) is in the panel in the same order (134 base, 133 here) :: {"at":16,"base":"\"Hard cap Not found\"","plan":"\"Final close Not found\""}
+FAIL steps every field and button of the start tree's review is in the panel in the same order (120 base, 119 here) :: {"at":9,"base":"{...\"bind\":\"ik:structure.hardCap\"...}","plan":"{...\"bind\":\"ik:structure.finalClose\"...}"}
+OFFERINGS PAGE: FAIL (parts run: 5) - steps
+```
