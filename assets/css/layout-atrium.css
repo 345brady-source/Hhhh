@@ -55,6 +55,8 @@ body.edition-diy.lay-atrium:not(.mode-console) {
 body.edition-diy.lay-atrium .ip .ip-main { font-size: var(--at-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-atrium .ip .ip-main a:not(.btn) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 body.edition-diy.lay-atrium .ip .ip-main a:not(.btn):hover { color: var(--lay-accent); }
+/* pressed: the mockup's quiet press (opacity), no movement */
+body.edition-diy.lay-atrium .pt a:active, body.edition-diy.lay-atrium .pt button:active { opacity: 0.8; }
 body.edition-diy.lay-atrium .pt :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-atrium .ip .ip-num, body.edition-diy.lay-atrium .pt td.num, body.edition-diy.lay-atrium .pt .num { font-family: var(--at-figures); font-variant-numeric: lining-nums tabular-nums; }
 
