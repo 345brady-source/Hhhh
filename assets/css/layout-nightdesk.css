@@ -162,11 +162,11 @@ body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { gap: var(--space-1)
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head h1 { font: 600 2rem/1.2 var(--font-display); letter-spacing: 0; color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head p { font-size: 0.9375rem; color: var(--lay-muted); }
 body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head .hm-asof { margin-top: var(--space-1); font-size: 0.8125rem; font-style: normal; }
-/* the total: today's sentence, its first figure set at 56px on a line of its own, the multiple on the next line */
-body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot { margin: var(--space-6) 0 0; font: 400 0.9375rem/1.5 var(--font-body); color: var(--lay-ink-2); }
+/* the total: its label and value at 56px (m.total, as Private Office draws it), today's sentence under it */
+body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total-label { margin: var(--space-6) 0 0; font-size: 0.9375rem; color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total { margin: var(--space-1) 0 0; font: 600 3.5rem/1.05 var(--font-display); letter-spacing: -0.02em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot { margin: var(--space-2) 0 0; font: 400 0.9375rem/1.5 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong { font-weight: 600; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
-body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font: 600 3.5rem/1.05 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
-body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong::before { content: "\A"; white-space: pre; }
 body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:nth-of-type(2) { color: var(--nd-gain); }
 
 /* the four figures: one bordered row of four */
@@ -254,7 +254,7 @@ body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact strong { color: var(--la
   body.edition-diy.lay-nightdesk .ip .nd-top { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: var(--space-6) var(--space-4); gap: var(--space-6); text-align: center; }
   body.edition-diy.lay-nightdesk .ip .nd-ring { width: 13rem; }
   body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { align-items: center; }
-  body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font-size: 2.75rem; }
+  body.edition-diy.lay-nightdesk .ip .nd-acct .nd-total { font-size: 2.75rem; }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div { padding: var(--space-4); }
   body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div:nth-child(3) { border-left: 0; }
