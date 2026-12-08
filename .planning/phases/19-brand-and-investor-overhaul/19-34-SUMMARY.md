@@ -99,6 +99,34 @@ SHOTS19: PASS (screens: 3)
 - Re-run on the fixed file: LAYOUTS19 `--only own,honours` with 498b480e in a scratch worktree: `LAYOUTS19: PASS (parts run: 2)`;
   LAYOUT BENTO `--only home`: `LAYOUT BENTO: PASS (parts run: 1)`.
 
+## Round 3 (orchestrator, 12:55 UTC): from origin/wip/19-integ-w10 289d985e (fast-forward of wip/19-34, no force)
+
+Failures first:
+- **SAME SCREENS (P19_LAYOUT=bento, investor parts) against 289d985e: FAIL (parts run: 2) - investor-desktop, investor-phone**:
+  `P19-LAYOUT condition (2) a base figure is missing: base "$338,731.29" plan "1 of 3"` (Home, desktop and phone, and the
+  phone menu open). Cause: on w10 the base's default layout is office (built since 19-32), and office's Home draws each
+  investment's value three times (its allocation chart's label, its own allocation legend, the investment). Bento draws it
+  once, so every layout other than office would have to copy office's chart and legend to pass. I did not copy them.
+  Against the pre-office base 4ff8b4fa: `SAME SCREENS: PASS (parts run: 2)`. Needs a ruling on the base for layout plans.
+- A first failure on the same run, fixed: the base now has "Total value" and the total on lines of their own, so the total tile
+  draws the label and the 72px figure as their own lines (aria-hidden, so a screen reader hears the total once) and today's
+  sentence under them with its first half visually hidden.
+RED (on w10, `--only screens --screens home`): `FAIL screens bento home 1280 light: header keyboard order and Help (keyboard:
+Ask me anything's ring is not the 2px solid ring in the header's focus colour offset 2px at once ({..."color":"rgb(0, 126,
+174)","focus":"rgb(111, 163, 192)"...}))`, `LAYOUTS19: FAIL (parts run: 1) - screens`.
+Fix (2a21a039): `--ip-h-focus` in the token blocks (light `var(--lay-accent)`, dark `var(--lay-accent-on-dark)`); the header,
+sign-in head and flow head rings read it; on a Brand color or Graphite bar investor19.css keeps the light brand step. Ring
+against the header, measured: light White 5.87:1, Brand 5.82:1, Graphite 6.17:1; dark White 6.00:1, Brand 5.82:1, Graphite 7.34:1.
+Verify:
+```
+LAYOUTS19: PASS (parts run: 5)     --only own,photos,facts,honours,contrast (w10 holds 498b480e and 1932141e)
+LAYOUTS19: PASS (parts run: 1)     --only screens, the ten investor-frame screens (the keyboard ring and Space; no part named keyboard exists, it runs inside screens)
+LAYOUT BENTO: PASS (parts run: 2)  --only home,nophoto (after the total tile change)
+SAME SCREENS: FAIL (parts run: 2) - investor-desktop, investor-phone   base 289d985e (above)
+SAME SCREENS: PASS (parts run: 2)  base 4ff8b4fa
+```
+WARN 74 swatches left as they are.
+
 ## Verify lines (verbatim)
 
 Step 0: base 4ff8b4fa…; server `# pass 715`.
