@@ -334,31 +334,33 @@ body.edition-diy .ip-si .sg-card { background: var(--ip-plate); color: var(--ip-
  *     under it), and B's plates, sign-in, flow and block rules, ported from the look-b rules onto body.lay;
  * (5) the default composition's photo cell. Tokens and --space-* only. */
 :root {
-  /* B's dark ground and what sits on it (the graphite band of 19-UI-SPEC §5.3), held as tokens for --lay-dark */
-  --ip-b-night: oklch(23% 0.01 60); --ip-b-on-night: oklch(96% 0.006 80); --ip-b-on-night-2: oklch(83% 0.01 80);
-  --ip-b-dark-night: oklch(13% 0.008 60); --ip-b-dark-on-night: oklch(96% 0.006 80); --ip-b-dark-on-night-2: oklch(83% 0.01 80);
+  /* today's dark ground and what sits on it (tokens.css, both appearances), read on :root so the default --lay-dark can be
+   * today's --color-night while body maps --color-night onto --lay-dark (no var() cycle on body) */
+  --ip-root-night: var(--color-night); --ip-root-on-night: var(--color-on-night); --ip-root-on-night-2: var(--color-on-night-2);
+  /* B's dark muted 0.5% lighter than 74% (8.29:1 on B's dark paper), so the default dark block meets FRAME19's 8.3:1 (8.44:1) */
+  --ip-lay-dark-muted: oklch(74.5% 0.01 80);
 }
 body.edition-diy.lay:not(.mode-console) {
   --lay-bg: var(--ip-b-paper); --lay-surface: var(--ip-b-plate); --lay-surface-2: var(--ip-b-paper-3);
   --lay-ink: var(--ip-b-ink); --lay-ink-2: var(--ip-b-ink-2); --lay-muted: var(--ip-b-muted);
   --lay-line: var(--ip-b-rule); --lay-rule: var(--ip-b-edge);
-  --lay-dark: var(--ip-b-night); --lay-on-dark: var(--ip-b-on-night); --lay-on-dark-2: var(--ip-b-on-night-2);
+  --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
   --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay:not(.mode-console) {
     --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
-    --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-b-dark-muted);
+    --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
     --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
-    --lay-dark: var(--ip-b-dark-night); --lay-on-dark: var(--ip-b-dark-on-night); --lay-on-dark-2: var(--ip-b-dark-on-night-2);
+    --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
     --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   }
 }
 :root[data-theme="dark"] body.edition-diy.lay:not(.mode-console) {
   --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
-  --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-b-dark-muted);
+  --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
   --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
-  --lay-dark: var(--ip-b-dark-night); --lay-on-dark: var(--ip-b-dark-on-night); --lay-on-dark-2: var(--ip-b-dark-on-night-2);
+  --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
   --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
 }
 /* the token contract: today's names and the frame's names read the layout's tokens (never on console pages) */
