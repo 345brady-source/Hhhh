@@ -86,6 +86,8 @@ body.edition-diy.lay-split .ip .ip-out:hover { color: var(--lay-accent); }
 
 /* ---------- one centred column: every page under the frame, and Home without a cover ---------- */
 body.edition-diy.lay-split .ip .ip-main > .ip-wrap { max-width: calc(var(--ls-col) + 2 * var(--gutter)); }
+/* the signer's view keeps the portal's full container: the document is drawn to the column's width and its fields' type scales with it (16px floor) */
+body.edition-diy.lay-split .ip .ip-main > .ip-wrap:has(.es-doc-sign) { max-width: var(--container); }
 body.edition-diy.lay-split .ip .ip-foot-in { max-width: calc(var(--ls-col) + 2 * var(--gutter)); }
 
 /* the ledger: no plates; each section stands on the page with a hairline under it */
