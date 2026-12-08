@@ -725,7 +725,7 @@ body.mode-console .dlg { border-radius: 22px; }
   :is(.choice-row, .check, .msg-email) input[type="checkbox"]:checked::before { border-color: var(--brand-fill); background: var(--brand-fill); }
   :is(.choice-row, .check, .msg-email) input[type="radio"]:checked::before { border-color: var(--brand-fill); background: radial-gradient(circle, var(--brand-fill) 0 5px, var(--color-panel) 5.5px); }
   :is(.choice-row, .check, .msg-email) input[type="checkbox"]:checked::after {
-    content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 10px; border: solid var(--brand-fill-ink); border-width: 0 2px 2px 0; transform: translate(-50%, -60%) rotate(45deg);
+    content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 12px; border: solid var(--brand-fill-ink); border-width: 0 3px 3px 0; transform: translate(-50%, -62%) rotate(45deg);
   }
   :is(.check, .msg-email) input:is([type="checkbox"], [type="radio"]):focus-visible { outline-offset: -10px; }
 }
