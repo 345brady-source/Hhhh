@@ -183,6 +183,8 @@ body.edition-diy.lay-atrium .pt .pt-main .empty, body.edition-diy.lay-atrium .pt
 body.edition-diy.lay-atrium .ip .ip-main .kpis { border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-atrium .ip .ip-main .kpis > div { align-items: center; text-align: center; }
 body.edition-diy.lay-atrium .ip .ip-main .kpis dd, body.edition-diy.lay-atrium .ip .ip-main .figs dd { font-family: var(--at-figures); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-atrium .ip .ip-main .figs { background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-main .figs .fig { align-items: center; text-align: center; }
 /* tables full width with 1px rules */
 body.edition-diy.lay-atrium .pt .tbl { width: 100%; }
 body.edition-diy.lay-atrium .pt .tbl th, body.edition-diy.lay-atrium .pt .tbl td { border-bottom: 1px solid var(--lay-line); }
