@@ -61,6 +61,10 @@ body.edition-diy.lay-gallery .ip .ip-main a:not(.btn) { text-decoration-color: v
 body.edition-diy.lay-gallery .ip .ip-main a:not(.btn):hover { color: var(--lay-ink); }
 body.edition-diy.lay-gallery .ip .ip-num, body.edition-diy.lay-gallery .pt-auth .ip-num { font-variant-numeric: lining-nums tabular-nums; }
 
+/* pressed: links and buttons dim while held, as the mockup's (no movement, no layout change) */
+body.edition-diy.lay-gallery .ip a:active, body.edition-diy.lay-gallery .ip button:active, body.edition-diy.lay-gallery .pt-auth a:active, body.edition-diy.lay-gallery .pt-auth button:active { opacity: 0.8; }
+body.edition-diy.lay-gallery .ip .g-track:active { opacity: 1; }
+
 /* ---------- the mast: the frame's header unfilled on the page ground over a 1px rule ---------- */
 body.edition-diy.lay-gallery .ip .ip-head { background: var(--lay-bg); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-gallery .ip .ip-logo .wm-name { font-family: var(--font-display); font-size: var(--lay-g-lockup); font-weight: 500; }
