@@ -212,17 +212,20 @@ test('leak: the key is in no reply, not in the store file or its blobs, not in t
       const ws = { v: 4, tenant: { id: 'harbor-ridge-capital-a', name: 'Harbor Ridge Capital A', shortName: 'Harbor Ridge' }, offerings: [{ id: 'HRC-F1', name: 'Harbor Ridge Fund I', type: 'Fund' }], investors: [{ id: 'HRC-1001', title: 'Quentin Example', contact: 'Quentin Example', type: 'individual', email: 'quentin@investor.example' }] };
       const put = await call(base, 'PUT', '/v1/workspace', { cookie: owner.cookie, body: { version: 0, ws } });
       assert.equal(put.status, 200, put.text);
-      hub.fail.push({ code: 500, path: '/crm/pipelines/' });
       const steps = [
         await connect(base, owner.cookie, `${key.slice(0, -1)}${key.slice(-1) === '0' ? '1' : '0'}`), // a failed connect
-        await connect(base, owner.cookie, key),
+        await connect(base, owner.cookie, key)
+      ];
+      hub.fail.push({ code: 500, path: '/crm/pipelines/' });
+      steps.push(
         await call(base, 'GET', '/v1/crm/pipelines', { cookie: owner.cookie }), // the stand-in fails once (500)
         await call(base, 'GET', '/v1/crm/pipelines', { cookie: owner.cookie }),
         await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: MAP, on: true } }),
         await call(base, 'GET', '/v1/crm', { cookie: owner.cookie }),
-        await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie }),
+        await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie, body: {} }),
         await call(base, 'GET', '/health')
-      ];
+      );
+      assert.equal(steps[2].status, 502, steps[2].text);
       assert.equal(steps[1].status, 200, steps[1].text);
       for (const s of steps) texts.push(s.text);
       const log = await call(base, 'GET', '/v1/audit', { cookie: owner.cookie });
@@ -299,7 +302,7 @@ test('disconnect: the key is deleted at once; the account and settings stay, syn
       const owner = await signedUp(base, server);
       assert.equal((await connect(base, owner.cookie, hub.addKey())).status, 200);
       assert.equal((await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: MAP, on: true } })).status, 200);
-      const d = await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie });
+      const d = await call(base, 'DELETE', '/v1/crm/connection', { cookie: owner.cookie, body: {} });
       assert.equal(d.status, 200, d.text);
       assert.equal(d.body.connected, false);
       assert.equal(d.body.status, 'not_connected');

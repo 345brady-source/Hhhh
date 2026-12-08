@@ -49,7 +49,7 @@ export async function requestJson(ctx, url, opts = {}) {
   }
   if (!res.ok) {
     const msg = providerMessage(data) || (data ? '' : String(text || '').slice(0, 200));
-    throw Object.assign(new Error(`${label} answered ${res.status}${msg ? `: ${msg}` : ''}`), { status: 502, providerStatus: res.status, data });
+    throw Object.assign(new Error(`${label} answered ${res.status}${msg ? `: ${msg}` : ''}`), { status: 502, providerStatus: res.status, data }, res.headers && typeof res.headers.get === 'function' && res.headers.get('retry-after') ? { retryAfter: res.headers.get('retry-after') } : {});
   }
   return data !== null ? data : text;
 }

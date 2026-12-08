@@ -70,7 +70,7 @@ async function member(base, server, ws, role) {
   promote(server, s.cookie);
   return { id: p.id, cookie: s.cookie };
 }
-const bodyFor = (method) => (method === 'PUT' || method === 'POST' ? {} : undefined);
+const bodyFor = (method) => (method === 'GET' ? undefined : {}); // every write carries JSON (lib/auth.mjs's same-site rule)
 
 test('lines: the CRM lines of ROUTES are exactly the ten of the plan, people only, in one block at the end of the array', () => {
   const crm = ROUTES.filter(isCrm);

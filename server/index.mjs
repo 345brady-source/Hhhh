@@ -25,6 +25,13 @@
  *   GET  /, /portal.html, /assets/…  with SERVE_PORTAL=1, the portal's own pages (lib/pages.mjs)
  *   GET/PUT /v1/workspace, …/files/:id  the firm's workspace, sealed, checked by role (lib/workspace.mjs)
  *
+ * The firm's CRM (lib/crm.mjs, server/crm/; plan 17-01): people only, keyed by the session's workspace:
+ *   GET  /v1/crm                  the connection as the console shows it (never the key)
+ *   PUT  /v1/crm/connection       { key }: checked against the CRM, sealed, stored; DELETE deletes the key at once
+ *   GET  /v1/crm/pipelines        the account's deal pipelines and a suggested stage map
+ *   PUT  /v1/crm/settings         { pipelineId, stages, on }
+ *   createServer({ crm: { base, ca, fetch } }) points the adapter at a local stand-in: for tests only.
+ *
  * Investor invitations (lib/invitations.mjs; see README.md):
  *   POST /v1/invitations          the console invites an investor; this server emails the link
  *   GET  /v1/invitations          their statuses; GET/DELETE /v1/invitations/:id/submission, POST …/resend, …/cancel
@@ -77,6 +84,7 @@ import { createGuards, can } from './lib/roles.mjs';
 import { createTeam } from './lib/team.mjs';
 import { createWorkspaces } from './lib/workspace.mjs';
 import { createClosing } from './lib/closing.mjs';
+import { createCrm } from './lib/crm.mjs'; // the firm's CRM connection (plan 17-01)
 const CLOSING_PATHS = ['/v1/workspace/export', '/v1/workspace/close', '/v1/workspace/reopen']; // the Owner's routes, never an investor's (plan 15-20)
 import { createPages } from './lib/pages.mjs';
 import { createBilling } from './lib/billing.mjs';
@@ -264,6 +272,9 @@ export function createServer(opts = {}) {
   const filings = createFilings({ env, store, vault: invites.vault, mailer: invites.mailer, limited, now, accounts, transport: opts.edgarTransport });
   const messages = createMessages({ env, store, vault: invites.vault, mailer: invites.mailer, log: invites.mailLog, publicUrl, returnTo: (u) => returnTo(u), cleanFirm, limited, now }); // notices, capital calls, e-sign notices (plan 13-04)
   const taxdocs = createTaxDocs({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, vault: invites.vault, mailer: invites.mailer }); // tax documents to the investor's own device (plan 10-12)
+  // The firm's CRM connection (lib/crm.mjs, plan 17-01). opts.crm { base, ca, fetch } is for tests only (the local
+  // stand-in, 17-RESEARCH 4.1): a deployment always calls the adapter's own constant host, and no setting can change it.
+  const crm = createCrm({ env, store, vault: invites.vault, workspaces, signin, audit: auditLog, now, fetch: opts.crm && opts.crm.fetch, base: opts.crm && opts.crm.base, ca: opts.crm && opts.crm.ca });
   /*
    * Portal messages (plan 14-08; MS-06, MS-07). The module is told who calls by the mount below (a phase 15 session); its
    * notices go out through phase 13's renderer (assets/js/emails.js), mailer and sent log. notify() gets ids, the recipient
@@ -1228,6 +1239,14 @@ export function createServer(opts = {}) {
     if (path.startsWith('/v1/') && ['POST', 'PUT', 'DELETE'].includes(req.method) && limited(req)) return send(res, 429, { error: 'Too many requests' });
     if (auth && (path === '/v1/mail/sender' || path === '/v1/mail/sender/check' || path === '/v1/messages/log')) return mailRoutes(req, res, url, auth); // the sender and the sent log (plan 13-03)
     if (auth && (path === '/v1/messages' || path === '/v1/messages/preferences')) return messages.sponsor(req, res, url, auth); // the firm's notices and its investors' choices (plan 13-04)
+    if (auth && /^\/v1\/crm(\/|$)/.test(path)) {
+      try {
+        return await crm.handle(req, res, url, auth); // the firm's CRM connection (lib/crm.mjs, plan 17-01); its refusals reach the change log
+      } catch (e) {
+        if (e.refused) logRefusal(auth, req, path, e.refused);
+        throw e;
+      }
+    }
     if (/^\/v1\/billing(\/|$)/.test(path)) return billing.handle(req, res, url, auth); // the sponsor's card, credit and package payments; the account comes from auth only
     if (req.method === 'GET' && path === '/v1/checks/changed') return send(res, ...changedChecks(store, url, auth, now)); // the checks whose result changed since the console last asked (plan 08-08, D-04)
 
@@ -1347,11 +1366,13 @@ export function createServer(opts = {}) {
   server.audit = auditLog;
   server.workspaces = workspaces;
   server.closing = closing;
+  server.crm = crm;
   server.invitations = invites;
   server.taxdocs = taxdocs;
   server.on('close', () => invites.stop());
   server.on('close', () => taxdocs.stop());
   server.on('close', () => closing.stop());
+  server.on('close', () => crm.stop());
   return server;
 }
 
