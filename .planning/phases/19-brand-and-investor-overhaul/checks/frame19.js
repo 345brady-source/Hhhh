@@ -8,7 +8,8 @@
 // Chromium with the iPhone 13 profile stands in for WebKit on the phone (the NOTE line says so).
 // Every screen measured runs lib19.floors (19-UI-SPEC §15) and noVendor over the investor text, counts exactly one
 // .help-entry, and finds the kept hooks: one #pt-nav (class pt-nav), .pt-nav-out (Sign out), .pt-foot, and .pt-menu
-// exactly where a Menu exists.
+// exactly where a Menu exists. The demo's own bar (#demo, the sample firm and role pickers) is hidden before measuring: it
+// is the demo page's chrome and no published portal has it.
 // Parts:
 //   rail         A at 1280 and 1440 on Home and Documents: body look-a hdr-rail; the rail (header.ip-head) 264px wide at the
 //                left, top to bottom the lockup, Ask me anything, the tabs (#pt-nav) and the investor block (.ip-who: name,
@@ -44,7 +45,7 @@
 //                (data-theme dark): on-band on the band >= 15:1, ink on paper >= 15:1, --brand-on-band >= 4.5:1; B with
 //                Appearance Light under a dark device: the light tokens
 //   theme        on Home and Documents in both directions (BR-04): density compact / standard / generous sets list-row
-//                padding 8 / 12 / 16 and (B) plate padding 16 / 24 / 32 with every phone target still 44px; buttons filled /
+//                padding 8 / 12 / 16 (a list's second row, else the table's second row) and (B) plate padding 16 / 24 / 32 with every phone target still 44px; buttons filled /
 //                outlined changes the primary's background and border (outlined: border >= 3:1 on paper, text >= 4.5:1;
 //                a probe .btn-primary is put in main when the page has none); corners Square / Rounded / Round change
 //                --radius-panel and the buttons' radius; each self-serve type pair sets the computed font-family of
@@ -115,6 +116,11 @@ async function openAt(S, w, o) {
   await sample(fr);
   await go(fr, o.route || 'overview');
   await fr.waitForFunction(() => !document.querySelector('#toasts .toast'), null, { timeout: 8000 }).catch(() => {});
+  // the demo's own bar (#demo: sample firm and role pickers) is the demo page's chrome, not part of any published portal
+  await ev(fr, () => {
+    const d = document.getElementById('demo');
+    if (d) d.style.display = 'none';
+  });
   if (size === 'desktop') await A.page.mouse.move(5, (VP[w] || { height: 800 }).height - 5);
   return { A, fr };
 }
@@ -161,7 +167,7 @@ async function common(check, A, fr, label, o) {
   check(`${label}: kept hooks: one #pt-nav nav.pt-nav labelled, .pt-nav-out Sign out, footer.pt-foot (${h.ptNav}, ${h.out}, ${h.foot})`, h.ptNav === 1 && h.ptNavClass && h.out === 1 && h.foot === 1, h);
   if (o.menu !== undefined) check(`${label}: .pt-menu ${o.menu ? 'present with nav-toggle' : 'absent, no nav-toggle'} (${h.menu}, toggles ${h.toggles})`, o.menu ? h.menu === 1 && h.menuToggle === 1 : h.menu === 0 && h.toggles === 0, h);
   if (o.classes) check(`${label}: body classes ${o.classes.join(' ')}`, o.classes.every((c) => h.body.split(/\s+/).indexOf(c) >= 0), h.body);
-  const f = await Y.floors(fr, { current: true });
+  const f = await Y.floors(fr, { current: o.current !== false });
   check(`${label}: 19-UI-SPEC §15 floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
   const nv = X.noVendor(await Y.investorText(fr));
   check(`${label}: no vendor, model or library name on the screen`, nv.ok, nv.hits && nv.hits.slice(0, 3));
@@ -411,7 +417,8 @@ const parts = {
       const { A, fr } = await openAt(S, 390, { direction, tenant: { theme: { phoneNav: 'menu' } } });
       try {
         const label = `${direction.toUpperCase()} phone menu 390`;
-        await common(check, A, fr, label, { classes: ['look-' + direction, 'pnav-menu'], menu: true });
+        // Menu closed: no tab is shown, so no current tab is asked for (Menu open is measured below with it)
+        await common(check, A, fr, label, { classes: ['look-' + direction, 'pnav-menu'], menu: true, current: false });
         const b = await boxes(fr);
         check(`${label}: one bar with the lockup, Ask me anything and Menu, left to right`, !!b.bar && !!b.logo && !!b.ask && !!b.menuBtn && b.logo.r <= b.ask.l + 0.5 && b.ask.r <= b.menuBtn.l + 0.5 && [b.logo, b.ask, b.menuBtn].every((x) => x.t >= b.bar.t - 0.5 && x.b <= b.bar.b + 0.5), { bar: b.bar, logo: b.logo, ask: b.ask, menu: b.menuBtn });
         check(`${label}: no bottom tab bar; the tabs hidden until Menu opens them`, !b.tabbar && !b.nav, { tabbar: b.tabbar, nav: b.nav });
@@ -568,7 +575,9 @@ const parts = {
           const el = document.querySelector(sel);
           return el ? parseFloat(getComputedStyle(el).paddingTop) : null;
         };
-        return { row: pad('main#main .list > li') != null ? pad('main#main .list > li') : pad('main#main .tbl tbody td'), plate: pad('main#main .sec') };
+        // the second row (a list's first row has no top padding by design)
+        const row = pad('main#main .list > :nth-child(2)');
+        return { row: row != null ? row : pad('main#main .tbl tbody tr:nth-child(2) td'), plate: pad('main#main .sec') };
       });
     const set = async (fr, fn, arg) => {
       await fr.evaluate(
@@ -684,7 +693,7 @@ const parts = {
             const menu = phoneNav !== 'strip';
             check(`hooks ${header} x ${phoneNav} ${w}: #pt-nav, .pt-nav, .pt-nav-out, .pt-foot, ${menu ? 'one .pt-menu' : 'no .pt-menu'}; one .help-entry`, h.ip === 1 && h.ptNav === 1 && h.ptNavClass && h.out === 1 && h.foot === 1 && h.help === 1 && h.helpVisible === 1 && (menu ? h.menu === 1 : h.menu === 0 && h.toggles === 0) && h.body.indexOf('hdr-' + header) >= 0 && h.body.indexOf('pnav-' + phoneNav) >= 0, h);
             if (w === 390) {
-              const f = await Y.floors(fr, { current: true, focus: false, motion: false });
+              const f = await Y.floors(fr, { current: phoneNav !== 'menu', focus: false, motion: false });
               check(`hooks ${header} x ${phoneNav} 390: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
             }
             check(`hooks ${header} x ${phoneNav} ${w}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));

@@ -77,6 +77,7 @@
    * Menu button, the tabs in the Menu as before. `opts.banner` is a full-width band shown above the page content (Home).
    */
   function shell(inner, active, opts) {
+    if (NS.EDITION.diy && NS.frame && NS.frame.shell) return NS.frame.shell(inner, active, opts);
     const t = T();
     const inv = viewer();
     // The person signed in: the investor, or the account's co-investor under their own name.
@@ -109,6 +110,7 @@
     </div>`;
   }
   function footer() {
+    if (NS.EDITION.diy && NS.frame && NS.frame.footer) return NS.frame.footer();
     const t = T();
     return `<footer class="pt-foot"><div class="pt-wrap">
       <div class="pt-foot-row">${[t.support.team, t.support.phone, t.support.email, t.support.hours].filter(Boolean).map((x) => `<span>${h(x)}</span>`).join('')}</div>
