@@ -135,7 +135,7 @@ body.edition-diy.lay-office .ip :focus-visible, body.edition-diy.lay-office .pt-
 body.edition-diy.lay-office .ip .ip-head :focus-visible, body.edition-diy.lay-office .ip .ip-foot-support :focus-visible { outline-color: var(--ipo-rail-mark); }
 body.edition-diy.lay-office .ip .ip-main h1:not(.ipb-h), body.edition-diy.lay-office .ip .ip-main h2:not(.ipb-h), body.edition-diy.lay-office .pt-auth h1:not(.ipb-h), body.edition-diy.lay-office .pt-auth h2:not(.ipb-h) { font-family: var(--font-display); color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-office .ip .ip-main .pt-title h1 { font-size: var(--lay-fs-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
-body.edition-diy.lay-office .ip .ip-main .pt-title p { font-style: normal; font-family: var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-office .ip .ip-main .pt-title p { text-wrap: pretty; font-style: normal; font-family: var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-office .ip .ip-main .sec-head { column-gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-office .ip .ip-main .sec-head h2 { font-size: var(--lay-fs-h2); font-weight: 600; letter-spacing: 0; }
 body.edition-diy.lay-office .ip .ip-main .sec-link { font-size: var(--type-s); color: var(--lay-ink); }
@@ -175,7 +175,7 @@ body.edition-diy.lay-office .ip .ipo-over .hm-head p { margin: 0; font-style: no
 body.edition-diy.lay-office .ip .ipo-total { grid-area: total; padding: calc(var(--ip-row-pad) + var(--space-2)) calc(var(--space-6) + var(--space-1)) calc(var(--ip-row-pad) + var(--space-3)); }
 body.edition-diy.lay-office .ip .ipo-tl { margin: 0; font-size: var(--type-s); color: var(--lay-muted); }
 body.edition-diy.lay-office .ip .ipo-tv { margin: var(--space-1) 0 var(--space-2); font: 600 var(--lay-fs-total)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.025em; color: var(--lay-ink); white-space: nowrap; }
-body.edition-diy.lay-office .ip .ipo-total .pf-foot { margin: 0; font: 400 var(--type-s)/1.5 var(--font-body); color: var(--lay-ink-2); }
+body.edition-diy.lay-office .ip .ipo-total .pf-foot { margin: 0; text-wrap: pretty; font: 400 var(--type-s)/1.5 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-office .ip .ipo-total .pf-foot strong:last-of-type { color: var(--lay-fig-accent); }
 body.edition-diy.lay-office .ip .ipo-over > [data-part="figures"] { grid-area: figs; border-left: 1px solid var(--lay-line); }
 body.edition-diy.lay-office .ip .ipo-over .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 100%; margin: 0; border: 0; }
@@ -270,6 +270,8 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
 /* ---------- 1024px and under ---------- */
 @media (max-width: 64rem) {
   body.edition-diy.lay-office .ip .ipo-grid { grid-template-columns: minmax(0, 1fr); }
+  /* a holding's name link keeps the 44px target wherever touch is likely (1024px and under) */
+  body.edition-diy.lay-office .ip .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 /* ---------- phones (767px and under) ---------- */
 @media (max-width: 47.9375rem) {
@@ -284,7 +286,7 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
   body.edition-diy.lay-office .ip .ipo-tv { font-size: var(--lay-fs-total-phone); }
   body.edition-diy.lay-office .ip .ipo-over > [data-part="figures"] { border-left: 0; border-top: 1px solid var(--lay-line); }
   body.edition-diy.lay-office .ip .ip-main .ipo-over .kpis > div { padding-inline: var(--space-5); }
-  body.edition-diy.lay-office .ip .ipo-over .kpis dd { font-size: var(--lay-fs-h2); white-space: normal; }
+  body.edition-diy.lay-office .ip .ipo-over .kpis dd { font-size: var(--lay-fs-h2); white-space: nowrap; }
   body.edition-diy.lay-office .ip .ipo-over > [data-part="allocationBar"] { padding: var(--space-3) var(--space-5) 0; }
   body.edition-diy.lay-office .ip .ipo-over > .sec-head { padding: var(--space-5) var(--space-5) 0; }
   body.edition-diy.lay-office .ip .ipo-over > [data-part="ladder"] { padding-inline: var(--space-5); }
@@ -297,7 +299,6 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
   body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-name, body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-type { padding-left: calc(72px + var(--space-4)); }
   body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-type { min-height: calc(56px - 1.35em); }
   body.edition-diy.lay-office .ip .ip-inv-figs > div:nth-child(-n + 3) { margin-top: var(--space-3); text-align: left; }
-  body.edition-diy.lay-office .ip .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
   /* ledgers on phones: two-line rows: the row's name (its th or lead cell) on the first line, every other cell side by
    * side on the second, each cell's label (data-label) above its value; the widest text (td-full) takes a larger share */
   body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); border-bottom: 1px solid var(--lay-line); }
