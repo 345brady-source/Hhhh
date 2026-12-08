@@ -70,7 +70,16 @@
     label: 'Label',
     addFigure: 'Add a figure',
     action: 'Action',
-    galleryMin: 'A gallery shows 2 to 12 pictures.'
+    galleryMin: 'A gallery shows 2 to 12 pictures.',
+    // the Team grid's people (19-46; tenant.team through the draft path 'team', 19-UI-SPEC O28)
+    people: 'People',
+    peopleHint: (n) => `Up to ${n} people. Shown in every Team block of your pages.`,
+    personN: (i) => `Person ${i}`,
+    name: 'Name',
+    title: 'Title',
+    bio: 'Short bio',
+    addPerson: 'Add a person',
+    portrait: 'Portrait'
   };
   const FIELD_LABEL = { heading: SAY.heading, text: 'Text', caption: 'Caption', quote: 'Quote', who: 'Who said it', line: 'Line of text' };
   const VARIANT = {
@@ -254,6 +263,40 @@
       ? `<div class="ps-contrast" data-ok="true"><span>${SAY.textOn}</span> <span class="ps-num">${r}:1</span> <span class="ps-pass">${icon('check')}${SAY.pass}</span></div>`
       : `<div class="ps-contrast" data-ok="false"><p class="cs-error" role="alert">${SAY.contrastErr(r)}</p></div>`;
   }
+  /* ---------- the Team grid's people (19-46): tenant.team through the draft, shared by every Team block ---------- */
+  const TEAM_MAX = { name: 60, title: 60, bio: 300 };
+  const teamMax = () => (PS() && PS().LIMITS && PS().LIMITS.team) || 24;
+  function peopleNow() {
+    const D = NS.studio && NS.studio.draft;
+    const v = D && D.get ? D.get('team') : NS.state.ws.tenant.team;
+    return Array.isArray(v) ? v.filter(isObj) : [];
+  }
+  function teamHTML(b) {
+    const people = peopleNow();
+    const max = teamMax();
+    const tf = (i, k, label, p) => {
+      const id = uid('tm' + k);
+      const v = typeof p[k] === 'string' ? p[k] : '';
+      const ctl =
+        k === 'bio'
+          ? `<textarea id="${id}" rows="3" maxlength="${TEAM_MAX[k]}" data-change="pc-set" ${attrs(b, `team.${i}.${k}`)}>${esc(v)}</textarea>`
+          : `<input id="${id}" type="text" maxlength="${TEAM_MAX[k]}" value="${esc(v)}" data-change="pc-set" ${attrs(b, `team.${i}.${k}`)}>`;
+      return `<div class="cs-field ps-field"><label for="${id}">${esc(label)}</label>${ctl}</div>`;
+    };
+    const rows = people
+      .map((p, i) => {
+        const who = SAY.personN(i + 1);
+        const pic = typeof p.photo === 'string' && p.photo ? thumb(p.photo) : '';
+        return `<li class="ps-person"><span class="ps-fact-h">${who}</span>
+          <div class="ps-person-pic">${pic || '<span class="ps-thumb ps-thumb-none" aria-hidden="true"></span>'}<div class="ps-row"><button class="cs-btn" type="button" data-action="pc-set" ${attrs(b, 'team.photo')} data-value="${i}" aria-label="${SAY.choose}, ${SAY.portrait}, ${who}">${icon('image')}${SAY.choose}</button>${pic ? `<button class="cs-btn" type="button" data-action="pc-set" ${attrs(b, 'team.photo-remove')} data-value="${i}" aria-label="${SAY.remove}, ${SAY.portrait}, ${who}">${SAY.remove}</button>` : ''}</div></div>
+          ${tf(i, 'name', SAY.name, p)}${tf(i, 'title', SAY.title, p)}${tf(i, 'bio', SAY.bio, p)}
+          <div class="ps-row"><button class="cs-btn" type="button" data-action="tm-del" ${attrs(b, 'team.remove')} data-value="${i}" aria-label="${SAY.remove}, ${who}">${SAY.remove}</button></div></li>`;
+      })
+      .join('');
+    return `<fieldset class="ps-group ps-team"><legend>${SAY.people}</legend><p class="cs-hint">${esc(SAY.peopleHint(max))}</p>${rows ? `<ul class="ps-people">${rows}</ul>` : ''}
+      <button class="cs-btn" type="button" data-action="tm-add" ${attrs(b, 'team.add')} data-value=""${people.length >= max ? ' disabled' : ''}>${icon('plus')}${SAY.addPerson}</button></fieldset>`;
+  }
+
   function render(block, ctx) {
     const b = isObj(block) ? block : null;
     if (!b || b.type === 'fixed' || !PS() || !PS().BLOCKS[b.type]) return '';
@@ -265,6 +308,7 @@
       seg(b, 'variant', SAY.layout, VARIANT[b.type] || {}, spec.variants, b.variant),
       spec.pictures > 0 ? picturesHTML(b, spec) : '',
       contentHTML(b, spec),
+      b.type === 'team' ? teamHTML(b) : '',
       backgroundHTML(b),
       seg(b, 'spacing', SAY.spacing, SPACING, PS().SETTINGS.spacing, b.spacing || 'standard'),
       seg(b, 'width', SAY.width, WIDTH, PS().SETTINGS.width, b.width || 'page'),
@@ -416,6 +460,7 @@
     const ws = w && w.CVPortal.state.ws;
     if (!ws || !ws.tenant) return;
     ws.tenant.pictures = clone(library());
+    ws.tenant.team = clone(peopleNow());
     if (redraw && w.CVPortal.app && w.CVPortal.app.render) {
       try {
         w.CVPortal.app.render();
@@ -435,13 +480,65 @@
     }
     refocus(field);
   }
+  /** The people written to the draft (path 'team'); the canvas takes them and the People fieldset is drawn again. */
+  function writeTeam(people, id, focus) {
+    const D = NS.studio && NS.studio.draft;
+    if (!D || !D.set) return;
+    D.set('team', people);
+    syncCanvas(true);
+    const st = NS.pageCreator.state ? NS.pageCreator.state() : null;
+    const b = st && st.doc.blocks.find((x) => x.id === id);
+    const box = document.querySelector('#view .pc-set .ps-team');
+    if (!b || !box || !focus) return;
+    box.outerHTML = teamHTML(b);
+    const again = document.querySelector(`#view .pc-set .ps-team ${focus}`);
+    const el = again && !again.disabled ? again : document.querySelector('#view .pc-set .ps-team [data-action="tm-add"]');
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
+  const teamText = (v, max) => String(v == null ? '' : v).replace(/\r\n|\r/g, '\n').slice(0, max);
+  function nextTeamId(people) {
+    let n = people.length + 1;
+    while (people.some((p) => p.id === 'tm-' + n)) n++;
+    return 'tm-' + n;
+  }
+  async function teamAction(id, field, value) {
+    const people = peopleNow();
+    const i = Number(value);
+    const ok = Number.isInteger(i) && i >= 0 && i < people.length;
+    if (field === 'team.add') {
+      if (people.length >= teamMax()) return;
+      people.push({ id: nextTeamId(people), name: '', title: '', photo: '', bio: '' });
+      return writeTeam(people, id, `[data-field="team.${people.length - 1}.name"]`);
+    }
+    if (!ok) return;
+    if (field === 'team.remove') {
+      people.splice(i, 1);
+      return writeTeam(people, id, people.length ? `[data-field="team.remove"][data-value="${Math.min(i, people.length - 1)}"]` : '[data-action="tm-add"]');
+    }
+    if (field === 'team.photo-remove') {
+      people[i].photo = '';
+      return writeTeam(people, id, `[data-field="team.photo"][data-value="${i}"]`);
+    }
+    if (field === 'team.photo') {
+      if (!NS.studio || !NS.studio.choosePicture) return;
+      const pic = await NS.studio.choosePicture({ slot: 'team' });
+      if (!pic) return;
+      const now = peopleNow();
+      if (!now[i]) return;
+      now[i].photo = pic;
+      return writeTeam(now, id, `[data-field="team.photo"][data-value="${i}"]`);
+    }
+  }
   NS.actions = NS.actions || {};
   NS.changes = NS.changes || {};
+  NS.actions['tm-add'] = (el) => teamAction(el.getAttribute('data-block'), 'team.add', '');
+  NS.actions['tm-del'] = (el) => teamAction(el.getAttribute('data-block'), 'team.remove', el.getAttribute('data-value'));
   NS.actions['pc-set'] = (el) => {
     const id = el.getAttribute('data-block');
     const field = el.getAttribute('data-field');
     const value = el.getAttribute('data-value');
     if (!id || !field) return;
+    if (/^team\.(photo|photo-remove)$/.test(field)) return teamAction(id, field, value);
     if (field === 'pictures.add' || field === 'background.picture') return choose(id, field);
     if (field === 'background.kind' && value === 'picture') return choose(id, 'background.picture');
     if (field === 'focal') {
@@ -459,6 +556,14 @@
     const id = el.getAttribute('data-block');
     const field = el.getAttribute('data-field');
     if (!id || !field) return;
+    const tm = /^team\.(\d+)\.(name|title|bio)$/.exec(field);
+    if (tm) {
+      const people = peopleNow();
+      const p = people[Number(tm[1])];
+      if (!p) return;
+      p[tm[2]] = teamText(el.value, TEAM_MAX[tm[2]]);
+      return writeTeam(people, id, '');
+    }
     const value = el.type === 'checkbox' ? el.checked : el.value;
     const ok = update(id, field, value);
     if (!ok && el.type !== 'checkbox') {
