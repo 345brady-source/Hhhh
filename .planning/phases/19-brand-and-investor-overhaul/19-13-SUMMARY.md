@@ -19,6 +19,17 @@ branch: wip/19-13
   uses `calc(2 * var(--space-12))` for its own 96px spacer for the same reason.
 - **Owner check pending.** Nothing here is ready until the owner has looked at it on his iPhone (19-25).
 
+## Re-run after merging origin/wip/19-integ (85fb160, contains 4f9f864c: 19-12 merged)
+
+Merge commit 39e3a30 (clean, no conflict). Task 2's verify re-run on the merged tree, exit 0:
+```
+BLOCKS19: PASS (parts run: 7)          (0 FAIL lines)
+MANAGED SAME 19: PASS (parts run: 4)
+SLOPLINT19: PASS (files: 1)            (ran with Hallmark sloplint installed here; deviation 4)
+SHOTS19: PASS (screens: 1)
+# pass 9 / # fail 0                    (help-guide.test.mjs)
+```
+
 ## Verify lines (verbatim)
 
 RED (`$O/red-1.txt`, start tree 980631aa, before blocks.js had a body):
