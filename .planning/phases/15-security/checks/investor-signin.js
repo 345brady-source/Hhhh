@@ -330,7 +330,7 @@ async function twoStep({ check, S }) {
     const p1 = srv.server.store.get('people', me.id);
     check('the server has two-step on for the investor', !!(p1 && p1.twoStep && p1.twoStep.key));
     const had = (await B.context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
-    await page.click('.pt-signout');
+    await page.click(':is(.pt-signout, .ip-out, .pt-nav-out):visible'); // 19-09's frame draws Sign out as .ip-out (top bar) or .pt-nav-out (phone strip)
     const back = await until(page, () => location.hash === '#sign-in' && !!document.querySelector('#si-pass') && !window.CVPortal.state.ws && !document.querySelector('form[data-form="sign-in"] button[type=submit][disabled]'), null, 15000);
     check('Sign out leads to the firm’s sign-in page with nothing of the portal left in memory', back);
     const gone = await srv.call('GET', '/v1/auth/me', { cookie: had });
@@ -552,7 +552,7 @@ async function preview({ check, S }) {
     const key = await turnOn(fr, check, 'preview', '#view [data-action=ts-on]');
     await accountOpen(fr);
     check('the row then says On with Turn off', !!key && (await until(fr, () => /Two-step sign-in On Turn off/.test(document.getElementById('view').innerText.replace(/\s+/g, ' ')), null, 8000)), await signinRows(fr));
-    await fr.click('.pt-signout');
+    await fr.click(':is(.pt-signout, .ip-out, .pt-nav-out):visible'); // 19-09's frame draws Sign out as .ip-out (top bar) or .pt-nav-out (phone strip)
     await until(fr, () => !!document.querySelector('#si-pass'), null, 10000);
     await typeSignIn(fr, pending.email, pw);
     const codeAsk = await until(fr, () => !!document.querySelector('#si-code'), null, 10000);
