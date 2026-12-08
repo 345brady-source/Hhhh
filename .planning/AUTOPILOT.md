@@ -307,3 +307,4 @@ Nothing is running. Every piece of work is committed and pushed:
 - 11:45Z SLOPLINT19 vs L6 conflict (all builders): ruling (a). layouts19.js cssLint admits one :root palette of --<p>-l-*/--<p>-d-* literals (498b480e on wip/19-l6root, merged into w5), with negative cases tested. 19-41's and 19-33's palette CSS give sloplint 0 FAIL.
   - 19-34 honours corners: the check read the greeting, not a tile. The builder fixes the probe to the first surfaced section, with a negative case, on a separate commit.
 - 12:05Z SIGN-05 phone inset: bisected to 071a0d62 (19-19 flows19.css and onboarding.js). Sent to the floors2 builder, with the flow-header Ask icon fix.
+- 12:20Z 19-35 quarterly merged into w5 (257a6d14). Sloplint 0 FAIL, 1 WARN (F7 kept: journal signature). On w5: LAYOUTS19 own/photos/facts/honours/contrast PASS 5; screens (home, investments, documents, signin, esign, invite) PASS, so the floors fix holds for quarterly; SAME SCREENS investor PASS 2 vs PRE19.
