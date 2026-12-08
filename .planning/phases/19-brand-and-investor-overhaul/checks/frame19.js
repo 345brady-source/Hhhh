@@ -51,6 +51,15 @@
 //                --radius-panel and the buttons' radius; each self-serve type pair sets the computed font-family of
 //                headings and body (a row's meta line, else a table cell, else a paragraph) to its pair, every font served from the page's own origin; appearance light / dark
 //                switches the page ground; the hooks in every header variant x phone navigation at 1280 and 390
+// Carried from INVESTOR FRAME (18-09) when it moved to index.html (19-09; each old -> new in 19-09-SUMMARY.md): every
+// screen: the footer holds no help-open control; Ask me anything is a button (type button, an aria-hidden svg, the words
+// Ask me anything), legible on its ground (>= 4.5:1), shows its words and is over 100px wide on desktop headers (a 44x44
+// icon button with a 1px border, its words visually hidden, no aria-label, on phones and in the top bar), in A in the
+// display face, italic; rail and band at 1280: the keyboard (Tab through the header in its order on screen, the 2px ring
+// in the header's focus colour offset 2px at once, Enter / Space open Help, Escape returns focus); rail and band at 1024:
+// nothing in the header overlaps; phone-tabs also at 768; Menu open keeps one .help-entry; part footer also walks the
+// invitation pages (a new invitation, its message page, join raising and not raising, sign-in, the bank update and
+// activation branches, the co-investor message page) at 1280 and 390.
 //   NODE_PATH=$(npm root -g) node frame19.js [--only rail,band,top,centered,phone-tabs,phone-strip,phone-menu,footer,nav,dark,theme]
 // Screenshots: P6_OUT/frame19.
 // The last line is "FRAME19: PASS (parts run: N)" or "FRAME19: FAIL (parts run: N) - <failed parts>".
@@ -100,7 +109,7 @@ async function sample(fr) {
   await fr.waitForFunction(() => window.CVPortal.state.role === 'investor');
   await fr.waitForTimeout(300);
 }
-const VP = { 1280: null, 1440: { width: 1440, height: 900 }, 390: null, 375: { width: 375, height: 667 } };
+const VP = { 1280: null, 1440: { width: 1440, height: 900 }, 1024: { width: 1024, height: 800 }, 768: { width: 768, height: 1024 }, 390: null, 375: { width: 375, height: 667 } };
 /**
  * The sample investor at width w (1280, 1440, 390, 375) on route (default overview), with o.direction and o.tenant stored
  * before the page's scripts run; o.scheme 'dark' emulates a dark device. Resolves to { A, fr }.
@@ -153,7 +162,24 @@ const hooksOf = (fr) =>
       toggles: q('[data-action="nav-toggle"]').length,
       help: q('.help-entry').length,
       helpVisible: Array.from(q('.help-entry')).filter(vis).length,
-      helpOk: Array.from(q('.help-entry')).every((b) => b.getAttribute('data-action') === 'help-open' && b.getAttribute('aria-haspopup') === 'dialog' && /Ask me anything/.test(b.textContent))
+      helpOk: Array.from(q('.help-entry')).every((b) => b.tagName === 'BUTTON' && b.type === 'button' && b.getAttribute('data-action') === 'help-open' && b.getAttribute('aria-haspopup') === 'dialog' && b.textContent.trim() === 'Ask me anything' && !!b.querySelector(':scope > svg[aria-hidden="true"]')),
+      footHelp: q('footer.pt-foot [data-action="help-open"]').length,
+      ask: (() => {
+        const b = document.querySelector('.help-entry');
+        if (!b) return null;
+        const sp = b.querySelector(':scope > span');
+        const s = getComputedStyle(b);
+        const r = b.getBoundingClientRect();
+        const sr = sp ? sp.getBoundingClientRect() : null;
+        // the ground under the entry: its own background, else the nearest ancestor's
+        let g = b;
+        let bg = s.backgroundColor;
+        while (g && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) {
+          g = g.parentElement;
+          bg = g ? getComputedStyle(g).backgroundColor : 'rgb(255, 255, 255)';
+        }
+        return { w: r.width, h: r.height, border: s.borderTopWidth + ' ' + s.borderTopStyle, label: b.getAttribute('aria-label'), spanW: sr ? sr.width : 0, spanH: sr ? sr.height : 0, spanStyle: sp ? getComputedStyle(sp).fontStyle : '', spanFamily: sp ? getComputedStyle(sp).fontFamily : '', display: getComputedStyle(document.body).getPropertyValue('--font-display'), color: s.color, bg };
+      })()
     };
   });
 /**
@@ -165,6 +191,31 @@ async function common(check, A, fr, label, o) {
   check(`${label}: the frame root div.ip and main#main.ip-main (${h.ip}, ${h.main})`, h.ip === 1 && h.main === 1, h);
   check(`${label}: exactly one .help-entry, shown, opening Help (${h.help}, shown ${h.helpVisible})`, h.help === 1 && h.helpVisible === 1 && h.helpOk, h);
   check(`${label}: kept hooks: one #pt-nav nav.pt-nav labelled, .pt-nav-out Sign out, footer.pt-foot (${h.ptNav}, ${h.out}, ${h.foot})`, h.ptNav === 1 && h.ptNavClass && h.out === 1 && h.foot === 1, h);
+  check(`${label}: the footer holds no help-open control (${h.footHelp})`, h.footHelp === 0, h.footHelp);
+  if (h.ask) {
+    const k = h.ask;
+    const phone = (await ev(fr, () => innerWidth)) < 900;
+    const topBar = /(^| )hdr-top( |$)/.test(h.body);
+    const c = await colours(fr, [`computed:.help-entry|color`]);
+    const g = await ev(fr, (bg) => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = 1;
+      const x = cv.getContext('2d');
+      x.fillStyle = bg;
+      x.fillRect(0, 0, 1, 1);
+      const d = x.getImageData(0, 0, 1, 1).data;
+      return '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    }, k.bg);
+    const r = ratio(c['computed:.help-entry|color'], g);
+    check(`${label}: Ask me anything legible on its ground (${r}:1 >= 4.5)`, r >= 4.5, { colour: c, ground: g });
+    if (phone || topBar)
+      check(`${label}: Ask me anything a 44x44 icon button with a 1px border, its words visually hidden, its accessible name Ask me anything (${px(k.w)}x${px(k.h)}, ${k.border}, words ${px(k.spanW)}x${px(k.spanH)})`, Math.abs(k.w - 44) <= 0.5 && Math.abs(k.h - 44) <= 0.5 && k.border === '1px solid' && k.spanW <= 1 && k.spanH <= 1 && !k.label, k);
+    else check(`${label}: Ask me anything shows its words, more than 100px wide (${px(k.w)})`, k.w > 100 && k.spanW > 1 && k.border === '1px solid', k);
+    if (/(^| )look-a( |$)/.test(h.body) && !phone && !topBar) {
+      const first = (x) => String(x).split(',')[0].replace(/['"]/g, '').trim();
+      check(`${label}: A's Ask me anything in the display face, italic (${k.spanStyle} ${first(k.spanFamily)})`, k.spanStyle === 'italic' && first(k.spanFamily) === first(k.display), k);
+    }
+  }
   if (o.menu !== undefined) check(`${label}: .pt-menu ${o.menu ? 'present with nav-toggle' : 'absent, no nav-toggle'} (${h.menu}, toggles ${h.toggles})`, o.menu ? h.menu === 1 && h.menuToggle === 1 : h.menu === 0 && h.toggles === 0, h);
   if (o.classes) check(`${label}: body classes ${o.classes.join(' ')}`, o.classes.every((c) => h.body.split(/\s+/).indexOf(c) >= 0), h.body);
   const f = await Y.floors(fr, { current: o.current !== false });
@@ -247,9 +298,201 @@ const px = (v) => Math.round(v * 10) / 10;
 
 const ROUTES = ['overview', 'documents'];
 
+/**
+ * The keyboard on the open screen (carried from INVESTOR FRAME keys): from the lockup, Tab reaches the header's controls
+ * in their order on screen (rail: top to bottom; a row: left to right, then the tab row); Ask me anything shows a 2px
+ * solid ring in the header's focus colour, offset 2px, with no transition on the outline; Enter and Space each open the
+ * Help dialog, Escape closes it and focus returns to Ask me anything.
+ */
+async function keys(check, A, fr, label, rail) {
+  await fr.focus('.ip-logo');
+  const want = await ev(fr, () => Array.from(document.querySelectorAll('header.ip-head a[href], header.ip-head button')).filter((el) => el.getBoundingClientRect().width > 1 && getComputedStyle(el).visibility !== 'hidden').map((el) => (el.matches('.help-entry') ? 'Ask me anything' : el.textContent.trim())).slice(1));
+  const seen = [];
+  for (let i = 0; i < want.length; i++) {
+    await A.page.keyboard.press('Tab');
+    await fr.waitForTimeout(60);
+    seen.push(await ev(fr, () => {
+      const a = document.activeElement;
+      const r = a.getBoundingClientRect();
+      return { what: a.matches('.help-entry') ? 'Ask me anything' : a.textContent.trim(), l: r.left, t: r.top, inHead: !!a.closest('header.ip-head') };
+    }));
+  }
+  check(`${label}: from the lockup Tab goes through the header in its order (${seen.map((x) => x.what).join(', ')})`, JSON.stringify(seen.map((x) => x.what)) === JSON.stringify(want) && seen.every((x) => x.inHead), { want, seen: seen.map((x) => x.what) });
+  const onScreen = seen.every((x, i) => i === 0 || (rail ? x.t >= seen[i - 1].t - 0.5 : x.t > seen[i - 1].t + 0.5 || x.l > seen[i - 1].l));
+  check(`${label}: in the order they are seen (${rail ? 'top to bottom' : 'left to right, row by row'})`, onScreen, seen.map((x) => [px(x.l), px(x.t)]));
+  await fr.focus('.ip-logo');
+  for (let i = 0; i < 6; i++) {
+    if (await ev(fr, () => document.activeElement.matches('.help-entry'))) break;
+    await A.page.keyboard.press('Tab');
+  }
+  const ring = await ev(fr, () => {
+    const el = document.activeElement;
+    const s = getComputedStyle(el);
+    return { on: el.matches('.help-entry'), visible: el.matches(':focus-visible'), style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset, transition: s.transitionProperty, focus: getComputedStyle(el.closest('.ip')).getPropertyValue('--ip-h-focus').trim() };
+  });
+  const rc = await colours(fr, ['computed:.help-entry|outline-color', '--ip-h-focus']);
+  check(`${label}: Ask me anything shows a 2px solid ring in the header's focus colour, offset 2px, at once (${ring.width} ${ring.style} ${rc['computed:.help-entry|outline-color']} vs ${rc['--ip-h-focus']}, ${ring.offset}; transition ${ring.transition})`, ring.on && ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.offset === '2px' && !!rc['--ip-h-focus'] && rc['computed:.help-entry|outline-color'] === rc['--ip-h-focus'] && !/outline|\ball\b/.test(ring.transition), { ring, rc });
+  for (const key of ['Enter', 'Space']) {
+    await fr.focus('.help-entry');
+    await A.page.keyboard.press(key);
+    const opened = await fr.waitForSelector('#dlg[open].dlg-help', { timeout: 5000 }).then(() => true, () => false);
+    check(`${label}: ${key} on Ask me anything opens the Help dialog`, opened, opened);
+    await A.page.keyboard.press('Escape');
+    await fr.waitForTimeout(400);
+    const back = await ev(fr, () => ({ open: !!document.querySelector('#dlg[open]'), on: !!document.activeElement && document.activeElement.matches('.help-entry') }));
+    check(`${label}: opened by ${key}, Escape closes it and focus returns to Ask me anything`, !back.open && back.on, back);
+  }
+}
+/** At 1024 (carried from INVESTOR FRAME mid): the header's lockup, Ask me anything, investor block and tabs overlap nowhere. */
+async function mid(check, fr, label) {
+  const b = await boxes(fr);
+  const items = [['lockup', b.logo], ['Ask me anything', b.ask], ['investor', b.who]].concat(b.tabs.map((x) => [x.text, x.box])).filter((x) => x[1]);
+  const over = (a, c) => a.l < c.r - 0.5 && c.l < a.r - 0.5 && a.t < c.b - 0.5 && c.t < a.b - 0.5;
+  const hits = [];
+  items.forEach((x, i) => items.slice(i + 1).forEach((y) => over(x[1], y[1]) && hits.push(`${x[0]} / ${y[0]}`)));
+  check(`${label}: nothing in the header overlaps (${hits.length ? hits.join('; ') : 'none'}), every tab inside the window, the page as wide as the window`, !hits.length && b.tabs.every((x) => x.box && x.box.r <= b.vw + 0.5 && x.box.l >= 0) && (await ev(fr, () => document.documentElement.scrollWidth)) <= b.vw, { hits });
+}
+
+
+/* ---------- the invitation, sign-up, sign-in, activation and bank pages (carried from INVESTOR FRAME invitation) ---------- */
+// These pages draw their own header (.pt-head) and, where they draw one, the frame's footer: one .help-entry in the header
+// exactly when the footer is drawn, at the header's right, none in the footer. Kestrel Bay (lib10 sample), clock 2026-11-27.
+const ASK = 'Ask me anything';
+const near = (a, b, d) => Math.abs(a - b) <= (d === undefined ? 0.5 : d);
+async function invitationAt(S, w) {
+  const { A, fr } = await X.framedAt(S, w >= 900 ? 'desktop' : 'phone', { page: 'diy.html', freeze: '2026-11-27' });
+  await T.sample(fr, { role: 'admin' });
+  await go(fr, 'console');
+  return { A, fr };
+}
+async function invitationPages(check, S) {
+    const head = (fr) =>
+      fr.evaluate(() => {
+        const box = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+        };
+        const hd = document.querySelector('.pt-head');
+        const inn = hd && hd.querySelector('.pt-head-in');
+        const help = Array.from(document.querySelectorAll('.help-entry'));
+        const note = hd && hd.querySelector('.ob-note');
+        const foot = document.querySelector('.pt-foot');
+        const cs = inn ? getComputedStyle(inn) : null;
+        return {
+          head: !!hd,
+          lockup: !!(hd && hd.querySelector('.pt-logo .lockup')),
+          note: note ? { text: note.textContent, box: box(note) } : null,
+          count: help.length,
+          inHead: help.length === 1 && !!hd && hd.contains(help[0]),
+          help: help[0] ? { box: box(help[0]), text: help[0].textContent.trim(), action: help[0].getAttribute('data-action'), popup: help[0].getAttribute('aria-haspopup'), border: getComputedStyle(help[0]).borderTopWidth } : null,
+          edge: inn ? box(inn).r - parseFloat(cs.paddingRight) : null,
+          foot: !!foot,
+          footHelp: foot ? foot.querySelectorAll('[data-action="help-open"]').length : 0,
+          helpClasses: document.querySelectorAll('[class^="help-"], [class*=" help-"]').length,
+          sw: document.documentElement.scrollWidth,
+          w: innerWidth
+        };
+      });
+    const pageAt = async (fr, A, w, name, note) => {
+      await fr.evaluate(() => window.scrollTo(0, 0));
+      await fr.evaluate(() => document.fonts.ready);
+      await fr.waitForTimeout(300);
+      const p = await head(fr);
+      await shot(A, `inv-${name}-${w}`);
+      const where = w < 900 ? 'a 44x44 icon button' : 'the engraved field';
+      const ok = p.head && p.lockup && p.count === 1 && p.inHead && !!p.help && p.help.text === ASK && p.help.action === 'help-open' && p.help.popup === 'dialog' && p.edge !== null && near(p.help.box.r, p.edge, 2) && (note ? !!p.note && p.note.text === note && p.note.box.r <= p.help.box.l : true) && (w < 900 ? near(p.help.box.w, 44) && near(p.help.box.h, 44) && p.help.border === '1px' : p.help.box.w > 100) && p.foot && p.footHelp === 0 && p.sw === p.w;
+      check(`invitation pages ${w} ${name}: the header holds the lockup${note ? `, "${note}"` : ''} and one .help-entry at its right (${where}); the footer has no help-open control`, ok, p);
+      return p;
+    };
+    for (const w of [1280, 390]) {
+      const { A, fr } = await invitationAt(S, w);
+      try {
+        // a new invitation's first step
+        const off = await T.ws(fr, (ws) => {
+          const o = ws.offerings.find((x) => x.status === 'Raising') || ws.offerings[0];
+          o.status = 'Raising';
+          return o.id;
+        });
+        const inv = await L.createInvitation(fr, { name: w === 390 ? 'Ottoline Varga-Mbeki' : 'Leopold Asante-Ferreira', email: w === 390 ? 'ottoline.varga@example.com' : 'leopold.asante@example.com', type: 'individual', offeringId: off });
+        await go(fr, 'invite-' + inv.token);
+        await fr.waitForSelector('.ivf-form', { timeout: 20000 });
+        await pageAt(fr, A, w, 'invite', 'Account setup');
+        // the invitation's message page (a link that is not on file): it draws the footer, so it has the entry
+        await go(fr, 'invite-p18NoSuchInvitationToken');
+        await pageAt(fr, A, w, 'invite-message', '');
+        // join-<id> for an open offering, then for one that is not raising (no footer today: no entry, W5)
+        await go(fr, 'join-' + off);
+        await fr.waitForSelector('form[data-form="join"]', { timeout: 15000 });
+        await pageAt(fr, A, w, 'join', 'Investor sign-up');
+        await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Closed'), off);
+        await go(fr, 'join-' + off);
+        const closed = await head(fr);
+        check(`invitation pages join not raising: ${closed.count} help entries (${w}; no footer: ${!closed.foot})`, closed.count === 0 && !closed.foot && closed.head, closed);
+        await T.ws(fr, (ws, id) => (ws.offerings.find((x) => x.id === id).status = 'Raising'), off);
+        // the sign-in page (it draws the footer)
+        await go(fr, 'console');
+        await T.sample(fr, { role: 'investor' });
+        await go(fr, 'sign-in');
+        await pageAt(fr, A, w, 'sign-in', '');
+        // the bank update page and the onboarding view's other branches: an entry exactly when the footer is drawn
+        await go(fr, 'account');
+        await fr.locator('[data-action="update-bank"]').first().click();
+        await fr.waitForTimeout(700);
+        const branch = async (label, fn) => {
+          await fr.evaluate(fn);
+          await fr.waitForTimeout(400);
+          await fr.evaluate(() => window.scrollTo(0, 0));
+          const p = await head(fr);
+          check(`invitation pages ${w} ${label}: ${p.count} help entr${p.count === 1 ? 'y' : 'ies'}, footer ${p.foot ? 'drawn' : 'not drawn'} (one entry exactly when the footer is drawn)`, p.head && p.count === (p.foot ? 1 : 0) && p.footHelp === 0 && (!p.count || p.inHead), p);
+          return p;
+        };
+        // its step page draws no footer (no Help today): no entry (W5); its done page draws the footer: the entry
+        const b1 = await branch('bank update, its step', () => window.CVPortal.app.render());
+        await shot(A, `inv-bank-${w}`);
+        const b2 = await branch('bank update, done', () => {
+          window.CVPortal.state.ui.ob.done = true;
+          window.CVPortal.app.render();
+        });
+        await pageAt(fr, A, w, 'bank-done', 'Update bank account');
+        const b3 = await branch('activation (Account activation), its step', () => {
+          Object.assign(window.CVPortal.state.ui.ob, { mode: 'full', done: false, step: 0 });
+          window.CVPortal.app.render();
+        });
+        await shot(A, `inv-activation-${w}`);
+        const b4 = await branch('activation (Account activation), done', () => {
+          window.CVPortal.state.ui.ob.done = true;
+          window.CVPortal.app.render();
+        });
+        await pageAt(fr, A, w, 'activation-done', 'Account activation');
+        const b5 = await branch('activation with no account to activate', () => {
+          window.CVPortal.state.ui.ob = null;
+          window.CVPortal.app.render();
+        });
+        check(`invitation pages ${w}: the branches drawn: the done pages with the footer, the step pages and the page with no account without it`, !b1.foot && b2.foot && !b3.foot && b4.foot && !b5.foot && !!b1.note && b1.note.text === 'Update bank account' && !!b3.note && b3.note.text === 'Account activation', { b1: b1.foot, b2: b2.foot, b3: b3.foot, b4: b4.foot, b5: b5.foot });
+        // the co-investor link's message page (a link that is not on file): it draws the footer
+        await go(fr, 'co-p18NoSuchCoInvestorToken', 1200);
+        await pageAt(fr, A, w, 'co-message', '');
+        check(`invitation pages ${w}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+      } finally {
+        await A.context.close();
+      }
+    }
+}
+
 /* ---------- parts ---------- */
 const parts = {
   async rail({ check, S }) {
+    {
+      const { A, fr } = await openAt(S, 1024, { direction: 'a' });
+      try {
+        await common(check, A, fr, 'A rail overview 1024', { classes: ['look-a', 'hdr-rail'] });
+        await mid(check, fr, 'A rail overview 1024');
+        await shot(A, 'a-rail-overview-1024');
+      } finally {
+        await A.context.close();
+      }
+    }
     for (const w of [1280, 1440]) {
       for (const route of ROUTES) {
         const { A, fr } = await openAt(S, w, { direction: 'a', route });
@@ -265,6 +508,7 @@ const parts = {
           check(`${label}: the current tab (#${route}) carries aria-current="page", no other`, cur.length === 1 && cur[0].href === '#' + route, b.tabs.map((x) => `${x.text}:${x.cur}`));
           check(`${label}: the content is right of the rail (main left ${b.main && px(b.main.l)}, rail right ${b.head && px(b.head.r)})`, !!b.main && !!b.head && b.main.l >= b.head.r - 0.5, { main: b.main });
           await shot(A, `a-rail-${route}-${w}`);
+          if (w === 1280 && route === 'overview') await keys(check, A, fr, label, true);
         } finally {
           await A.context.close();
         }
@@ -272,6 +516,16 @@ const parts = {
     }
   },
   async band({ check, S }) {
+    {
+      const { A, fr } = await openAt(S, 1024, { direction: 'b' });
+      try {
+        await common(check, A, fr, 'B band overview 1024', { classes: ['look-b', 'hdr-band'] });
+        await mid(check, fr, 'B band overview 1024');
+        await shot(A, 'b-band-overview-1024');
+      } finally {
+        await A.context.close();
+      }
+    }
     for (const w of [1280, 1440]) {
       for (const route of ROUTES) {
         const { A, fr } = await openAt(S, w, { direction: 'b', route });
@@ -300,6 +554,10 @@ const parts = {
           const s = await boxes(fr);
           check(`${label}: scrolled to the end, the tab row stays at the top (top ${s.tabsRow && px(s.tabsRow.t)}) and the band row has scrolled away`, !!s.tabsRow && Math.abs(s.tabsRow.t) <= 1 && (!s.bar || s.bar.b <= 1), { tabs: s.tabsRow, bar: s.bar });
           if (route === 'overview') await shot(A, `b-band-scrolled-${w}`);
+          if (w === 1280 && route === 'overview') {
+            await ev(fr, () => window.scrollTo(0, 0));
+            await keys(check, A, fr, label, false);
+          }
         } finally {
           await A.context.close();
         }
@@ -342,7 +600,7 @@ const parts = {
     }
   },
   async 'phone-tabs'({ check, S }) {
-    for (const w of [390, 375]) {
+    for (const w of [390, 375, 768]) {
       const { A, fr } = await openAt(S, w, { direction: 'a' });
       try {
         const label = `A phone tabs ${w}`;
@@ -373,6 +631,8 @@ const parts = {
         check(`${label}: Menu opens every tab and Sign out (${names.join(', ')}; Sign out ${m.out ? 'shown' : 'hidden'}; aria-expanded ${exp})`, !!m.nav && names.length === m.tabs.length && names.length >= 6 && !!m.out && exp === 'true', names);
         const f = await Y.floors(fr, { current: true, focus: false, motion: false });
         check(`${label}, Menu open: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+        const mh = await hooksOf(fr);
+        check(`${label}, Menu open: still one .help-entry, the page as wide as the window`, mh.help === 1 && (await ev(fr, () => document.documentElement.scrollWidth)) <= w, mh.help);
         await shot(A, `a-phone-tabs-menu-${w}`);
       } finally {
         await A.context.close();
@@ -431,6 +691,8 @@ const parts = {
         check(`${label}: Menu opens every tab and Sign out (${names.join(', ')}; aria-expanded ${exp})`, !!m.nav && names.length === m.tabs.length && names.length >= 6 && !!m.out && exp === 'true', names);
         const f = await Y.floors(fr, { current: true, focus: false, motion: false });
         check(`${label}, Menu open: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+        const mh = await hooksOf(fr);
+        check(`${label}, Menu open: still one .help-entry, the page as wide as the window`, mh.help === 1 && (await ev(fr, () => document.documentElement.scrollWidth)) <= 390, mh.help);
         await shot(A, `${direction}-phone-menu-open-390`);
       } finally {
         await A.context.close();
@@ -438,6 +700,7 @@ const parts = {
     }
   },
   async footer({ check, S }) {
+    await invitationPages(check, S);
     const links = [
       { label: 'Investor letters', url: 'https://ashwell.example/letters' },
       { label: 'Old site', url: 'http://ashwell.example/old' },
