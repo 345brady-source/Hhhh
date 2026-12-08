@@ -309,3 +309,12 @@ Nothing is running. Every piece of work is committed and pushed:
 - 12:05Z SIGN-05 phone inset: bisected to 071a0d62 (19-19 flows19.css and onboarding.js). Sent to the floors2 builder, with the flow-header Ask icon fix.
 - 12:20Z 19-35 quarterly merged into w5 (257a6d14). Sloplint 0 FAIL, 1 WARN (F7 kept: journal signature). On w5: LAYOUTS19 own/photos/facts/honours/contrast PASS 5; screens (home, investments, documents, signin, esign, invite) PASS, so the floors fix holds for quarterly; SAME SCREENS investor PASS 2 vs PRE19.
 - 12:35Z 19-41 timeline merged into w5 (5ae8e52f). Sloplint 0 FAIL, 1 WARN (F7 kept: strips plates). On w5: LAYOUTS19 own/photos/facts/honours/contrast PASS 5 for timeline and quarterly; SAME SCREENS investor PASS 2. Builder measured all 44 floors lines gone with 19-floors. 19-38 sent back: overflow clip, F3.
+- 13:00Z The w4 gate was stopped at the 2h background limit after 6/12 checks (ASSETS19, BLOCKS19, FONTS19 ok; BRAND19, FLOWS19, FRAME19 FAIL, all on the 19-31 re-base list). The full gate exceeds one background run, so on the final tree its checks run one by one.
+- 19-33 cinematic, 19-38 atrium and wip/19-floors2 merged into w5; verification running.
+  - 19-floors2 fixed: the Ask icon on phone flow headers (1.67:1 -> 8.08:1), and SIGN-05 (signing-step 75/75).
+  - ESIGN LOOK for phase 19 is judged against PRE19 (PASS).
+- 19-32 office: sloplint FAIL 34 plus WARNs. The Tailwind swatches come from the owner-approved mockup h and are kept.
+  - Phone two-line ledgers are a plan requirement: ordered built.
+  - FLOWS LOOK panel radius and toast colour: check faults. The builder fixes them in look-flows.js with negative cases.
+- 19-34 bento: lint fixes ordered. The corners check change 1932141e is accepted.
+- 19-40: told to commit its :root palette. The orchestrator applies the investor19.css :not(.lay-nightdesk) at merge.
