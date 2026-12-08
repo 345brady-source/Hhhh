@@ -62,7 +62,9 @@ const TABLE = [
   // plan 18-02 (18-UI-SPEC "Fonts", D-14): the three default families, every subset the packages have (no greek-ext in any)
   { stem: 'brygada-1918', family: 'Brygada 1918', weights: [400, 500, 700], declared: '400 700', styles: ['normal', 'italic'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource-variable/brygada-1918@5.3.0', integrity: 'sha512-BbsFcgXc6HkA8JJs0YMdHe9JxF2aUjOQuSSJIpuz+yv749Kv5KxPkP3L7X6sJZQsFvYZ8WW+m5d12xhqu46SiA==' },
   { stem: 'ysabeau-office', family: 'Ysabeau Office', weights: [400, 600], declared: '1 1000', styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource-variable/ysabeau-office@5.3.0', integrity: 'sha512-bsfzFCRVg7IP77t5rDLsHYaiCJW7HEn3JgAsh0FEnewsoOXo51+ZMJHxZ8+WVM3M1H3jwtalm1IPNfD7QjCFvg==' },
-  { stem: 'ysabeau-sc', family: 'Ysabeau SC', weights: [500], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource/ysabeau-sc@5.3.0', integrity: 'sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==' }
+  { stem: 'ysabeau-sc', family: 'Ysabeau SC', weights: [500], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource/ysabeau-sc@5.3.0', integrity: 'sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==' },
+  // plan 19-03 (19-UI-SPEC §3, §20): Bona Nova 400 and 400 italic, every subset of the package
+  { stem: 'bona-nova', family: 'Bona Nova', weights: [400], styles: ['normal', 'italic'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek', 'hebrew'], pkg: '@fontsource/bona-nova@5.3.1', integrity: 'sha512-S49NXHbESYg4SCNJUm7OOhcVtG6R3V7Y9MbV1NYX8SdcYM4WjE5C63fWlVJp6vuVBsfpbN4gRTcj1CUtkSzujA==' }
 ];
 // The families every page links by default (plan 18-02): their stylesheets, and the styles and weights that must load.
 const DEFAULTS = [
@@ -80,8 +82,11 @@ const CHOICES = {
   serif: { css: ['source-serif-4', 'source-sans-3'], display: 'Source Serif 4', body: 'Source Sans 3' },
   plex: { css: ['ibm-plex-sans'], display: 'IBM Plex Sans', body: 'IBM Plex Sans' },
   franklin: { css: ['public-sans'], display: 'Public Sans', body: 'Public Sans' },
-  manrope: { css: ['manrope'], display: 'Manrope', body: 'Manrope' }
+  manrope: { css: ['manrope'], display: 'Manrope', body: 'Manrope' },
+  bonanova: { css: ['bona-nova', 'hanken-grotesk'], display: 'Bona Nova', body: 'Hanken Grotesk', selfServe: true } // plan 19-03 (OQ-5): self-serve pages only
 };
+// The Typeface choices a page offers: the managed edition (index.html) keeps the seven; the self-serve pages add Bona Nova.
+const choicesOf = (page) => Object.keys(CHOICES).filter((k) => !CHOICES[k].selfServe || page !== 'index.html');
 // The handwriting styles of signature.js and the face each is drawn in (esign.css --es-hand-<id>, first family).
 const HANDS = { formal: 'Pinyon Script', flowing: 'Mrs Saint Delafield', casual: 'Caveat', quick: 'Nothing You Could Do', neat: 'Bad Script', bold: 'Mr Dafoe' };
 const WEIGHT_OF_HAND = { casual: 500 };
@@ -526,7 +531,7 @@ function pagePart(page, size) {
       await T.sample(fr, { role: page === 'index.html' ? 'staff' : 'admin' });
       await defaultFaces(check, fr);
       const keys = await fr.evaluate(() => Object.keys(window.CVPortal.brand.FONTS));
-      check(`the Typeface choices are the table's`, JSON.stringify(keys) === JSON.stringify(Object.keys(CHOICES)), keys);
+      check(`the Typeface choices are the table's for ${page}`, JSON.stringify(keys) === JSON.stringify(choicesOf(page)), keys);
       const choose = async (k) => {
         if (page === 'index.html') {
           await fr.evaluate((k) => {
