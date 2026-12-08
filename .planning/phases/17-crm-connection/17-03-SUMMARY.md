@@ -56,7 +56,10 @@ ready: the owner's checks are in 17-07.
    top-level `rules` key (`code: 'section'`). So the sponsor's "Require verified accreditation: for every offering / never"
    choice is ignored by the CRM stage: a signed agreement in a Rule 506(b) offering always reads 'accredited' even when
    the firm requires verification for every offering, and a 506(c) one reads 'signed' even when the firm chose "never".
-   One-line fix in crm-map.js (read `ws.integrations.rules`); it needs the owner's or orchestrator's go-ahead.
+   **Fixed after the orchestrator's go-ahead** (RED f9426612: `CRM MAP: FAIL (cases run: 5) - stages`, the two new
+   checks in `stages` set the rule at ws.integrations.rules; fix bb8e6116: crm-map.js reads ws.integrations.rules;
+   then `CRM MAP: PASS (cases run: 5)`, server `# tests 748` / `# pass 748` / `# fail 0`, `GATE_EXIT=0 (phase 17
+   checks only)`).
 3. **Test mistakes of mine, fixed before the RED commits** (none hid a product fault): a test saved a workspace under
    the server's refused top-level `rules` key (see 2); a second save sent an unchanged workspace (the server stores no
    new version for it, so no touch); a DELETE without a JSON body (refused 403 by the server's request checks, as 17-01's
