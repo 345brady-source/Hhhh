@@ -353,7 +353,8 @@ body.edition-diy.lay:not(.mode-console) {
   --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.edition-diy.lay:not(.mode-console) {
+  /* orchestrator (19-40): Night Desk's own scheme is dark; its token blocks set its dark ground, so this default skips it */
+  :root:not([data-theme="light"]) body.edition-diy.lay:not(.mode-console):not(.lay-nightdesk) {
     --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
     --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
     --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
@@ -361,7 +362,7 @@ body.edition-diy.lay:not(.mode-console) {
     --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   }
 }
-:root[data-theme="dark"] body.edition-diy.lay:not(.mode-console) {
+:root[data-theme="dark"] body.edition-diy.lay:not(.mode-console):not(.lay-nightdesk) {
   --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
   --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
   --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
