@@ -48,12 +48,12 @@ body.edition-diy .st-see { display: inline-flex; align-items: center; justify-se
 
 /* new segmented groups (aria-pressed) */
 body.edition-diy .st-field { gap: var(--space-xs); }
-body.edition-diy .st-seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 1px solid var(--color-edge); border-radius: var(--radius-inner); overflow: hidden; }
+body.edition-diy .st-seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border: 1px solid var(--color-edge); border-radius: var(--radius-inner); overflow: clip; }
 body.edition-diy .st-seg button { min-height: 44px; padding: 0 var(--space-md); border: 0; background: var(--cv-panel); color: var(--cv-ink-2); font: 500 var(--text-sm) var(--cv-font); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 body.edition-diy .st-seg button + button { border-left: 1px solid var(--color-edge); }
 body.edition-diy .st-seg button:hover { background: var(--cv-panel-2); }
 body.edition-diy .st-seg button:active { background: var(--cv-panel-3); }
-body.edition-diy .st-seg button[aria-pressed="true"] { background: var(--color-night); color: var(--color-night-ink, var(--cv-panel)); font-weight: 600; }
+body.edition-diy .st-seg button[aria-pressed="true"] { background: var(--color-night); color: var(--color-on-night); font-weight: 600; }
 body.edition-diy .st-seg button:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: -2px; }
 /* today's radios in the studio: 44px targets */
 body.edition-diy .st-body .cs-seg span { min-height: 44px; }
