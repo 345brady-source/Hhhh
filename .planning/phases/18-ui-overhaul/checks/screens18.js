@@ -321,6 +321,10 @@ function navLegacySelftest19(check) {
   });
 }
 function studioWhyNot(b, j) {
+  // 19-11: P19-STUDIO compares the whole joined page, so 19-02's P19-FONT (the Typeface radios' one added pair and the
+  // stored-pair switch) is applied to the base first, by its own when() and apply(), unchanged
+  const font = RULES.find((r) => r.id === 'P19-FONT');
+  if (font && b.meta && j.meta && font.when(b, { plan: j })) b = font.apply(b, { plan: j });
   const mapped = navLegacy19(b, j);
   if (mapped.why) return mapped.why;
   b = mapped.b;
