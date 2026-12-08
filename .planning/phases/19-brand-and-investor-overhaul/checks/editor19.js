@@ -6,7 +6,7 @@
 // in a same-origin iframe in 19-15's preview mode (?preview19=1&editor=1); it is read under body.lay-<key> and must carry
 // no look-* or hdr-* class (19-26 amendment 4).
 // Parts:
-//   layout-desktop  1280: the top bar 64px on the night colour with Brand Studio, Page (every buildable page, each offering,
+//   layout-desktop  1280: the toolbar's icons 4.5:1 on its ground in light, data-theme=dark and device dark; the top bar 64px on the night colour with Brand Studio, Page (every buildable page, each offering,
 //                   Add a page), Desktop / Phone, Undo, Redo, Preview as an investor, Save draft, Publish (the one primary);
 //                   the left column 272px with Add a block, its hint, the five groups in order with their 13 blocks,
 //                   Required on this page with a lock on each of Home's seven areas and its hint; the right column 336px
@@ -168,6 +168,27 @@ const parts = {
       check('the right column shows the selected block and "Block 1 of {n}"', !!s.selected && s.ids[0] === s.selected && m.setText.indexOf(nm) >= 0 && m.setText.indexOf(`Block 1 of ${s.ids.length}`) >= 0 && copy.has(`Block 1 of ${s.ids.length}`, 'blockOf'), { selected: s.selected, setText: m.setText.slice(0, 120) });
       check('the canvas is 1280 wide, scaled to fit', !!m.frame && m.frame.cw === 1280 && m.frame.w < 1280 && /matrix/.test(m.frame.tf), m.frame);
       check('one main', m.main === 1, m.main);
+      // the floating toolbar's glyphs on its ground, light and dark (19-17 round 2, orchestrator: SLOPLINT19 WARN 40 at
+      // 2.05:1 in dark). Measured: each toolbar button's computed color (its icon strokes are currentColor) against the
+      // toolbar's computed background, 4.5:1 or more (held to the text ratio, stricter than 3:1 for icons).
+      for (const mode of ['light', 'data-theme=dark', 'device dark']) {
+        await fr.page().emulateMedia({ colorScheme: mode === 'device dark' ? 'dark' : 'light' });
+        await fr.evaluate((mode) => {
+          const r = document.documentElement;
+          if (mode === 'data-theme=dark') r.setAttribute('data-theme', 'dark');
+          else r.removeAttribute('data-theme');
+        }, mode);
+        await fr.waitForTimeout(150);
+        const tb = await fr.evaluate(() => {
+          const bar = document.querySelector('#view .pc-bar');
+          if (!bar) return null;
+          return { bg: getComputedStyle(bar).backgroundColor, ink: Array.from(bar.querySelectorAll('button:not(:disabled)')).map((b) => getComputedStyle(b).color) };
+        });
+        const ratios = tb ? tb.ink.map((c) => Math.round(X.contrast(c, tb.bg) * 100) / 100) : [];
+        check(`${mode}: the toolbar's icons on its ground are 4.5:1 or more (${ratios.join(', ')})`, !!tb && ratios.length > 0 && ratios.every((r) => r >= 4.5), tb);
+      }
+      await fr.page().emulateMedia({ colorScheme: 'light' });
+      await fr.evaluate(() => document.documentElement.removeAttribute('data-theme'));
       await canvasBody(check, fr, 'desktop');
       await common(check, A, fr, 'layout-desktop');
       // BR-28: Staff (roles.js key 'team') cannot open the route
