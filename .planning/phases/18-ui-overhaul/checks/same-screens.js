@@ -146,7 +146,22 @@ async function readP19(W) {
         leaves(o.summary, 0);
       });
     }
-    const out = { parts, phoneNav: (t.theme && t.theme.phoneNav) || '', stripEnd: last ? sq(last.textContent) : '', custom: ((t.pages && t.pages.custom) || []).map((c) => ({ slug: c.slug, name: c.name })), strings };
+    // the phone navigation and direction as the page draws them: NS.brand.lookOf (19-03) resolves the unset theme values
+    // from the direction (B's tab strip is its default, not stored); before lookOf, the stored value
+    const look = NS.brand && typeof NS.brand.lookOf === 'function' ? NS.brand.lookOf(t) : null;
+    const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
+    const out = {
+      parts,
+      phoneNav: look ? look.phoneNav : th.phoneNav || '',
+      direction: look ? look.direction : th.direction || '',
+      stripEnd: last ? sq(last.textContent) : '',
+      // the links of the nav holding the investor's tabs, in order, shown or not (the menu's items; on B's phone, the strip)
+      navLinks: tabs ? Array.from(tabs.querySelectorAll('a[href]')).map((a) => ({ href: a.getAttribute('href'), name: sq(a.textContent), current: a.getAttribute('aria-current') || '' })) : [],
+      storedNav: Array.isArray(th.navItems) ? th.navItems.map((x) => ({ route: x && typeof x.route === 'string' ? x.route : '', label: x && typeof x.label === 'string' ? x.label : '' })) : [],
+      lock: { short: t.shortName || '', name: t.name || '', tagline: t.tagline || '' },
+      custom: ((t.pages && t.pages.custom) || []).map((c) => ({ slug: c.slug, name: c.name })),
+      strings
+    };
     if (/^#sign-in/.test(location.hash) && view) {
       const shown = (el) => {
         for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
@@ -460,6 +475,9 @@ function investorWalk(page) {
       if (W.size === 'phone') {
         await route(W, 'overview');
         if (await press(W, '[data-action="nav-toggle"]')) await rec(W, `${ed} investor menu open`);
+        // plan 19-02 (P19-OQ4): a phone tab strip (lookOf's phoneNav 'strip') has no Menu; its links are on screen, so the
+        // screen is recorded as it stands and compared with the base tree's open menu
+        else if (await ev(W, () => { const NS = window.CVPortal; const t = NS.state.ws.tenant; return !!(NS.brand && NS.brand.lookOf && NS.brand.lookOf(t).phoneNav === 'strip'); })) await rec(W, `${ed} investor menu open`);
         else miss(W, `${ed} investor menu open`, 'the Menu button could not be pressed');
         await press(W, '[data-action="nav-toggle"]');
       }
@@ -1362,6 +1380,18 @@ const PHONE_NAV = (v) => E1('assets/js/portal.js', "    const banner = (opts && 
 // an offering picture's caption stored in ws.offerings (19-05 data contract: offering.pictures [{ id, caption }]) while Home draws
 const CAPTION = "${h((W().offerings[0].pictures = [{ id: 'pic-0123456789abcdef', caption: 'North elevation at dusk' }])[0].caption)}";
 const HOME = at('investor', 'overview');
+/** The strip on the selftest tree: phoneNav 'strip' stored, no Menu, the menu's nav always open, the compact lockup (o.lock replaces it), o.nav one more edit. */
+const STRIP_19 = (o) => {
+  o = o || {};
+  const edits = [
+    HOME_19(),
+    E1('assets/js/portal.js', MENU_BUTTON, ''),
+    PHONE_NAV('strip'),
+    E1('assets/js/portal.js', "    return `<div class=\"pt${S().navOpen ? ' nav-open' : ''}\">", '    return `<div class="pt nav-open">'),
+    E1('assets/js/portal.js', 'aria-label="${h(t.name)} ${h(t.portalName)}">${B.lockup(t)}</a>', `aria-label="\${h(t.name)} \${h(t.portalName)}">${o.lock || '${B.lockup(t, { compact: true })}'}</a>`)
+  ];
+  return o.nav ? edits.concat([o.nav]) : edits;
+};
 /** The Kestrel Bay sample's stored type pair (brygada at the selftest commit) changed to key. */
 const KESTREL_FONT = (key) => E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',", `      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: '${key}',`);
 /** A type pair added to brand.js FONTS after the last one, on the self-serve edition only (as 19-03 adds bonanova). */
@@ -1378,7 +1408,14 @@ const STANDINS_19 = [
   ST19('fault-managed', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', '<button type="button" class="link-btn">View all 9 photos</button>')] })], { walks: [at('investor', 'overview', 'index.html')] }),
   ST19('pass-reorder', 'control', [HOME_19({ main: ['account-notices', 'latest-updates', 'portfolio', 'investments'], side: ['company-overview', 'recent-documents', 'latest-offerings'] })], { rule: 'P19-AREA' }),
   ST19('pass-block', 'control', [HOME_19({ blocks: [block19('text', 'b-about', '<h2>Team</h2><p>${h(t.home.about)}</p>'), block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">View all 9 photos</button><p>1 of 9</p>`)] })], { rule: 'P19-BLOCK' }),
-  ST19('pass-oq4', 'control', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('strip')], { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' }),
+  // B's phone tab strip (19-09 draws it from lookOf's default; here stored): no Menu, the menu's links on screen, Sign out
+  // last, the compact lockup (name kept, tagline dropped). Faults: a link added, a link missing, the links reordered, a
+  // lockup without the firm name.
+  ST19('pass-oq4', 'control', STRIP_19(), { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' }),
+  ST19('fault-strip-extra', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '${links}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav>', '${links}<a href="#documents">Tax documents</a><a class="pt-nav-out" href="#sign-in">Sign out</a></nav>') }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-strip-missing', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '    const links = NAV.filter(([k]) => NS.views[k]).map(', "    const links = NAV.filter(([k]) => NS.views[k] && k !== 'updates').map(") }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-strip-order', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '    const links = NAV.filter(([k]) => NS.views[k]).map(', '    const links = NAV.filter(([k]) => NS.views[k]).reverse().map(') }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-lockup-name', 'fault', STRIP_19({ lock: '<span class="lockup"><span class="wm"><span class="wm-tag">${h(t.tagline)}</span></span></span>' }), { part: 'investor-phone', size: 'phone' }),
   // P19-FONT (19-03's one added type pair): the pair added after the last, self-serve only, PASSes; any other pair FAILs
   ST19('pass-font', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
   ST19('fault-font-other', 'fault', [FONT_19('lora', 'Lora & Inter')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] }),

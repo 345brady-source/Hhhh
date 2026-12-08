@@ -250,6 +250,18 @@ function joinStudio(baseRecs, planRecs) {
 // 19-03 (19-UI-SPEC §3, §14 "New pair", OQ-5): brand.js FONTS.bonanova, self-serve only
 const NEW_FONT_19 = { key: 'bonanova', label: 'Bona Nova & Hanken' };
 const isMenu19 = (a) => a.tag === 'button' && a.action === 'nav-toggle' && a.name === 'Menu';
+/**
+ * P19-OQ4's strip: the base tree's investor menu items (r.p19.navLinks: the links of the nav holding the tabs, in order),
+ * each label replaced by its stored tenant.theme.navItems label when one is stored (a count after it kept).
+ */
+function stripWant(baseLinks, stored) {
+  return baseLinks.map((l) => {
+    const st = (stored || []).find((x) => x.route && '#' + x.route === l.href && x.label && x.label.trim());
+    if (!st) return l;
+    const count = / \d+$/.exec(l.name);
+    return Object.assign({}, l, { name: st.label.trim().slice(0, 24) + (count ? count[0] : '') });
+  });
+}
 const blockText19 = (t, p) => !L.VENDORS.test(t) && !L.VENDOR_RE.test(t) && !L.WORD_RE.test(t) && (copy19.investor(t) || sponsorText(t, p.p19.strings));
 /*
  * P19-STUDIO's relocation list: today's Portal and brand controls (console.js 4380-4454 at a47c2ba3) and the section and
@@ -535,13 +547,37 @@ const RULES = [
   },
   {
     id: 'P19-OQ4',
-    why: '19-UI-SPEC §7 Frame (phone, OQ-4, direction B): only with tenant.theme.phoneNav "strip", the phone tab strip ends with the Sign out link and the frame\'s Menu button (nav-toggle) is gone',
-    when: (b, ctx) => isInvestor19(b, ctx) && ctx.plan.p19.phoneNav === 'strip' && ctx.plan.p19.stripEnd === 'Sign out' && b.frame.actions.some(isMenu19) && !ctx.plan.frame.actions.some(isMenu19),
-    apply: (b) => {
+    why: '19-UI-SPEC §7 Frame (phone, OQ-4, direction B): only when the page draws the tab strip (NS.brand.lookOf(tenant).phoneNav "strip", stored or the direction\'s default), exactly two changes from the base: the Menu button (nav-toggle) is gone and the strip\'s links are shown, equal to the base tree\'s investor menu items in order (labels from theme.navItems when stored) with Sign out last; and the compact phone lockup: the logo tagline dropped, the firm name kept',
+    when: (b, ctx) => isInvestor19(b, ctx) && ctx.plan.p19.phoneNav === 'strip' && b.frame.actions.some(isMenu19) && !ctx.plan.frame.actions.some(isMenu19) && !!(b.p19 && (b.p19.navLinks || []).length),
+    apply: (b, ctx) => {
+      const p = ctx.plan.p19;
+      const want = stripWant(b.p19.navLinks, p.storedNav);
+      const end = want[want.length - 1];
+      if (end.href !== '#sign-in' || end.name !== 'Sign out') return b;
+      const pair = (l) => (l || []).map((x) => [x.href, x.name, x.current || '']);
+      if (A(pair(p.navLinks)) !== A(pair(want))) return b;
       const e = clone(b);
       e.frame.actions = e.frame.actions.filter((a) => !isMenu19(a));
       const j = e.frame.lines.indexOf('Menu');
       if (j >= 0) e.frame.lines.splice(j, 1);
+      // the strip's links: those the base frame does not show already (its open menu shows them)
+      const left = tally19(e.frame.actions);
+      want.forEach((w) => {
+        const a = { tag: 'a', href: w.href, name: w.name };
+        if (w.current) a.current = w.current;
+        const k = key19(a);
+        if (left[k]) return void left[k]--;
+        e.frame.actions.push(a);
+        e.frame.lines.push(w.name);
+      });
+      // the compact lockup: the line "<name><tagline>" becomes "<name>" (the name kept), when this tree shows it so
+      const lk = p.lock || {};
+      if (lk.tagline)
+        [lk.short, lk.name].filter(Boolean).forEach((n) => {
+          const full = n + lk.tagline;
+          const i = e.frame.lines.indexOf(full);
+          if (i >= 0 && ctx.plan.frame.lines.indexOf(full) < 0 && ctx.plan.frame.lines.indexOf(n) >= 0) e.frame.lines[i] = n;
+        });
       return e;
     }
   },
