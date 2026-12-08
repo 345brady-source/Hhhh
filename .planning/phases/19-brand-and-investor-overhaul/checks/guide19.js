@@ -90,6 +90,8 @@ const CREATOR_WORDS = [/\bSpace\b[^.\n]*\blift/i, /\bArrow keys?\b[^.\n]*\bmove/
  */
 const REPLACED = [
   // [old name, new name, file]
+  // 19-14: the Pictures panel's library and hero hint replaced 19-11's relocated "Hero image" field (studio-assets.js picturesPanel)
+  ['Hero image', 'Pictures', 'studio-assets.js']
 ];
 
 /* ---------- the parts ---------- */
