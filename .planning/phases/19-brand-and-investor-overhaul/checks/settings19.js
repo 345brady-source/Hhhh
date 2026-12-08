@@ -4,8 +4,12 @@
 // sheet (NS.pageCreator.settings, assets/js/pagesettings.js), on diy.html as the Owner of Ashwell Ridge (Kestrel Bay when
 // tenants.js has no Ashwell Ridge), #console-page-home, in lib18.framedAt. Words are read against 19-UI-SPEC §14 through
 // lib19.copy. Amended 2026-12-08 (19-26): the Offering pages panel is dropped (19-30 owns Investment photos); the Team people
-// editor and the fixed areas' FIXED_VARIANTS choices are held until the owner answers 19-42's open question 3, so the
-// plan's parts "offerings", "team" and "fixed" are not in this check (8 - 3 = 5 parts).
+// editor and the fixed areas' FIXED_VARIANTS choices were held until the owner answers 19-42's open question 3, so the
+// plan's parts "offerings", "team" and "fixed" are not in this check (8 - 3 = 5 parts). Amended 2026-12-08 (19-48, 19-50,
+// 19-49): the fixed areas' variants are no longer held: pagesettings.js releases them through one fixed-area branch (19-48
+// Home and one investment, 19-50 Documents and Distributions content, 19-49 the Sign-in form). They are checked by
+// VARIANTS19 (Home, investment), CONTENT19 (Documents, Distributions) and SIGNIN19 'settings' (Sign-in), not here; the
+// Team people editor stays held. This check's five parts are unchanged.
 // Parts:
 //   fields    for each of the 13 block types added in turn: Layout's options equal pageSchema.BLOCKS[type].variants in
 //             order; Background None / Color / Picture / Tint, Spacing Compact / Standard / Generous, Width Page / Wide /
