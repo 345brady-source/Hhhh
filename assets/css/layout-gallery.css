@@ -15,13 +15,18 @@
  * shows "Gallery sets this."). Corners reach the controls only (--radius-inner, --r-pill); panels, cards and photos stay square.
  */
 
+:root {
+  /* the Gallery palette (sloplint: literals live in :root tokens); l = the mockup's own light scheme, d = its dark variant */
+  --gallery-l-bg: #FAFAFA; --gallery-l-surface: #FFFFFF; --gallery-l-surface-2: #F4F4F5; --gallery-l-ink: #09090B; --gallery-l-ink-2: #27272A; --gallery-l-muted: #52525B; --gallery-l-line: #E4E4E7; --gallery-l-rule: #18181B; --gallery-l-dark: #09090B; --gallery-l-on-dark: #FAFAFA; --gallery-l-on-dark-2: #D4D4D8;
+  --gallery-d-bg: #09090B; --gallery-d-surface: #18181B; --gallery-d-surface-2: #27272A; --gallery-d-ink: #FAFAFA; --gallery-d-ink-2: #E4E4E7; --gallery-d-muted: #A1A1AA; --gallery-d-line: #3F3F46; --gallery-d-rule: #E4E4E7; --gallery-d-dark: #27272A; --gallery-d-on-dark: #FAFAFA; --gallery-d-on-dark-2: #D4D4D8;
+}
 /* ---------- (a) the mockup's own scheme ---------- */
 body.edition-diy.lay-gallery:not(.mode-console) {
   --lay-key: gallery;
-  --lay-bg: #FAFAFA; --lay-surface: #FFFFFF; --lay-surface-2: #F4F4F5;
-  --lay-ink: #09090B; --lay-ink-2: #27272A; --lay-muted: #52525B;
-  --lay-line: #E4E4E7; --lay-rule: #18181B;
-  --lay-dark: #09090B; --lay-on-dark: #FAFAFA; --lay-on-dark-2: #D4D4D8;
+  --lay-bg: var(--gallery-l-bg); --lay-surface: var(--gallery-l-surface); --lay-surface-2: var(--gallery-l-surface-2);
+  --lay-ink: var(--gallery-l-ink); --lay-ink-2: var(--gallery-l-ink-2); --lay-muted: var(--gallery-l-muted);
+  --lay-line: var(--gallery-l-line); --lay-rule: var(--gallery-l-rule);
+  --lay-dark: var(--gallery-l-dark); --lay-on-dark: var(--gallery-l-on-dark); --lay-on-dark-2: var(--gallery-l-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   /* the mockup's sizes */
   --lay-g-display: clamp(2.5rem, 5vw, 4.5rem);
@@ -37,19 +42,19 @@ body.edition-diy.lay-gallery:not(.mode-console) {
 /* ---------- (b) the dark variant ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-gallery:not(.mode-console) {
   --lay-key: gallery;
-  --lay-bg: #09090B; --lay-surface: #18181B; --lay-surface-2: #27272A;
-  --lay-ink: #FAFAFA; --lay-ink-2: #E4E4E7; --lay-muted: #A1A1AA;
-  --lay-line: #3F3F46; --lay-rule: #E4E4E7;
-  --lay-dark: #27272A; --lay-on-dark: #FAFAFA; --lay-on-dark-2: #D4D4D8;
+  --lay-bg: var(--gallery-d-bg); --lay-surface: var(--gallery-d-surface); --lay-surface-2: var(--gallery-d-surface-2);
+  --lay-ink: var(--gallery-d-ink); --lay-ink-2: var(--gallery-d-ink-2); --lay-muted: var(--gallery-d-muted);
+  --lay-line: var(--gallery-d-line); --lay-rule: var(--gallery-d-rule);
+  --lay-dark: var(--gallery-d-dark); --lay-on-dark: var(--gallery-d-on-dark); --lay-on-dark-2: var(--gallery-d-on-dark-2);
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-gallery:not(.mode-console) {
     --lay-key: gallery;
-    --lay-bg: #09090B; --lay-surface: #18181B; --lay-surface-2: #27272A;
-    --lay-ink: #FAFAFA; --lay-ink-2: #E4E4E7; --lay-muted: #A1A1AA;
-    --lay-line: #3F3F46; --lay-rule: #E4E4E7;
-    --lay-dark: #27272A; --lay-on-dark: #FAFAFA; --lay-on-dark-2: #D4D4D8;
+    --lay-bg: var(--gallery-d-bg); --lay-surface: var(--gallery-d-surface); --lay-surface-2: var(--gallery-d-surface-2);
+    --lay-ink: var(--gallery-d-ink); --lay-ink-2: var(--gallery-d-ink-2); --lay-muted: var(--gallery-d-muted);
+    --lay-line: var(--gallery-d-line); --lay-rule: var(--gallery-d-rule);
+    --lay-dark: var(--gallery-d-dark); --lay-on-dark: var(--gallery-d-on-dark); --lay-on-dark-2: var(--gallery-d-on-dark-2);
     --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
   }
 }
