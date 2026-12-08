@@ -2,7 +2,7 @@
 phase: 17-crm-connection
 plan: 03
 subsystem: CRM sync on its own (triggers, backoff, stop, sync log, removals, forget, purge, Owner notice)
-status: DRAFT (Task 3 run in progress) — built; not checked by the owner (nothing of phase 17 is ready before his checks in 17-07)
+status: built; not checked by the owner (nothing of phase 17 is ready before his checks in 17-07)
 tags: [crm, hubspot, sync, backoff, sync-log, purge, security-notice]
 requires: [17-02]
 provides:
@@ -32,7 +32,7 @@ key-files:
 metrics:
   completed: 2026-12-08
   tasks: 3
-  server_tests: "TASK3_COUNT"
+  server_tests: "748 = base 738 + 10, fail 0"
 ---
 
 # 17-03 Summary: the sync runs on its own and fails safely
@@ -62,6 +62,24 @@ ready: the owner's checks are in 17-07.
    new version for it, so no touch); a DELETE without a JSON body (refused 403 by the server's request checks, as 17-01's
    test shows); the close confirmation used the sign-up name instead of the saved workspace's firm name; the `triggers`
    hourly step turned syncing on while the save's run was still pending.
+
+4. **Task 3's verify fails: PHASE15 HONEST ends `FAIL (parts run: 6) - sentences, demo-line, no-request, white-label,
+   sizes`. Not caused by this plan: the start commit 718ebb82, run the same way in a clean worktree, fails identically.**
+   Every part breaks at the same point, the walk of the owner's 29 screens: `frame.evaluate: TypeError: Cannot read
+   properties of null (reading 'click')` (a button the walk presses is not on the page). The two runs' PASS/FAIL lines
+   are identical except one passing count (phase 15's file list, 223 → 225 files). This plan changes no screen. The
+   check was not loosened; the screen walk needs fixing by whoever owns the screen change (phase 18 or 19). The verify
+   script stops at the first failing check, so I ran the three email checks and the gate after it separately (lines
+   below; each equals its own file's `// last` marker).
+5. **The first full server run failed 2 of 748**: phase 19's `emails-header.test.mjs` (tests 1 and 2) holds one golden per
+   email variant in fixtures/emails19 and a hard count of 80; the new crmConnected variant had none. Fixed (commit
+   aba22ab5): its golden is the 17-03 render (byte-identical to the phase 13 golden of the same notice), the count is 81,
+   SOURCE.txt says so. Rerun: 748/748.
+6. **Setup for the browser checks**: WORKSPACE SERVER first printed `NOT RUN` (the pdf.js vendor file under the old
+   session's scratchpad was missing), then `preview-same` failed (`no base tree`). Per `.planning/tools/build-session.md`
+   I fetched the four public npm packages (pdfjs-dist 3.11.174, pdf-lib 1.17.1, @pdf-lib/fontkit 1.1.1, dejavu-fonts-ttf
+   2.37.3) into that path and wrote this plan's start commit to its exec-15-17/base-commit.txt; the reader-data extract
+   was not made (not needed by these checks; it holds confidential files). Then WORKSPACE SERVER passed all 7 parts.
 
 ## Verify lines (verbatim)
 
@@ -97,13 +115,37 @@ test run:
 
 Task 3:
 ```
-TASK3_LINES
+# tests 748
+# pass 748
+# fail 0
+WORKSPACE SERVER: PASS (parts run: 7)
+PHASE15 HONEST: FAIL (parts run: 6) - sentences, demo-line, no-request, white-label, sizes
+EMAILS PARITY: PASS (parts run: 3)
+EMAILS HONEST: PASS (parts run: 8)
+EMAIL SENDING: PASS (parts run: 7)
+GATE ok   CRM ADAPTER
+GATE ok   CRM MAP
+GATE_EXIT=0 (phase 17 checks only)
 ```
 
 ## The golden (security_notice-crmConnected.txt), read by eye
 
 ```
-GOLDEN_TEXT
+Subject: Harbor Ridge Capital: a CRM account was connected to your console
+Preheader: A CRM account was connected to the Harbor Ridge Capital console on November 10, 2026 at 12:00 UTC.
+
+Dear Maria,
+
+A CRM account was connected to the Harbor Ridge Capital console on November 10, 2026 at 12:00 UTC.
+
+Once syncing is started, investors’ names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages are copied to it.
+
+If you did not expect this, disconnect it on the Integrations page.
+
+--
+Harbor Ridge Capital Management LLC
+
+This message is not an offer to sell securities.
 ```
 No CRM name, no account id, no key; the HTML golden holds no "hubspot" in any case.
 
@@ -115,6 +157,7 @@ No CRM name, no account id, no key; the HTML golden holds no "hubspot" in any ca
 | 5daef495 | GREEN Task 1: touch, hourly, backoff, stop, crmlog, sync/forget/log routes, onSaved, onChange, touchCrm, updateDeal |
 | 4a43ba83 | RED removed, forget, notice (crm-connect marker 7), crmConnected in emails-security |
 | 058f77d8 | GREEN Task 2: closing 'crm' purge line, crmConnected notice, goldens, phase15-honest TEAM_ONLY |
+| aba22ab5 | emails-header (phase 19) golden for crmConnected, count 80 → 81 |
 
 ## Planner decisions applied
 
@@ -150,6 +193,7 @@ in index.mjs), PD-19 (a deal whose record left the workspace gets the Cancelled 
 9. **crmlog action names**: a found contact linked is 'link' (with the filled field names; logged also when nothing
    needed filling); a linked deal's change is 'stage' when it carries dealstage, else 'update'; an association is not a
    log entry when accepted (a failed one is logged with action 'link').
+11. **server/test/emails-header.test.mjs and fixtures/emails19** (phase 19 files): see failure 5.
 10. **The S scratchpad path** in the verifies does not exist here. Every verify ran with S =
     `/tmp/claude-0/s/756974339359/scratchpad` (O = S/exec-17-03), and heavy.sh was copied from `.planning/tools/heavy.sh`
     to S/exec-011/heavy.sh (its lock folder stays outside the repository).
