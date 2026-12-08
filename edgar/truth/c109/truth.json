@@ -1111,7 +1111,7 @@
    "y0": 402.9,
    "x1": 252.7,
    "y1": 418.4,
-   "printed_as": "measure candidate: underscore; kind corrected on review",
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
    "origin": "auto",
    "id": "p28-017"
   },
@@ -1126,7 +1126,7 @@
    "y0": 426.9,
    "x1": 252.7,
    "y1": 442.4,
-   "printed_as": "measure candidate: underscore; kind corrected on review",
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
    "origin": "auto",
    "id": "p28-018"
   },
@@ -1164,7 +1164,7 @@
  ],
  "may_fill": [],
  "source": "bootstrap",
- "done": "2026-12-08T06:48:41Z",
+ "done": "2026-12-08T07:13:54Z",
  "bootstrap": {
   "labels": "labels/c109.json",
   "run": "out-as01-b82f/c109/result.json",

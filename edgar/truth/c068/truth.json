@@ -1233,7 +1233,7 @@
    "y0": 36.6,
    "x1": 498.7,
    "y1": 52.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-001"
   },
@@ -1248,7 +1248,7 @@
    "y0": 36.6,
    "x1": 579.7,
    "y1": 52.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-002"
   },
@@ -1263,7 +1263,7 @@
    "y0": 158.1,
    "x1": 498.7,
    "y1": 173.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-003"
   },
@@ -1278,7 +1278,7 @@
    "y0": 158.1,
    "x1": 579.7,
    "y1": 173.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-004"
   },
@@ -1293,7 +1293,7 @@
    "y0": 225.6,
    "x1": 498.7,
    "y1": 241.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-005"
   },
@@ -1308,7 +1308,7 @@
    "y0": 225.6,
    "x1": 579.7,
    "y1": 241.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-006"
   },
@@ -1323,7 +1323,7 @@
    "y0": 293.9,
    "x1": 498.7,
    "y1": 309.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-007"
   },
@@ -1338,7 +1338,7 @@
    "y0": 293.9,
    "x1": 579.7,
    "y1": 309.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-008"
   },
@@ -1368,7 +1368,7 @@
    "y0": 401.9,
    "x1": 579.7,
    "y1": 417.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p14-010"
   },
@@ -1519,7 +1519,7 @@
    "y0": 377.1,
    "x1": 464.2,
    "y1": 392.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p16-001"
   },
@@ -1534,7 +1534,7 @@
    "y0": 377.1,
    "x1": 579.7,
    "y1": 392.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p16-002"
   },
@@ -1549,7 +1549,7 @@
    "y0": 385.4,
    "x1": 249.7,
    "y1": 400.9,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p16-003"
   },
@@ -1785,7 +1785,7 @@
    "y0": 233.9,
    "x1": 579.7,
    "y1": 249.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p17-009"
   },
@@ -1800,14 +1800,14 @@
    "y0": 242.1,
    "x1": 307.5,
    "y1": 257.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p17-010"
   }
  ],
  "may_fill": [],
  "source": "bootstrap",
- "done": "2026-12-08T06:51:11Z",
+ "done": "2026-12-08T07:13:54Z",
  "bootstrap": {
   "labels": "labels/c068.json",
   "run": "out-as01-b82f/c068/result.json",

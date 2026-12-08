@@ -2039,7 +2039,7 @@
    "y0": 453.2,
    "x1": 247.9,
    "y1": 468.7,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p05-003"
   },
@@ -2054,7 +2054,7 @@
    "y0": 453.2,
    "x1": 497.1,
    "y1": 468.7,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "what": "text",
    "origin": "auto",
    "id": "p05-004"
@@ -2085,7 +2085,7 @@
    "y0": 478.9,
    "x1": 247.9,
    "y1": 494.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p05-006"
   },
@@ -2100,7 +2100,7 @@
    "y0": 478.9,
    "x1": 497.1,
    "y1": 494.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "what": "text",
    "origin": "auto",
    "id": "p05-007"
@@ -2338,7 +2338,7 @@
    "y0": 399.9,
    "x1": 247.9,
    "y1": 415.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p06-013"
   },
@@ -2360,7 +2360,7 @@
  ],
  "may_fill": [],
  "source": "bootstrap",
- "done": "2026-12-08T06:59:29Z",
+ "done": "2026-12-08T07:13:54Z",
  "bootstrap": {
   "labels": "labels/c100.json",
   "run": "out-as01-b82f/c100/result.json",

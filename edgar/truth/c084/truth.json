@@ -1658,7 +1658,7 @@
    "y0": 345.6,
    "x1": 432.9,
    "y1": 361.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p07-008"
   },
@@ -1719,7 +1719,7 @@
    "y0": 211.4,
    "x1": 516.0,
    "y1": 226.9,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-001"
   },
@@ -1734,7 +1734,7 @@
    "y0": 211.4,
    "x1": 578.2,
    "y1": 226.9,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-002"
   },
@@ -1749,7 +1749,7 @@
    "y0": 260.1,
    "x1": 516.0,
    "y1": 275.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-003"
   },
@@ -1764,7 +1764,7 @@
    "y0": 260.1,
    "x1": 578.2,
    "y1": 275.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-004"
   },
@@ -1779,7 +1779,7 @@
    "y0": 332.1,
    "x1": 516.0,
    "y1": 347.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-005"
   },
@@ -1794,7 +1794,7 @@
    "y0": 332.1,
    "x1": 578.2,
    "y1": 347.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-006"
   },
@@ -1824,7 +1824,7 @@
    "y0": 404.9,
    "x1": 578.2,
    "y1": 420.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-008"
   },
@@ -1854,7 +1854,7 @@
    "y0": 465.6,
    "x1": 578.2,
    "y1": 481.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-010"
   },
@@ -1884,7 +1884,7 @@
    "y0": 513.6,
    "x1": 578.2,
    "y1": 529.1,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-012"
   },
@@ -1914,7 +1914,7 @@
    "y0": 574.4,
    "x1": 578.2,
    "y1": 589.9,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-014"
   },
@@ -1944,7 +1944,7 @@
    "y0": 635.1,
    "x1": 578.2,
    "y1": 650.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-016"
   },
@@ -1974,7 +1974,7 @@
    "y0": 683.1,
    "x1": 578.2,
    "y1": 698.6,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-018"
   },
@@ -2004,7 +2004,7 @@
    "y0": 719.9,
    "x1": 578.2,
    "y1": 735.4,
-   "printed_as": "measure candidate: rule; kind corrected on review",
+   "printed_as": "measure candidate: rule; kind corrected on confirm",
    "origin": "auto",
    "id": "p08-020"
   },
@@ -2035,7 +2035,7 @@
    "y0": 217.1,
    "x1": 567.4,
    "y1": 233.6,
-   "printed_as": "measure candidate: cell; kind corrected on review",
+   "printed_as": "measure candidate: cell; kind corrected on confirm",
    "what": "text",
    "origin": "auto",
    "id": "p11-002"
@@ -2275,7 +2275,7 @@
  ],
  "may_fill": [],
  "source": "bootstrap",
- "done": "2026-12-08T07:03:12Z",
+ "done": "2026-12-08T07:13:55Z",
  "bootstrap": {
   "labels": "labels/c084.json",
   "run": "out-as01-b82f/c084/result.json",
