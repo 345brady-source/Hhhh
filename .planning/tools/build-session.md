@@ -33,6 +33,18 @@ is reported NOT RUN (orchestrator decision, as 15-06 and 15-18; the owner's iPho
 - Read .planning/AUTOPILOT.md's latest lines. Phase 18's new look (18-01..18-06, 18-08) is on main; if a check compares
   against screens phase 18 changed, report it rather than loosening the check.
 
+## Data hand-back (reader plans; orchestrator, Dec 8)
+A cloud machine's $S is lost when the machine is reclaimed. If the plan wrote data under $S (sheets, state, labels,
+runs, models, manifests, collected sets), before you stop push it to `data/ID` (never to reader-data, never force):
+1. `git fetch -q origin reader-data && git worktree add -q -B data/ID $S/../handback-ID origin/reader-data`
+2. The sealed list without reading any sealed file: `cd $S/edgar/train && python3 -I -c "import sys; sys.path.insert(0,'.'); import guard; print('\n'.join(sorted(str(p) for p in guard.sealed_paths(None))))" > $S/../sealed-ID.txt`
+3. Candidates: files under $S/edgar and $S/build the plan created or changed (`find -newer` a setup-extracted file you
+   never touched). Exclude every sealed path; any path with /heldout/, /blind/, real-agreement/, owner-set/; any
+   held-out id; any file over 50 MB (list those). Never open a sealed file.
+4. Copy into the worktree at the same relative path; `guard.py --artifacts --root <worktree>` where it applies; commit
+   `data(ID): ...` with the trailer lines; push. Report file count, MB, folders, size exclusions and the guard line.
+The orchestrator merges `data/ID` into reader-data.
+
 ## Known, not yours
 - The owner's confidential agreement comes from origin/reader-data (setup above); never quote its text in committed files.
 - Owner MEASURE fails on pins.json's hash: the backup is older than the recorded hash. Report "stale pins.json backup".
