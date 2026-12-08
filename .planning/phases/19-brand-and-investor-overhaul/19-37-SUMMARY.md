@@ -191,6 +191,18 @@ SHOTS19: PASS (screens: 3)
 Owner pictures re-taken on 731d9b3c in the same shots19 folder.
 Commit: 731d9b3c fix(19-37): the palette in one :root rule (--monolith-l-*, --monolith-d-*), token blocks by var(); overflow clip
 
+## Sloplint on 4aec693e (orchestrator): 0 FAIL, 0 REFLEX, 2 WARN; answered on c631bcf2
+
+- WARN F3 (no text-wrap: balance on display heads): fixed. `text-wrap: balance` added to the ten h1/h2 rules (c631bcf2).
+- WARN F7 (one container recipe on 19 selectors): kept on purpose. It is the layout's no-plates rule: every section,
+  notice, figure row, empty state and flow panel drops today's plate (background, border, radius, shadow) and sits flat
+  under a 2px black rule. That rule is the Monolith signature (mockup m: every block divided by a 2px rule, nothing boxed).
+  Each selector overrides a different plate of today's CSS, so they cannot share one class without editing files this
+  plan does not own.
+- Re-run on c631bcf2: `LAYOUTS19: PASS (parts run: 1)` (--only own, scratch copy with 498b480e) and
+  `LAYOUT MONOLITH: PASS (parts run: 1)` (--only home).
+- Commit: c631bcf2 fix(19-37): headings balanced (text-wrap: balance)
+
 ## Commits
 
 - caff2004 test(19-37): LAYOUT MONOLITH (home, pages, nophoto)
