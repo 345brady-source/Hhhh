@@ -144,3 +144,17 @@ LAYOUT ATRIUM: PASS (parts run: 2)        (home, nophoto)
 LAYOUT ATRIUM: FAIL (parts run: 1) - pages   (home, signin, dataroom, taxdoc x 3 widths x 2 appearances: 144 PASS; the 10 FAIL lines are the start tree's floors, comm empty)
 ```
 SLOPLINT19 on assets/css/layout-atrium.css: for the orchestrator to run.
+
+## Addendum 2: sloplint on 94279f98 (orchestrator ran it: 1 FAIL, 2 WARN), fixed in 2f993312
+
+- FAIL 34 (overflow hidden): all five `overflow: hidden` in the file are now `overflow: clip` (arches, sign-in arch, flow cover,
+  the visually hidden value label).
+- WARN F3: `text-wrap: balance` on every display head (Home h1 and section h2, page titles, sign-in h1, investment names).
+- WARN F7 (one container recipe on 10 selectors) kept, by design: that recipe is Atrium's single rule "no plates" (the mockup
+  sets every section on the page ground between 1px rules). Each of those selectors removes a different plate today's portal
+  draws (Home sections, notices, empty and done boxes, figures rows, sign-in cards); varying them would bring plates back.
+```
+LAYOUTS19: PASS (parts run: 1)            (--only own, scratch copy with 498b480e)
+LAYOUTS19: PASS (parts run: 2)            (--only contrast,honours)
+LAYOUT ATRIUM: PASS (parts run: 2)        (--only home,nophoto)
+```
