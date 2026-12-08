@@ -33,19 +33,20 @@ const S0 = '/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/s
 const O = process.env.FONTS19_OUT || path.join(S0, 'exec-19-27');
 const INTEGRITY_FILE = process.env.FONTS19_INTEGRITY || path.join(O, 'integrity.txt');
 
-// The ten families (19-27-PLAN interfaces: weights and styles from the mockups' rules; static per-weight files).
+// The ten families (19-27-PLAN interfaces: weights and styles from the mockups' rules; static per-weight files). Libre
+// Baskerville adds 500 and 600: common.css draws the body at 500 (.menu, .docs a) and 600 (address strong), Quarterly's body.
 // subsets: every subset the package ships for those weights (measured from the packages at download time).
 const TABLE = [
-  { stem: 'cormorant-garamond', family: 'Cormorant Garamond', weights: [300, 400, 500, 600, 700], styles: ['normal'], subsets: [], pkg: '@fontsource/cormorant-garamond@5.3.1', integrity: '' },
-  { stem: 'inter', family: 'Inter', weights: [400, 500, 600, 700, 800, 900], styles: ['normal'], subsets: [], pkg: '@fontsource/inter@5.3.1', integrity: '' },
-  { stem: 'playfair-display', family: 'Playfair Display', weights: [400, 500, 600, 700], styles: ['normal'], subsets: [], pkg: '@fontsource/playfair-display@5.3.1', integrity: '' },
-  { stem: 'libre-baskerville', family: 'Libre Baskerville', weights: [400, 700], styles: ['normal'], italic: [400], subsets: [], pkg: '@fontsource/libre-baskerville@5.3.1', integrity: '' },
-  { stem: 'cormorant', family: 'Cormorant', weights: [400, 500, 600, 700], styles: ['normal'], subsets: [], pkg: '@fontsource/cormorant@5.3.1', integrity: '' },
-  { stem: 'montserrat', family: 'Montserrat', weights: [400, 500, 600], styles: ['normal'], subsets: [], pkg: '@fontsource/montserrat@5.3.1', integrity: '' },
-  { stem: 'cinzel', family: 'Cinzel', weights: [400, 500, 600], styles: ['normal'], subsets: [], pkg: '@fontsource/cinzel@5.3.1', integrity: '' },
-  { stem: 'josefin-sans', family: 'Josefin Sans', weights: [300, 400, 500, 600], styles: ['normal'], subsets: [], pkg: '@fontsource/josefin-sans@5.3.1', integrity: '' },
-  { stem: 'bodoni-moda', family: 'Bodoni Moda', weights: [400, 500, 600], styles: ['normal'], subsets: [], pkg: '@fontsource/bodoni-moda@5.3.1', integrity: '' },
-  { stem: 'geist', family: 'Geist', weights: [400, 500, 600], styles: ['normal'], subsets: [], pkg: '@fontsource/geist@5.3.1', integrity: '' }
+  { stem: 'cormorant-garamond', family: 'Cormorant Garamond', weights: [300, 400, 500, 600, 700], styles: ['normal'], subsets: ['cyrillic', 'cyrillic-ext', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/cormorant-garamond@5.3.1', integrity: 'sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==' },
+  { stem: 'inter', family: 'Inter', weights: [400, 500, 600, 700, 800, 900], styles: ['normal'], subsets: ['cyrillic', 'cyrillic-ext', 'greek', 'greek-ext', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/inter@5.3.1', integrity: 'sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==' },
+  { stem: 'playfair-display', family: 'Playfair Display', weights: [400, 500, 600, 700], styles: ['normal'], subsets: ['cyrillic', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/playfair-display@5.3.1', integrity: 'sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==' },
+  { stem: 'libre-baskerville', family: 'Libre Baskerville', weights: [400, 500, 600, 700], styles: ['normal'], italic: [400], subsets: ['latin', 'latin-ext'], pkg: '@fontsource/libre-baskerville@5.3.1', integrity: 'sha512-U+fZ5mF52rvVFLKxrijvwPV6PBgZ2h5eD1ULvzc16RXnv0d6zX935qkTx0b684VuF04dN/t20WQXGHdr4F4Onw==' },
+  { stem: 'cormorant', family: 'Cormorant', weights: [400, 500, 600, 700], styles: ['normal'], subsets: ['cyrillic', 'cyrillic-ext', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/cormorant@5.3.1', integrity: 'sha512-/HMHhJ30aHzIKfpcvfQNDxc3GLaFvtmVHSCGYGy5ySEw0dfJ4WJWMZdZDyXZDhkm/JOPPv/gxsE7JHdIaf0oZw==' },
+  { stem: 'montserrat', family: 'Montserrat', weights: [400, 500, 600], styles: ['normal'], subsets: ['cyrillic', 'cyrillic-ext', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/montserrat@5.3.1', integrity: 'sha512-VdIu3cnNYsyqT7MNt6IV9vLdSjFnoI+ZoZwSoY6Rs28fWKsd9kZ76JcwE2i9ONC98Tkadvrhjy838WMnGa+NwQ==' },
+  { stem: 'cinzel', family: 'Cinzel', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext'], pkg: '@fontsource/cinzel@5.3.1', integrity: 'sha512-ufbWVewK5gDCQ2PFu4JX2jQ6IQxXyyLfcLBTHew8DXnF20/sXwewVK/mE1awA4/c03zKSJk5L/YxwEwcBRXmzg==' },
+  { stem: 'josefin-sans', family: 'Josefin Sans', weights: [300, 400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/josefin-sans@5.3.1', integrity: 'sha512-wjzZhlR2KVpMXxNiWjF89TpAKiPbz6IRcpJE/7cb9qTb+t8l0dQdLodaLiuTcH5+z/TvqOIHbFIqu5CbuCNXRA==' },
+  { stem: 'bodoni-moda', family: 'Bodoni Moda', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'math', 'symbols'], pkg: '@fontsource/bodoni-moda@5.3.1', integrity: 'sha512-SeCxAaiOJ9/tiuM1RikmadXwyIoVyGP4oy8g9gWVCnbKn7ZPySLa9m1V7WPClFedTllxQcKPo4ZXG/8XOZnj3A==' },
+  { stem: 'geist', family: 'Geist', weights: [400, 500, 600], styles: ['normal'], subsets: ['cyrillic', 'cyrillic-ext', 'latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/geist@5.3.1', integrity: 'sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==' }
 ];
 // The (weight, style) keys a family is served at.
 const keysOf = (r) => r.weights.map((w) => `${w}|normal`).concat((r.italic || []).map((w) => `${w}|italic`));
