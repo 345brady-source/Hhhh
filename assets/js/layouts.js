@@ -429,7 +429,8 @@
     const lastOf = (a) => {
       const all = Array.from(root.querySelectorAll(`[data-area="${a}"]`)).filter((e) => !e.closest('.ip-block'));
       let el = all[all.length - 1] || null;
-      while (el && el.parentElement && el.parentElement !== root && root.contains(el.parentElement) && el.parentElement.getAttribute('data-area') === a) el = el.parentElement;
+      // the outermost element of the same area that holds it (its parts can sit inside lists or rows of that area's section)
+      for (let p = el && el.parentElement; el && p && p !== root && root.contains(p); p = p.parentElement) if (p.getAttribute('data-area') === a) el = p;
       return el;
     };
     runs.forEach((r) => {
