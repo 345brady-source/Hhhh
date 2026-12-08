@@ -1,0 +1,261 @@
+{
+ "file": "set-a/a019/doc.pdf",
+ "id": "a019",
+ "pages": 16,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "12": {
+   "total": 5,
+   "tickbox": 0,
+   "initials": 2,
+   "blank": 3,
+   "signature": 0,
+   "date": 0
+  },
+  "14": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 6,
+  "tickbox": 0,
+  "initials": 2,
+  "blank": 4,
+  "signature": 0,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 5
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 12,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Stock the undersigned hereby irrevocably subscribes for is",
+   "printed_label": "Stock the undersigned hereby irrevocably subscribes for is",
+   "must": false,
+   "x0": 459.3,
+   "y0": 132.9,
+   "x1": 529.3,
+   "y1": 148.4,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "amount",
+   "id": "p12-001"
+  },
+  {
+   "page": 12,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "the undersigned hereby irrevocably subscribes for is: $",
+   "printed_label": "the undersigned hereby irrevocably subscribes for is: $",
+   "must": false,
+   "x0": 475.9,
+   "y0": 168.9,
+   "x1": 540.9,
+   "y1": 184.4,
+   "printed_as": "item i002 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "what": "amount",
+   "id": "p12-002"
+  },
+  {
+   "page": 12,
+   "kind": "initials",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 66.7,
+   "y0": 240.9,
+   "x1": 136.7,
+   "y1": 256.4,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p12-003"
+  },
+  {
+   "page": 12,
+   "kind": "initials",
+   "owner": "investor",
+   "label": "initials",
+   "printed_label": "",
+   "must": false,
+   "x0": 66.7,
+   "y0": 324.9,
+   "x1": 121.7,
+   "y1": 340.4,
+   "printed_as": "item i003 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p12-004"
+  },
+  {
+   "page": 12,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "print name of owner or joint owners",
+   "printed_label": "(print name of owner or joint owners)",
+   "must": false,
+   "x0": 66.7,
+   "y0": 384.9,
+   "x1": 281.6,
+   "y1": 400.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p12-005"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "on",
+   "printed_label": "Subscription is accepted by Elegance Spirits, Inc. on",
+   "must": false,
+   "x0": 299.6,
+   "y0": 60.9,
+   "x1": 364.6,
+   "y1": 76.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p14-001"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:11:47Z",
+ "bootstrap": {
+  "labels": "labels/a019.json",
+  "run": "out-33/set-a/a019/result.json",
+  "auto": 7,
+  "confirmed_no": 4,
+  "items": 3,
+  "kept": 3,
+  "blocks": 8,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 3602
+ }
+}

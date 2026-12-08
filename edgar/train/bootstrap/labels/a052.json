@@ -1,7 +1,7 @@
 {
  "id": "a052",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:27Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -90,7 +90,7 @@
   "15": "text",
   "16": "text"
  },
- "run": "out-18/set-a/a052/result.json",
+ "run": "out-33/set-a/a052/result.json",
  "candidates": "67bf6e210755e6eb-f01586d5.json",
  "counts": {
   "fields": 22,
@@ -110,7 +110,7 @@
    "owner": "investor",
    "label": "Agreement dated as of",
    "printed_label": "Subscription Agreement (this \u201cAgreement\u201d) dated as of",
-   "must": true,
+   "must": false,
    "x0": 351.8,
    "y0": 99.4,
    "x1": 472.7,
@@ -122,7 +122,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Agreement dated as of"
    },
@@ -134,10 +134,10 @@
   {
    "page": 14,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Signature of Co-Investor",
-   "must": true,
+   "must": false,
    "x0": 306.0,
    "y0": 309.4,
    "x1": 514.9,
@@ -146,10 +146,10 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -163,7 +163,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Printed Name of Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 373.9,
    "x1": 242.6,
@@ -175,7 +175,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -187,10 +187,10 @@
   {
    "page": 14,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor name",
    "printed_label": "Printed Name of Co-Investor",
-   "must": true,
+   "must": false,
    "x0": 306.0,
    "y0": 373.9,
    "x1": 514.9,
@@ -199,10 +199,10 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor name"
    },
@@ -230,7 +230,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -257,7 +257,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -271,7 +271,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address of Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 460.1,
    "x1": 242.6,
@@ -283,7 +283,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -295,7 +295,7 @@
   {
    "page": 14,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Address of Co-Investor",
    "printed_label": "Address of Co-Investor",
    "must": false,
@@ -307,7 +307,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -325,7 +325,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Social Security Number of Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 67.9,
    "x1": 242.6,
@@ -337,7 +337,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -349,7 +349,7 @@
   {
    "page": 15,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Social Security Number of Co-Investor",
    "printed_label": "Social Security Number of Co-Investor",
    "must": false,
@@ -361,7 +361,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -379,7 +379,7 @@
    "owner": "investor-entity",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 52.4,
    "y0": 133.1,
    "x1": 244.7,
@@ -391,7 +391,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -445,7 +445,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -459,7 +459,7 @@
    "owner": "investor-entity",
    "label": "Address",
    "printed_label": "Address of Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 262.1,
    "x1": 242.6,
@@ -471,7 +471,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -486,7 +486,7 @@
    "owner": "investor-entity",
    "label": "Taxpayer ID",
    "printed_label": "Taxpayer Identification Number of Investor",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 326.6,
    "x1": 242.6,
@@ -498,7 +498,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -567,7 +567,7 @@
    "owner": "investor-entity",
    "label": "Date signed",
    "printed_label": "Dated",
-   "must": true,
+   "must": false,
    "x0": 65.8,
    "y0": 476.6,
    "x1": 131.8,
@@ -579,7 +579,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date signed"
    },
@@ -620,7 +620,7 @@
    "owner": "investor-entity",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 52.4,
    "y0": 264.4,
    "x1": 211.8,
@@ -632,7 +632,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -656,7 +656,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -773,7 +773,7 @@
    ],
    "block": "B03",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "FINANCIAL RISKS OF THIS INVESTMENT FOR AN INDEFINITE PERIOD OF TIME."
   },
@@ -805,7 +805,7 @@
    ],
    "block": "B05",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "Signature of Investor Signature of Co-Investor"
   },
@@ -869,7 +869,7 @@
    ],
    "block": "B09",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": ""
   },

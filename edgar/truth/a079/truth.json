@@ -1,0 +1,351 @@
+{
+ "file": "set-a/a079/doc.pdf",
+ "id": "a079",
+ "pages": 2,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   1
+  ],
+  "firm_pages": [
+   2
+  ],
+  "co_investor": true,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 8,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 4,
+   "signature": 2,
+   "date": 2
+  },
+  "2": {
+   "total": 9,
+   "tickbox": 3,
+   "initials": 0,
+   "blank": 4,
+   "signature": 1,
+   "date": 1
+  }
+ },
+ "counts_total": {
+  "total": 17,
+  "tickbox": 3,
+  "initials": 0,
+  "blank": 8,
+  "signature": 3,
+  "date": 3
+ },
+ "counts_by_owner": {
+  "co-investor": 4,
+  "firm": 2,
+  "investor": 11
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "herein an aggregate of",
+   "printed_label": "the purchase price",
+   "must": false,
+   "x0": 33.7,
+   "y0": 215.8,
+   "x1": 123.7,
+   "y1": 231.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "price in the gross aggregate amount of $",
+   "must": false,
+   "x0": 290.0,
+   "y0": 229.3,
+   "x1": 392.0,
+   "y1": 244.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-002"
+  },
+  {
+   "page": 1,
+   "kind": "date",
+   "owner": "investor",
+   "label": "IN WITNESS WHEREOF, the undersigned has executed this Subscr",
+   "printed_label": "undersigned has executed this Subscription Agreement this",
+   "must": false,
+   "x0": 470.9,
+   "y0": 584.8,
+   "x1": 500.9,
+   "y1": 600.3,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p01-003"
+  },
+  {
+   "page": 1,
+   "kind": "date",
+   "owner": "investor",
+   "label": "date",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 598.3,
+   "x1": 93.7,
+   "y1": 613.8,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-004"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "Signature",
+   "must": false,
+   "x0": 33.7,
+   "y0": 674.8,
+   "x1": 201.7,
+   "y1": 690.3,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p01-005"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "co-investor",
+   "label": "Co-investor signature",
+   "printed_label": "Signature",
+   "must": false,
+   "x0": 204.7,
+   "y0": 674.8,
+   "x1": 390.7,
+   "y1": 690.3,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p01-006"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "blank",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 725.8,
+   "x1": 201.7,
+   "y1": 741.3,
+   "printed_as": "item i002 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p01-007"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "co-investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 204.7,
+   "y0": 725.8,
+   "x1": 390.7,
+   "y1": 741.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p01-008"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "Street Address",
+   "must": false,
+   "x0": 33.7,
+   "y0": 52.3,
+   "x1": 201.7,
+   "y1": 67.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p02-001"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "co-investor",
+   "label": "#9; Street Address",
+   "printed_label": "#9; Street Address",
+   "must": false,
+   "x0": 204.7,
+   "y0": 52.3,
+   "x1": 390.7,
+   "y1": 67.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p02-002"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "City, state and ZIP",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 103.3,
+   "x1": 201.7,
+   "y1": 118.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p02-003"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "co-investor",
+   "label": "#9; City, State, Zip Code",
+   "printed_label": "",
+   "must": false,
+   "x0": 204.7,
+   "y0": 103.3,
+   "x1": 390.7,
+   "y1": 118.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p02-004"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Husband and Wife, as Community Property",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 179.8,
+   "x1": 75.7,
+   "y1": 195.3,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p02-005"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Joint Tenants with Rights of Survivorship",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 205.3,
+   "x1": 75.7,
+   "y1": 220.8,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p02-006"
+  },
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Tenants-in-Common",
+   "printed_label": "Note: The",
+   "must": false,
+   "x0": 33.7,
+   "y0": 230.8,
+   "x1": 75.7,
+   "y1": 246.3,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p02-007"
+  },
+  {
+   "page": 2,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 33.7,
+   "y0": 358.3,
+   "x1": 195.7,
+   "y1": 373.8,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p02-008"
+  },
+  {
+   "page": 2,
+   "kind": "date",
+   "owner": "firm",
+   "label": "Date signed",
+   "printed_label": "Date",
+   "must": true,
+   "x0": 33.7,
+   "y0": 409.3,
+   "x1": 105.7,
+   "y1": 424.8,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p02-009"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:11:47Z",
+ "bootstrap": {
+  "labels": "labels/a079.json",
+  "run": "out-33/set-a/a079/result.json",
+  "auto": 16,
+  "confirmed_no": 1,
+  "items": 2,
+  "kept": 2,
+  "blocks": 11,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 6288
+ }
+}

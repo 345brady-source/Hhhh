@@ -1,7 +1,7 @@
 {
  "id": "b018",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:05Z",
+ "made": "2026-12-08T06:48:28Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -45,7 +45,7 @@
   "6": "text",
   "7": "text"
  },
- "run": "out-18/set-b/b018/result.json",
+ "run": "out-33/set-b/b018/result.json",
  "candidates": "ab25114f28236abe-f01586d5.json",
  "counts": {
   "fields": 30,
@@ -65,7 +65,7 @@
    "owner": "investor",
    "label": "of the Company dated",
    "printed_label": "receipt of the Prospectus of the Company dated",
-   "must": true,
+   "must": false,
    "x0": 329.1,
    "y0": 237.6,
    "x1": 373.0,
@@ -77,7 +77,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "of the Company dated"
    },
@@ -92,7 +92,7 @@
    "owner": "investor",
    "label": "PLEASE CALL",
    "printed_label": "PLEASE CALL",
-   "must": true,
+   "must": false,
    "x0": 311.4,
    "y0": 616.4,
    "x1": 369.9,
@@ -104,7 +104,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "PLEASE CALL"
    },
@@ -614,7 +614,7 @@
   {
    "page": 6,
    "kind": "tickbox",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "PLEASE CHECK IF THIS IS A CHANGE IN BROKER-DEALER",
    "printed_label": "o Broker-Dealer",
    "must": false,
@@ -626,9 +626,9 @@
    "auto": true,
    "field": {
     "kind": "checkbox",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "PLEASE CHECK IF THIS IS A CHANGE IN BROKER-DEALER"
@@ -860,7 +860,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "o DDS o Other"
    },
@@ -878,7 +878,7 @@
    "page": 5,
    "box": [
     126.2,
-    446.4,
+    446.5,
     144.4,
     455.6
    ],
@@ -905,7 +905,7 @@
    "page": 5,
    "box": [
     406.7,
-    446.4,
+    446.5,
     424.9,
     455.6
    ],
@@ -1095,14 +1095,14 @@
     184.5,
     540,
     278.4,
-    547.9
+    548
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "o DDS o Other"
    },
@@ -1122,7 +1122,7 @@
     126.2,
     679.7,
     144.4,
-    688.8
+    688.9
    ],
    "field": {
     "kind": "checkbox",
@@ -1149,7 +1149,7 @@
     406.7,
     679.7,
     424.9,
-    688.8
+    688.9
    ],
    "field": {
     "kind": "checkbox",
@@ -1196,16 +1196,16 @@
    "type": "reader-only",
    "page": 6,
    "box": [
-    498.5,
+    498.4,
     556.7,
     516.7,
     565.8
    ],
    "field": {
     "kind": "checkbox",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Checkbox"
@@ -1213,7 +1213,7 @@
    "caption": "",
    "proposed": {
     "kind": "tickbox",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i024",
@@ -1226,13 +1226,13 @@
     498.4,
     630.2,
     516.7,
-    639.3
+    639.4
    ],
    "field": {
     "kind": "checkbox",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Checkbox"
@@ -1240,7 +1240,7 @@
    "caption": "",
    "proposed": {
     "kind": "tickbox",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i025",
@@ -1380,7 +1380,7 @@
    "page": 5,
    "box": [
     126.2,
-    446.4,
+    446.5,
     144.4,
     455.6
    ],
@@ -1396,7 +1396,7 @@
    "page": 5,
    "box": [
     406.7,
-    446.4,
+    446.5,
     424.9,
     455.6
    ],
@@ -1414,7 +1414,7 @@
     42.7,
     539.4,
     278.4,
-    547.9
+    548
    ],
    "block": "B11",
    "proposed": {
@@ -1430,7 +1430,7 @@
     126.2,
     679.7,
     144.4,
-    688.8
+    688.9
    ],
    "block": "B12",
    "proposed": {
@@ -1446,7 +1446,7 @@
     406.7,
     679.7,
     424.9,
-    688.8
+    688.9
    ],
    "block": "B13",
    "proposed": {
@@ -1482,7 +1482,7 @@
    ],
    "block": "B15",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "8. BROKER-DEALER (TO BE COMPLETED BY REGISTERED REPRESENTATIVE)"
   },
@@ -1491,14 +1491,14 @@
    "type": "person",
    "page": 6,
    "box": [
-    498.5,
+    498.4,
     556.7,
     516.7,
     565.8
    ],
    "block": "B16",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "o PLEASE CHECK IF THIS IS A NEW BRANCH ADDRESS FOR THE REGISTERED REPRESENTATIVE"
   },
@@ -1510,11 +1510,11 @@
     498.4,
     630.2,
     516.7,
-    639.3
+    639.4
    ],
    "block": "B17",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker-Dealer Street"
   }
@@ -1713,7 +1713,7 @@
    "block": "B09",
    "box": [
     126.2,
-    446.4,
+    446.5,
     144.4,
     455.6
    ],
@@ -1734,7 +1734,7 @@
    "block": "B10",
    "box": [
     406.7,
-    446.4,
+    446.5,
     424.9,
     455.6
    ],
@@ -1757,7 +1757,7 @@
     42.7,
     539.4,
     278.4,
-    547.9
+    548
    ],
    "heading": "(COMPLETE ONLY IF DIFFERENT FROM REGISTRATION NAME AND ADDRESS)",
    "context": [
@@ -1785,7 +1785,7 @@
     126.2,
     679.7,
     144.4,
-    688.8
+    688.9
    ],
    "heading": "(COMPLETE ONLY IF DIFFERENT FROM REGISTRATION NAME AND ADDRESS)",
    "context": [
@@ -1806,7 +1806,7 @@
     406.7,
     679.7,
     424.9,
-    688.8
+    688.9
    ],
    "heading": "(COMPLETE ONLY IF DIFFERENT FROM REGISTRATION NAME AND ADDRESS)",
    "context": [
@@ -1871,7 +1871,7 @@
    "page": 6,
    "block": "B16",
    "box": [
-    498.5,
+    498.4,
     556.7,
     516.7,
     565.8
@@ -1895,7 +1895,7 @@
     498.4,
     630.2,
     516.7,
-    639.3
+    639.4
    ],
    "heading": "Broker-Dealer Street",
    "context": [

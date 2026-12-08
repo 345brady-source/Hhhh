@@ -1,0 +1,152 @@
+{
+ "id": "a040",
+ "answers": {
+  "i001": {
+   "do": "keep",
+   "kind": "blank"
+  }
+ },
+ "blocks": {
+  "B01": [
+   {
+    "owner": "co-investor",
+    "cond": ""
+   },
+   {
+    "owner": "investor",
+    "cond": "x>300"
+   }
+  ],
+  "B02": [
+   {
+    "owner": "co-investor",
+    "cond": ""
+   }
+  ],
+  "B03": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B04": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B05": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ]
+ },
+ "confirms": {
+  "k001": "yes",
+  "k002": "yes",
+  "k003": "yes",
+  "k004": "yes",
+  "k005": "yes",
+  "k006": "kind=signature"
+ },
+ "confirm_items": [
+  {
+   "item": "k001",
+   "type": "confirm",
+   "place": "p10-001",
+   "page": 10,
+   "box": [
+    33.7,
+    607.0,
+    204.0,
+    622.5
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k002",
+   "type": "confirm",
+   "place": "p10-002",
+   "page": 10,
+   "box": [
+    479.9,
+    629.5,
+    503.3,
+    645.0
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k003",
+   "type": "confirm",
+   "place": "p10-003",
+   "page": 10,
+   "box": [
+    33.7,
+    708.3,
+    204.0,
+    723.8
+   ],
+   "kind": "signature",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k004",
+   "type": "confirm",
+   "place": "p11-001",
+   "page": 11,
+   "box": [
+    33.7,
+    89.5,
+    204.0,
+    105.0
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k005",
+   "type": "confirm",
+   "place": "p11-002",
+   "page": 11,
+   "box": [
+    121.8,
+    269.5,
+    274.4,
+    285.0
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  },
+  {
+   "item": "k006",
+   "type": "confirm",
+   "place": "p11-003",
+   "page": 11,
+   "box": [
+    268.6,
+    615.9,
+    503.4,
+    631.4
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  }
+ ],
+ "cost": {
+  "pixels": 902272,
+  "chars": 2699,
+  "commands": 7,
+  "sheets": 2
+ },
+ "done": "2026-12-08T07:11:47Z"
+}

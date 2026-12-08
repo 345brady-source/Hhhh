@@ -1,0 +1,118 @@
+{
+ "id": "a030",
+ "answers": {
+  "i001": {
+   "do": "drop"
+  },
+  "i002": {
+   "do": "drop"
+  },
+  "i003": {
+   "do": "keep",
+   "kind": "blank"
+  },
+  "i004": {
+   "do": "drop"
+  },
+  "i005": {
+   "do": "drop"
+  },
+  "i006": {
+   "do": "drop"
+  },
+  "i007": {
+   "do": "drop"
+  },
+  "i008": {
+   "do": "keep",
+   "kind": "date"
+  },
+  "i009": {
+   "do": "keep",
+   "kind": "date"
+  }
+ },
+ "blocks": {
+  "B01": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B02": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B03": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B04": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B05": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B06": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B07": [
+   {
+    "owner": "investor",
+    "cond": ""
+   }
+  ],
+  "B08": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ],
+  "B09": [
+   {
+    "owner": "firm",
+    "cond": ""
+   }
+  ]
+ },
+ "confirms": {
+  "k001": "no"
+ },
+ "confirm_items": [
+  {
+   "item": "k001",
+   "type": "confirm",
+   "place": "p02-001",
+   "page": 2,
+   "box": [
+    312.0,
+    117.6,
+    578.2,
+    133.1
+   ],
+   "kind": "blank",
+   "owner": "investor",
+   "why": "every auto place (geometry not trusted)"
+  }
+ ],
+ "cost": {
+  "pixels": 1288960,
+  "chars": 3777,
+  "commands": 6,
+  "sheets": 2
+ },
+ "done": "2026-12-08T06:51:58Z"
+}
