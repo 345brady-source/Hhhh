@@ -34,6 +34,8 @@ body.edition-diy.lay-cinematic:not(.mode-console) {
   --cin-h2: 2rem; --cin-firm-fig: 1.75rem; --cin-page: 3rem; --cin-page-phone: 2.25rem;
   --cin-open-pad: 8rem; --cin-open-pad-phone: 6rem; --cin-fade: 6rem;
   --cin-small: 0.8125rem; --cin-note: 0.875rem; --cin-line: 0.9375rem;
+  /* a figure never wider than its column: its size follows the column (container units), capped at the design size */
+  --cin-fit-fig: 16cqi; --cin-fit-inv: 15cqi;
 }
 :root[data-theme="dark"] body.edition-diy.lay-cinematic:not(.mode-console) {
   --lay-key: cinematic;
@@ -139,7 +141,7 @@ body.edition-diy.lay-cinematic .ip .ip-main .kpis { display: grid; grid-template
 body.edition-diy.lay-cinematic .ip .ip-main .kpis > div { padding: calc(var(--ip-row-pad) + var(--space-3)) var(--space-6) calc(var(--ip-row-pad) + var(--space-3)) 0; border: 0; background: none; border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis > div + div { padding-left: var(--space-6); border-left: 1px solid var(--lay-line); }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis dt { font-size: var(--cin-small); color: var(--lay-muted); }
-body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { order: 0; white-space: normal; margin: var(--space-1) 0 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { order: 0; white-space: normal; margin: var(--space-1) 0 0; font: 500 min(var(--cin-fig), var(--cin-fit-fig))/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis .kpi-note { display: block; margin-top: var(--space-1); font-size: var(--cin-small); color: var(--lay-muted); }
 
 /* the investments: each a full-width chapter, its photo behind an onyx panel at the foot, left */
@@ -160,11 +162,11 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name { grid-row: 4
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name a { color: var(--lay-on-dark); text-decoration: none; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent-on-dark); text-decoration-thickness: 1px; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-figs { grid-row: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin-block: var(--space-6) 0; padding-block: var(--space-4); border-block: 1px solid var(--cin-stone); }
-body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div { min-width: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div { min-width: 0; container-type: inline-size; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div:nth-child(4) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--cin-stone); }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dt { font-size: var(--cin-small); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd { margin: var(--space-1) 0 0; color: var(--lay-on-dark); }
-body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font: 500 var(--cin-inv-fig)/1.2 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font: 500 min(var(--cin-inv-fig), var(--cin-fit-inv))/1.2 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div:nth-child(4) dd { margin: 0; font-size: var(--cin-note); }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .sub { display: block; font: 400 var(--cin-small)/1.4 var(--font-body); color: var(--lay-on-dark-2); }
 body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold-bar, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold-track { color: var(--lay-on-dark-2); }
@@ -197,7 +199,7 @@ body.edition-diy.lay-cinematic .ip .ip-main .figs { background: none; border: 0;
 body.edition-diy.lay-cinematic .ip .ip-main .fig { box-shadow: none; padding: calc(var(--ip-row-pad) + var(--space-3)) var(--space-6); }
 body.edition-diy.lay-cinematic .ip .ip-main .fig + .fig { border-left: 1px solid var(--lay-line); }
 body.edition-diy.lay-cinematic .ip .ip-main .fig dt { font-size: var(--cin-small); color: var(--lay-muted); }
-body.edition-diy.lay-cinematic .ip .ip-main .fig dd { order: 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; white-space: normal; }
+body.edition-diy.lay-cinematic .ip .ip-main .fig dd { order: 0; font: 500 min(var(--cin-fig), var(--cin-fit-fig))/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; white-space: normal; }
 body.edition-diy.lay-cinematic .ip .ip-main .notices { background: none; border: 0; border-block: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-cinematic .ip .ip-main .notices .notice { padding-inline: 0; }
 body.edition-diy.lay-cinematic .ip .ip-main .sec .sec { border-top: 0; padding: 0; }
@@ -251,7 +253,7 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv a:active, body.edition-diy.l
   body.edition-diy.lay-cinematic .ip .ip-main .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy.lay-cinematic .ip .ip-main .kpis > div, body.edition-diy.lay-cinematic .ip .ip-main .kpis > div + div { padding: calc(var(--ip-row-pad) + var(--space-1)) var(--space-3) calc(var(--ip-row-pad) + var(--space-1)) 0; border-left: 0; border-bottom: 1px solid var(--lay-line); }
   body.edition-diy.lay-cinematic .ip .ip-main .kpis > div:nth-child(even) { padding-left: var(--space-3); border-left: 1px solid var(--lay-line); }
-  body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { font-size: var(--cin-fig-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { font-size: min(var(--cin-fig-phone), var(--cin-fit-fig)); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head { padding: 0 var(--space-5); margin-top: var(--space-10); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head h2 { font-size: var(--cin-ch-phone); }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv { min-height: 0; display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-6); }
@@ -262,7 +264,8 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv a:active, body.edition-diy.l
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > :not(.ip-inv-pic) { margin-inline: 0; }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name { font-size: var(--cin-inv-phone); }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-name a, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-update a { display: inline-flex; align-items: center; min-height: 44px; }
-  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font-size: var(--cin-inv-fig-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font-size: min(var(--cin-inv-fig-phone), var(--cin-fit-inv)); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic { padding: var(--space-6) var(--space-5); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { grid-template-columns: minmax(0, 1fr); padding: var(--space-12) var(--space-5); gap: var(--space-10); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] { padding: var(--space-6) var(--space-5); }
