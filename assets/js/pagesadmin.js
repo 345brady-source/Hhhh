@@ -20,6 +20,8 @@
    * drawn here.
    */
   const U = NS.ui;
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   const { h } = U;
   const D = NS.studio.draft;
   const S = () => NS.state;
@@ -276,7 +278,7 @@
   function barNow() {
     const n = D.count();
     const s = document.querySelector('#view .st-draft-text strong');
-    if (s) s.textContent = `${n} changes not yet published.`;
+    if (s) s.textContent = `${changesN(n)} not yet published.`;
     document.querySelectorAll('#view .st-draft [data-action="studio-discard"], #view .st-draft [data-action="studio-publish"]').forEach((b) => (b.disabled = !n));
   }
   function navSet(el) {
@@ -375,8 +377,9 @@
     if (!c) return;
     ui().deleting = slug;
     U.dialog(
-      `<div class="dlg-head"><div><h2>${h(SAY.delAsk(c.name.trim()))}</h2></div></div>
-      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="page-del-yes" data-slug="${h(slug)}">${SAY.delYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.delNo}</button></div></div>`
+      `<div class="dlg-head"><div><h2>${h(SAY.delAsk(c.name.trim()))}</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
+      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="page-del-yes" data-slug="${h(slug)}">${SAY.delYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.delNo}</button></div></div>`,
+      'dlg-es'
     );
   };
   NS.actions['page-del-yes'] = (el) => {

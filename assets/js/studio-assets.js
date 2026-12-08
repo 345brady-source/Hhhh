@@ -7,6 +7,8 @@
  */
 (function (NS) {
   'use strict';
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   if (!NS) return;
   NS.studio = NS.studio || {};
   const E = NS.EDITION || {};
@@ -65,7 +67,7 @@
     darkHint: 'This logo is hard to see on a dark background. Upload a logo for dark backgrounds.',
     choose: 'Choose from your pictures',
     picN: (i) => `Picture ${i}`,
-    removeAsk: (n) => `This picture is used in ${n} places. Removing it removes it from those places when you publish.`,
+    removeAsk: (n) => `This picture is used in ${n === 1 ? '1 place' : `${n} places`}. Removing it removes it from those places when you publish.`,
     removeYes: 'Remove picture',
     removeNo: 'Keep picture',
     heroHint: "A wide photo across the top of each investor's home page and beside the sign-in form. JPG, PNG, WebP or HEIC."
@@ -107,7 +109,7 @@
   function bar() {
     const n = D.count();
     const s = document.querySelector('#view .st-draft-text strong');
-    if (s) s.textContent = `${n} changes not yet published.`;
+    if (s) s.textContent = `${changesN(n)} not yet published.`;
     document.querySelectorAll('#view [data-action="studio-publish"], #view [data-action="studio-discard"]').forEach((b) => (b.disabled = !n));
   }
 
@@ -721,5 +723,15 @@
       });
     });
   }
-  Object.assign(NS.studio, { choosePicture, focalEditor });
+  /**
+   * Plan 19-45: the picture editor's description field on its own, for Brand assets › Investment photos (one field, one
+   * change handler: 'pic-alt' writes the description into the draft's pictures). pre: a unique id prefix; o.invalid marks it.
+   */
+  function altField(id, pre, o) {
+    o = o || {};
+    const r = pics().find((p) => p && p.id === id) || {};
+    const alt = String(r.alt || '').slice(0, 150);
+    return `<div class="cs-field cs-wide as-alt"><label for="${pre}-alt">${SAY.describe}</label><textarea id="${pre}-alt" rows="2" maxlength="150" data-input="pic-alt" data-id="${h(id)}" aria-describedby="${pre}-alt-hint ${pre}-alt-count${o.invalid ? ` ${pre}-alt-err` : ''}"${o.invalid ? ' aria-invalid="true"' : ''}>${h(alt)}</textarea><span class="cs-hint" id="${pre}-alt-hint">${SAY.describeHint}</span><span class="as-count cs-num" id="${pre}-alt-count">${SAY.count(alt.length)}</span></div>`;
+  }
+  Object.assign(NS.studio, { choosePicture, focalEditor, altField });
 })(window.CVPortal);

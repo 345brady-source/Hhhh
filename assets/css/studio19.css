@@ -87,6 +87,14 @@ body.edition-diy .st-photo-thumb { aspect-ratio: 3 / 2; overflow: hidden; border
 body.edition-diy .st-photo-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 body.edition-diy .st-photo-main { display: grid; gap: var(--space-xs); min-width: 0; }
 body.edition-diy .st-photo-name { margin: 0; overflow-wrap: anywhere; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+/* plan 19-45: an investment's photos, in order, each with its description; the gallery's mode */
+body.edition-diy .st-photo { align-items: start; }
+body.edition-diy .st-gal { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+body.edition-diy .st-gal-item { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-sm); align-items: start; padding-top: var(--space-sm); border-top: 1px solid var(--cv-line); }
+body.edition-diy .st-gal-main { display: grid; gap: var(--space-xs); min-width: 0; }
+body.edition-diy .st-gal .cs-btn, body.edition-diy .st-gal-mode .cs-btn { min-height: 44px; }
+body.edition-diy .st-gal-mode { margin: 0; padding: 0; border: 0; }
+body.edition-diy .st-gal-mode .cs-btn[aria-pressed="true"] { border-color: var(--color-ink); color: var(--color-ink); font-weight: 600; }
 
 /* the type list: each pair in its own face, its note under it */
 body.edition-diy .st-fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
@@ -121,6 +129,7 @@ body.edition-diy .st-foot a { display: inline-flex; align-items: center; min-hei
   body.edition-diy .st-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy .st-lays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.edition-diy .st-photo { grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
+  body.edition-diy .st-gal-item { grid-template-columns: minmax(0, 1fr); }
   body.edition-diy .st-fonts { grid-template-columns: minmax(0, 1fr); }
   body.edition-diy .st-preview-as { flex-basis: 100%; }
   body.edition-diy .st-preview-as { min-width: 0; }

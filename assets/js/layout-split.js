@@ -8,7 +8,8 @@
  * The arrangement (assets/css/layout-split.css draws it): the cover first (on a desktop the stylesheet holds it still in the
  * left 5/12 of the window while the rest scrolls beside it; on a phone it is a band under the mast), then the account (its
  * heading and the total set large), Portfolio (the four figures two by two and today's ladder), the notices, the
- * investments as a list (name, kind, Invested / Distributions / Value in three columns, Time to exit), Latest updates,
+ * investments as a list (the investment's photo beside its name and kind (19-51), Invested / Distributions / Value in three
+ * columns, Time to exit), Latest updates,
  * Recent documents, Latest offerings and the firm. Without a cover the same sections stand in one centred column.
  * Every part keeps its own section and data-area, so the sponsor's published blocks land between them (rulings B3, B4).
  * Today's words kept on Home (SAME SCREENS P19-LAYOUT): the Portfolio heading and its View investments link (m._src, the
@@ -32,8 +33,8 @@
     }
     const head = (m._src && m._src.portfolioHead) || '';
     const portfolio = `<section class="ls-port" data-area="portfolio">${head}${P.figures(m)}${P.ladder(m)}</section>`;
-    // Split Screen draws no investment photo: each investment is marked drawn without one (ip-nopic), as the parts mark it
-    const invs = P.investments(m, { pic: false }).split('class="ip-inv"').join('class="ip-inv ip-nopic"');
+    // each investment's own photo beside its name (19-51, owner 2026-12-08); one without a photo carries ip-nopic (the parts)
+    const invs = P.investments(m, { pic: true });
     const investments = invs ? `<section class="ls-invs" data-area="investments">${INV_HEAD}${invs}</section>` : '';
     return `${cover}${P.heading(m)}${total(m, P)}${portfolio}${P.notices(m)}${investments}${P.updates(m)}${P.docs(m)}${P.offerings(m)}${P.firm(m)}`;
   }

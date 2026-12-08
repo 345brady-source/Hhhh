@@ -26,6 +26,8 @@
  */
 (function (NS) {
   'use strict';
+  /** "1 change", "{n} changes" (fix-gate19a: one change is singular). */
+  const changesN = (n) => `${n} ${n === 1 ? 'change' : 'changes'}`;
   if (!NS) return;
   NS.pageCreator = NS.pageCreator || {};
   const E = NS.EDITION || {};
@@ -70,12 +72,12 @@
     moveUp: 'Move up',
     moveDown: 'Move down',
     addBlock: 'Add block',
-    saved: (n) => `Draft saved. ${n} changes not published.`,
+    saved: (n) => `Draft saved. ${changesN(n)} not published.`,
     release: (b) => `${b}: release to place it here`,
     moved: (b, i, n) => `${b} moved to position ${i} of ${n}.`,
     added: (b, a) => `${b} added after ${a}.`,
     removed: (b) => `${b} removed.`,
-    blocked: (n) => `${n} blocks need attention before you can publish.`,
+    blocked: (n) => `${n === 1 ? '1 block needs' : `${n} blocks need`} attention before you can publish.`,
     limit: 'This page has 30 blocks, the most a page can hold. Remove one to add another.',
     failed: 'Your changes could not be saved. Check your connection and try again.',
     refused: (f) => `This page could not be saved: ${f} is not valid. Undo the last change and try again.`,
@@ -1015,8 +1017,8 @@
   function leave(to) {
     if (cur && cur.unsaved) {
       leaveTo = to;
-      U.dialog(`<div class="dlg-head"><div><h2>${SAY.leaveAsk}</h2></div></div>
-        <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="pc-leave-yes">${SAY.leaveYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.leaveNo}</button></div></div>`);
+      U.dialog(`<div class="dlg-head"><div><h2>${SAY.leaveAsk}</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
+        <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="pc-leave-yes">${SAY.leaveYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.leaveNo}</button></div></div>`, 'dlg-es');
       return false;
     }
     go(to);
@@ -1103,8 +1105,8 @@
   };
   A['pc-revert'] = () => {
     if (!cur) return;
-    U.dialog(`<div class="dlg-head"><div><h2>${h(SAY.revertAsk(cur.label))}</h2></div></div>
-      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="pc-revert-yes">${h(SAY.revertYes(cur.label))}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.revertNo}</button></div></div>`);
+    U.dialog(`<div class="dlg-head"><div><h2>${h(SAY.revertAsk(cur.label))}</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
+      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="pc-revert-yes">${h(SAY.revertYes(cur.label))}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.revertNo}</button></div></div>`, 'dlg-es');
   };
   A['pc-revert-yes'] = () => {
     U.closeDialog();

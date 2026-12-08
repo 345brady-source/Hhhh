@@ -6,8 +6,8 @@
  * timers, and formats no figure (every figure comes from m).
  *
  * The mockup's order: the account title, the total as one enormous number, the four figures under a rule, the notices,
- * the investments as huge lines of type (name and value, one quiet line under each: kind, invested, distributions, time to
- * exit), Latest updates, the pair of Recent documents and the cover (7fr / 5fr), Latest offerings, the firm (5fr / 7fr).
+ * the investments as huge lines of type (the investment's photo, greyscale, standing on the line of its name and value
+ * (19-51), one quiet line under each: kind, invested, distributions, time to exit), Latest updates, the pair of Recent documents and the cover (7fr / 5fr), Latest offerings, the firm (5fr / 7fr).
  * Every part keeps its section and data-area, so the sponsor's blocks land between them (ruling B3). The portfolio head
  * (Portfolio, View investments) and the ladder stay: today's figures and actions are kept on Home (19-26 L7, P19-LAYOUT).
  */
@@ -16,10 +16,8 @@
   if (!NS || !NS.layout || typeof NS.layout.register !== 'function') return;
 
   // the value first in each investment's figures, so it sits beside the name on the first line
-  const INV = { pic: false, figs: ['value', 'invested', 'distributions'] };
-
-  // Monolith draws no investment photo (the mockup has none): each investment is in its no-photo arrangement (ip-nopic, L6)
-  const nopic = (html) => String(html).replace('class="ip-inv"', 'class="ip-inv ip-nopic"');
+  // each investment's own photo (19-51, owner 2026-12-08), greyscale as the cover; one without a photo carries ip-nopic
+  const INV = { pic: true, figs: ['value', 'invested', 'distributions'] };
 
   function total(m, P) {
     if (!m.total) return P.total(m);
@@ -35,7 +33,7 @@
     }
     const figs = m.figures.length ? `<section class="ip-figs" data-area="portfolio" aria-label="Portfolio">${(m._src && m._src.portfolioHead) || ''}${P.figures(m)}${P.ladder(m)}</section>` : '';
     const invs = m.investments.length
-      ? `<section class="ip-invs" data-area="investments" aria-label="Your investments"><div class="sec-head"><h2>Investments</h2><a class="sec-link" href="#investments">All investments</a></div><ol class="ip-invs-list">${m.investments.map((i) => `<li>${nopic(P.investment(m, i, INV))}</li>`).join('')}</ol></section>`
+      ? `<section class="ip-invs" data-area="investments" aria-label="Your investments"><div class="sec-head"><h2>Investments</h2><a class="sec-link" href="#investments">All investments</a></div><ol class="ip-invs-list">${m.investments.map((i) => `<li>${P.investment(m, i, INV)}</li>`).join('')}</ol></section>`
       : '';
     return `<div class="ip-hero">${P.heading(m)}${total(m, P)}</div>${figs}${P.notices(m)}${invs}${P.updates(m)}<div class="ip-pair">${P.docs(m)}${P.cover(m)}</div>${P.offerings(m)}${P.firm(m)}`;
   }

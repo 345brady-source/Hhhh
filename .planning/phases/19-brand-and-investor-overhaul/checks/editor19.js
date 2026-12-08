@@ -512,11 +512,9 @@ const parts = {
         check(`${layout}: while dragging below ${tName}, the drop marker sits at its foot, over its column`, !!mark && Math.abs(mark.y - (tb.y + tb.height)) <= 16 && mark.left <= at.x && mark.right >= at.x, info);
         check(`${layout}: dropped below ${tName}, the Picture gallery comes right after it`, s2.ids.indexOf(gid) === s2.ids.indexOf(target.id) + 1, info);
         const drawnThere = !!mark && !!gAfter && !!tAfter && gAfter.y >= tAfter.y + tAfter.height - 4 && gAfter.x < mark.right && gAfter.x + gAfter.width > mark.left && gAfter.x < tAfter.x + tAfter.width && gAfter.x + gAfter.width > tAfter.x;
-        // quarterly and monolith mark each investment row with the area too, and the investor page (layouts.js
-        // blockSlots) draws a block that follows Investments after its last row, inside the list: a renderer matter
-        // outside the page creator, reported to the parent, noted here rather than checked
-        if (layout === 'office') check(`${layout}: the Picture gallery is drawn where the marker showed (below ${tName}, in its column)`, drawnThere, info);
-        else console.log(`NOTE ${layout}: the Picture gallery is drawn ${drawnThere ? 'below' : 'inside'} ${tName}'s box (top ${gAfter && Math.round(gAfter.y)}, ${tName} ${tAfter && Math.round(tAfter.y)}-${tAfter && Math.round(tAfter.y + tAfter.height)})`);
+        // fix-inv-area: until then quarterly and monolith drew a block that follows Investments inside its last row
+        // (layouts.js blockSlots), and this was a NOTE for every layout but office; now checked on every layout
+        check(`${layout}: the Picture gallery is drawn where the marker showed (below ${tName}, in its column; top ${gAfter && Math.round(gAfter.y)}, ${tName} ${tAfter && Math.round(tAfter.y)}-${tAfter && Math.round(tAfter.y + tAfter.height)})`, drawnThere, info);
         await T.quiet(check, A, fr);
       } finally {
         await A.context.close();
@@ -635,7 +633,7 @@ const parts = {
       await fr.waitForTimeout(250);
       const id = (await st(fr)).selected;
       const s1 = await status(fr);
-      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === `Draft saved. ${await fr.evaluate(() => window.CVPortal.studio.draft.count())} changes not published.`, s1);
+      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === await fr.evaluate(() => { const n = window.CVPortal.studio.draft.count(); return `Draft saved. ${n} ${n === 1 ? 'change' : 'changes'} not published.`; }), s1);
       await T.press(fr, '#pc-save');
       await fr.waitForTimeout(200);
       check('Save draft: the status reads Draft saved', copy.has(await status(fr), 'draftSaved'), await status(fr));
@@ -710,7 +708,7 @@ const parts = {
       await T.press(fr, '#pc-publish');
       await fr.waitForTimeout(300);
       const bl = await status(fr);
-      check('Publish blocked: "1 blocks need attention before you can publish."', bl === '1 blocks need attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
+      check('Publish blocked: "1 block needs attention before you can publish."', bl === '1 block needs attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();

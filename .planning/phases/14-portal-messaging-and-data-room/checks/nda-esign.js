@@ -530,7 +530,11 @@ const parts = {
       check('index.html: no sign-up link control (self-serve only)', now.joinLink === 0 && was.joinLink === 0, [now.joinLink, was.joinLink]);
       const added = now.exports.filter((k) => was.exports.indexOf(k) < 0);
       const gone = was.exports.filter((k) => now.exports.indexOf(k) < 0);
-      check("NS.esign's export names differ from the base tree's only by prospectEnvelope, embedSigner and embedSignerAfter", JSON.stringify(added.sort()) === JSON.stringify(['embedSigner', 'embedSignerAfter', 'prospectEnvelope']) && gone.length === 0, { added, gone });
+      // The names are the base's plus exactly these three: all added against 14-07's base (dee9a266), none against a later
+      // base that already holds them (the phase gates pass their own base tree as P14_BASE).
+      const THREE = ['embedSigner', 'embedSignerAfter', 'prospectEnvelope'];
+      const want = Array.from(new Set(was.exports.concat(THREE))).sort();
+      check("NS.esign's export names differ from the base tree's only by prospectEnvelope, embedSigner and embedSignerAfter", JSON.stringify(now.exports.slice().sort()) === JSON.stringify(want) && gone.length === 0 && added.every((k) => THREE.indexOf(k) >= 0), { added, gone });
       check('index.html: NS.esign.embedSigner exists', now.embedSigner === 'function', now.embedSigner);
       check('index.html: no data room page and no NS.dataroom (nothing there calls embedSigner)', now.room === 'undefined' && now.dataroom === 'undefined', now);
       check('index.html: dataroom.js and dataroom-ui.js are not requested', now.asked.length === 0, now.asked);

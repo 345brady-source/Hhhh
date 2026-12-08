@@ -302,15 +302,17 @@ const tally19 = (l) => l.reduce((m, x) => ((m[key19(x)] = (m[key19(x)] || 0) + 1
  * shows lookOf's colour as chosen. Exactly this is accepted: the base's checked White (tenant:nav light) is expected
  * unchecked, and lookOf's colour (graphite) checked. Any other colour shown for legacy 'light' under B (White included) is
  * refused. Returns { b } (b with that one action mapped, or unchanged when the case does not arise) or { why }.
+ * fix-gate19a: 19-31 retired the looks A and B (fca0d076): lookOf's direction is '' unless a legacy 'a' or 'b' is stored, and
+ * with no theme.nav its colour is the fixed fallback, Graphite, as under B before. The same mapping holds for direction ''.
  */
 const isNav19 = (a) => a.tag === 'input' && a.type === 'radio' && a.bind === 'tenant:nav';
 function navLegacy19(b, j) {
   const white = b.content.actions.find((a) => isNav19(a) && a.value === 'light' && a.checked === true);
   const n = j.p19nav;
-  if (!white || !n || n.legacy !== 'light' || n.themeNav !== null || n.direction !== 'b') return { b };
+  if (!white || !n || n.legacy !== 'light' || n.themeNav !== null || (n.direction !== 'b' && n.direction !== '')) return { b };
   const shown = j.content.actions.filter((a) => isNav19(a) && a.checked === true).map((a) => a.value);
   const uniq = shown.filter((v, i) => shown.indexOf(v) === i);
-  if (n.look !== 'graphite' || uniq.length !== 1 || uniq[0] !== n.look) return { why: `Header color: the legacy 'light' header under direction B must show lookOf's ${n.look} as chosen, not ${uniq.join(', ') || 'nothing'}` };
+  if (n.look !== 'graphite' || uniq.length !== 1 || uniq[0] !== n.look) return { why: `Header color: the legacy 'light' header under direction ${n.direction ? n.direction.toUpperCase() : 'B or none (19-31)'} must show lookOf's ${n.look} as chosen, not ${uniq.join(', ') || 'nothing'}` };
   const off = Object.assign({}, white, { checked: false });
   const b2 = clone(b);
   b2.content.actions = b.content.actions.map((a) => (a === white ? off : a));
@@ -329,13 +331,50 @@ function navLegacySelftest19(check) {
   };
   const ok = studioWhyNot(base, plan('graphite'));
   check(`control nav-legacy-graphite passes (P19-STUDIO): legacy 'light' under B shown as Graphite ${ok === null ? 'accepted' : `refused: ${ok}`}`, ok === null);
+  // fix-gate19a: after 19-31, no stored direction (lookOf's direction '') with the Graphite fallback
+  const ok0 = studioWhyNot(base, plan('graphite', { direction: '' }));
+  check(`control nav-legacy-graphite-no-direction passes (P19-STUDIO): legacy 'light' with no direction (19-31) shown as Graphite ${ok0 === null ? 'accepted' : `refused: ${ok0}`}`, ok0 === null);
   [
     ['fault nav-legacy-brand', plan('brand')],
     ['fault nav-legacy-white', plan('light')],
+    ['fault nav-legacy-no-direction-white', plan('light', { direction: '' })],
+    ['fault nav-legacy-no-direction-brand', plan('brand', { direction: '' })],
     ['fault nav-legacy-direction-a', plan('graphite', { direction: 'a', look: 'light' })]
   ].forEach(([name, p]) => {
     const why = studioWhyNot(base, p);
     check(`${name} caught: ${why || 'nothing failed'}`, !!why);
+  });
+}
+/** fix-gate19a: the stand-ins of P19-NOTICE-PIC and P14-11-DOT (no browser): a control each that passes, faults that fail. */
+function noticeDotSelftest19(check) {
+  const rec = (lines, actions, o) => Object.assign({ dialog: false, meta: { console: true, edition: 'diy', hash: '#console-notices', page: 'diy.html' }, frame: { lines: ['Notices'], actions: [] }, content: { lines, actions }, heads: [{ level: 1, text: 'Notices' }], charts: [] }, o || {});
+  const label = 'MessagePersonalized for each investor: {first_name}';
+  const body = { tag: 'textarea', bind: 'notice:body', id: 'nt-body', name: label, value: 'Dear {first_name},' };
+  const send = { tag: 'button', type: 'button', action: 'notice-send', name: 'Send to 14 investors' };
+  const base = rec(['Subject', label, 'Send to 14 investors'], [body, send]);
+  const plan = (lines, acts) => rec(lines || ['Subject', label].concat(NOTICE_PIC_19, ['Send to 14 investors']), acts || [body, clone(NOTICE_PIC_ACT_19), send]);
+  const res = (b, p) => compare(b, p, { rules: ['P19-NOTICE-PIC', 'P14-11-DOT'] });
+  const ok = res(base, plan());
+  check(`control notice-pic passes (P19-NOTICE-PIC): ${ok.ok ? ok.applied.join(', ') : line('', '', ok)}`, ok.ok && ok.applied.indexOf('P19-NOTICE-PIC') >= 0);
+  [
+    ['fault notice-pic-other-change', plan(['Subject', label].concat(NOTICE_PIC_19, ['Send to 13 investors']))],
+    ['fault notice-pic-other-hint', plan(['Subject', label].concat(NOTICE_PIC_19.slice(0, 3), ['Shown on Home.'], ['Send to 14 investors']))],
+    ['fault notice-pic-moved', plan(['Subject', label, 'Send to 14 investors'].concat(NOTICE_PIC_19))],
+    ['fault notice-pic-send-gone', plan(undefined, [body, clone(NOTICE_PIC_ACT_19)])]
+  ].forEach(([name, p]) => {
+    const r = res(base, p);
+    check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
+  });
+  const dlg = (t) => rec(['Data room', `Kestrel Bay Capital invited you to review the documents for ${t}`], [{ tag: 'button', type: 'button', action: 'close-dialog', name: 'Close' }], { dialog: true });
+  const d0 = res(dlg('Kestrel Bay Fund II, L.P..'), dlg('Kestrel Bay Fund II, L.P.'));
+  check(`control dot-14-11 passes (P14-11-DOT): ${d0.ok ? d0.applied.join(', ') : line('', '', d0)}`, d0.ok && d0.applied.indexOf('P14-11-DOT') >= 0);
+  [
+    ['fault dot-other-change', dlg('Kestrel Bay Fund III, L.P.')],
+    ['fault dot-period-gone', dlg('Kestrel Bay Fund II, L.P')],
+    ['fault dot-ellipsis', [dlg('Kestrel Bay Fund II...'), dlg('Kestrel Bay Fund II.')]]
+  ].forEach(([name, p]) => {
+    const r = Array.isArray(p) ? res(p[0], p[1]) : res(dlg('Kestrel Bay Fund II, L.P..'), p);
+    check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
   });
 }
 /*
@@ -578,6 +617,27 @@ const c5 = (heads) => heads.map((x) => ({ level: x.level === 1 ? 2 : x.level ===
 // plan 15-11's Team hint (rule P15-11-TEAM)
 const TEAM_HINT_OLD_15 = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
 const TEAM_HINT_NEW_15 = 'A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo).';
+// fix-gate19a, plan 19-47 (19-22 BR-18, O29): the notice composer's optional picture field, unset (console.js noticePicField):
+// exactly these four lines right after the Message field's label, and its one button right after the Message textarea
+const NOTICE_PIC_19 = ['Picture Optional', 'Not set', 'Choose from your pictures', "Shown with this notice on the investor's Updates page and Home."];
+const NOTICE_PIC_ACT_19 = { tag: 'button', type: 'button', action: 'post-picture', data: { op: 'choose' }, name: 'Choose from your pictures' };
+const isNoticeBody19 = (a) => a.tag === 'textarea' && a.bind === 'notice:body';
+const isMessageLabel19 = (t) => /^MessagePersonalized for each investor: /.test(t);
+/** The base Notices record with 19-47's unset picture field added where it is drawn; null when the base has no Message field. */
+function noticePic19(b) {
+  const li = b.content.lines.findIndex(isMessageLabel19);
+  const ai = b.content.actions.findIndex(isNoticeBody19);
+  if (li < 0 || ai < 0) return null;
+  const e = clone(b);
+  e.content.lines.splice(li + 1, 0, ...NOTICE_PIC_19);
+  e.content.actions.splice(ai + 1, 0, clone(NOTICE_PIC_ACT_19));
+  return e;
+}
+// fix-gate19a, plan 14-11 (63c9451a, merged after PRE19 bd6a7ed0): no second period after a name that ends in one
+// ("Fund II, L.P.." -> "Fund II, L.P."). Exactly a letter's period followed by one more, never an ellipsis.
+const DOT2_RE_14 = /([A-Za-z]\.)\.(?!\.)/g;
+const undot14 = (t) => (typeof t === 'string' ? t.replace(DOT2_RE_14, '$1') : t);
+const hasDot2_14 = (r) => r.frame.lines.concat(r.content.lines).some((t) => DOT2_RE_14.test(t) && !(DOT2_RE_14.lastIndex = 0));
 const RULES = [
   {
     id: 'C1',
@@ -813,6 +873,26 @@ const RULES = [
       e.content.actions.forEach((a) => {
         if (a.described === TEAM_HINT_OLD_15) a.described = TEAM_HINT_NEW_15;
       });
+      return e;
+    }
+  },
+  {
+    id: 'P19-NOTICE-PIC',
+    why: '19-47 (19-22 BR-18, O29; owner: more pictures from the sponsor): self-serve Notices, the composer gains the optional picture field, unset: "Picture Optional", "Not set", "Choose from your pictures" (post-picture, op choose) and its hint, right after the Message field; nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-notices' && !b.content.actions.some((a) => a.action === 'post-picture') && !!(ctx && ctx.plan) && ctx.plan.content.actions.some((a) => a.action === 'post-picture') && !!noticePic19(b),
+    apply: (b) => noticePic19(b)
+  },
+  {
+    id: 'P14-11-DOT',
+    why: '14-11 (63c9451a): no second period after a name that ends in one ("Kestrel Bay Fund II, L.P.." becomes "Kestrel Bay Fund II, L.P."); every line, name and description, nothing else',
+    when: (b, ctx) => hasDot2_14(b) && !!(ctx && ctx.plan) && !hasDot2_14(ctx.plan),
+    apply: (b) => {
+      const e = clone(b);
+      ['frame', 'content'].forEach((k) => {
+        e[k].lines = e[k].lines.map(undot14);
+        (e[k].actions || []).forEach((a) => ['name', 'described', 'value'].forEach((f) => (a[f] = undot14(a[f]))));
+      });
+      e.heads = e.heads.map((x) => Object.assign({}, x, { text: undot14(x.text) }));
       return e;
     }
   },
@@ -1120,14 +1200,23 @@ const DIALOGS = [
   D('console.js', 4, 2968, 'Build the file again (a redemption in a sent file, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionFile', [{ route: 'console-requests' }, { press: '#red-pay [data-action="red-again"][data-id="{red}"]' }]),
   D('console.js', 5, 3019, 'Record payment (a wire payee\'s redemption, Investor requests; the Pellbrook sample)', ['diy'], 'redemptionWire', [{ route: 'console-requests' }, { press: '[data-action="req-paid"][data-id="{redWire}"]' }]),
   D('signin.js', 1, 1024, 'Close this portal (the Owner\'s section on Sign-in and security; a portal signed up on this device)', ['diy'], 'ownerPortal', [{ route: 'console-security' }, { press: '.cs-main [data-action="close-open"]' }]),
+  // fix-gate19a: phase 19's own confirm dialogs (19-17 page creator, 19-18 Pages panel). New pages with no counterpart on
+  // the base tree: walked and measured like every row, on this tree only (fresh). SAME SCREENS records each and requires
+  // its words exactly (fresh.words: the title and every button); FLOWS LOOK measures its look, Escape and focus, and its
+  // width against this tree's width of the row fresh.widthLike (an existing confirm dialog of the same kind).
+  Object.assign(D('pagecreator.js', 1, 1018, 'Your last change is not saved yet. (the page creator, leaving while the last change could not be saved)', ['diy'], 'pcUnsaved', [{ press: '#view [data-action="pc-back"]' }]), { fresh: { since: '19-17', words: ['Your last change is not saved yet.', 'Leave without saving', 'Stay'], widthLike: 'coinvestor.js#6' } }),
+  Object.assign(D('pagecreator.js', 2, 1106, 'Revert Home to the published version? (the page creator with a draft of Home)', ['diy'], 'pcDraft', [{ press: '#pc-revert' }]), { fresh: { since: '19-17', words: ['Revert Home to the published version? Your draft changes to Home are removed.', 'Revert Home', 'Keep draft'], widthLike: 'coinvestor.js#6' } }),
+  Object.assign(D('pagesadmin.js', 1, 377, 'Delete the page About us? (Portal and brand, Pages, a custom page)', ['diy'], 'customPage', [{ route: 'console-brand' }, { press: '#view [data-action="studio-tab"][data-section="pages"]' }, { press: '#view [data-action="page-del"][data-slug="about-us"]' }]), { fresh: { since: '19-18', words: ['Delete the page About us? It is removed from the investor menu when you publish.', 'Delete page', 'Keep page'], widthLike: 'coinvestor.js#6' } }),
+  // fix-gate19a (orchestrator, round 3): the Brand Studio's Discard dialog, a served-style row until now, measured as a fresh
+  // row (its draft set to exactly one change so the title is fixed)
+  Object.assign(D('studio.js', 1, 758, 'Discard 1 change? (the Brand Studio with one unpublished change)', ['diy'], 'studioDraft', [{ route: 'console-brand' }, { press: '#view [data-action="studio-discard"]' }]), { fresh: { since: '19-11', words: ['Discard 1 change?', 'Your published portal stays as it is.', 'Discard changes', 'Keep editing'], widthLike: 'coinvestor.js#6' } }),
   // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
   // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
   { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
   { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } },
   // 19-11: the Brand Studio's Discard dialog. It has no counterpart on the base tree (the studio is new), so the static walk
   // cannot compare it; like the served rows it names the check part that opens it and checks its words exactly (STUDIO19
-  // draft: "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing)
-  { file: 'studio.js', nth: 1, what: 'Discard {n} changes? (the Brand Studio draft; a new page, opened by STUDIO19 draft)', served: { check: '.planning/phases/19-brand-and-investor-overhaul/checks/studio19.js', part: 'draft', words: ['Discard changes', 'Keep editing'] } },
+  // draft: "Discard 1 change? Your published portal stays as it is." with Discard changes and Keep editing)
   // 19-14: the Pictures library's three dialogs, new pages with no base-tree counterpart; like the Studio's Discard row they
   // name the ASSETS19 part that opens them and checks their words
   { file: 'studio-assets.js', nth: 1, what: 'Remove picture? (a picture used on a page; opened by ASSETS19 pictures)', served: { check: '.planning/phases/19-brand-and-investor-overhaul/checks/assets19.js', part: 'pictures', words: ['Remove picture', 'Keep picture'] } },
@@ -1160,4 +1249,4 @@ function layouts19(dir) {
   return out;
 }
 
-module.exports = { studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { noticeDotSelftest19, studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

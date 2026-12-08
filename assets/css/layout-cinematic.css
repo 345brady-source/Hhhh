@@ -271,7 +271,7 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv a:active, body.edition-diy.l
   body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { grid-template-columns: minmax(0, 1fr); padding: var(--space-12) var(--space-5); gap: var(--space-10); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] { padding: var(--space-6) var(--space-5); }
   body.edition-diy.lay-cinematic .ip .ip-main .pt-title h1, body.edition-diy.lay-cinematic .ip .ip-main .hm-head h1 { font-size: var(--cin-page-phone); }
-  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { min-height: 0; padding: 0; display: flex; flex-direction: column; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; }
   body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { order: -1; }
   body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: static; aspect-ratio: 4 / 3; }
   body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card { width: 100%; padding: var(--space-6) var(--space-5) var(--space-8); }
@@ -287,6 +287,24 @@ body.edition-diy.lay-cinematic .ip .ipb-team .ipb-person-pic img { aspect-ratio:
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-firm-fig); line-height: 1.15; color: var(--lay-ink); }
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-role { font-family: var(--font-body); font-size: var(--cin-small); color: var(--lay-muted); }
 body.edition-diy.lay-cinematic .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; min-height: calc(100svh - 76px); padding: 0; align-items: stretch; max-width: none; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; position: relative; inset: auto; min-height: 100%; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: none; margin-inline: 0; padding-bottom: var(--space-12); }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
+}
 /* ---------- 19-48: the fixed areas' variants on the Cinematic page (variants19.css draws them) ---------- */
 /* each variant row sits in the page's measure, as the statement and the closing do; the first row clears the header */
 body.edition-diy.lay-cinematic .ip .ip-home .ip-vacct, body.edition-diy.lay-cinematic .ip .ip-home .ip-vrow, body.edition-diy.lay-cinematic .ip .ip-home .ip-vinv { max-width: 76rem; margin-inline: auto; padding-inline: var(--space-12); box-sizing: border-box; }

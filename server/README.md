@@ -425,6 +425,62 @@ What is stored, and for how long: each entry keeps in the clear when, the kind, 
 
 Live sending is "To be confirmed": the provider adapter is built and tested against local stand-ins only; it needs the owner's provider account and production access (plan 13-10) before `MAIL_LIVE=1` is set.
 
+## CRM
+
+A firm can connect its own CRM account so its investors and their commitments appear there as contacts and deals. One CRM is supported today: HubSpot (the adapter is `server/crm/hubspot.mjs`, the only file that names the CRM's API; another CRM is one more file in `server/crm/` with the same exports). The sponsor's own Integrations page names it so the firm knows what it is connecting; nothing an investor or prospect receives ever names it.
+
+**The live connection is to be confirmed.** The adapter is built and tested against a local stand-in only (`server/test/hubspot-fake.mjs`); no call has been made to a real account. Every path and reply shape it uses is in its `ASSUMED` table (API version `2026-03`, never a `/v3/` path) and is confirmed by the owner's live run on a free account (plan 17-07) before `CRM_LIVE=1` is set.
+
+### Connecting: the "Access key"
+
+The firm pastes an access key into the **Access key** field on its Integrations page. In HubSpot a Super Admin makes one under Settings > Integrations > Service Keys, ticks the six scopes below and copies the key (an older private-app token is accepted in the same field). These steps in HubSpot are to be confirmed by the live run.
+
+The key needs exactly these scopes, and no more:
+
+| Scope | Why |
+|---|---|
+| `crm.objects.contacts.read` | find a contact by email; the lead picker |
+| `crm.objects.contacts.write` | create and update contacts |
+| `crm.objects.deals.read` | read the deal pipelines and stages |
+| `crm.objects.deals.write` | create and update deals and link them to contacts |
+| `crm.schemas.deals.write` | make the deal property `portal_ref` once, at connect |
+| `crm.schemas.contacts.write` | make the contact property "Offering emails turned off in the portal" once, at connect |
+
+On connect the server checks the account and each scope with one call that changes nothing, names any missing scope in one sentence ("Your key is missing permission to change deals. Add it in HubSpot and paste the key again."), makes the two properties when they are absent, then stores the key. Only an Owner or an Admin can connect, and only within 10 minutes of entering their password (a connected CRM can copy every investor's name and email out of the portal). "CRM connected" with the account id goes on the change log.
+
+### What is sent, and what never is
+
+Sent, and only these: the investor's name, email, phone (if given), the offering, the commitment amount, the onboarding stage (mapped to the firm's own deal stages), the opt-out flag and an opaque portal reference (the deal property `portal_ref`). Never sent: taxpayer numbers, bank and routing numbers, ID documents, accreditation evidence, address, date of birth, tax forms, KYC and screening results, notes, documents or messages. Nothing is ever read from the CRM into an investor's record.
+
+The investor's choice to turn offering emails off stays the portal's: the CRM never changes it. It goes to the contact property "Offering emails turned off in the portal" (D-03), so the firm can leave those contacts out of its own CRM emails. The CRM's own "unsubscribe from all" is never used.
+
+Email-law handling: To be confirmed with counsel.
+
+### The key
+
+Stored only sealed with `DATA_KEY` (`crm:<workspace>:key`); a server without `DATA_KEY` refuses to store it. It is never in a reply, the change log, the sync log, `/health`, console output or an error, and is sent only in the Authorization header to the CRM's own constant host (redirects are never followed). Disconnecting deletes it at once. Tests point the adapter at the stand-in only through `createServer({ crm: { base, ca } })`, never through a setting, so no setting can send a firm's key to another host.
+
+### Routes (people only; each acts on the signed-in person's own workspace)
+
+- `GET /v1/crm` (view) → `{ connected, provider, label, account: { id, domain }, status: ok | needs_attention | not_connected, detail, settings: { pipelineId, stages, on }, counts, lastRunAt, live }`; never the key.
+- `PUT /v1/crm/connection { key }` (configure, sign-in in the last 10 minutes) → the same view. `DELETE /v1/crm/connection` (configure) deletes the key; the account and the stage map stay and syncing is turned off; "CRM disconnected" goes on the change log.
+- `GET /v1/crm/pipelines` (configure) → `{ pipelines: [{ id, label, stages: [{ id, label, order, closed, won }] }], suggested: { <pipelineId>: { invited, started, signed, accredited, funded, cancelled } } }`; 409 until connected.
+- `PUT /v1/crm/settings { pipelineId, stages, on }` (configure): saved only against the account's own pipelines and stages; "CRM settings changed" goes on the change log.
+- `POST /v1/crm/sync`, `POST /v1/crm/forget` (configure), `GET /v1/crm/log`, `GET /v1/crm/leads`, `GET /v1/crm/export` (personal) are in the route table now and answer 404 until their plans (17-02 to 17-06) are built.
+
+An account token or the shared `API_TOKEN` is refused on every CRM route (403, "This needs a person signed in.").
+
+### The sync log (plan 17-03, not built yet)
+
+Each attempt to write a record will leave one sync log entry: when, the kind of record, the field names written (never their values), the outcome, and the CRM's HTTP status and category code (never its own error text); anything naming a person is sealed with `DATA_KEY`. Entries are kept `CRM_LOG_DAYS` days.
+
+Settings (operator only):
+
+| Setting | What it does |
+|---|---|
+| `CRM_LIVE` | `1` only after the owner's live run has passed with a real account: the console then says the connection is live. Unset, it says "To be confirmed". |
+| `CRM_LOG_DAYS` | How long sync log entries are kept (plan 17-03; default 365). |
+
 ## Reading offering documents
 
 The portal's offering intake (Offerings, set up from documents) proposes an offering's terms from its private placement memorandum, partnership or operating agreement, subscription documents or term sheet. When the workspace has this server's address under Integrations, the intake screen sends this server the same prompt it has always built (its instructions and the documents' text; the whole text, never cut to excerpts on this path), and this server has it read with `CARROWVALE_API_KEY`. Without the address, or when the reading cannot finish, the intake screen uses its built-in reader, as before. Either way the sponsor reviews every term before anything is applied.
