@@ -29,7 +29,10 @@
 //   facts     Home holds every figure value of NS.layout.model, every investment name and every action (each investment's
 //             link, each recent document's open-doc control) once or more; with a published Home document holding a Text block
 //             after 'portfolio' and a Quote block after 'investments', each block is drawn once, as a direct child between
-//             sections, right after the last section whose data-area is the area it follows (one assertion per layout);
+//             sections, right after the last section whose data-area is the area it follows (that section's outermost box of
+//             the same area, climbing through wrappers without an area such as a list's li and ol; one assertion per
+//             layout); fix-inv-area: the Quote block after 'investments' has no ancestor of that area (nor an li, ol or ul)
+//             and its top is at or below the foot of every box of that area, at 1280 and at 390;
 //             19-44 (ruling B4): on Investments, one investment, Distributions, Documents, Updates, Messages and Account a
 //             published document with a Text block after the page's first area draws it once, right after the last section
 //             of that area, between sections; with the document removed the block is gone and the page's text is the text
@@ -278,10 +281,25 @@ const blockPlaces = (fr) =>
       const b = els[0];
       const secs = Array.from(home.querySelectorAll(`section[data-area="${area}"]`)).filter((s) => !s.closest('.ip-block'));
       let last = secs[secs.length - 1] || null;
-      while (last && last.parentElement && last.parentElement !== home && last.parentElement.closest('.ip-home') === home && last.parentElement.getAttribute('data-area') === area) last = last.parentElement;
+      // fix-inv-area: the area's outermost box holding that section, climbing through wrappers without an area (a list
+      // row's li and its ol), never through one of another area. Until fix-inv-area this climbed only through parents of
+      // the same area, so a block drawn inside the last investment row's li passed.
+      for (let e = last && last.parentElement; e && e !== home && home.contains(e); e = e.parentElement) {
+        if (!e.hasAttribute('data-area')) continue;
+        if (e.getAttribute('data-area') !== area) break;
+        last = e;
+      }
       const prev = b.previousElementSibling;
       const parentHasSections = Array.from(b.parentElement.children).some((c) => c.tagName === 'SECTION' && c.hasAttribute('data-area'));
-      return { id, count: 1, ok: !!last && prev === last && parentHasSections, prev: prev ? `${prev.tagName.toLowerCase()}[data-area=${prev.getAttribute('data-area')}]` : '(none)' };
+      // drawn outside the area: no box of the area holds the block
+      let inside = '';
+      for (let e = b.parentElement; e && e !== home && !inside; e = e.parentElement) if (e.getAttribute('data-area') === area || /^(LI|OL|UL)$/.test(e.tagName)) inside = `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''}`;
+      // and below it on the screen: the block's top at or below the bottom of every box of the area
+      const boxes = Array.from(home.querySelectorAll(`[data-area="${area}"]`)).filter((x) => !x.closest('.ip-block') && x.getClientRects().length);
+      const foot = Math.max(...boxes.map((x) => x.getBoundingClientRect().bottom), -Infinity);
+      const top = b.getBoundingClientRect().top;
+      const below = top >= foot - 1;
+      return { id, count: 1, ok: !!last && prev === last && parentHasSections && !inside && below, inside: inside || 'no', top: Math.round(top), foot: Math.round(foot), prev: prev ? `${prev.tagName.toLowerCase()}[data-area=${prev.getAttribute('data-area')}]` : '(none)' };
     };
     return { text: one('b-p19-text', 'portfolio'), quote: one('b-p19-quote', 'investments') };
   });
@@ -745,9 +763,27 @@ const parts = {
         await go(fr, 'overview', 700);
         const p = await blockPlaces(fr);
         check(`${k}: the published Text block drawn once, a direct child between sections, right after the last 'portfolio' section; the Quote block after the last 'investments' section (${p.error || `${p.text.count}/${p.text.prev}, ${p.quote.count}/${p.quote.prev}`})`, !p.error && p.text.ok && p.quote.ok, p);
+        // fix-inv-area: a block placed after Investments is drawn after the investments list, outside it, at 1280 and 390
+        check(`${k} 1280: the Quote block placed after Investments is drawn after the investments list, outside it (inside: ${p.error || p.quote.inside}; top ${p.quote.top}, Investments' foot ${p.quote.foot})`, !p.error && p.quote.ok, p.quote);
         check(`${k}: no script error`, A.errors.length === 0, errs(A));
       } finally {
         await close(A);
+      }
+      {
+        const { A: A3, fr: f3 } = await Z.open(S, { layout: k, screen: 'home', size: 'phone' });
+        try {
+          const areas = await ev(f3, () => (window.CVPortal.pageSchema ? window.CVPortal.pageSchema.PAGES.home.areas.slice() : []));
+          await setTenant(f3, (t, doc) => {
+            t.pages = Object.assign({}, t.pages);
+            t.pages.published = Object.assign({}, t.pages.published, { home: doc });
+          }, BLOCK_DOC(areas));
+          await go(f3, 'overview', 700);
+          const p = await blockPlaces(f3);
+          check(`${k} 390: the Quote block placed after Investments is drawn after the investments list, outside it (inside: ${p.error || p.quote.inside}; top ${p.quote.top}, Investments' foot ${p.quote.foot})`, !p.error && p.quote.ok, p.quote);
+          check(`${k} 390: no script error`, A3.errors.length === 0, errs(A3));
+        } finally {
+          await close(A3);
+        }
       }
       // 19-44 (ruling B4): every other investor-frame page takes the sponsor's blocks between its sections
       const { A: A2, fr: f2 } = await Z.open(S, { layout: k, screen: 'investments', size: 'desktop' });

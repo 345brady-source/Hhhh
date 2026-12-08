@@ -512,11 +512,9 @@ const parts = {
         check(`${layout}: while dragging below ${tName}, the drop marker sits at its foot, over its column`, !!mark && Math.abs(mark.y - (tb.y + tb.height)) <= 16 && mark.left <= at.x && mark.right >= at.x, info);
         check(`${layout}: dropped below ${tName}, the Picture gallery comes right after it`, s2.ids.indexOf(gid) === s2.ids.indexOf(target.id) + 1, info);
         const drawnThere = !!mark && !!gAfter && !!tAfter && gAfter.y >= tAfter.y + tAfter.height - 4 && gAfter.x < mark.right && gAfter.x + gAfter.width > mark.left && gAfter.x < tAfter.x + tAfter.width && gAfter.x + gAfter.width > tAfter.x;
-        // quarterly and monolith mark each investment row with the area too, and the investor page (layouts.js
-        // blockSlots) draws a block that follows Investments after its last row, inside the list: a renderer matter
-        // outside the page creator, reported to the parent, noted here rather than checked
-        if (layout === 'office') check(`${layout}: the Picture gallery is drawn where the marker showed (below ${tName}, in its column)`, drawnThere, info);
-        else console.log(`NOTE ${layout}: the Picture gallery is drawn ${drawnThere ? 'below' : 'inside'} ${tName}'s box (top ${gAfter && Math.round(gAfter.y)}, ${tName} ${tAfter && Math.round(tAfter.y)}-${tAfter && Math.round(tAfter.y + tAfter.height)})`);
+        // fix-inv-area: until then quarterly and monolith drew a block that follows Investments inside its last row
+        // (layouts.js blockSlots), and this was a NOTE for every layout but office; now checked on every layout
+        check(`${layout}: the Picture gallery is drawn where the marker showed (below ${tName}, in its column; top ${gAfter && Math.round(gAfter.y)}, ${tName} ${tAfter && Math.round(tAfter.y)}-${tAfter && Math.round(tAfter.y + tAfter.height)})`, drawnThere, info);
         await T.quiet(check, A, fr);
       } finally {
         await A.context.close();
