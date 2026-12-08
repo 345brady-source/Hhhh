@@ -433,6 +433,16 @@ function studioWhyNot(b, j, layouts) {
       })
     );
   }
+  // plan 19-30: today's Header colour group was legended "Header" (console.js before 19-11); 19-11 renamed it "Header color"
+  // (§14 Theme row) and the Header shape group's own legend "Header" matched it until 19-30 drew that group as its layout
+  // line. The legacy legend is read as "Header color" when the Theme section shows it, or goes with the control when the
+  // layout sets it.
+  if (b.content.actions.some((a) => a.bind === 'tenant:nav') && want.lines.filter((t) => t === 'Header').length > j.content.lines.filter((t) => t === 'Header').length) {
+    const i = want.lines.indexOf('Header');
+    const colorAdmitted = legends.indexOf('Header color') >= 0;
+    if (colorAdmitted) want.lines.splice(i, 1);
+    else if (secs.Theme.content.lines.indexOf('Header color') >= 0) want.lines[i] = 'Header color';
+  }
   // every base line, action and heading is still there
   for (const g of ['lines', 'actions', 'heads']) {
     const have = tally19(g === 'lines' ? j.content.lines : g === 'actions' ? j.content.actions : j.heads);
@@ -441,7 +451,9 @@ function studioWhyNot(b, j, layouts) {
     if (gone) return `a base ${g === 'heads' ? 'heading' : g.slice(0, -1)} is missing: ${gone.slice(0, 160)}`;
   }
   // what is new is a repeat of a base item, or a §14 string, or a §8 section or panel name
-  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0;
+  // plan 19-30: an offering's name (sponsor data, the Investment photos rows; same-screens.js studioRec records them)
+  const offers = (j.p19offers || []).concat(...STUDIO_SECTIONS.map((n) => (secs[n] && secs[n].p19offers) || []));
+  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0 || setLines.indexOf(t) >= 0 || offers.indexOf(t) >= 0;
   const baseKeys = { lines: tally19(b.content.lines), actions: tally19(b.content.actions), heads: tally19(b.heads) };
   const newLine = j.content.lines.find((t) => !baseKeys.lines[key19(t)] && !known(t));
   if (newLine) return `a new line not in §14: ${newLine.slice(0, 160)}`;

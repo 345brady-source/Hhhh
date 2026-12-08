@@ -435,7 +435,7 @@
       return `<fieldset class="cs-field st-field"><legend>Layout</legend><div class="st-opts st-lays"${primary ? ` style="--st-primary:${primary}"` : ''}>${Object.keys(B.LAYOUTS)
         .map((k) => {
           const L = B.LAYOUTS[k];
-          return `<label class="st-opt st-lay"><input type="radio" name="st-layout" value="${k}" data-change="studio-set" data-path="theme.layout" aria-label="${h(L.label)}" aria-describedby="st-lay-${k}"${lay.key === k ? ' checked' : ''}><span><svg class="st-dia st-lay-dia" viewBox="0 0 160 100" aria-hidden="true">${LAYOUT_DIAGRAM[k] || FRAME}</svg><strong>${h(L.label)}</strong><span class="cs-hint" id="st-lay-${k}">${h(L.note)}</span></span></label>`;
+          return `<label class="st-opt st-lay"><input type="radio" name="st-layout" value="${k}" data-change="studio-set" data-path="theme.layout" aria-label="${h(L.label)}" aria-describedby="st-lay-${k}"${lay.key === k ? ' checked' : ''}><span><svg class="st-dia st-lay-dia" viewBox="0 0 160 100" aria-hidden="true">${LAYOUT_DIAGRAM[k] || FRAME}</svg><strong>${h(L.label)}</strong><br><span class="cs-hint" id="st-lay-${k}">${h(L.note)}</span></span></label>`;
         })
         .join('')}</div></fieldset>`;
     }
