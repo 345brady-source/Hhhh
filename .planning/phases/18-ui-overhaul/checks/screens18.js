@@ -4,7 +4,9 @@
 //   normalize(raw)        a raw record (lib18.readScreen) made comparable: ID_RE matches -> <id>, link tokens -> ~
 //   ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE  the named patterns for the random parts of a screen (ids from Date.now()/Math.random(), and the
 //                         tokens of invitation and sign-in links, made by crypto, which the seeded random leaves alone)
-//   RULES                 C1..C7 and M: { id, why, when(base, ctx), apply(base, ctx) -> the expected plan record }
+//   RULES                 C1..C7 and M: { id, why, when(base, ctx), apply(base, ctx) -> the expected plan record }; plan 19-02's
+//                         P19-AREA, P19-BLOCK, P19-FRAME, P19-OQ4, P19-STUDIO, P19-SIGNIN (self-serve only; they read the record's
+//                         p19 part, same-screens.js readP19, and the joined studio record, joinStudio)
 //   chartsSame(b, p)      §7.11 (CH): each chart's label identical; each note on the plan either a note of the base, a label
 //                         shown in the same section outside the chart, an amount shown there or named in the chart's own
 //                         label (in full, in cents or in charts.js compact form), or such a label followed by such an amount
@@ -126,7 +128,9 @@ function copyTable() {
     });
     const wide = [];
     pieces.forEach((p) => p.split(/,\s+|:\s+/).forEach((q) => q.trim() && wide.push(q.trim())));
-    rows.push({ element: m[1], pieces: pieces.map(pieceRe), wide: wide.concat(pieces).map(pieceRe) });
+    // a piece must hold a word of its own: a bare slot ("{name}") would match any text
+    const worded = (p) => /[A-Za-z]{2,}/.test(p.replace(/\{[^}]+\}/g, ''));
+    rows.push({ element: m[1], pieces: pieces.filter(worded).map(pieceRe), wide: wide.concat(pieces).filter(worded).map(pieceRe) });
   });
   copyCache = { rows };
   return copyCache;
@@ -237,6 +241,92 @@ function joinStudio(baseRecs, planRecs) {
     });
     planRecs[k] = j;
   });
+}
+
+const isMenu19 = (a) => a.tag === 'button' && a.action === 'nav-toggle' && a.name === 'Menu';
+const blockText19 = (t, p) => !L.VENDORS.test(t) && !L.VENDOR_RE.test(t) && !L.WORD_RE.test(t) && (copy19.investor(t) || sponsorText(t, p.p19.strings));
+/*
+ * P19-STUDIO's relocation list: today's Portal and brand controls (console.js 4380-4454 at a47c2ba3) and the section and
+ * panel each moves to (19-UI-SPEC §8; panels by their §8 names). A control is matched by its record (data-bind, data-action,
+ * data-change, its data-*), and must be found unchanged (the same record, its label included) in the named section, whose
+ * headings hold one of the named panels. The hero controls are listed apart (HERO_19); Configuration stays last.
+ */
+const bind19 = (...ps) => (a) => ps.some((p) => a.bind === 'tenant:' + p);
+const RELOCATE_19 = [
+  { what: 'Identity: firm name, short name, logo tagline, legal entity, portal name, custom domain', section: 'Brand assets', panels: ['Identity'], match: bind19('name', 'shortName', 'tagline', 'legalName', 'portalName', 'domain') },
+  { what: 'Logo: the marks, monogram letters, logo file, white tile', section: 'Brand assets', panels: ['Logo'], match: (a) => a.action === 'mark' || a.change === 'logo-file' || bind19('logo.letters', 'logo.plate')(a) },
+  { what: 'Color: primary, accent, the presets', section: 'Brand assets', panels: ['Color'], match: (a) => a.action === 'preset' || bind19('colors.primary', 'colors.accent')(a) },
+  { what: 'Typeface', section: 'Theme', panels: ['Type and layout'], match: bind19('font') },
+  { what: 'Header style (White, Brand color)', section: 'Theme', panels: ['Header and navigation'], match: bind19('nav') },
+  { what: 'Corners', section: 'Theme', panels: ['Buttons, corners and density'], match: bind19('radius') },
+  { what: 'Appearance', section: 'Theme', panels: ['Type and layout'], match: bind19('appearance') },
+  { what: 'About your firm and the headline figures', section: 'Pages', panels: ['Investor home page'], match: bind19('home.about', 'home.m1v', 'home.m1l', 'home.m2v', 'home.m2l', 'home.m3v', 'home.m3l') },
+  { what: 'Investor onboarding switches', section: 'Pages', panels: ['Investor onboarding'], match: (a) => typeof a.bind === 'string' && a.bind.indexOf('tenant:onboarding.') === 0 },
+  { what: 'Support team, email, phone, hours', section: 'Pages', panels: ['Support and disclosures'], match: bind19('support.team', 'support.email', 'support.phone', 'support.hours') },
+  { what: 'Sign-in heading and text', section: 'Pages', panels: ['Support and disclosures', 'Sign-in and invitations'], match: bind19('signin.headline', 'signin.sub') },
+  { what: 'Footer disclosure, postal address, Powered by', section: 'Pages', panels: ['Support and disclosures'], match: bind19('disclaimer', 'postalAddress', 'showPoweredBy') }
+];
+const isHero19 = (a) => a.change === 'hero-file' || a.action === 'hero-remove';
+const isCfg19 = (a) => a.action === 'cfg-copy' || a.action === 'cfg-reset';
+const HERO_HINT_OLD = /^A wide photo across the top of each investor’s home page and beside the sign-in form\./;
+/** Count of each key in list. */
+const tally19 = (l) => l.reduce((m, x) => ((m[key19(x)] = (m[key19(x)] || 0) + 1), m), {});
+/** null when the joined studio record j keeps Portal and brand as P19-STUDIO says, else the first reason it does not. */
+function studioWhyNot(b, j) {
+  const secs = j.p19studio;
+  const heads = (n) => secs[n].heads.map((x) => x.text);
+  const want = { lines: b.content.lines.slice(), actions: b.content.actions.slice(), heads: b.heads.slice() };
+  // the hero: relocated unchanged into Brand assets (19-11), or replaced by the Pictures library and the Hero block (19-14)
+  const hero = b.content.actions.filter(isHero19);
+  const heroMoved = hero.every((a) => secs['Brand assets'].content.actions.some((x) => A(x) === A(a)));
+  if (hero.length && !heroMoved) {
+    if (j.content.actions.some(isHero19)) return 'the hero controls changed (neither moved unchanged into Brand assets nor replaced)';
+    if (heads('Brand assets').indexOf('Pictures') < 0) return 'the hero controls are gone but Brand assets has no Pictures panel';
+    if (!j.content.lines.some((t) => copy19.any(t) && /^A wide photo across the top/.test(t))) return 'the hero controls are gone but the Hero hint of §14 is not shown';
+    want.actions = want.actions.filter((a) => !isHero19(a));
+    const drop = ['Hero image', b.content.actions.some((a) => a.action === 'hero-remove') ? 'Replace image' : 'Upload image'];
+    if (b.content.actions.some((a) => a.action === 'hero-remove')) drop.push('Remove');
+    drop.forEach((t) => {
+      const i = want.lines.indexOf(t);
+      if (i >= 0) want.lines.splice(i, 1);
+    });
+    want.lines = want.lines.filter((t) => !HERO_HINT_OLD.test(t));
+  }
+  // every base line, action and heading is still there
+  for (const g of ['lines', 'actions', 'heads']) {
+    const have = tally19(g === 'lines' ? j.content.lines : g === 'actions' ? j.content.actions : j.heads);
+    const need = tally19(want[g]);
+    const gone = Object.keys(need).find((k) => (have[k] || 0) < need[k]);
+    if (gone) return `a base ${g === 'heads' ? 'heading' : g.slice(0, -1)} is missing: ${gone.slice(0, 160)}`;
+  }
+  // what is new is a repeat of a base item, or a §14 string, or a §8 section or panel name
+  const known = (t) => copy19.any(t) || STUDIO_PANELS.indexOf(t) >= 0 || STUDIO_SECTIONS.indexOf(t) >= 0;
+  const baseKeys = { lines: tally19(b.content.lines), actions: tally19(b.content.actions), heads: tally19(b.heads) };
+  const newLine = j.content.lines.find((t) => !baseKeys.lines[key19(t)] && !known(t));
+  if (newLine) return `a new line not in §14: ${newLine.slice(0, 160)}`;
+  const newHead = j.heads.find((x) => !baseKeys.heads[key19(x)] && !known(x.text));
+  if (newHead) return `a new heading not in §14 or §8: ${newHead.text}`;
+  const newAct = j.content.actions.find((a) => !baseKeys.actions[key19(a)] && !(a.name && known(a.name)));
+  if (newAct) return `a new control whose name is not in §14: ${A(newAct).slice(0, 160)}`;
+  // each listed relocation, exactly
+  for (const r of RELOCATE_19) {
+    const mine = b.content.actions.filter(r.match);
+    if (!mine.length) continue;
+    const sec = secs[r.section];
+    const lost = mine.find((a) => !sec.content.actions.some((x) => A(x) === A(a)));
+    if (lost) return `${r.what}: ${lost.name || lost.bind || lost.action} is not in ${r.section} unchanged`;
+    if (!r.panels.some((pn) => heads(r.section).indexOf(pn) >= 0)) return `${r.what}: ${r.section} has no panel ${r.panels.join(' or ')}`;
+  }
+  // Configuration last: in the section holding it, after every relocated control
+  for (const a of b.content.actions.filter(isCfg19)) {
+    const n = STUDIO_SECTIONS.find((x) => secs[x].content.actions.some((y) => A(y) === A(a)));
+    if (!n) return `Configuration: ${a.action} is in no section`;
+    const list = secs[n].content.actions;
+    const at = list.findIndex((y) => A(y) === A(a));
+    const after = list.slice(at + 1).find((y) => RELOCATE_19.some((r) => r.match(y)) || isHero19(y));
+    if (after) return `Configuration is not last in ${n}: ${after.name || after.bind || after.action} follows it`;
+  }
+  return null;
 }
 
 /* ---------- the rules (18-UI-SPEC Copywriting Contract C1..C7, §6.4 D-05, §7.11) ---------- */
@@ -368,6 +458,109 @@ const RULES = [
         if (a.tag === 'a' && a.href === '#console-offerings') a.current = 'page';
         else if (a.current === 'page' && a.href === '#console-intake') delete a.current;
       });
+      return e;
+    }
+  }
+  ,
+  /* ---------- phase 19 (plan 19-02): 19-UI-SPEC §7, §8, §11, §12, §14; self-serve only (never index.html) ---------- */
+  {
+    id: 'P19-AREA',
+    why: '19-UI-SPEC §7, §11.1, §12 (BR-11, BR-17): on a self-serve investor page the fixed areas ([data-area]) move freely; the lines, actions and headings outside [data-block] equal the base\'s as a multiset, and inside each area keep the base\'s order',
+    when: (b, ctx) => isInvestor19(b, ctx) && ctx.plan.p19.areas.length > 0,
+    apply: (b, ctx) => {
+      const p = ctx.plan;
+      const out = outsideBlocks(p);
+      if (!out) return b;
+      if (!sameMulti(b.content.lines, out.lines) || !sameMulti(b.content.actions, out.actions) || !sameMulti(b.heads, out.heads)) return b;
+      if (!p.p19.areas.every((a) => inOrder(a.lines, b.content.lines) && inOrder(a.actions, b.content.actions) && inOrder(a.heads, b.heads))) return b;
+      const charts = chartsInOrder(b.charts, out.charts);
+      if (!charts) return b;
+      const e = clone(b);
+      e.content = { lines: out.lines.slice(), actions: clone(out.actions) };
+      e.heads = clone(out.heads);
+      e.charts = clone(charts);
+      return e;
+    }
+  },
+  {
+    id: 'P19-BLOCK',
+    why: '19-UI-SPEC §6, §11.2, §12, §14 (BR-25): each line, heading and control name inside a sponsor block ([data-block]) is a sponsor-entered string of the tenant JSON the screen was drawn from or of ws.offerings (names, picture captions, terms, summaries), or an investor string of §14 exactly; never a vendor name or the forbidden word',
+    when: (b, ctx) => isInvestor19(b, ctx) && ctx.plan.p19.blocks.length > 0,
+    apply: (e0, ctx) => {
+      const p = ctx.plan;
+      const out = outsideBlocks(p);
+      if (!out) return e0;
+      const ok = (t) => blockText19(t, p);
+      const fine = p.p19.blocks.every((x) => x.lines.every(ok) && x.heads.every((hd) => ok(hd.text)) && x.charts.every((c) => ok(c.label)) && x.actions.every((a) => ['name', 'title', 'alt', 'placeholder'].every((k) => !a[k] || ok(a[k]))));
+      if (!fine) return e0;
+      // the page without its blocks is what the base (or the rules before this one) gives
+      if (A(e0.content.lines) !== A(out.lines) || A(e0.content.actions) !== A(out.actions) || A(e0.heads) !== A(out.heads) || chartsSame(e0.charts, out.charts).length) return e0;
+      const e = clone(e0);
+      e.content = clone(p.content);
+      e.heads = clone(p.heads);
+      e.charts = clone(p.charts);
+      return e;
+    }
+  },
+  {
+    id: 'P19-FRAME',
+    why: '19-UI-SPEC §7 Frame, §13.3 (BR-02): the frame\'s items stay a multiset of the base\'s; a repeated frame link with the same href and name (A\'s phone tab bar) and a link #p-<slug> to a published custom page (its name) are allowed',
+    when: (b, ctx) => isInvestor19(b, ctx),
+    apply: (b, ctx) => {
+      const p = ctx.plan;
+      const left = tally19(b.frame.actions);
+      const added = [];
+      p.frame.actions.forEach((a) => {
+        const k = key19(a);
+        if (left[k]) return void left[k]--;
+        const dup = a.tag === 'a' && typeof a.href === 'string' && b.frame.actions.some((x) => x.tag === 'a' && x.href === a.href && x.name === a.name);
+        const m = a.tag === 'a' && /^#p-([a-z0-9-]+)$/.exec(a.href || '');
+        const page = m && (p.p19.custom || []).some((c) => c.slug === m[1] && sq19(c.name) === a.name);
+        if (dup || page) added.push(a);
+      });
+      if (!added.length) return b;
+      const e = clone(b);
+      added.forEach((a) => {
+        e.frame.actions.push(clone(a));
+        if (a.name) e.frame.lines.push(a.name);
+      });
+      return e;
+    }
+  },
+  {
+    id: 'P19-OQ4',
+    why: '19-UI-SPEC §7 Frame (phone, OQ-4, direction B): only with tenant.theme.phoneNav "strip", the phone tab strip ends with the Sign out link and the frame\'s Menu button (nav-toggle) is gone',
+    when: (b, ctx) => isInvestor19(b, ctx) && ctx.plan.p19.phoneNav === 'strip' && ctx.plan.p19.stripEnd === 'Sign out' && b.frame.actions.some(isMenu19) && !ctx.plan.frame.actions.some(isMenu19),
+    apply: (b) => {
+      const e = clone(b);
+      e.frame.actions = e.frame.actions.filter((a) => !isMenu19(a));
+      const j = e.frame.lines.indexOf('Menu');
+      if (j >= 0) e.frame.lines.splice(j, 1);
+      return e;
+    }
+  },
+  {
+    id: 'P19-STUDIO',
+    why: '19-UI-SPEC §8, §9 O25, §14 (BR-21): diy.html Portal and brand in four sections: the union of the sections\' records holds every base line, action and heading; each control of RELOCATE_19 is in its section and panel unchanged; the hero controls moved unchanged into Brand assets (19-11) or replaced by the Pictures library and the Hero hint (19-14); Configuration last; every new line, heading and control name a §14 string or a §8 name',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && !!(ctx && ctx.plan && ctx.plan.p19studio),
+    apply: (b, ctx) => (studioWhyNot(b, ctx.plan) ? b : clone(ctx.plan))
+  },
+  {
+    id: 'P19-SIGNIN',
+    why: '19-UI-SPEC §7 Sign-in row, §15 Pictures: the sponsor\'s sign-in picture shown where today it is hidden (phones): an added picture whose alt is the tenant\'s sign-in picture alt, or empty',
+    when: (b, ctx) => isInvestor19(b, ctx) && /^#sign-in/.test(b.meta.hash) && !!(b.p19 && b.p19.signinImgs && ctx.plan.p19.signinImgs),
+    apply: (b, ctx) => {
+      const p = ctx.plan.p19;
+      const left = b.p19.signinImgs.slice();
+      const extra = [];
+      p.signinImgs.forEach((alt) => {
+        const i = left.indexOf(alt);
+        if (i >= 0) left.splice(i, 1);
+        else extra.push(alt);
+      });
+      if (!extra.length || !extra.every((alt) => alt === '' || alt === (p.signinAlt || ''))) return b;
+      const e = clone(b);
+      e.p19.signinImgs = b.p19.signinImgs.concat(extra);
       return e;
     }
   }
@@ -562,4 +755,4 @@ const DIALOGS = [
   { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
-module.exports = { P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { RELOCATE_19, studioWhyNot, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
