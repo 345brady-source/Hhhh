@@ -540,7 +540,38 @@
     // firm's name, not letters alone. A separate field: an older server drops it, and the image logo travels as before.
     const l = t.logo || {};
     const mark = !logo && l.type !== 'image' && /^[a-z]{1,20}$/.test(String(l.type || '')) && /^[A-Za-z0-9]{1,3}$/.test(String(l.letters || '')) ? { mark: { type: l.type, letters: l.letters, plate: !!l.plate } } : {};
-    return Object.assign({ name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo }, mark, { portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) });
+    return Object.assign({ name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo }, mark, { portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) }, brandOf(t));
+  }
+  /**
+   * Plan 19-12 (BR-19), self-serve only: the rest of the brand already in memory (type pair, corners, header colour,
+   * appearance, tagline, theme, the dark and mark-only logos). The server keeps each only in its known shape (cleanFirm).
+   */
+  function brandOf(t) {
+    if (!E.diy) return {};
+    const out = {};
+    ['font', 'radius', 'nav', 'appearance', 'tagline'].forEach((k) => {
+      if (typeof t[k] === 'string' && t[k]) out[k] = t[k];
+    });
+    if (t.theme && typeof t.theme === 'object' && !Array.isArray(t.theme)) out.theme = clone(t.theme);
+    const l = t.logo || {};
+    const img = (v) => (typeof v === 'string' && /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,/i.test(v) && v.length <= 600 * 1024 ? v : '');
+    if (img(l.darkImage)) out.logoDark = l.darkImage;
+    if (img(l.markImage)) out.logoMark = l.markImage;
+    return out;
+  }
+  /** The first picture id of a list of picture references (an id, or { id }). */
+  const firstPic = (list) => {
+    const p = Array.isArray(list) ? list.find((x) => (typeof x === 'string' ? x : x && x.id)) : null;
+    return p ? (typeof p === 'string' ? p : p.id) : '';
+  };
+  /** Plan 19-12: a picture of the firm's library as a JPEG data URL of its 800 px rendition (<= 600 KB), else ''. */
+  async function pictureData(t, id) {
+    const rec = id && Array.isArray(t.pictures) ? t.pictures.find((p) => p && p.id === id) : null;
+    if (!rec) return '';
+    const blob = await getFile(rec.small || rec.id);
+    if (!blob || blob.type !== 'image/jpeg') return '';
+    const url = 'data:image/jpeg;base64,' + (await blobB64(blob));
+    return url.length <= 600 * 1024 ? url : '';
   }
   /** Everything the investor's browser needs, from this workspace (no secrets: verification settings are names and rules). */
   async function snapshot(ws, it) {
@@ -572,6 +603,9 @@
         currency: curOf(off),
         documents: docs
       };
+      // Plan 19-12 (BR-19), self-serve: the offering's cover (its first picture) for the invitation page's header.
+      const cover = E.diy ? await pictureData(t, firstPic(off.pictures)) : '';
+      if (cover) offering.cover = cover;
       const tpl = NS.esign && NS.esign.subscriptionTemplate ? NS.esign.subscriptionTemplate(ws, off.id) : null;
       const ready = tpl && (!NS.esign.templateReady || NS.esign.templateReady(ws, off.id));
       const pdf = ready ? await getFile(tpl.docId) : null;
@@ -583,13 +617,21 @@
     // only the invited offering, so its own reading of the firm's rules ("no offering names an exemption") can misfire.
     // Read only (probe): nothing is written on the investor.
     const needsVerified = accreditationRequired(ws, inv, off);
+    const firm = firmOf(ws);
+    // Plan 19-12 (BR-19), self-serve: the published invitation page's first Hero picture heads the investor's page.
+    if (E.diy) {
+      const page = t.pages && t.pages.published && t.pages.published.invitation;
+      const hero = page && Array.isArray(page.blocks) ? page.blocks.find((b) => b && b.type === 'hero') : null;
+      const headerPicture = hero ? await pictureData(t, firstPic(hero.pictures)) : '';
+      if (headerPicture) firm.headerPicture = headerPicture;
+    }
     return {
       workspace: t.id,
       sendEmail: true,
       portalUrl: portalPage(),
       consoleUrl: `${portalPage()}#console-investors`,
       notifyEmail: senderEmail(ws),
-      firm: firmOf(ws),
+      firm,
       investor: Object.assign(investorData(ws, it, inv), it.existing ? { existing: onFileSummary(ws, inv, it) } : {}, it.taxRequest || it.includeTax ? { taxPrefill: taxPrefill(inv) } : {}),
       offering,
       invitation: invitationData(it),

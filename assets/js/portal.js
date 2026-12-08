@@ -1715,7 +1715,18 @@
   function siFirm() {
     if (W()) return W().tenant;
     if (!SI.brand) return null;
-    return Object.assign({}, NS.TENANT_TEMPLATE, SI.brand, { signin: Object.assign({}, NS.TENANT_TEMPLATE.signin, SI.brand.signin), support: Object.assign({}, SI.brand.support), home: {} });
+    // Plan 19-12 (BR-19): every key the brand endpoint returns (type pair, corners, header colour, appearance, tagline,
+    // disclosure, theme, the published sign-in page) over the template; home is the template's (the sign-in picture comes
+    // from the public picture line, never from home.hero).
+    const b = SI.brand;
+    const T0 = NS.TENANT_TEMPLATE;
+    const pub = b.pages && b.pages.published && typeof b.pages.published === 'object' ? b.pages.published : {};
+    return Object.assign({}, T0, b, {
+      signin: Object.assign({}, T0.signin, b.signin),
+      support: Object.assign({}, b.support),
+      pages: Object.assign({}, T0.pages, { published: Object.assign({}, pub) }),
+      home: Object.assign({}, T0.home)
+    });
   }
   function siError(msg) {
     const n = document.getElementById('si-error');
