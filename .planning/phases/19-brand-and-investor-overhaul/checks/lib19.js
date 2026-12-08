@@ -4,10 +4,12 @@
 //   X                  lib18 (ROOT, L, T, framedAt, PHONE, notePhone, freeze, record, mask, noVendor, style, rect, contrast,
 //                      baseRoot, archiveTree, removeTree, serveDir)
 //   P19                the phase folder
+//   LAYOUT_KEYS        the ten investor layouts, brand.js LAYOUTS keys in order (19-26 L2)
 //   FIRM               the sample firm the phase 19 checks open: Ashwell Ridge when tenants.js has it, else Kestrel Bay
 //   look(target, o)    an init script (target: a Playwright page or context) run before the page's own scripts: when the
 //                      sample workspace of o.firm (default FIRM) is seeded, o.tenant is merged (deep) into its tenant, o.ws
-//                      into the workspace, and tenant.theme.direction set to o.direction ('a' | 'b') when given; nothing else.
+//                      into the workspace, tenant.theme.direction set to o.direction ('a' | 'b') when given, and
+//                      tenant.theme.layout set to o.layout (one of LAYOUT_KEYS, plan 19-26) when given; nothing else.
 //                      Open (or reload) the page after calling it.
 //   pictures(dir)      generated picture files written into dir (nothing from the internet, nothing in assets/); resolves to
 //                      { gps, wide, small, soft, logoPng, logoSvg, icon, webp, heic, huge, notimage } (paths)
@@ -62,16 +64,23 @@ function lookScript(a) {
             ws.tenant.theme = plain(ws.tenant.theme) ? ws.tenant.theme : {};
             ws.tenant.theme.direction = a.direction;
           }
+          if (a.layout) {
+            ws.tenant.theme = plain(ws.tenant.theme) ? ws.tenant.theme : {};
+            ws.tenant.theme.layout = a.layout;
+          }
         }
         return ws;
       };
     }
   });
 }
+// 19-26 L2: brand.js LAYOUTS keys, in order.
+const LAYOUT_KEYS = ['office', 'cinematic', 'bento', 'quarterly', 'split', 'monolith', 'atrium', 'gallery', 'nightdesk', 'timeline'];
 async function look(target, o) {
   o = o || {};
   if (o.direction && ['a', 'b'].indexOf(o.direction) < 0) throw new Error(`look: direction must be a or b, not ${o.direction}`);
-  const a = { firm: o.firm || FIRM, tenant: o.tenant || null, ws: o.ws || null, direction: o.direction || '' };
+  if (o.layout && LAYOUT_KEYS.indexOf(o.layout) < 0) throw new Error(`look: layout must be one of ${LAYOUT_KEYS.join(', ')}, not ${o.layout}`);
+  const a = { firm: o.firm || FIRM, tenant: o.tenant || null, ws: o.ws || null, direction: o.direction || '', layout: o.layout || '' };
   await target.addInitScript(`(${lookScript.toString()})(${JSON.stringify(a)});`);
   return a;
 }
@@ -760,5 +769,5 @@ async function selfTest() {
   );
 }
 
-module.exports = { X, P19, FIRM, look, pictures, hasExif, padJpeg, exifSegment, floors, copy, investorText, shot };
+module.exports = { X, P19, FIRM, LAYOUT_KEYS, look, pictures, hasExif, padJpeg, exifSegment, floors, copy, investorText, shot };
 if (require.main === module && process.argv.indexOf('--self-test') >= 0) selfTest();

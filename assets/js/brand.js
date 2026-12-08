@@ -254,6 +254,122 @@
     };
   }
 
+  /* ---------- Phase 19: the ten investor layouts (19-26 Layout rules L2-L5) ---------- */
+  /*
+   * The owner's order (2026-12-08): ten layouts in the Brand Studio, replacing looks A and B. Each holds its Studio label
+   * and note, its mockup letter (mockups/layouts), its own type pair (the mockup's @font-face families; css names the
+   * stylesheets in assets/fonts), its scheme, its page ground and darkest ground (the mockup's :root), the other-scheme
+   * variant's grounds (alt), whether it draws a header surface (mastSurface: the Header color control applies), the
+   * lockup's ground (mast), its phone navigation and the Brand Studio controls it honours (L4).
+   */
+  const HONOURS = ['identity', 'logo', 'color', 'type', 'corners', 'buttons', 'density', 'phoneNav', 'navItems', 'footer', 'photos', 'appearance'];
+  const layout = (o) => {
+    const own = { ground: o.ground, dark: o.dark };
+    const alt = o.scheme === 'dark' ? { ground: o.ink, dark: o.dark } : { ground: o.dark, dark: o.dark };
+    return Object.freeze({
+      label: o.label,
+      note: o.note,
+      mock: o.mock,
+      display: o.display,
+      body: o.body,
+      css: Object.freeze(o.css),
+      weight: o.weight,
+      tracking: o.tracking,
+      scheme: o.scheme || 'light',
+      ground: own.ground,
+      dark: own.dark,
+      alt: Object.freeze(alt),
+      mastSurface: !!o.mastSurface,
+      mast: o.mast || 'light',
+      phoneNav: 'menu',
+      honours: Object.freeze(o.mastSurface ? HONOURS.concat('headerColor') : HONOURS.slice())
+    });
+  };
+  const LAYOUTS = Object.freeze({
+    office: layout({
+      label: 'Private Office', note: 'A navy side rail, every figure aligned', mock: 'h',
+      display: "'IBM Plex Sans', system-ui, sans-serif", body: "'IBM Plex Sans', system-ui, sans-serif", css: ['ibm-plex-sans'], weight: 600, tracking: '-0.025em',
+      ground: '#F1F5F9', dark: '#0F172A', mastSurface: true, mast: 'dark'
+    }),
+    cinematic: layout({
+      label: 'Cinematic', note: 'Your photo fills the screen; each investment is its own chapter', mock: 'i',
+      display: "'Cormorant Garamond', Georgia, serif", body: "'Inter', system-ui, sans-serif", css: ['cormorant-garamond', 'inter'], weight: 500, tracking: '-0.01em',
+      ground: '#FAFAF9', dark: '#1C1917', mastSurface: true, mast: 'dark'
+    }),
+    bento: layout({
+      label: 'Bento', note: 'Tiles of different sizes on soft grey', mock: 'j',
+      display: "'Playfair Display', Georgia, serif", body: "'Inter', system-ui, sans-serif", css: ['playfair-display', 'inter'], weight: 500, tracking: '0',
+      ground: '#F5F5F7', dark: '#0F172A', mastSurface: true
+    }),
+    quarterly: layout({
+      label: 'Quarterly', note: 'The front page of a private quarterly', mock: 'k',
+      display: "'Cormorant Garamond', Georgia, serif", body: "'Libre Baskerville', Georgia, serif", css: ['cormorant-garamond', 'libre-baskerville'], weight: 600, tracking: '-0.01em',
+      ground: '#F8F6F1', dark: '#1E3A5F'
+    }),
+    split: layout({
+      label: 'Split Screen', note: 'Your photo holds the left half while the account scrolls', mock: 'l',
+      display: "'Cormorant', Georgia, serif", body: "'Montserrat', system-ui, sans-serif", css: ['cormorant', 'montserrat'], weight: 600, tracking: '0',
+      ground: '#FAF8F4', dark: '#172554'
+    }),
+    monolith: layout({
+      label: 'Monolith', note: 'One very large total, the investments in large type', mock: 'm',
+      display: "'Inter', system-ui, sans-serif", body: "'Inter', system-ui, sans-serif", css: ['inter'], weight: 700, tracking: '-0.01em',
+      ground: '#FFFFFF', dark: '#000000'
+    }),
+    atrium: layout({
+      label: 'Atrium', note: 'Centred and symmetrical, photos in arches', mock: 'n',
+      display: "'Cinzel', Georgia, serif", body: "'Josefin Sans', system-ui, sans-serif", css: ['cinzel', 'josefin-sans'], weight: 500, tracking: '0',
+      ground: '#F7F4EC', dark: '#134E4A'
+    }),
+    gallery: layout({
+      label: 'Gallery', note: 'Investments as large photos to swipe through', mock: 'o',
+      display: "'Bodoni Moda', Didot, serif", body: "'Geist', system-ui, sans-serif", css: ['bodoni-moda', 'geist'], weight: 500, tracking: '-0.02em',
+      ground: '#FAFAFA', dark: '#09090B'
+    }),
+    nightdesk: layout({
+      label: 'Night Desk', note: 'Dark, with a value ring and a ledger', mock: 'p',
+      display: "'IBM Plex Sans', system-ui, sans-serif", body: "'IBM Plex Sans', system-ui, sans-serif", css: ['ibm-plex-sans'], weight: 600, tracking: '0',
+      scheme: 'dark', ground: '#020617', dark: '#020617', ink: '#F1F5F9', mastSurface: true, mast: 'dark'
+    }),
+    timeline: layout({
+      label: 'Timeline', note: "A summary beside the account's activity by date", mock: 'q',
+      display: "'Source Serif 4', Georgia, serif", body: "'Public Sans', system-ui, sans-serif", css: ['source-serif-4', 'source-serif-4-400', 'public-sans'], weight: 600, tracking: '0',
+      ground: '#FBFAF7', dark: '#09090B'
+    })
+  });
+  // L3 (recorded decision 2, 19-CONTEXT.md 2026-12-08 05:08 UTC): a stored old look resolves to its nearest layout; no
+  // stored data is rewritten.
+  const LEGACY_LAYOUT = Object.freeze({ a: 'quarterly', b: 'office' });
+  /** The layout's own type pair, in the shape of a FONTS entry. */
+  const layoutPair = (k) => {
+    const l = LAYOUTS[k];
+    return { label: l.label, display: l.display, body: l.body, css: l.css.slice(), weight: l.weight, tracking: l.tracking };
+  };
+  /** The layout key a tenant resolves to: theme.layout, else the old direction's layout, else NS.DEFAULT_LAYOUT (L3). */
+  function layoutKey(t) {
+    const th = t && typeof t === 'object' && t.theme && typeof t.theme === 'object' ? t.theme : {};
+    if (has(LAYOUTS, th.layout)) return th.layout;
+    if (has(LEGACY_LAYOUT, th.direction)) return LEGACY_LAYOUT[th.direction];
+    return has(LAYOUTS, NS.DEFAULT_LAYOUT) ? NS.DEFAULT_LAYOUT : 'office';
+  }
+  /** The type pair a tenant shows: FONTS[t.font] when it is a FONTS key, else ('layout' or anything else) the layout's own. */
+  function fontOf(t) {
+    t = t && typeof t === 'object' ? t : {};
+    return has(FONTS, t.font) ? FONTS[t.font] : layoutPair(layoutKey(t));
+  }
+  /** { layout, font, phoneNav, pair }: the layout a tenant resolves to, its type pair setting and its phone navigation. */
+  function layoutOf(t) {
+    t = t && typeof t === 'object' ? t : {};
+    const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
+    const key = layoutKey(t);
+    return {
+      layout: key,
+      font: has(FONTS, t.font) ? t.font : 'layout',
+      phoneNav: THEME.phoneNav.indexOf(th.phoneNav) >= 0 ? th.phoneNav : LAYOUTS[key].phoneNav,
+      pair: fontOf(t)
+    };
+  }
+
   /* ---------- Token derivation ---------- */
   /*
    * The portal is set in the Refract theme: sunlit white paper, deep pool-blue ink, clear surfaces whose shadows carry
@@ -495,6 +611,7 @@
     ];
 
     if (diy) bandTokens(t, p, A, L, D);
+    if (diy) layAccents(t, P, A, L, D);
     return { light: L, dark: D, paper, report, primary: P, accent: A };
   }
 
@@ -525,6 +642,32 @@
     // the primary's quiet tint (selection, tinted panels): light oklch(92% 0.03 h), dark oklch(32% 0.04 h)
     L['brand-tint'] = oklch(0.92, Math.min(p.c, 0.03), p.h);
     D['brand-tint'] = oklch(0.32, Math.min(p.c, 0.04), p.h);
+  }
+
+  /*
+   * 19-26 L5, self-serve only: the sponsor's colours as each layout's accents. --lay-accent and --lay-accent-2 are the
+   * primary and second colour stepped to 4.5:1 on the variant's page ground; --lay-accent-on-dark and
+   * --lay-accent-2-on-dark are each colour's light step oklch(0.72, min(C, 0.12), h) stepped to 4.5:1 on its darkest
+   * ground. The light token object is measured against the light variant's grounds and the dark object against the dark
+   * variant's (the layout's own grounds for its own scheme, alt for the other), as bandTokens sets L and D.
+   */
+  function layAccents(t, P, A, L, D) {
+    const ly = LAYOUTS[layoutKey(t)];
+    const own = { ground: ly.ground, dark: ly.dark };
+    const light = ly.scheme === 'dark' ? ly.alt : own;
+    const dark = ly.scheme === 'dark' ? own : ly.alt;
+    const step = (hex) => {
+      const c = toOklch(hex);
+      return oklch(0.72, Math.min(c.c, 0.12), c.h);
+    };
+    const set = (o, g) => {
+      o['lay-accent'] = ensureContrast(P, g.ground, 4.5);
+      o['lay-accent-on-dark'] = ensureContrast(step(P), g.dark, 4.5);
+      o['lay-accent-2'] = ensureContrast(A, g.ground, 4.5);
+      o['lay-accent-2-on-dark'] = ensureContrast(step(A), g.dark, 4.5);
+    };
+    set(L, light);
+    set(D, dark);
   }
 
   /* ---------- Phase 19 guard helpers ---------- */
@@ -821,7 +964,8 @@
   function apply(t) {
     // Phase 19 tokens (Q15 fill, band, tint) only in the self-serve edition.
     const tk = derive(t, { diy: DIY() });
-    const f = FONTS[t.font] || FONTS.brygada;
+    // 19-26: the self-serve edition shows the layout's own pair unless a FONTS pair is chosen; the managed edition as before.
+    const f = DIY() ? fontOf(t) : FONTS[t.font] || FONTS.brygada;
     const r = RADII[t.radius] || RADII.soft;
     let el = document.getElementById('cv-brand-tokens');
     if (!el) {
@@ -847,6 +991,7 @@
   NS.brand = {
     normHex, contrast, ensureContrast, mix, onColor, deltaE, toOklch, oklch,
     FONTS, RADII, MARKS, OLD, markKey, STANDARD, derive, apply, markSVG, markBody, lockup, safeImage, esc,
-    DIRECTIONS, lookOf, scrim, textOn, logoContrast, suggestFromImage
+    DIRECTIONS, lookOf, scrim, textOn, logoContrast, suggestFromImage,
+    LAYOUTS, LEGACY_LAYOUT, layoutOf, fontOf
   };
 })(window);

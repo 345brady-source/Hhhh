@@ -1,5 +1,5 @@
 // gate: browser
-// last "BRAND19: PASS (cases run: 9)"
+// last "BRAND19: PASS (cases run: 10)"
 // Plan 19-03 (BR-03, BR-04, BR-05, BR-06, BR-16, BR-29, BR-01): the brand engine of phase 19.
 // brand.js and tenants.js run in node vm contexts as mobile-sync.js runs them (window = the context's global, CVPortal {}
 // or CVPortal { EDITION: { diy: true } } for the self-serve edition, no document); the browser parts use lib18.framedAt
@@ -43,7 +43,16 @@
 //               tenants.js data (TENANT_TEMPLATE and TENANTS) equals the start commit's
 //   mobile      mobile/src/core/brand.js and tenants.js are sync-core's header plus the web files, and hold DIRECTIONS and
 //               DEFAULT_DIRECTION; the data.js and nacha.js copies are sync-core's header plus their sources too
-//   NODE_PATH=$(npm root -g) node brand19.js [--case directions,fill,tokens,scrim,logo,suggest,fonts,defaults,mobile]
+//   layouts     19-26 (L2-L5): LAYOUTS holds the ten layouts in L2 order with L2's labels; mast 'dark' exactly for office,
+//               cinematic, nightdesk; mastSurface exactly for office, cinematic, bento, nightdesk; every honours list holds
+//               appearance and none headerShape; DEFAULT_LAYOUT 'office'; each css stem names a file under assets/fonts
+//               (not asserted: 19-27 adds them in the same wave; a NOTE lists the missing ones); layoutOf maps the stored
+//               layout, the old directions a -> quarterly and b -> office, and junk to the default; fontOf gives a FONTS
+//               pair for a FONTS key, else the layout's own; self-serve derive for every sample firm x ten layouts gives
+//               --lay-accent, --lay-accent-2 (>= 4.5:1 on the variant's ground) and --lay-accent-on-dark,
+//               --lay-accent-2-on-dark (>= 4.5:1 on its dark) in light and dark; the managed derive is byte-identical to
+//               the start commit's (and to exec-19-26/derive-managed.json when that file exists)
+//   NODE_PATH=$(npm root -g) node brand19.js [--case directions,fill,tokens,scrim,logo,suggest,fonts,defaults,mobile,layouts]
 // The last line is "BRAND19: PASS (cases run: N)" or "BRAND19: FAIL (cases run: N) - <failed cases>".
 const fs = require('fs');
 const path = require('path');
@@ -256,7 +265,8 @@ const cases = {
     const t = { colors: { primary: '#7A2E3A', accent: '#B38B59' } };
     const m = B.derive(t);
     const d = B.derive(t, { diy: true });
-    const added = (side) => Object.keys(d[side]).filter((k) => !(k in m[side]));
+    // 19-26: the four --lay-accent tokens are case layouts' (L5); this case holds the band and tint tokens of 19-03.
+    const added = (side) => Object.keys(d[side]).filter((k) => !(k in m[side]) && !/^lay-/.test(k));
     const changed = (side) => Object.keys(m[side]).filter((k) => d[side][k] !== m[side][k]);
     check(`light gains exactly ${NEW_TOKENS.join(', ')} (${added('light').join(', ')})`, J(added('light').sort()) === J(NEW_TOKENS.slice().sort()), added('light'));
     check(`dark gains exactly the same eight (${added('dark').join(', ')})`, J(added('dark').sort()) === J(NEW_TOKENS.slice().sort()), added('dark'));
@@ -512,6 +522,87 @@ const cases = {
     check('no theme object is stored by default', themed.length === 0, themed);
     const other = NS.TENANTS.filter((t) => J(Object.assign({}, t, { font: null, pages: null })) !== J(Object.assign({}, SN.TENANTS.find((x) => x.id === t.id), { font: null, pages: null }))).map((t) => t.id);
     check('self-serve: nothing else in the sample data changes', other.length === 0 && NS.TENANTS.length === SN.TENANTS.length, other);
+  },
+
+  async layouts({ check }) {
+    const NS = planNS(true);
+    const B = NS.brand || {};
+    const KEYS = ['office', 'cinematic', 'bento', 'quarterly', 'split', 'monolith', 'atrium', 'gallery', 'nightdesk', 'timeline'];
+    const LABELS = ['Private Office', 'Cinematic', 'Bento', 'Quarterly', 'Split Screen', 'Monolith', 'Atrium', 'Gallery', 'Night Desk', 'Timeline'];
+    const LY = B.LAYOUTS;
+    check(`LAYOUTS keys are the L2 order (${LY ? Object.keys(LY).join(',') : 'missing'})`, !!LY && J(Object.keys(LY)) === J(KEYS));
+    if (!LY || !fn(B, 'layoutOf') || !fn(B, 'fontOf')) return check('brand.js exports LAYOUTS, layoutOf and fontOf', false);
+    check('each label is L2\'s', J(KEYS.map((k) => LY[k] && LY[k].label)) === J(LABELS), KEYS.map((k) => LY[k] && LY[k].label));
+    const FIELDS = ['label', 'note', 'mock', 'display', 'body', 'css', 'weight', 'tracking', 'scheme', 'ground', 'dark', 'alt', 'mastSurface', 'mast', 'phoneNav', 'honours'];
+    const miss = KEYS.filter((k) => FIELDS.some((f) => !(f in LY[k])));
+    check('every layout carries label, note, mock, its type pair, scheme, ground, dark, alt, mastSurface, mast, phoneNav and honours', miss.length === 0, miss);
+    check("mast 'dark' exactly for office, cinematic and nightdesk", J(KEYS.filter((k) => LY[k].mast === 'dark')) === J(['office', 'cinematic', 'nightdesk']) && KEYS.every((k) => LY[k].mast === 'dark' || LY[k].mast === 'light'));
+    check('mastSurface exactly for office, cinematic, bento and nightdesk', J(KEYS.filter((k) => LY[k].mastSurface === true)) === J(['office', 'cinematic', 'bento', 'nightdesk']));
+    check('every honours list holds appearance and none holds headerShape; headerColor exactly where mastSurface', KEYS.every((k) => Array.isArray(LY[k].honours) && LY[k].honours.includes('appearance') && !LY[k].honours.includes('headerShape') && LY[k].honours.includes('headerColor') === LY[k].mastSurface));
+    check("scheme 'dark' only for nightdesk; phoneNav 'menu' for all ten", J(KEYS.filter((k) => LY[k].scheme === 'dark')) === J(['nightdesk']) && KEYS.every((k) => LY[k].phoneNav === 'menu'));
+    check("NS.DEFAULT_LAYOUT is 'office'", NS.DEFAULT_LAYOUT === 'office', NS.DEFAULT_LAYOUT);
+    check("LEGACY_LAYOUT is { a: 'quarterly', b: 'office' }", J(B.LEGACY_LAYOUT) === J({ a: 'quarterly', b: 'office' }), B.LEGACY_LAYOUT);
+    const stems = Array.from(new Set(KEYS.flatMap((k) => LY[k].css)));
+    const absent = stems.filter((s) => !fs.existsSync(path.join(ROOT, 'assets/fonts', s + '.css')));
+    console.log(`NOTE font stylesheets not yet in assets/fonts (19-27 adds them): ${absent.length ? absent.join(', ') : 'none'}`);
+    check('every css stem is a plain file stem', stems.every((s) => /^[a-z0-9-]+$/.test(s)), stems);
+    const lo = (t) => {
+      try {
+        return B.layoutOf(t).layout;
+      } catch (e) {
+        return 'THREW ' + e.message;
+      }
+    };
+    const cases = [
+      [{}, 'office'], [{ theme: { layout: 'bento' } }, 'bento'], [{ theme: { direction: 'a' } }, 'quarterly'], [{ theme: { direction: 'b' } }, 'office'],
+      [{ theme: { layout: 'x', direction: 'b' } }, 'office'], [{ theme: { layout: 42 } }, 'office'], [null, 'office'], [{ theme: 'junk' }, 'office'], [{ theme: { layout: 'toString' } }, 'office']
+    ];
+    const wrong = cases.filter(([t, want]) => lo(t) !== want).map(([t, want]) => `${J(t)} -> ${lo(t)} (want ${want})`);
+    check('layoutOf: {} default, stored layout kept, direction a -> quarterly, b -> office, junk -> default, never throws', wrong.length === 0, wrong);
+    const pairOf = (k) => J([LY[k].display, LY[k].body, LY[k].css, LY[k].weight, LY[k].tracking]);
+    const fpair = (f) => J([f.display, f.body, f.css, f.weight, f.tracking]);
+    check("fontOf: font 'franklin' gives FONTS.franklin", B.fontOf({ font: 'franklin', theme: { layout: 'bento' } }) === B.FONTS.franklin);
+    check("fontOf: font 'layout' and font 'nope' give the layout's pair", fpair(B.fontOf({ font: 'layout', theme: { layout: 'gallery' } })) === pairOf('gallery') && fpair(B.fontOf({ font: 'nope', theme: { layout: 'split' } })) === pairOf('split') && fpair(B.fontOf({})) === pairOf('office'));
+    const lf = B.layoutOf({ font: 'layout', theme: { layout: 'atrium', phoneNav: 'tabs' } });
+    check("layoutOf gives { layout, font, phoneNav, pair }: font 'layout', phoneNav as stored, the layout's pair", lf.layout === 'atrium' && lf.font === 'layout' && lf.phoneNav === 'tabs' && fpair(lf.pair) === pairOf('atrium') && B.layoutOf({ font: 'plex' }).font === 'plex' && B.layoutOf({}).phoneNav === 'menu', lf);
+    // the accent tokens: every sample firm (and the new-firm template) x ten layouts, light and dark
+    const firms = [NS.TENANT_TEMPLATE].concat(NS.TENANTS);
+    const TOK = ['lay-accent', 'lay-accent-on-dark', 'lay-accent-2', 'lay-accent-2-on-dark'];
+    const bad = [];
+    let worst = { r: 99 };
+    for (const f of firms)
+      for (const k of KEYS) {
+        const t = Object.assign({}, f, { theme: Object.assign({}, f.theme || {}, { layout: k }) });
+        const d = B.derive(t, { diy: true });
+        const ly = LY[k];
+        const own = ly.scheme === 'dark' ? 'dark' : 'light';
+        for (const side of ['light', 'dark']) {
+          const g = side === own ? { ground: ly.ground, dark: ly.dark } : ly.alt;
+          for (const tk of TOK) {
+            const v = d[side][tk];
+            const bg = /on-dark/.test(tk) ? g.dark : g.ground;
+            const r = v ? B.contrast(v, bg) : 0;
+            if (r < worst.r) worst = { r, firm: f.id || 'template', k, side, tk, v, bg };
+            if (r < 4.5) bad.push(`${f.id || 'template'} ${k} ${side} --${tk} ${v} on ${bg} ${r.toFixed(2)}`);
+          }
+        }
+      }
+    console.log(`MEASURE lowest --lay-accent* ratio: ${worst.r.toFixed(2)}:1 (${J(worst)})`);
+    check(`the four --lay-accent tokens exist and measure >= 4.5:1 for ${firms.length} firms x 10 layouts, light and dark`, bad.length === 0, bad.slice(0, 8));
+    // the managed edition: byte-identical to the start commit's
+    const MB = planNS(false);
+    const SB = startNS(false);
+    const dump = (N) => {
+      const out = {};
+      [N.TENANT_TEMPLATE].concat(N.TENANTS).forEach((t) => (out[t.id || 'template'] = N.brand.derive(t)));
+      return JSON.stringify(out);
+    };
+    const mine = dump(MB);
+    check("the managed derive output is byte-identical to the start commit's", mine === dump(SB));
+    check('the managed derive carries no --lay-* token', !/"lay-/.test(mine));
+    const saved = path.join('/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad', 'exec-19-26', 'derive-managed.json');
+    if (fs.existsSync(saved)) check(`the managed derive output equals ${saved}`, mine === fs.readFileSync(saved, 'utf8'));
+    else console.log(`NOTE ${saved} not present: compared with the start commit only`);
   },
 
   async mobile({ check }) {
