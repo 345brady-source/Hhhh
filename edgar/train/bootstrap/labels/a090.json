@@ -1,7 +1,7 @@
 {
  "id": "a090",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:01Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -25,18 +25,18 @@
   "2": "text",
   "3": "text"
  },
- "run": "out-18/set-a/a090/result.json",
+ "run": "out-33/set-a/a090/result.json",
  "candidates": "5a50df322ebefcdc-f01586d5.json",
  "counts": {
   "fields": 18,
   "counted_candidates": 20,
   "pairs": 17,
-  "auto": 15,
+  "auto": 14,
   "reader_only": 1,
   "measure_only": 3,
-  "kind_clash": 2,
+  "kind_clash": 3,
   "person": 3,
-  "items": 9
+  "items": 10
  },
  "places": [
   {
@@ -45,7 +45,7 @@
    "owner": "investor",
    "label": "Total Number of Shares to be Acquired",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 248.5,
    "y0": 168.2,
    "x1": 393.4,
@@ -57,7 +57,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Total Number of Shares to be Acquired"
    },
@@ -72,7 +72,7 @@
    "owner": "investor",
    "label": "Amount to be paid",
    "printed_label": "be paid (price of $0.02 USD per Share)",
-   "must": true,
+   "must": false,
    "x0": 249.2,
    "y0": 183.9,
    "x1": 394.1,
@@ -84,7 +84,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Amount to be paid"
    },
@@ -95,37 +95,11 @@
   },
   {
    "page": 3,
-   "kind": "signature",
-   "owner": "third-party",
-   "label": "IN WITNESS WHEREOF, the undersigned has executed this Subscr",
-   "printed_label": "the undersigned has executed this Subscription Agreement this",
-   "must": false,
-   "x0": 405.4,
-   "y0": 200.4,
-   "x1": 445.4,
-   "y1": 215.9,
-   "printed_as": "measure candidate: underscore",
-   "auto": true,
-   "field": {
-    "kind": "signature",
-    "owner": "someone else",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "IN WITNESS WHEREOF, the undersigned has executed this Subscr"
-   },
-   "cand": "underscore",
-   "id": "p03-003",
-   "block": "B01"
-  },
-  {
-   "page": 3,
    "kind": "blank",
    "owner": "investor",
    "label": "Subscription Agreement this of",
    "printed_label": "Name: (PRINT) as it should appear on the",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 216.9,
    "x1": 193.7,
@@ -137,13 +111,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Subscription Agreement this of"
    },
    "cand": "underscore",
    "what": "name",
-   "id": "p03-004",
+   "id": "p03-003",
    "block": "B01"
   },
   {
@@ -152,7 +126,7 @@
    "owner": "investor",
    "label": "Name: as it should appear on the Certificate",
    "printed_label": "(PRINT) as it should appear on the Certificate",
-   "must": true,
+   "must": false,
    "x0": 254.4,
    "y0": 233.4,
    "x1": 464.4,
@@ -164,13 +138,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name: as it should appear on the Certificate"
    },
    "cand": "underscore",
    "what": "name",
-   "id": "p03-005",
+   "id": "p03-004",
    "block": "B01"
   },
   {
@@ -196,7 +170,7 @@
     "label": "Joint Tenants with Right of Survivorship"
    },
    "cand": "glyphbox",
-   "id": "p03-006",
+   "id": "p03-005",
    "block": "B01"
   },
   {
@@ -222,7 +196,7 @@
     "label": "Tenants in Common"
    },
    "cand": "glyphbox",
-   "id": "p03-007",
+   "id": "p03-006",
    "block": "B01"
   },
   {
@@ -248,7 +222,7 @@
     "label": "Community Property"
    },
    "cand": "glyphbox",
-   "id": "p03-008",
+   "id": "p03-007",
    "block": "B01"
   },
   {
@@ -274,7 +248,7 @@
     "label": "Trust"
    },
    "cand": "glyphbox",
-   "id": "p03-009",
+   "id": "p03-008",
    "block": "B01"
   },
   {
@@ -300,7 +274,7 @@
     "label": "Estate"
    },
    "cand": "glyphbox",
-   "id": "p03-010",
+   "id": "p03-009",
    "block": "B01"
   },
   {
@@ -327,7 +301,7 @@
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p03-011",
+   "id": "p03-010",
    "block": "B01"
   },
   {
@@ -353,7 +327,7 @@
     "label": "Power of AttorneyName and Type of Business Organization"
    },
    "cand": "glyphbox",
-   "id": "p03-012",
+   "id": "p03-011",
    "block": "B01"
   },
   {
@@ -380,7 +354,7 @@
    },
    "cand": "underscore",
    "what": "tax number",
-   "id": "p03-013",
+   "id": "p03-012",
    "block": "B01"
   },
   {
@@ -389,7 +363,7 @@
    "owner": "investor",
    "label": "day of",
    "printed_label": "this",
-   "must": true,
+   "must": false,
    "x0": 47.3,
    "y0": 473.0,
    "x1": 237.3,
@@ -401,13 +375,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "day of"
    },
    "cand": "dateparts",
-   "what": "date",
-   "id": "p03-014",
+   "what": "text",
+   "id": "p03-013",
    "block": "B02"
   },
   {
@@ -433,11 +407,43 @@
     "label": "Signature"
    },
    "cand": "underscore",
-   "id": "p03-015",
+   "id": "p03-014",
    "block": "B03"
   }
  ],
  "items": [
+  {
+   "type": "kind-clash",
+   "page": 3,
+   "box": [
+    405.4,
+    200.4,
+    445.4,
+    215.9
+   ],
+   "field": {
+    "kind": "date",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "IN WITNESS WHEREOF, the undersigned has executed this Subscr"
+   },
+   "caption": "the undersigned has executed this Subscription Agreement this",
+   "cand": {
+    "kind": "underscore",
+    "family": "sign"
+   },
+   "proposed": {
+    "kind": "date",
+    "owner": "investor",
+    "what": "date"
+   },
+   "question": "reader date (line) on a underscore candidate the measure reads as sign",
+   "item": "i001",
+   "block": "B01"
+  },
   {
    "type": "measure-only",
    "page": 3,
@@ -458,7 +464,7 @@
     "owner": "investor",
     "what": "address"
    },
-   "item": "i001",
+   "item": "i002",
    "block": "B01"
   },
   {
@@ -481,7 +487,7 @@
     "owner": "investor",
     "what": "address"
    },
-   "item": "i002",
+   "item": "i003",
    "block": "B01"
   },
   {
@@ -513,7 +519,7 @@
     "what": "text"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
-   "item": "i003",
+   "item": "i004",
    "block": "B01"
   },
   {
@@ -545,7 +551,7 @@
     "what": "text"
    },
    "question": "reader text (line) on a underscore candidate the measure reads as sign",
-   "item": "i004",
+   "item": "i005",
    "block": "B01"
   },
   {
@@ -568,7 +574,7 @@
     "owner": "investor",
     "what": null
    },
-   "item": "i005",
+   "item": "i006",
    "block": "B01"
   },
   {
@@ -581,25 +587,25 @@
     487.9
    ],
    "field": {
-    "kind": "text",
+    "kind": "date",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "this"
    },
    "caption": "this",
    "proposed": {
-    "kind": "blank",
+    "kind": "date",
     "owner": "investor",
-    "what": "text"
+    "what": "date"
    },
-   "item": "i006",
+   "item": "i007",
    "block": "B02"
   },
   {
-   "item": "i007",
+   "item": "i008",
    "type": "person",
    "page": 3,
    "box": [
@@ -615,7 +621,7 @@
    "heading": "SUBSCRIPTION AGREEMENT SIGNATURE PAGE"
   },
   {
-   "item": "i008",
+   "item": "i009",
    "type": "person",
    "page": 3,
    "box": [
@@ -631,7 +637,7 @@
    "heading": "ACCEPTANCE OF SUBSCRIPTION"
   },
   {
-   "item": "i009",
+   "item": "i010",
    "type": "person",
    "page": 3,
    "box": [
@@ -676,15 +682,15 @@
     "p03-009",
     "p03-010",
     "p03-011",
-    "p03-012",
-    "p03-013"
+    "p03-012"
    ],
    "items": [
     "i001",
     "i002",
     "i003",
     "i004",
-    "i005"
+    "i005",
+    "i006"
    ]
   },
   {
@@ -704,10 +710,10 @@
     "ACCEPTANCE OF SUBSCRIPTION"
    ],
    "places": [
-    "p03-014"
+    "p03-013"
    ],
    "items": [
-    "i006"
+    "i007"
    ]
   },
   {
@@ -727,7 +733,7 @@
     "The foregoing Subscription is hereby accepted for and on behalf of Green & Quality Home Life, Inc."
    ],
    "places": [
-    "p03-015"
+    "p03-014"
    ],
    "items": []
   }

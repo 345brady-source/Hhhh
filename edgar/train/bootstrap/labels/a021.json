@@ -1,7 +1,7 @@
 {
  "id": "a021",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:48:00Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -120,7 +120,7 @@
   "21": "text",
   "22": "text"
  },
- "run": "out-18/set-a/a021/result.json",
+ "run": "out-33/set-a/a021/result.json",
  "candidates": "68818252356148ca-f01586d5.json",
  "counts": {
   "fields": 28,
@@ -426,7 +426,7 @@
    "owner": "investor",
    "label": "of use",
    "printed_label": "c. The terms of use for the",
-   "must": true,
+   "must": false,
    "x0": 204.0,
    "y0": 256.7,
    "x1": 239.0,
@@ -438,7 +438,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "of use"
    },
@@ -557,7 +557,7 @@
    "owner": "investor",
    "label": "/s/",
    "printed_label": "[SIGNATORY NAME]",
-   "must": true,
+   "must": false,
    "x0": 231.0,
    "y0": 120.2,
    "x1": 578.2,
@@ -569,7 +569,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "/s/"
    },
@@ -584,7 +584,7 @@
    "owner": "investor",
    "label": "Name",
    "printed_label": "[SIGNATORY TITLE]",
-   "must": true,
+   "must": false,
    "x0": 231.0,
    "y0": 133.7,
    "x1": 578.2,
@@ -596,7 +596,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -611,7 +611,7 @@
    "owner": "investor",
    "label": "INVESTMENT SIGN DATE",
    "printed_label": "$[PURCHASE AMOUNT]",
-   "must": true,
+   "must": false,
    "x0": 231.0,
    "y0": 160.7,
    "x1": 578.2,
@@ -623,12 +623,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "INVESTMENT SIGN DATE"
    },
    "cand": "rule",
-   "what": "date",
+   "what": "amount",
    "id": "p21-004",
    "block": "B18"
   },
@@ -638,7 +638,7 @@
    "owner": "investor",
    "label": "$",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 231.0,
    "y0": 174.2,
    "x1": 578.2,
@@ -650,7 +650,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "$"
    },
@@ -661,7 +661,7 @@
   },
   {
    "page": 21,
-   "kind": "blank",
+   "kind": "date",
    "owner": "firm",
    "label": "Effective Date",
    "printed_label": "",
@@ -673,7 +673,7 @@
    "printed_as": "measure candidate: underscore",
    "auto": true,
    "field": {
-    "kind": "text",
+    "kind": "date",
     "owner": "firm",
     "forType": "",
     "other": "",
@@ -682,7 +682,6 @@
     "label": "Effective Date"
    },
    "cand": "underscore",
-   "what": "date",
    "id": "p21-006",
    "block": "B20"
   },
@@ -705,7 +704,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -732,7 +731,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -759,7 +758,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -783,7 +782,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },

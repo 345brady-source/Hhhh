@@ -1,7 +1,7 @@
 {
  "id": "a102",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:01Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -115,16 +115,16 @@
   "20": "text",
   "21": "text"
  },
- "run": "out-18/set-a/a102/result.json",
+ "run": "out-33/set-a/a102/result.json",
  "candidates": "829142df39e7a68c-f01586d5.json",
  "counts": {
-  "fields": 126,
+  "fields": 125,
   "counted_candidates": 140,
-  "pairs": 126,
+  "pairs": 125,
   "auto": 114,
   "reader_only": 0,
-  "measure_only": 14,
-  "kind_clash": 12,
+  "measure_only": 15,
+  "kind_clash": 11,
   "person": 52,
   "items": 78
  },
@@ -135,7 +135,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 389.2,
    "y0": 176.5,
    "x1": 578.2,
@@ -147,7 +147,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -161,7 +161,7 @@
    "owner": "investor",
    "label": "Name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 389.2,
    "y0": 190.0,
    "x1": 578.2,
@@ -173,7 +173,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -215,7 +215,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 63.0,
    "y0": 337.0,
    "x1": 252.7,
@@ -227,7 +227,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -241,7 +241,7 @@
    "owner": "investor",
    "label": "Name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 63.0,
    "y0": 350.5,
    "x1": 252.7,
@@ -253,7 +253,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name"
    },
@@ -375,7 +375,7 @@
    "owner": "investor",
    "label": "from my account held at",
    "printed_label": "from my account held at",
-   "must": true,
+   "must": false,
    "x0": 306.5,
    "y0": 506.9,
    "x1": 408.9,
@@ -387,7 +387,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "from my account held at"
    },
@@ -588,7 +588,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 62.9,
    "y0": 330.9,
    "x1": 192.8,
@@ -600,7 +600,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -615,7 +615,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address",
-   "must": true,
+   "must": false,
    "x0": 71.8,
    "y0": 342.9,
    "x1": 191.7,
@@ -627,7 +627,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -642,7 +642,7 @@
    "owner": "investor",
    "label": "Attention",
    "printed_label": "Attention",
-   "must": true,
+   "must": false,
    "x0": 76.8,
    "y0": 354.9,
    "x1": 196.7,
@@ -654,7 +654,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Attention"
    },
@@ -669,7 +669,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Telephone No",
-   "must": true,
+   "must": false,
    "x0": 97.7,
    "y0": 366.9,
    "x1": 192.7,
@@ -681,7 +681,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -748,7 +748,7 @@
    "owner": "investor",
    "label": "Name of Individual Investor OR Name of Person Answering Ques",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 150.9,
    "x1": 283.7,
@@ -760,7 +760,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name of Individual Investor OR Name of Person Answering Ques"
    },
@@ -788,7 +788,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -1036,7 +1036,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1052,7 +1052,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-008",
@@ -1062,7 +1062,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1078,7 +1078,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-009",
@@ -1114,7 +1114,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1130,7 +1130,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-011",
@@ -1140,7 +1140,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1156,7 +1156,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-012",
@@ -1192,7 +1192,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1208,7 +1208,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-014",
@@ -1218,7 +1218,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1234,7 +1234,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-015",
@@ -1270,7 +1270,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1286,7 +1286,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-017",
@@ -1296,7 +1296,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1312,7 +1312,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-018",
@@ -1348,7 +1348,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1364,7 +1364,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-020",
@@ -1374,7 +1374,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1390,7 +1390,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-021",
@@ -1426,7 +1426,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1442,7 +1442,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-023",
@@ -1452,7 +1452,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1468,7 +1468,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-024",
@@ -1504,7 +1504,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 429.5,
@@ -1520,7 +1520,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-026",
@@ -1530,7 +1530,7 @@
    "page": 12,
    "kind": "tickbox",
    "owner": "investor",
-   "label": "Checkbox",
+   "label": "Tick box",
    "printed_label": "",
    "must": false,
    "x0": 527.5,
@@ -1546,7 +1546,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Checkbox"
+    "label": "Tick box"
    },
    "cand": "tick",
    "id": "p12-027",
@@ -1948,7 +1948,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "Yes",
-   "must": true,
+   "must": false,
    "x0": 203.4,
    "y0": 102.9,
    "x1": 223.4,
@@ -1960,7 +1960,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Yes"
    },
@@ -1992,7 +1992,7 @@
     "label": "No"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p13-002",
    "block": "B21"
   },
@@ -2002,7 +2002,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "Securities (margin)",
-   "must": true,
+   "must": false,
    "x0": 203.4,
    "y0": 138.9,
    "x1": 223.4,
@@ -2014,7 +2014,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Yes"
    },
@@ -2056,7 +2056,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "Yes",
-   "must": true,
+   "must": false,
    "x0": 203.4,
    "y0": 174.9,
    "x1": 223.4,
@@ -2068,7 +2068,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Yes"
    },
@@ -2214,7 +2214,7 @@
    "owner": "investor",
    "label": "Total Number",
    "printed_label": "Total Number",
-   "must": true,
+   "must": false,
    "x0": 163.9,
    "y0": 366.9,
    "x1": 233.9,
@@ -2226,7 +2226,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Total Number"
    },
@@ -2241,7 +2241,7 @@
    "owner": "investor",
    "label": "Total Amount Invested",
    "printed_label": "Total Amount Invested: $",
-   "must": true,
+   "must": false,
    "x0": 337.9,
    "y0": 366.9,
    "x1": 417.9,
@@ -2253,7 +2253,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Total Amount Invested"
    },
@@ -2268,7 +2268,7 @@
    "owner": "investor",
    "label": "g private placements",
    "printed_label": "invested in restricted securities (e.g., private placements): $",
-   "must": true,
+   "must": false,
    "x0": 441.5,
    "y0": 390.9,
    "x1": 541.5,
@@ -2280,7 +2280,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "g private placements"
    },
@@ -2322,7 +2322,7 @@
    "owner": "investor",
    "label": "Yes",
    "printed_label": "Yes",
-   "must": true,
+   "must": false,
    "x0": 81.5,
    "y0": 90.9,
    "x1": 101.5,
@@ -2334,7 +2334,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Yes"
    },
@@ -2389,7 +2389,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -2403,7 +2403,7 @@
    "owner": "investor",
    "label": "Name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 69.7,
    "y0": 201.2,
    "x1": 260.2,
@@ -2415,7 +2415,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -2430,7 +2430,7 @@
    "owner": "investor",
    "label": "Time horizon",
    "printed_label": "Time horizon for the investment (# of Months)",
-   "must": true,
+   "must": false,
    "x0": 287.6,
    "y0": 237.2,
    "x1": 377.6,
@@ -2442,7 +2442,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Time horizon"
    },
@@ -2457,7 +2457,7 @@
    "owner": "investor",
    "label": "Liquidity Needs",
    "printed_label": "C-14. Liquidity Needs (check one)",
-   "must": true,
+   "must": false,
    "x0": 214.7,
    "y0": 261.2,
    "x1": 234.6,
@@ -2469,7 +2469,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Liquidity Needs"
    },
@@ -2484,7 +2484,7 @@
    "owner": "investor",
    "label": "High",
    "printed_label": "C-14. Liquidity Needs (check one): High",
-   "must": true,
+   "must": false,
    "x0": 259.6,
    "y0": 261.2,
    "x1": 279.6,
@@ -2496,7 +2496,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "High"
    },
@@ -2511,7 +2511,7 @@
    "owner": "investor",
    "label": "Medium",
    "printed_label": "C-14. Liquidity Needs (check one): High Medium",
-   "must": true,
+   "must": false,
    "x0": 318.5,
    "y0": 261.2,
    "x1": 338.5,
@@ -2523,7 +2523,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Medium"
    },
@@ -2538,7 +2538,7 @@
    "owner": "investor",
    "label": "Name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 69.7,
    "y0": 312.2,
    "x1": 260.2,
@@ -2550,7 +2550,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -2565,7 +2565,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Dated",
-   "must": true,
+   "must": false,
    "x0": 98.9,
    "y0": 102.9,
    "x1": 163.9,
@@ -2577,7 +2577,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -2591,7 +2591,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Print name of Investor",
-   "must": true,
+   "must": false,
    "x0": 360.7,
    "y0": 128.5,
    "x1": 578.2,
@@ -2603,7 +2603,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -2618,7 +2618,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 382.5,
    "y0": 166.0,
    "x1": 578.2,
@@ -2630,7 +2630,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -2698,7 +2698,7 @@
    "owner": "investor",
    "label": "Amount",
    "printed_label": "2017 $",
-   "must": true,
+   "must": false,
    "x0": 90.8,
    "y0": 102.9,
    "x1": 190.8,
@@ -2710,7 +2710,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Amount"
    },
@@ -2725,7 +2725,7 @@
    "owner": "investor",
    "label": "Amount",
    "printed_label": "2018 $",
-   "must": true,
+   "must": false,
    "x0": 90.8,
    "y0": 126.9,
    "x1": 190.8,
@@ -2737,7 +2737,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Amount"
    },
@@ -2752,7 +2752,7 @@
    "owner": "investor",
    "label": "Amount",
    "printed_label": "2019 $",
-   "must": true,
+   "must": false,
    "x0": 90.8,
    "y0": 150.9,
    "x1": 190.8,
@@ -2764,7 +2764,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Amount"
    },
@@ -2779,7 +2779,7 @@
    "owner": "investor",
    "label": "Individual",
    "printed_label": "Individual",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 198.9,
    "x1": 127.4,
@@ -2791,7 +2791,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Individual"
    },
@@ -2806,7 +2806,7 @@
    "owner": "investor",
    "label": "Joint",
    "printed_label": "Joint",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 222.9,
    "x1": 127.4,
@@ -2818,7 +2818,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Joint"
    },
@@ -2833,7 +2833,7 @@
    "owner": "investor",
    "label": "Trust",
    "printed_label": "Trust",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 246.9,
    "x1": 127.4,
@@ -2845,7 +2845,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Trust"
    },
@@ -2860,7 +2860,7 @@
    "owner": "investor",
    "label": "Beneficiary",
    "printed_label": "Beneficiary",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 270.9,
    "x1": 127.4,
@@ -2872,7 +2872,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Beneficiary"
    },
@@ -2887,7 +2887,7 @@
    "owner": "investor",
    "label": "Shareholder",
    "printed_label": "Shareholder",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 294.9,
    "x1": 127.4,
@@ -2899,7 +2899,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Shareholder"
    },
@@ -2914,7 +2914,7 @@
    "owner": "investor",
    "label": "Partner",
    "printed_label": "Partner",
-   "must": true,
+   "must": false,
    "x0": 102.4,
    "y0": 318.9,
    "x1": 127.4,
@@ -2926,7 +2926,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Partner"
    },
@@ -2941,7 +2941,7 @@
    "owner": "investor-entity",
    "label": "investing in the Shares",
    "printed_label": "the specific purpose of investing in the Shares?",
-   "must": true,
+   "must": false,
    "x0": 434.2,
    "y0": 666.9,
    "x1": 494.2,
@@ -2953,7 +2953,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "investing in the Shares"
    },
@@ -2968,7 +2968,7 @@
    "owner": "investor",
    "label": "investing in the Shares",
    "printed_label": "the specific purpose of investing in the Shares?",
-   "must": true,
+   "must": false,
    "x0": 434.2,
    "y0": 378.9,
    "x1": 509.2,
@@ -2980,7 +2980,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "investing in the Shares"
    },
@@ -2993,9 +2993,36 @@
    "page": 20,
    "kind": "blank",
    "owner": "investor",
+   "label": "the trust has total assets in excess of $5,000,000 and the i",
+   "printed_label": "(a)",
+   "must": false,
+   "x0": 81.0,
+   "y0": 474.9,
+   "x1": 116.0,
+   "y1": 490.4,
+   "printed_as": "measure candidate: underscore",
+   "auto": true,
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "the trust has total assets in excess of $5,000,000 and the i"
+   },
+   "cand": "underscore",
+   "what": "text",
+   "id": "p20-002",
+   "block": "B45"
+  },
+  {
+   "page": 20,
+   "kind": "blank",
+   "owner": "investor",
    "label": "have approved this statement",
    "printed_label": "have approved this statement)",
-   "must": true,
+   "must": false,
    "x0": 174.1,
    "y0": 726.9,
    "x1": 264.1,
@@ -3007,40 +3034,14 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "have approved this statement"
    },
    "cand": "underscore",
    "what": "text",
-   "id": "p20-002",
+   "id": "p20-003",
    "block": "B49"
-  },
-  {
-   "page": 21,
-   "kind": "date",
-   "owner": "investor",
-   "label": "Date signed",
-   "printed_label": "Dated",
-   "must": true,
-   "x0": 98.9,
-   "y0": 24.9,
-   "x1": 163.9,
-   "y1": 40.4,
-   "printed_as": "measure candidate: underscore",
-   "auto": true,
-   "field": {
-    "kind": "date",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": true,
-    "review": true,
-    "label": "Date signed"
-   },
-   "cand": "underscore",
-   "id": "p21-001",
-   "block": "B50"
   },
   {
    "page": 21,
@@ -3048,7 +3049,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Print name of Investor",
-   "must": true,
+   "must": false,
    "x0": 360.7,
    "y0": 50.5,
    "x1": 578.2,
@@ -3060,13 +3061,13 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
    "cand": "rule",
    "what": "name",
-   "id": "p21-002",
+   "id": "p21-001",
    "block": "B50"
   },
   {
@@ -3075,7 +3076,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 382.5,
    "y0": 88.0,
    "x1": 578.2,
@@ -3087,12 +3088,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
    "cand": "rule",
-   "id": "p21-003",
+   "id": "p21-002",
    "block": "B50"
   },
   {
@@ -3119,7 +3120,7 @@
    },
    "cand": "rule",
    "what": "name",
-   "id": "p21-004",
+   "id": "p21-003",
    "block": "B51"
   },
   {
@@ -3146,7 +3147,7 @@
    },
    "cand": "rule",
    "what": "title",
-   "id": "p21-005",
+   "id": "p21-004",
    "block": "B52"
   }
  ],
@@ -3733,38 +3734,6 @@
    "type": "kind-clash",
    "page": 20,
    "box": [
-    81.0,
-    474.9,
-    116.0,
-    490.4
-   ],
-   "field": {
-    "kind": "checkbox",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "the trust has total assets in excess of $5,000,000 and the i"
-   },
-   "caption": "(a)",
-   "cand": {
-    "kind": "underscore",
-    "family": "line"
-   },
-   "proposed": {
-    "kind": "tickbox",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i023",
-   "block": "B45"
-  },
-  {
-   "type": "kind-clash",
-   "page": 20,
-   "box": [
     81.9,
     522.9,
     116.9,
@@ -3790,7 +3759,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i024",
+   "item": "i023",
    "block": "B46"
   },
   {
@@ -3822,7 +3791,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i025",
+   "item": "i024",
    "block": "B47"
   },
   {
@@ -3854,8 +3823,31 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i026",
+   "item": "i025",
    "block": "B48"
+  },
+  {
+   "type": "measure-only",
+   "page": 21,
+   "box": [
+    98.9,
+    24.9,
+    163.9,
+    40.4
+   ],
+   "caption": "Dated",
+   "cand": {
+    "kind": "underscore",
+    "family": "line",
+    "why": "run of underscores"
+   },
+   "proposed": {
+    "kind": "blank",
+    "owner": "investor",
+    "what": "date"
+   },
+   "item": "i026",
+   "block": "B50"
   },
   {
    "item": "i027",
@@ -5703,10 +5695,10 @@
     "qualify as an \u201caccredited investor\u201d.",
     "The undersigned trustee certifies that the trust is an \u201caccredited investor\u201d because:"
    ],
-   "places": [],
-   "items": [
-    "i023"
-   ]
+   "places": [
+    "p20-002"
+   ],
+   "items": []
   },
   {
    "page": 20,
@@ -5726,7 +5718,7 @@
    ],
    "places": [],
    "items": [
-    "i024"
+    "i023"
    ]
   },
   {
@@ -5747,7 +5739,7 @@
    ],
    "places": [],
    "items": [
-    "i025"
+    "i024"
    ]
   },
   {
@@ -5768,7 +5760,7 @@
    ],
    "places": [],
    "items": [
-    "i026"
+    "i025"
    ]
   },
   {
@@ -5788,7 +5780,7 @@
     "order to achieve maximum returns, and accordingly to speculate in micro-cap entities such as the Company, and (b) an inv"
    ],
    "places": [
-    "p20-002"
+    "p20-003"
    ],
    "items": []
   },
@@ -5805,10 +5797,11 @@
    "context": [],
    "places": [
     "p21-001",
-    "p21-002",
-    "p21-003"
+    "p21-002"
    ],
-   "items": []
+   "items": [
+    "i026"
+   ]
   },
   {
    "page": 21,
@@ -5827,7 +5820,7 @@
     "Signature"
    ],
    "places": [
-    "p21-004"
+    "p21-003"
    ],
    "items": []
   },
@@ -5848,7 +5841,7 @@
     "Investor)"
    ],
    "places": [
-    "p21-005"
+    "p21-004"
    ],
    "items": []
   }

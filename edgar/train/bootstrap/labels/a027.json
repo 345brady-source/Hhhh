@@ -1,7 +1,7 @@
 {
  "id": "a027",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:48:00Z",
  "how_made": "printed-landscape",
  "made_group": "browser landscape",
  "broker_dealer": false,
@@ -45,7 +45,7 @@
   "6": "text",
   "7": "text"
  },
- "run": "out-18/set-a/a027/result.json",
+ "run": "out-33/set-a/a027/result.json",
  "candidates": "d996f6829840dfb6-f01586d5.json",
  "counts": {
   "fields": 33,
@@ -65,7 +65,7 @@
    "owner": "investor",
    "label": "WHEREAS, the Company is offering",
    "printed_label": "(the \u201cOffering\u201d) at a fixed price of $",
-   "must": true,
+   "must": false,
    "x0": 366.0,
    "y0": 126.2,
    "x1": 386.0,
@@ -77,7 +77,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "WHEREAS, the Company is offering"
    },
@@ -109,7 +109,7 @@
     "label": "CHECK ONE"
    },
    "cand": "rule",
-   "what": "text",
+   "what": "amount",
    "id": "p02-002",
    "block": "B02"
   },
@@ -136,7 +136,7 @@
     "label": "Individual Investor"
    },
    "cand": "rule",
-   "what": "text",
+   "what": "amount",
    "id": "p02-003",
    "block": "B03"
   },
@@ -170,10 +170,10 @@
   {
    "page": 2,
    "kind": "blank",
-   "owner": "firm",
+   "owner": "investor",
    "label": "the Offering Circular dated",
    "printed_label": "being offered pursuant to the Offering Circular dated",
-   "must": true,
+   "must": false,
    "x0": 544.3,
    "y0": 561.2,
    "x1": 584.3,
@@ -182,10 +182,10 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "the Offering Circular dated"
    },
@@ -200,7 +200,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Dated",
-   "must": true,
+   "must": false,
    "x0": 98.9,
    "y0": 267.9,
    "x1": 213.8,
@@ -212,7 +212,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -226,7 +226,7 @@
    "owner": "investor-individual",
    "label": "Signature",
    "printed_label": "(Signature)",
-   "must": true,
+   "must": false,
    "x0": 77.2,
    "y0": 323.1,
    "x1": 345.0,
@@ -238,7 +238,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -277,9 +277,9 @@
    "page": 6,
    "kind": "blank",
    "owner": "investor-individual",
-   "label": "Name",
+   "label": "Text",
    "printed_label": "(Printed Name)",
-   "must": true,
+   "must": false,
    "x0": 77.2,
    "y0": 360.6,
    "x1": 345.0,
@@ -291,9 +291,9 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "rule",
    "what": "name",
@@ -306,7 +306,7 @@
    "owner": "investor-individual",
    "label": "Text",
    "printed_label": "(Number of Offered Shares Subscribed)",
-   "must": true,
+   "must": false,
    "x0": 396.0,
    "y0": 360.6,
    "x1": 627.7,
@@ -318,7 +318,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Text"
    },
@@ -333,7 +333,7 @@
    "owner": "investor",
    "label": "Text",
    "printed_label": "(Name of Corporation/LLC/Trust)",
-   "must": true,
+   "must": false,
    "x0": 84.7,
    "y0": 425.1,
    "x1": 381.7,
@@ -345,7 +345,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Text"
    },
@@ -385,9 +385,9 @@
    "page": 6,
    "kind": "blank",
    "owner": "investor",
-   "label": "Name",
+   "label": "Text",
    "printed_label": "(Printed Name)",
-   "must": true,
+   "must": false,
    "x0": 77.2,
    "y0": 500.1,
    "x1": 345.0,
@@ -399,9 +399,9 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "rule",
    "what": "name",
@@ -441,7 +441,7 @@
    "owner": "investor-entity",
    "label": "Investor name",
    "printed_label": "(Name of Partnership)",
-   "must": true,
+   "must": false,
    "x0": 77.2,
    "y0": 59.9,
    "x1": 345.0,
@@ -453,7 +453,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -493,9 +493,9 @@
    "page": 7,
    "kind": "blank",
    "owner": "investor",
-   "label": "Name",
+   "label": "Text",
    "printed_label": "(Printed Name)",
-   "must": true,
+   "must": false,
    "x0": 77.2,
    "y0": 134.9,
    "x1": 345.0,
@@ -507,9 +507,9 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "rule",
    "what": "name",
@@ -549,7 +549,7 @@
    "owner": "investor",
    "label": "The foregoing subscription",
    "printed_label": "The foregoing subscription for",
-   "must": true,
+   "must": false,
    "x0": 194.7,
    "y0": 240.9,
    "x1": 234.7,
@@ -561,7 +561,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "The foregoing subscription"
    },
@@ -573,7 +573,7 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "firm",
+   "owner": "investor",
    "label": "Commitment amount",
    "printed_label": "Offered Shares, a Subscription Amount of $",
    "must": false,
@@ -585,7 +585,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -603,7 +603,7 @@
    "owner": "investor",
    "label": "day of",
    "printed_label": "International, Inc., a Florida corporation, this",
-   "must": true,
+   "must": false,
    "x0": 252.4,
    "y0": 249.9,
    "x1": 347.6,
@@ -615,12 +615,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "day of"
    },
    "cand": "dateparts",
-   "what": "date",
+   "what": "text",
    "id": "p07-007",
    "block": "B12"
   },
@@ -804,7 +804,7 @@
    ],
    "field": {
     "kind": "checkbox",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -818,7 +818,7 @@
    },
    "proposed": {
     "kind": "tickbox",
-    "owner": "firm",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader checkbox (tick) on a rule candidate the measure reads as line",
@@ -859,7 +859,7 @@
    ],
    "field": {
     "kind": "checkbox",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -873,7 +873,7 @@
    },
    "proposed": {
     "kind": "tickbox",
-    "owner": "firm",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader checkbox (tick) on a rule candidate the measure reads as line",
@@ -895,7 +895,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "(Signature)",
@@ -926,7 +926,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -959,7 +959,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "(Signature)",
@@ -990,7 +990,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -1013,16 +1013,16 @@
    "page": 7,
    "box": [
     251.4,
-    256.3,
-    278.4,
-    264.8
+    256.6,
+    278.3,
+    265.2
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "a Florida corporation this"
    },
@@ -1111,7 +1111,7 @@
    ],
    "block": "B05",
    "proposed": {
-    "owner": "firm"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -1239,7 +1239,7 @@
    ],
    "block": "B13",
    "proposed": {
-    "owner": "firm"
+    "owner": "investor"
    },
    "heading": "COMPANY ACCEPTANCE"
   },
