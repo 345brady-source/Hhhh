@@ -1506,6 +1506,9 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     const snap = { firm, investor: inv, offering, invitation, verification, esign, notifyEmail: body.notifyEmail || '', portalUrl, consoleUrl };
     rec.tokenHash = hashToken(token).toString('hex');
+    // Plan 17-06 (PD-26): the CRM lead chosen in the invite dialog, digits only, kept outside the sealed snapshot; read by
+    // forCrm only, never in listView or any reply to the investor. Any other value is ignored.
+    if (typeof body.crmContactId === 'string' && /^\d{1,20}$/.test(body.crmContactId)) rec.crmContactId = body.crmContactId;
     rec.blobs = blobs;
     rec.snapshot = seal(rec, 'snapshot', snap);
     if (paid) rec.package = paid;
@@ -1636,7 +1639,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
         .list('invitations')
         .filter((r) => r.workspace === workspace)
         .sort((a, b) => (a.sentAt < b.sentAt ? -1 : a.sentAt > b.sentAt ? 1 : 0))
-        .map((r) => ({ investorId: r.investorId, offeringId: r.offeringId || '', status: !ENDED.includes(r.status) && expired(r) ? 'expired' : r.status })),
+        .map((r) => Object.assign({ investorId: r.investorId, offeringId: r.offeringId || '', status: !ENDED.includes(r.status) && expired(r) ? 'expired' : r.status }, typeof r.crmContactId === 'string' ? { crmContactId: r.crmContactId } : {})),
     stop: () => clearInterval(timer)
   };
 }

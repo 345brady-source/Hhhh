@@ -175,13 +175,13 @@ test('list', async () => {
       assert.deepEqual([a.status, a.body], [403, { error: REFUSALS.personal, code: 'role' }], a.text);
       assert.equal(searches(hub).length, before);
 
-      // 60 leads: 50, then the other 10 by `after`.
-      for (let i = 0; i < 58; i += 1) await lead(hub, o.key, `Page${i}`, 'Lead', `page${i}@lead.example`);
-      const p1 = await call(base, 'GET', '/v1/crm/leads', { cookie: o.cookie });
+      // 60 leads matching a query, none linked: 50, then the other 10 by `after` (with the same query).
+      for (let i = 0; i < 60; i += 1) await lead(hub, o.key, `Page${i}`, 'Lead', `page${i}@lead.example`);
+      const p1 = await call(base, 'GET', '/v1/crm/leads?q=page', { cookie: o.cookie });
       assert.equal(p1.status, 200, p1.text);
       assert.equal(p1.body.leads.length, 50);
       assert.ok(p1.body.after, 'an after for the next page');
-      const p2 = await call(base, 'GET', `/v1/crm/leads?after=${encodeURIComponent(p1.body.after)}`, { cookie: o.cookie });
+      const p2 = await call(base, 'GET', `/v1/crm/leads?q=page&after=${encodeURIComponent(p1.body.after)}`, { cookie: o.cookie });
       assert.equal(p2.status, 200, p2.text);
       assert.equal(p2.body.leads.length, 10);
       assert.equal(p2.body.after, '');

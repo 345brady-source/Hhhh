@@ -13,7 +13,7 @@
 //                                   hourly timer's work, unref'd)
 //     stop()                        the module's timers
 //   }
-//   invitations(workspace) → the server's [{ investorId, offeringId, status }] (lib/invitations.mjs forCrm);
+//   invitations(workspace) → the server's [{ investorId, offeringId, status, crmContactId? }] (lib/invitations.mjs forCrm);
 //   offeringOff(workspace, email) → true once that address turned offering emails off (lib/messages.mjs prefs).
 //   fetch, base and ca come from createServer's opts.crm, for tests only (the stand-in); a deployment always calls the
 //   adapter's own constant host.
@@ -38,7 +38,12 @@
 //                              connection record deleted; 'CRM records forgotten' on the change log (plan 17-03)
 //   GET    /v1/crm/log         ?before=<iso> → { entries } newest first, at most 200, each with its person opened
 //                              ('personal'; plan 17-03)
-//   any other /v1/crm path     404 (the leads and export lines are answered by later plans)
+//   GET    /v1/crm/leads       ?q=&after= → { leads: [{ id, name, email, phone }] (at most 50), after, note } (plan 17-06,
+//                              PD-27; 'personal'): the CRM's contacts at lifecycle stage Lead, those already linked to
+//                              a contact record of this workspace left out; 409 'Connect your CRM first.' when not
+//                              connected, 409 with the stored sentence when it needs attention; a failed search → 502
+//                              with the adapter's fixed sentence (never the CRM's text)
+//   any other /v1/crm path     404 (the export line is answered by a later plan)
 //
 // Store: 'crm' { id: <workspace>, provider, account: { id, domain }, status: 'ok' | 'needs_attention' | 'not_connected',
 //   detail, key: <sealed> | null, settings: { pipelineId, stages, on }, at, by } (PD-6: no workspace field).
@@ -51,6 +56,9 @@
 //            found → link it and PATCH only the fields empty on it; not found → create; 409 → link the existing contact
 //   deal     (after its contacts) upsert by portal_ref with the fields that changed (all on the first write), then
 //            associate it with each linked contact of the record not yet associated
+// Plan 17-06 (PD-26): before the email match, a contact record of an investor with no link whose server invitation carries
+// crmContactId (the lead chosen in the invite dialog) is linked to that id and PATCHed with its fields as a linked contact;
+// a 404 on it falls back to the email match.
 // A write accepted → the link's snapshot of accepted fields updated; nothing read from the CRM is written into the
 // workspace or the mail preferences. Plan 17-03 (CRM-06, CRM-10, CRM-11; PD-17..PD-19):
 //   - a linked deal is changed by its id (a deal deleted in the CRM answers 404); its dealstage only when the portal
@@ -87,6 +95,7 @@ export const SAY = Object.freeze({
   first: 'Connect your CRM first.',
   disconnectFirst: 'Disconnect your CRM first.',
   chooseRecord: 'Choose a record from the sync log.',
+  leadsNote: 'Not listed? Leads added in the last minute can take a moment to appear.',
   choose: 'Choose a pipeline and stages from your CRM.',
   notFound: 'Not found'
 });
@@ -281,6 +290,7 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     if (path === '/v1/crm/sync' && m === 'POST') return syncNow(req, res, workspace, auth);
     if (path === '/v1/crm/forget' && m === 'POST') return forget(req, res, workspace, auth);
     if (path === '/v1/crm/log' && m === 'GET') return logOf(req, res, url, workspace);
+    if (path === '/v1/crm/leads' && m === 'GET') return leadsOf(req, res, url, workspace);
     return send(res, 404, { error: SAY.notFound });
   }
 
@@ -333,6 +343,25 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     return send(res, 200, { entries });
   }
 
+  /** GET /v1/crm/leads?q=&after= (plan 17-06, PD-27): one page of the CRM's leads not yet linked here; nothing polls. */
+  async function leadsOf(req, res, url, workspace) {
+    const rec = recordOf(workspace);
+    if (!connected(rec)) throw fail(409, SAY.first);
+    if (rec.status === 'needs_attention') throw fail(409, String(rec.detail || SAY.first));
+    const adapter = adapterFor(rec);
+    const ctx = Object.assign(ctxOf(workspace, rec), { timeoutMs });
+    let page;
+    try {
+      page = await adapter.leads(ctx, { q: url.searchParams.get('q') || '', after: url.searchParams.get('after') || '' });
+    } catch (e) {
+      throw fail(502, adapter.errorOf(e).sentence);
+    }
+    const account = String((isObject(rec.account) && rec.account.id) || '');
+    const linked = new Set(store.list('crmlinks').filter((l) => l.workspace === workspace && l.kind === 'contact' && l.account === account && l.remoteId && !l.removed).map((l) => l.remoteId));
+    const leads = page.leads.filter((x) => !linked.has(x.id)).map((x) => ({ id: x.id, name: x.name, email: x.email, phone: x.phone }));
+    return send(res, 200, { leads, after: page.after || '', note: SAY.leadsNote });
+  }
+
   /* ---------- The sync (plan 17-02; the runs on their own, retries, the stop and the log: plan 17-03) ---------- */
   const linkId = (workspace, key) => `crl_${sha256hex(`${workspace}:${key}`).slice(0, 24)}`;
   const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '';
@@ -348,8 +377,23 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
 
   // r: the record; link, last: its link and last accepted fields; keep(remoteId, sent, assoc) stores the link; remote: the
   // run's contact ids by record key; step: what is being written now ({ action, fields }), for the log; ok(): logs it sent.
-  async function contactOf(adapter, ctx, r, link, last, keep, remote, step, ok) {
+  async function contactOf(adapter, ctx, r, link, last, keep, remote, step, ok, leadId) {
     const f = r.fields;
+    if (!link && leadId) {
+      // PD-26: the lead chosen in the invite dialog is this investor's contact: linked by its id, never matched again.
+      const all = changedOf('contact', f, null);
+      Object.assign(step, { action: 'link', fields: Object.keys(all) });
+      try {
+        await adapter.updateContact(ctx, leadId, all);
+        keep(leadId, all, []);
+        remote.set(r.key, leadId);
+        ok();
+        return true;
+      } catch (e) {
+        if (!(e && e.status && adapter.errorOf(e).gone)) throw e;
+        // The lead is gone from the CRM: the email match below, as for any investor.
+      }
+    }
     if (link) {
       remote.set(r.key, link.remoteId);
       const changed = changedOf('contact', f, last);
@@ -538,6 +582,10 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       return { name: [f.firstname, f.lastname].filter(Boolean).join(' '), email: f.email || '' };
     };
     const remote = new Map(); // contact record key → the CRM's contact id, for this run's associations
+    // PD-26: investor id → the lead id its latest server invitation carries.
+    const leadOf = new Map();
+    for (const x of invitations(workspace) || []) if (x && typeof x.crmContactId === 'string' && /^\d{1,20}$/.test(x.crmContactId)) leadOf.set(x.investorId, x.crmContactId);
+    const leadFor = (r) => (r.kind === 'contact' && !/:co$/.test(r.key) ? (r.investorIds || []).map((i) => leadOf.get(i)).find(Boolean) || '' : '');
     let ended = null; // { retry: x } or { stop: x }
 
     /** One record's writes and what a failure means: true when the run must end. */
@@ -594,7 +642,7 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       const keep = (remoteId, sent, assoc) =>
         store.put('crmlinks', { id, workspace, key: r.key, kind: r.kind, account, remoteId, removed: false, sent: vault.seal(sent, `crmlinks:${id}:sent`), assoc: assoc || [], refused: null, at: iso() });
       const item = { key: r.key, kind: r.kind, investorId: r.kind === 'deal' ? r.investorId : (r.investorIds || [])[0] || '', offeringId: r.kind === 'deal' ? r.offeringId : '', person: personOf(r), changed: () => changedOf('contact', r.fields, last) };
-      const write = (step, ok) => (r.kind === 'contact' ? contactOf(adapter, ctx, r, link, last, keep, remote, step, ok) : dealOf(adapter, ctx, r, link, last, keep, remote, step, ok));
+      const write = (step, ok) => (r.kind === 'contact' ? contactOf(adapter, ctx, r, link, last, keep, remote, step, ok, leadFor(r)) : dealOf(adapter, ctx, r, link, last, keep, remote, step, ok));
       if (await attempt(item, link, write)) break;
     }
 
