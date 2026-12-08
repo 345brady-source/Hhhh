@@ -191,7 +191,7 @@
       ${support.length ? `<ul class="ip-foot-row ip-foot-support">${support.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${links.length ? `<ul class="ip-foot-row ip-foot-links">${links.map((l) => `<li><a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('')}</ul>` : ''}
       ${t.disclaimer ? `<p class="ip-foot-disc">${esc(t.disclaimer)}</p>` : ''}
-      <p class="pt-foot-legal ip-foot-legal"><span>© ${new Date().getFullYear()} ${esc(t.legalName)}</span><a href="#security">Security</a></p>
+      <p class="pt-foot-legal ip-foot-legal">© ${new Date().getFullYear()} ${esc(t.legalName)} · <a href="#security">Security</a></p>
     </div></footer>`;
   }
 
