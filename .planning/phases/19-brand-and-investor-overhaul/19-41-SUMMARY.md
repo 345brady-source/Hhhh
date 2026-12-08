@@ -137,3 +137,13 @@ of the SHOTS19 pictures is the sample's own control, not the layout.
 - 27634496 fix(19-41): the activity holds what today's Home holds
 - 721c078a fix(19-41): tabular lining figures
 - (this commit) docs(19-41): SUMMARY
+
+## After the orchestrator's note (19-33 findings)
+
+- SAME SCREENS with 7b7211b6 cherry-picked into a scratch worktree (not committed): `SAME SCREENS: PASS (parts run: 2)`;
+  without it (this branch): `SAME SCREENS: PASS (parts run: 2)`. Timeline does not draw m.hello.
+- Sloplint token move NOT made: a `:root { --tl-l-*: <literal> }` rule fails LAYOUTS19 'own' (its L6 lint accepts only the
+  three exact token-block selectors; any other selector must start `body.edition-diy.lay-timeline `). The two rules
+  contradict each other; the check is not mine to loosen. Waiting for the orchestrator's ruling (a cssLint change admitting
+  one `:root` literal block per layout, or the stamp's waiver). No `overflow-x: hidden` in the file (the nav uses `auto`);
+  `:active` states exist (links and buttons, opacity 0.8).
