@@ -1,0 +1,530 @@
+{
+ "file": "set-a/a045/doc.pdf",
+ "id": "a045",
+ "pages": 14,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   6
+  ],
+  "firm_pages": [
+   6
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "2": {
+   "total": 1,
+   "tickbox": 1,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "3": {
+   "total": 1,
+   "tickbox": 1,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "5": {
+   "total": 5,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 5,
+   "signature": 0,
+   "date": 0
+  },
+  "6": {
+   "total": 5,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 0,
+   "signature": 5,
+   "date": 0
+  },
+  "13": {
+   "total": 10,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 10,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 22,
+  "tickbox": 2,
+  "initials": 0,
+  "blank": 15,
+  "signature": 5,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 18,
+  "third-party": 2,
+  "unclear": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 2,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "hereto)",
+   "printed_label": "hereto)",
+   "must": false,
+   "x0": 62.7,
+   "y0": 240.5,
+   "x1": 84.5,
+   "y1": 252.0,
+   "printed_as": "item i001 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p02-001"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "and the",
+   "printed_label": "and the",
+   "must": false,
+   "x0": 62.7,
+   "y0": 144.5,
+   "x1": 85.3,
+   "y1": 156.0,
+   "printed_as": "item i002 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p03-001"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Number of Units",
+   "printed_label": "Number of Units",
+   "must": false,
+   "x0": 103.3,
+   "y0": 45.2,
+   "x1": 148.2,
+   "y1": 60.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-001"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "comprised of",
+   "printed_label": ", comprised of",
+   "must": false,
+   "x0": 208.2,
+   "y0": 45.2,
+   "x1": 253.2,
+   "y1": 60.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-002"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "and warrants to purchase",
+   "printed_label": "shares and warrants to purchase",
+   "must": false,
+   "x0": 385.3,
+   "y0": 45.2,
+   "x1": 415.3,
+   "y1": 60.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-003"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "Aggregate Purchase Price: $",
+   "must": false,
+   "x0": 141.3,
+   "y0": 69.2,
+   "x1": 186.3,
+   "y1": 84.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-004"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "Aggregate Purchase Price: $",
+   "must": false,
+   "x0": 141.3,
+   "y0": 117.2,
+   "x1": 186.3,
+   "y1": 132.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-005"
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "By",
+   "printed_label": "By",
+   "must": false,
+   "x0": 345.0,
+   "y0": 190.7,
+   "x1": 540.0,
+   "y1": 206.2,
+   "printed_as": "item i003 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p06-001"
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "unclear",
+   "label": "By",
+   "printed_label": "By",
+   "must": false,
+   "x0": 345.0,
+   "y0": 264.2,
+   "x1": 540.0,
+   "y1": 279.7,
+   "printed_as": "item i004 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p06-002"
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "By",
+   "printed_label": "By",
+   "must": false,
+   "x0": 345.0,
+   "y0": 337.7,
+   "x1": 540.0,
+   "y1": 353.2,
+   "printed_as": "item i005 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p06-003"
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "third-party",
+   "label": "By",
+   "printed_label": "By",
+   "must": false,
+   "x0": 345.0,
+   "y0": 411.2,
+   "x1": 540.0,
+   "y1": 426.7,
+   "printed_as": "item i006 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p06-004"
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "third-party",
+   "label": "David Gordon",
+   "printed_label": "David Gordon",
+   "must": false,
+   "x0": 322.5,
+   "y0": 484.7,
+   "x1": 540.0,
+   "y1": 500.2,
+   "printed_as": "item i007 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p06-005"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "blank",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 165.2,
+   "x1": 408.6,
+   "y1": 180.7,
+   "printed_as": "item i008 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p13-001"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "blank",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 213.2,
+   "x1": 408.6,
+   "y1": 228.7,
+   "printed_as": "item i009 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p13-002"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 261.2,
+   "x1": 323.6,
+   "y1": 276.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-003"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 273.2,
+   "x1": 323.6,
+   "y1": 288.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-004"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 285.2,
+   "x1": 323.6,
+   "y1": 300.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-005"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "Fax",
+   "must": false,
+   "x0": 63.7,
+   "y0": 297.2,
+   "x1": 323.6,
+   "y1": 312.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "phone",
+   "origin": "auto",
+   "id": "p13-006"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Fax",
+   "printed_label": "Fax",
+   "must": false,
+   "x0": 84.0,
+   "y0": 309.2,
+   "x1": 323.9,
+   "y1": 324.7,
+   "printed_as": "measure candidate: underscore",
+   "what": "phone",
+   "origin": "auto",
+   "id": "p13-007"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 27.7,
+   "y0": 345.1,
+   "x1": 232.7,
+   "y1": 360.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-008"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "DTC Participant Number",
+   "printed_label": "6. DTC Participant Number",
+   "must": false,
+   "x0": 205.1,
+   "y0": 393.1,
+   "x1": 410.0,
+   "y1": 408.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-009"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 441.1,
+   "x1": 373.6,
+   "y1": 456.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-010"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:09:47Z",
+ "bootstrap": {
+  "labels": "labels/a045.json",
+  "run": "out-33f/a045/result.json",
+  "auto": 13,
+  "confirmed_no": 0,
+  "items": 9,
+  "kept": 9,
+  "blocks": 15,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 6627
+ }
+}

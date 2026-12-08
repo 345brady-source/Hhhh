@@ -1,7 +1,7 @@
 {
  "id": "a005",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:48:32Z",
  "how_made": "printed-landscape",
  "made_group": "browser landscape",
  "broker_dealer": false,
@@ -25,7 +25,7 @@
   "2": "text",
   "3": "text"
  },
- "run": "out-18/set-a/a005/result.json",
+ "run": "out-33f/a005/result.json",
  "candidates": "51d375cbe207380b-f01586d5.json",
  "counts": {
   "fields": 4,
@@ -45,7 +45,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Subscriber\u2019s Signature",
-   "must": true,
+   "must": false,
    "x0": 396.0,
    "y0": 485.9,
    "x1": 758.2,
@@ -57,7 +57,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },

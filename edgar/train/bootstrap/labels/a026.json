@@ -1,7 +1,7 @@
 {
  "id": "a026",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:48:33Z",
  "how_made": "filed-pdf",
  "made_group": "filed PDF",
  "broker_dealer": false,
@@ -65,7 +65,7 @@
   "10": "text",
   "11": "text"
  },
- "run": "out-18/set-a/a026/result.json",
+ "run": "out-33f/a026/result.json",
  "candidates": "c22d566978dd05da-f01586d5.json",
  "counts": {
   "fields": 34,
@@ -85,7 +85,7 @@
    "owner": "investor",
    "label": "entered into as of",
    "printed_label": "as of",
-   "must": true,
+   "must": false,
    "x0": 93.5,
    "y0": 235.7,
    "x1": 143.5,
@@ -97,12 +97,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "entered into as of"
    },
    "cand": "rule",
-   "what": "text",
+   "what": "amount",
    "id": "p01-001",
    "block": "B01"
   },
@@ -138,7 +138,7 @@
    "owner": "investor",
    "label": "prepaid certified mail to",
    "printed_label": "prepaid certified mail to: [",
-   "must": true,
+   "must": false,
    "x0": 183.4,
    "y0": 68.7,
    "x1": 255.9,
@@ -150,7 +150,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "prepaid certified mail to"
    },
@@ -165,7 +165,7 @@
    "owner": "investor",
    "label": ", Attention",
    "printed_label": "], Attention: [",
-   "must": true,
+   "must": false,
    "x0": 313.9,
    "y0": 68.7,
    "x1": 346.4,
@@ -177,7 +177,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": ", Attention"
    },
@@ -576,7 +576,7 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     145.1,
     109.6,
     157.4
@@ -586,7 +586,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -613,7 +613,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Address"
    },
@@ -632,7 +632,7 @@
    "box": [
     339.3,
     145.1,
-    538,
+    538.1,
     157.4
    ],
    "field": {
@@ -640,7 +640,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -684,7 +684,7 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     246.2,
     118.9,
     258.4
@@ -694,7 +694,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -721,7 +721,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Address"
    },
@@ -738,7 +738,7 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    288.1,
+    288,
     246.2,
     538.1,
     258.4
@@ -748,7 +748,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -765,17 +765,17 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     333.4,
     118.9,
-    345.6
+    345.7
    ],
    "field": {
     "kind": "name",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -795,14 +795,14 @@
     120.4,
     333.4,
     184.1,
-    345.6
+    345.7
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Address"
    },
@@ -819,17 +819,17 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    288.1,
+    288,
     333.4,
     538.1,
-    345.6
+    345.7
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -900,8 +900,8 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    73.8,
-    448.2,
+    73.9,
+    448.1,
     118.9,
     460.4
    ],
@@ -910,7 +910,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -928,7 +928,7 @@
    "page": 11,
    "box": [
     120.4,
-    448.2,
+    448.1,
     184.1,
     460.4
    ],
@@ -937,7 +937,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Address"
    },
@@ -954,8 +954,8 @@
    "type": "reader-only",
    "page": 11,
    "box": [
-    288.1,
-    448.2,
+    288,
+    448.1,
     538.1,
     460.4
    ],
@@ -964,7 +964,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -1292,7 +1292,7 @@
    "type": "person",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     145.1,
     160.8,
     171.1
@@ -1310,7 +1310,7 @@
    "box": [
     339.3,
     145.1,
-    538,
+    538.1,
     157.4
    ],
    "block": "B18",
@@ -1324,7 +1324,7 @@
    "type": "person",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     246.2,
     184.1,
     258.4
@@ -1340,7 +1340,7 @@
    "type": "person",
    "page": 11,
    "box": [
-    288.1,
+    288,
     246.2,
     538.1,
     258.4
@@ -1356,7 +1356,7 @@
    "type": "person",
    "page": 11,
    "box": [
-    73.8,
+    73.9,
     333.4,
     184.1,
     373.2
@@ -1372,10 +1372,10 @@
    "type": "person",
    "page": 11,
    "box": [
-    288.1,
+    288,
     333.4,
     538.1,
-    345.6
+    345.7
    ],
    "block": "B22",
    "proposed": {
@@ -1388,8 +1388,8 @@
    "type": "person",
    "page": 11,
    "box": [
-    73.8,
-    448.2,
+    73.9,
+    448.1,
     184.1,
     487.9
    ],
@@ -1404,8 +1404,8 @@
    "type": "person",
    "page": 11,
    "box": [
-    288.1,
-    448.2,
+    288,
+    448.1,
     538.1,
     460.4
    ],
@@ -1750,7 +1750,7 @@
    "page": 11,
    "block": "B17",
    "box": [
-    73.8,
+    73.9,
     145.1,
     160.8,
     171.1
@@ -1774,7 +1774,7 @@
    "box": [
     339.3,
     145.1,
-    538,
+    538.1,
     157.4
    ],
    "heading": "",
@@ -1792,7 +1792,7 @@
    "page": 11,
    "block": "B19",
    "box": [
-    73.8,
+    73.9,
     246.2,
     184.1,
     258.4
@@ -1814,7 +1814,7 @@
    "page": 11,
    "block": "B20",
    "box": [
-    288.1,
+    288,
     246.2,
     538.1,
     258.4
@@ -1835,7 +1835,7 @@
    "page": 11,
    "block": "B21",
    "box": [
-    73.8,
+    73.9,
     333.4,
     184.1,
     373.2
@@ -1859,10 +1859,10 @@
    "page": 11,
    "block": "B22",
    "box": [
-    288.1,
+    288,
     333.4,
     538.1,
-    345.6
+    345.7
    ],
    "heading": "",
    "context": [
@@ -1880,8 +1880,8 @@
    "page": 11,
    "block": "B23",
    "box": [
-    73.8,
-    448.2,
+    73.9,
+    448.1,
     184.1,
     487.9
    ],
@@ -1904,8 +1904,8 @@
    "page": 11,
    "block": "B24",
    "box": [
-    288.1,
-    448.2,
+    288,
+    448.1,
     538.1,
     460.4
    ],

@@ -1,0 +1,314 @@
+{
+ "file": "set-a/a070/doc.pdf",
+ "id": "a070",
+ "pages": 2,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   1
+  ],
+  "firm_pages": [],
+  "co_investor": true,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 14,
+   "tickbox": 9,
+   "initials": 0,
+   "blank": 3,
+   "signature": 2,
+   "date": 0
+  },
+  "2": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 15,
+  "tickbox": 9,
+  "initials": 0,
+  "blank": 4,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "co-investor": 1,
+  "investor": 14
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "I hereby subscribe to",
+   "printed_label": "I hereby subscribe to",
+   "must": false,
+   "x0": 192.2,
+   "y0": 169.8,
+   "x1": 245.1,
+   "y1": 185.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "Share for a Total Purchase Price of $",
+   "must": false,
+   "x0": 274.4,
+   "y0": 181.0,
+   "x1": 309.6,
+   "y1": 196.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-002"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 428.5,
+   "x1": 51.4,
+   "y1": 444.0,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-003"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 192.2,
+   "y0": 428.5,
+   "x1": 209.8,
+   "y1": 444.0,
+   "printed_as": "item i002 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-004"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 439.8,
+   "x1": 51.4,
+   "y1": 455.3,
+   "printed_as": "item i003 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-005"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Community Property",
+   "printed_label": "Community Property",
+   "must": false,
+   "x0": 192.2,
+   "y0": 439.8,
+   "x1": 209.8,
+   "y1": 455.3,
+   "printed_as": "item i004 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-006"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 451.0,
+   "x1": 51.4,
+   "y1": 466.5,
+   "printed_as": "item i005 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-007"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 192.2,
+   "y0": 451.0,
+   "x1": 209.8,
+   "y1": 466.5,
+   "printed_as": "item i006 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-008"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 462.3,
+   "x1": 51.4,
+   "y1": 477.8,
+   "printed_as": "item i007 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-009"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Joint Tenants with",
+   "printed_label": "Joint Tenants with",
+   "must": false,
+   "x0": 192.2,
+   "y0": 462.3,
+   "x1": 209.8,
+   "y1": 477.8,
+   "printed_as": "item i008 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-010"
+  },
+  {
+   "page": 1,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "NUMBER,",
+   "printed_label": "NUMBER,",
+   "must": false,
+   "x0": 192.2,
+   "y0": 484.8,
+   "x1": 209.9,
+   "y1": 500.3,
+   "printed_as": "item i009 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p01-011"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Other",
+   "printed_label": "Other (Specify)",
+   "must": false,
+   "x0": 303.8,
+   "y0": 484.8,
+   "x1": 397.7,
+   "y1": 500.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p01-012"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "signature",
+   "printed_label": "",
+   "must": false,
+   "x0": 45.5,
+   "y0": 639.9,
+   "x1": 242.2,
+   "y1": 655.4,
+   "printed_as": "item i010 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p01-013"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "co-investor",
+   "label": "Signature of Co-Subscriber",
+   "printed_label": "Signature of Co-Subscriber",
+   "must": false,
+   "x0": 242.2,
+   "y0": 639.9,
+   "x1": 509.2,
+   "y1": 655.4,
+   "printed_as": "item i011 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p01-014"
+  },
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "-",
+   "printed_label": "",
+   "must": false,
+   "x0": 45.5,
+   "y0": 33.9,
+   "x1": 145.3,
+   "y1": 49.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p02-001"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:09:47Z",
+ "bootstrap": {
+  "labels": "labels/a070.json",
+  "run": "out-33f/a070/result.json",
+  "auto": 4,
+  "confirmed_no": 0,
+  "items": 11,
+  "kept": 11,
+  "blocks": 6,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 4652
+ }
+}

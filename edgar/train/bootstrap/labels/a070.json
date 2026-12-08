@@ -1,7 +1,7 @@
 {
  "id": "a070",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:34Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -20,16 +20,16 @@
   "1": "text",
   "2": "text"
  },
- "run": "out-18/set-a/a070/result.json",
+ "run": "out-33f/a070/result.json",
  "candidates": "6fe52bfd7c26967d-f01586d5.json",
  "counts": {
-  "fields": 11,
+  "fields": 12,
   "counted_candidates": 15,
-  "pairs": 11,
+  "pairs": 12,
   "auto": 4,
   "reader_only": 0,
-  "measure_only": 4,
-  "kind_clash": 7,
+  "measure_only": 3,
+  "kind_clash": 8,
   "person": 6,
   "items": 17
  },
@@ -40,7 +40,7 @@
    "owner": "investor",
    "label": "I hereby subscribe to",
    "printed_label": "I hereby subscribe to",
-   "must": true,
+   "must": false,
    "x0": 192.2,
    "y0": 169.8,
    "x1": 245.1,
@@ -52,12 +52,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "I hereby subscribe to"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p01-001",
    "block": "B01"
   },
@@ -94,7 +94,7 @@
    "owner": "investor",
    "label": "Other",
    "printed_label": "Other (Specify)",
-   "must": true,
+   "must": false,
    "x0": 303.8,
    "y0": 484.8,
    "x1": 397.7,
@@ -106,7 +106,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Other"
    },
@@ -121,7 +121,7 @@
    "owner": "investor",
    "label": "-",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 45.5,
    "y0": 33.9,
    "x1": 145.3,
@@ -133,7 +133,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "-"
    },
@@ -337,7 +337,7 @@
    "block": "B03"
   },
   {
-   "type": "measure-only",
+   "type": "kind-clash",
    "page": 1,
    "box": [
     33.7,
@@ -345,17 +345,26 @@
     51.4,
     477.8
    ],
+   "field": {
+    "kind": "checkbox",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Joint Tenants with"
+   },
    "caption": "",
    "cand": {
     "kind": "underscore",
-    "family": "line",
-    "why": "run of underscores"
+    "family": "line"
    },
    "proposed": {
-    "kind": "blank",
+    "kind": "tickbox",
     "owner": "investor",
     "what": "text"
    },
+   "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
    "item": "i007",
    "block": "B02"
   },

@@ -1,0 +1,155 @@
+{
+ "file": "set-a/a005/doc.pdf",
+ "id": "a005",
+ "pages": 3,
+ "page_size_pt": [
+  792.0,
+  612.0
+ ],
+ "page_sizes": {
+  "1": [
+   792.0,
+   612.0
+  ],
+  "2": [
+   792.0,
+   612.0
+  ],
+  "3": [
+   792.0,
+   612.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   2
+  ],
+  "firm_pages": [
+   3
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "2": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 0,
+   "signature": 1,
+   "date": 0
+  },
+  "3": {
+   "total": 3,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 4,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 2,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 3,
+  "investor": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 2,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "Subscriber\u2019s Signature",
+   "must": false,
+   "x0": 396.0,
+   "y0": 485.9,
+   "x1": 758.2,
+   "y1": 501.4,
+   "printed_as": "measure candidate: rule",
+   "origin": "auto",
+   "id": "p02-001"
+  },
+  {
+   "page": 3,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 77.2,
+   "y0": 437.9,
+   "x1": 396.0,
+   "y1": 453.4,
+   "printed_as": "measure candidate: rule",
+   "origin": "auto",
+   "id": "p03-001"
+  },
+  {
+   "page": 3,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "Name",
+   "printed_label": "Name",
+   "must": true,
+   "x0": 77.2,
+   "y0": 449.9,
+   "x1": 396.0,
+   "y1": 465.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p03-002"
+  },
+  {
+   "page": 3,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "Title",
+   "printed_label": "Title",
+   "must": false,
+   "x0": 77.2,
+   "y0": 461.9,
+   "x1": 396.0,
+   "y1": 477.4,
+   "printed_as": "measure candidate: rule",
+   "what": "title",
+   "origin": "auto",
+   "id": "p03-003"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:09:46Z",
+ "bootstrap": {
+  "labels": "labels/a005.json",
+  "run": "out-33f/a005/result.json",
+  "auto": 4,
+  "confirmed_no": 0,
+  "items": 0,
+  "kept": 0,
+  "blocks": 2,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 1481
+ }
+}

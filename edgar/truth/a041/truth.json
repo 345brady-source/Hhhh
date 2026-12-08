@@ -1,0 +1,1011 @@
+{
+ "file": "set-a/a041/doc.pdf",
+ "id": "a041",
+ "pages": 35,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ],
+  "17": [
+   612.0,
+   792.0
+  ],
+  "18": [
+   612.0,
+   792.0
+  ],
+  "19": [
+   612.0,
+   792.0
+  ],
+  "20": [
+   612.0,
+   792.0
+  ],
+  "21": [
+   612.0,
+   792.0
+  ],
+  "22": [
+   612.0,
+   792.0
+  ],
+  "23": [
+   612.0,
+   792.0
+  ],
+  "24": [
+   612.0,
+   792.0
+  ],
+  "25": [
+   612.0,
+   792.0
+  ],
+  "26": [
+   612.0,
+   792.0
+  ],
+  "27": [
+   612.0,
+   792.0
+  ],
+  "28": [
+   612.0,
+   792.0
+  ],
+  "29": [
+   612.0,
+   792.0
+  ],
+  "30": [
+   612.0,
+   792.0
+  ],
+  "31": [
+   612.0,
+   792.0
+  ],
+  "32": [
+   612.0,
+   792.0
+  ],
+  "33": [
+   612.0,
+   792.0
+  ],
+  "34": [
+   612.0,
+   792.0
+  ],
+  "35": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text",
+  "17": "text",
+  "18": "text",
+  "19": "text",
+  "20": "text",
+  "21": "text",
+  "22": "text",
+  "23": "text",
+  "24": "text",
+  "25": "text",
+  "26": "text",
+  "27": "text",
+  "28": "text",
+  "29": "text",
+  "30": "text",
+  "31": "text",
+  "32": "text",
+  "33": "text",
+  "34": "text",
+  "35": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   14
+  ],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 0,
+   "date": 0
+  },
+  "14": {
+   "total": 9,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 8,
+   "signature": 1,
+   "date": 0
+  },
+  "15": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 0,
+   "date": 0
+  },
+  "27": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "29": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "31": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 2,
+   "signature": 0,
+   "date": 0
+  },
+  "32": {
+   "total": 8,
+   "tickbox": 8,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "34": {
+   "total": 13,
+   "tickbox": 10,
+   "initials": 0,
+   "blank": 3,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 44,
+  "tickbox": 26,
+  "initials": 0,
+  "blank": 17,
+  "signature": 1,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 2,
+  "investor": 41,
+  "investor-entity": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements",
+  "17": "bootstrap, reviewed disagreements",
+  "18": "bootstrap, reviewed disagreements",
+  "19": "bootstrap, reviewed disagreements",
+  "20": "bootstrap, reviewed disagreements",
+  "21": "bootstrap, reviewed disagreements",
+  "22": "bootstrap, reviewed disagreements",
+  "23": "bootstrap, reviewed disagreements",
+  "24": "bootstrap, reviewed disagreements",
+  "25": "bootstrap, reviewed disagreements",
+  "26": "bootstrap, reviewed disagreements",
+  "27": "bootstrap, reviewed disagreements",
+  "28": "bootstrap, reviewed disagreements",
+  "29": "bootstrap, reviewed disagreements",
+  "30": "bootstrap, reviewed disagreements",
+  "31": "bootstrap, reviewed disagreements",
+  "32": "bootstrap, reviewed disagreements",
+  "33": "bootstrap, reviewed disagreements",
+  "34": "bootstrap, reviewed disagreements",
+  "35": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "and agrees to purchase",
+   "printed_label": "being the \u201cSubscription\u201d),",
+   "must": false,
+   "x0": 33.7,
+   "y0": 350.4,
+   "x1": 102.0,
+   "y1": 365.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "\u201cSubscription\u201d), for an aggregate purchase price of US$",
+   "must": false,
+   "x0": 290.9,
+   "y0": 362.4,
+   "x1": 359.2,
+   "y1": 377.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p01-002"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name",
+   "printed_label": "(name)",
+   "must": false,
+   "x0": 105.7,
+   "y0": 119.9,
+   "x1": 400.7,
+   "y1": 135.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-001"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "(address)",
+   "must": false,
+   "x0": 105.7,
+   "y0": 155.9,
+   "x1": 400.7,
+   "y1": 171.4,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p14-002"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name",
+   "printed_label": "(name)",
+   "must": false,
+   "x0": 105.7,
+   "y0": 227.9,
+   "x1": 400.7,
+   "y1": 243.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-003"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "(address)",
+   "must": false,
+   "x0": 105.7,
+   "y0": 263.9,
+   "x1": 400.7,
+   "y1": 279.4,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p14-004"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "(Name of Subscriber \u2013 Please type or print)",
+   "must": false,
+   "x0": 285.7,
+   "y0": 347.9,
+   "x1": 441.7,
+   "y1": 363.4,
+   "printed_as": "measure candidate: rule",
+   "what": "name",
+   "origin": "auto",
+   "id": "p14-005"
+  },
+  {
+   "page": 14,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "(Signature and, if applicable, Office)",
+   "printed_label": "(Signature and, if applicable, Office)",
+   "must": false,
+   "x0": 285.7,
+   "y0": 392.1,
+   "x1": 441.7,
+   "y1": 407.6,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p14-006"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "(Address of Subscriber)",
+   "must": false,
+   "x0": 285.7,
+   "y0": 436.4,
+   "x1": 441.7,
+   "y1": 451.9,
+   "printed_as": "measure candidate: rule",
+   "what": "address",
+   "origin": "auto",
+   "id": "p14-007"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "(City, State or Province, Postal Code of Subscriber)",
+   "must": false,
+   "x0": 285.7,
+   "y0": 480.6,
+   "x1": 441.7,
+   "y1": 496.1,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p14-008"
+  },
+  {
+   "page": 14,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "(Country of Subscriber)",
+   "must": false,
+   "x0": 285.7,
+   "y0": 524.9,
+   "x1": 441.7,
+   "y1": 540.4,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p14-009"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "DATED at",
+   "printed_label": "DATED at",
+   "must": false,
+   "x0": 77.6,
+   "y0": 144.9,
+   "x1": 248.2,
+   "y1": 160.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "date",
+   "origin": "auto",
+   "id": "p15-001"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "day of",
+   "printed_label": ", the",
+   "must": false,
+   "x0": 267.5,
+   "y0": 144.9,
+   "x1": 423.7,
+   "y1": 160.4,
+   "printed_as": "measure candidate: dateparts",
+   "what": "text",
+   "origin": "auto",
+   "id": "p15-002"
+  },
+  {
+   "page": 27,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 409.1,
+   "x1": 114.7,
+   "y1": 421.1,
+   "printed_as": "item i007 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p27-001"
+  },
+  {
+   "page": 27,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 481.1,
+   "x1": 114.7,
+   "y1": 493.1,
+   "printed_as": "item i008 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p27-002"
+  },
+  {
+   "page": 27,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 529.1,
+   "x1": 114.7,
+   "y1": 541.1,
+   "printed_as": "item i009 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p27-003"
+  },
+  {
+   "page": 27,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 601.1,
+   "x1": 114.7,
+   "y1": 613.1,
+   "printed_as": "item i010 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p27-004"
+  },
+  {
+   "page": 29,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 208.8,
+   "x1": 114.7,
+   "y1": 220.8,
+   "printed_as": "item i011 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p29-001"
+  },
+  {
+   "page": 29,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 256.8,
+   "x1": 114.7,
+   "y1": 268.8,
+   "printed_as": "item i012 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p29-002"
+  },
+  {
+   "page": 29,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 292.8,
+   "x1": 114.7,
+   "y1": 304.8,
+   "printed_as": "item i013 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p29-003"
+  },
+  {
+   "page": 29,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 352.8,
+   "x1": 114.7,
+   "y1": 364.8,
+   "printed_as": "item i014 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p29-004"
+  },
+  {
+   "page": 31,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "IN WITNESS WHEREOF, the undersigned has executed this Questi",
+   "printed_label": "undersigned has executed this Questionnaire as of the",
+   "must": false,
+   "x0": 443.7,
+   "y0": 468.9,
+   "x1": 482.7,
+   "y1": 484.4,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "what": "text",
+   "origin": "auto",
+   "id": "p31-001"
+  },
+  {
+   "page": 31,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "day of",
+   "printed_label": "day of",
+   "must": false,
+   "x0": 60.8,
+   "y0": 480.9,
+   "x1": 148.6,
+   "y1": 496.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p31-002"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 340.8,
+   "x1": 114.7,
+   "y1": 352.8,
+   "printed_as": "item i015 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-001"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 388.8,
+   "x1": 114.7,
+   "y1": 400.8,
+   "printed_as": "item i016 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-002"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 448.8,
+   "x1": 114.7,
+   "y1": 460.8,
+   "printed_as": "item i017 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-003"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 532.8,
+   "x1": 114.7,
+   "y1": 544.8,
+   "printed_as": "item i018 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-004"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 568.8,
+   "x1": 114.7,
+   "y1": 580.8,
+   "printed_as": "item i019 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-005"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 604.8,
+   "x1": 114.7,
+   "y1": 616.8,
+   "printed_as": "item i020 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-006"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 640.8,
+   "x1": 114.7,
+   "y1": 652.8,
+   "printed_as": "item i021 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-007"
+  },
+  {
+   "page": 32,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 688.8,
+   "x1": 114.7,
+   "y1": 700.8,
+   "printed_as": "item i022 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p32-008"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 88.8,
+   "x1": 114.7,
+   "y1": 100.8,
+   "printed_as": "item i023 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-001"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 136.8,
+   "x1": 114.7,
+   "y1": 148.8,
+   "printed_as": "item i024 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-002"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 172.8,
+   "x1": 114.7,
+   "y1": 184.8,
+   "printed_as": "item i025 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-003"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 208.8,
+   "x1": 114.7,
+   "y1": 220.8,
+   "printed_as": "item i026 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-004"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 241.1,
+   "x1": 114.7,
+   "y1": 253.1,
+   "printed_as": "item i027 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-005"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 277.1,
+   "x1": 114.7,
+   "y1": 289.1,
+   "printed_as": "item i028 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-006"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 309.3,
+   "x1": 114.7,
+   "y1": 321.3,
+   "printed_as": "item i029 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-007"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 357.3,
+   "x1": 114.7,
+   "y1": 369.3,
+   "printed_as": "item i030 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-008"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 393.3,
+   "x1": 114.7,
+   "y1": 405.3,
+   "printed_as": "item i031 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-009"
+  },
+  {
+   "page": 34,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 102.7,
+   "y0": 441.3,
+   "x1": 114.7,
+   "y1": 453.3,
+   "printed_as": "item i032 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p34-010"
+  },
+  {
+   "page": 34,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "IN WITNESS WHEREOF, the undersigned has executed this Questi",
+   "printed_label": "undersigned has executed this Questionnaire as of the",
+   "must": false,
+   "x0": 443.7,
+   "y0": 521.4,
+   "x1": 482.7,
+   "y1": 536.9,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "what": "text",
+   "origin": "auto",
+   "id": "p34-011"
+  },
+  {
+   "page": 34,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "day of",
+   "printed_label": "day of",
+   "must": false,
+   "x0": 60.8,
+   "y0": 533.4,
+   "x1": 148.6,
+   "y1": 548.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p34-012"
+  },
+  {
+   "page": 34,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Type of Entity",
+   "printed_label": "Type of Entity",
+   "must": false,
+   "x0": 33.7,
+   "y0": 712.4,
+   "x1": 253.1,
+   "y1": 727.9,
+   "printed_as": "measure candidate: rule",
+   "what": "text",
+   "origin": "auto",
+   "id": "p34-013"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:09:41Z",
+ "bootstrap": {
+  "labels": "labels/a041.json",
+  "run": "out-33f/a041/result.json",
+  "auto": 39,
+  "confirmed_no": 22,
+  "items": 32,
+  "kept": 28,
+  "blocks": 44,
+  "dropped_by_block": 0,
+  "dropped_overlap": [
+   "i002"
+  ],
+  "tokens": 21077
+ }
+}
