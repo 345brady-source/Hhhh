@@ -171,5 +171,5 @@ LAYOUTS19: PASS (parts run: 5)       (--only own,photos,facts,honours,contrast; 
 SAME SCREENS: PASS (parts run: 2)    (P19_LAYOUT=atrium, investor-desktop,investor-phone, P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0, GATE_FRESH=1)
 ```
 The w10 start tree, same screens runs: `LAYOUTS19: FAIL (parts run: 1) - screens` twice, 32 FAIL lines, every one the "Security" 43.05px
-line (21 screens' 390 runs); on this tree 0 FAIL lines (comm: none new). LAYOUTS19 has no 'keyboard' part (the keyboard and ring
+line (16 screens at 390, light and dark); on this tree 0 FAIL lines (comm: none new). LAYOUTS19 has no 'keyboard' part (the keyboard and ring
 assertions run inside screens, which passed).
