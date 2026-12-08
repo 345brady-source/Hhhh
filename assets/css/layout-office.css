@@ -95,7 +95,7 @@ body.edition-diy.lay-office .ip .ip-head .wm-tag { color: var(--ipo-rail-fg-2); 
   body.edition-diy.lay-office .ip .ip-logo .logo-img { max-width: 200px; max-height: 48px; }
   body.edition-diy.lay-office .ip .ip-menu { display: none; }
   body.edition-diy.lay-office .ip .ip-tabs { grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--space-20) + var(--space-8)); z-index: 3; margin-top: calc(var(--space-20) + var(--space-8)); padding: 0 var(--space-5); background: var(--ipo-rail); max-height: calc(100vh - calc(var(--space-20) + var(--space-8)) - 11rem); overflow-y: auto; scrollbar-width: none; }
-  body.edition-diy.lay-office .ip .ip-nav { flex-direction: column; gap: 2px; overflow: visible; }
+  body.edition-diy.lay-office .ip .ip-nav { flex-direction: column; gap: var(--space-3xs); overflow: visible; }
   body.edition-diy.lay-office .ip .ip-nav a { min-height: 44px; padding: 0 var(--space-3); border: 0; border-left: 2px solid transparent; color: var(--ipo-rail-fg-2); font-size: var(--type-m); }
   body.edition-diy.lay-office .ip .ip-nav a:hover { color: var(--ipo-rail-fg); background: var(--ipo-rail-hover); }
   body.edition-diy.lay-office .ip .ip-nav a[aria-current="page"] { color: var(--ipo-rail-fg); font-weight: 400; background: var(--ipo-rail-hover); border-bottom: 0; border-left-color: var(--ipo-rail-mark); }
@@ -190,7 +190,7 @@ body.edition-diy.lay-office .ip .ip-main .ipo-over > .sec-head h2 { font: 500 va
 body.edition-diy.lay-office .ip .ipo-over > [data-part="ladder"] { grid-area: lad; padding: var(--space-3) calc(var(--space-6) + var(--space-1)) var(--space-2); }
 body.edition-diy.lay-office .ip .ipo-over > [data-part="ladder"] .pf-bars { margin: 0; }
 body.edition-diy.lay-office .ip .ipo-over > [data-part="allocationBar"] { grid-area: alloc; padding: var(--space-3) calc(var(--space-6) + var(--space-1)) 0; }
-body.edition-diy.lay-office .ip .ip-alloc { display: flex; height: 14px; gap: 2px; }
+body.edition-diy.lay-office .ip .ip-alloc { display: flex; height: 14px; gap: var(--space-3xs); }
 body.edition-diy.lay-office .ip .ip-alloc-seg { flex-basis: 0; min-width: 4px; background: repeating-linear-gradient(45deg, var(--lay-seg-3) 0 5px, var(--lay-on-seg) 5px 7px); }
 body.edition-diy.lay-office .ip .ip-alloc-1, body.edition-diy.lay-office .ip .ipo-sw-1 { background: var(--lay-accent); }
 body.edition-diy.lay-office .ip .ip-alloc-2, body.edition-diy.lay-office .ip .ipo-sw-2 { background: var(--lay-accent-2); }
