@@ -43,7 +43,11 @@
 //                              a contact record of this workspace left out; 409 'Connect your CRM first.' when not
 //                              connected, 409 with the stored sentence when it needs attention; a failed search → 502
 //                              with the adapter's fixed sentence (never the CRM's text)
-//   any other /v1/crm path     404 (the export line is answered by a later plan)
+//   GET    /v1/crm/export      → { filename: 'crm-contacts-<YYYY-MM-DD>.csv' (the server's date), csv, rows: <count> }
+//                              (plan 17-04; D-04, CRM-18, PD-31; 'personal'): assets/js/crm-map.js rows() and csv() of the
+//                              stored workspace, the server's invitations and offering-email choices; no connection
+//                              needed; 'CRM file downloaded' with '<count> rows' on the change log
+//   any other /v1/crm path     404
 //
 // Store: 'crm' { id: <workspace>, provider, account: { id, domain }, status: 'ok' | 'needs_attention' | 'not_connected',
 //   detail, key: <sealed> | null, settings: { pipelineId, stages, on }, at, by } (PD-6: no workspace field).
@@ -291,7 +295,17 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     if (path === '/v1/crm/forget' && m === 'POST') return forget(req, res, workspace, auth);
     if (path === '/v1/crm/log' && m === 'GET') return logOf(req, res, url, workspace);
     if (path === '/v1/crm/leads' && m === 'GET') return leadsOf(req, res, url, workspace);
+    if (path === '/v1/crm/export' && m === 'GET') return exportOf(req, res, workspace, auth);
     return send(res, 404, { error: SAY.notFound });
+  }
+
+  /** GET /v1/crm/export (plan 17-04, PD-31): the CRM file of the stored workspace; it needs no CRM connection. */
+  function exportOf(req, res, workspace, auth) {
+    const stored = workspaces ? workspaces.get(workspace) : null;
+    const ws = stored && isObject(stored.ws) ? stored.ws : {};
+    const rows = crmMap.rows(ws, invitations(workspace) || [], (e) => offeringOff(workspace, e));
+    log(auth, workspace, 'CRM file downloaded', `${rows.length} rows`);
+    return send(res, 200, { filename: `crm-contacts-${iso().slice(0, 10)}.csv`, csv: crmMap.csv(rows), rows: rows.length });
   }
 
   /** POST /v1/crm/sync {} or { relink: <record key> }: a run now; relink clears that record's removed mark and CRM id first. */

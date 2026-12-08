@@ -21,6 +21,13 @@
  *                           stages }; offeringOff(email) → true when that address turned offering emails off;
  *                           refFor(investorId, offeringId) → the deal's reference (refOf with the caller's workspace and
  *                           hash). Every field is copied by name; nothing else of an investor is read into a record.
+ *   COLUMNS, rows(ws, invitations, offeringOff), csv(rows)
+ *                           the CRM file (plan 17-04; D-04, CRM-18, PD-28, PD-32, PD-33): rows() makes, from records() (so
+ *                           the same allow-list), one row of the eight COLUMNS per contact and each deal it is on (a
+ *                           contact with no deal: one row, its three deal cells ''), ordered by last name, first name,
+ *                           offering (then email); csv() is the header and the rows, each cell by assets/js/console.js
+ *                           csvCell's rule (a leading = + - @ tab or CR gets an apostrophe; quoted when it holds a comma,
+ *                           quote or line break), lines joined by CRLF and ending with one.
  */
 (function (NS) {
   'use strict';
@@ -175,7 +182,43 @@
     return Array.from(contacts.values()).concat(deals);
   }
 
-  const API = Object.freeze({ FIELDS, STAGES, LABELS, refOf, stageOf, records });
+  /* ---------- The CRM file (plan 17-04; D-04, CRM-18): the same fields, for any CRM ---------- */
+  const COLUMNS = Object.freeze(['First name', 'Last name', 'Email', 'Phone', 'Offering', 'Commitment amount', 'Stage', 'Offering emails off']);
+  const NO_SETTINGS = Object.freeze({ pipelineId: '', stages: Object.freeze({}) });
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  function rows(ws, invitations, offeringOff) {
+    // refFor: the file carries no deal reference (PD-28's columns), so every reference is ''.
+    const recs = records(ws, invitations, NO_SETTINGS, offeringOff, () => '');
+    const offerings = list(ws && ws.offerings);
+    const deals = recs.filter((r) => r.kind === 'deal');
+    const out = [];
+    for (const c of recs.filter((r) => r.kind === 'contact')) {
+      const f = c.fields;
+      const person = [str(f.firstname), str(f.lastname), str(f.email), str(f.phone)];
+      const off = f.portal_offering_emails_off === 'true' ? 'yes' : 'no';
+      const mine = deals.filter((d) => d.contacts.includes(c.key));
+      if (!mine.length) out.push(person.concat(['', '', '', off]));
+      for (const d of mine) {
+        const o = offerings.find((x) => x.id === d.offeringId) || {};
+        out.push(person.concat([str(o.shortName) || str(o.name), str(d.fields.amount), d.stage ? LABELS[d.stage] || '' : '', off]));
+      }
+    }
+    const low = (x) => x.toLowerCase();
+    return out.sort((a, b) => cmp(low(a[1]), low(b[1])) || cmp(low(a[0]), low(b[0])) || cmp(low(a[4]), low(b[4])) || cmp(a[2], b[2]));
+  }
+
+  /** One cell: console.js csvCell's rule. */
+  function cell(v) {
+    let x = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(x)) x = "'" + x;
+    return /[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+  }
+  function csv(rowList) {
+    return [COLUMNS].concat(Array.isArray(rowList) ? rowList : []).map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+
+  const API = Object.freeze({ FIELDS, STAGES, LABELS, refOf, stageOf, records, COLUMNS, rows, csv });
   if (NS) NS.crmMap = API;
   if (typeof module !== 'undefined' && module && module.exports) module.exports = API;
 })(typeof window !== 'undefined' && window.CVPortal ? window.CVPortal : typeof globalThis !== 'undefined' && globalThis.CVPortal ? globalThis.CVPortal : null);
