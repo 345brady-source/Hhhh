@@ -122,6 +122,14 @@ body.mode-portal { background: var(--page); }
    headings and the tables. */
 body.edition-diy .ip .ip-sec .doc-years { display: grid; gap: var(--space-6); }
 @media (min-width: 56.3125rem) {
+  /* every year's table on the same columns, so Date, Document, Investment, Type and View line up from year to year */
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs { table-layout: fixed; width: 100%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(1) { width: 14%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(2) { width: 30%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(3) { width: 30%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(4) { width: 13%; }
+}
+@media (min-width: 56.3125rem) {
   body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--space-8); align-items: start; }
   body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > * { grid-column: 1 / -1; min-width: 0; }
   body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
