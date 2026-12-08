@@ -173,3 +173,60 @@ The orchestrator publishes the built preview and sends the owner the steps in 14
 View portal, Read status, broadcast, a 506(b) data room, invite with basis, NDA, watermarked document, indication,
 question, both record downloads, "To be confirmed" on the legal sentences). The owner's answer is not in yet.
 owner-answer.txt does not exist. Only "approved" lets phase 14 be called checked.
+
+## Fix round (wip/14-11-fix, from main a92081e2): the two phone defects
+
+Orchestrator rulings recorded: the pre-phase-14 comparison moves to the gate's base (14aa90dc). The server count 676 vs
+463 and the merge-commit trailers are accepted.
+
+**Failures first**
+- `SAME SCREENS: FAIL (parts run: 11) - console-desktop, console-phone, dialogs-desktop, dialogs-phone`
+  (P18_BASE_COMMIT=bd6a7ed0). Two causes:
+  - **dialogs:** dataroom-ui.js#1 (the invitation email preview), base "…for Kestrel Bay Fund II, L.P.." and now
+    "…for Kestrel Bay Fund II, L.P.". This is the intended fix. same-screens.js allows only its look transforms, so the
+    orchestrator decides. I did not loosen it.
+  - **console:** console-team, the Team page hint reworded by 15-11 on main ("Simulated in this demo: …" became "… (simulated
+    in this demo)"). Not this fix's.
+- The new ways line also found the same mid-word title break in the **message PDF viewer** ("Quarterly", "letter.pdf" at
+  390 px). It is fixed by the same rule, through a new class `msg-dlg` on inbox-ui.js's two document dialogs, so the
+  shared `dlg-doc` rule used by other phases is untouched.
+- The server's privacy line (server/lib/dataroom.mjs) got the same one-period fix. No check line covers it, since the
+  server tests use a firm name without a final period.
+
+**What changed**
+- inbox.css: in the room and message document viewers the head wraps, and the title takes `flex: 1 1 14rem`. At 390 px
+  the zoom, Download and Close controls go to the row under the title. A word wider than the screen still breaks rather
+  than overflow.
+- No second period after a name ending in one:
+  - the starter NDA (dataroom-ui.js)
+  - the room's privacy line (dataroom-ui.js and server/lib/dataroom.mjs)
+  - room_invite (both variants) and room_activity (both variants) in emails.js
+- HONEST 14 lines added:
+  - ways: every dialog's title keeps each word on one line and stays on the screen.
+  - words: no name followed by a second period in any view's text or form values.
+  - words: each room email rendered with an offering named "Kestrel Bay Fund II, L.P." has exactly one period after L.P.
+
+**RED** (red-3.txt: a scratch copy with the four product files from a92081e2):
+```
+FAIL words desktop Open a data room form: no name followed by a second period :: ["… investment in Kestrel Bay Fund II, L.P.. By agre"]
+FAIL words email room_invite (personal) with an offering named "Kestrel Bay Fund II, L.P.": exactly one period after L.P :: …"for Kestrel Bay Fund II, L.P.."
+  (also: Change NDA, room before the NDA at both sizes; room_invite open; room_activity nda and interest)
+FAIL ways phone the message PDF dialog: the dialog's title keeps each word on one line and stays on the screen :: ["split: Quarterly","split: letter.pdf"]
+FAIL ways phone room open document: the dialog's title keeps each word on one line and stays on the screen :: ["split: Memorandum"]
+HONEST 14: FAIL (parts run: 2) - words, ways
+```
+
+**Results on 91c73455**
+```
+server: # tests 676 # fail 0
+HONEST 14: PASS (parts run: 6)
+MESSAGES FLOW: PASS (parts run: 7)
+DATAROOM FLOW: PASS (parts run: 8)
+NDA ESIGN: PASS (parts run: 5)
+ROOM SERVER FLOW: PASS (parts run: 6)
+PHONE LAYOUT: PASS (parts run: 8)
+EMAILS PARITY: PASS (parts run: 3)
+EMAILS HONEST: PASS (parts run: 8)
+SAME SCREENS: FAIL (parts run: 11) - console-desktop, console-phone, dialogs-desktop, dialogs-phone
+OWNER WALK 14: DONE (17 steps)   (preview rebuilt from 91c73455, 390x844)
+```

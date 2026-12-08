@@ -136,12 +136,14 @@
   const actor = () => String((NS.app.actor && NS.app.actor()) || '').trim() || W().tenant.shortName;
   const openClasses = (o) => ((o && o.classes) || []).filter((c) => !c.subscribedBy || dayOf(isoNow()) <= c.subscribedBy);
   const errText = (e) => String((e && e.message) || e);
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '').trim()) ? '' : '.');
 
   /** The starter NDA: a draft the sponsor reviews with counsel before using it. */
   function starter(ws, off) {
     const firm = ws.tenant.legalName || ws.tenant.name;
     return [
-      `${firm} shares the documents in this data room with you so that you can consider an investment in ${off ? off.name : 'this offering'}. By agreeing you undertake:`,
+      `${firm} shares the documents in this data room with you so that you can consider an investment in ${off ? off.name : 'this offering'}${off ? endDot(off.name) : '.'} By agreeing you undertake:`,
       '',
       '1. To keep the documents and what they contain confidential, and not to share them with anyone other than your own professional advisers, who must keep them confidential too.',
       '2. To use them only to decide whether to invest.',
@@ -854,7 +856,7 @@
     const list = docs.length
       ? `<ul class="dr-rdocs">${docs.map((d) => `<li class="dr-rdoc" data-id="${h(d.id)}"><span><strong>${h(d.title)}</strong><span class="dr-muted">${h(plural(d.pages, 'page'))}</span></span><button class="btn btn-small" type="button" data-action="dr-doc-open" data-id="${h(d.id)}">Open</button></li>`).join('')}</ul>`
       : '<p class="dr-nodocs dr-muted">No documents yet.</p>';
-    return `<section class="dr-sec" aria-label="Documents"><h2>Documents</h2><p class="dr-privacy">Your views of these documents are recorded for ${h(ws.tenant.name)}.</p>${list}<p><button class="link-btn" type="button" data-action="dr-nda-dl">Download this agreement</button></p></section>`;
+    return `<section class="dr-sec" aria-label="Documents"><h2>Documents</h2><p class="dr-privacy">Your views of these documents are recorded for ${h(ws.tenant.name)}${endDot(ws.tenant.name)}</p>${list}<p><button class="link-btn" type="button" data-action="dr-nda-dl">Download this agreement</button></p></section>`;
   }
   function indicateHTML(ws, room, p, off, st) {
     const cur = D.current(p);
