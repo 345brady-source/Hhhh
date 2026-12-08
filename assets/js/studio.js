@@ -637,7 +637,6 @@
       ${tField('Sign-in text', 'signin.sub', { max: 140 })}
       ${tField('Footer disclosure', 'disclaimer', { textarea: true, rows: 4 })}
       ${tField('Postal address', 'postalAddress', { max: 200, wide: true, hint: "Printed in your emails' footer." })}
-      ${canConfigure() && E.poweredBy ? tCheck(`Show “Powered by ${E.poweredBy}”`, 'showPoweredBy', 'Off by default. Investors see only your firm.') : ''}
     </div>`
   });
 

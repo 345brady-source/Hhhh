@@ -827,7 +827,7 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
   /** GET /v1/workspace/brand?workspace=<id>: what the sign-in page shows of the firm, before anyone signs in. */
   const BRAND_KEYS = ['name', 'shortName', 'portalName', 'colors', 'logo'];
   const BRAND_WORDS = ['tagline', 'legalName', 'disclaimer', 'font', 'radius', 'nav', 'appearance']; // plan 19-04, BR-19
-  const THEME_WORDS = ['direction', 'layout', 'template', 'header', 'phoneNav', 'density', 'buttons', 'gallery']; // lookOf's stored strings
+  const THEME_WORDS = ['direction', 'layout', 'template', 'header', 'nav', 'phoneNav', 'density', 'buttons', 'gallery']; // lookOf's stored strings
   /** The public lines' limit and their firm's tenant (null: refused or unknown; the answer already sent). */
   function publicTenant(req, res, url) {
     const xff = env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
