@@ -318,3 +318,4 @@ Nothing is running. Every piece of work is committed and pushed:
   - FLOWS LOOK panel radius and toast colour: check faults. The builder fixes them in look-flows.js with negative cases.
 - 19-34 bento: lint fixes ordered. The corners check change 1932141e is accepted.
 - 19-40: told to commit its :root palette. The orchestrator applies the investor19.css :not(.lay-nightdesk) at merge.
+- 13:20Z 01.4-19 round 3: held-out A strays still 553 vs 552; stopped and not merged. The measure fix was not needed (the strays sat over the printed X); the reader now starts the field after the X. Asked the owner at 11:21Z whether to merge anyway (+29 held-out found). Default: not merged. 19-37 and 19-39: sloplint 0 FAIL; adding text-wrap: balance, then merge.
