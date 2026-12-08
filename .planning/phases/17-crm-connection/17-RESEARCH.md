@@ -730,17 +730,19 @@ Plans 1 and 2 can run in sequence (2 builds on 1's module); 3 and 4 after 2, in 
 | A14 | A marketplace listing costs nothing to HubSpot | 6 | later-phase decision only |
 | A15 | All HubSpot rate limits, prices, version dates and app limits above come from search extracts, not pages read here | 1, 2 | each confirmed or corrected at the live run or by fetching HubSpot's pages once the hosts are allowed |
 
-## Open Questions (for the owner)
+## Open Questions (for the owner) (RESOLVED)
+
+All seven are answered in 17-CONTEXT.md (owner decisions D-03, D-04, D-05 of 2026-11-27 and orchestrator defaults C-01 to C-04); each item below names its answer. Where an answer differs from the default written here, the answer rules.
 
 Push notification and 15-minute default rule apply (CLAUDE.md); the defaults below are what the planner builds if no answer comes.
 
-1. **OQ-1: Run the live check on a free HubSpot account first?** What we know: the whole $0 path depends on free accounts offering service keys, which no source confirmed. Default: yes; the owner (or a sponsor he trusts) makes a free HubSpot account, creates a service key and runs CRM-17 before any sponsor is told the connection works.
-2. **OQ-2: Add a CSV export of the same fields as a backstop?** Cost: small (one button, the same allow-list). Default: no in this phase; added only if OQ-1 finds free accounts have no key.
-3. **OQ-3: Send the investor's offering-email opt-out to the CRM as a contact property?** It protects the sponsor from emailing an investor who opted out, and costs one extra scope and one custom property. HubSpot's own "unsubscribe from all" is not used (no undo, broader than the investor's choice). Default: yes, the property; counsel to confirm CAN-SPAM handling.
-4. **OQ-4: Which HubSpot contacts count as leads in the picker?** Default: lifecycle stage Lead only, with text search. Alternative: any contact not yet an investor.
-5. **OQ-5: The investor-facing privacy sentence** (the firm may keep contact details and investment status in its customer relationship tools, no vendor named). Default: the panel says live use is "To be confirmed with counsel" and the sentence is not added by the portal until counsel writes it.
-6. **OQ-6: Co-investors and joint accounts.** Default: only the main investor becomes a contact; co-investors are not sent.
-7. **OQ-7: Owner security notice on connect.** Default: yes, through 15-14's notice path once merged; until then the change-log entry only.
+1. **OQ-1: Run the live check on a free HubSpot account first?** What we know: the whole $0 path depends on free accounts offering service keys, which no source confirmed. Default: yes; the owner (or a sponsor he trusts) makes a free HubSpot account, creates a service key and runs CRM-17 before any sponsor is told the connection works. **RESOLVED: C-01 (live check on a free account first; plan 17-07).**
+2. **OQ-2: Add a CSV export of the same fields as a backstop?** Cost: small (one button, the same allow-list). Default: no in this phase; added only if OQ-1 finds free accounts have no key. **RESOLVED: D-04 (build the CSV export now, not only as a backstop; plan 17-04, requirement CRM-18).**
+3. **OQ-3: Send the investor's offering-email opt-out to the CRM as a contact property?** It protects the sponsor from emailing an investor who opted out, and costs one extra scope and one custom property. HubSpot's own "unsubscribe from all" is not used (no undo, broader than the investor's choice). Default: yes, the property; counsel to confirm CAN-SPAM handling. **RESOLVED: D-03 (yes, as a contact property; never "unsubscribe from all"; email law to be confirmed with counsel).**
+4. **OQ-4: Which HubSpot contacts count as leads in the picker?** Default: lifecycle stage Lead only, with text search. Alternative: any contact not yet an investor. **RESOLVED: C-02 (lifecycle stage Lead, with text search; plan 17-06).**
+5. **OQ-5: The investor-facing privacy sentence** (the firm may keep contact details and investment status in its customer relationship tools, no vendor named). Default: the panel says live use is "To be confirmed with counsel" and the sentence is not added by the portal until counsel writes it. **RESOLVED: C-03 (written by counsel, no vendor named; "To be confirmed with counsel" until then; plan 17-05).**
+6. **OQ-6: Co-investors and joint accounts.** Default: only the main investor becomes a contact; co-investors are not sent. **RESOLVED: D-05 (co-investors become contacts matched by email, on the same deal; this overrides the default above; plan 17-02).**
+7. **OQ-7: Owner security notice on connect.** Default: yes, through 15-14's notice path once merged; until then the change-log entry only. **RESOLVED: C-04 (yes, through 15-14's notices, which are merged; plan 17-03).**
 
 ## Sources
 
