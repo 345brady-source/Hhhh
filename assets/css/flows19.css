@@ -75,3 +75,17 @@ body.edition-diy .fl-page :is(.check, .choice-row) input:focus-visible { outline
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy :is(.ip-fl-head, .fl-page) *, body.edition-diy :is(.ip-fl-head, .fl-page) *::before, body.edition-diy :is(.ip-fl-head, .fl-page) *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Signer view, data room, co-investor, tax link (19-20) ---------- */
+/* Plan 19-20 (19-UI-SPEC §7 rows E-sign signer view and Data room, §12, BR-17): the data room (room), the co-investor page
+ * (co-<token>) and the tax document link (taxdoc-<token>) draw their header row as .ip-fl-head (the header row rules above:
+ * the --ip-h-* tokens of the layout and its Header color), with the logo for dark grounds where that row is dark
+ * (NS.frame.headDark); the signer view is drawn inside the investor frame (19-09) and keeps its look from the layout's
+ * tokens. Type, colours and corners come from the layout's tokens through investor19.css's token contract; nothing here
+ * sizes or places .es-page or .es-f. The one rule below: in the dark appearance the data room's link buttons sit on the
+ * layout's panel (--lay-surface), where the sponsor's dark link colour (--brand-text, made for brand.js's own dark surface)
+ * can fall under 4.5:1 (office: 4.47:1); there they take the layout's ink, with the underline in the sponsor's colour (L5). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay .pt-auth.dr-rv :is(.link-btn, .link-btn:focus-visible, .link-btn:active):not(.list-title) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
+}
+:root[data-theme="dark"] body.edition-diy.lay .pt-auth.dr-rv :is(.link-btn, .link-btn:focus-visible, .link-btn:active):not(.list-title) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
