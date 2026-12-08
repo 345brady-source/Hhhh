@@ -421,7 +421,32 @@
     return { page: cur.pageKey, doc: clone(cur.doc), selected: cur.selected, width: cur.width, history: hs.past.map(clone), future: hs.future.map(clone) };
   }
   const nameOf = (id) => nameOfBlock(blockOf(id));
-  NS.pageCreator = Object.assign(NS.pageCreator, { state, select, add, move, remove, undo, redo, duplicate, nameOf });
+  /**
+   * One setting of a sponsor block changed in the settings column (19-21): NS.pageCreator.settings.apply, then validated,
+   * saved and kept as a step like every change. false: unchanged or refused (the status says why). The column is drawn
+   * again even while one of its controls has focus, and that control keeps it.
+   */
+  function update(id, field, value) {
+    const b = blockOf(id);
+    const st = NS.pageCreator.settings;
+    if (!b || b.type === 'fixed' || !st || typeof st.apply !== 'function') return false;
+    const nb = st.apply(clone(b), field, value);
+    if (!isObj(nb) || JSON.stringify(nb) === JSON.stringify(b)) return false;
+    const next = clone(cur.doc);
+    next.blocks[indexOf(id)] = nb;
+    if (!commit(next)) return false;
+    const set = root() && root().querySelector('.pc-set');
+    const had = document.activeElement;
+    if (set && had && set.contains(had)) {
+      const f = had.getAttribute('data-field');
+      const v = had.getAttribute('data-value');
+      set.innerHTML = setHTML();
+      const again = f && (set.querySelector(`[data-field="${CSS.escape(f)}"]${v == null ? '' : `[data-value="${CSS.escape(v)}"]`}`) || set.querySelector(`[data-field="${CSS.escape(f)}"]`));
+      if (again) again.focus({ preventScroll: true });
+    }
+    return true;
+  }
+  NS.pageCreator = Object.assign(NS.pageCreator, { state, select, add, move, remove, undo, redo, duplicate, nameOf, update });
 
   /* ---------- keyboard lift (Space, arrows, Space; Escape cancels) ---------- */
   function lift(id) {
