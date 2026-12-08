@@ -40,3 +40,7 @@ The guide trim is merged (sponsor guide 44,641 of 48,000 bytes on 2026-11-27). L
 
 ## 13-05 (merged)
 - Four proposed guide lines in .planning/phases/13-email-overhaul/13-05-SUMMARY.md.
+
+## fix-gate19a (room for the three "under an offering" lines WALK3 FIXES quotes)
+Restoring the three console-filings lines as they were before 19-23 (20931dc2^) added 207 bytes; the sponsor guide was 47,995 of 48,000. Moved out of `## console` (its facts kept: every entry's own `menu:` line gives its place, and each admin-only entry starts "Admin only."); the replacement sentence there is "A team member does not see what is marked admin only and asks an admin." Add back when the guide has room:
+- `The menu: Overview and Notifications at the top, then four groups, Raise, Operate, Report and Settings (each page's place is given with it). Portal and brand, Integrations, Team and the Offering intake panel are admin only; a team member does not see them and asks an admin.`
