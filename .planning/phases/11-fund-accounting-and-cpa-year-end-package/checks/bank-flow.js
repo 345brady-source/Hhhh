@@ -712,8 +712,18 @@ const parts = {
     const { A, fr } = await start(check, S, 'phone', { page: 'portal.html' });
     let b = await bank(fr);
     check('portal.html: Accounting shows Bank with its one line', !!b && b.title === 'Bank' && b.line === LINE, b && { title: b.title, line: b.line });
-    const files = await fr.evaluate(() => Array.from(document.scripts).map((s) => new URL(s.src || location.href).pathname).filter((p) => /\/assets\/js\/(bankfiles|books-bank|books-bank-ui)\.js$/.test(p)));
-    check('portal.html loaded the three bank files beside books-ui.js, in order', JSON.stringify(files) === JSON.stringify(['/assets/js/bankfiles.js', '/assets/js/books-bank.js', '/assets/js/books-bank-ui.js']), files);
+    // Since 16-11 portal.html also lists bankfiles.js itself (the Returns block reads statements); books-ui.js's loader then
+    // skips it and appends only the other two. What must hold: each file once, and the statement reader runs first.
+    const files = await fr.evaluate(() => {
+      const all = Array.from(document.scripts).map((s) => new URL(s.src || location.href).pathname);
+      const at = (n) => all.indexOf('/assets/js/' + n);
+      const bank = all.filter((p) => /\/assets\/js\/(bankfiles|books-bank|books-bank-ui)\.js$/.test(p));
+      const parsed = (n) => { const e = Array.from(document.scripts).find((s) => /\/assets\/js\//.test(s.src) && s.src.endsWith('/' + n)); return !!e && !e.async && e.parentNode === document.body; };
+      return { bank, bankfiles: at('bankfiles.js'), booksUi: at('books-ui.js'), booksBank: at('books-bank.js'), booksBankUi: at('books-bank-ui.js'), staticReader: parsed('bankfiles.js') };
+    });
+    const once = files.bank.length === 3 && new Set(files.bank).size === 3;
+    const readerFirst = (files.staticReader && files.bankfiles < files.booksUi) || (files.bankfiles >= 0 && files.bankfiles < files.booksBank);
+    check('portal.html loaded the three bank files beside books-ui.js, each once, the statement reader first', once && readerFirst && files.booksBank >= 0 && files.booksBank < files.booksBankUi, files);
     await addAccount(fr, 'Operating', '6789');
     b = await upload(fr, 'fund-a.ofx');
     check('portal.html: an OFX upload adds its lines', b.result === '9 new lines, 0 already imported.' && (await store(fr)).lines.length === 9, { result: b.result, errs: b.errs });
