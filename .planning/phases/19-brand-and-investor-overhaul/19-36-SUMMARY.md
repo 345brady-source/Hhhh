@@ -1,0 +1,134 @@
+---
+phase: 19-brand-and-investor-overhaul
+plan: 36
+status: built; Task 1 and Task 2 verifies PASS; Task 3 verify FAILS on lines that fail identically on the start tree (inherited floors, Failures 1-2); SLOPLINT19 NOT RUN (orchestrator runs it); owner check pending
+start: origin/wip/19-integ-w4 4ff8b4fa
+branch: wip/19-36
+files:
+  new: [.planning/phases/19-brand-and-investor-overhaul/checks/layout-split.js]
+  modified: [assets/css/layout-split.css, assets/js/layout-split.js]
+---
+
+# 19-36 SUMMARY: the Split Screen layout
+
+## Failures (first)
+
+1. **LAYOUT SPLIT SCREEN: FAIL (parts run: 3) - pages.** home and nophoto pass. pages: 957 PASS, 44 FAIL, every one
+   a `floors` line, on 15 screens this plan's files do not draw: phone targets under 44px (a.back "Investments",
+   "View investment", "New message" 40px, 20px and 24px checkboxes on account, messages, invite, activation, join, sign-in
+   inputs 42px, "Back to sign-in", "Use a recovery code", "Go to Documents" 40px, data room "Download this agreement" 32px,
+   tax link "Go to the investor portal" 19px, sixteen esign controls), esign inputs 15px, and "tabbing reached N controls
+   (5 wanted)" on signin-code, reset, accept, coinvestor, taxdoc. **Inherited**: the same check run on the start tree
+   (red-1, the stub) gives 44 floors lines; `comm` of the two sorted lists differs only in two widths, same elements and
+   same heights (`Download this agreement` 210.17x32 -> 197.03x32, `Go to the investor portal` 193.34x19 -> 181.25x19:
+   the layout's type sets them narrower). These are the floors being fixed on wip/19-floors.
+2. **LAYOUTS19: FAIL (parts run: 6) - screens.** own, photos, facts, honours, contrast pass (1193 PASS). screens: 44 FAIL,
+   all `floors`, exactly the 44 lines of Failure 1 (`comm` of the sorted lists: identical except the same two widths).
+   Inherited, as above. Its RED run on the start tree was narrowed to `--screens home`, so the start-tree comparison is
+   made against LAYOUT SPLIT SCREEN's pages part, which calls lib19.floors with the same options.
+3. **SLOPLINT19: NOT RUN (sloplint.mjs missing).** CSS file for the orchestrator: `assets/css/layout-split.css`.
+4. **The new subscriber's Home was not exercised**: the sample has no investor without positions (NOTE printed). The
+   empty branch of home() composes P.heading, P.notices, P.newSubscriber, P.firm; no picture of it exists.
+5. **WebKit: NOT RUN** (orchestrator rule); Chromium with the iPhone 13 profile stands in.
+6. My own failures found and fixed during the run (before the final run): the investment names on phone Home were 26px
+   links (now 44px); Home figures lost tabular numerals because a `font` shorthand reset them (now restored last);
+   "Use a recovery code" read 4.26:1 on the dark surface (dark surfaces now darker than the ground, so the accent brand.js
+   measures on the navy ground keeps 4.5:1 on them); LAYOUTS19 'own' caught `:is(a, b)` selectors and `.ip-head`
+   selectors its lint does not accept (rewritten); 'photos' needed ip-nopic on the investments (Deviation 3); 'honours'
+   density needed the sections' padding to follow density (now --ip-row-pad).
+
+## Verify lines (verbatim)
+
+Step 0: base 4ff8b4fae88a0472b4f342da39510f15de3f19a9; server `# pass 715`, `# fail 0`.
+
+Task 1 RED (start tree + the check, in a separate worktree; LAYOUTS19 narrowed to `--screens home`):
+```
+LAYOUT SPLIT SCREEN: FAIL (parts run: 3) - home, pages, nophoto
+LAYOUTS19: FAIL (parts run: 6) - own
+```
+Task 2:
+```
+LAYOUT SPLIT SCREEN: PASS (parts run: 2)
+LAYOUTS19: PASS (parts run: 4)
+```
+Task 3 (final tree cb8689f8):
+```
+LAYOUT SPLIT SCREEN: FAIL (parts run: 3) - pages        (Failure 1, inherited floors)
+LAYOUTS19: FAIL (parts run: 6) - screens                (Failure 2, inherited floors)
+SAME SCREENS: PASS (parts run: 2)                       (P19_LAYOUT=split, investor-desktop,investor-phone, base 4ff8b4fa)
+MANAGED SAME 19: PASS (parts run: 4)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+Only the three owned files differ from the base outside .planning (the verify's last condition holds: 0).
+
+## What was built
+
+- **layout-split.js**: `NS.layout.register('split', { home })`: the cover first, then P.heading, P.total (the comma
+  between the two figures in an `sr-only` span, so the total stands alone on its line; the line read by SAME SCREENS is
+  unchanged), a Portfolio section (the portal's own Portfolio heading from m._src, P.figures two by two, P.ladder), P.notices,
+  an Investments section (today's heading words "Investments" / "All investments" and P.investments with o.pic false),
+  P.updates, P.docs, P.offerings, P.firm. No figure formatted.
+- **layout-split.css**: the stamp; token blocks (a) the mockup's warm paper and navy, (b) the dark variant on the layout's
+  own navy (#172554, LAYOUTS.split alt, so the sponsor's accent is measured on it), sizes as tokens; the mast unfilled with
+  a hairline, the tabs' accent marker; Home with a cover at 901px and wider: the photograph fixed in the left 5/12 (2/5 at
+  1024 and under), the frame beside it; phones: the cover a band min(44vh, 24rem) under the mast; Home without a cover and
+  every other page: one centred column 48rem wide, the mast aligned to it; sections as a ledger (no plates, hairlines,
+  display-face headings), summary figures two by two; sign-in: the sign-in picture fixed in the left 5/12, the form in the
+  right column, a band above the form on phones; the flows' panels square with an accent top rule; focus ring 2px accent,
+  offset 2px; density reaches the sections; reduced motion.
+
+## Deviations (each for the orchestrator to overrule)
+
+1. **The ladder and the Portfolio heading on Home**: the mockup has neither, but SAME SCREENS P19-LAYOUT needs today's
+   figures at least as often (the ladder's) and the line "Portfolio" with its "View investments" link. Drawn after the four
+   figures in the layout's vocabulary (thin tracks). The Portfolio heading comes from `m._src.portfolioHead` (the model's
+   internal copy of portal.js's markup).
+2. **The Investments heading words are written in layout-split.js** ("Investments", "All investments", href #investments),
+   today's table heading, because no part draws them with P.investments. Words not new (L7).
+3. **ip-nopic on every investment**: Split Screen draws no investment photo; LAYOUTS19 'photos' requires ip-nopic on the
+   investments when photos are none/broken, and P.investment adds it only with o.pic true. home() adds `ip-nopic` to each
+   `ip-inv` (string replace on the part's output).
+4. **The empty branch omits P.offerings**: P.newSubscriber already holds the open offerings (as defaultHome does);
+   drawing P.offerings too would show them twice.
+5. **Sign-in "left half" is 5/12** (as Home), not 1/2, so sign-in and Home rhyme. My check accepts 38-52%.
+6. **Without a sponsor sign-in picture**, signin.js draws its engraved pattern in the picture slot (not an empty box), so
+   "the form alone, centred" never arises on this tree: the engraving takes the picture's place (shot signin-split-nophoto).
+7. **Breakpoint**: the one-column switch is at 900px (the frame's phone breakpoint), not the mockup's 768px, so the mast and
+   the arrangement switch together.
+8. Home's fixed cover and the padding for it use `:has()` (Chromium 105+, Safari 15.4+); without `:has()` the page falls
+   back to the centred column with the cover at the top.
+
+## UI UX Pro Max pre-delivery checklist
+
+Process: 375px not run separately (390 measured); landscape not run - NOT DONE. Reduced motion: transitions off - PASS
+(floors motion). Dark contrast measured independently - PASS (LAYOUTS19 contrast, my pages part). Touch targets: FAIL on the
+inherited floors (Failure 1); this layout's own targets pass.
+Visual: no emojis - PASS; icons the portal's own - PASS; logo through NS.brand.lockup - PASS; pressed states do not shift
+bounds - PASS (no transforms); tokens only, no ad-hoc colours outside the token blocks - PASS (LAYOUTS19 own lint).
+Interaction: pressed feedback is the portal's - PASS; disabled states unchanged - n/a; focus order matches visual order -
+PASS (LAYOUTS19 header keyboard order); no gestures added - PASS.
+Light/Dark: text 4.5:1 both - PASS; dividers visible both - PASS (by eye in the shots); both themes tested - PASS.
+Layout: sticky mast does not hide content - PASS; safe areas the frame's - PASS; tablet 1024 measured - PASS; text measure
+capped at 48rem - PASS; spacing on the 4px scale - PASS.
+Accessibility: the cover's alt from the sponsor's picture - PASS; the hidden comma read by screen readers - PASS; colour not
+the only indicator (current tab also bolder) - PASS; reduced motion - PASS; forms unchanged - PASS.
+
+## Owner pictures (Owner check pending)
+
+Folder: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-36/shots19/
+`<screen>-split-desktop.png` (1280x800) and `<screen>-split-phone.png` (390x844), each with `-full`, for the 21 L9 screens;
+dark: home, investments, signin (`-split-dark-*`); without photos: home, signin (`-split-nophoto-*`).
+Home compared with the mockup: home-split-desktop.png with mockups/layouts/shots/l-desk.png, home-split-phone.png with
+l-phone.png (and the -full pairs). Also exec-19-36/checks-out/layout-split/home-desktop.png and home-phone.png.
+Every screen other than Home is derived from the Home mockup and is not approved until the owner has checked it.
+
+## Commits
+
+- b1f28b82 test(19-36): LAYOUT SPLIT SCREEN check (RED)
+- 66d4b7a0 feat(19-36): Split Screen tokens, mast, Home desktop and phone, sign-in and flows
+- 7edfe279 feat(19-36): Split Screen on every other investor screen
+- cb8689f8 fix(19-36): tabular figures on Home, 44px investment links on phones, darker dark surfaces
+- (this commit) docs(19-36): SUMMARY
