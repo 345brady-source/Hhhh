@@ -14,29 +14,20 @@
 /* ---------- (a) the mockup's own scheme ---------- */
 body.edition-diy.lay-quarterly:not(.mode-console) {
   --lay-key: quarterly;
-  --lay-bg: #F8F6F1; --lay-surface: #FFFDF9; --lay-surface-2: #EFECE4;
-  --lay-ink: #1E3A5F; --lay-ink-2: #334155; --lay-muted: #5B6472;
-  --lay-line: #D9D4C7; --lay-rule: #1E3A5F;
-  --lay-dark: #1E3A5F; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #D9D4C7;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #F8F6F1;
+  --lay-bg: #F8F6F1; --lay-surface: #FFFDF9; --lay-surface-2: #EFECE4; --lay-ink: #1E3A5F; --lay-ink-2: #334155; --lay-muted: #5B6472; --lay-line: #D9D4C7; --lay-rule: #1E3A5F; --lay-dark: #1E3A5F; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #D9D4C7; --lay-mast-bg: #F8F6F1;
+  --lay-panel-radius: 0; --lay-shadow: none;
 }
 /* ---------- (b) the dark variant: the navy ground, cream ink ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-quarterly:not(.mode-console) {
   --lay-key: quarterly;
-  --lay-bg: #1E3A5F; --lay-surface: #24446C; --lay-surface-2: #2A4B75;
-  --lay-ink: #F8F6F1; --lay-ink-2: #DCE3EC; --lay-muted: #B7C3D3;
-  --lay-line: #4A6890; --lay-rule: #C9D3E0;
-  --lay-dark: #152B47; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #C9D3E0;
-  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #1E3A5F;
+  --lay-bg: #1E3A5F; --lay-surface: #24446C; --lay-surface-2: #2A4B75; --lay-ink: #F8F6F1; --lay-ink-2: #DCE3EC; --lay-muted: #B7C3D3; --lay-line: #4A6890; --lay-rule: #C9D3E0; --lay-dark: #152B47; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #C9D3E0; --lay-mast-bg: #1E3A5F;
+  --lay-panel-radius: 0; --lay-shadow: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-quarterly:not(.mode-console) {
     --lay-key: quarterly;
-    --lay-bg: #1E3A5F; --lay-surface: #24446C; --lay-surface-2: #2A4B75;
-    --lay-ink: #F8F6F1; --lay-ink-2: #DCE3EC; --lay-muted: #B7C3D3;
-    --lay-line: #4A6890; --lay-rule: #C9D3E0;
-    --lay-dark: #152B47; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #C9D3E0;
-    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #1E3A5F;
+    --lay-bg: #1E3A5F; --lay-surface: #24446C; --lay-surface-2: #2A4B75; --lay-ink: #F8F6F1; --lay-ink-2: #DCE3EC; --lay-muted: #B7C3D3; --lay-line: #4A6890; --lay-rule: #C9D3E0; --lay-dark: #152B47; --lay-on-dark: #F8F6F1; --lay-on-dark-2: #C9D3E0; --lay-mast-bg: #1E3A5F;
+    --lay-panel-radius: 0; --lay-shadow: none;
   }
 }
 
@@ -50,6 +41,10 @@ body.edition-diy.lay-quarterly .pt main a:not(.btn),
 body.edition-diy.lay-quarterly .pt main .link-btn,
 body.edition-diy.lay-quarterly .pt main .sec-link { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
 body.edition-diy.lay-quarterly .pt main .notice-dismiss { color: var(--lay-ink-2); }
+/* pressed: links, link buttons, tabs and the lockup dim while held (the mockup's a:active), without moving */
+body.edition-diy.lay-quarterly .pt a:active,
+body.edition-diy.lay-quarterly .pt .link-btn:active,
+body.edition-diy.lay-quarterly .pt .help-entry:active { opacity: 0.8; }
 body.edition-diy.lay-quarterly .pt .ip-num,
 body.edition-diy.lay-quarterly .pt td.num,
 body.edition-diy.lay-quarterly .pt .figs dd,
