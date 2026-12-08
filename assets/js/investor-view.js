@@ -33,7 +33,7 @@
 
   const REFUSED = 'This change cannot be made from your portal.';
   /** Tenant keys the console alone reads: left out of the investor's part. */
-  const CONSOLE_ONLY_TENANT = ['ach', 'auditor'];
+  const CONSOLE_ONLY_TENANT = ['ach', 'auditor', 'draft']; // draft: the Brand Studio's unpublished changes (plan 19-04, BR-09)
   /** Owner decision (Dec 7, option A): of the firm's ACH settings an investor gets only what the portal shows them, the
    *  fund's wire box (bank name, routing, the fund's account) and the company name requests are recorded under. */
   const INVESTOR_ACH = (a) => {
