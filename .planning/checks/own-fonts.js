@@ -607,7 +607,12 @@ function pagePart(page, size) {
         await fr.waitForTimeout(150);
       };
       if (page !== 'index.html') {
-        await fr.evaluate(() => window.CVPortal.app.go('console-brand'));
+        // 19-11/19-15: the Brand Studio replaced the console brand page; the Typeface choice is in its Theme section.
+        await fr.evaluate(() => {
+          const NS = window.CVPortal;
+          NS.app.go('console-brand');
+          if (NS.studio && NS.studio.open) NS.studio.open('theme');
+        });
         await fr.waitForSelector('input[name="tb-font"]', { state: 'attached', timeout: 15000 });
       }
       for (const k of keys.filter((x) => CHOICES[x])) {
