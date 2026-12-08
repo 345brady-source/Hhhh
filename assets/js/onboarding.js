@@ -1045,6 +1045,22 @@
     }
     return { type: 'monogram', letters, image: '', plate: false };
   }
+  /**
+   * Plan 19-12 (BR-19): the rest of the firm's brand an invitation carries (cleanFirm kept each in its known shape): type pair,
+   * corners, header colour, appearance, tagline, theme, the dark and mark-only logos, and the invitation page's header picture.
+   * A field the snapshot does not carry leaves the template's value, so an older snapshot builds the same tenant as before.
+   */
+  function brandFromFirm(tenant, firm) {
+    ['font', 'radius', 'nav', 'appearance'].forEach((k) => {
+      if (typeof firm[k] === 'string' && /^[a-z-]{1,20}$/.test(firm[k])) tenant[k] = firm[k];
+    });
+    if (typeof firm.tagline === 'string') tenant.tagline = str(firm.tagline, 120);
+    if (firm.theme && typeof firm.theme === 'object' && !Array.isArray(firm.theme)) tenant.theme = JSON.parse(JSON.stringify(firm.theme));
+    const img = (v) => typeof v === 'string' && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(v);
+    if (img(firm.logoDark)) tenant.logo.darkImage = firm.logoDark;
+    if (img(firm.logoMark)) tenant.logo.markImage = firm.logoMark;
+    if (typeof firm.headerPicture === 'string' && /^data:image\/jpeg;base64,/i.test(firm.headerPicture)) tenant.headerPicture = firm.headerPicture;
+  }
   async function fromSnapshot(server, token, key, snap) {
     const firm = snap.firm || {};
     const si = snap.investor || {};
@@ -1069,6 +1085,7 @@
       onboarding: Object.assign({}, NS.TENANT_TEMPLATE.onboarding, firm.onboarding || {}),
       idPrefix: letters
     });
+    brandFromFirm(tenant, firm);
     const ws = { v: 2, opsV: 1, tenant, offerings: [], investors: [], runs: [], notices: [], audit: [], calls: [], requests: [], docs: [], envelopes: [], esignTemplates: [], notifications: [], invitations: [] };
     const files = NS.ops && NS.ops.files;
     if (so && so.id) {
@@ -1090,6 +1107,8 @@
         achOverride: { companyName: '', companyId: '' }
       };
       if (so.currency) o.currency = str(so.currency, 3);
+      // Plan 19-12 (BR-19): the offering's cover from the snapshot (a JPEG data URL; this tenant has no pictures library).
+      if (typeof so.cover === 'string' && /^data:image\/jpeg;base64,/i.test(so.cover)) o.cover = so.cover;
       ws.offerings.push(o);
       const docs = Array.isArray(so.documents) ? so.documents.slice(0, 20) : [];
       for (let n = 0; n < docs.length; n++) {

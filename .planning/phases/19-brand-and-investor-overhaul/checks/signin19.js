@@ -1,0 +1,479 @@
+// gate: browser
+// last "SIGNIN19: PASS (parts run: 6)"
+// Plan 19-12 (BR-19, BR-02, BR-17, BR-24, BR-25): the investor sign-in pages in the sponsor's brand, measured in the portal:
+// diy.html in the sandboxed frame that refuses every connection (lib18.framedAt), the sample firm (lib19 FIRM) and its
+// first activated investor, clock 2026-12-07; the served parts behind the integration server (phase 15's lib15.servedPortal).
+// The sign-in picture is a generated file (lib19.pictures soft.jpg, 1300x860, Exif dropped by pictures.js) accepted through
+// NS.pictures.accept and stored as tenant.signin.picture with an alt text and a focal point (30% 70%).
+// Chromium with the iPhone 13 profile stands in for WebKit on the phone (the NOTE line says so).
+// Every screen measured runs lib19.floors (19-UI-SPEC §15) and lib18.noVendor over the investor text, and finds no picture
+// file name in the DOM.
+// Parts:
+//   layout-a  A at 1280 and 1440: .ip-si.si-left.si-on-paper; the picture (.auth-art) 4:5 within 1% at the left of the form
+//             column (.auth-card), its img's object-position the picture's focal point and its alt the picture's; every word
+//             of today's sign-in (headline, sub, demo line, Email, Password, Sign in, Forgot your password?, First time here?
+//             Activate your account, Need help signing in? and the support lines) present; exactly one primary button
+//   layout-b  B at 1280 and 1440: the same with the picture 3:2 and .si-on-plate: the form (.auth-form) on a plate (the
+//             plate colour) inside a graphite column (.auth-card on --band)
+//   variants  the published signin page's form variant: right-paper (the picture right of the form, the form on paper:
+//             transparent ground), above-plate (the picture above the form, the form on a plate), in A and B at 1280
+//   phone     A and B at 390 (iPhone 13 profile) and 375: the picture shown (A 3:2, B 4:3) above the form, every input 16px or
+//             more, the support email line 44px tall or more, no sideways scroll
+//   served    portal.html behind the integration server, no session: a firm with direction A, type pair Funnel, corners
+//             Sharp, header colour Graphite and a sign-in picture; the sign-in page's computed --font-display,
+//             --radius-panel, header background and the picture's presence (loaded, alt the picture's) equal the same
+//             firm's after its investor signs in (Home); exactly one picture request, to /v1/workspace/brand/picture; the
+//             disclosure and the legal line shown; no request to another origin
+//   screens   served, the investor screens of signin.js (reset request, a reset link that is not valid, the two-step code,
+//             the two-step set-up, an invitation link that is not valid): each in .sg-investor.ip-si with the firm's header
+//             colour (.ip-hc-graphite; the header row's background the band), its heading in the display face, and its
+//             words today's (the start commit's strings, listed below)
+//   NODE_PATH=$(npm root -g) node signin19.js [--only layout-a,layout-b,variants,phone,served,screens]
+// Screenshots: P6_OUT/signin19.
+// The last line is "SIGNIN19: PASS (parts run: N)" or "SIGNIN19: FAIL (parts run: N) - <failed parts>".
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const Y = require('./lib19.js');
+
+const X = Y.X;
+const L = X.L;
+const T = X.T;
+const ROOT = X.ROOT;
+const DAY = '2026-12-07';
+const ALT = 'The harbor office at dawn';
+const FOCAL = { x: 30, y: 70 };
+const OUT = () => {
+  const d = path.join(L.OUT, 'signin19');
+  fs.mkdirSync(d, { recursive: true });
+  return d;
+};
+L.describeShots([[/^.*\.png$/, 'The investor sign-in pages (plan 19-12): the name says direction, variant or screen and width (this tree)']]);
+X.notePhone(); // the one NOTE line (lib18 prints it once)
+
+let files = null;
+async function pics() {
+  if (!files) files = await Y.pictures(fs.mkdtempSync(path.join(os.tmpdir(), 'p19-12-pics-')));
+  return files;
+}
+const ev = (fr, fn, a) => fr.evaluate(fn, a === undefined ? null : a);
+const near = (a, b, tol) => Math.abs(a - b) <= tol * b;
+
+/* ---------- the sign-in picture ---------- */
+/** NS.pictures.accept(file, 'signin') in the page; the record gets ALT and FOCAL; tenant.signin.picture names it. */
+async function signinPicture(fr, file) {
+  await ev(fr, () => {
+    let i = document.getElementById('p19-file');
+    if (!i) {
+      i = document.createElement('input');
+      i.type = 'file';
+      i.id = 'p19-file';
+      i.hidden = true;
+      document.body.appendChild(i);
+    }
+  });
+  await fr.setInputFiles('#p19-file', file);
+  return fr.evaluate(
+    async ({ alt, focal }) => {
+      const NS = window.CVPortal;
+      try {
+        const rec = await NS.pictures.accept(document.getElementById('p19-file').files[0], 'signin');
+        const t = NS.state.ws.tenant;
+        const r = t.pictures.find((p) => p.id === rec.id);
+        r.alt = alt;
+        r.decorative = false;
+        r.focal = focal;
+        t.signin = Object.assign({}, t.signin, { picture: rec.id });
+        NS.app.save(true);
+        document.getElementById('p19-file').remove();
+        return { ok: true, id: rec.id };
+      } catch (e) {
+        return { ok: false, msg: String((e && e.message) || e) };
+      }
+    },
+    { alt: ALT, focal: FOCAL }
+  );
+}
+
+/* ---------- the preview ---------- */
+const VP = { 1280: null, 1440: { width: 1440, height: 900 }, 390: null, 375: { width: 375, height: 667 } };
+async function sample(fr) {
+  const firm = Y.FIRM;
+  const open = () => ev(fr, (id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), firm);
+  if (!(await open())) {
+    await ev(fr, (id) => window.CVPortal.app.setClient(id, 'console'), firm);
+    await fr.waitForFunction((id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), firm, { timeout: 20000 });
+  }
+  await ev(fr, () => {
+    const NS = window.CVPortal;
+    const inv = NS.state.ws.investors.find((i) => i.onboarding.status === 'complete' && i.positions.length);
+    NS.state.viewer = inv.id;
+    NS.state.role = 'investor';
+  });
+}
+/** The sample firm's sign-in page at width w with o.direction and o.tenant stored; the sign-in picture accepted. */
+async function signinAt(S, w, o) {
+  o = o || {};
+  const size = w >= 900 ? 'desktop' : 'phone';
+  const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
+  if (VP[w]) await A.page.setViewportSize(VP[w]);
+  await Y.look(A.context, { direction: o.direction, tenant: o.tenant || null });
+  const fr = await A.reload();
+  await sample(fr);
+  const P = await pics();
+  const pic = await signinPicture(fr, P.soft);
+  await ev(fr, () => (location.hash = 'sign-in'));
+  await fr.waitForSelector('form[data-form="sign-in"] #si-pass', { timeout: 15000 });
+  await fr.waitForFunction(() => {
+    const i = document.querySelector('.auth-art img');
+    return !i || (i.complete && i.naturalWidth > 0);
+  }, null, { timeout: 10000 }).catch(() => {});
+  await ev(fr, () => {
+    const d = document.getElementById('demo');
+    if (d) d.style.display = 'none';
+  });
+  await fr.evaluate(() => document.fonts.ready);
+  await fr.waitForTimeout(300);
+  return { A, fr, pic };
+}
+const shot = (A, name) => A.page.screenshot({ path: path.join(OUT(), `${name}.png`) }).catch(() => {});
+
+/** The sign-in page as it stands. */
+const layoutOf = (fr) =>
+  ev(fr, () => {
+    const box = (el) => {
+      if (!el) return null;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (s.display === 'none' || s.visibility === 'hidden' || r.width <= 1 || r.height <= 1) return null;
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
+    };
+    const root = document.querySelector('.pt-auth');
+    const art = document.querySelector('.pt-auth .auth-art');
+    const img = art ? art.querySelector('img') : null;
+    const card = document.querySelector('.pt-auth .auth-card');
+    const form = document.querySelector('.pt-auth .auth-form');
+    const head = document.querySelector('.pt-auth > .pt-head');
+    const vis = (el) => !!box(el);
+    const mail = document.querySelector('.auth-help .si-mail');
+    const bodyStyle = getComputedStyle(document.body);
+    return {
+      root: root ? root.className : '',
+      body: document.body.className,
+      art: box(art),
+      img: img ? { pos: getComputedStyle(img).objectPosition, alt: img.getAttribute('alt'), loaded: img.complete && img.naturalWidth > 0, src: img.getAttribute('src') || '' } : null,
+      card: box(card),
+      form: box(form),
+      cardBg: card ? getComputedStyle(card).backgroundColor : '',
+      formBg: form ? getComputedStyle(form).backgroundColor : '',
+      band: bodyStyle.getPropertyValue('--band').trim(),
+      plate: getComputedStyle(root || document.body).getPropertyValue('--ip-plate').trim(),
+      headBg: head ? getComputedStyle(head).backgroundColor : '',
+      hBg: root ? getComputedStyle(root).getPropertyValue('--ip-h-bg').trim() : '',
+      primaries: Array.from(document.querySelectorAll('.pt-auth .btn-primary')).filter(vis).length,
+      inputs: Array.from(document.querySelectorAll('.pt-auth input')).filter(vis).map((i) => parseFloat(getComputedStyle(i).fontSize)),
+      mail: box(mail),
+      text: (document.querySelector('.pt-auth') || document.body).innerText,
+      html: document.documentElement.outerHTML,
+      wide: document.documentElement.scrollWidth > innerWidth + 1
+    };
+  });
+/** A CSS colour as rgb(...) through the browser. */
+const rgb = (fr, c) =>
+  ev(
+    fr,
+    (c) => {
+      const d = document.createElement('div');
+      d.style.color = c;
+      document.body.appendChild(d);
+      const v = getComputedStyle(d).color;
+      d.remove();
+      return v;
+    },
+    c
+  );
+/** Today's words on the sign-in page (the start commit's portal.js self-serve sign-in): fixed strings and the firm's. */
+const todayWords = (fr) =>
+  ev(fr, () => {
+    const NS = window.CVPortal;
+    const t = NS.state.ws.tenant;
+    const s = t.support || {};
+    const pending = NS.state.ws.investors.some((x) => x.onboarding.status !== 'complete');
+    return [t.signin.headline || t.portalName, t.signin.sub, 'Email', 'Password', 'Sign in', 'Forgot your password?', 'Need help signing in?', s.team, s.phone, s.email, s.hours]
+      .concat(pending ? ['First time here? Activate your account'] : [])
+      .filter(Boolean);
+  });
+
+/** Floors, noVendor, no file name; reports through check(). */
+async function common(check, A, fr, label, o) {
+  o = o || {};
+  const f = await Y.floors(fr, { focus: o.focus !== false, motion: o.motion !== false });
+  check(`${label}: 19-UI-SPEC §15 floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+  const nv = X.noVendor(await Y.investorText(fr));
+  check(`${label}: no vendor, model or library name on the screen`, nv.ok, nv.hits && nv.hits.slice(0, 3));
+  const html = await ev(fr, () => document.documentElement.outerHTML);
+  const named = ['soft.jpg', 'gps.jpg', 'soft', '.jpg'].filter((n) => html.indexOf(n === 'soft' ? 'soft.' : n) >= 0);
+  check(`${label}: no picture file name in the DOM`, named.length === 0, named);
+  const outside = (A.p10 ? A.p10.outside : []).concat(A.net ? A.net.external : []);
+  check(`${label}: no request outside the page's origin`, outside.length === 0, outside.slice(0, 3));
+  check(`${label}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
+}
+
+/** layout-a and layout-b at one width. */
+async function layout(check, S, dir, w) {
+  const { A, fr, pic } = await signinAt(S, w, { direction: dir });
+  try {
+    check(`${dir} ${w}: the sign-in picture is accepted`, pic.ok, pic.msg);
+    const g = await layoutOf(fr);
+    await shot(A, `${dir}-signin-${w}`);
+    const want = dir === 'a' ? { ratio: 4 / 5, surface: 'si-on-paper', name: '4:5' } : { ratio: 3 / 2, surface: 'si-on-plate', name: '3:2' };
+    check(`${dir} ${w}: body look-${dir}, root .ip-si.si-left.${want.surface}`, g.body.split(/\s+/).indexOf('look-' + dir) >= 0 && ['ip-si', 'si-left', want.surface].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), { body: g.body, root: g.root });
+    const ratio = g.art ? g.art.w / g.art.h : 0;
+    check(`${dir} ${w}: the picture ${want.name} within 1% (${ratio.toFixed(3)})`, !!g.art && near(ratio, want.ratio, 0.01), g.art);
+    check(`${dir} ${w}: the picture at the left of the form column`, !!g.art && !!g.card && g.art.r <= g.card.l + 1 && g.art.l < g.card.l, { art: g.art, card: g.card });
+    check(`${dir} ${w}: the picture loaded, alt the picture's, object-position its focal point (${g.img && g.img.pos})`, !!g.img && g.img.loaded && g.img.alt === ALT && g.img.pos === `${FOCAL.x}% ${FOCAL.y}%`, g.img);
+    const words = await todayWords(fr);
+    const missing = words.filter((x) => g.text.indexOf(x) < 0);
+    check(`${dir} ${w}: every word of today's sign-in is present (${words.length})`, missing.length === 0, missing);
+    check(`${dir} ${w}: the demo line is shown`, g.text.indexOf('Demo: sample investors sign in with any password here; a live portal checks it on its server.') >= 0);
+    check(`${dir} ${w}: exactly one primary button (${g.primaries})`, g.primaries === 1, g.primaries);
+    check(`${dir} ${w}: the header row in the header colour (${g.headBg})`, !!g.headBg && g.headBg === (await rgb(fr, g.hBg)), { headBg: g.headBg, want: g.hBg });
+    if (dir === 'b') {
+      const band = await rgb(fr, g.band);
+      const plate = await rgb(fr, g.plate);
+      check(`b ${w}: the form on a plate (${g.formBg}) inside a graphite column (${g.cardBg})`, g.cardBg === band && g.formBg === plate, { cardBg: g.cardBg, band, formBg: g.formBg, plate });
+    }
+    await common(check, A, fr, `${dir} ${w}`);
+  } finally {
+    await A.context.close();
+  }
+}
+
+const SIGNIN_PAGE = (variant) => ({ pages: { published: { signin: { version: 1, page: 'signin', blocks: [{ id: 'f-form', type: 'fixed', area: 'form', variant }] } } } });
+
+const parts = {
+  'layout-a': async ({ check, S }) => {
+    for (const w of [1280, 1440]) await layout(check, S, 'a', w);
+  },
+  'layout-b': async ({ check, S }) => {
+    for (const w of [1280, 1440]) await layout(check, S, 'b', w);
+  },
+  async variants({ check, S }) {
+    for (const dir of ['a', 'b']) {
+      for (const variant of ['right-paper', 'above-plate']) {
+        const { A, fr } = await signinAt(S, 1280, { direction: dir, tenant: SIGNIN_PAGE(variant) });
+        try {
+          const g = await layoutOf(fr);
+          await shot(A, `${dir}-signin-${variant}-1280`);
+          const [place, surface] = variant.split('-');
+          check(`${dir} ${variant}: root .si-${place}.si-on-${surface}`, ['si-' + place, 'si-on-' + surface].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), g.root);
+          if (place === 'right') check(`${dir} ${variant}: the picture right of the form`, !!g.art && !!g.card && g.art.l >= g.card.r - 1, { art: g.art, card: g.card });
+          else check(`${dir} ${variant}: the picture above the form`, !!g.art && !!g.card && g.art.b <= g.card.t + 1, { art: g.art, card: g.card });
+          const plate = await rgb(fr, g.plate);
+          const band = await rgb(fr, g.band);
+          if (surface === 'paper') check(`${dir} ${variant}: the form on paper (no plate: ${g.cardBg})`, /rgba\(0, 0, 0, 0\)|transparent/.test(g.cardBg) && /rgba\(0, 0, 0, 0\)|transparent/.test(g.formBg), { cardBg: g.cardBg, formBg: g.formBg });
+          else check(`${dir} ${variant}: the form on a plate (${dir === 'a' ? g.cardBg : g.formBg})`, dir === 'a' ? g.cardBg === plate : g.formBg === plate && g.cardBg === band, { cardBg: g.cardBg, formBg: g.formBg, plate, band });
+          check(`${dir} ${variant}: the picture loaded with its alt`, !!g.img && g.img.loaded && g.img.alt === ALT, g.img);
+          await common(check, A, fr, `${dir} ${variant} 1280`, { focus: false, motion: false });
+        } finally {
+          await A.context.close();
+        }
+      }
+    }
+  },
+  async phone({ check, S }) {
+    for (const dir of ['a', 'b']) {
+      for (const w of [390, 375]) {
+        const { A, fr } = await signinAt(S, w, { direction: dir });
+        try {
+          const g = await layoutOf(fr);
+          await shot(A, `${dir}-signin-${w}`);
+          const want = dir === 'a' ? [3 / 2, '3:2'] : [4 / 3, '4:3'];
+          const ratio = g.art ? g.art.w / g.art.h : 0;
+          check(`${dir} ${w}: the picture shown ${want[1]} within 1% (${ratio.toFixed(3)})`, !!g.art && near(ratio, want[0], 0.01), g.art);
+          check(`${dir} ${w}: the picture above the form`, !!g.art && !!g.form && g.art.b <= g.form.t + 1, { art: g.art, form: g.form });
+          check(`${dir} ${w}: the picture loaded with its alt`, !!g.img && g.img.loaded && g.img.alt === ALT, g.img);
+          check(`${dir} ${w}: every input 16px or more (${g.inputs.join(', ')})`, g.inputs.length >= 2 && g.inputs.every((x) => x >= 16), g.inputs);
+          check(`${dir} ${w}: the support email line 44px or more (${g.mail && Math.round(g.mail.h)})`, !!g.mail && g.mail.h >= 44 - 0.5, g.mail);
+          check(`${dir} ${w}: no sideways scroll`, !g.wide);
+          const words = await todayWords(fr);
+          const missing = words.filter((x) => g.text.indexOf(x) < 0);
+          check(`${dir} ${w}: every word of today's sign-in is present`, missing.length === 0, missing);
+          await common(check, A, fr, `${dir} ${w}`, { focus: w === 390, motion: w === 390 });
+        } finally {
+          await A.context.close();
+        }
+      }
+    }
+  },
+  async served({ check, S }) {
+    const P = await pics();
+    const I = require(path.join(ROOT, '.planning/phases/15-security/checks/investor-signin.js'));
+    const { servedPortal, letters } = require(path.join(ROOT, '.planning/phases/15-security/checks/lib15.js'));
+    const srv = await servedPortal();
+    const X2 = [];
+    try {
+      const o = await I.ownerConsole(S, srv);
+      X2.push(o.A);
+      check('the console opens from the server', o.open);
+      const [one] = await I.seedFirm(o.A.page, 1);
+      const pic = await signinPicture(o.A.page.mainFrame(), P.soft);
+      check('the Owner uploads the sign-in picture', pic.ok, pic.msg);
+      await o.A.page.evaluate(() => {
+        const NS = window.CVPortal;
+        const t = NS.state.ws.tenant;
+        t.theme = Object.assign({}, t.theme, { direction: 'a' });
+        t.font = 'funnel';
+        t.radius = 'sharp';
+        t.nav = 'graphite';
+        t.disclaimer = 'Information here is for existing investors only.';
+        NS.app.save(true);
+      });
+      const saved = await I.stored(srv, o.up.workspace, (ws) => ws.tenant.font === 'funnel' && ws.tenant.signin && ws.tenant.signin.picture === pic.id && (ws.investors || []).some((i) => i.id === one.id));
+      check('the firm is stored with its brand and sign-in picture', !!saved && saved.ws.tenant.signin.picture === pic.id);
+      const me = await I.investorPerson(srv, o.up.workspace, one);
+      const B = await srv.open(S, '', {});
+      X2.push(B);
+      const reqs = [];
+      B.page.on('request', (r) => /\/v1\/workspace\/(brand\/picture|pictures\/)/.test(r.url()) && reqs.push(r.url().replace(srv.base, '')));
+      await B.page.goto(`${srv.base}/?tenant=${encodeURIComponent(o.up.workspace)}#sign-in`);
+      await B.page.waitForSelector('form[data-form="sign-in"] #si-pass', { timeout: 20000 });
+      await B.page.waitForFunction(() => !!document.querySelector('.ip-si .auth-art img.si-img') && document.querySelector('.ip-si .auth-art img.si-img').complete, null, { timeout: 15000 }).catch(() => {});
+      await B.page.evaluate(() => document.fonts.ready);
+      await B.page.waitForTimeout(500);
+      const look = () =>
+        B.page.evaluate(() => {
+          const cs = getComputedStyle(document.body);
+          const head = document.querySelector('.ip-si > .pt-head, .ip-head');
+          const img = document.querySelector('.ip-si .auth-art img');
+          return {
+            font: cs.getPropertyValue('--font-display').trim(),
+            radius: cs.getPropertyValue('--radius-panel').trim(),
+            head: head ? getComputedStyle(head).backgroundColor : '',
+            img: img ? { loaded: img.complete && img.naturalWidth > 0, alt: img.getAttribute('alt') } : null,
+            text: document.body.innerText,
+            body: document.body.className
+          };
+        });
+      const sIn = await look();
+      await B.page.screenshot({ path: path.join(OUT(), 'served-signin-1280.png') }).catch(() => {});
+      check(`served sign-in: the sign-in picture shown, loaded, alt the picture's`, !!sIn.img && sIn.img.loaded && sIn.img.alt === ALT, sIn.img);
+      check(`served sign-in: exactly one picture request, to /v1/workspace/brand/picture (${reqs.length})`, reqs.length === 1 && /^\/v1\/workspace\/brand\/picture\?workspace=/.test(reqs[0]), reqs);
+      check('served sign-in: the disclosure and the legal line shown', sIn.text.indexOf('Information here is for existing investors only.') >= 0 && /©\s*\d{4}/.test(sIn.text), sIn.text.slice(-300));
+      check('served sign-in: direction A (look-a)', /(^| )look-a( |$)/.test(sIn.body), sIn.body);
+      const nv = X.noVendor(L.stripLinkTokens(sIn.text));
+      check('served sign-in: no vendor, model or library name', nv.ok, nv.hits && nv.hits.slice(0, 3));
+      const f = await Y.floors(B.page, { focus: false, motion: false });
+      check(`served sign-in: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+      await I.typeSignIn(B.page, one.email, me.password);
+      const home = await B.page.waitForFunction(() => location.hash === '#overview' && !!document.querySelector('.ip-head') && !!document.querySelector('#view h1'), null, { timeout: 20000 }).then(() => true, () => false);
+      check('the investor signs in and Home opens', home);
+      await B.page.evaluate(() => document.fonts.ready);
+      await B.page.waitForTimeout(300);
+      const sHome = await look();
+      check(`served: --font-display equal signed out and signed in (${sIn.font})`, !!sIn.font && sIn.font === sHome.font, { signin: sIn.font, home: sHome.font });
+      check(`served: --radius-panel equal (${sIn.radius})`, !!sIn.radius && sIn.radius === sHome.radius, { signin: sIn.radius, home: sHome.radius });
+      check(`served: the header background equal (${sIn.head})`, !!sIn.head && sIn.head === sHome.head, { signin: sIn.head, home: sHome.head });
+      check('served: no page error', !X2.some((x) => x.errors.length), [].concat(...X2.map((x) => x.errors)).slice(0, 5));
+      check('served: no request to another origin', !X2.some((x) => x.net.external.length), [].concat(...X2.map((x) => x.net.external)).slice(0, 5));
+    } finally {
+      for (const x of X2) await x.context.close().catch(() => {});
+      await srv.close();
+    }
+  },
+  async screens({ check, S }) {
+    const I = require(path.join(ROOT, '.planning/phases/15-security/checks/investor-signin.js'));
+    const { servedPortal } = require(path.join(ROOT, '.planning/phases/15-security/checks/lib15.js'));
+    const srv = await servedPortal();
+    const X2 = [];
+    try {
+      const o = await I.ownerConsole(S, srv);
+      X2.push(o.A);
+      const [one, two] = await I.seedFirm(o.A.page, 2);
+      await o.A.page.evaluate(() => {
+        const NS = window.CVPortal;
+        const t = NS.state.ws.tenant;
+        t.theme = Object.assign({}, t.theme, { direction: 'b' });
+        t.nav = 'graphite';
+        NS.app.save(true);
+      });
+      await I.stored(srv, o.up.workspace, (ws) => ws.tenant.nav === 'graphite' && (ws.investors || []).length >= 2);
+      const wid = o.up.workspace;
+      /** One screen judged: the investor frame's classes, the header row's band, the heading's face, today's words. */
+      async function judge(page, name, words) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(300);
+        const g = await page.evaluate(() => {
+          const root = document.querySelector('.sg-investor');
+          const head = root ? root.querySelector('.pt-head') : null;
+          const h1 = root ? root.querySelector('h1') : null;
+          const first = (x) => String(x).split(',')[0].replace(/['"]/g, '').trim();
+          const d = document.createElement('div');
+          d.style.color = getComputedStyle(document.body).getPropertyValue('--band');
+          document.body.appendChild(d);
+          const band = getComputedStyle(d).color;
+          d.remove();
+          return {
+            root: root ? root.className : '',
+            head: head ? getComputedStyle(head).backgroundColor : '',
+            band,
+            h1: h1 ? first(getComputedStyle(h1).fontFamily) : '',
+            display: first(getComputedStyle(document.body).getPropertyValue('--font-display')),
+            text: root ? root.innerText : document.body.innerText
+          };
+        });
+        await page.screenshot({ path: path.join(OUT(), `screen-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`) }).catch(() => {});
+        check(`${name}: .sg-investor.ip-si.ip-hc-graphite`, ['sg-investor', 'ip-si', 'ip-hc-graphite'].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), g.root);
+        check(`${name}: the header row on the band (${g.head})`, !!g.head && g.head === g.band, { head: g.head, band: g.band });
+        if (g.h1) check(`${name}: the heading in the display face (${g.h1})`, g.h1 === g.display, { h1: g.h1, display: g.display });
+        const missing = words.filter((x) => g.text.indexOf(x) < 0);
+        check(`${name}: today's words (${words.length})`, missing.length === 0, missing);
+        const nv = X.noVendor(L.stripLinkTokens(g.text));
+        check(`${name}: no vendor, model or library name`, nv.ok, nv.hits && nv.hits.slice(0, 3));
+        const f = await Y.floors(page, { focus: false, motion: false });
+        check(`${name}: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+      }
+      // reset request (Forgot your password? from the firm's sign-in page)
+      const sp = await I.signInPage(S, srv, wid);
+      X2.push(sp.B);
+      const page = sp.B.page;
+      await page.click('[data-action=forgot]');
+      await page.waitForSelector('form[data-form=reset-request]', { timeout: 10000 });
+      await judge(page, 'reset request', ['Forgot your password?', 'Email', 'Send link', 'Back to sign-in']);
+      // a reset link that is not valid
+      await page.evaluate(() => (location.hash = 'reset-' + 'x'.repeat(43)));
+      await page.waitForSelector('.sg-investor #sg-error:not([hidden])', { timeout: 10000 }).catch(() => {});
+      await judge(page, 'reset link not valid', ['Choose a new password', 'Forgot your password?', 'Back to sign-in']);
+      // an invitation link that is not valid
+      await page.evaluate(() => (location.hash = 'accept-' + 'x'.repeat(43)));
+      await page.waitForSelector('.sg-investor #sg-error', { timeout: 10000 }).catch(() => {});
+      await judge(page, 'invitation link not valid', ['Back to sign-in']);
+      // the two-step code: an investor with two-step on
+      const me = await I.investorPerson(srv, wid, one);
+      const si = await srv.call('POST', '/v1/auth/signin', { body: { email: one.email, password: me.password, workspace: wid } });
+      await srv.fullSession(si.cookie);
+      const sp2 = await I.signInPage(S, srv, wid);
+      X2.push(sp2.B);
+      await I.typeSignIn(sp2.B.page, one.email, me.password);
+      await sp2.B.page.waitForSelector('form[data-form=signin-code]', { timeout: 15000 });
+      await judge(sp2.B.page, 'two-step code', ['Two-step sign-in', 'Sign in']);
+      // the two-step set-up: the firm requires two-step for investors
+      srv.server.store.put('workspaces', { id: wid, investorTwoStep: true });
+      const you = await I.investorPerson(srv, wid, two);
+      const sp3 = await I.signInPage(S, srv, wid);
+      X2.push(sp3.B);
+      await I.typeSignIn(sp3.B.page, two.email, you.password);
+      await sp3.B.page.waitForSelector('.sg-investor #ts-key, .sg-investor form', { timeout: 15000 }).catch(() => {});
+      await sp3.B.page.waitForFunction(() => /Two-step sign-in/.test((document.querySelector('.sg-investor') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
+      await judge(sp3.B.page, 'two-step set-up', ['Two-step sign-in']);
+      check('screens: no page error', !X2.some((x) => x.errors.length), [].concat(...X2.map((x) => x.errors)).slice(0, 5));
+      check('screens: no request to another origin', !X2.some((x) => x.net.external.length), [].concat(...X2.map((x) => x.net.external)).slice(0, 5));
+    } finally {
+      for (const x of X2) await x.context.close().catch(() => {});
+      await srv.close();
+    }
+  }
+};
+
+L.runParts(parts, { name: 'SIGNIN19', unit: 'parts', flag: '--only', browser: true });
