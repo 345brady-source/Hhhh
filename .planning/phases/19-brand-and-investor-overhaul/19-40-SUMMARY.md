@@ -23,11 +23,10 @@ files:
 2. **LAYOUTS19: FAIL (parts run: 1) - screens.** 44 FAIL lines, all `floors`; the start tree 4ff8b4fa (a worktree, nightdesk
    as the stub) fails exactly the same 44 (`comm -3` of the sorted FAIL lines: empty both ways). Every other screens assertion
    passes, including the header keyboard order and Help, nothing overlapping at 1024, no layout name drawn.
-3. **SLOPLINT19** (orchestrator's run on 150a8bcb): 55 FAIL, 1 REFLEX, 1 WARN. Fixed since: overflow hidden -> clip (00f4d1ba),
-   :active states (abdb5326, REFLEX 26b). **Open: the 54 colour-literal FAILs.** Moving the literals to a `:root` rule
-   (Hallmark TOKEN_SEL) fails LAYOUTS19 'own' (cssLint: every selector outside the three token blocks must start
-   body.edition-diy.lay-nightdesk, and no colour literal outside them), on every branch. Waiting on the orchestrator's ruling;
-   the `:root` version is prepared at exec-19-40/layout-nightdesk.root.css (36 literals, not committed).
+3. **SLOPLINT19**: orchestrator's run on 150a8bcb gave 55 FAIL, 1 REFLEX, 1 WARN. Fixed since: overflow hidden -> clip
+   (00f4d1ba), :active states (abdb5326, REFLEX 26b), every colour literal moved into one `:root` palette of --nd-d-* / --nd-l-*
+   with var() in the token blocks (98ff955c; orchestrator ruling (a), LAYOUTS19 cssLint 498b480e). Not re-run here
+   (sloplint.mjs missing): the orchestrator runs it on 98ff955c.
 4. **No new subscriber checked**: the sample has no investor without positions (NOTE printed, as the plan allows). The m.empty
    branch of home() is written but not seen in a browser.
 5. Not run here: WebKit (absent).
@@ -134,6 +133,17 @@ LAYOUTS19: PASS (parts run: 1)                          (screens)
 ```
 SAME SCREENS with 7b7211b6 cherry-picked (abdb5326): PASS (parts run: 2); without: PASS (parts run: 2). Night Desk does not draw m.hello.
 
+C = 98ff955c (the :root palette) + 498b480e cherry-picked + the investor19.css patch above (nothing of them committed):
+```
+LAYOUT NIGHT DESK: FAIL (parts run: 3) - pages          (44 floors lines only; they go with wip/19-floors, see B)
+LAYOUTS19: FAIL (parts run: 1) - screens                (44 floors lines; comm against the start tree: 0 differ)
+LAYOUTS19: PASS (parts run: 5)                          (own, photos, facts, honours, contrast)
+SAME SCREENS: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+SHOTS19: PASS (screens: 21) / PASS (screens: 2) / PASS (screens: 3)
+```
+FRAME19 floors in C: unchanged (18.41 / 18.41 / 16.30 ink; 13.59 / 13.59 / 9.45 muted; 6.58 / 6.58 / 5.36 --brand-text).
+
 ## UI UX Pro Max pre-delivery checklist
 
 Process: relevant searches only (none needed beyond the mockup) PASS; quick-reference pass PASS; 375px tested: 390 only
@@ -172,4 +182,6 @@ Only Home was drawn as a mockup; every other screen is first seen by the owner i
 - 150a8bcb docs(19-40): SUMMARY
 - abdb5326 fix(19-40): pressed (:active) states
 - 00f4d1ba fix(19-40): no !important in the token blocks; the cover clips
-- (this commit) docs(19-40): SUMMARY after the rulings
+- d5b35bd4 docs(19-40): SUMMARY after the rulings
+- 98ff955c fix(19-40): colour literals in one :root palette
+- (this commit) docs(19-40): SUMMARY, palette verified
