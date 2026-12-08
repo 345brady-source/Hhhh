@@ -26,7 +26,7 @@ body.edition-diy.lay-split:not(.mode-console) {
   --lay-line: #DED8CC; --lay-rule: #9C9384;
   --lay-dark: #172554; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
   --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #FAF8F4;
-  --ls-col: 48rem; --ls-pad: 3rem; --ls-cover: 41.6667vw; --ls-cover-mid: 40vw; --ls-band: min(44vh, 24rem);
+  --ls-col: 48rem; --ls-sec: calc(var(--space-6) + var(--space-1) + var(--ip-row-pad)); --ls-sec-phone: calc(var(--space-4) + var(--ip-row-pad)); --ls-pad: 3rem; --ls-cover: 41.6667vw; --ls-cover-mid: 40vw; --ls-band: min(44vh, 24rem);
   --ls-body: 0.9375rem; --ls-small: 0.875rem; --ls-xs: 0.8125rem; --ls-label: 0.75rem; --ls-field: 1rem;
   --ls-lockup: 1.75rem; --ls-lockup-phone: 1.5rem; --ls-tab: 0.8125rem;
   --ls-title: 3.25rem; --ls-title-phone: 2.5rem; --ls-total: 5.5rem; --ls-total-phone: 3.75rem;
@@ -89,7 +89,7 @@ body.edition-diy.lay-split .ip .ip-main > .ip-wrap { max-width: calc(var(--ls-co
 body.edition-diy.lay-split .ip .ip-foot-in { max-width: calc(var(--ls-col) + 2 * var(--gutter)); }
 
 /* the ledger: no plates; each section stands on the page with a hairline under it */
-body.edition-diy.lay-split .ip .ip-main .sec, body.edition-diy.lay-split .ip .ip-main .ip-sec > .sec { background: none; border: 0; border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--space-10) 0; }
+body.edition-diy.lay-split .ip .ip-main .sec, body.edition-diy.lay-split .ip .ip-main .ip-sec > .sec { background: none; border: 0; border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--ls-sec) 0; }
 body.edition-diy.lay-split .ip .ip-main .sec .sec { border-bottom: 0; padding: 0; }
 body.edition-diy.lay-split .ip .ip-main .ip-sec:last-child > .sec, body.edition-diy.lay-split .ip .ip-main .ip-home > :last-child { border-bottom: 0; }
 body.edition-diy.lay-split .ip .ip-main .sec-head { align-items: baseline; border-bottom: 0; padding-bottom: 0; margin-bottom: var(--space-4); }
@@ -108,15 +108,14 @@ body.edition-diy.lay-split .ip .ip-main .tbl tbody th a { font: 600 var(--ls-h3)
 body.edition-diy.lay-split .ip .ip-main .tbl tbody th a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent); }
 body.edition-diy.lay-split .ip .ip-main .figs dd, body.edition-diy.lay-split .ip .ip-main .kpis dd { font-family: var(--font-display); font-weight: 600; color: var(--lay-ink); }
 body.edition-diy.lay-split .ip .ip-main .cols { gap: var(--space-8); }
-body.edition-diy.lay-split .ip .ip-main .figs { margin: 0 0 var(--space-8); background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
-body.edition-diy.lay-split .ip .ip-main .fig { padding: var(--space-5) var(--space-5) var(--space-5) 0; box-shadow: none; }
-body.edition-diy.lay-split .ip .ip-main .fig + .fig { padding-left: var(--space-5); border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-split .ip .ip-main .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-10); padding-block: var(--space-6); margin: 0 0 var(--space-8); background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-split .ip .ip-main .fig { padding: 0; box-shadow: none; }
 body.edition-diy.lay-split .ip .ip-main .fig dt { font: 400 var(--ls-xs)/1.3 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-split .ip .ip-main .fig dd { font-weight: 600; font-size: var(--ls-fig); color: var(--lay-ink); }
 body.edition-diy.lay-split .ip .ip-main .fig span { font-size: var(--ls-xs); color: var(--lay-muted); }
 
 /* ---------- Home: the account, the total, the figures ---------- */
-body.edition-diy.lay-split .ip .ip-home > section { padding-block: var(--space-10); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-split .ip .ip-home > section { padding-block: var(--ls-sec); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-split .ip .ip-home > section.sec { padding-inline: 0; }
 body.edition-diy.lay-split .ip .ip-home > [data-part="heading"] { padding-bottom: 0; border-bottom: 0; }
 body.edition-diy.lay-split .ip .ip-home .hm-head { display: block; margin: 0; }
@@ -202,7 +201,7 @@ body.edition-diy.lay-split .ip .ip-main .ov-contact strong { color: var(--lay-in
   body.edition-diy.lay-split .ip .ip-main { padding-top: 0; }
   body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] { display: block; width: 100vw; height: var(--ls-band); margin: 0 calc(50% - 50vw); padding: 0; border: 0; overflow: hidden; }
   body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-  body.edition-diy.lay-split .ip .ip-home > section { padding-block: calc(var(--space-6) + var(--space-1)); }
+  body.edition-diy.lay-split .ip .ip-home > section { padding-block: var(--ls-sec-phone); }
   body.edition-diy.lay-split .ip .ip-home > [data-part="heading"] { padding-top: var(--space-8); }
   body.edition-diy.lay-split .ip .ip-home .hm-head h1, body.edition-diy.lay-split .ip .ip-main .pt-title h1 { font-size: var(--ls-title-phone); }
   body.edition-diy.lay-split .ip .ip-main .pt-title { margin-top: var(--space-6); }
@@ -210,15 +209,13 @@ body.edition-diy.lay-split .ip .ip-main .ov-contact strong { color: var(--lay-in
   body.edition-diy.lay-split .ip .ip-home .ls-port .kpis { gap: var(--space-5) var(--space-4); }
   body.edition-diy.lay-split .ip .ip-home .ls-port .kpis dd { font-size: var(--ls-fig-phone); }
   body.edition-diy.lay-split .ip .ip-main .sec-head h2 { font-size: var(--ls-h2-phone); }
-  body.edition-diy.lay-split .ip .ip-main .sec { padding-block: calc(var(--space-6) + var(--space-1)); }
+  body.edition-diy.lay-split .ip .ip-main .sec { padding-block: var(--ls-sec-phone); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-name { font-size: var(--ls-inv-phone); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-figs { gap: var(--space-2); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-figs dd { font-size: var(--ls-inv-fig-phone); }
   body.edition-diy.lay-split .ip .ip-main .ov-metrics dd { font-size: var(--ls-firm-fig-phone); }
   body.edition-diy.lay-split .ip .ip-main .fig dd { font-size: var(--ls-fig-phone); }
-  body.edition-diy.lay-split .ip .ip-main .fig + .fig { padding-left: 0; border-left: 0; }
-  body.edition-diy.lay-split .ip .ip-main .fig { padding-right: 0; border-bottom: 1px solid var(--lay-line); }
-  body.edition-diy.lay-split .ip .ip-main .fig:last-child { border-bottom: 0; }
+  body.edition-diy.lay-split .ip .ip-main .figs { gap: var(--space-5) var(--space-4); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-figs .hold { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -254,7 +251,7 @@ body.edition-diy.lay-split .pt-auth.ip-si .auth-art { border-radius: 0; box-shad
 
 /* ---------- the flows (invite, coinvestor, activation, join, esign, data room, tax link): head, panels, step list ---------- */
 body.edition-diy.lay-split .pt-auth h1, body.edition-diy.lay-split .pt-auth h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
-body.edition-diy.lay-split .pt-auth .ob-form, body.edition-diy.lay-split .pt-auth .ivf-form { background: var(--lay-surface); border: 1px solid var(--lay-line); border-top: 2px solid var(--lay-accent); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-split .pt-auth .ob-form, body.edition-diy.lay-split .pt-auth .ivf-form, body.edition-diy.lay-split .pt-auth .ivf-msg { background: var(--lay-surface); border: 1px solid var(--lay-line); border-top: 2px solid var(--lay-accent); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-split .pt-auth:not(.ip-si) .auth-card { background: var(--lay-surface); border: 1px solid var(--lay-line); border-top: 2px solid var(--lay-accent); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-split .pt-auth .ob-form .ob-actions { border-top-color: var(--lay-line); }
 body.edition-diy.lay-split .pt-auth .ob-steps .ob-num { font-family: var(--font-display); }
