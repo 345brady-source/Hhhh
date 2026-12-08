@@ -907,14 +907,14 @@
     const btnc = sideNow() === 'firm' ? 'cs-btn cs-btn-small' : 'btn btn-small';
     const head = `<div class="dlg-head"><div><h2>${h(a.name)}</h2><p>${h(sizeText(a.size))}</p></div><div class="dlg-actions"><button class="${btnc}" type="button" data-action="msg-file-dl" data-mid="${h(m.id)}" data-aid="${h(a.id)}">Download</button><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div></div>`;
     if (a.type === 'pdf') {
-      U.dialog(`${head}<div class="dlg-body"><p class="empty">Loading…</p></div>`, 'dlg-doc');
+      U.dialog(`${head}<div class="dlg-body"><p class="empty">Loading…</p></div>`, 'dlg-doc msg-dlg');
       const body = document.querySelector('#dlg .dlg-body');
       if (body) await NS.esign.viewPdf(body, typed, a.name, true);
       return;
     }
     if (a.type === 'png' || a.type === 'jpeg') {
       const url = URL.createObjectURL(typed);
-      U.dialog(`${head}<div class="dlg-body"><img class="msg-img" src="${url}" alt="${h(a.name)}"></div>`, 'dlg-doc');
+      U.dialog(`${head}<div class="dlg-body"><img class="msg-img" src="${url}" alt="${h(a.name)}"></div>`, 'dlg-doc msg-dlg');
       return;
     }
     U.download(a.name, bytes, { mime: MIME[a.type] || 'application/octet-stream' });
