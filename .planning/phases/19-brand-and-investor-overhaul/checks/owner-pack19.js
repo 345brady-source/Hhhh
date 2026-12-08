@@ -11,7 +11,8 @@
 //   3. shots19 --screens home,signin --layouts <key> --photos none                           -> <out>/<key>/nophoto/
 //   4. the approved mockup pictures MOCK/shots/<letter>-desk.png and -phone.png copied to <out>/<key>/mockup/
 // Then shots19 --screens studio-theme,studio-assets --layouts office --photos mock -> <out>/studio/ (the Theme tab with the
-// Layout picker and Brand assets with the Investment photos panel, both sizes).
+// Layout picker and Brand assets with the Investment photos panel, both sizes; the index shows their whole-page shots, since
+// the viewport cuts the picker and the panel off below the fold).
 // <out>/index.html: plain HTML, no script, relative links; a first section "Not approved yet: every screen except Home was
 // drawn from the Home mockup"; one section per layout in L2 order with its label, its mockup letter and its pictures in
 // screen order (each Home followed by its mockup at the same width), each captioned "<screen>, <width>"; then the Studio.
@@ -276,7 +277,7 @@ async function main() {
     sections.push({ key: k, label: LIB.LAYOUTS[k].label, mock: m, pics });
   }
   const studio = [];
-  for (const s of STUDIO) for (const [size, w] of SIZES) studio.push({ file: `studio/${s}-office-${size}.png`, cap: `${LABEL[s]}, ${w}`, full: `studio/${s}-office-${size}-full.png` });
+  for (const s of STUDIO) for (const [size, w] of SIZES) studio.push({ file: `studio/${s}-office-${size}-full.png`, cap: `${LABEL[s]} (whole page), ${w}`, full: `studio/${s}-office-${size}-full.png` });
   studio.forEach((p) => (nonEmpty(path.join(OUT, p.file)) ? pictures++ : missing.push(p.file)));
   writeIndex(sections, studio);
   if (missing.length) {
