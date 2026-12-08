@@ -204,7 +204,7 @@ body.edition-diy .ip-tabbar { display: none; }
   body.edition-diy.pnav-strip .ip-nav a[aria-current="page"] { border-bottom-color: var(--ip-h-marker); }
   /* Bottom tabs (A): a fixed bar of Home, Investments, Distributions, Documents and Menu; focus never hidden under it */
   html:has(body.edition-diy.pnav-tabs.mode-portal) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-  body.edition-diy.pnav-tabs .ip-main { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
+  body.edition-diy.pnav-tabs .ip-main { padding-bottom: calc(var(--space-20) + var(--space-4) + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-foot { padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-tabbar {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky-nav);
