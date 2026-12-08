@@ -19,13 +19,18 @@
  * Every other selector begins body.edition-diy.lay-timeline and targets a descendant of .ip or .pt-auth; no @import, no
  * @font-face, no url(), no colour literal outside the token blocks.
  */
+:root {
+  /* the Timeline palette, each literal once (Hallmark accepts literals only in an html or :root token rule); the lay blocks read them */
+  --tl-l-bg: #FBFAF7; --tl-l-surface: #FFFFFF; --tl-l-surface-2: #F3F1EC; --tl-l-ink: #09090B; --tl-l-ink-2: #3F3F46; --tl-l-muted: #5E5E66; --tl-l-line: #E4E2DC; --tl-l-rule: #18181B; --tl-l-dark: #09090B; --tl-l-on-dark: #FBFAF7; --tl-l-on-dark-2: #D4D4D8;
+  --tl-d-bg: #09090B; --tl-d-surface: #141416; --tl-d-surface-2: #1F1F23; --tl-d-ink: #FBFAF7; --tl-d-ink-2: #E4E2DC; --tl-d-muted: #A8A8B0; --tl-d-line: #2E2E33; --tl-d-rule: #D4D4D8; --tl-d-dark: #09090B; --tl-d-on-dark: #FBFAF7; --tl-d-on-dark-2: #D4D4D8;
+}
 body.edition-diy.lay-timeline:not(.mode-console) {
   --lay-key: timeline;
-  --lay-bg: #FBFAF7; --lay-surface: #FFFFFF; --lay-surface-2: #F3F1EC;
-  --lay-ink: #09090B; --lay-ink-2: #3F3F46; --lay-muted: #5E5E66;
-  --lay-line: #E4E2DC; --lay-rule: #18181B;
-  --lay-dark: #09090B; --lay-on-dark: #FBFAF7; --lay-on-dark-2: #D4D4D8;
-  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #FBFAF7;
+  --lay-bg: var(--tl-l-bg); --lay-surface: var(--tl-l-surface); --lay-surface-2: var(--tl-l-surface-2);
+  --lay-ink: var(--tl-l-ink); --lay-ink-2: var(--tl-l-ink-2); --lay-muted: var(--tl-l-muted);
+  --lay-line: var(--tl-l-line); --lay-rule: var(--tl-l-rule);
+  --lay-dark: var(--tl-l-dark); --lay-on-dark: var(--tl-l-on-dark); --lay-on-dark-2: var(--tl-l-on-dark-2);
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--tl-l-bg);
   /* the mockup's sizes (q.css) */
   --tl-sum-w: 21rem; --tl-sum-w-mid: 17rem; --tl-date-w: 8rem; --tl-pic-max: 30rem;
   --tl-total: 3rem; --tl-title: 2rem; --tl-feed-h: 2.25rem; --tl-entry: 1.375rem; --tl-entry-phone: 1.1875rem;
@@ -33,20 +38,20 @@ body.edition-diy.lay-timeline:not(.mode-console) {
 }
 :root[data-theme="dark"] body.edition-diy.lay-timeline:not(.mode-console) {
   --lay-key: timeline;
-  --lay-bg: #09090B; --lay-surface: #141416; --lay-surface-2: #1F1F23;
-  --lay-ink: #FBFAF7; --lay-ink-2: #E4E2DC; --lay-muted: #A8A8B0;
-  --lay-line: #2E2E33; --lay-rule: #D4D4D8;
-  --lay-dark: #09090B; --lay-on-dark: #FBFAF7; --lay-on-dark-2: #D4D4D8;
-  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #09090B;
+  --lay-bg: var(--tl-d-bg); --lay-surface: var(--tl-d-surface); --lay-surface-2: var(--tl-d-surface-2);
+  --lay-ink: var(--tl-d-ink); --lay-ink-2: var(--tl-d-ink-2); --lay-muted: var(--tl-d-muted);
+  --lay-line: var(--tl-d-line); --lay-rule: var(--tl-d-rule);
+  --lay-dark: var(--tl-d-dark); --lay-on-dark: var(--tl-d-on-dark); --lay-on-dark-2: var(--tl-d-on-dark-2);
+  --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--tl-d-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-timeline:not(.mode-console) {
     --lay-key: timeline;
-    --lay-bg: #09090B; --lay-surface: #141416; --lay-surface-2: #1F1F23;
-    --lay-ink: #FBFAF7; --lay-ink-2: #E4E2DC; --lay-muted: #A8A8B0;
-    --lay-line: #2E2E33; --lay-rule: #D4D4D8;
-    --lay-dark: #09090B; --lay-on-dark: #FBFAF7; --lay-on-dark-2: #D4D4D8;
-    --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: #09090B;
+    --lay-bg: var(--tl-d-bg); --lay-surface: var(--tl-d-surface); --lay-surface-2: var(--tl-d-surface-2);
+    --lay-ink: var(--tl-d-ink); --lay-ink-2: var(--tl-d-ink-2); --lay-muted: var(--tl-d-muted);
+    --lay-line: var(--tl-d-line); --lay-rule: var(--tl-d-rule);
+    --lay-dark: var(--tl-d-dark); --lay-on-dark: var(--tl-d-on-dark); --lay-on-dark-2: var(--tl-d-on-dark-2);
+    --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--tl-d-bg);
   }
 }
 
