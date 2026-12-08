@@ -200,7 +200,7 @@ is the sponsor's hue deepened to OKLCH L 0.25, C up to 0.07, so on-band text kee
   the band), `--band`, `--band-2`, `--band-rule`, `--on-band`, `--on-band-2`, `--band-photo`, `--brand-tint`.
 - **Text over pictures (guard):** text never sits on a raw picture. Where a block puts text over a picture, the area
   under the text carries the band or paper colour at an opacity the guard computes against a pure white and a pure
-  black pixel. Measured for graphite: on-band text needs 0.86, on-band-2 text needs 0.95; the B home-alt mockup uses
+  black pixel. Measured for graphite: on-band text needs 0.86, on-band-2 text needs 0.923 (linear-light; corrected 2026-12-08 by the orchestrator, the earlier 0.95 was a measuring error); the B home-alt mockup uses
   an opaque band under the text and fades only beyond it.
 
 ---

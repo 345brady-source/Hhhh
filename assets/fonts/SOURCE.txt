@@ -84,3 +84,8 @@ ysabeau-sc: @fontsource/ysabeau-sc@5.3.0
   integrity sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==
   files (unmodified copies of the package's woff2 files): ysabeau-sc-cyrillic-ext-500-normal.woff2 ysabeau-sc-cyrillic-500-normal.woff2 ysabeau-sc-greek-500-normal.woff2 ysabeau-sc-vietnamese-500-normal.woff2 ysabeau-sc-latin-ext-500-normal.woff2 ysabeau-sc-latin-500-normal.woff2
   licence: licenses/ysabeau-sc.txt (the package's LICENSE, unmodified)
+
+bona-nova: @fontsource/bona-nova@5.3.1 (fetched 2026-12-08; integrity equal to 19-UI-SPEC §20)
+  integrity sha512-S49NXHbESYg4SCNJUm7OOhcVtG6R3V7Y9MbV1NYX8SdcYM4WjE5C63fWlVJp6vuVBsfpbN4gRTcj1CUtkSzujA==
+  files (unmodified copies of the package's woff2 files): bona-nova-cyrillic-400-italic.woff2 bona-nova-cyrillic-400-normal.woff2 bona-nova-cyrillic-ext-400-italic.woff2 bona-nova-cyrillic-ext-400-normal.woff2 bona-nova-greek-400-italic.woff2 bona-nova-greek-400-normal.woff2 bona-nova-hebrew-400-italic.woff2 bona-nova-hebrew-400-normal.woff2 bona-nova-latin-400-italic.woff2 bona-nova-latin-400-normal.woff2 bona-nova-latin-ext-400-italic.woff2 bona-nova-latin-ext-400-normal.woff2 bona-nova-vietnamese-400-italic.woff2 bona-nova-vietnamese-400-normal.woff2
+  licence: licenses/bona-nova.txt (the package's LICENSE, unmodified)

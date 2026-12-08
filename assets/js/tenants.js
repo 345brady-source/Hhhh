@@ -627,4 +627,27 @@
   ];
 
   NS.DEFAULT_TENANT = 'kestrel-bay';
+
+  // The standard look of the self-serve portal (OQ-1, decided by default under the 15-minute rule; 19-CONTEXT.md): 'b',
+  // The Private Bank. Set it to 'a' and every default (template, type pair, header, phone navigation, gallery) is The
+  // Prospectus's; nothing else changes.
+  NS.DEFAULT_DIRECTION = 'b';
+
+  /*
+   * Self-serve defaults (19-UI-SPEC §11.6, OQ-5), applied once at load in the self-serve edition only; the managed
+   * edition's data is never touched. New firms, and the samples that stored the previous standard pair 'brygada', show
+   * the standard direction's pair; Kestrel Bay and Pellbrook (no property photographs) start from the Statement template.
+   * No theme object is stored: brand.js lookOf resolves every unset theme value from the direction.
+   */
+  function selfServeDefaults() {
+    const dirs = NS.brand && NS.brand.DIRECTIONS;
+    const dir = dirs && dirs[NS.DEFAULT_DIRECTION];
+    if (!dir) return;
+    NS.TENANT_TEMPLATE.font = dir.font;
+    NS.TENANTS.forEach((t) => {
+      if (t.font === 'brygada') t.font = dir.font;
+      if (t.id === 'kestrel-bay' || t.id === 'pellbrook') t.pages = { template: 'statement' };
+    });
+  }
+  if (NS.EDITION && NS.EDITION.diy) selfServeDefaults();
 })(window.CVPortal);
