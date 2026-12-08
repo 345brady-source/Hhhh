@@ -272,6 +272,7 @@
       mock: o.mock,
       display: o.display,
       body: o.body,
+      figures: o.figures || '',
       css: Object.freeze(o.css),
       weight: o.weight,
       tracking: o.tracking,
@@ -318,7 +319,9 @@
     }),
     atrium: layout({
       label: 'Atrium', note: 'Centred and symmetrical, photos in arches', mock: 'n',
-      display: "'Cinzel', Georgia, serif", body: "'Josefin Sans', system-ui, sans-serif", css: ['cinzel', 'josefin-sans'], weight: 500, tracking: '0',
+      display: "'Cinzel', Georgia, serif", body: "'Josefin Sans', system-ui, sans-serif", css: ['cinzel', 'josefin-sans', 'cormorant-garamond'], weight: 500, tracking: '0',
+      // figures: neither Cinzel nor Josefin Sans has tabular figures (19-27); Atrium's figures are set in Cormorant Garamond (19-CONTEXT.md, 2026-12-08 06:09 UTC)
+      figures: "'Cormorant Garamond', Georgia, serif",
       ground: '#F7F4EC', dark: '#134E4A'
     }),
     gallery: layout({
@@ -343,7 +346,7 @@
   /** The layout's own type pair, in the shape of a FONTS entry. */
   const layoutPair = (k) => {
     const l = LAYOUTS[k];
-    return { label: l.label, display: l.display, body: l.body, css: l.css.slice(), weight: l.weight, tracking: l.tracking };
+    return Object.assign({ label: l.label, display: l.display, body: l.body, css: l.css.slice(), weight: l.weight, tracking: l.tracking }, l.figures ? { figures: l.figures } : {});
   };
   /** The layout key a tenant resolves to: theme.layout, else the old direction's layout, else NS.DEFAULT_LAYOUT (L3). */
   function layoutKey(t) {
@@ -974,7 +977,7 @@
       el.id = 'cv-brand-tokens';
       document.body.appendChild(el);
     }
-    const base = `--font-display:${f.display};--font-body:${f.body};--r-sm:${r.sm}px;--r-md:${r.md}px;--r-lg:${r.lg}px;--r-card:${r.card}px;--r-inner:${r.inner}px;--r-pill:${r.pill};--radius-panel:${r.panel}px;--radius-inner:${r.control};--display-weight:${f.weight || 500};--tracking-display:${f.tracking || '-0.02em'};`;
+    const base = `--font-display:${f.display};--font-body:${f.body};--r-sm:${r.sm}px;--r-md:${r.md}px;--r-lg:${r.lg}px;--r-card:${r.card}px;--r-inner:${r.inner}px;--r-pill:${r.pill};--radius-panel:${r.panel}px;--radius-inner:${r.control};--display-weight:${f.weight || 500};--tracking-display:${f.tracking || '-0.02em'};${f.figures ? `--font-figures:${f.figures};` : ''}`;
     el.textContent =
       `:root{${block(tk.light)}${block(tk.paper)}${base}}\n` +
       `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${block(tk.dark)}color-scheme:dark}}\n` +
