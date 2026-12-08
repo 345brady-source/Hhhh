@@ -105,6 +105,70 @@ async function quiet(check, A, fr) {
   await T.quiet(check, A, fr);
 }
 
+// the draft part (a named function: the SAME SCREENS DIALOGS row for studio.js's Discard dialog names it)
+async function draftPart({ check, S }) {
+  const { A, fr } = await studio(S, 'desktop');
+  try {
+    const before = await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav);
+    await tab(fr, 'theme');
+    await T.press(fr, '#view input[data-bind="tenant:nav"][value="brand"]');
+    const d1 = await draftOf(fr);
+    check("Header color Brand color: the draft holds theme.nav 'brand' and nothing else", !!d1 && d1.fields && d1.fields['theme.nav'] === 'brand' && Object.keys(d1.fields).length === 1, d1);
+    check("the tenant's published value is unchanged", (await tenantAt(fr, 'theme.nav')) !== 'brand' && (await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav)) === before, before);
+    check('the bar reads "1 changes not yet published. ..."', (await barText(fr)) === bar(1), await barText(fr));
+    // a second tab, as the sample investor
+    const inv = await A.context.newPage();
+    await inv.goto(`${S.origin}/__frame-host.html`);
+    const fr2 = await (await inv.waitForSelector('#art')).contentFrame();
+    await fr2.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
+    await openAs(fr2, 'investor');
+    // what the server sends this investor: investor-view.js (the module the server uses) on the tab's workspace
+    const IV = require(path.join(X.ROOT, 'assets/js/investor-view.js'));
+    const seenRaw = await fr2.evaluate(() => {
+      const NS = window.CVPortal;
+      return { role: NS.state.role, viewer: NS.state.viewer, nav: NS.brand.lookOf(NS.state.ws.tenant).nav, stored: (NS.state.ws.tenant.theme || {}).nav, ws: JSON.parse(JSON.stringify(NS.state.ws)) };
+    });
+    const part = IV.project(seenRaw.ws, { investorId: seenRaw.viewer });
+    const partNav = await fr2.evaluate((t) => window.CVPortal.brand.lookOf(t).nav, part.tenant || {});
+    const seen = { role: seenRaw.role, nav: seenRaw.nav, stored: seenRaw.stored, partDraft: Object.prototype.hasOwnProperty.call(part.tenant || {}, 'draft'), partNav };
+    check(`the investor's tab reads the published header color (${before})`, seen.role === 'investor' && seen.nav === before && seen.partNav === before && seen.stored !== 'brand', seen);
+    check("the investor's part of the workspace holds no draft", seen.partDraft === false, seen);
+    await publish(fr);
+    const after = await fr.evaluate(() => ({ nav: window.CVPortal.state.ws.tenant.theme && window.CVPortal.state.ws.tenant.theme.nav, look: window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav, draft: window.CVPortal.state.ws.tenant.draft || null }));
+    check("Publish changes: tenant.theme.nav is 'brand', lookOf says brand, the draft is cleared", after.nav === 'brand' && after.look === 'brand' && !after.draft, after);
+    check('the bar reads 0 changes', (await barText(fr)) === bar(0), await barText(fr));
+    await inv.reload();
+    const fr3 = await (await inv.waitForSelector('#art')).contentFrame();
+    await fr3.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
+    await openAs(fr3, 'investor');
+    const seen2 = await fr3.evaluate(() => ({ nav: (window.CVPortal.state.ws.tenant.theme || {}).nav, look: window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav }));
+    check("the investor's tab, opened again, reads 'brand'", seen2.nav === 'brand' && seen2.look === 'brand', seen2);
+    await inv.close();
+    // change again, then Discard
+    await T.press(fr, '#view input[data-bind="tenant:nav"][value="light"]');
+    check('White: 1 change', (await barText(fr)) === bar(1), await barText(fr));
+    await T.press(fr, '#view [data-action="studio-discard"]');
+    await fr.waitForSelector('#dlg[open]');
+    const dlg = await fr.evaluate(() => ({ text: document.getElementById('dlg').innerText.replace(/\s+/g, ' ').trim(), buttons: Array.from(document.querySelectorAll('#dlg button')).map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
+    check('the dialog reads "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing', dlg.text.indexOf('Discard 1 changes? Your published portal stays as it is.') >= 0 && dlg.buttons.indexOf('Discard changes') >= 0 && dlg.buttons.indexOf('Keep editing') >= 0, dlg);
+    await T.press(fr, '#dlg [data-action="close-dialog"]:has-text("Keep editing")');
+    await fr.waitForTimeout(200);
+    const kept = await draftOf(fr);
+    check('Keep editing keeps the change', !(await fr.evaluate(() => document.getElementById('dlg').open)) && kept && kept.fields && kept.fields['theme.nav'] === 'light', kept);
+    await T.press(fr, '#view [data-action="studio-discard"]');
+    await fr.waitForSelector('#dlg[open]');
+    await T.press(fr, '#dlg [data-action="studio-discard-yes"]');
+    await fr.waitForTimeout(250);
+    const gone = await fr.evaluate(() => ({ draft: window.CVPortal.state.ws.tenant.draft || null, nav: window.CVPortal.state.ws.tenant.theme.nav, checked: (document.querySelector('#view input[data-bind="tenant:nav"]:checked') || {}).value }));
+    check("Discard changes clears the draft and the published 'brand' stays (and shows as chosen)", !gone.draft && gone.nav === 'brand' && gone.checked === 'brand', gone);
+    check('the bar reads 0 changes', (await barText(fr)) === bar(0), await barText(fr));
+    await common(check, A, fr, 'draft');
+    await quiet(check, A, fr);
+  } finally {
+    await A.context.close();
+  }
+}
+
 const parts = {
   async layout({ check, S }) {
     for (const size of ['desktop', 'phone']) {
@@ -190,68 +254,7 @@ const parts = {
     }
   },
 
-  async draft({ check, S }) {
-    const { A, fr } = await studio(S, 'desktop');
-    try {
-      const before = await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav);
-      await tab(fr, 'theme');
-      await T.press(fr, '#view input[data-bind="tenant:nav"][value="brand"]');
-      const d1 = await draftOf(fr);
-      check("Header color Brand color: the draft holds theme.nav 'brand' and nothing else", !!d1 && d1.fields && d1.fields['theme.nav'] === 'brand' && Object.keys(d1.fields).length === 1, d1);
-      check("the tenant's published value is unchanged", (await tenantAt(fr, 'theme.nav')) !== 'brand' && (await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav)) === before, before);
-      check('the bar reads "1 changes not yet published. ..."', (await barText(fr)) === bar(1), await barText(fr));
-      // a second tab, as the sample investor
-      const inv = await A.context.newPage();
-      await inv.goto(`${S.origin}/__frame-host.html`);
-      const fr2 = await (await inv.waitForSelector('#art')).contentFrame();
-      await fr2.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
-      await openAs(fr2, 'investor');
-      // what the server sends this investor: investor-view.js (the module the server uses) on the tab's workspace
-      const IV = require(path.join(X.ROOT, 'assets/js/investor-view.js'));
-      const seenRaw = await fr2.evaluate(() => {
-        const NS = window.CVPortal;
-        return { role: NS.state.role, viewer: NS.state.viewer, nav: NS.brand.lookOf(NS.state.ws.tenant).nav, stored: (NS.state.ws.tenant.theme || {}).nav, ws: JSON.parse(JSON.stringify(NS.state.ws)) };
-      });
-      const part = IV.project(seenRaw.ws, { investorId: seenRaw.viewer });
-      const partNav = await fr2.evaluate((t) => window.CVPortal.brand.lookOf(t).nav, part.tenant || {});
-      const seen = { role: seenRaw.role, nav: seenRaw.nav, stored: seenRaw.stored, partDraft: Object.prototype.hasOwnProperty.call(part.tenant || {}, 'draft'), partNav };
-      check(`the investor's tab reads the published header color (${before})`, seen.role === 'investor' && seen.nav === before && seen.partNav === before && seen.stored !== 'brand', seen);
-      check("the investor's part of the workspace holds no draft", seen.partDraft === false, seen);
-      await publish(fr);
-      const after = await fr.evaluate(() => ({ nav: window.CVPortal.state.ws.tenant.theme && window.CVPortal.state.ws.tenant.theme.nav, look: window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav, draft: window.CVPortal.state.ws.tenant.draft || null }));
-      check("Publish changes: tenant.theme.nav is 'brand', lookOf says brand, the draft is cleared", after.nav === 'brand' && after.look === 'brand' && !after.draft, after);
-      check('the bar reads 0 changes', (await barText(fr)) === bar(0), await barText(fr));
-      await inv.reload();
-      const fr3 = await (await inv.waitForSelector('#art')).contentFrame();
-      await fr3.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
-      await openAs(fr3, 'investor');
-      const seen2 = await fr3.evaluate(() => ({ nav: (window.CVPortal.state.ws.tenant.theme || {}).nav, look: window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav }));
-      check("the investor's tab, opened again, reads 'brand'", seen2.nav === 'brand' && seen2.look === 'brand', seen2);
-      await inv.close();
-      // change again, then Discard
-      await T.press(fr, '#view input[data-bind="tenant:nav"][value="light"]');
-      check('White: 1 change', (await barText(fr)) === bar(1), await barText(fr));
-      await T.press(fr, '#view [data-action="studio-discard"]');
-      await fr.waitForSelector('#dlg[open]');
-      const dlg = await fr.evaluate(() => ({ text: document.getElementById('dlg').innerText.replace(/\s+/g, ' ').trim(), buttons: Array.from(document.querySelectorAll('#dlg button')).map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
-      check('the dialog reads "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing', dlg.text.indexOf('Discard 1 changes? Your published portal stays as it is.') >= 0 && dlg.buttons.indexOf('Discard changes') >= 0 && dlg.buttons.indexOf('Keep editing') >= 0, dlg);
-      await T.press(fr, '#dlg [data-action="close-dialog"]:has-text("Keep editing")');
-      await fr.waitForTimeout(200);
-      const kept = await draftOf(fr);
-      check('Keep editing keeps the change', !(await fr.evaluate(() => document.getElementById('dlg').open)) && kept && kept.fields && kept.fields['theme.nav'] === 'light', kept);
-      await T.press(fr, '#view [data-action="studio-discard"]');
-      await fr.waitForSelector('#dlg[open]');
-      await T.press(fr, '#dlg [data-action="studio-discard-yes"]');
-      await fr.waitForTimeout(250);
-      const gone = await fr.evaluate(() => ({ draft: window.CVPortal.state.ws.tenant.draft || null, nav: window.CVPortal.state.ws.tenant.theme.nav, checked: (document.querySelector('#view input[data-bind="tenant:nav"]:checked') || {}).value }));
-      check("Discard changes clears the draft and the published 'brand' stays (and shows as chosen)", !gone.draft && gone.nav === 'brand' && gone.checked === 'brand', gone);
-      check('the bar reads 0 changes', (await barText(fr)) === bar(0), await barText(fr));
-      await common(check, A, fr, 'draft');
-      await quiet(check, A, fr);
-    } finally {
-      await A.context.close();
-    }
-  },
+  draft: draftPart,
 
   async theme({ check, S }) {
     const { A, fr } = await studio(S, 'desktop');
@@ -518,4 +521,4 @@ const parts = {
 };
 
 X.notePhone();
-L.runParts(parts, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });
+L.runParts({ layout: parts.layout, draft: draftPart, theme: parts.theme, footer: parts.footer, showson: parts.showson, guard: parts.guard, pages: parts.pages }, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });

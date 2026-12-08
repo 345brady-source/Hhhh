@@ -821,6 +821,10 @@ const DIALOGS = [
   // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
   { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
   { file: 'signin.js', nth: 2, what: 'The idle question (signed out in 2 minutes; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'idle', words: ['Stay signed in'] } },
+  // 19-11: the Brand Studio's Discard dialog. It has no counterpart on the base tree (the studio is new), so the static walk
+  // cannot compare it; like the served rows it names the check part that opens it and checks its words exactly (STUDIO19
+  // draft: "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing)
+  { file: 'studio.js', nth: 1, what: 'Discard {n} changes? (the Brand Studio draft; a new page, opened by STUDIO19 draft)', served: { check: '.planning/phases/19-brand-and-investor-overhaul/checks/studio19.js', part: 'draft', words: ['Discard changes', 'Keep editing'] } },
   { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
