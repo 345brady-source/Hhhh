@@ -79,10 +79,20 @@ function mockPhotos(key) {
     let m;
     while ((m = re.exec(html))) investments.push({ file: path.join(MOCK, m[1]), alt: m[2] });
   }
+  // 19-51 (owner, 2026-12-08): l and m draw each investment's photo in their rows, but their mockups show none; their
+  // investment photos are mockup h's row images (with h's alt text)
+  if (!investments.length && ROWS_FROM[L.mock]) {
+    const h = fs.readFileSync(path.join(MOCK, `${ROWS_FROM[L.mock]}.html`), 'utf8');
+    const re = /<img src="(img\/[^"]+)" alt="([^"]*)"/g;
+    let m;
+    while ((m = re.exec(h))) investments.push({ file: path.join(MOCK, m[1]), alt: m[2] });
+  }
   return { cover, investments };
 }
+const ROWS_FROM = { l: 'h', m: 'h' };
 // The photo slots each mockup has (19-29 LAYOUTS19 'photos'): h investment rows; i, j, n investment-1..3 and the cover; k and q
-// the cover and the investment photos inside update entries; l, m, p the cover only; o investment-1..3.
+// the cover and the investment photos inside update entries; l, m the cover and (19-51, owner 2026-12-08) each investment's
+// photo in its row; p the cover only; o investment-1..3.
 const SLOTS_BY_MOCK = {
   h: { cover: false, investment: 'rows' },
   i: { cover: true, investment: 'chapters' },
@@ -90,8 +100,8 @@ const SLOTS_BY_MOCK = {
   n: { cover: true, investment: 'chapters' },
   k: { cover: true, investment: 'updates' },
   q: { cover: true, investment: 'updates' },
-  l: { cover: true, investment: '' },
-  m: { cover: true, investment: '' },
+  l: { cover: true, investment: 'rows' },
+  m: { cover: true, investment: 'rows' },
   p: { cover: true, investment: '' },
   o: { cover: false, investment: 'chapters' }
 };
