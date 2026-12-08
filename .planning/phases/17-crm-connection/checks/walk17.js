@@ -53,6 +53,11 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isM
 const LEAD = { first: 'Lena', last: 'Lead' };
 const PL = L.planted('HR-1717', `${LEAD.first} ${LEAD.last}`); // the investor's never-sent fields and their values
 const EMAIL = PL.investor.email; // lena.lead@investor.example
+// The never-sent fields put on the investor's record. Full taxpayer numbers are left out: the server refuses to store them
+// in a workspace at all (SE-11, 400 'A full taxpayer number cannot be saved in the workspace.'), so they cannot be sent.
+const TIN_KEY = /^(tin|ftin|ssn|ein|itin|usTin|w8UsTin|ownerTin|e8UsTin|e8Owner\d{1,2}Tin)$/;
+const PLANT = Object.fromEntries(Object.entries(PL.investor).filter(([k]) => !['id', 'contact', 'title', 'type', 'email'].includes(k) && !TIN_KEY.test(k)));
+const SECRETS = PL.secrets.filter((x) => JSON.stringify(PLANT).indexOf(JSON.stringify(x).slice(1, -1)) >= 0);
 const CO = { first: 'Cora', last: 'Coinvest', email: 'cora.coinvest@coinvestor.example' };
 const OFFER = { id: 'hr-open', name: 'Harbor Ridge Open Fund', shortName: 'Open Fund' };
 const CENTS = 25000000; // the subscription: $250,000.00
@@ -324,13 +329,14 @@ async function walk(check, S, f, { tag, ctx, touch, upTo }) {
       Object.assign(inv, extra);
       NS.app.save(true);
     },
-    { id: f.invId, extra: Object.fromEntries(Object.entries(PL.investor).filter(([k]) => !['id', 'contact', 'title', 'type', 'email'].includes(k))) }
+    { id: f.invId, extra: PLANT }
   );
-  await poll(() => {
+  const planted = await poll(() => {
     const got = srv.opened(up.workspace);
     const inv = got && got.ws.investors.find((x) => x.id === f.invId);
-    return !!(inv && inv.tin === PL.investor.tin);
+    return !!inv && SECRETS.every((x) => JSON.stringify(inv).indexOf(JSON.stringify(x).slice(1, -1)) >= 0);
   }, 10000);
+  check(`${tag}: the investor's never-sent fields (${SECRETS.length} never-issued values; full taxpayer numbers aside, which the server refuses to store) are saved on the server`, planted);
 
   /* 3. The investor opens the invitation and starts onboarding. */
   const text = mailTo(f, EMAIL).filter((t) => /#invite-/.test(t)).pop();
@@ -570,7 +576,7 @@ const parts = {
       check("the stand-in holds a contact for the planted investor's email and the co-investor's, and at least one deal", sentSome, { investor: contactsFor(f.hub, EMAIL).length, co: contactsFor(f.hub, CO.email).length, deals: f.hub.deals.size });
       const bodies = f.hub.requests.map((r) => (typeof r.body === 'string' ? r.body : JSON.stringify(r.body)));
       const leaked = PL.secrets.filter((s) => bodies.some((b) => b.indexOf(s) >= 0)).length;
-      check(`no stand-in request body (${bodies.length}) holds a planted secret of the investor (${PL.secrets.length} values)`, sentSome && bodies.length > 0 && leaked === 0, `${leaked} of the planted values found`);
+      check(`no stand-in request body (${bodies.length}) holds a planted secret of the investor (${PL.secrets.length} values, ${SECRETS.length} of them stored on the investor's record)`, sentSome && bodies.length > 0 && leaked === 0, `${leaked} of the planted values found`);
       // Every console menu page (the Owner).
       await fresh(page, f, 'console');
       const routes = await page.evaluate(() => [...new Set([...document.querySelectorAll('.cs-nav nav a[href^="#"]')].map((a) => a.getAttribute('href')))]);
