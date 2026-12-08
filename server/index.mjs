@@ -1170,7 +1170,8 @@ export function createServer(opts = {}) {
     if (/^\/v1\/filings\/staff(\/|$)/.test(path)) return filings.staff(req, res, url);
 
     if (req.method === 'GET' && path === '/v1/workspace/brand') return workspaces.brand(req, res, url); // the firm on the sign-in page (plan 15-15)
-    if (/^\/v1\/workspace(\/|$)/.test(path) && path !== '/v1/workspace/brand' && !CLOSING_PATHS.includes(path) && signin.investor(req)) {
+    if (req.method === 'GET' && path === '/v1/workspace/brand/picture') return workspaces.brandPicture(req, res, url); // the sign-in picture, public (plan 19-04, Q8)
+    if (/^\/v1\/workspace(\/|$)/.test(path) && !path.startsWith('/v1/workspace/brand') && !CLOSING_PATHS.includes(path) && signin.investor(req)) {
       const g = guards.guardInvestor(req, path);
       const shut = g.investor ? closing.check(g.investor, req.method, path) : null; // a closed portal (plan 15-20)
       if (shut) return send(res, shut.status, { error: shut.error, code: shut.code, deleteOn: shut.deleteOn });
