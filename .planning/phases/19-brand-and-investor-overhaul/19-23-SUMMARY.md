@@ -67,6 +67,18 @@ not ok 2 - 2 phase 19 files carry no vendor or product name
 
 ## Verify (last lines)
 
+Final runs on the w11 tree (wip/19-23 at 14ef553 = this plan merged with origin/wip/19-integ-w11 fa44ff3, which holds 19-20 final):
+```
+GUIDE19: PASS (parts run: 4)
+NOTE sizes: sponsor 47995 bytes, investor 15358, rules 3400
+help-data.js: current (guide d1206e903dc7)     (make-help-data.mjs --verify)
+server tests: # pass 716 / # fail 0
+MANAGED SAME 19: PASS (parts run: 4)
+STUDIO19: PASS (parts run: 1)            (--only pages)
+```
+
+Earlier runs, w10 tree, before the merge:
+
 Run on the w10-based tree (origin/wip/19-integ-w10 + this plan's commits). 19-20 was not yet signalled final, so it is NOT merged in these runs; they are to be repeated after `git merge origin/wip/19-20`.
 ```
 GUIDE19: PASS (parts run: 4)            (P19_BASE_COMMIT = start commit 90b8f98; facts part also PASS with bd6a7ed0)
@@ -84,4 +96,5 @@ STUDIO19: PASS (parts run: 1)            (--only pages: Support and disclosures 
 - 00ff72c test(19-23): word.test.mjs test 2 (RED on studio.js:640)
 - 66f66ac fix(19-23): remove the unreachable Powered-by toggle line from studio.js (deviation)
 - b2d47e0 feat(19-23): sponsor guide trimmed to 47,995 bytes; preview help regenerated
+- 14ef553 merge wip/19-integ-w11 (19-20 final)
 - this SUMMARY
