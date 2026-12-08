@@ -3,7 +3,8 @@
 // Plan 19-11 (BR-21, BR-04, BR-14, BR-28, BR-24, BR-25, O34): the self-serve Brand Studio, Portal and brand on diy.html, as
 // the Owner of Ashwell Ridge (Kestrel Bay when tenants.js has no Ashwell Ridge), in lib18.framedAt (the sandboxed frame that
 // refuses every connection). Words are read against 19-UI-SPEC §14 through lib19.copy, never against the base tree.
-// Every part runs lib19.floors and lib18.noVendor on what it opens, and ends with no script error, nothing refused by the
+// Every part runs lib19.floors (checkboxes as §15's 24px boxes in 44px rows; the demo's own sponsor and signed-in-as pickers,
+// #demo, hidden while it measures) and lib18.noVendor on what it opens, and ends with no script error, nothing refused by the
 // policy and zero requests leaving the origin.
 // Parts:
 //   layout   1280 and the iPhone profile: h1 Portal and brand; the §14 title line in the display italic; today's sentence;
@@ -14,7 +15,7 @@
 //            document 390px wide; LOOK18_DOM=<folder> saves diy-brand-studio-<390|1280>.html; as Staff the route is refused
 //   draft    Theme › Header color Brand color: the draft holds theme.nav 'brand', the bar reads "1 changes not yet
 //            published. ..."; a second tab as the sample investor reads the published value (lookOf(its tenant).nav, and the
-//            investor's part of the workspace (investorPart.project) holds no draft); Publish changes: tenant.theme.nav
+//            investor's part of the workspace (investor-view.js project, as the server sends it) holds no draft); Publish changes: tenant.theme.nav
 //            'brand' in both tabs, lookOf(...).nav 'brand', the draft cleared; White again, Discard changes: the dialog's §14
 //            words, Keep editing keeps the change, Discard changes clears it and the published value stays
 //   theme    every option of every Theme control: the draft holds it at the storage path of 19-11's interfaces, and after
@@ -92,7 +93,10 @@ async function publish(fr) {
 }
 const has = (fr, sel) => fr.locator(sel).count().then((n) => n > 0);
 async function common(check, A, fr, label) {
-  const fails = await lib19.floors(fr);
+  // the demo's own controls (#demo: the sample sponsor and signed-in-as pickers) are not part of the page measured
+  await fr.evaluate(() => document.getElementById('demo') && (document.getElementById('demo').style.display = 'none'));
+  const fails = await lib19.floors(fr, { allow24: ['input[type="checkbox"]'] });
+  await fr.evaluate(() => document.getElementById('demo') && (document.getElementById('demo').style.display = ''));
   check(`${label}: 19-UI-SPEC §15 floors`, fails.length === 0, fails);
   const v = X.noVendor(await fr.evaluate(() => document.body.innerText));
   check(`${label}: no vendor, model or library name on screen`, v.ok, v.hits.slice(0, 5));
@@ -129,7 +133,7 @@ const parts = {
             bar: t(q('#view .st-draft-text')),
             publish: t(q('#view [data-action="studio-publish"]')),
             discard: t(q('#view [data-action="studio-discard"]')),
-            previewLabel: sel && sel.labels && sel.labels[0] ? t(sel.labels[0]) : '',
+            previewLabel: sel && sel.labels && sel.labels[0] ? t(sel.labels[0].querySelector('span')) : '',
             previewOptions: sel ? Array.from(sel.options).map((o) => t(o)) : [],
             investors: window.CVPortal.state.ws.investors.map((i) => i.title || ''),
             tabs,
@@ -186,7 +190,7 @@ const parts = {
     try {
       const before = await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav);
       await tab(fr, 'theme');
-      await T.press(fr, '#view input[data-bind="tenant:nav"][value="brand"] + span');
+      await T.press(fr, '#view input[data-bind="tenant:nav"][value="brand"]');
       const d1 = await draftOf(fr);
       check("Header color Brand color: the draft holds theme.nav 'brand' and nothing else", !!d1 && d1.fields && d1.fields['theme.nav'] === 'brand' && Object.keys(d1.fields).length === 1, d1);
       check("the tenant's published value is unchanged", (await tenantAt(fr, 'theme.nav')) !== 'brand' && (await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav)) === before, before);
@@ -197,13 +201,15 @@ const parts = {
       const fr2 = await (await inv.waitForSelector('#art')).contentFrame();
       await fr2.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
       await openAs(fr2, 'investor');
-      const seen = await fr2.evaluate(() => {
+      // what the server sends this investor: investor-view.js (the module the server uses) on the tab's workspace
+      const IV = require(path.join(X.ROOT, 'assets/js/investor-view.js'));
+      const seenRaw = await fr2.evaluate(() => {
         const NS = window.CVPortal;
-        const ws = NS.state.ws;
-        const id = NS.state.viewer;
-        const part = NS.investorPart.project(ws, { investorId: id });
-        return { role: NS.state.role, nav: NS.brand.lookOf(ws.tenant).nav, stored: (ws.tenant.theme || {}).nav, partDraft: Object.prototype.hasOwnProperty.call(part.tenant || {}, 'draft'), partNav: NS.brand.lookOf(part.tenant).nav };
+        return { role: NS.state.role, viewer: NS.state.viewer, nav: NS.brand.lookOf(NS.state.ws.tenant).nav, stored: (NS.state.ws.tenant.theme || {}).nav, ws: JSON.parse(JSON.stringify(NS.state.ws)) };
       });
+      const part = IV.project(seenRaw.ws, { investorId: seenRaw.viewer });
+      const partNav = await fr2.evaluate((t) => window.CVPortal.brand.lookOf(t).nav, part.tenant || {});
+      const seen = { role: seenRaw.role, nav: seenRaw.nav, stored: seenRaw.stored, partDraft: Object.prototype.hasOwnProperty.call(part.tenant || {}, 'draft'), partNav };
       check(`the investor's tab reads the published header color (${before})`, seen.role === 'investor' && seen.nav === before && seen.partNav === before && seen.stored !== 'brand', seen);
       check("the investor's part of the workspace holds no draft", seen.partDraft === false, seen);
       await publish(fr);
@@ -218,7 +224,7 @@ const parts = {
       check("the investor's tab, opened again, reads 'brand'", seen2.nav === 'brand' && seen2.look === 'brand', seen2);
       await inv.close();
       // change again, then Discard
-      await T.press(fr, '#view input[data-bind="tenant:nav"][value="light"] + span');
+      await T.press(fr, '#view input[data-bind="tenant:nav"][value="light"]');
       check('White: 1 change', (await barText(fr)) === bar(1), await barText(fr));
       await T.press(fr, '#view [data-action="studio-discard"]');
       await fr.waitForSelector('#dlg[open]');
@@ -249,17 +255,17 @@ const parts = {
       // control -> [selector of each option, stored path, stored value]
       const sel = (path, v) => `#view [data-path="${path}"][data-value="${v}"]`;
       const CONTROLS = [
-        ['Header', 'theme.header', [['Side rail', 'rail'], ['Band with tabs', 'band'], ['Top bar', 'top'], ['Centered logo', 'centered']], (v) => `#view input[data-path="theme.header"][value="${v}"] + span`],
-        ['Header color', 'theme.nav', [['White', 'light'], ['Brand color', 'brand'], ['Graphite', 'graphite']], (v) => `#view input[data-bind="tenant:nav"][value="${v}"] + span`],
+        ['Header', 'theme.header', [['Side rail', 'rail'], ['Band with tabs', 'band'], ['Top bar', 'top'], ['Centered logo', 'centered']], (v) => `#view input[data-path="theme.header"][value="${v}"]`],
+        ['Header color', 'theme.nav', [['White', 'light'], ['Brand color', 'brand'], ['Graphite', 'graphite']], (v) => `#view input[data-bind="tenant:nav"][value="${v}"]`],
         ['Navigation on phones', 'theme.phoneNav', [['Bottom tabs', 'tabs'], ['Tab strip', 'strip'], ['Menu button', 'menu']], (v) => sel('theme.phoneNav', v)],
-        ['Corners', 'radius', [['Square', 'sharp'], ['Rounded', 'soft'], ['Round', 'round']], (v) => `#view input[data-bind="tenant:radius"][value="${v}"] + span`],
+        ['Corners', 'radius', [['Square', 'sharp'], ['Rounded', 'soft'], ['Round', 'round']], (v) => `#view input[data-bind="tenant:radius"][value="${v}"]`],
         ['Density', 'theme.density', [['Compact', 'compact'], ['Standard', 'standard'], ['Generous', 'generous']], (v) => sel('theme.density', v)],
         ['Buttons', 'theme.buttons', [['Filled', 'filled'], ['Outlined', 'outlined']], (v) => sel('theme.buttons', v)],
         ['Footer layout', 'theme.footer.layout', [['Columns', 'columns'], ['Single line', 'single']], (v) => sel('theme.footer.layout', v)],
-        ['Appearance', 'appearance', [['Follow device', 'system'], ['Light', 'light'], ['Dark', 'dark']], (v) => `#view input[data-bind="tenant:appearance"][value="${v}"] + span`]
+        ['Appearance', 'appearance', [['Follow device', 'system'], ['Light', 'light'], ['Dark', 'dark']], (v) => `#view input[data-bind="tenant:appearance"][value="${v}"]`]
       ];
       const fonts = await fr.evaluate(() => Object.keys(window.CVPortal.brand.FONTS));
-      CONTROLS.push(['Typeface', 'font', fonts.map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"] + span`]);
+      CONTROLS.push(['Typeface', 'font', fonts.map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"]`]);
       for (const [name, p, opts, at] of CONTROLS) {
         const bad = [];
         for (const [label, v] of opts) {
@@ -296,19 +302,33 @@ const parts = {
       const centerSrc = fs.readFileSync(path.join(X.ROOT, 'assets/js/studio.js'), 'utf8');
       check("studio.js never stores 'center' nor writes theme.navItems", !/['"]center['"]/.test(centerSrc) && !/navItems/.test(centerSrc));
       // the type list: eight pairs in their own faces, each with its label and note
-      await fr.evaluate(() => document.fonts.ready);
-      await fr.waitForTimeout(600);
-      const types = await fr.evaluate(() => {
+      const unq = "(s) => s.replace(/[\"']/g, '').trim()";
+      // each face is fetched when its "Aa" is drawn: wait (up to 8 seconds) until every one has loaded
+      await fr
+        .waitForFunction(
+          (unqSrc) => {
+            const unq = eval(unqSrc);
+            const F = window.CVPortal.brand.FONTS;
+            return Object.keys(F).every((k) => {
+              const fam = unq(F[k].display.split(',')[0]);
+              return Array.from(document.fonts).some((ff) => unq(ff.family) === fam && ff.status === 'loaded');
+            });
+          },
+          unq,
+          { timeout: 8000 }
+        )
+        .catch(() => {});
+      const types = await fr.evaluate((unqSrc) => {
+        const unq = eval(unqSrc);
         const F = window.CVPortal.brand.FONTS;
         return Array.from(document.querySelectorAll('#view input[data-bind="tenant:font"]')).map((i) => {
           const box = i.closest('.st-font') || i.parentElement;
           const aa = box.querySelector('.cs-font-aa');
-          const fam = aa ? getComputedStyle(aa).fontFamily : '';
-          const first = fam.split(',')[0].trim();
+          const first = aa ? unq(getComputedStyle(aa).fontFamily.split(',')[0]) : '';
           const f = F[i.value];
-          return { k: i.value, aa: aa ? aa.textContent : '', fam: first, want: f.display.split(',')[0].trim(), loaded: first ? document.fonts.check(`32px ${first}`) && Array.from(document.fonts).some((ff) => ff.family.replace(/['"]/g, '') === first.replace(/['"]/g, '') && ff.status === 'loaded') : false, text: box.textContent.replace(/\s+/g, ' ').trim(), label: f.label, note: f.note };
+          return { k: i.value, aa: aa ? aa.textContent : '', fam: first, want: unq(f.display.split(',')[0]), loaded: !!first && Array.from(document.fonts).some((ff) => unq(ff.family) === first && ff.status === 'loaded'), text: box.textContent.replace(/\s+/g, ' ').trim(), label: f.label, note: f.note };
         });
-      });
+      }, unq);
       check(`the type list shows eight pairs (${types.length})`, types.length === 8 && types.some((x) => x.k === 'bonanova'), types.map((x) => x.k));
       const wrong = types.filter((x) => x.aa !== 'Aa' || x.fam !== x.want || !x.loaded || x.text.indexOf(x.label) < 0 || x.text.indexOf(x.note) < 0);
       check("each pair shows 'Aa' in its own face (loaded) with its label and note", wrong.length === 0, wrong);
@@ -456,8 +476,10 @@ const parts = {
           const lab = (path) => {
             const el = document.querySelector(`#view [data-bind="tenant:${path}"]`);
             if (!el) return null;
-            const l = el.closest('label, fieldset');
-            return l ? t(l.tagName === 'FIELDSET' ? l.querySelector('legend') : l.querySelector('span')) : '';
+            const f = el.type === 'radio' ? el.closest('fieldset') : null;
+            if (f) return t(f.querySelector('legend'));
+            const l = el.closest('label');
+            return l ? t(l.querySelector('span')) : '';
           };
           return {
             list,
