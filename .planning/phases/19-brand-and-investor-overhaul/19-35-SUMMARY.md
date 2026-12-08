@@ -170,3 +170,37 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 - 4ab665d6 docs(19-35): SUMMARY
 - 8b704e2c refactor(19-35): the :root palette (ruling (a))
 - (this commit) fix(19-35): sloplint FAIL 34, REFLEX 24b, WARN F3
+
+## Round 3 (orchestrator, 12:55 UTC): density and the header ring, on origin/wip/19-integ-w10 289d985e
+
+### Failures (first)
+1. **SAME SCREENS (P19_LAYOUT=quarterly, investor parts): FAIL (parts run: 2) - investor-desktop, investor-phone** (3 lines),
+   condition (2): `base "$338,731.29" plan "1 of 3"`. On w10 the base tree's Home is drawn by the default layout, Office,
+   which shows each investment's value three times: its allocation bar's label (P.allocationBar, role img), Office's own
+   allocation legend (.ipo-kv), and the row. Quarterly shows each value once (its contents entry). The start tree fails the
+   same way (`ss-start.txt`: first missing figure the total, `$701,312`). Decision needed: Quarterly adds an allocation bar
+   and a legend (not in mockup k), or SAME SCREENS P19-LAYOUT compares against the base under the same layout or counts
+   presence, not multiplicity. Not added on my own; not loosened.
+2. Partly fixed on the way: the total is now drawn as its own lead figure (m.total.value, `.qy-total`) with P.total's
+   sentence as the caption, as Office draws it. This answers the first missing figure; the mockup's lead figure is the
+   same element.
+
+### Verify lines
+- RED on w10 (untouched): `FAIL theme quarterly overview density compact: list rows 16px (want 8)`, `... standard: list rows
+  16px (want 12)`; LAYOUTS19 `--only screens --screens home`: `keyboard: Ask me anything's ring is not the 2px solid ring in
+  the header's focus colour ... "color":"rgb(0, 108, 149)","focus":"rgb(0, 126, 174)"`. (LAYOUTS19 has no 'keyboard' part on
+  w10: `FAIL unknown only name: keyboard`; the keyboard lines run in 'screens' on investor-frame screens at 1280.)
+- FRAME19: `FRAME19: FAIL (parts run: 7) - phone-tabs, phone-strip, phone-menu, footer, nav` (start tree: `... nav, theme`).
+  12 FAIL lines now, 14 on the start tree; `comm`: none only now; only start: the two quarterly density lines. The 12 are
+  19-31 Failure 1's Cinematic and Office lines.
+- LAYOUTS19 `--only own,photos,facts,honours,contrast`: PASS (5) before the total change; after it `honours` re-run PASS (1)
+  (density 8 vs 16; the first .ip-num is the figures' row again).
+- LAYOUTS19 `--only screens --screens home`: `LAYOUTS19: PASS (parts run: 1)` (keyboard order, ring, Help).
+- LAYOUT QUARTERLY `--only home,nophoto`: PASS (2); after the total change `--only home`: PASS (1).
+- Ring (scratch probe ring.js): light `rgb(0, 108, 149)` = --ip-h-focus, 2px solid offset 2px, 5.43:1 on the header ground;
+  dark and Follow device (dark) `rgb(91, 175, 220)`, 4.72:1 on the navy.
+
+### What changed
+- Recent documents rows: padding var(--ip-row-pad) (compact 8, standard 12, generous 16) in place of a fixed 16px.
+- --ip-h-focus set in the token blocks: (a) var(--lay-accent), (b) var(--lay-accent-on-dark); the header's ring reads it.
+- The lead total as its own figure, the sentence as its caption (the mockup's arrangement, as Office draws it).

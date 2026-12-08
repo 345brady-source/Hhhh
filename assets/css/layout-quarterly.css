@@ -139,11 +139,11 @@ body.edition-diy.lay-quarterly .ip .ip-home .hm-head h1 { font: var(--display-we
 body.edition-diy.lay-quarterly .ip .ip-home .hm-head > div > p { order: -1; margin: 0; font-size: var(--type-s); color: var(--lay-accent); }
 body.edition-diy.lay-quarterly .ip .ip-home .hm-asof { margin: var(--space-3) 0 0; font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total { padding-top: var(--space-4); border-top: 1px solid var(--lay-rule); }
-/* the total as the lead figure, its sentence as the caption under it: "Total value, 1.40x the amount contributed." (the
- * sentence's own words and order; the figure is placed first in the grid) */
-body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: baseline; margin: 0; font: 400 var(--type-s)/1.6 var(--font-body); font-style: normal; color: var(--lay-ink-2); }
-body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong:first-of-type { grid-row: 1; grid-column: 1 / -1; margin-bottom: var(--space-2); font: var(--display-weight) 4.75rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
-body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong + strong { margin-inline: 0.3em; color: var(--lay-accent); font-weight: 700; }
+/* the total as the lead figure; P.total's sentence as its caption */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .qy-total { margin: 0 0 var(--space-2); font: var(--display-weight) 4.75rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot { margin: 0; font: 400 var(--type-s)/1.6 var(--font-body); font-style: normal; color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong { font-weight: 700; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong + strong { color: var(--lay-accent); }
 body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-bars { margin-top: var(--space-6); }
 /* the cover: the sponsor's photograph at 4:5, square */
 body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner { height: auto; margin: 0; background: none; overflow: clip; border-radius: 0; }
@@ -234,7 +234,7 @@ body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list-meta { f
   body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner { order: -1; }
   body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner img { aspect-ratio: 4 / 3; }
   body.edition-diy.lay-quarterly .ip .ip-home .hm-head h1 { font-size: 2.75rem; }
-  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong:first-of-type { font-size: 3.5rem; }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .qy-total { font-size: 3.5rem; }
   body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
   body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis > div { margin-bottom: 0; }
   body.edition-diy.lay-quarterly .ip .ip-home .ip-inv { grid-template-columns: 44px repeat(2, minmax(0, 1fr)); column-gap: var(--space-3); }

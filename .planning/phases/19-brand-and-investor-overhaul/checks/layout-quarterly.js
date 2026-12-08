@@ -109,7 +109,8 @@ const measure = (fr) =>
     const coverImg = cover ? cover.querySelector('img') : null;
     const lead = home ? home.querySelector('.qy-lead') : null;
     const h1 = home ? home.querySelector('h1') : null;
-    const totalEl = home ? home.querySelector('[data-part="total"] strong') : null;
+    // the total: the lead figure (.qy-total), its sentence (P.total) the caption under it
+    const totalEl = home ? home.querySelector('.qy-lead-total .qy-total') : null;
     const figs = home ? home.querySelector('[data-part="figures"] .kpis') : null;
     const figCells = figs ? Array.from(figs.children).filter(shown) : [];
     const figDd = figs ? figs.querySelector('dd') : null;
