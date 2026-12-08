@@ -210,7 +210,7 @@
    * 05:08 UTC). Every theme value a tenant has not stored (or stored as something not on the list) takes a fixed fallback,
    * the old standard's values; a stored theme.direction opens its layout through LEGACY_LAYOUT (layoutOf below).
    */
-  const LOOK_FALLBACK = Object.freeze({ template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', gallery: 'slideshow' });
+  const LOOK_FALLBACK = Object.freeze({ template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' });
   // 19-UI-SPEC §13.1 (Theme controls) and §11.6 (templates): the values each theme setting may hold.
   const THEME = {
     template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
@@ -227,8 +227,9 @@
    * The look a tenant resolves to: { direction, layout, template, font, header, nav, phoneNav, density, buttons, footer,
    * gallery }. Stored values: tenant.theme.<key>; the template also from tenant.pages.template, the pair from tenant.font.
    * The header colour (nav): tenant.theme.nav, else the console's existing Header color when it is not the stored default
-   * 'light' (tenant.nav 'brand'), else the fallback. layout and phoneNav are layoutOf(t)'s. direction is the stored legacy
-   * value ('a' or 'b') or ''.
+   * 'light' (tenant.nav 'brand'), else the fallback. layout is layoutOf(t)'s. phoneNav: the stored value, else the old
+   * standard's 'strip' (plan 19-31 deviation: layoutOf's 'menu' would change every layout's phone navigation). direction is
+   * the stored legacy value ('a' or 'b') or ''.
    */
   function lookOf(t) {
     t = t || {};
@@ -246,7 +247,7 @@
       font: has(FONTS, t.font) ? t.font : LOOK_FALLBACK.font,
       header: pick('header'),
       nav: on('nav', th.nav) ? th.nav : t.nav === 'brand' || t.nav === 'graphite' ? t.nav : LOOK_FALLBACK.nav,
-      phoneNav: lay.phoneNav,
+      phoneNav: pick('phoneNav'),
       density: on('density', th.density) ? th.density : 'standard',
       buttons: on('buttons', th.buttons) ? th.buttons : 'filled',
       footer: { layout: on('footer', ft.layout) ? ft.layout : 'columns', links: Array.isArray(ft.links) ? ft.links.slice() : [] },
