@@ -674,7 +674,7 @@ const TEMPLATES = {
   layoutOwnType: "The layout's own type",
   layoutPairNote: '{display} over {body}',
   investmentPhotos: 'Investment photos',
-  investmentPhotosHint: "One photo for each investment, shown with it on your investors' home page.",
+  investmentPhotosHint: "Up to 12 photos for each investment. The first one shows with the investment on your investors' home page, in their lists of investments and offerings, and at the top of its invitation page; all of them show as a gallery on the investment's own page and its subscribe page.",
   uploadPhoto: 'Upload photo',
   replacePhoto: 'Replace photo',
   photoFor: 'Photo for {name}',
