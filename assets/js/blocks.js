@@ -3,11 +3,11 @@
  * The lines below are 19-05-PLAN.md's interfaces block, word for word; the plan named builds the body under them.
  *
  * Module contract:
- * blocks.js (19-13): NS.blocks = { render(block, ctx) -> HTML, compose(pageKey, areas, ctx) -> HTML, doc(pageKey, ctx) -> PageDoc, ctx(t) -> { t, ws, page, direction, preview, editor }, guard(block, ctx) -> { ok, ratio, need }, offeringGallery(offering, ctx) -> HTML }; NS.views['custom-page']
+ * blocks.js (19-13): NS.blocks = { render(block, ctx) -> HTML, compose(pageKey, areas, ctx) -> HTML, doc(pageKey, ctx) -> PageDoc, ctx(t) -> { t, ws, page, layout, preview, editor }, guard(block, ctx) -> { ok, ratio, need }, offeringGallery(offering, ctx) -> HTML }; NS.views['custom-page']
  *
  * Markup contract:
- * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes look-a|look-b, hdr-rail|hdr-band|hdr-top|hdr-centered,
- * pnav-tabs|pnav-strip|pnav-menu, dens-compact|dens-standard|dens-generous, btn-filled|btn-outlined, foot-columns|foot-single.
+ * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes lay lay-<key> (plan 19-31: the layout; looks
+ * A and B and their header classes are retired), pnav-tabs|pnav-strip|pnav-menu, dens-compact|dens-standard|dens-generous, btn-filled|btn-outlined, foot-columns|foot-single.
  * Each fixed area: `<section class="ip-area" data-area="<area>">` holding today's render function's output for that area unchanged.
  * Each sponsor block: `<section class="ip-block" data-block="<type>" data-id="<id>">`. Pictures: `<img data-pic="<id>" ...>` (pictures.js).
  */
@@ -24,7 +24,7 @@
  *                             a fixed area missing from the document is drawn after the others (investor content is never lost).
  *   doc(pageKey, ctx)         the document compose draws: the draft in preview and editor, else the published one, else
  *                             pageSchema.defaultsFor(lookOf(t).template, pageKey, { hero: !!tenant.home.hero }).
- *   ctx(t)                    { t, ws, page, direction, preview, editor }: preview from ?preview19=1, editor from it with editor=1.
+ *   ctx(t)                    { t, ws, page, layout, preview, editor }: layout NS.brand.layoutOf(t).layout (plan 19-31); preview from ?preview19=1, editor from it with editor=1.
  *   guard(block, ctx)         the contrast guard: { ok, ratio, need: 4.5, role, text, ground, scrim? } for the block's ground in
  *                             the current appearance (ctx.tokens: a token set to judge instead); over a picture, the band layer's
  *                             opacity from NS.brand.scrim and the text's worst ratio over a white and a black pixel.
@@ -74,8 +74,8 @@
     const preview = !!q && q.get('preview19') === '1';
     const editor = preview && q.get('editor') === '1';
     const ws = (NS.state && NS.state.ws) || null;
-    const look = NS.brand && NS.brand.lookOf ? NS.brand.lookOf(t) : { direction: 'b' };
-    return { t, ws, page: '', direction: look.direction, preview, editor };
+    const layout = NS.brand && NS.brand.layoutOf ? NS.brand.layoutOf(t).layout : '';
+    return { t, ws, page: '', layout, preview, editor };
   }
   /** A partial ctx completed from ctx(t): every key the caller did not give comes from the tenant and the URL. */
   function fill(ctx) {

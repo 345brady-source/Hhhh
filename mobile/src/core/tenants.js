@@ -629,11 +629,6 @@
 
   NS.DEFAULT_TENANT = 'kestrel-bay';
 
-  // The standard look of the self-serve portal (OQ-1, decided by default under the 15-minute rule; 19-CONTEXT.md): 'b',
-  // The Private Bank. Set it to 'a' and every default (template, type pair, header, phone navigation, gallery) is The
-  // Prospectus's; nothing else changes.
-  NS.DEFAULT_DIRECTION = 'b';
-
   // The standard investor layout (19-26 L3): 'office', the recorded standard B mapped through brand.js LEGACY_LAYOUT, so a
   // firm that never chose a layout keeps its nearest look (orchestrator ruling; recorded decision 1, 19-CONTEXT.md,
   // 2026-12-08 05:08 UTC). One line to change.
@@ -644,12 +639,11 @@
    * edition's data is never touched. Plan 19-43 (19-26 L3): new firms, and the samples that stored the old standard pair
    * ('brygada' or 'bonanova'), show the layout's own type pair ('layout'); a sample that chose another FONTS pair keeps it.
    * Kestrel Bay and Pellbrook (no property photographs) start from the Statement template.
-   * No theme object is stored: brand.js lookOf resolves every unset theme value from the direction.
+   * No theme object is stored: brand.js lookOf resolves every unset theme value (plan 19-31: from its fixed fallbacks and
+   * the layout).
    */
   function selfServeDefaults() {
-    const dirs = NS.brand && NS.brand.DIRECTIONS;
-    const dir = dirs && dirs[NS.DEFAULT_DIRECTION];
-    if (!dir) return;
+    if (!NS.brand || !NS.brand.lookOf) return;
     NS.TENANT_TEMPLATE.font = 'layout';
     NS.TENANTS.forEach((t) => {
       if (t.font === 'brygada' || t.font === 'bonanova') t.font = 'layout';
