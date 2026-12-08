@@ -186,6 +186,13 @@ body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] dd { fo
 /* ---------- every other investor page: ruled sections on ivory, display titles ---------- */
 body.edition-diy.lay-cinematic .ip .ip-main .pt-title { padding-bottom: var(--space-6); margin-bottom: var(--space-8); border-bottom: 1px solid var(--lay-ink); }
 body.edition-diy.lay-cinematic .ip .ip-main .sec { background: none; border: 0; border-top: 1px solid var(--lay-ink); border-radius: 0; box-shadow: none; padding: var(--space-6) 0 0; }
+body.edition-diy.lay-cinematic .ip .ip-main .figs { background: none; border: 0; border-top: 1px solid var(--lay-ink); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .ip .ip-main .fig { box-shadow: none; padding: calc(var(--ip-row-pad) + var(--space-3)) var(--space-6); }
+body.edition-diy.lay-cinematic .ip .ip-main .fig + .fig { border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .ip .ip-main .fig dt { font-size: var(--cin-small); color: var(--lay-muted); }
+body.edition-diy.lay-cinematic .ip .ip-main .fig dd { order: 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; white-space: normal; }
+body.edition-diy.lay-cinematic .ip .ip-main .notices { background: none; border: 0; border-block: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .ip .ip-main .notices .notice { padding-inline: 0; }
 body.edition-diy.lay-cinematic .ip .ip-main .sec .sec { border-top: 0; padding: 0; }
 body.edition-diy.lay-cinematic .ip .ip-main .tbl { background: none; }
 body.edition-diy.lay-cinematic .ip .ip-main .tbl thead th { border-bottom: 1px solid var(--lay-ink); color: var(--lay-muted); font-weight: 500; }
@@ -198,7 +205,7 @@ body.edition-diy.lay-cinematic .ip .ip-foot a, body.edition-diy.lay-cinematic .p
 body.edition-diy.lay-cinematic .ip .ip-foot p, body.edition-diy.lay-cinematic .ip .ip-foot span, body.edition-diy.lay-cinematic .ip .ip-foot li, body.edition-diy.lay-cinematic .pt-auth .ip-foot p, body.edition-diy.lay-cinematic .pt-auth .ip-foot span, body.edition-diy.lay-cinematic .pt-auth .ip-foot li { color: var(--lay-on-dark-2); }
 
 /* ---------- sign-in: the picture fills the screen behind an onyx form panel at the foot, left ---------- */
-body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 0; max-width: none; padding: 0; margin: 0; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { min-height: calc(100svh - 76px); padding: var(--space-12); background: var(--lay-dark); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 0; max-width: none; margin: 0; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-main:has(.auth.has-art) { padding-block: 0; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card { position: relative; z-index: 1; grid-row: 1; grid-column: 1; width: min(30rem, 100%); margin: 0; padding: var(--space-8) var(--space-8); background: var(--lay-dark); border: 0; border-top: 2px solid var(--lay-accent-on-dark); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--lay-on-dark-2); }
@@ -211,11 +218,10 @@ body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help h2, body.edition-diy.la
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { grid-row: 1; grid-column: 1; margin: 0; border-radius: 0; aspect-ratio: auto; overflow: hidden; background: var(--lay-dark); }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: absolute; inset: 0; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:not(:has(img)) { display: none; }
-body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:has(.auth-art img) { min-height: calc(100svh - 76px); padding: var(--space-12); }
-body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:not(:has(.auth-art img)) { min-height: calc(100svh - 76px); padding: var(--space-12); background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(.auth-engrave) { display: none; }
 body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head { border-bottom: 1px solid var(--lay-line); }
-body.edition-diy.lay-cinematic .pt-auth.ip-si .help-entry { color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head .help-entry { color: var(--ip-h-fg-2); background: var(--ip-h-field); border: 1px solid var(--ip-h-edge); border-radius: var(--radius-inner); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head .help-entry span { font-family: var(--font-body); font-style: normal; }
 
 /* ---------- the flows: titles in the display face, panels square with the accent rule ---------- */
 body.edition-diy.lay-cinematic .pt-auth h1, body.edition-diy.lay-cinematic .pt-auth .ivf-h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
@@ -249,7 +255,8 @@ body.edition-diy.lay-cinematic .pt-auth .ob-steps { border-radius: 0; }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { grid-template-columns: minmax(0, 1fr); padding: var(--space-12) var(--space-5); gap: var(--space-10); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] { padding: var(--space-6) var(--space-5); }
   body.edition-diy.lay-cinematic .ip .ip-main .pt-title h1, body.edition-diy.lay-cinematic .ip .ip-main .hm-head h1 { font-size: var(--cin-page-phone); }
-  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:has(.auth-art img), body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:not(:has(.auth-art img)) { min-height: 0; padding: 0; display: block; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { min-height: 0; padding: 0; display: flex; flex-direction: column; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { order: -1; }
   body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: static; aspect-ratio: 4 / 3; }
   body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card { width: 100%; padding: var(--space-6) var(--space-5) var(--space-8); }
 }
