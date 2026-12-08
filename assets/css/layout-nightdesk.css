@@ -69,6 +69,7 @@ body.edition-diy.lay-nightdesk:not(.mode-console) {
   --nd-seg-4: var(--nd-d-seg-4); --nd-seg-5: var(--nd-d-seg-5); --nd-seg-6: var(--nd-d-seg-6);
   --nd-gap: var(--lay-surface); --nd-track: var(--nd-d-track); --nd-link: var(--lay-accent-on-dark);
   --nd-hover: var(--nd-d-hover); --nd-gain: var(--lay-accent-on-dark);
+  --ip-h-focus: var(--nd-link);
 }
 :root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console) {
   --lay-key: nightdesk;
@@ -81,6 +82,7 @@ body.edition-diy.lay-nightdesk:not(.mode-console) {
   --nd-seg-4: var(--nd-l-seg-4); --nd-seg-5: var(--nd-l-seg-5); --nd-seg-6: var(--nd-l-seg-6);
   --nd-gap: var(--lay-surface); --nd-track: var(--nd-l-track); --nd-link: var(--lay-accent);
   --nd-hover: var(--nd-l-hover); --nd-gain: var(--lay-accent);
+  --ip-h-focus: var(--nd-link);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console) {
@@ -94,12 +96,16 @@ body.edition-diy.lay-nightdesk:not(.mode-console) {
     --nd-seg-4: var(--nd-l-seg-4); --nd-seg-5: var(--nd-l-seg-5); --nd-seg-6: var(--nd-l-seg-6);
     --nd-gap: var(--lay-surface); --nd-track: var(--nd-l-track); --nd-link: var(--lay-accent);
     --nd-hover: var(--nd-l-hover); --nd-gain: var(--lay-accent);
+    --ip-h-focus: var(--nd-link);
   }
 }
 
 /* ---------- the frame: type, links, focus ---------- */
 body.edition-diy.lay-nightdesk .ip { font-size: 0.9375rem; }
 body.edition-diy.lay-nightdesk .ip :focus-visible, body.edition-diy.lay-nightdesk .pt-auth :focus-visible { outline: 2px solid var(--nd-link); outline-offset: 2px; transition: none; }
+/* the header's controls ring in the header's focus colour (--ip-h-focus: the accent above; Brand color and Graphite headers set
+ * their own light step on the band); the same 2px ring, offset 2px, at once */
+body.edition-diy.lay-nightdesk .ip .ip-head :focus-visible, body.edition-diy.lay-nightdesk .pt-auth .pt-head :focus-visible { outline-color: var(--ip-h-focus); }
 body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); text-underline-offset: 0.2em; }
 body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--nd-link); text-decoration-color: var(--nd-link); }
 body.edition-diy.lay-nightdesk .ip .ip-main .sec-link { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-accent); }
