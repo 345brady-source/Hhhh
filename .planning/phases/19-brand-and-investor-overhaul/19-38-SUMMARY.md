@@ -158,3 +158,18 @@ LAYOUTS19: PASS (parts run: 1)            (--only own, scratch copy with 498b480
 LAYOUTS19: PASS (parts run: 2)            (--only contrast,honours)
 LAYOUT ATRIUM: PASS (parts run: 2)        (--only home,nophoto)
 ```
+
+## Addendum 3: round 3 on origin/wip/19-integ-w10 289d985e (19-31 merged), commit 75eb3624
+
+Failure found by LAYOUTS19 screens (19-31-SUMMARY failure 6): at 390 the footer's "Security" link was 43.05px wide (under 44).
+RED on w10: `LAYOUTS19: FAIL (parts run: 1) - screens` (--screens home: "a "Security" 43.05x44", light and dark).
+Fix (layout-atrium.css, phones only, tokens only): footer links take `min-width: calc(var(--space-10) + var(--space-1))`, centred.
+```
+LAYOUTS19: PASS (parts run: 1)       (--only screens, the 10 frame screens, 1280/1024/390, light and dark)
+LAYOUTS19: PASS (parts run: 1)       (--only screens, the 11 flow and sign-in screens)
+LAYOUTS19: PASS (parts run: 5)       (--only own,photos,facts,honours,contrast; GATE_FRESH=1)
+SAME SCREENS: PASS (parts run: 2)    (P19_LAYOUT=atrium, investor-desktop,investor-phone, P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0, GATE_FRESH=1)
+```
+The w10 start tree, same screens runs: `LAYOUTS19: FAIL (parts run: 1) - screens` twice, 32 FAIL lines, every one the "Security" 43.05px
+line (21 screens' 390 runs); on this tree 0 FAIL lines (comm: none new). LAYOUTS19 has no 'keyboard' part (the keyboard and ring
+assertions run inside screens, which passed).
