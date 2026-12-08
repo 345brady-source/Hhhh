@@ -276,3 +276,6 @@ Nothing is running. Every piece of work is committed and pushed:
   - The previous w3 gate was stopped at the 30-minute background limit at 6/12 ok, none failed.
 - 19-43 deviations 1-6 accepted. Its Failure 1 (phone floors on 15 screens, 5-control tab walk) and Deviation 6 (sign-in "Ask me anything" dark on dark) went to a fix session, wip/19-floors.
 - W4 started: 19-32..19-41, ten parallel builders, on wip/19-integ-w4.
+- 09:29Z: no owner answer on the 01.4-19 date question. Ruling (default, owner can overrule): "this __ day of ____, 20__" stays a typed blank (kind blank, what=date), matching the labelled sheets. Why: keeps the gold labels as adjudicated, needs no relabelling, and the investor still sees one dated blank. Sent to the 01.4-19 builder.
+- 19-floors: esign document fields at 390 are 8px on the scaled page. The design types in a 44px tray (readOnly + inputmode=none) and taps a 44px .sf-hit. Approved a floors-check correction only under strict conditions (readOnly+inputmode=none with tray, .sf-hit ≥44 and topmost at the field centre) plus negative tests.
+- editor.js regression bisected to 77180cf0 (18-06, console navy top bar, Dec 5): drag offset up to 121px, palette drag dead, desktop pass aborts. Fix session on wip/editor-fix.
