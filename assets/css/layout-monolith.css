@@ -48,6 +48,8 @@ body.edition-diy.lay-monolith:not(.mode-console) {
 body.edition-diy.lay-monolith .ip, body.edition-diy.lay-monolith .pt { --radius-panel: 0px; --r-card: 0px; }
 body.edition-diy.lay-monolith .pt :focus-visible, body.edition-diy.lay-monolith .pt .ip-head :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-monolith .pt .pt-main a:not(.btn):hover { color: var(--lay-accent); }
+/* pressed: the mockup's a:active, button:active { opacity: 0.8 } (no movement, no layout shift) */
+body.edition-diy.lay-monolith .pt a:active, body.edition-diy.lay-monolith .pt button:active { opacity: 0.8; }
 body.edition-diy.lay-monolith .pt h1, body.edition-diy.lay-monolith .pt h2, body.edition-diy.lay-monolith .pt h3 { color: var(--lay-ink); }
 
 /* ---------- The mast: the page ground, a 2px black rule under it, the lockup in 800 ---------- */
