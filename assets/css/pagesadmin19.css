@@ -40,7 +40,11 @@ body.edition-diy .pa-thumb img { display: block; width: 100%; height: 100%; obje
 body.edition-diy .pa-pic-main { display: grid; flex: 1 1 14rem; gap: var(--space-xs); }
 body.edition-diy .pa-pic-state { margin: 0; color: var(--cv-ink-2); font: 600 var(--text-sm) var(--cv-font); }
 body.edition-diy .pa-pic-main .cs-hint { margin: 0; }
-body.edition-diy .pa-arrange { margin-top: var(--space-xs); }
+/* the sign-in page and the invitation, each with Arrange this page (inside this panel; not the section's page list) */
+body.edition-diy .pa-arrange { display: grid; margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .pa-arrange li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 48px; border-top: 1px solid var(--cv-line); }
+body.edition-diy .pa-arrange li:first-child { border-top: 0; }
+body.edition-diy .pa-arrange-name { color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); }
 
 /* the invitation email thumbnail */
 body.edition-diy .pa-mail-box { max-width: 37.5rem; overflow: clip; border: 1px solid var(--cv-line); border-radius: var(--cv-r-inner); background: var(--cv-panel-2); }
