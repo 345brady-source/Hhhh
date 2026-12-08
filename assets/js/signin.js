@@ -122,7 +122,11 @@
       const w = NS.app.ws ? NS.app.ws() : null;
       const t = w ? w.tenant : null;
       const logo = t && NS.brand ? NS.brand.lockup(t) : h((me() && me().workspace && me().workspace.name) || '');
-      return `<div class="pt pt-auth sg sg-investor"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="sg-solo"><div class="sg-card">${demoLine()}${inner}</div></div></main></div>`;
+      // Plan 19-12: class tokens only: the firm's header colour (lookOf), so investor19.css gives these screens its header row and type.
+      const look = t || (NS.signinFirm ? NS.signinFirm() : null);
+      if (look && NS.frame && NS.frame.applyBody) NS.frame.applyBody(look);
+      const hc = look && NS.brand && NS.brand.lookOf ? ` ip-si ip-hc-${NS.brand.lookOf(look).nav}` : '';
+      return `<div class="pt pt-auth sg sg-investor${hc}"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="sg-solo"><div class="sg-card">${demoLine()}${inner}</div></div></main></div>`;
     }
     return `<div class="sd sg"><header class="sd-head"><div class="sd-head-in">${wordmark()}${out || ''}</div></header><main class="sd-main" id="main" tabindex="-1"><div class="sd-solo"><div class="sd-card sg-card">${demoLine()}${inner}</div></div></main></div>`;
   }

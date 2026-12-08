@@ -1,5 +1,8 @@
 // gate: browser
 // last "INVESTOR SIGNIN: PASS (parts run: 7)"
+// Phase 19 (19-12), BR-27 / 19-UI-SPEC §17 white-label row: the 'no platform name' checks of the sign-in, code, request and
+// new-password screens search the screen's text together with every img alt and aria-label on the page (the sign-in
+// picture's alt is the sponsor's text), with Lib.VENDORS beside /Carrow/ (platformFree). No part added or removed.
 // Plan 15-09 (SE-03, SE-04, SE-11, SE-13, SE-14; W-08, W-10, W-18; D-03): the investors' side of sign-in. Each served
 // part starts its own integration server (lib15.js servedPortal, a DATA_KEY made here); people are made through the
 // server's own routes or its people store; codes are computed in Node from the key the screen shows. Nothing typed and
@@ -47,6 +50,10 @@ async function until(page, fn, arg, ms) {
   }
 }
 const textOf = (page) => page.evaluate(() => (document.querySelector('#view') || document.body).innerText);
+/** Phase 19 (19-12): the screen's text with every img alt and aria-label on the page, for the platform-name checks. */
+const screenText = (page) =>
+  page.evaluate(() => [(document.querySelector('#view') || document.body).innerText].concat(Array.from(document.querySelectorAll('img[alt]')).map((i) => i.getAttribute('alt')), Array.from(document.querySelectorAll('[aria-label]')).map((n) => n.getAttribute('aria-label'))).join('\n'));
+const platformFree = (t) => !/Carrow/.test(t) && !Lib.VENDORS.test(Lib.stripLinkTokens(t));
 const htmlOf = (page) => page.evaluate(() => document.documentElement.outerHTML);
 
 /** The Owner of a new firm with a full session, the console open. */
@@ -337,8 +344,8 @@ async function twoStep({ check, S }) {
     check('the session it had has ended on the server', gone.status === 401, gone.status);
     await typeSignIn(page, one.email, me.password);
     const codeScreen = await until(page, () => !!document.querySelector('form[data-form=signin-code] #sg-code'), null, 15000);
-    const cs = await textOf(page);
-    check('the password leads to the code screen, in the firm’s brand (no platform name)', codeScreen && !/Carrow/.test(cs) && (await page.evaluate(() => !!document.querySelector('.sg-investor .pt-logo'))), cs.slice(0, 200));
+    const cs = await screenText(page);
+    check('the password leads to the code screen, in the firm’s brand (no platform name)', codeScreen && platformFree(cs) && (await page.evaluate(() => !!document.querySelector('.sg-investor .pt-logo'))), cs.slice(0, 200));
     if (codeScreen) {
       await page.fill('#sg-code', await nextCode(key));
       await page.click('form[data-form=signin-code] button[type=submit]');
@@ -394,8 +401,8 @@ async function forgot({ check, S }) {
     const page = B.page;
     await page.click('[data-action=forgot]');
     const req = await until(page, () => !!document.querySelector('form[data-form=reset-request] #sg-email'), null, 15000);
-    const rq = await textOf(page);
-    check('Forgot your password? opens the request page in the firm’s look (no platform name)', req && !/Carrow/.test(rq) && (await page.evaluate(() => !!document.querySelector('.sg-investor'))), rq.slice(0, 200));
+    const rq = await screenText(page);
+    check('Forgot your password? opens the request page in the firm’s look (no platform name)', req && platformFree(rq) && (await page.evaluate(() => !!document.querySelector('.sg-investor'))), rq.slice(0, 200));
     if (!req) return;
     const reqs = [];
     page.on('request', (r) => /\/v1\/auth\/reset\/request$/.test(r.url()) && reqs.push(r.postData() || ''));
@@ -416,8 +423,8 @@ async function forgot({ check, S }) {
     const link = relay.messages.filter((x) => x.to.includes(one.email)).map((x) => parts(x.data).text).pop().match(/https?:\/\/\S*#reset-[A-Za-z0-9_-]{43}/);
     await page.goto(link ? link[0] : srv.base + '/#reset-' + tok);
     const form = await until(page, () => !!document.querySelector('form[data-form=reset-confirm] #sg-new'), null, 15000);
-    const nt = await textOf(page);
-    check('the link opens the new-password page in the firm’s brand (the firm named, no platform name)', form && nt.includes(FIRM) && !/Carrow/.test(nt) && !(await page.evaluate(() => !!document.querySelector('.sd-brand'))), { text: nt.slice(0, 200), platformMark: await page.evaluate(() => !!document.querySelector('.sd-brand')) });
+    const nt = await screenText(page);
+    check('the link opens the new-password page in the firm’s brand (the firm named, no platform name)', form && nt.includes(FIRM) && platformFree(nt) && !(await page.evaluate(() => !!document.querySelector('.sd-brand'))), { text: nt.slice(0, 200), platformMark: await page.evaluate(() => !!document.querySelector('.sd-brand')) });
     if (!form) return;
     const fresh = letters(17);
     await page.fill('#sg-new', fresh);
@@ -683,7 +690,9 @@ async function judge(page, check, name, opts) {
       return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none' && r.bottom > 0 && r.top < window.innerHeight && r.left >= 0 && r.right <= window.innerWidth + 1;
     };
     const outs = Array.from(document.querySelectorAll('a[href], button')).filter((n) => n.type !== 'submit' && vis(n)).map((n) => n.innerText.trim() || n.getAttribute('aria-label') || '');
-    return { text: view.innerText, html: document.documentElement.outerHTML, outs, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
+    // Phase 19 (19-12): every img alt and aria-label joins the text searched for a platform name
+    const named = Array.from(document.querySelectorAll('img[alt]')).map((i) => i.getAttribute('alt')).concat(Array.from(document.querySelectorAll('[aria-label]')).map((n) => n.getAttribute('aria-label')));
+    return { text: view.innerText + '\n' + named.join('\n'), html: document.documentElement.outerHTML, outs, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };
   });
   const said = FALSE.filter((re) => re.test(got.html) || re.test(got.text)).map(String);
   const vendor = Lib.stripLinkTokens(got.text);

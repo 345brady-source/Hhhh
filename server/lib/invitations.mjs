@@ -118,7 +118,67 @@ export function cleanFirm(x) {
     disclaimer: clip(f.disclaimer, 4000),
     postalAddress: postal(f.postalAddress),
     onboarding: cleanJson(f.onboarding, 32 * KB, 'firm.onboarding') || {}
-  }, header, accentRule);
+  }, header, accentRule, brandOf(f));
+}
+// Plan 19-12 (BR-19): the sponsor's whole brand travels with the invitation, each field kept only in its known shape and
+// size. Values off the lists are dropped, never refused (older consoles keep working); the logos and pictures are refused
+// by type and size as the logo is. FIRM_FONTS: the keys of assets/js/brand.js FONTS (the self-serve pair 'bonanova' too).
+const FIRM_FONTS = ['brygada', 'funnel', 'hanken', 'serif', 'plex', 'franklin', 'manrope', 'bonanova'];
+const FIRM_WORDS = { font: FIRM_FONTS, radius: ['sharp', 'soft', 'round'], nav: ['light', 'brand', 'graphite'], appearance: ['light', 'dark', 'auto'] };
+// assets/js/brand.js THEME and DIRECTIONS (19-05 as corrected by 19-09: header 'centered'; nav the Header color string).
+const FIRM_THEME = {
+  direction: ['a', 'b'],
+  template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
+  header: ['rail', 'band', 'top', 'centered'],
+  nav: ['light', 'brand', 'graphite'],
+  phoneNav: ['tabs', 'strip', 'menu'],
+  density: ['compact', 'standard', 'generous'],
+  buttons: ['filled', 'outlined'],
+  gallery: ['grid', 'slideshow']
+};
+const LOGO_RE = /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/;
+const JPEG_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=\s]+$/;
+/** A data URL field: absent or empty gives nothing; the wrong kind is refused (400), more than 600 KB too (413). */
+function dataField(v, re, what, kinds) {
+  if (!v) return '';
+  if (typeof v !== 'string' || !re.test(v)) throw fail(400, `${what} must be ${kinds}`);
+  if (v.length > INVITE_LIMITS.logo) throw fail(413, `${what} is too large (at most 600 KB)`);
+  return v;
+}
+function themeOf(x) {
+  const th = obj(x);
+  if (!th) return null;
+  const out = {};
+  for (const [k, list] of Object.entries(FIRM_THEME)) if (typeof th[k] === 'string' && list.includes(th[k])) out[k] = th[k];
+  if (Array.isArray(th.navItems))
+    out.navItems = th.navItems
+      .filter((n) => obj(n) && typeof n.route === 'string' && /^[A-Za-z0-9:_-]{1,64}$/.test(n.route) && typeof n.label === 'string' && typeof n.shown === 'boolean')
+      .slice(0, 24)
+      .map((n) => ({ route: n.route, label: n.label.slice(0, 24), shown: n.shown }));
+  const ft = obj(th.footer);
+  if (ft) {
+    const f = {};
+    if (ft.layout === 'columns' || ft.layout === 'single') f.layout = ft.layout;
+    if (Array.isArray(ft.links))
+      f.links = ft.links
+        .filter((l) => obj(l) && typeof l.label === 'string' && typeof l.url === 'string' && l.url.length <= 500 && /^https:\/\/[^\s<>"]+$/i.test(l.url))
+        .slice(0, 4)
+        .map((l) => ({ label: l.label.slice(0, 32), url: l.url }));
+    out.footer = f;
+  }
+  return out;
+}
+function brandOf(f) {
+  const out = {};
+  for (const [k, list] of Object.entries(FIRM_WORDS)) if (typeof f[k] === 'string' && list.includes(f[k])) out[k] = f[k];
+  if (typeof f.tagline === 'string' && f.tagline.length <= 120) out.tagline = f.tagline;
+  const theme = themeOf(f.theme);
+  if (theme) out.theme = theme;
+  const logoKinds = 'an image data URL (PNG, JPEG, GIF, WebP or SVG)';
+  const logoDark = dataField(f.logoDark, LOGO_RE, 'firm.logoDark', logoKinds);
+  const logoMark = dataField(f.logoMark, LOGO_RE, 'firm.logoMark', logoKinds);
+  const headerPicture = dataField(f.headerPicture, JPEG_RE, 'firm.headerPicture', 'a JPEG data URL');
+  return Object.assign(out, logoDark ? { logoDark } : {}, logoMark ? { logoMark } : {}, headerPicture ? { headerPicture } : {});
 }
 /** The firm's postal address (the footer of possibly commercial mail, C-06): at most 4 lines and 300 characters. */
 function postal(x) {
@@ -211,8 +271,10 @@ function cleanOffering(x) {
     return { id: clip(doc.id, 64), title: clip(doc.title, 200) || `Document ${i + 1}`, fileName: fileName(doc.fileName, `document-${i + 1}.pdf`), size: buf.length, sha256: sha256Hex(buf) };
   });
   const currency = /^[A-Z]{3}$/.test(String(o.currency || '')) ? o.currency : 'USD';
+  // Plan 19-12 (BR-19): the offering's cover for the invitation page's header, a JPEG data URL of at most 600 KB.
+  const cover = dataField(o.cover, JPEG_RE, 'offering.cover', 'a JPEG data URL');
   return {
-    offering: {
+    offering: Object.assign({
       id: clip(o.id, 64),
       name: clip(o.name, 200),
       shortName: clip(o.shortName, 80),
@@ -226,7 +288,7 @@ function cleanOffering(x) {
       currency,
       documents
       // Owner (plan 06-15): the C-01 "may be full" flag is no longer sent to the investor (the warning is removed).
-    },
+    }, cover ? { cover } : {}),
     files
   };
 }
