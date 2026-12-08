@@ -154,88 +154,8 @@ async function rec(W, key, o) {
  * terms and summaries of ws.offerings), and on #sign-in the alt of every visible picture outside the frame.
  */
 async function readP19(W) {
-  const info = await ev(W, () => {
-    const NS = window.CVPortal || {};
-    const ws = (NS.state && NS.state.ws) || {};
-    const t = ws.tenant || {};
-    const view = document.getElementById('view');
-    const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-    const secs = view ? Array.from(view.querySelectorAll('[data-area], [data-block]')).filter((el) => !el.parentElement.closest('[data-area], [data-block]')) : [];
-    const parts = secs.map((el, i) => {
-      el.setAttribute('data-p19rec', String(i));
-      return el.hasAttribute('data-block') ? { kind: 'block', type: el.getAttribute('data-block'), id: el.getAttribute('data-id') || '', at: i } : { kind: 'area', area: el.getAttribute('data-area'), at: i };
-    });
-    const tabs = view ? Array.from(view.querySelectorAll('nav a[href="#overview"]')).map((a) => a.closest('nav'))[0] : null;
-    const last = tabs ? Array.from(tabs.querySelectorAll('a, button')).pop() : null;
-    const strings = [];
-    const leaves = (x, d) => {
-      if (x === null || x === undefined || d > 14) return;
-      if (typeof x === 'string') {
-        if (!/^data:/.test(x)) strings.push(x);
-      } else if (Array.isArray(x)) x.forEach((y) => leaves(y, d + 1));
-      else if (typeof x === 'object') Object.keys(x).forEach((k) => leaves(x[k], d + 1));
-    };
-    // plan 19-28: the layout the page is drawn under (body lay-<key>, 19-26 L6) and the column headings of its tables
-    const lay = Array.from(document.body.classList).find((c) => /^lay-[a-z0-9]+$/.test(c));
-    if (parts.some((p) => p.kind === 'block') || lay) {
-      leaves(t, 0);
-      // orchestrator (19-33 report, Dec 8): the investors' own names (account data, like the sponsor's strings), so a
-      // layout may greet the investor by name (layouts.js m.hello: inv.contact or the co-investor's name)
-      (ws.investors || []).forEach((i) => {
-        if (!i) return;
-        leaves(i.contact, 0);
-        leaves(i.coInvestor && i.coInvestor.name, 0);
-      });
-      (ws.offerings || []).forEach((o) => {
-        leaves(o.name, 0);
-        (o.pictures || []).forEach((p) => leaves(p && p.caption, 0));
-        leaves(o.terms, 0);
-        leaves(o.summary, 0);
-      });
-    }
-    // the phone navigation and direction as the page draws them: NS.brand.lookOf (19-03) resolves the unset theme values
-    // from the direction (B's tab strip is its default, not stored); before lookOf, the stored value
-    const look = NS.brand && typeof NS.brand.lookOf === 'function' ? NS.brand.lookOf(t) : null;
-    const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
-    const out = {
-      parts,
-      layout: lay ? lay.slice(4) : '',
-      colHeads: view ? Array.from(view.querySelectorAll('thead th')).map((th) => sq(th.textContent)).filter(Boolean) : [],
-      phoneNav: look ? look.phoneNav : th.phoneNav || '',
-      direction: look ? look.direction : th.direction || '',
-      stripEnd: last ? sq(last.textContent) : '',
-      // the links of the nav holding the investor's tabs, in order, shown or not (the menu's items; on B's phone, the strip)
-      navLinks: tabs ? Array.from(tabs.querySelectorAll('a[href]')).map((a) => ({ href: a.getAttribute('href'), name: sq(a.textContent), current: a.getAttribute('aria-current') || '' })) : [],
-      storedNav: Array.isArray(th.navItems) ? th.navItems.map((x) => ({ route: x && typeof x.route === 'string' ? x.route : '', label: x && typeof x.label === 'string' ? x.label : '' })) : [],
-      lock: { short: t.shortName || '', name: t.name || '', tagline: t.tagline || '' },
-      custom: ((t.pages && t.pages.custom) || []).map((c) => ({ slug: c.slug, name: c.name })),
-      strings
-    };
-    if (/^#sign-in/.test(location.hash) && view) {
-      const shown = (el) => {
-        for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-          const s = getComputedStyle(n);
-          if (s.display === 'none' || s.visibility === 'hidden') return false;
-        }
-        return el.getClientRects().length > 0;
-      };
-      out.signinImgs = Array.from(view.querySelectorAll('img')).filter((im) => !im.closest('header, footer, nav') && shown(im)).map((im) => (im.hasAttribute('alt') ? im.getAttribute('alt') : '(no alt)'));
-      const pid = (t.signin && t.signin.picture) || '';
-      const pic = (t.pictures || []).find((p) => p.id === pid);
-      out.signinAlt = pic && !pic.decorative ? pic.alt || '' : '';
-    }
-    return out;
-  });
-  for (const p of info.parts) {
-    const raw = await W.fr.evaluate(X.readScreen, { root: `[data-p19rec="${p.at}"]` });
-    const n = S18.normalize(raw);
-    Object.assign(p, { lines: n.content.lines, actions: n.content.actions, heads: n.heads, charts: n.charts });
-  }
-  await ev(W, () => document.querySelectorAll('[data-p19rec]').forEach((el) => el.removeAttribute('data-p19rec')));
-  info.areas = info.parts.filter((p) => p.kind === 'area');
-  info.blocks = info.parts.filter((p) => p.kind === 'block');
-  delete info.parts;
-  return info;
+  // fix-gate19a: moved to lib18.readP19 unchanged, so PHONE LAYOUT reads the same (phone-layout.js)
+  return X.readP19(W.fr);
 }
 const miss = (W, key, why) => (W.errors[key] = why);
 const ev = (W, fn, arg) => W.fr.evaluate(fn, arg === undefined ? null : arg);
@@ -276,6 +196,7 @@ async function sameWalk(check, S, part, size, walks, o) {
       got[side].pageErrors.push(...W.pageErrors);
     }
   }
+  if (o.pre) o.pre(got);
   return judge(o.quiet ? null : check, part, got, o);
 }
 const vendorNotes = {};
@@ -903,8 +824,60 @@ const approvedRedemption = (W, id, cents, pick) =>
     { id, cents, fund: 'pb-long-short', n: (pick && pick.n) || 0, investorId: (pick && pick.investorId) || '' }
   );
 /** The named state steps of the DIALOGS rows (screens18.js); c holds the ids they leave for the rows' steps. */
+/** fix-gate19a: a fresh row's page must exist (NS[name]); on the base tree it does not, and the row records nothing there. */
+async function need19(W, name) {
+  if (!(await ev(W, (n) => !!(window.CVPortal && window.CVPortal[n]), name))) throw new Error(`not on this tree (NS.${name}, new in phase 19)`);
+}
 const SETUP = {
   none: async () => {},
+  // fix-gate19a: the fresh rows' state (screens18 DIALOGS, fresh). Each first requires the phase 19 page (so the base tree,
+  // which has none, records nothing for the row). pcUnsaved: the page creator on Home with its draft store refusing one
+  // change (the state the leave dialog asks about: the last change could not be saved), the store restored after the add.
+  pcUnsaved: async (W) => {
+    await need19(W, 'pageCreator');
+    await route(W, 'console-page-home');
+    await ev(W, () => {
+      const d = window.CVPortal.studio.draft;
+      window.__p19set = d.set;
+      d.set = function () {
+        d.set = window.__p19set;
+        throw new Error('refused (fix-gate19a stand-in)');
+      };
+    });
+    // the library's own add (pc-add calls NS.pageCreator.add; on a phone the library is a closed sheet)
+    const added = await ev(W, () => {
+      try {
+        window.CVPortal.pageCreator.add('divider');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        window.CVPortal.studio.draft.set = window.__p19set;
+      }
+    });
+    await W.fr.waitForTimeout(300);
+    if (!added) throw new Error('could not add a Divider');
+  },
+  // pcDraft: the page creator on Home with one block added by the library's own add (the draft of Home; nothing published)
+  pcDraft: async (W) => {
+    await need19(W, 'pageCreator');
+    await route(W, 'console-page-home');
+    const added = await ev(W, () => {
+      try {
+        window.CVPortal.pageCreator.add('divider');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    });
+    await W.fr.waitForTimeout(300);
+    if (!added) throw new Error('could not add a Divider');
+  },
+  // customPage: the draft holds one custom page, About us (as Add a page leaves it, PAGESADMIN19 custom-add)
+  customPage: async (W) => {
+    await need19(W, 'pagesAdmin');
+    await ev(W, () => window.CVPortal.studio.draft.set('pages.custom', [{ slug: 'about-us', name: 'About us' }]));
+  },
   helpPreview: (W) => ev(W, () => (window.CVPortalConfig = Object.assign(window.CVPortalConfig || {}, { helpAsk: () => new Promise(() => {}) }))),
   coSignIn: (W, c) =>
     T.ws(
@@ -1366,12 +1339,32 @@ async function dialogsPart(check, S, size, only) {
   });
   if (!S18.DIALOGS.length) return;
   const out = [];
+  // fix-gate19a: a fresh row (screens18 DIALOGS, new in phase 19) has no base-tree counterpart: it must be recorded on this
+  // tree with its words exactly (each of fresh.words a line or a control name of the dialog) and nothing on the base tree;
+  // it is then left out of the base comparison
+  const fresh = [];
+  const pre = (got) =>
+    S18.DIALOGS.filter((r) => r.fresh && !r.served).forEach((r) =>
+      r.editions.forEach((ed) => {
+        const k = `${r.file}#${r.nth} ${ed}`;
+        if (!(k in got.plan.records) && !(k in got.plan.errors) && !(k in got.base.records) && !(k in got.base.errors)) return;
+        const p = got.plan.records[k];
+        const have = p ? p.frame.lines.concat(p.content.lines, p.content.actions.map((a) => a.name || '')) : [];
+        const lost = p ? r.fresh.words.filter((w) => have.indexOf(w) < 0) : r.fresh.words;
+        fresh.push({ k, r, ok: !!p && !lost.length && !got.base.records[k], why: p ? (lost.length ? `words missing: ${JSON.stringify(lost)}` : got.base.records[k] ? 'recorded on the base tree too' : '') : `not recorded on this tree: ${got.plan.errors[k] || '?'}` });
+        [got.plan.records, got.plan.errors, got.base.records, got.base.errors].forEach((m) => delete m[k]);
+      })
+    );
   for (const ed of ['diy', 'managed']) {
     if (!S18.DIALOGS.some((r) => !r.served && r.editions.indexOf(ed) >= 0)) continue;
-    out.push(...(await sameWalk(check, S, part, size, [dialogsWalk(ed, only)], { min: 1 })));
+    out.push(...(await sameWalk(check, S, part, size, [dialogsWalk(ed, only)], { min: 1, pre })));
   }
+  fresh.forEach((x) => check(`fresh row ${x.k} (${x.r.what}, new in ${x.r.fresh.since}): recorded on this tree only, with its words ${JSON.stringify(x.r.fresh.words)}${x.why ? `: ${x.why}` : ''}`, x.ok));
+  const freshWant = S18.DIALOGS.filter((r) => r.fresh && !r.served && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
+  const freshOk = freshWant.filter((k) => fresh.some((x) => x.k === k && x.ok));
+  check(`every fresh DIALOGS row was recorded on this tree with its words (${freshOk.length} of ${freshWant.length} at ${size})`, freshOk.length === freshWant.length, freshWant.filter((k) => freshOk.indexOf(k) < 0));
   // every row on every edition it names was opened and recorded on both trees
-  const want = S18.DIALOGS.filter((r) => !r.served && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
+  const want = S18.DIALOGS.filter((r) => !r.served && !r.fresh && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
   const seen = out.filter((x) => x.res.ok).map((x) => x.key);
   const missing = want.filter((k) => seen.indexOf(k) < 0);
   check(`every DIALOGS row was recorded and is the same on every edition it names (${want.length - missing.length} of ${want.length} row x edition at ${size})`, !missing.length, missing.slice(0, 12));
@@ -1597,6 +1590,8 @@ async function standIn(st) {
 }
 async function selftest({ check, S }) {
   S18.navLegacySelftest19(check);
+  // fix-gate19a: P19-NOTICE-PIC (19-47) and P14-11-DOT (14-11) stand-ins
+  S18.noticeDotSelftest19(check);
   S18.studioHonourSelftest19(check);
   for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;

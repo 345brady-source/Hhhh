@@ -369,11 +369,12 @@ async function dialogsPart(check, S, size) {
   const d = SS.dialogSites();
   const calls = d.calls;
   const results = {};
-  const run = async (tree, measure) => {
+  // fix-gate19a: a fresh row (screens18 DIALOGS, new in phase 19) has no base-tree counterpart and is not walked there
+  const run = async (tree, measure, onBase) => {
     for (const ed of ['diy', 'managed']) {
       // P18_FLOWS_ONLY=<file#nth,...>: some rows only, for debugging (such a run fails its count line)
       const only = process.env.P18_FLOWS_ONLY ? process.env.P18_FLOWS_ONLY.split(',') : null;
-      const rows = S18.DIALOGS.filter((r) => !r.served && r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
+      const rows = S18.DIALOGS.filter((r) => !r.served && !(onBase && r.fresh) && r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
       if (!rows.length) continue;
       await SS.onTree(S, tree, size, ed === 'managed' ? 'index.html' : 'diy.html', async (W) => {
         const c = W.ctx;
@@ -417,7 +418,7 @@ async function dialogsPart(check, S, size) {
       const m = await dlgOf(W.fr);
       const esc = await escape(W, opener);
       results[key] = Object.assign(results[key] || {}, { baseW: m ? m.w : null, baseX: !!(m && m.x), baseEsc: esc });
-    });
+    }, true);
   } else check(`${part}: P18_BASE_COMMIT is set (the base tree's widths)`, false);
   // this tree: the look, then Escape and the focus return
   let n = 0;
@@ -509,7 +510,12 @@ function JUDGE(check, part, want, results, calls) {
     // owner, 2026-12-08 ("just keep it that way"): on a phone the message and room viewer dialogs (14-11's wrap rule, whole
     // words) put the 44x44 close X on its own row directly under the title; every other dialog keeps it on the title's row
     check(`${part} ${key}: title 24px in the theme's display face${m.x || x.baseX !== false ? ' with the 44x44 close X on its row (message and room dialogs on a phone: directly under the title)' : ''}`, !!m.h2 && m.h2.size === '24px' && !!x.tk.face && m.h2.font === x.tk.face && (m.x ? m.x.w === 44 && m.x.h === 44 && (m.x.t < m.h2.b || (/\bphone\b/.test(part) && /\b(msg-dlg|dr-dlg)\b/.test(m.cls || '') && m.x.t >= m.h2.b - 2 && m.x.t <= m.h2.b + 48)) : x.baseX === false), { h2: m.h2, face: x.tk.face, cls: m.cls, x: m.x, baseX: x.baseX });
-    check(`${part} ${key}: width ${m.w}px equals the base tree's (${x.baseW}) within 1px; the dialog inside the viewport`, x.baseW !== undefined && x.baseW !== null && near(m.w, x.baseW, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, base: x.baseW, top: m.top, bottom: m.bottom, vh: m.vh });
+    if (r.fresh) {
+      // fix-gate19a: a fresh row's width is this tree's width of the row it is drawn like (fresh.widthLike, same edition)
+      const like = results[`${r.fresh.widthLike} ${key.split(' ').pop()}`];
+      const lw = like && like.m ? like.m.w : null;
+      check(`${part} ${key}: width ${m.w}px equals this tree's ${r.fresh.widthLike} (${lw}) within 1px (new in ${r.fresh.since}, no base-tree counterpart); the dialog inside the viewport`, lw !== null && near(m.w, lw, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, like: lw, top: m.top, bottom: m.bottom, vh: m.vh });
+    } else check(`${part} ${key}: width ${m.w}px equals the base tree's (${x.baseW}) within 1px; the dialog inside the viewport`, x.baseW !== undefined && x.baseW !== null && near(m.w, x.baseW, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, base: x.baseW, top: m.top, bottom: m.bottom, vh: m.vh });
     if (x.destructive) check(`${part} ${key} "${m.title}": the confirm button "${x.confirm ? x.confirm.text : '(none found)'}" filled --color-bad with --color-on-bad text`, !!x.confirm && x.confirm.bg === x.tk['--color-bad'] && x.confirm.fg === x.tk['--color-on-bad'], { confirm: x.confirm, btns: m.btns, tk: x.tk });
     // focus after Escape: on the opener, or where the base tree puts it for the same row (unchanged behaviour: a dialog
     // opened from another dialog returns focus to the page control that opened the first)

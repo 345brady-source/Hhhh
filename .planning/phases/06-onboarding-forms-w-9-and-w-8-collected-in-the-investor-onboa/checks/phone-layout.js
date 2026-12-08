@@ -456,6 +456,23 @@ async function screen(W, label, wait) {
     W.ident = W.ident || {};
     W.reach = W.reach || {};
     W.ident[label] = await L18().record(W.fr, { key: label, size: 'desktop', wait: 0 });
+    // fix-gate19a: on a self-serve investor screen, what SAME SCREENS' P19 rules read (lib18.readP19, the same function
+    // same-screens.js uses), and the layout it is drawn under, so the phase entries compare it layout-aware (P19-LAYOUT:
+    // every base action, figure and text line still there). A tree whose lib18 has no readP19 records as before.
+    {
+      const r = W.ident[label];
+      const X = L18();
+      if (r && !r.dialog && !r.meta.console && r.meta.edition === 'diy' && (X.S18.P19_PAGES || ['diy.html']).indexOf(r.meta.page) >= 0) {
+        if (typeof X.readP19 === 'function') {
+          r.p19 = await X.readP19(W.fr);
+          if (r.p19.layout) r.meta.layout = r.p19.layout;
+        } else {
+          // the base tree's lib18 (no readP19): the one thing P19-LAYOUT reads of the base record, its table column
+          // headings (thead th, as readP19 reads them)
+          r.p19 = { colHeads: await W.fr.evaluate(() => Array.from(document.querySelectorAll('#view thead th')).map((th) => String(th.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean)) };
+        }
+      }
+    }
     const cover = STANDIN === 'cover' && !W.covered;
     if (cover) W.covered = label;
     W.reach[label] = await W.fr.evaluate(reachOf, { cover });
