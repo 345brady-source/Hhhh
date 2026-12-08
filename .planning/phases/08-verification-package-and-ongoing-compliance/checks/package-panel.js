@@ -82,12 +82,12 @@ async function consoleOn(S, check, view, handlers) {
   };
 }
 
-/** The Integrations page (p: a page, or the frame holding the portal), as an admin. */
+/** The Integrations page (p: a page, or the frame holding the portal), as the Owner: since plan 15-08 the billing card ('account') is Owner-only. */
 async function integrations(p) {
   await p.evaluate(() => (location.hash = '#console-integrations'));
   await p.waitForTimeout(300);
   if (await p.locator('#demo-role').count()) {
-    await p.selectOption('#demo-role', 'admin');
+    await p.selectOption('#demo-role', 'owner');
     await p.waitForTimeout(300);
     await p.evaluate(() => (location.hash = '#console-integrations'));
   }
