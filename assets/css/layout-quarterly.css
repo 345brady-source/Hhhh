@@ -318,9 +318,11 @@ body.edition-diy.lay-quarterly .ip .ipb-team .ipb-name { font-family: var(--font
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-quarterly .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
 @media (min-width: 56.3125rem) {
-  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: 0; }
-  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person { padding-inline: var(--space-5); border-left: 1px solid var(--lay-line); }
-  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-2 > .ipb-person:nth-child(2n + 1), body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-3 > .ipb-person:nth-child(3n + 1), body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-4 > .ipb-person:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+  /* the rule sits in the middle of the gap, so every column (and portrait) keeps the same width */
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: var(--space-10); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person { position: relative; }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-5)); border-left: 1px solid var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-2 > .ipb-person:nth-child(2n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-3 > .ipb-person:nth-child(3n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-4 > .ipb-person:nth-child(4n + 1)::before { content: none; }
 }
 /* ---------- 19-48: the fixed areas' variants (variants19.css draws them) ---------- */
 /* Latest updates in a half-width column: two columns of stories */

@@ -15,7 +15,7 @@
 //   layouts  for each of the ten layouts (layoutlib19.open, Home, photos 'mock'), light and dark, 1280 and 390: a published
 //            Home document with a Team block (3 columns) after 'investments' and four people (three portraits, one
 //            without): the block is drawn once; every name and title shown; each portrait loaded (naturalWidth > 0) with
-//            alt "Name, Title" and drawn 4:5 (within 2%); the person without a portrait draws no empty box
+//            alt "Name, Title" and drawn 4:5 (within 2%), all the same width; the person without a portrait draws no empty box
 //            (layoutlib19.emptyBlocks); at 1280 three columns, at 390 at most two; overflow 0; every text in the block at
 //            least 4.5:1 on its computed ground (3:1 at 24px and larger); lib19.floors; the layout draws the grid in its own
 //            look: layout-<key>.css has a rule for .ipb-team / .ipb-person / .ipb-name / .ipb-role and at 1280 light at
@@ -347,7 +347,7 @@ const parts = {
                 perRow,
                 imgs: Array.from(el.querySelectorAll('.ipb-person img')).map((i) => {
                   const b = i.getBoundingClientRect();
-                  return { alt: i.getAttribute('alt'), w: i.naturalWidth, ratio: b.height ? b.width / b.height : 0 };
+                  return { alt: i.getAttribute('alt'), w: i.naturalWidth, ratio: b.height ? b.width / b.height : 0, bw: Math.round(b.width * 10) / 10 };
                 })
               };
             });
@@ -355,6 +355,7 @@ const parts = {
             check(`${label}: every name and title shown`, r.n === 1 && TEAM.every((p) => r.text.indexOf(p.name) >= 0 && r.text.indexOf(p.title) >= 0), r.text);
             const alts = TEAM.slice(0, 3).map((p) => `${p.name}, ${p.title}`);
             check(`${label}: three portraits loaded, alt "Name, Title", drawn 4:5`, (r.imgs || []).length === 3 && r.imgs.every((im, i) => im.w > 0 && im.alt === alts[i] && Math.abs(im.ratio - 0.8) <= 0.016), r.imgs);
+            check(`${label}: every portrait the same width (within 1px)`, (r.imgs || []).length === 3 && Math.max(...r.imgs.map((im) => im.bw)) - Math.min(...r.imgs.map((im) => im.bw)) <= 1, (r.imgs || []).map((im) => im.bw));
             check(`${label}: ${size === 'desktop' ? 'three columns' : 'at most two columns'}`, size === 'desktop' ? r.perRow === 3 : r.perRow >= 1 && r.perRow <= 2, r.perRow);
             const eb = (await Z.emptyBlocks(fr)).filter((s) => /ipb-/.test(s));
             check(`${label}: no empty box in the block (the person without a portrait)`, eb.length === 0, eb);
