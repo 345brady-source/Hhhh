@@ -63,7 +63,7 @@ body.edition-diy .pc-frame { position: relative; margin: 0 auto; background: var
 body.edition-diy .pc-canvas { position: absolute; top: 0; left: 0; display: block; border: 0; background: var(--cv-panel); transform-origin: 0 0; pointer-events: none; }
 body.edition-diy .pc-ov { position: absolute; inset: 0; }
 body.edition-diy .pc-blk { position: absolute; outline: 1px solid transparent; outline-offset: -1px; cursor: pointer; touch-action: none; }
-body.edition-diy .pc-blk:not(.fixed) { z-index: 1; }
+body.edition-diy .pc-blk:not(.fixed), body.edition-diy .pc-blk.inner { z-index: 1; }
 body.edition-diy .pc-blk:hover { outline-color: var(--color-edge); }
 body.edition-diy .pc-blk:active { cursor: grabbing; }
 body.edition-diy .pc-blk.fixed { outline: 1px dashed var(--color-edge); }

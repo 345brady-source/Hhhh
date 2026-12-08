@@ -941,6 +941,19 @@
     true
   );
   document.addEventListener('keydown', onKey);
+  // a block taking focus shows its top (its name) below the top bar and above the sheet, never hidden by them
+  document.addEventListener('focusin', (e) => {
+    const b = e.target && e.target.closest && e.target.closest('#view .pc-blk');
+    const cv = b && b.closest('.pc-cv');
+    if (!cv) return;
+    const c = cv.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    const sheet = phoneView() ? root().querySelector('.pc-set') : null;
+    const sr = sheet && sheet.getClientRects().length ? sheet.getBoundingClientRect() : null;
+    const bottom = Math.min(c.bottom, sr ? sr.top : c.bottom);
+    if (r.top >= c.top + 8 && r.top + Math.min(r.height, 48) <= bottom - 8) return;
+    cv.scrollTop += r.top - c.top - 48;
+  });
   window.addEventListener('beforeunload', onUnload);
   window.addEventListener('resize', () => root() && schedule());
 

@@ -320,18 +320,28 @@ const parts = {
       check("the floating toolbar does not cover the block's content", !cover.overlap, cover);
       // drag by the handle below the last block
       const grip = await fr.locator('#view .pc-bar .pc-grip').boundingBox();
-      const lastId = s2.ids[s2.ids.length - 1];
+      // the lowest block on the page (a layout may set the last areas side by side): below it is the end of the page
+      const lastId = await fr.evaluate(() => {
+        const all = Array.from(document.querySelectorAll('#view .pc-ov .pc-blk:not([hidden])'));
+        all.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+        return all[0].getAttribute('data-block-id');
+      });
       const last = await fr.locator(box(fr, lastId)).boundingBox();
       const off = await A.page.locator('#art').boundingBox();
       const P = (x, y) => [off.x + x, off.y + y];
-      await fr.locator(box(fr, lastId)).scrollIntoViewIfNeeded();
-      const last2 = await fr.locator(box(fr, lastId)).boundingBox();
       await fr.locator('#view .pc-bar .pc-grip').scrollIntoViewIfNeeded().catch(() => {});
       const g2 = (await fr.locator('#view .pc-bar .pc-grip').boundingBox()) || grip;
       await A.page.mouse.move(...P(g2.x + g2.width / 2, g2.y + g2.height / 2));
       await A.page.mouse.down();
       await A.page.mouse.move(...P(g2.x + g2.width / 2, g2.y + g2.height / 2 + 30), { steps: 4 });
-      const l3 = (await fr.locator(box(fr, lastId)).boundingBox()) || last2 || last;
+      // held at the canvas's lower edge, the canvas scrolls until the lowest block is in view
+      const cvb = await fr.locator('#view .pc-cv').boundingBox();
+      for (let k = 0; k < 400; k++) {
+        const lb = await fr.locator(box(fr, lastId)).boundingBox();
+        if (lb && lb.y + lb.height < cvb.y + cvb.height - 50) break;
+        await A.page.mouse.move(...P(cvb.x + cvb.width / 2, cvb.y + cvb.height - 10 - (k % 2)));
+      }
+      const l3 = (await fr.locator(box(fr, lastId)).boundingBox()) || last;
       await A.page.mouse.move(...P(l3.x + l3.width / 2, l3.y + l3.height - 2), { steps: 10 });
       await fr.waitForTimeout(100);
       const line = await fr.evaluate(() => {
@@ -342,7 +352,7 @@ const parts = {
       await fr.waitForTimeout(300);
       s2 = await st(fr);
       check('the drop line reads "Divider: release to place it here"', line === 'Divider: release to place it here', line);
-      check('dragged by its handle below the last block, it lands last', s2.ids[s2.ids.length - 1] === id, s2.ids);
+      check('dragged by its handle below the lowest block, it lands last', s2.ids[s2.ids.length - 1] === id, s2.ids);
       // a fixed area
       const fi = s2.types.findIndex((t) => t === 'fixed');
       const fid = s2.ids[fi];
@@ -545,7 +555,7 @@ const parts = {
       await T.press(fr, '#view .pc-lib .pc-lb[data-type="spacer"]');
       await fr.waitForTimeout(250);
       const rf = await status(fr);
-      check('a save refused shows "This page could not be saved: blocks.3.text is not valid. ..."', rf === 'This page could not be saved: blocks.3.text is not valid. Undo the last change and try again.' && copy.has(rf, 'errServerRefused'), rf);
+      check('a save refused shows "This page could not be saved: blocks.3.text is not valid. ..."', rf === copy.TEMPLATES.errServerRefused.replace('{field}', 'blocks.3.text'), rf);
       await fr.evaluate(() => (window.CVPortal.workspace.save = window.__save0));
       await T.press(fr, '#pc-save');
       await fr.waitForTimeout(200);
