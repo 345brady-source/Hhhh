@@ -91,8 +91,8 @@ SHOTS19: PASS (screens: 2)
 
 ## Commits (wip/19-15)
 - a0b8120 test(19-15): PREVIEW19 (RED)
-- 2nd: feat(19-15): preview mode with the save guard, Preview as an investor
-- 3rd: feat(19-15): Across the portal grid, email tile, floors, SUMMARY
+- 9be7460 feat(19-15): preview mode with the save guard, Preview as an investor
+- deec6e9 feat(19-15): Across the portal grid, email tile, floors, SUMMARY
 
 ## Screenshots for the owner ($O = /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-15)
 $O/shots19/: studio-preview-{a,b}-{phone,desktop}(.png, -full.png), preview-as-{a,b}-{phone,desktop}(.png, -full.png); index.txt.
