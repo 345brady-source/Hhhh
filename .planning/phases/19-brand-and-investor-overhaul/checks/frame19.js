@@ -49,7 +49,7 @@
 //                outlined changes the primary's background and border (outlined: border >= 3:1 on paper, text >= 4.5:1;
 //                a probe .btn-primary is put in main when the page has none); corners Square / Rounded / Round change
 //                --radius-panel and the buttons' radius; each self-serve type pair sets the computed font-family of
-//                headings and body to its pair, every font served from the page's own origin; appearance light / dark
+//                headings and body (a row's meta line, else a table cell, else a paragraph) to its pair, every font served from the page's own origin; appearance light / dark
 //                switches the page ground; the hooks in every header variant x phone navigation at 1280 and 390
 //   NODE_PATH=$(npm root -g) node frame19.js [--only rail,band,top,centered,phone-tabs,phone-strip,phone-menu,footer,nav,dark,theme]
 // Screenshots: P6_OUT/frame19.
@@ -652,7 +652,7 @@ const parts = {
               const F = window.CVPortal.brand.FONTS[k];
               const first = (s) => String(s).split(',')[0].replace(/['"]/g, '').trim();
               const h = document.querySelector('main#main h1, main#main h2');
-              const p = document.querySelector('main#main p, main#main td, main#main li');
+              const p = document.querySelector('main#main .list-meta, main#main .td-meta') || document.querySelector('main#main td') || document.querySelector('main#main p');
               return { k, wantD: first(F.display), wantB: first(F.body), gotD: h ? first(getComputedStyle(h).fontFamily) : '', gotB: p ? first(getComputedStyle(p).fontFamily) : '' };
             }, k);
             if (got.wantD !== got.gotD || got.wantB !== got.gotB) bad.push(got);

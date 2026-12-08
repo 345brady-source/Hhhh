@@ -21,10 +21,12 @@ body.edition-diy.look-b {
   --ip-rule: oklch(87% 0.008 80); --ip-edge: oklch(57% 0.012 70);
   --ip-display: 3.5rem; --ip-display-phone: 2.5rem; --ip-phone-row: 60px; --ip-light-head: var(--ip-plate);
 }
+/* A's dark ink and muted sit 0.5% lighter than the mockup's 94% / 74%, which measure 15.96:1 and 8.25:1 on the dark paper;
+ * these reach the spec's 16.0:1 and 8.3:1 (§5.4). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.look-a {
     --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-    --ip-ink: oklch(94% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74% 0.01 250);
+    --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
     --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
   }
   :root:not([data-theme="light"]) body.edition-diy.look-b {
@@ -35,7 +37,7 @@ body.edition-diy.look-b {
 }
 :root[data-theme="dark"] body.edition-diy.look-a {
   --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-  --ip-ink: oklch(94% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74% 0.01 250);
+  --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
   --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
 }
 :root[data-theme="dark"] body.edition-diy.look-b {
