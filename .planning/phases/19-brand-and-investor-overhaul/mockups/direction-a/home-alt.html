@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction A, the Prospectus: investor Home, built a second way</title>
+<meta name="description" content="Phase 19 mockup, direction A: the same investor Home blocks arranged a second way by the sponsor, sample data only.">
+<style>
+/* Hallmark · shape: app screen · genre: editorial · theme: custom · copy: verbatim
+ * idea: "the investor's portal reads like the sponsor's own printed prospectus: its photographs large, its figures set like a statement on hairlines" · vibe: "printed prospectus, quiet, photographic, exact"
+ * paper: oklch(98.8% 0.002 250) · accent: the sponsor's own colour, sample #7A2E3A · display: Brygada 1918 · body: Ysabeau Office
+ * nav: a stone side rail (phone: a top bar and a bottom tab bar) · signature: the sponsor's photograph over a statement figure row · states: default, hover, focus, active, disabled, current, picture not set
+ * axes: light/old-style-serif/chromatic-red · posture: restrained · imagery: sponsor photographs (labelled stand-ins until uploaded) · data: sample · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a prospectus page could carry any sponsor; the sponsor's own pictures, figures and words are what make it theirs, and every stand-in is labelled for the upload that replaces it */
+/* Hallmark · dismissed 3 · the three company figures under Company overview are text figures in a ruled row with labels, not icon tiles */
+/* Hallmark · answered F18 · the labelled stand-ins are deliberate: the sponsor uploads its own photographs in the Brand Studio, so the portal carries no slot script */
+
+@font-face { font-family: "Brygada 1918"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Brygada 1918"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-italic.woff2) format("woff2-variations"); }
+@font-face { font-family: "Ysabeau Office"; font-style: normal; font-weight: 1 1000; font-display: swap; src: url(../fonts/ysabeau-office-latin-wght-normal.woff2) format("woff2-variations"); }
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(98.8% 0.002 250); --color-paper-2: oklch(95.6% 0.005 250); --color-paper-3: oklch(91.5% 0.007 250);
+  --color-ink: oklch(21% 0.015 255); --color-ink-2: oklch(37% 0.015 255); --color-muted: oklch(46% 0.014 255);
+  --color-rule: oklch(88% 0.006 250); --color-edge: oklch(57% 0.012 250); --color-photo-line: oklch(21% 0.015 255 / 0.08);
+  --color-good: oklch(46% 0.1 155); --color-warn: oklch(49% 0.11 70); --color-bad: oklch(48% 0.17 27);
+  /* the sponsor's brand (sample: Ashwell Ridge), as brand.js derives it: --brand-fill, --brand-fill-ink, the accent */
+  --color-brand: #7A2E3A; --color-brand-ink: oklch(99.3% 0.004 250); --color-brand-2: #B38B59; --color-brand-tint: oklch(92% 0.03 15);
+  --color-focus: #7A2E3A; --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: oklch(99.3% 0.004 250);
+  --font-display: "Brygada 1918", Georgia, serif;
+  --font-body: "Ysabeau Office", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.75rem; --text-s: 0.875rem; --text-m: 1rem; --text-l: 1.5rem; --text-xl: 2.75rem; --text-xl-phone: 2rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-photo: 4px; --radius-control: 8px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms;
+  --z-sticky-nav: 300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: oklch(17% 0.012 255); --color-paper-2: oklch(21% 0.012 255); --color-paper-3: oklch(26% 0.012 255);
+    --color-ink: oklch(94% 0.006 250); --color-ink-2: oklch(84% 0.008 250); --color-muted: oklch(74% 0.01 250);
+    --color-rule: oklch(32% 0.012 255); --color-edge: oklch(60% 0.012 250); --color-photo-line: oklch(94% 0.006 250 / 0.1);
+    --color-brand: #AF7379; --color-brand-ink: oklch(17% 0.012 255); --color-focus: #AF7379; --mark-p: #AF7379; --color-brand-tint: oklch(32% 0.04 15);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: var(--space-16); scrollbar-color: var(--color-edge) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-m); line-height: 1.5; caret-color: var(--color-brand); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-brand-tint); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-synthesis: none; line-height: 1.15; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, dl { margin: 0; padding: 0; list-style: none; }
+dd { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--color-brand); }
+button { font: inherit; }
+svg { display: block; }
+.i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--color-muted); }
+.small { font-size: var(--text-s); }
+.mark { width: 40px; height: 40px; flex-shrink: 0; }
+.lockup { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-ink); min-height: 44px; }
+.lockup:hover { color: var(--color-ink); }
+.wm { display: grid; line-height: 1.1; }
+.wm b { font-family: var(--font-display); font-weight: 500; font-size: var(--text-l); }
+.wm span { font-size: var(--text-s); color: var(--color-muted); }
+/* the sponsor's photographs: labelled stand-ins until the sponsor uploads its own */
+.ph { position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: var(--space-1); padding: var(--space-4); background: var(--color-paper-3); color: var(--color-ink-2); border-radius: var(--radius-photo); outline: 1px solid var(--color-photo-line); outline-offset: -1px; text-align: center; font-size: var(--text-s); line-height: 1.35; }
+.ph .i { width: 24px; height: 24px; }
+.ph b { color: var(--color-ink); font-weight: 600; }
+/* controls: eight states */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.btn:active { background: var(--color-paper-3); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-ink); }
+.btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.btn-primary:active { background: var(--color-ink-2); }
+.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-1) var(--space-2); border: 0; background: none; color: var(--color-brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; cursor: pointer; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.linkbtn:hover { color: var(--color-ink); }
+.linkbtn:active { color: var(--color-ink-2); }
+.linkbtn:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* the frame: a stone rail on desktop; on phones the same element is the top bar */
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100dvh; }
+.frame { position: sticky; top: 0; z-index: var(--z-sticky-nav); height: 100dvh; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-8) var(--space-6); background: var(--color-paper-2); border-right: 1px solid var(--color-rule); }
+.help-entry { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-muted); text-align: left; cursor: pointer; transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.help-entry span { font-family: var(--font-display); font-style: italic; }
+.help-entry:hover { color: var(--color-ink); border-color: var(--color-ink-2); }
+.help-entry:active { background: var(--color-paper-2); }
+.nav { display: grid; gap: var(--space-1); }
+.nav a { display: flex; align-items: center; min-height: 44px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); color: var(--color-ink-2); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.nav a:hover { background: var(--color-paper); color: var(--color-ink); }
+.nav a:active { background: var(--color-paper-3); }
+.nav a[aria-current="page"] { background: var(--color-paper); color: var(--color-ink); font-weight: 600; }
+.nav a[aria-current="page"] span { text-decoration: underline; text-decoration-color: var(--color-brand); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+.who { margin-top: auto; display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--color-rule); font-size: var(--text-s); }
+.who b { font-size: var(--text-m); }
+.who a { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; }
+.main { min-width: 0; padding: var(--space-12) var(--space-16) var(--space-24); }
+.wrap { max-width: 1040px; margin-inline: auto; display: grid; gap: var(--space-16); }
+.tabbar { display: none; }
+.foot { display: grid; gap: var(--space-3); padding-top: var(--space-8); border-top: 1px solid var(--color-rule); font-size: var(--text-s); color: var(--color-ink-2); }
+.foot-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
+.foot-disc { max-width: 72ch; }
+.foot-legal { color: var(--color-muted); }
+@media (max-width: 56.25rem) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .frame { height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-right: 0; border-bottom: 1px solid var(--color-rule); background: var(--color-paper); }
+  .frame .nav, .frame .who { display: none; }
+  .frame .wm span { display: none; }
+  .frame .mark { width: 32px; height: 32px; }
+  .frame .help-entry { width: 44px; justify-content: center; padding: 0; border-color: var(--color-rule); }
+  .frame .help-entry span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .main { padding: 0 0 calc(var(--space-24) + env(safe-area-inset-bottom)); }
+  .wrap { gap: var(--space-12); }
+  html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .pad { padding-inline: var(--space-4); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky-nav); padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom)); background: var(--color-paper); border-top: 1px solid var(--color-rule); }
+  .tabbar a, .tabbar button { display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 56px; padding: var(--space-1) 0; border: 0; background: none; color: var(--color-muted); font-size: var(--text-xs); text-decoration: none; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+  .tabbar a:hover, .tabbar button:hover { color: var(--color-ink); }
+  .tabbar a:active, .tabbar button:active { color: var(--color-ink-2); }
+  .tabbar [aria-current="page"] { color: var(--color-ink); font-weight: 600; }
+  .tabbar [aria-current="page"] .i { color: var(--color-brand); }
+}
+.cover { aspect-ratio: 21 / 9; }
+.welcome { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fill { justify-self: start; padding: var(--space-1) var(--space-2); border: 1px dashed var(--color-edge); border-radius: var(--radius-control); color: var(--color-muted); font-size: var(--text-s); }
+.acct { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4) var(--space-6); }
+.acct h1 { font-size: var(--text-xl); }
+.meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-2); color: var(--color-muted); font-size: var(--text-s); }
+.meta li + li { padding-left: var(--space-3); border-left: 1px solid var(--color-rule); }
+.asof { font-family: var(--font-display); font-style: italic; color: var(--color-ink-2); }
+.notice { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-6); padding-block: var(--space-3); border-block: 1px solid var(--color-rule); }
+.notice time { display: block; font-size: var(--text-s); color: var(--color-muted); }
+.notice strong { font-family: var(--font-display); font-weight: 500; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding-bottom: var(--space-3); margin-bottom: var(--space-6); border-bottom: 1px solid var(--color-ink); }
+.sec-h h2 { font-size: var(--text-l); }
+.sec-h a { font-size: var(--text-s); color: var(--color-brand); white-space: nowrap; }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); container-type: inline-size; --fig-cqi: 4.2cqi; }
+.figs > div { display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-6); border-left: 1px solid var(--color-rule); }
+.figs > div:first-child { padding-left: 0; border-left: 0; }
+.figs > div:last-child { padding-right: 0; }
+.figs .fig { order: -1; font-family: var(--font-display); font-size: min(var(--text-xl), var(--fig-cqi)); line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.figs dt { font-weight: 600; font-size: var(--text-s); }
+.figs .note { font-size: var(--text-s); color: var(--color-muted); }
+.ladder { display: grid; gap: var(--space-4); margin-top: var(--space-8); }
+.lad-lab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-bottom: var(--space-2); font-size: var(--text-s); color: var(--color-ink-2); }
+.lad-lab span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.sw { width: 12px; height: 12px; flex-shrink: 0; background: var(--color-brand); }
+.sw.two { background: var(--color-brand-2); }
+.sw.three { background: repeating-linear-gradient(135deg, var(--color-brand) 0 2px, transparent 2px 5px); outline: 1px solid var(--color-brand); outline-offset: -1px; }
+.track { position: relative; height: 8px; background: var(--color-paper-2); }
+.track i { position: absolute; top: 0; bottom: 0; background: var(--color-brand); }
+.track i.two { background: var(--color-brand-2); }
+.track i.three { background: repeating-linear-gradient(135deg, var(--color-brand) 0 2px, transparent 2px 5px); }
+.track b { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--color-ink); }
+.total { margin-top: var(--space-6); font-family: var(--font-display); font-style: italic; color: var(--color-ink-2); }
+.total strong { font-style: normal; color: var(--color-ink); font-weight: 600; }
+.inv li { display: grid; grid-template-columns: 184px minmax(0, 1fr) 208px; gap: var(--space-6); padding: var(--space-6) 0; border-top: 1px solid var(--color-rule); align-items: start; }
+.inv li:first-child { padding-top: 0; border-top: 0; }
+.inv .ph { aspect-ratio: 3 / 2; padding: var(--space-2); font-size: var(--text-xs); }
+.inv h3 { font-size: var(--text-l); }
+.inv h3 a { text-decoration: none; }
+.inv h3 a:hover { text-decoration: underline; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+.trio div { display: flex; flex-direction: column; }
+.trio dt { font-size: var(--text-s); color: var(--color-muted); }
+.trio dd { order: 1; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; font-weight: 600; }
+.exit { display: grid; gap: var(--space-2); font-size: var(--text-s); color: var(--color-ink-2); }
+.exit .lab { color: var(--color-muted); }
+.hold { position: relative; height: 4px; background: var(--color-paper-3); }
+.hold i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--color-brand); }
+.hold b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-ink); }
+.two-col { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-12); align-items: start; }
+.stack { display: grid; gap: var(--space-12); }
+.list > li { padding: var(--space-4) 0; border-top: 1px solid var(--color-rule); }
+.list > li:first-child { padding-top: 0; border-top: 0; }
+.list a.t { display: inline-flex; align-items: center; min-height: 24px; font-family: var(--font-display); font-weight: 500; }
+.sec-h a, .contact a, .foot a { display: inline-flex; align-items: center; min-height: 24px; }
+.list .meta { margin-top: var(--space-1); }
+.post { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.post .ph { aspect-ratio: 16 / 9; padding: var(--space-2); font-size: var(--text-xs); }
+.ov p { color: var(--color-ink-2); max-width: 65ch; }
+.ov dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-6) 0; padding: var(--space-4) 0; border-block: 1px solid var(--color-rule); }
+.ov dl div { display: flex; flex-direction: column; }
+.ov dd { order: -1; font-family: var(--font-display); font-size: var(--text-l); font-variant-numeric: tabular-nums lining-nums; }
+.ov dt { font-size: var(--text-s); color: var(--color-muted); }
+.contact { display: grid; gap: var(--space-1); font-size: var(--text-s); }
+.contact b { font-size: var(--text-m); }
+.more { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin-top: var(--space-2); color: var(--color-brand); font-weight: 600; }
+@media (max-width: 56.25rem) {
+  .cover { aspect-ratio: 4 / 3; border-radius: 0; }
+  .acct h1 { font-size: var(--text-xl-phone); }
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-6); }
+  .figs > div { padding: 0 var(--space-4); }
+  .figs > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .figs > div:nth-child(even) { padding-right: 0; }
+  .figs { --fig-cqi: 7.4cqi; }
+  .sec-h a, .contact a, .foot a, .list a.t { min-height: 44px; }
+  .inv li { grid-template-columns: 88px minmax(0, 1fr); gap: var(--space-4); }
+  .inv .ph { aspect-ratio: 1; }
+  .inv .ph span { display: none; }
+  .inv h3 { font-size: var(--text-m); font-weight: 600; }
+  .inv h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+  .trio, .exit { grid-column: 1 / -1; }
+  .trio { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 0; }
+  .trio div { flex-direction: row; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px dotted var(--color-rule); }
+  .trio dd { order: 0; }
+  .two-col { grid-template-columns: minmax(0, 1fr); }
+  .post { grid-template-columns: 112px minmax(0, 1fr); }
+}
+.top2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-12); align-items: end; }
+.top2 .cover2 { aspect-ratio: 3 / 2; }
+.top2 h1 { font-size: var(--text-xl); }
+.welcome2 { font-family: var(--font-display); font-style: italic; font-size: var(--text-l); line-height: 1.3; color: var(--color-ink-2); max-width: 40ch; }
+.welcome2 .fill { font-style: normal; font-family: var(--font-body); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); padding: var(--space-8) var(--space-12); background: var(--color-brand-tint); }
+.facts div { display: flex; flex-direction: column; gap: var(--space-1); }
+.facts dd { order: -1; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.facts dt { color: var(--color-ink-2); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+.cards li { display: grid; gap: var(--space-4); align-content: start; }
+.cards .ph { aspect-ratio: 3 / 2; }
+.cards h3 { font-size: var(--text-l); }
+.cards h3 a { text-decoration: none; }
+.cards h3 a:hover { text-decoration: underline; }
+.ovw { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-12); }
+.ovw p { max-width: 60ch; color: var(--color-ink-2); }
+@media (max-width: 56.25rem) {
+  .top2 { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .top2 .cover2 { order: -1; border-radius: 0; aspect-ratio: 4 / 3; }
+  .top2 h1 { font-size: var(--text-xl-phone); }
+  .welcome2 { font-size: 1.25rem; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: var(--space-6) var(--space-4); }
+  .facts dd { font-size: var(--text-xl-phone); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .ovw { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="frame">
+    <a class="lockup" href="#overview" aria-label="Ashwell Ridge Real Estate Investor Portal"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5.50 28.00 L1.50 28.00 M7.44 20.75 L3.98 18.75 M12.75 15.44 L10.75 11.98 M20.00 13.50 L20.00 9.50 M27.25 15.44 L29.25 11.98 M32.56 20.75 L36.02 18.75 M34.50 28.00 L38.50 28.00" fill="none" style="stroke:var(--mark-p)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28A12 12 0 0 1 32 28Z" style="fill:var(--mark-p)"/><rect x="3" y="29.5" width="34" height="3" style="fill:var(--mark-a)"/><rect x="9" y="34.5" width="22" height="2" style="fill:var(--mark-p)"/></svg><span class="wm"><b>Ashwell Ridge</b><span>Real Estate</span></span></a>
+    <button class="help-entry" type="button" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Ask me anything</span></button>
+    <nav class="nav" aria-label="Investor Portal"><a href="#overview" aria-current="page"><span>Home</span></a><a href="#investments"><span>Investments</span></a><a href="#distributions"><span>Distributions</span></a><a href="#documents"><span>Documents</span></a><a href="#updates"><span>Updates</span></a><a href="#messages"><span>Messages</span></a><a href="#account"><span>Account</span></a></nav>
+    <div class="who"><b>Jordan Davis</b><span class="muted">Davis Family Trust</span><a href="#sign-in">Sign out</a></div>
+  </header>
+  <main class="main" id="main"><div class="wrap">
+  <div class="top2 pad">
+    <div><p class="asof">As of December 7, 2026</p><h1>Davis Family Trust</h1><ul class="meta"><li>Account ARR-1001</li><li>Trust</li></ul></div>
+    <div class="ph cover2" data-slot="home-cover" data-alt="Home cover picture, the same picture and focal point as Home 1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg><b>Sponsor photo 3:2</b><span>Home cover picture, the same picture and focal point as Home 1</span></div>
+  </div>
+  <p class="welcome2 pad"><span class="fill">Welcome message, in the sponsor’s words (optional)</span></p>
+  <div class="notice pad"><div><time datetime="2026-11-03">Nov 3, 2026</time><strong>New documents are available in your Investor Portal</strong></div><div class="acts"><button class="linkbtn" type="button">View documents</button><button class="linkbtn" type="button">Dismiss</button></div></div>
+  <section class="pad" aria-labelledby="h-pf">
+    <div class="sec-h"><h2 id="h-pf">Portfolio</h2><a href="#investments">View investments</a></div>
+    <dl class="figs">
+      <div><dt>Contributed</dt><dd class="fig">$425,000</dd><dd class="note">100% of commitment</dd></div>
+      <div><dt>Commitment</dt><dd class="fig">$425,000</dd><dd class="note">2 active investments</dd></div>
+      <div><dt>Distributed</dt><dd class="fig">$206,750</dd><dd class="note">$17,531.25 in 2026</dd></div>
+      <div><dt>Current value</dt><dd class="fig">$358,495</dd><dd class="note">Unaudited, Nov 30, 2026</dd></div>
+    </dl>
+    <p class="total">Total value <strong class="num">$565,245</strong>, <strong class="num">1.33x</strong> the amount contributed.</p>
+  </section>
+  <section class="pad" aria-labelledby="h-inv">
+    <div class="sec-h"><h2 id="h-inv">Investments</h2><a href="#investments">All investments</a></div>
+    <ul class="cards"><li><div class="ph" data-slot="cover-cedar-row" data-alt="Offering cover picture"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg><b>Sponsor photo 3:2</b><span>Offering cover picture</span></div>
+      <div><h3><a href="#investment-ar-cedar-row">The Residences at Cedar Row</a></h3><p class="muted small">Real estate syndication</p></div>
+      <dl class="trio"><div><dt>Invested</dt><dd>$100,000</dd></div><div><dt>Distributions</dt><dd>$25,500.00</dd></div><div><dt>Value</dt><dd>$107,403.67</dd></div></dl>
+      <div class="exit"><span class="lab">Time to exit</span><div class="hold" role="img" aria-label="Holding period 90% elapsed"><i style="width:90%"></i><b style="left:83%"></b></div><span>Exit window opens in 6 months</span></div></li><li><div class="ph" data-slot="cover-mob-dst" data-alt="Offering cover picture"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg><b>Sponsor photo 3:2</b><span>Offering cover picture</span></div>
+      <div><h3><a href="#investment-ar-mob-dst">Ashwell Ridge Medical Office DST</a></h3><p class="muted small">Delaware Statutory Trust</p></div>
+      <dl class="trio"><div><dt>Invested</dt><dd>$250,000</dd></div><div><dt>Distributions</dt><dd>$48,125.00</dd></div><div><dt>Value</dt><dd>$251,091.66</dd></div></dl>
+      <div class="exit"><span class="lab">Time to exit</span><div class="hold" role="img" aria-label="Holding period 52% elapsed"><i style="width:52%"></i><b style="left:70%"></b></div><span>Exit window opens in 3 years, 2 months</span></div></li></ul>
+  </section>
+  <dl class="facts" aria-label="Ashwell Ridge in figures"><div><dt>Property acquired</dt><dd>$410M</dd></div><div><dt>Apartment units</dt><dd>2,150</dd></div><div><dt>Founded</dt><dd>2011</dd></div></dl>
+  <section class="pad" aria-labelledby="h-ov">
+    <div class="sec-h"><h2 id="h-ov">Company overview</h2></div>
+    <div class="ovw"><div><p>Ashwell Ridge acquires and operates multifamily and medical office properties across the Sun Belt, and offers them to investors as syndications and Delaware Statutory Trusts.</p><a class="more" href="#about">About Ashwell Ridge<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a></div>
+      <div class="contact"><b>Ashwell Ridge Investor Services</b><span>(615) 555-0172</span><a href="#">investors@ashwellridge.com</a><span>Mon–Fri, 8:00 a.m.–5:00 p.m. CT</span></div></div>
+  </section>
+  <div class="two-col pad">
+    <section aria-labelledby="h-up">
+      <div class="sec-h"><h2 id="h-up">Latest updates</h2><a href="#updates">All updates</a></div>
+      <ul class="list">
+        <li><a class="t" href="#updates">New documents are available in your Investor Portal</a><ul class="meta"><li>Nov 3, 2026</li><li>Documents</li></ul></li>
+        <li><a class="t" href="#updates">The Residences at Cedar Row</a><ul class="meta"><li>Investment update</li></ul></li>
+        <li><a class="t" href="#updates">Ashwell Ridge Medical Office DST</a><ul class="meta"><li>Investment update</li></ul></li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-docs">
+      <div class="sec-h"><h2 id="h-docs">Recent documents</h2><a href="#documents">All documents</a></div>
+      <ul class="list">
+        <li><a class="t" href="#documents">Q3 2026 Investor Update</a><ul class="meta"><li>Nov 3, 2026</li><li>Reports</li></ul></li>
+        <li><a class="t" href="#documents">Capital Account Statement, Q3 2026</a><ul class="meta"><li>Oct 15, 2026</li><li>Statements</li></ul></li>
+      </ul>
+    </section>
+  </div>
+  <div class="pad"><footer class="foot">
+  <ul class="foot-row"><li>Ashwell Ridge Investor Services</li><li>(615) 555-0172</li><li><a href="#">investors@ashwellridge.com</a></li><li>Mon–Fri, 8:00 a.m.–5:00 p.m. CT</li></ul>
+  <p class="foot-disc">This portal is provided to investors in Ashwell Ridge programs for informational purposes only. Hold periods and exit timing are projections and are not guaranteed. [Regulatory disclosures to be provided by counsel.]</p>
+  <ul class="foot-row foot-legal"><li>© 2026 Ashwell Ridge Real Estate Advisors, LP</li><li><a href="#security">Security</a></li></ul>
+</footer></div>
+</div></main>
+  <nav class="tabbar" aria-label="Investor Portal"><a href="#overview" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/></svg><span>Home</span></a><a href="#investments"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Investments</span></a><a href="#distributions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 10 9-6 9 6"/><path d="M5.5 10v8M10 10v8M14 10v8M18.5 10v8"/><path d="M3 20h18"/></svg><span>Distributions</span></a><a href="#documents"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg><span>Documents</span></a><button type="button" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></nav>
+</div>
+</body>
+</html>

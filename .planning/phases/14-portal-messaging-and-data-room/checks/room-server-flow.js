@@ -334,6 +334,18 @@ async function tracer({ check, S }) {
     await ph.locator('[data-action="dr-doc-open"]').first().tap();
     const drawn = await until(ph, () => document.querySelectorAll('#dlg .doc-page').length === 2, null, 30000);
     check('the document’s two pages are drawn in the page (no iframe, embed or object)', drawn && !(await ph.locator('#dlg iframe, #dlg embed, #dlg object').count()));
+    // the open dialog's own fixed words (dataroom-ui.js remoteOpen): '2 pages · Confidential copy' under the title and a
+    // Close button in its head and in its foot
+    const dlgWords = await ph.evaluate(() => {
+      const d = document.querySelector('#dlg[open]');
+      const t = (el) => ((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+      return d ? { sub: t(d.querySelector('.dlg-head p')), closes: [...d.querySelectorAll('[data-action="dr-doc-close"]')].map(t) } : null;
+    });
+    check(
+      "the open dialog says '2 pages · Confidential copy' and has Close in its head and its foot",
+      !!dlgWords && dlgWords.sub === '2 pages · Confidential copy' && dlgWords.closes.length === 2 && dlgWords.closes.every((x) => x === 'Close'),
+      dlgWords
+    );
     const got = P.docs[0];
     const subject = got ? await subjectOf(got.bytes) : '';
     check('the bytes the page received carry the prospect’s name in the stamp', !!got && subject.includes(ONE.name) && subject.includes(ONE.email), subject);

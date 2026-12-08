@@ -53,3 +53,25 @@ Settled by it:
 (owner, 2026-12-07, verbatim; he then corrected "portfolio" to "portal") Meaning: every client-facing (investor-facing) part of the portal is customisable through
 the page creator and brand system, not only Home, offering pages and sign-in. One limit is stated to the owner, not assumed: the figures, documents, required steps and
 legal text an investor relies on can be moved and restyled but not removed or altered.
+
+> yes it needs to be a brand studio, not nessicarially for logo creation but for integration within the portal
+
+(owner, 2026-12-07, verbatim) Meaning: the Brand Studio is where the sponsor brings in their existing brand (logo files and
+variants, colours, fonts from the self-hosted list, their photos) and integrates it across every client-facing part of
+the portal, with the page creator. No new logo-making tools are added; the existing marks for firms without a logo stay
+as they are.
+
+> and by integratino i mean customibility of the portal
+
+(owner, 2026-12-07, verbatim) "Integration" means customisability of the portal: the Brand Studio is the place where the
+sponsor customises the whole client-facing portal (brand assets, theme, the page creator, preview).
+
+> use ui/ux pro max so it doesent look cheap
+
+(owner, 2026-12-07, verbatim) UI UX Pro Max is required for the look (styles, palettes, type, UX guidelines), with its
+recommendations recorded in the UI-SPEC and the mockups reviewed against it before the owner sees them.
+
+## OQ-1 default taken under the 15-minute rule (2026-12-07 23:14 UTC)
+- Asked 22:55 UTC (artifact + push 23:05); no answer by 23:14. Default: **Direction B, "The Private Bank"**, is the standard template.
+- Why: the owner asked that the investor side "look nothing like it does now"; direction A keeps today's type pair (Brygada 1918 + Ysabeau Office), B changes it (Bona Nova + Hanken Grotesk) and the layout. A ships as a template the sponsor can choose. With B, OQ-4 (phone tab strip ending "Sign out") and OQ-5 (B's type pair as the standard) follow.
+- Reversible: the default template is one stored setting; the owner's later choice replaces it.

@@ -254,7 +254,7 @@ function sameScreens() {
   const m = new Module(file, module);
   m.filename = file;
   m.paths = Module._nodeModulePaths(__dirname);
-  m._compile(`${src.slice(0, i)}\nmodule.exports = { SETUP, fillIds, route, press, closeByX, sampleIds, agreementState, dialogSites, onTree, here, base };\n`, file);
+  m._compile(`${src.slice(0, i)}\nmodule.exports = { SETUP, fillIds, route, press, closeByX, sampleIds, agreementState, dialogSites, onTree, here, base, servedRowCheck };\n`, file);
   return m.exports;
 }
 const DESTRUCTIVE = [/^Cancel this distribution/, /^Delete this draft\?/, /^Delete this template\?/, /^Void /, /^Remove the subscription agreement\?/, /^Remove the co-investor\?/, /^Cancel this invitation\?/, /^Remove .*\?$/, /^Decline to sign/, /^Read the PDF again\?/];
@@ -300,7 +300,7 @@ async function dialogsPart(check, S, size) {
     for (const ed of ['diy', 'managed']) {
       // P18_FLOWS_ONLY=<file#nth,...>: some rows only, for debugging (such a run fails its count line)
       const only = process.env.P18_FLOWS_ONLY ? process.env.P18_FLOWS_ONLY.split(',') : null;
-      const rows = S18.DIALOGS.filter((r) => r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
+      const rows = S18.DIALOGS.filter((r) => !r.served && r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
       if (!rows.length) continue;
       await SS.onTree(S, tree, size, ed === 'managed' ? 'index.html' : 'diy.html', async (W) => {
         const c = W.ctx;
@@ -379,7 +379,7 @@ async function dialogsPart(check, S, size) {
     n++;
   });
   // judge every row x edition
-  const want = S18.DIALOGS.flatMap((r) => r.editions.map((ed) => ({ key: `${r.file}#${r.nth} ${ed}`, r })));
+  const want = S18.DIALOGS.filter((r) => !r.served).flatMap((r) => r.editions.map((ed) => ({ key: `${r.file}#${r.nth} ${ed}`, r })));
   JUDGE(check, part, want, results, calls);
 }
 /** Escape on the open dialog: is it closed, and where is focus (compared with the base tree's: unchanged behaviour)? */
@@ -438,7 +438,17 @@ function JUDGE(check, part, want, results, calls) {
     const same = !!x.baseEsc && x.baseEsc.active === x.esc.active;
     check(`${part} ${key}: Escape closes it and focus returns ${x.esc && x.esc.ret ? 'to its opener' : `where the base tree returns it (${x.esc && x.esc.active})`}`, !!x.esc && x.esc.closed && (x.esc.ret || same), { esc: x.esc, base: x.baseEsc });
   }
-  check(`${part} every U.dialog call site measured: ${S18.DIALOGS.length === calls && want.every((x) => results[x.key] && results[x.key].m) ? `${calls} of ${calls}` : `${new Set(want.filter((x) => results[x.key] && results[x.key].m).map((x) => x.r.file + '#' + x.r.nth)).size} of ${calls}`}`, S18.DIALOGS.length === calls && measured === want.length, { calls, rows: S18.DIALOGS.length, measured, want: want.length });
+  // a served row (opened only with a server) is not measured here: it counts when its server-backed check part is
+  // named as SAME SCREENS requires (same-screens.js servedRowCheck), else it fails
+  const SS = sameScreens();
+  const served = S18.DIALOGS.filter((r) => r.served);
+  const servedBad = served.filter((r) => !SS.servedRowCheck(r).ok);
+  served.forEach((r) => {
+    const v = SS.servedRowCheck(r);
+    check(`${part} ${r.file}#${r.nth} (${r.what}): served only, not measured here; ${r.served.check} part ${r.served.part} opens it${v.ok ? '' : `: ${v.why}`}`, v.ok);
+  });
+  const sites = new Set(want.filter((x) => results[x.key] && results[x.key].m).map((x) => x.r.file + '#' + x.r.nth)).size + served.length - servedBad.length;
+  check(`${part} every U.dialog call site measured: ${sites} of ${calls}${served.length ? ` (${served.length - servedBad.length} served only, named by their server-backed check)` : ''}`, S18.DIALOGS.length === calls && measured === want.length && !servedBad.length, { calls, rows: S18.DIALOGS.length, measured, want: want.length, servedBad: servedBad.map((r) => r.file + '#' + r.nth) });
 }
 
 /* ---------- toasts ---------- */

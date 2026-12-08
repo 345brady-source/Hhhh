@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction A, the Prospectus: Documents, customised</title>
+<meta name="description" content="Phase 19 mockup, direction A: the same Documents page customised by the sponsor (top navigation, compact, square corners, a banner picture and a text block, grouped by year).">
+<style>
+/* Hallmark · shape: app screen · genre: editorial · theme: custom · copy: verbatim
+ * idea: "the investor's portal reads like the sponsor's own printed prospectus: its photographs large, its figures set like a statement on hairlines" · vibe: "printed prospectus, quiet, photographic, exact"
+ * paper: oklch(98.8% 0.002 250) · accent: the sponsor's own colour, sample #7A2E3A · display: Brygada 1918 · body: Ysabeau Office
+ * nav: a stone side rail (phone: a top bar and a bottom tab bar) · signature: the sponsor's photograph over a statement figure row · states: default, hover, focus, active, disabled, current, picture not set
+ * axes: light/old-style-serif/chromatic-red · posture: restrained · imagery: sponsor photographs (labelled stand-ins until uploaded) · data: sample · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, a prospectus page could carry any sponsor; the sponsor's own pictures, figures and words are what make it theirs, and every stand-in is labelled for the upload that replaces it */
+/* Hallmark · dismissed 3 · the three company figures under Company overview are text figures in a ruled row with labels, not icon tiles */
+/* Hallmark · answered F18 · the labelled stand-ins are deliberate: the sponsor uploads its own photographs in the Brand Studio, so the portal carries no slot script */
+
+@font-face { font-family: "Brygada 1918"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-normal.woff2) format("woff2-variations"); }
+@font-face { font-family: "Brygada 1918"; font-style: italic; font-weight: 400 700; font-display: swap; src: url(../fonts/brygada-1918-latin-wght-italic.woff2) format("woff2-variations"); }
+@font-face { font-family: "Ysabeau Office"; font-style: normal; font-weight: 1 1000; font-display: swap; src: url(../fonts/ysabeau-office-latin-wght-normal.woff2) format("woff2-variations"); }
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(98.8% 0.002 250); --color-paper-2: oklch(95.6% 0.005 250); --color-paper-3: oklch(91.5% 0.007 250);
+  --color-ink: oklch(21% 0.015 255); --color-ink-2: oklch(37% 0.015 255); --color-muted: oklch(46% 0.014 255);
+  --color-rule: oklch(88% 0.006 250); --color-edge: oklch(57% 0.012 250); --color-photo-line: oklch(21% 0.015 255 / 0.08);
+  --color-good: oklch(46% 0.1 155); --color-warn: oklch(49% 0.11 70); --color-bad: oklch(48% 0.17 27);
+  /* the sponsor's brand (sample: Ashwell Ridge), as brand.js derives it: --brand-fill, --brand-fill-ink, the accent */
+  --color-brand: #7A2E3A; --color-brand-ink: oklch(99.3% 0.004 250); --color-brand-2: #B38B59; --color-brand-tint: oklch(92% 0.03 15);
+  --color-focus: #7A2E3A; --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: oklch(99.3% 0.004 250);
+  --font-display: "Brygada 1918", Georgia, serif;
+  --font-body: "Ysabeau Office", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.75rem; --text-s: 0.875rem; --text-m: 1rem; --text-l: 1.5rem; --text-xl: 2.75rem; --text-xl-phone: 2rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-photo: 4px; --radius-control: 8px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms;
+  --z-sticky-nav: 300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: oklch(17% 0.012 255); --color-paper-2: oklch(21% 0.012 255); --color-paper-3: oklch(26% 0.012 255);
+    --color-ink: oklch(94% 0.006 250); --color-ink-2: oklch(84% 0.008 250); --color-muted: oklch(74% 0.01 250);
+    --color-rule: oklch(32% 0.012 255); --color-edge: oklch(60% 0.012 250); --color-photo-line: oklch(94% 0.006 250 / 0.1);
+    --color-brand: #AF7379; --color-brand-ink: oklch(17% 0.012 255); --color-focus: #AF7379; --mark-p: #AF7379; --color-brand-tint: oklch(32% 0.04 15);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: var(--space-16); scrollbar-color: var(--color-edge) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-m); line-height: 1.5; caret-color: var(--color-brand); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-brand-tint); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-synthesis: none; line-height: 1.15; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, dl { margin: 0; padding: 0; list-style: none; }
+dd { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--color-brand); }
+button { font: inherit; }
+svg { display: block; }
+.i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--color-muted); }
+.small { font-size: var(--text-s); }
+.mark { width: 40px; height: 40px; flex-shrink: 0; }
+.lockup { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: var(--color-ink); min-height: 44px; }
+.lockup:hover { color: var(--color-ink); }
+.wm { display: grid; line-height: 1.1; }
+.wm b { font-family: var(--font-display); font-weight: 500; font-size: var(--text-l); }
+.wm span { font-size: var(--text-s); color: var(--color-muted); }
+/* the sponsor's photographs: labelled stand-ins until the sponsor uploads its own */
+.ph { position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: var(--space-1); padding: var(--space-4); background: var(--color-paper-3); color: var(--color-ink-2); border-radius: var(--radius-photo); outline: 1px solid var(--color-photo-line); outline-offset: -1px; text-align: center; font-size: var(--text-s); line-height: 1.35; }
+.ph .i { width: 24px; height: 24px; }
+.ph b { color: var(--color-ink); font-weight: 600; }
+/* controls: eight states */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.btn:active { background: var(--color-paper-3); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-ink); }
+.btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.btn-primary:active { background: var(--color-ink-2); }
+.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-1) var(--space-2); border: 0; background: none; color: var(--color-brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; cursor: pointer; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.linkbtn:hover { color: var(--color-ink); }
+.linkbtn:active { color: var(--color-ink-2); }
+.linkbtn:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+.field { display: grid; gap: var(--space-1); }
+.field label { font-weight: 600; font-size: var(--text-s); color: var(--color-ink-2); }
+.field select { min-height: 44px; padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: var(--text-m); cursor: pointer; transition: border-color var(--dur-micro) var(--ease-out); }
+.field select:hover { border-color: var(--color-ink-2); }
+.field select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.field select:disabled { opacity: 0.55; cursor: not-allowed; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-6); }
+.filters .count { margin-left: auto; padding-bottom: var(--space-2); color: var(--color-muted); font-size: var(--text-s); }
+.vbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: var(--space-1) var(--space-3); color: var(--color-brand); font-weight: 600; }
+@media (max-width: 56.25rem) {
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .filters .count { grid-column: 1 / -1; margin-left: 0; padding: 0; }
+  .field select { width: 100%; }
+}
+:root { --radius-control: 0; --radius-photo: 0; }
+.top { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
+.top-in { max-width: 1200px; margin-inline: auto; display: flex; align-items: center; gap: var(--space-6); min-height: 64px; padding: 0 var(--space-8); }
+.top-in .lockup { margin-right: auto; }
+.top .wm b { font-size: 1.25rem; }
+.top .mark { width: 32px; height: 32px; }
+.topnav { display: flex; gap: var(--space-1); }
+.topnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-s); transition: color var(--dur-micro) var(--ease-out); }
+.topnav a:hover { color: var(--color-ink); }
+.topnav a:active { color: var(--color-ink-2); }
+.topnav a[aria-current="page"] { color: var(--color-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--color-brand); }
+.ask { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-rule); background: none; color: var(--color-ink-2); cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+.ask:hover { color: var(--color-ink); }
+.ask:active { background: var(--color-paper-2); }
+.menu-b { display: none; }
+.who-s { font-size: var(--text-s); color: var(--color-ink-2); white-space: nowrap; }
+.who-s a { display: inline-flex; align-items: center; min-height: 44px; margin-left: var(--space-3); }
+.page { max-width: 1200px; margin-inline: auto; padding: 0 var(--space-8) var(--space-16); display: grid; gap: var(--space-8); }
+.banner { aspect-ratio: 16 / 5; }
+.intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); align-items: start; padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-ink); }
+.intro h1 { font-size: var(--text-xl); }
+.intro .lead { margin-top: var(--space-2); color: var(--color-ink-2); }
+.intro .fill { margin-top: var(--space-2); }
+.yr { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--color-rule); }
+.yr h2 { font-size: var(--text-l); font-variant-numeric: tabular-nums lining-nums; }
+.rows li { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 0.8fr) 96px auto; gap: var(--space-4); align-items: center; min-height: 44px; border-bottom: 1px dotted var(--color-rule); font-size: var(--text-s); }
+.rows li:last-child { border-bottom: 0; }
+.rows .d { color: var(--color-ink-2); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.rows .n { font-size: var(--text-m); font-weight: 600; }
+.rows .iv, .rows .t { color: var(--color-ink-2); }
+.foot-in { max-width: 1200px; margin-inline: auto; padding: 0 var(--space-8); }
+@media (max-width: 56.25rem) {
+  .top-in { padding: 0 var(--space-4); gap: var(--space-2); }
+  .topnav, .who-s { display: none; }
+  .top .wm span { display: none; }
+  .menu-b { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule); background: none; color: var(--color-ink); font-weight: 600; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+  .menu-b:hover { background: var(--color-paper-2); }
+  .menu-b:active { background: var(--color-paper-3); }
+  .page { padding: 0 0 var(--space-12); gap: var(--space-6); }
+  .banner { aspect-ratio: 16 / 7; }
+  .intro { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-inline: var(--space-4); }
+  .intro h1 { font-size: var(--text-xl-phone); }
+  .page > .filters, .page > .yrs { padding-inline: var(--space-4); }
+  .yr { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .rows li { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: 0; padding: var(--space-2) 0; }
+  .rows .n { grid-column: 1; }
+  .rows .iv { grid-column: 1; }
+  .rows .d { grid-column: 1; grid-row: 3; }
+  .rows .t { grid-column: 1; grid-row: 3; justify-self: end; }
+  .rows .vbtn { grid-column: 2; grid-row: 1 / 4; }
+  .foot-in { padding: 0 var(--space-4); }
+}
+.foot { display: grid; gap: var(--space-3); padding-block: var(--space-8) var(--space-12); border-top: 1px solid var(--color-rule); font-size: var(--text-s); color: var(--color-ink-2); }
+.foot-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); }
+.foot-disc { max-width: 72ch; }
+.foot-legal { color: var(--color-muted); }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.fill { justify-self: start; padding: var(--space-1) var(--space-2); border: 1px dashed var(--color-edge); color: var(--color-muted); font-size: var(--text-s); }
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+    <a class="lockup" href="#overview" aria-label="Ashwell Ridge Real Estate Investor Portal"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5.50 28.00 L1.50 28.00 M7.44 20.75 L3.98 18.75 M12.75 15.44 L10.75 11.98 M20.00 13.50 L20.00 9.50 M27.25 15.44 L29.25 11.98 M32.56 20.75 L36.02 18.75 M34.50 28.00 L38.50 28.00" fill="none" style="stroke:var(--mark-p)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28A12 12 0 0 1 32 28Z" style="fill:var(--mark-p)"/><rect x="3" y="29.5" width="34" height="3" style="fill:var(--mark-a)"/><rect x="9" y="34.5" width="22" height="2" style="fill:var(--mark-p)"/></svg><span class="wm"><b>Ashwell Ridge</b><span>Real Estate</span></span></a>
+    <nav class="topnav" aria-label="Investor Portal"><a href="#overview">Home</a><a href="#investments">Investments</a><a href="#distributions">Distributions</a><a href="#documents" aria-current="page">Documents</a><a href="#updates">Updates</a><a href="#messages">Messages</a><a href="#account">Account</a></nav>
+    <button class="ask" type="button" aria-label="Ask me anything" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <span class="who-s">Jordan Davis<a href="#sign-in">Sign out</a></span>
+    <button class="menu-b" type="button" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+  </div></header>
+  <main class="page" id="main">
+    <div class="ph banner" data-slot="documents-banner" data-alt="Documents page banner, cropped around its focal point"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg><b>Sponsor photo 16:5</b><span>Documents page banner, cropped around its focal point</span></div>
+    <div class="intro"><div><h1>Documents</h1><p class="lead">Reports, tax documents, statements and agreements for your account</p></div><p class="fill">Text section, in the sponsor’s words (optional), for example when tax documents are posted each year</p></div>
+    <div class="filters">
+  <div class="field"><label for="f-inv">Investment</label><select id="f-inv"><option>All investments</option><option>The Residences at Cedar Row</option><option>Ashwell Ridge Medical Office DST</option><option>Larch Commons Apartments, LLC</option></select></div>
+  <div class="field"><label for="f-type">Type</label><select id="f-type"><option>All types</option><option>Reports</option><option>Statements</option><option>Tax</option><option>Notices</option><option>Legal</option></select></div>
+  <p class="count" role="status">12 of 12 documents</p>
+</div>
+    <div class="yrs" style="display:grid;gap:var(--space-6)"><section class="yr" aria-labelledby="y2026"><h2 id="y2026">2026</h2><ul class="rows"><li><span class="d">Nov 3, 2026</span><span class="n">Q3 2026 Investor Update</span><span class="iv">The Residences at Cedar Row</span><span class="t">Reports</span><a class="vbtn" href="#documents" aria-label="View Q3 2026 Investor Update, The Residences at Cedar Row">View</a></li><li><span class="d">Nov 3, 2026</span><span class="n">Q3 2026 Investor Update</span><span class="iv">Ashwell Ridge Medical Office DST</span><span class="t">Reports</span><a class="vbtn" href="#documents" aria-label="View Q3 2026 Investor Update, Ashwell Ridge Medical Office DST">View</a></li><li><span class="d">Oct 15, 2026</span><span class="n">Capital Account Statement, Q3 2026</span><span class="iv">All investments</span><span class="t">Statements</span><a class="vbtn" href="#documents" aria-label="View Capital Account Statement, Q3 2026, All investments">View</a></li><li><span class="d">Aug 12, 2026</span><span class="n">Q2 2026 Investor Update</span><span class="iv">The Residences at Cedar Row</span><span class="t">Reports</span><a class="vbtn" href="#documents" aria-label="View Q2 2026 Investor Update, The Residences at Cedar Row">View</a></li><li><span class="d">Aug 12, 2026</span><span class="n">Q2 2026 Investor Update</span><span class="iv">Ashwell Ridge Medical Office DST</span><span class="t">Reports</span><a class="vbtn" href="#documents" aria-label="View Q2 2026 Investor Update, Ashwell Ridge Medical Office DST">View</a></li><li><span class="d">Mar 12, 2026</span><span class="n">2025 Schedule K-1</span><span class="iv">The Residences at Cedar Row</span><span class="t">Tax</span><a class="vbtn" href="#documents" aria-label="View 2025 Schedule K-1, The Residences at Cedar Row">View</a></li><li><span class="d">Mar 12, 2026</span><span class="n">2025 Grantor Trust Tax Letter</span><span class="iv">Ashwell Ridge Medical Office DST</span><span class="t">Tax</span><a class="vbtn" href="#documents" aria-label="View 2025 Grantor Trust Tax Letter, Ashwell Ridge Medical Office DST">View</a></li><li><span class="d">Mar 12, 2026</span><span class="n">2025 Schedule K-1</span><span class="iv">Larch Commons Apartments, LLC</span><span class="t">Tax</span><a class="vbtn" href="#documents" aria-label="View 2025 Schedule K-1, Larch Commons Apartments, LLC">View</a></li></ul></section><section class="yr" aria-labelledby="y2025"><h2 id="y2025">2025</h2><ul class="rows"><li><span class="d">Aug 15, 2025</span><span class="n">Final Distribution Notice</span><span class="iv">Larch Commons Apartments, LLC</span><span class="t">Notices</span><a class="vbtn" href="#documents" aria-label="View Final Distribution Notice, Larch Commons Apartments, LLC">View</a></li></ul></section><section class="yr" aria-labelledby="y2023"><h2 id="y2023">2023</h2><ul class="rows"><li><span class="d">Mar 1, 2023</span><span class="n">Subscription Agreement</span><span class="iv">Ashwell Ridge Medical Office DST</span><span class="t">Legal</span><a class="vbtn" href="#documents" aria-label="View Subscription Agreement, Ashwell Ridge Medical Office DST">View</a></li></ul></section><section class="yr" aria-labelledby="y2022"><h2 id="y2022">2022</h2><ul class="rows"><li><span class="d">Jun 15, 2022</span><span class="n">Subscription Agreement</span><span class="iv">The Residences at Cedar Row</span><span class="t">Legal</span><a class="vbtn" href="#documents" aria-label="View Subscription Agreement, The Residences at Cedar Row">View</a></li></ul></section><section class="yr" aria-labelledby="y2019"><h2 id="y2019">2019</h2><ul class="rows"><li><span class="d">May 1, 2019</span><span class="n">Subscription Agreement</span><span class="iv">Larch Commons Apartments, LLC</span><span class="t">Legal</span><a class="vbtn" href="#documents" aria-label="View Subscription Agreement, Larch Commons Apartments, LLC">View</a></li></ul></section></div>
+  </main>
+  <div class="foot-in"><footer class="foot">
+  <ul class="foot-row"><li>Ashwell Ridge Investor Services</li><li>(615) 555-0172</li><li><a href="#">investors@ashwellridge.com</a></li><li>Mon–Fri, 8:00 a.m.–5:00 p.m. CT</li></ul>
+  <p class="foot-disc">This portal is provided to investors in Ashwell Ridge programs for informational purposes only. Hold periods and exit timing are projections and are not guaranteed. [Regulatory disclosures to be provided by counsel.]</p>
+  <ul class="foot-row foot-legal"><li>© 2026 Ashwell Ridge Real Estate Advisors, LP</li><li><a href="#security">Security</a></li></ul>
+</footer></div>
+</body>
+</html>

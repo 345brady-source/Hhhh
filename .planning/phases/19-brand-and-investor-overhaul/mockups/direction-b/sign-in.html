@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction B, the Private Bank: sign-in</title>
+<meta name="description" content="Phase 19 mockup, direction B: the investor sign-in page with the sponsor’s sign-in picture.">
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · copy: verbatim
+ * idea: "a private bank's client app: a quiet graphite band holds the sponsor and the account's worth; every holding below is a framed plate led by its photograph" · vibe: "private bank, evening, framed, composed"
+ * paper: oklch(96.4% 0.006 80) · accent: the sponsor's own colour, sample #7A2E3A · display: Bona Nova · body: Hanken Grotesk
+ * nav: a graphite band with the tabs in it (phone: the band and a tab strip that scrolls in its own box) · signature: the total value set large on the band beside the sponsor's photograph · states: default, hover, focus, active, disabled, current, picture not set
+ * axes: light/old-style-serif/chromatic-red · posture: committed (the graphite band is a declared surface) · imagery: sponsor photographs (labelled stand-ins until uploaded) · data: sample · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V5 · weakest: S, a dark band over plates is a known banking shape; the sponsor's photograph beside its investor's own total and the plates led by the sponsor's own buildings make it this sponsor's */
+/* Hallmark · dismissed 3 · the three company figures under Company overview are text figures in a ruled row with labels, not icon tiles */
+/* Hallmark · answered F18 · the labelled stand-ins are deliberate: the sponsor uploads its own photographs in the Brand Studio, so the portal carries no slot script */
+
+@font-face { font-family: "Bona Nova"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/bona-nova-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Bona Nova"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/bona-nova-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(96.4% 0.006 80); --color-plate: oklch(99.3% 0.003 80); --color-paper-3: oklch(90.5% 0.008 80);
+  --color-ink: oklch(21% 0.012 60); --color-ink-2: oklch(36% 0.012 60); --color-muted: oklch(46% 0.012 60);
+  --color-rule: oklch(87% 0.008 80); --color-edge: oklch(57% 0.012 70); --color-photo-line: oklch(21% 0.012 60 / 0.08);
+  /* the band (the frame): graphite; with the "Brand colour" header style it takes the sponsor's hue deepened (L 0.25, C up to 0.07) */
+  --color-band: oklch(23% 0.01 60); --color-band-2: oklch(30% 0.01 60); --color-band-rule: oklch(36% 0.01 60);
+  --color-on-band: oklch(96% 0.006 80); --color-on-band-2: oklch(83% 0.01 80); --color-band-photo: oklch(34% 0.01 60);
+  --color-good: oklch(46% 0.1 155); --color-warn: oklch(49% 0.11 70); --color-bad: oklch(48% 0.17 27);
+  /* the sponsor's brand (sample: Ashwell Ridge) as brand.js derives it; on the band the mark and markers use the dark-mode step */
+  --color-brand: #7A2E3A; --color-brand-ink: oklch(99.3% 0.004 80); --color-brand-2: #B38B59; --color-brand-on-band: #C48A90; --color-brand-tint: oklch(92% 0.03 15);
+  --color-focus: #7A2E3A; --color-focus-band: #C48A90;
+  --mark-p: #7A2E3A; --mark-a: #B38B59; --mark-ink: oklch(99.3% 0.004 80);
+  --font-display: "Bona Nova", Georgia, serif;
+  --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 0.75rem; --text-s: 0.875rem; --text-m: 1rem; --text-l: 1.5rem; --text-xl: 3.5rem; --text-xl-phone: 2.5rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-panel: 6px; --radius-control: 6px; --radius-photo: 4px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms;
+  --z-sticky-nav: 300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-paper: oklch(17% 0.008 60); --color-plate: oklch(21% 0.008 60); --color-paper-3: oklch(27% 0.008 60);
+    --color-ink: oklch(94% 0.006 80); --color-ink-2: oklch(84% 0.008 80); --color-muted: oklch(74% 0.01 80);
+    --color-rule: oklch(32% 0.01 60); --color-edge: oklch(60% 0.012 70); --color-photo-line: oklch(94% 0.006 80 / 0.1);
+    --color-band: oklch(13% 0.008 60); --color-band-2: oklch(20% 0.008 60);
+    --color-brand: #AF7379; --color-brand-ink: oklch(13% 0.008 60); --color-focus: #AF7379; --mark-p: #AF7379; --color-brand-tint: oklch(32% 0.04 15);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-padding-top: var(--space-16); scrollbar-color: var(--color-edge) var(--color-paper); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-m); line-height: 1.5; caret-color: var(--color-brand); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-brand-tint); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 400; font-synthesis: none; line-height: 1.15; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+ul, dl { margin: 0; padding: 0; list-style: none; }
+dd { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--color-brand); }
+button { font: inherit; }
+svg { display: block; }
+.i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.muted { color: var(--color-muted); }
+.small { font-size: var(--text-s); }
+.mark { width: 40px; height: 40px; flex-shrink: 0; }
+.lockup { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; text-decoration: none; color: var(--color-ink); }
+.wm { display: grid; line-height: 1.1; }
+.wm b { font-family: var(--font-display); font-weight: 400; font-size: var(--text-l); }
+.wm span { font-size: var(--text-s); color: var(--color-muted); }
+.ph { position: relative; overflow: hidden; display: grid; place-content: center; justify-items: center; gap: var(--space-1); padding: var(--space-4); background: var(--color-paper-3); color: var(--color-ink-2); border-radius: var(--radius-photo); outline: 1px solid var(--color-photo-line); outline-offset: -1px; text-align: center; font-size: var(--text-s); line-height: 1.35; }
+.ph .i { width: 24px; height: 24px; }
+.ph b { color: var(--color-ink); font-weight: 600; }
+.container { width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: var(--space-8); }
+.plate { background: var(--color-plate); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); padding: var(--space-6); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 1px solid var(--color-ink); background: transparent; color: var(--color-ink); font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-paper); }
+.btn:active { background: var(--color-paper-3); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-ink); }
+.btn-primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-plate); }
+.btn-primary:active { background: var(--color-ink-2); }
+.linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-1) var(--space-2); border: 0; background: none; color: var(--color-brand); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+.linkbtn:hover { color: var(--color-ink); }
+.linkbtn:active { color: var(--color-ink-2); }
+.linkbtn:disabled { opacity: 0.55; cursor: not-allowed; }
+.fill { display: inline-block; padding: var(--space-1) var(--space-2); border: 1px dashed var(--color-edge); border-radius: var(--radius-control); color: var(--color-muted); font-size: var(--text-s); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+.si { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 100dvh; }
+.si-pic { min-height: 100dvh; border-radius: 0; }
+.si-side { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); background: var(--color-band); color: var(--color-on-band); --mark-p: var(--color-brand-on-band); --mark-a: var(--color-brand-2); }
+.si-side :focus-visible { outline-color: var(--color-focus-band); }
+.si-side .lockup { color: var(--color-on-band); }
+.si-side .wm span { color: var(--color-on-band-2); }
+.si-side h1 { font-size: var(--text-xl); line-height: 1.05; }
+.si-side .lead { margin-top: var(--space-3); color: var(--color-on-band-2); }
+.si-form { display: grid; gap: var(--space-4); max-width: 420px; color: var(--color-ink); }
+.demo { font-size: var(--text-s); color: var(--color-muted); }
+.field { display: grid; gap: var(--space-1); }
+.field label { font-weight: 600; font-size: var(--text-s); color: var(--color-ink-2); }
+.field input { min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-edge); border-radius: var(--radius-control); background: var(--color-plate); color: var(--color-ink); font: inherit; }
+.field input:hover { border-color: var(--color-ink-2); }
+.field input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.field input:disabled { opacity: 0.55; cursor: not-allowed; }
+.si-form .btn-primary { width: 100%; min-height: 48px; }
+.si-form :focus-visible { outline-color: var(--color-focus); }
+.si-links { display: grid; }
+.si-links a { min-height: 44px; display: inline-flex; align-items: center; justify-self: start; color: var(--color-brand); }
+.help { display: grid; gap: var(--space-1); font-size: var(--text-s); color: var(--color-on-band-2); }
+.help h2 { font-family: var(--font-body); font-size: var(--text-m); font-weight: 600; color: var(--color-on-band); }
+.help a { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; color: var(--color-on-band); }
+.si-foot { margin-top: auto; display: grid; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-on-band-2); max-width: 480px; }
+@media (max-width: 56.25rem) {
+  .si { grid-template-columns: minmax(0, 1fr); }
+  .si-pic { min-height: 0; aspect-ratio: 4 / 3; order: 2; }
+  .si-side { display: contents; }
+  .si-head { order: 1; padding: var(--space-4); background: var(--color-band); color: var(--color-on-band); }
+  .si-head h1 { font-size: var(--text-xl-phone); margin-top: var(--space-4); }
+  .si-body { order: 3; display: grid; gap: var(--space-6); padding: var(--space-4) var(--space-4) var(--space-12); background: var(--color-band); }
+  .si-form { padding: var(--space-4); }
+}
+</style>
+</head>
+<body>
+<div class="si">
+  <div class="ph si-pic" data-slot="signin" data-alt="Sign-in picture, cropped around its focal point (phones: 4:3)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="m3.5 16 5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9.5" r="1.5"/></svg><b>Sponsor photo 3:2</b><span>Sign-in picture, cropped around its focal point (phones: 4:3)</span></div>
+  <main class="si-side" id="main">
+    <div class="si-head"><a class="lockup" href="#overview" aria-label="Ashwell Ridge Real Estate Investor Portal"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5.50 28.00 L1.50 28.00 M7.44 20.75 L3.98 18.75 M12.75 15.44 L10.75 11.98 M20.00 13.50 L20.00 9.50 M27.25 15.44 L29.25 11.98 M32.56 20.75 L36.02 18.75 M34.50 28.00 L38.50 28.00" fill="none" style="stroke:var(--mark-p)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28A12 12 0 0 1 32 28Z" style="fill:var(--mark-p)"/><rect x="3" y="29.5" width="34" height="3" style="fill:var(--mark-a)"/><rect x="9" y="34.5" width="22" height="2" style="fill:var(--mark-p)"/></svg><span class="wm"><b>Ashwell Ridge</b><span>Real Estate</span></span></a><h1>Investor Portal</h1><p class="lead">Sign in to view your properties, distributions and tax documents.</p></div>
+    <div class="si-body">
+      <form class="si-form plate" action="#" onsubmit="return false">
+        <p class="demo">Demo: sample investors sign in with any password here; a live portal checks it on its server.</p>
+        <div class="field"><label for="em">Email</label><input id="em" name="email" type="email" autocomplete="username"></div>
+        <div class="field"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password"></div>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <div class="si-links"><a href="#reset">Forgot your password?</a><a href="#activate">First time here? Activate your account</a></div>
+      </form>
+      <section class="help" aria-labelledby="h-help"><h2 id="h-help">Need help signing in?</h2><span>Ashwell Ridge Investor Services</span><span>(615) 555-0172</span><a href="#">investors@ashwellridge.com</a><span>Mon–Fri, 8:00 a.m.–5:00 p.m. CT</span></section>
+      <div class="si-foot"><p>This portal is provided to investors in Ashwell Ridge programs for informational purposes only. Hold periods and exit timing are projections and are not guaranteed. [Regulatory disclosures to be provided by counsel.]</p><p>© 2026 Ashwell Ridge Real Estate Advisors, LP</p></div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

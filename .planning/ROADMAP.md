@@ -564,6 +564,33 @@ Plans:
 ### Phase 19: Brand and investor overhaul
 
 **Goal:** The sponsor's branding on the portal becomes encompassing and thorough (every custom option the research finds worth offering), and the investor side is overhauled to look nothing like it does now: a very professional, modern yet regal look with many more of the sponsor's own pictures. Owner's request of 2026-12-07, recorded verbatim in 19-CONTEXT.md.
-**Requirements**: defined at planning from 19-RESEARCH.md and 19-UI-SPEC.md
+**Requirements**: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22, BR-23, BR-24, BR-25, BR-26, BR-27, BR-28, BR-29, BR-30 (19-UI-SPEC.md section 18)
 **Depends on:** phase 18 (the regal look), its order to be settled with the owner
-**Plans:** to be planned (GSD: research, UI-SPEC, plan, plan check)
+**Plans:** 25 plans in 8 waves (plan check in revision: pass 1 committed bd6a7ed0, pass 2 revised)
+
+Plans:
+- [ ] 19-01-PLAN.md — proof tools: lib19, SLOPLINT19, MANAGED SAME 19, SHOTS19 (W1)
+- [ ] 19-02-PLAN.md — SAME SCREENS phase 19 rules, PHONE_LAYOUT_19 (W1)
+- [ ] 19-03-PLAN.md — brand engine: directions, tokens, Q15, logo variants, Bona Nova, default B (W1)
+- [ ] 19-04-PLAN.md — server picture store and serving, brand endpoint fields (W1)
+- [ ] 19-05-PLAN.md — routes, permissions, page links, module contracts (W1)
+- [ ] 19-06-PLAN.md — investor CSS sloplint debt lowered (W2)
+- [ ] 19-07-PLAN.md — page model and server validation (W2)
+- [ ] 19-08-PLAN.md — picture pipeline (W2)
+- [ ] 19-09-PLAN.md — investor frame in both directions (W2)
+- [ ] 19-10-PLAN.md — email header picture and accent (W2)
+- [ ] 19-11-PLAN.md — Brand Studio shell, draft and Theme (W2)
+- [ ] 19-24-PLAN.md — phase gate gate19.sh with self-test (W2)
+- [ ] 19-12-PLAN.md — sign-in, served brand, invitations (W3)
+- [ ] 19-13-PLAN.md — the 13 blocks and custom pages (W3)
+- [ ] 19-14-PLAN.md — Brand assets: logo, color, pictures (W3)
+- [ ] 19-15-PLAN.md — See it across the portal, Preview as an investor (W3)
+- [ ] 19-16-PLAN.md — investor Home, investments, offerings (W4)
+- [ ] 19-19-PLAN.md — invitation, activation, join in the theme (W4)
+- [ ] 19-17-PLAN.md — drag-and-drop page creator (W5)
+- [ ] 19-20-PLAN.md — e-sign signer, data room, co-investor, tax link in the theme (W5)
+- [ ] 19-22-PLAN.md — distributions, documents, updates, messages, account (W5)
+- [ ] 19-18-PLAN.md — Pages panels: templates, navigation, custom pages, sign-in, emails (W6)
+- [ ] 19-21-PLAN.md — block settings, team, offering pictures (W6)
+- [ ] 19-23-PLAN.md — help guide entries within the caps (W7)
+- [ ] 19-25-PLAN.md — closing walk, gate, preview, owner's iPhone check (W8)
