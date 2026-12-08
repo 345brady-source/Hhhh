@@ -39,3 +39,10 @@
   .sg .sd-card.sg-card, .sg-investor .sg-card { padding: var(--space-lg) var(--space-md); }
   .sg-codes { grid-template-columns: minmax(0, 1fr); }
 }
+/* Phones: fields and links have a 44px box (19-UI-SPEC §15 floors); a link gives the room back with negative margins, so the
+   links' row sits as before. */
+@media (max-width: 900px) {
+  .sg .sd-form input:is([type="text"], [type="email"], [type="password"]) { min-height: 44px; }
+  .sg-link { min-height: 44px; margin-block: -10px; }
+  .sg-links .link-btn { min-height: 44px; margin-block: -6px; }
+}
