@@ -1,15 +1,258 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: custom, from UI UX Pro Max: style "Parallax Storytelling" (full-screen chapters, motion left out), colour "E-commerce Luxury" (onyx and gold), type Cormorant Garamond over Inter · signature: Home opens on the sponsor's photograph filling the screen, and each investment is its own full-width photographic chapter · copy: verbatim from the portal
+/* Hallmark · shape: app screen · genre: atmospheric · theme: custom, from UI UX Pro Max: style "Parallax Storytelling" (full-screen chapters, motion left out), colour "E-commerce Luxury" (onyx and gold), type Cormorant Garamond over Inter · signature: Home opens on the sponsor's photograph filling the screen, and each investment is its own full-width photographic chapter · copy: verbatim
  * critique: an account told in chapters: one photograph per screen, the figures set on onyx beneath it, gold only where something is current.
  * waive 3: none */
 /*
- * Cinematic (cinematic): the investor layout drawn from mockup i.html (plan 19-29 slot; built by its own layout plan).
- * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
- *   (a) body.edition-diy.lay-cinematic:not(.mode-console) { --lay-key: cinematic; --lay-bg ...; }
- *   (b) the dark variant, written twice with the same declarations: under :root[data-theme="dark"] body.edition-diy.lay-cinematic:not(.mode-console)
- *       and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]) body.edition-diy.lay-cinematic:not(.mode-console).
- * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
- * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
- * Every other selector begins body.edition-diy.lay-cinematic (optionally after the same :root data-theme prefix) and targets a
- * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
- * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ * Cinematic (cinematic): the investor layout drawn from mockup i.html (plan 19-33).
+ * L6 contract (19-26-PLAN.md Layout rules): the token blocks hold every colour and size literal:
+ *   (a) body.edition-diy.lay-cinematic:not(.mode-console): the mockup's own scheme (ivory ground, onyx panels) and the sizes;
+ *   (b) the dark variant (the onyx ground, darker onyx panels), written twice with the same declarations: under
+ *       :root[data-theme="dark"] and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]).
+ * The mockup's gold is the sponsor's primary (L5): --lay-accent on ivory, --lay-accent-on-dark on onyx and over photos.
+ * --font-display and --font-body are not set here: brand.js applies the layout's pair (Cormorant Garamond over Inter) or the
+ * sponsor's. Corners: the layout's panels, chapters and photos are square (--lay-panel-radius 0); controls keep the sponsor's
+ * Corners. Header color: White / Brand color / Graphite fill --lay-mast-bg on the sticky mast of every page except Home, where
+ * the mast lies on the cover (investor19.css maps the control; this file lays the Home mast over the photo).
+ * Every other selector begins body.edition-diy.lay-cinematic and targets a descendant of .ip or .pt-auth.
  */
+body.edition-diy.lay-cinematic:not(.mode-console) {
+  --lay-key: cinematic;
+  --lay-bg: #FAFAF9; --lay-surface: #FAFAF9; --lay-surface-2: #F5F5F4;
+  --lay-ink: #0C0A09; --lay-ink-2: #292524; --lay-muted: #57534E;
+  --lay-line: #E7E5E4; --lay-rule: #78716C;
+  --lay-dark: #1C1917; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #1C1917;
+  --cin-dark-2: #292524; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
+  --cin-scrim: rgb(12 10 9 / 0.88); --cin-scrim-0: rgb(12 10 9 / 0);
+  --cin-total: 6.5rem; --cin-total-phone: 4rem; --cin-title: 4rem; --cin-title-phone: 2.5rem;
+  --cin-fig: 2.25rem; --cin-fig-phone: 1.75rem; --cin-ch: 2.75rem; --cin-ch-phone: 2rem;
+  --cin-inv: 2.25rem; --cin-inv-phone: 1.75rem; --cin-inv-fig: 1.625rem; --cin-inv-fig-phone: 1.375rem;
+  --cin-h2: 2rem; --cin-firm-fig: 1.75rem; --cin-page: 3rem; --cin-page-phone: 2.25rem;
+  --cin-open-pad: 8rem; --cin-open-pad-phone: 6rem; --cin-fade: 6rem;
+  --cin-small: 0.8125rem; --cin-note: 0.875rem; --cin-line: 0.9375rem;
+}
+:root[data-theme="dark"] body.edition-diy.lay-cinematic:not(.mode-console) {
+  --lay-key: cinematic;
+  --lay-bg: #1C1917; --lay-surface: #292524; --lay-surface-2: #44403C;
+  --lay-ink: #FAFAF9; --lay-ink-2: #E7E5E4; --lay-muted: #A8A29E;
+  --lay-line: #44403C; --lay-rule: #A8A29E;
+  --lay-dark: #0C0A09; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #0C0A09;
+  --cin-dark-2: #1C1917; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay-cinematic:not(.mode-console) {
+    --lay-key: cinematic;
+    --lay-bg: #1C1917; --lay-surface: #292524; --lay-surface-2: #44403C;
+    --lay-ink: #FAFAF9; --lay-ink-2: #E7E5E4; --lay-muted: #A8A29E;
+    --lay-line: #44403C; --lay-rule: #A8A29E;
+    --lay-dark: #0C0A09; --lay-on-dark: #FAFAF9; --lay-on-dark-2: #D6D3D1;
+    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: #0C0A09;
+    --cin-dark-2: #1C1917; --cin-stone: #44403C; --cin-on-dark-line: rgb(250 250 249 / 0.4);
+  }
+}
+
+/* ---------- onyx panels: today's names re-read on the dark ground inside them ---------- */
+body.edition-diy.lay-cinematic .ip .cin-open, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv, body.edition-diy.lay-cinematic .ip .cin-side [data-part="firm"], body.edition-diy.lay-cinematic .ip .ip-foot,
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card, body.edition-diy.lay-cinematic .pt-auth .ip-foot {
+  --ip-ink: var(--lay-on-dark); --ip-ink-2: var(--lay-on-dark-2); --ip-muted: var(--lay-on-dark-2);
+  --ip-rule: var(--cin-stone); --ip-edge: var(--cin-on-dark-line); --ip-paper: var(--lay-dark); --ip-plate: var(--cin-dark-2);
+  --fg: var(--lay-on-dark); --fg-2: var(--lay-on-dark-2); --fg-3: var(--lay-on-dark-2); --line: var(--cin-stone); --line-2: var(--cin-stone);
+  --color-ink: var(--lay-on-dark); --color-ink-2: var(--lay-on-dark-2); --color-ink-3: var(--lay-on-dark-2);
+  --color-rule: var(--cin-stone); --color-edge: var(--cin-on-dark-line); --color-panel: var(--cin-dark-2); --color-paper: var(--lay-dark);
+  --brand-text: var(--lay-accent-on-dark); --focus: var(--lay-accent-on-dark);
+  color: var(--lay-on-dark-2);
+}
+body.edition-diy.lay-cinematic .ip .cin-open :focus-visible, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv :focus-visible, body.edition-diy.lay-cinematic .ip .cin-side [data-part="firm"] :focus-visible, body.edition-diy.lay-cinematic .ip .ip-foot :focus-visible, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card :focus-visible, body.edition-diy.lay-cinematic .pt-auth .ip-foot :focus-visible { outline: 2px solid var(--lay-accent-on-dark); outline-offset: 2px; transition: none; }
+
+/* ---------- type and figures ---------- */
+body.edition-diy.lay-cinematic .ip .ip-num, body.edition-diy.lay-cinematic .ip td.num, body.edition-diy.lay-cinematic .ip .kpis dd { font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-cinematic .ip .ip-main .pt-title h1, body.edition-diy.lay-cinematic .ip .ip-main .hm-head h1 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.05; font-size: var(--cin-page); color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-main .sec-head h2 { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-h2); line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-main a { text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-cinematic .ip :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
+
+/* ---------- the mast: on every page but Home a sticky onyx (Header color) bar; the current tab underlined in the accent ---------- */
+body.edition-diy.lay-cinematic .ip .ip-head { border-bottom: 1px solid var(--ip-h-rule); }
+body.edition-diy.lay-cinematic .ip .ip-nav a[aria-current="page"] { border-bottom-color: var(--ip-h-marker); }
+body.edition-diy.lay-cinematic .ip .help-entry { border-radius: var(--radius-inner); }
+
+/* Home with a cover: the mast lies on the photo, ivory over a top scrim */
+body.edition-diy.lay-cinematic .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) { position: relative; }
+body.edition-diy.lay-cinematic .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head {
+  position: absolute; top: 0; left: 0; right: 0; background: var(--cin-scrim); border-bottom-color: transparent;
+  --ip-h-bg: transparent; --ip-h-fg: var(--lay-on-dark); --ip-h-fg-2: var(--lay-on-dark-2); --ip-h-muted: var(--lay-on-dark-2);
+  --ip-h-rule: var(--cin-on-dark-line); --ip-h-field: transparent; --ip-h-edge: var(--cin-on-dark-line); --ip-h-hover: var(--cin-dark-2);
+  --ip-h-marker: var(--lay-accent-on-dark); --ip-h-focus: var(--lay-accent-on-dark);
+  --mark-p: var(--lay-on-dark); --mark-a: var(--lay-accent-on-dark); --mark-ink: var(--lay-dark);
+  color: var(--lay-on-dark);
+}
+body.edition-diy.lay-cinematic .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head .ip-out { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head :focus-visible { outline-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip.nav-open:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head { background: var(--lay-dark); }
+
+/* ---------- Home ---------- */
+body.edition-diy.lay-cinematic .ip .ip-main:has(> .pt-wrap > .ip-home[data-layout="cinematic"]) { padding-block: 0; }
+body.edition-diy.lay-cinematic .ip .ip-main > .pt-wrap:has(> .ip-home[data-layout="cinematic"]) { max-width: none; padding: 0; margin: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home[data-layout="cinematic"] { --cin-in: max(var(--space-12), calc((100% - 76rem) / 2 + var(--space-12))); }
+
+/* the opening: the cover filling the first screen, the account laid over its foot */
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open { position: relative; min-height: 100svh; display: grid; align-items: end; background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open > .hm-banner { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; height: auto; max-height: none; aspect-ratio: auto; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open > .hm-banner img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; border-radius: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open-in {
+  position: relative; z-index: 1; padding: var(--cin-open-pad) var(--cin-in) var(--space-16);
+  background: linear-gradient(to top, var(--cin-scrim) 0%, var(--cin-scrim) calc(100% - var(--cin-fade)), var(--cin-scrim-0) 100%);
+  color: var(--lay-on-dark-2);
+}
+body.edition-diy.lay-cinematic .ip .ip-home .cin-hello { margin: 0 0 var(--space-2); font-size: var(--cin-line); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head { display: block; margin: 0; padding: 0; border: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head h1 { margin: 0; font: 500 var(--cin-title)/1.02 var(--font-display); letter-spacing: -0.01em; color: var(--lay-on-dark); overflow-wrap: break-word; text-wrap: balance; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head p { margin: var(--space-2) 0 0; font-size: var(--cin-line); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head .hm-asof { margin-top: var(--space-1); font: 400 var(--cin-note)/1.4 var(--font-body); font-style: normal; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open [data-part="total"] { margin-top: var(--space-8); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot { margin: 0; padding: 0; border: 0; font: 400 var(--cin-line)/1.5 var(--font-body); font-style: normal; color: var(--lay-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot strong:first-of-type { display: block; margin: var(--space-1) 0 var(--space-2); font: 500 var(--cin-total)/0.95 var(--font-display); letter-spacing: -0.02em; color: var(--lay-on-dark); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot strong:nth-of-type(2) { color: var(--lay-accent-on-dark); font-weight: 600; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-open .cin-sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* no cover: an onyx block as high as what it holds */
+body.edition-diy.lay-cinematic .ip .ip-home.ip-nocover .cin-open { min-height: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home.ip-nocover .cin-open-in { padding-top: var(--space-16); background: var(--lay-dark); }
+
+/* the statement: four figures under an ink rule, the ladder, the notices ruled above and below */
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement { max-width: 76rem; margin: 0 auto; padding: var(--space-16) var(--space-12) var(--space-6); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-label .sec-head { margin: 0 0 var(--space-3); padding: 0; border: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-label .sec-head h2 { font: 500 var(--type-m)/1.3 var(--font-body); letter-spacing: normal; color: var(--lay-muted); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement > [data-part="ladder"] { margin-top: var(--space-6); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement > [data-part="notices"] { margin-top: var(--space-6); padding-block: var(--space-4); border-block: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement > [data-part="notices"] > * { margin-block: 0; padding-inline: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-statement > [data-part="notices"] > * + * { margin-top: var(--space-4); }
+
+/* the figure rows of every page: the statement (a 1px ink rule, display figures, 1px dividers) */
+body.edition-diy.lay-cinematic .ip .ip-main .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--lay-ink); background: none; box-shadow: none; border-radius: 0; }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis > div { padding: calc(var(--ip-row-pad) + var(--space-3)) var(--space-6) calc(var(--ip-row-pad) + var(--space-3)) 0; border: 0; background: none; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis > div + div { padding-left: var(--space-6); border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis dt { font-size: var(--cin-small); color: var(--lay-muted); }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { order: 0; white-space: normal; margin: var(--space-1) 0 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis .kpi-note { display: block; margin-top: var(--space-1); font-size: var(--cin-small); color: var(--lay-muted); }
+
+/* the investments: each a full-width chapter, its photo behind an onyx panel at the foot, left */
+body.edition-diy.lay-cinematic .ip .ip-home .cin-chapters { margin: 0; padding: 0; border: 0; background: none; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head { max-width: 76rem; margin: var(--space-14) auto var(--space-6); padding: 0 var(--space-12); display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); border: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head h2 { margin: 0; font: 500 var(--cin-ch)/1.1 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv {
+  position: relative; min-height: 78svh; margin: 0 0 var(--space-1); padding: 0; border: 0; border-radius: 0; background: var(--lay-dark);
+  display: grid; grid-template-columns: var(--space-12) min(34rem, calc(100% - 2 * var(--space-12))) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--space-8) auto auto auto auto var(--space-8) var(--space-12);
+}
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv::before { content: ""; grid-column: 2; grid-row: 2 / 8; z-index: 1; background: var(--lay-dark); border-top: 2px solid var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { grid-column: 1 / -1; grid-row: 1 / -1; margin: 0; z-index: 0; overflow: hidden; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > :not(.ip-inv-pic) { grid-column: 2; z-index: 2; margin-inline: var(--space-8); min-width: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-type { grid-row: 3; margin-block: 0 var(--space-2); font-size: var(--cin-note); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name { grid-row: 4; margin-block: 0; font: 500 var(--cin-inv)/1.1 var(--font-display); color: var(--lay-on-dark); overflow-wrap: break-word; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name a { color: var(--lay-on-dark); text-decoration: none; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent-on-dark); text-decoration-thickness: 1px; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-figs { grid-row: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin-block: var(--space-6) 0; padding-block: var(--space-4); border-block: 1px solid var(--cin-stone); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div { min-width: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div:nth-child(4) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--cin-stone); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dt { font-size: var(--cin-small); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd { margin: var(--space-1) 0 0; color: var(--lay-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font: 500 var(--cin-inv-fig)/1.2 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs > div:nth-child(4) dd { margin: 0; font-size: var(--cin-note); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .sub { display: block; font: 400 var(--cin-small)/1.4 var(--font-body); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold-bar, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs .hold-track { color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-update { grid-row: 6; margin-block: var(--space-3) 0; font-size: var(--cin-note); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-update a { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-update .sub { color: var(--lay-on-dark-2); }
+/* a chapter without its photo: the onyx panel at full width, as high as what it holds */
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic { min-height: 0; display: flex; flex-direction: column; padding: var(--space-8) var(--cin-in); border-top: 2px solid var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic::before { content: none; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic > .ip-inv-type { order: -1; }
+body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic > :not(.ip-inv-pic) { margin-inline: 0; max-width: 48rem; }
+
+/* the closing: recent documents and the latest updates beside the onyx firm block and the open offerings */
+body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { max-width: 76rem; margin: 0 auto; padding: var(--space-16) var(--space-12); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); align-items: start; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-docs, body.edition-diy.lay-cinematic .ip .ip-home .cin-side, body.edition-diy.lay-cinematic .ip .ip-home .cin-firm { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-closing .sec, body.edition-diy.lay-cinematic .ip .ip-home .cin-statement .sec { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-closing .sec-head { padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-closing .list > * { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] { padding: var(--space-8); background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] .sec-head { border-bottom-color: var(--cin-stone); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] h2, body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] h3, body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] dd, body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] strong, body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] b { color: var(--lay-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] a { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] p { color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] dd { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-firm-fig); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- every other investor page: ruled sections on ivory, display titles ---------- */
+body.edition-diy.lay-cinematic .ip .ip-main .pt-title { padding-bottom: var(--space-6); margin-bottom: var(--space-8); border-bottom: 1px solid var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-main .sec { background: none; border: 0; border-top: 1px solid var(--lay-ink); border-radius: 0; box-shadow: none; padding: var(--space-6) 0 0; }
+body.edition-diy.lay-cinematic .ip .ip-main .sec .sec { border-top: 0; padding: 0; }
+body.edition-diy.lay-cinematic .ip .ip-main .tbl { background: none; }
+body.edition-diy.lay-cinematic .ip .ip-main .tbl thead th { border-bottom: 1px solid var(--lay-ink); color: var(--lay-muted); font-weight: 500; }
+body.edition-diy.lay-cinematic .ip .ip-main .tbl tbody td, body.edition-diy.lay-cinematic .ip .ip-main .tbl tbody th { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .ip .ip-main .empty, body.edition-diy.lay-cinematic .ip .ip-main .done-box { border-radius: 0; box-shadow: none; }
+
+/* ---------- the footer on onyx ---------- */
+body.edition-diy.lay-cinematic .ip .ip-foot, body.edition-diy.lay-cinematic .pt-auth .ip-foot { background: var(--lay-dark); color: var(--lay-on-dark-2); border-top: 0; }
+body.edition-diy.lay-cinematic .ip .ip-foot a, body.edition-diy.lay-cinematic .pt-auth .ip-foot a { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .ip .ip-foot p, body.edition-diy.lay-cinematic .ip .ip-foot span, body.edition-diy.lay-cinematic .ip .ip-foot li, body.edition-diy.lay-cinematic .pt-auth .ip-foot p, body.edition-diy.lay-cinematic .pt-auth .ip-foot span, body.edition-diy.lay-cinematic .pt-auth .ip-foot li { color: var(--lay-on-dark-2); }
+
+/* ---------- sign-in: the picture fills the screen behind an onyx form panel at the foot, left ---------- */
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: 0; max-width: none; padding: 0; margin: 0; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-main:has(.auth.has-art) { padding-block: 0; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card { position: relative; z-index: 1; grid-row: 1; grid-column: 1; width: min(30rem, 100%); margin: 0; padding: var(--space-8) var(--space-8); background: var(--lay-dark); border: 0; border-top: 2px solid var(--lay-accent-on-dark); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form h1 { font: 500 var(--cin-h2)/1.1 var(--font-display); color: var(--lay-on-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .lede, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .meta, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .field > span { color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .field input { background: var(--lay-on-dark); color: var(--lay-dark); border-color: var(--cin-on-dark-line); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-form .link-btn { color: var(--lay-on-dark); text-decoration-color: var(--lay-accent-on-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help { border-top: 1px solid var(--cin-stone); color: var(--lay-on-dark-2); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help h2, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-help a { color: var(--lay-on-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art { grid-row: 1; grid-column: 1; margin: 0; border-radius: 0; aspect-ratio: auto; overflow: hidden; background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: absolute; inset: 0; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:not(:has(img)) { display: none; }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:has(.auth-art img) { min-height: calc(100svh - 76px); padding: var(--space-12); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:not(:has(.auth-art img)) { min-height: calc(100svh - 76px); padding: var(--space-12); background: var(--lay-dark); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .pt-head { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-cinematic .pt-auth.ip-si .help-entry { color: var(--lay-ink); }
+
+/* ---------- the flows: titles in the display face, panels square with the accent rule ---------- */
+body.edition-diy.lay-cinematic .pt-auth h1, body.edition-diy.lay-cinematic .pt-auth .ivf-h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; }
+body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .ob-form, body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .auth-card, body.edition-diy.lay-cinematic .pt-auth:not(.ip-si) .dr-sec { border-radius: 0; box-shadow: none; border-top: 2px solid var(--lay-accent); }
+body.edition-diy.lay-cinematic .pt-auth .ob-steps { border-radius: 0; }
+
+/* ---------- phones (900px and under; the mockup's phone arrangement) ---------- */
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-cinematic .ip .ip-home[data-layout="cinematic"] { --cin-in: var(--space-5); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-open { min-height: 88svh; }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-open-in { padding: var(--cin-open-pad-phone) var(--space-5) var(--space-10); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head h1 { font-size: var(--cin-title-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-open .pf-foot strong:first-of-type { font-size: var(--cin-total-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home.ip-nocover .cin-open-in { padding-top: var(--space-10); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-statement { padding: var(--space-10) var(--space-5) var(--space-4); }
+  body.edition-diy.lay-cinematic .ip .ip-main .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy.lay-cinematic .ip .ip-main .kpis > div, body.edition-diy.lay-cinematic .ip .ip-main .kpis > div + div { padding: calc(var(--ip-row-pad) + var(--space-1)) var(--space-3) calc(var(--ip-row-pad) + var(--space-1)) 0; border-left: 0; border-bottom: 1px solid var(--lay-line); }
+  body.edition-diy.lay-cinematic .ip .ip-main .kpis > div:nth-child(even) { padding-left: var(--space-3); border-left: 1px solid var(--lay-line); }
+  body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { font-size: var(--cin-fig-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head { padding: 0 var(--space-5); margin-top: var(--space-10); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-ch-head h2 { font-size: var(--cin-ch-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv { min-height: 0; display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-6); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { order: -2; }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-type { order: -1; }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv::before { content: none; }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { margin: 0 calc(-1 * var(--space-5)) var(--space-6); aspect-ratio: 4 / 3; border-bottom: 2px solid var(--lay-accent-on-dark); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > :not(.ip-inv-pic) { margin-inline: 0; }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name { font-size: var(--cin-inv-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font-size: var(--cin-inv-fig-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic { padding: var(--space-6) var(--space-5); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { grid-template-columns: minmax(0, 1fr); padding: var(--space-12) var(--space-5); gap: var(--space-10); }
+  body.edition-diy.lay-cinematic .ip .ip-home .cin-side [data-part="firm"] { padding: var(--space-6) var(--space-5); }
+  body.edition-diy.lay-cinematic .ip .ip-main .pt-title h1, body.edition-diy.lay-cinematic .ip .ip-main .hm-head h1 { font-size: var(--cin-page-phone); }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art, body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:has(.auth-art img), body.edition-diy.lay-cinematic .pt-auth.ip-si .auth.has-art:not(:has(.auth-art img)) { min-height: 0; padding: 0; display: block; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-art:has(img) { position: static; aspect-ratio: 4 / 3; }
+  body.edition-diy.lay-cinematic .pt-auth.ip-si .auth-card { width: 100%; padding: var(--space-6) var(--space-5) var(--space-8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy.lay-cinematic .ip *, body.edition-diy.lay-cinematic .pt-auth * { transition-duration: 0.01ms; animation-duration: 0.01ms; scroll-behavior: auto; }
+}
