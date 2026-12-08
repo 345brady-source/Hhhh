@@ -481,6 +481,34 @@ const isIntakeLink = (a) => a.tag === 'a' && a.href === '#console-intake' && a.n
 const FONT_LABELS = { funnel: 'Funnel', hanken: 'Hanken Grotesk', serif: 'Source Serif & Sans', plex: 'IBM Plex Sans', franklin: 'Public Sans', manrope: 'Manrope' };
 const NEW_FONT = { key: 'brygada', label: 'Brygada & Ysabeau' };
 const isFontRadio = (a) => a.tag === 'input' && a.type === 'radio' && a.bind === 'tenant:font';
+/*
+ * Plan 19-30 (19-26 L4, §14 "The layout's own type"): the Typeface radios gain one more option, first in the list: value
+ * 'layout', named "The layout's own type" after the same "Aa" as the pairs, checked only when the record's font is 'layout';
+ * nothing else. layoutFontWanted19: the base has no such radio and the plan's first Typeface radio is it.
+ */
+const LAYOUT_FONT_19 = { key: 'layout', label: "The layout's own type" };
+function layoutFontWanted19(b, ctx) {
+  if (b.content.actions.some((a) => isFontRadio(a) && a.value === LAYOUT_FONT_19.key)) return false;
+  const first = ctx && ctx.plan ? ctx.plan.content.actions.find(isFontRadio) : null;
+  return !!first && first.value === LAYOUT_FONT_19.key;
+}
+function addLayoutFont19(b, ctx) {
+  if (!layoutFontWanted19(b, ctx)) return b;
+  const e = clone(b);
+  const radios = e.content.actions.filter(isFontRadio);
+  const first = radios[0];
+  const old = FONT_LABELS[first.value] || (first.value === NEW_FONT.key ? NEW_FONT.label : first.value === NEW_FONT_19.key ? NEW_FONT_19.label : '');
+  if (!old || !first.name.endsWith(old)) return b;
+  const on = !!(ctx.plan.meta && ctx.plan.meta.font === LAYOUT_FONT_19.key);
+  const add = Object.assign(clone(first), { value: LAYOUT_FONT_19.key, name: first.name.slice(0, first.name.length - old.length) + LAYOUT_FONT_19.label, checked: on });
+  if (on) radios.forEach((a) => (a.checked = false));
+  e.content.actions.splice(e.content.actions.indexOf(first), 0, add);
+  const j = e.content.lines.indexOf(first.name);
+  if (j < 0) return b;
+  e.content.lines.splice(j, 0, add.name);
+  if (on) e.meta.font = LAYOUT_FONT_19.key;
+  return e;
+}
 // §8: the 24 marks in order, and the five old keys' new marks
 const MARKS24 = [
   ['crest', 'Crest'], ['escutcheon', 'Escutcheon'], ['seal', 'Seal'], ['cartouche', 'Cartouche'], ['keystone', 'Keystone'], ['portico', 'Portico'],
@@ -719,9 +747,10 @@ const RULES = [
   },
   {
     id: 'P19-FONT',
-    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); nothing else',
-    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && !b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key),
+    why: '19-UI-SPEC §3, §11.6, §14 New pair (OQ-5, plan 19-03): on self-serve Portal and brand the Typeface radios gain exactly one option, "Bona Nova & Hanken" (value bonanova), after the last pair; it is checked (and Brygada & Ysabeau unchecked) only when the firm stored brygada on the base tree and bonanova on this one (19-03 tenants.js selfServeDefaults); and (plan 19-30, 19-26 L4) one more, first in the list: value \'layout\', "The layout\'s own type" (§14), checked only when the record\'s font is \'layout\'; nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-brand' && P19_PAGES.indexOf(b.meta.page) >= 0 && b.content.actions.some(isFontRadio) && (!b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key) || layoutFontWanted19(b, ctx)),
     apply: (b, ctx) => {
+      if (b.content.actions.some((a) => isFontRadio(a) && a.value === NEW_FONT_19.key)) return addLayoutFont19(b, ctx);
       const e = clone(b);
       const sw = !!(ctx && ctx.plan && ctx.plan.meta.font === NEW_FONT_19.key && b.meta.font === NEW_FONT.key);
       const radios = e.content.actions.filter(isFontRadio);
@@ -738,7 +767,7 @@ const RULES = [
       if (j < 0) return b;
       e.content.lines.splice(j + 1, 0, add.name);
       e.meta.font = sw ? NEW_FONT_19.key : b.meta.font;
-      return e;
+      return addLayoutFont19(e, ctx);
     }
   },
   {

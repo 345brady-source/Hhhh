@@ -19,7 +19,7 @@
 //            'brand' in both tabs, lookOf(...).nav 'brand', the draft cleared; White again, Discard changes: the dialog's §14
 //            words, Keep editing keeps the change, Discard changes clears it and the published value stays
 //   theme    every option of every Theme control: the draft holds it at the storage path of 19-11's interfaces, and after
-//            Publish the tenant does (theme.header, theme.nav as a string, theme.phoneNav, theme.density, theme.buttons,
+//            Publish the tenant does (theme.header: since 19-30 set by the layout, not drawn, its line in place; theme.nav as a string, theme.phoneNav, theme.density, theme.buttons,
 //            theme.footer.layout, radius, font, appearance); Centered logo stores 'centered', never 'center'; no control
 //            writes theme.navItems or an array to theme.nav; lookOf(tenant) returns the chosen header and nav; the type
 //            list shows eight pairs, each "Aa" set in its own face (the face loaded), each with its label and note
@@ -237,11 +237,13 @@ async function layoutPart({ check, S }) {
         check('under Bento: Header shape not drawn, "Bento sets this." once', b.shape === 0 && b.sets.filter((t) => t === 'Bento sets this.').length === 1 && b.sets.length === 1 && copy.has('Bento sets this.', 'layoutSets'), b);
         check('under Bento: Header color, Appearance and Corners drawn', b.color === 3 && b.appearance === 3 && b.corners === 3, b);
         const writes = [];
-        for (const [name, at, p, v] of [
-          ['Header color', sel19.color, 'theme.nav', 'graphite'],
-          ['Appearance', sel19.appearance, 'appearance', 'dark'],
-          ['Corners', sel19.corners, 'radius', 'round']
+        for (const [name, at, p] of [
+          ['Header color', sel19.color, 'theme.nav'],
+          ['Appearance', sel19.appearance, 'appearance'],
+          ['Corners', sel19.corners, 'radius']
         ]) {
+          // an option not already chosen
+          const v = await fr.evaluate((s) => (Array.from(document.querySelectorAll(s)).find((i) => !i.checked) || {}).value, at);
           await T.press(fr, `${at}[value="${v}"]`);
           await fr.waitForTimeout(150);
           const got = await fr.evaluate((p) => window.CVPortal.studio.draft.get(p), p);
@@ -459,8 +461,11 @@ const parts = {
       await tab(fr, 'theme');
       // control -> [selector of each option, stored path, stored value]
       const sel = (path, v) => `#view [data-path="${path}"][data-value="${v}"]`;
+      // 19-30: Header shape is set by every layout (19-26 L4), so it is not drawn: "{Layout} sets this." stands in its place
+      // (part layout checks the line); the other controls are honoured by the layout in force (office, the default)
+      const shape = await fr.evaluate(() => ({ n: document.querySelectorAll('#view input[data-path="theme.header"]').length, lay: window.CVPortal.brand.LAYOUTS[window.CVPortal.brand.layoutOf(window.CVPortal.studio.draft.applied()).layout].label, text: document.getElementById('view').innerText }));
+      check('Header shape: not drawn, "{Layout} sets this." in its place (19-30)', shape.n === 0 && shape.text.indexOf(`${shape.lay} sets this.`) >= 0, [shape.n, shape.lay]);
       const CONTROLS = [
-        ['Header', 'theme.header', [['Side rail', 'rail'], ['Band with tabs', 'band'], ['Top bar', 'top'], ['Centered logo', 'centered']], (v) => `#view input[data-path="theme.header"][value="${v}"]`],
         ['Header color', 'theme.nav', [['White', 'light'], ['Brand color', 'brand'], ['Graphite', 'graphite']], (v) => `#view input[data-bind="tenant:nav"][value="${v}"]`],
         ['Navigation on phones', 'theme.phoneNav', [['Bottom tabs', 'tabs'], ['Tab strip', 'strip'], ['Menu button', 'menu']], (v) => sel('theme.phoneNav', v)],
         ['Corners', 'radius', [['Square', 'sharp'], ['Rounded', 'soft'], ['Round', 'round']], (v) => `#view input[data-bind="tenant:radius"][value="${v}"]`],
@@ -470,7 +475,7 @@ const parts = {
         ['Appearance', 'appearance', [['Follow device', 'system'], ['Light', 'light'], ['Dark', 'dark']], (v) => `#view input[data-bind="tenant:appearance"][value="${v}"]`]
       ];
       const fonts = await fr.evaluate(() => Object.keys(window.CVPortal.brand.FONTS));
-      CONTROLS.push(['Typeface', 'font', fonts.map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"]`]);
+      CONTROLS.push(['Typeface', 'font', ['layout'].concat(fonts).map((k) => [k, k]), (v) => `#view input[data-bind="tenant:font"][value="${v}"]`]);
       for (const [name, p, opts, at] of CONTROLS) {
         const bad = [];
         for (const [label, v] of opts) {
@@ -526,7 +531,8 @@ const parts = {
       const types = await fr.evaluate((unqSrc) => {
         const unq = eval(unqSrc);
         const F = window.CVPortal.brand.FONTS;
-        return Array.from(document.querySelectorAll('#view input[data-bind="tenant:font"]')).map((i) => {
+        // the pairs (FONTS keys); the first option, the layout's own type (19-30), is part layout's
+        return Array.from(document.querySelectorAll('#view input[data-bind="tenant:font"]')).filter((i) => !!F[i.value]).map((i) => {
           const box = i.closest('.st-font') || i.parentElement;
           const aa = box.querySelector('.cs-font-aa');
           const first = aa ? unq(getComputedStyle(aa).fontFamily.split(',')[0]) : '';

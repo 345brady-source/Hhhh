@@ -287,7 +287,9 @@
     type: ['Every investor page', 'Sign-in, invitation and activation', 'E-sign signer view', 'Data room'],
     header: ['Every investor page', 'Sign-in', 'Data room', 'E-sign signer view'],
     footer: ['Every investor page', 'Sign-in'],
-    buttons: ['Every investor page', 'Sign-in, invitation and activation', 'E-sign signer view', 'Data room']
+    buttons: ['Every investor page', 'Sign-in, invitation and activation', 'E-sign signer view', 'Data room'],
+    layout: ['Every investor page', 'Sign-in'],
+    photos: ['Investor home page', 'Offering pages']
   };
 
   /* ---------- Brand assets ---------- */
@@ -342,12 +344,44 @@
     }
   });
 
+  /* ---------- Brand assets › Investment photos (19-30): one photo for each investment ---------- */
+  // An offering's pictures hold ids (or { id, caption }); its photo is the first. Every upload goes through NS.pictures.accept
+  // (slot offering: type sniffed, re-encoded, camera and location details removed, size limits) and lands in the draft.
+  const picId = (p) => (p && typeof p === 'object' ? p.id : p) || '';
+  const offeringPics = (id) => {
+    const v = get('offerings.' + id);
+    return v && Array.isArray(v.pictures) ? v.pictures : [];
+  };
+  panel('assets', 'investment-photos', {
+    title: 'Investment photos',
+    showsOn: ON.photos,
+    order: 45,
+    render: () => {
+      const offs = W().offerings || [];
+      const errs = S().ui.offeringPhotoErr || {};
+      const rows = offs
+        .map((o, i) => {
+          const pic = picId(offeringPics(o.id)[0]);
+          const thumb = pic && NS.pictures && NS.pictures.img ? NS.pictures.img(pic, { sizes: '160px' }) : '';
+          const err = errs[o.id] || '';
+          return `<li class="st-photo" data-row="${h(o.id)}"><div class="st-photo-thumb">${thumb}</div><div class="st-photo-main"><p class="st-photo-name">${h(o.name)}</p>
+            <div class="cs-row"><label class="cs-btn cs-upload" for="st-photo-${i}">${icon('up')}${pic && thumb ? 'Replace photo' : 'Upload photo'}<input type="file" id="st-photo-${i}" class="sr-only" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-change="offering-photo" data-id="${h(o.id)}" aria-label="Photo for ${h(o.name)}"></label>${pic ? `<button class="cs-btn" type="button" data-action="offering-photo-remove" data-id="${h(o.id)}">Remove</button>` : ''}</div>
+            <span class="cs-error" id="st-photo-${i}-err" role="alert"${err ? '' : ' hidden'}>${h(err)}</span></div></li>`;
+        })
+        .join('');
+      return `<p class="cs-hint">One photo for each investment, shown with it on your investors' home page.</p>${rows ? `<ul class="st-photos">${rows}</ul>` : ''}`;
+    }
+  });
+
   /* ---------- Theme (19-UI-SPEC §13.1; storage paths of 19-11's interfaces block) ---------- */
   // Each pair's own faces, for the type list only (the portal itself links the chosen pair's, brand.js loadFont).
   function loadPairFaces() {
     const have = new Set(Array.from(document.querySelectorAll('link[data-st-font]')).map((l) => l.getAttribute('data-st-font')));
-    Object.keys(B.FONTS).forEach((k) =>
-      (B.FONTS[k].css || []).forEach((stem) => {
+    // 19-30: the chosen layout's own pair too (the first option of the Typeface list)
+    const lay = layNow();
+    const pairs = Object.keys(B.FONTS).map((k) => B.FONTS[k]).concat(lay ? [lay.L] : []);
+    pairs.forEach((pair) =>
+      (pair.css || []).forEach((stem) => {
         if (have.has(stem)) return;
         have.add(stem);
         const l = document.createElement('link');
@@ -358,6 +392,54 @@
       })
     );
   }
+  /* ---------- 19-30: the ten layouts (19-26 L2), the controls each honours (L4), the layout's own type ---------- */
+  /** The layout in force with the draft applied: { key, L } (NS.brand.LAYOUTS entry), or null before 19-26. */
+  function layNow() {
+    if (!B.LAYOUTS || typeof B.layoutOf !== 'function') return null;
+    const key = B.layoutOf(applied()).layout;
+    return B.LAYOUTS[key] ? { key, L: B.LAYOUTS[key] } : null;
+  }
+  /**
+   * A Theme control under its L4 name: drawn when the layout honours it; otherwise "{Layout} sets this." in its place
+   * (19-26 L4: Header shape is set by every layout; Header color only where the layout draws a header surface).
+   */
+  function honoured(name, html) {
+    const lay = layNow();
+    if (!lay || (lay.L.honours || []).indexOf(name) >= 0) return html;
+    return `<p class="st-sets">${h(lay.L.label)} sets this.</p>`;
+  }
+  const family = (stack) => String(stack || '').split(',')[0].replace(/["']/g, '').trim();
+  // A drawing of each layout's desktop arrangement (the mockups h..q), in the header drawings' style: 1.5px strokes, and one
+  // fill in the sponsor's primary color where the photo or the large figure sits.
+  const FRAME = '<rect x="1" y="1" width="158" height="98" rx="4"/>';
+  const LAYOUT_DIAGRAM = {
+    office: `${FRAME}<path d="M36 1v98M9 14h18M9 24h18M9 32h18M9 40h18"/><rect class="st-mark" x="46" y="12" width="52" height="14" rx="2"/><path d="M46 40h104M46 52h104M46 64h104M46 76h104M46 88h104M120 40v48"/>`,
+    cinematic: `<path class="st-mark" d="M5 1h150a4 4 0 0 1 4 4v58H1V5a4 4 0 0 1 4-4z"/>${FRAME}<path d="M10 44h44M10 52h28M1 63h158M10 74h64M10 84h140M10 92h140"/>`,
+    bento: `${FRAME}<rect class="st-mark" x="8" y="8" width="68" height="50" rx="4"/><rect x="84" y="8" width="68" height="22" rx="4"/><rect x="84" y="36" width="68" height="22" rx="4"/><rect x="8" y="66" width="40" height="26" rx="4"/><rect x="56" y="66" width="96" height="26" rx="4"/>`,
+    quarterly: `${FRAME}<path d="M58 12h44M8 21h144M8 25h144"/><rect class="st-mark" x="8" y="32" width="44" height="28" rx="1"/><path d="M8 68h44M8 76h44M8 84h34M58 32v60M64 34h40M64 42h40M64 50h40M64 58h40M64 66h30M110 32v60M116 34h36M116 42h36M116 50h36M116 58h28"/>`,
+    split: `<path class="st-mark" d="M5 1h75v98H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z"/>${FRAME}<path d="M92 16h40M92 30h56M92 44h56M92 58h56M92 72h56M92 86h40"/>`,
+    monolith: `${FRAME}<rect class="st-mark" x="8" y="12" width="112" height="26" rx="2"/><path d="M8 52h144M8 60h88M8 72h144M8 80h88M8 90h144"/>`,
+    atrium: `${FRAME}<path d="M60 12h40M14 82V48a16 16 0 0 1 32 0v34zM114 82V48a16 16 0 0 1 32 0v34z"/><path class="st-mark" d="M64 82V40a16 16 0 0 1 32 0v42z"/><path d="M50 91h60"/>`,
+    gallery: `${FRAME}<path d="M8 12h56"/><rect class="st-mark" x="8" y="22" width="56" height="64" rx="2"/><rect x="72" y="22" width="56" height="64" rx="2"/><path d="M159 22h-23v64h23"/>`,
+    nightdesk: `<rect class="st-fill" x="1" y="1" width="158" height="98" rx="4"/><circle class="st-mark" cx="32" cy="34" r="18"/><circle class="st-fill" cx="32" cy="34" r="11"/><path d="M12 64h102M12 74h102M12 84h102M12 92h102M124 1v98M132 14h20M132 24h20M132 34h20"/>`,
+    timeline: `${FRAME}<path d="M48 1v98"/><rect class="st-mark" x="8" y="12" width="32" height="14" rx="2"/><path d="M8 34h32M8 42h22M62 12v80M70 16h58M70 36h70M70 56h52M70 76h64"/><circle cx="62" cy="16" r="3"/><circle cx="62" cy="36" r="3"/><circle cx="62" cy="56" r="3"/><circle cx="62" cy="76" r="3"/>`
+  };
+  panel('theme', 'layout', {
+    title: 'Layout',
+    showsOn: ON.layout,
+    order: 5,
+    render: () => {
+      const lay = layNow();
+      if (!lay) return '';
+      const primary = B.normHex(applied().colors && applied().colors.primary) || '';
+      return `<fieldset class="cs-field st-field"><legend>Layout</legend><div class="st-opts st-lays"${primary ? ` style="--st-primary:${primary}"` : ''}>${Object.keys(B.LAYOUTS)
+        .map((k) => {
+          const L = B.LAYOUTS[k];
+          return `<label class="st-opt st-lay"><input type="radio" name="st-layout" value="${k}" data-change="studio-set" data-path="theme.layout" aria-label="${h(L.label)}" aria-describedby="st-lay-${k}"${lay.key === k ? ' checked' : ''}><span><svg class="st-dia st-lay-dia" viewBox="0 0 160 100" aria-hidden="true">${LAYOUT_DIAGRAM[k] || FRAME}</svg><strong>${h(L.label)}</strong><span class="cs-hint" id="st-lay-${k}">${h(L.note)}</span></span></label>`;
+        })
+        .join('')}</div></fieldset>`;
+    }
+  });
   panel('theme', 'type', {
     title: 'Type and layout',
     hint: 'Served from your portal, never from an outside font service',
@@ -365,12 +447,17 @@
     order: 10,
     render: () => {
       const after = applied();
-      const font = B.lookOf(after).font;
+      const lay = layNow();
+      // 19-26: tenant.font 'layout' (or none) shows the layout's own pair; any FONTS pair overrides it
+      const font = lay ? B.layoutOf(after).font : B.lookOf(after).font;
+      const own = lay
+        ? `<div class="st-font"><label class="cs-font"><input type="radio" name="tb-font" value="layout" data-bind="tenant:font"${font === 'layout' ? ' checked' : ''}><span><span class="cs-font-aa" style="font-family:${h(lay.L.display)}">Aa</span><strong>The layout's own type</strong></span></label><p class="st-font-note">${h(family(lay.L.display))} over ${h(family(lay.L.body))}</p></div>`
+        : '';
       return `<div class="cs-grid">
-        <fieldset class="cs-field cs-wide"><legend>Typeface</legend><div class="cs-fonts st-fonts">${Object.keys(B.FONTS)
+        ${honoured('type', `<fieldset class="cs-field cs-wide"><legend>Typeface</legend><div class="cs-fonts st-fonts">${own}${Object.keys(B.FONTS)
           .map((k) => `<div class="st-font"><label class="cs-font"><input type="radio" name="tb-font" value="${k}" data-bind="tenant:font"${font === k ? ' checked' : ''}><span><span class="cs-font-aa" style="font-family:${h(B.FONTS[k].display)}">Aa</span><strong>${B.FONTS[k].label}</strong></span></label><p class="st-font-note">${h(B.FONTS[k].note || '')}</p></div>`)
-          .join('')}</div></fieldset>
-        ${seg('Appearance', 'appearance', [['system', 'Follow device'], ['light', 'Light'], ['dark', 'Dark']])}
+          .join('')}</div></fieldset>`)}
+        ${honoured('appearance', seg('Appearance', 'appearance', [['system', 'Follow device'], ['light', 'Light'], ['dark', 'Dark']]))}
       </div>`;
     }
   });
@@ -394,12 +481,15 @@
     order: 20,
     render: () => {
       const look = B.lookOf(applied());
-      return `<fieldset class="cs-field st-field"><legend>Header</legend><div class="st-opts">${HEADERS.map(
-        ([x, l, n]) => `<label class="st-opt"><input type="radio" name="st-header" value="${x}" data-change="studio-set" data-path="theme.header" aria-label="${l}" aria-describedby="st-hdr-${x}"${look.header === x ? ' checked' : ''}><span><svg class="st-dia" viewBox="0 0 64 40" aria-hidden="true">${DIAGRAM[x]}</svg><strong>${l}</strong><br><span class="cs-hint" id="st-hdr-${x}">${n}</span></span></label>`
-      ).join('')}</div></fieldset>
+      return `${honoured(
+        'headerShape',
+        `<fieldset class="cs-field st-field"><legend>Header</legend><div class="st-opts">${HEADERS.map(
+          ([x, l, n]) => `<label class="st-opt"><input type="radio" name="st-header" value="${x}" data-change="studio-set" data-path="theme.header" aria-label="${l}" aria-describedby="st-hdr-${x}"${look.header === x ? ' checked' : ''}><span><svg class="st-dia" viewBox="0 0 64 40" aria-hidden="true">${DIAGRAM[x]}</svg><strong>${l}</strong><br><span class="cs-hint" id="st-hdr-${x}">${n}</span></span></label>`
+        ).join('')}</div></fieldset>`
+      )}
         <div class="cs-grid">
-          ${seg('Header color', 'nav', [['light', 'White'], ['brand', 'Brand color'], ['graphite', 'Graphite']], look.nav)}
-          ${segBtns('Navigation on phones', 'theme.phoneNav', [['tabs', 'Bottom tabs'], ['strip', 'Tab strip'], ['menu', 'Menu button']], look.phoneNav)}
+          ${honoured('headerColor', seg('Header color', 'nav', [['light', 'White'], ['brand', 'Brand color'], ['graphite', 'Graphite']], look.nav))}
+          ${honoured('phoneNav', segBtns('Navigation on phones', 'theme.phoneNav', [['tabs', 'Bottom tabs'], ['strip', 'Tab strip'], ['menu', 'Menu button']], look.phoneNav))}
         </div>`;
     }
   });
@@ -431,9 +521,9 @@
     render: () => {
       const look = B.lookOf(applied());
       return `<div class="cs-grid">
-        ${segBtns('Buttons', 'theme.buttons', [['filled', 'Filled'], ['outlined', 'Outlined']], look.buttons)}
-        ${seg('Corners', 'radius', [['sharp', 'Square'], ['soft', 'Rounded'], ['round', 'Round']])}
-        ${segBtns('Density', 'theme.density', [['compact', 'Compact'], ['standard', 'Standard'], ['generous', 'Generous']], look.density)}
+        ${honoured('buttons', segBtns('Buttons', 'theme.buttons', [['filled', 'Filled'], ['outlined', 'Outlined']], look.buttons))}
+        ${honoured('corners', seg('Corners', 'radius', [['sharp', 'Square'], ['soft', 'Rounded'], ['round', 'Round']]))}
+        ${honoured('density', segBtns('Density', 'theme.density', [['compact', 'Compact'], ['standard', 'Standard'], ['generous', 'Generous']], look.density))}
       </div>`;
     }
   });
@@ -618,6 +708,39 @@
     U.closeDialog();
     discard();
     NS.app.applyTenant();
+    NS.app.render();
+  };
+  /* Investment photos (19-30): Upload photo / Replace photo puts the picture first in the draft offering's pictures. */
+  NS.changes['offering-photo'] = async (el) => {
+    if (!canConfigure() || !NS.pictures || typeof NS.pictures.accept !== 'function') return;
+    const id = el.getAttribute('data-id');
+    const file = el.files && el.files[0];
+    if (!id || !file || !(W().offerings || []).some((o) => o.id === id)) return;
+    const errs = (S().ui.offeringPhotoErr = S().ui.offeringPhotoErr || {});
+    errs[id] = '';
+    let rec;
+    try {
+      rec = await NS.pictures.accept(file, 'offering');
+    } catch (e) {
+      errs[id] = e && e.message ? e.message : '';
+      el.value = '';
+      NS.app.render();
+      return;
+    }
+    // a draft that holds its own list of pictures takes the new one too, or Publish would drop it (as 19-14's uploads)
+    const d = T().draft;
+    if (d && d.fields && Array.isArray(d.fields.pictures) && !d.fields.pictures.some((p) => p && p.id === rec.id)) d.fields.pictures.push(clone(rec));
+    const cur = get('offerings.' + id) || {};
+    const rest = offeringPics(id).slice(1).filter((p) => picId(p) !== rec.id);
+    set('offerings.' + id, Object.assign({}, cur, { pictures: [rec.id].concat(rest) }));
+    NS.app.render();
+  };
+  NS.actions['offering-photo-remove'] = (el) => {
+    if (!canConfigure()) return;
+    const id = el.getAttribute('data-id');
+    if (!id || !offeringPics(id).length) return;
+    const cur = get('offerings.' + id) || {};
+    set('offerings.' + id, Object.assign({}, cur, { pictures: offeringPics(id).slice(1) }));
     NS.app.render();
   };
   /* Footer links (O21): up to four, label up to 32 characters, https addresses only. */
