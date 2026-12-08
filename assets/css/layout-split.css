@@ -176,7 +176,7 @@ body.edition-diy.lay-split .ip .ip-main .ov-contact strong { color: var(--lay-in
 /* ---------- Home with a cover: the photograph held still in the left 5/12, the frame beside it ---------- */
 @media (min-width: 56.3125rem) {
   body.edition-diy.lay-split .ip:has(.ip-home:not(.ip-nocover) > [data-part="cover"]) { padding-left: var(--ls-cover); }
-  body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] { position: fixed; top: 0; bottom: 0; left: 0; z-index: 0; width: var(--ls-cover); height: 100vh; margin: 0; padding: 0; border: 0; overflow: hidden; }
+  body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] { position: fixed; top: 0; bottom: 0; left: 0; z-index: 0; width: var(--ls-cover); height: 100vh; margin: 0; padding: 0; border: 0; overflow: clip; }
   body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
   body.edition-diy.lay-split .ip:has(.ip-home:not(.ip-nocover) > [data-part="cover"]) .ip-head { padding-inline: var(--ls-pad); }
   body.edition-diy.lay-split .ip:has(.ip-home:not(.ip-nocover) > [data-part="cover"]) .ip-main > .ip-wrap { max-width: var(--ls-col); margin-inline: 0; padding-inline: var(--ls-pad); }
@@ -199,7 +199,8 @@ body.edition-diy.lay-split .ip .ip-main .ov-contact strong { color: var(--lay-in
 @media (max-width: 56.25rem) {
   body.edition-diy.lay-split .ip .ip-logo .wm-name { font-size: var(--ls-lockup-phone); }
   body.edition-diy.lay-split .ip .ip-main { padding-top: 0; }
-  body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] { display: block; width: 100vw; height: var(--ls-band); margin: 0 calc(50% - 50vw); padding: 0; border: 0; overflow: hidden; }
+  body.edition-diy.lay-split .ip .ip-main > .ip-wrap { padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
+  body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] { display: block; width: auto; height: var(--ls-band); margin: 0 calc(-1 * max(var(--space-4), env(safe-area-inset-right, 0px))) 0 calc(-1 * max(var(--space-4), env(safe-area-inset-left, 0px))); padding: 0; border: 0; overflow: clip; }
   body.edition-diy.lay-split .ip .ip-home:not(.ip-nocover) > [data-part="cover"] img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
   body.edition-diy.lay-split .ip .ip-home > section { padding-block: var(--ls-sec-phone); }
   body.edition-diy.lay-split .ip .ip-home > [data-part="heading"] { padding-top: var(--space-8); }
