@@ -1,0 +1,436 @@
+{
+ "fields": 37,
+ "strayOverText": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    110.8,
+    33.7,
+    117.3
+   ],
+   "label": "Individual - One signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    122.8,
+    33.7,
+    129.3
+   ],
+   "label": "Joint Tenants with Rights of Survivorship All parties must s",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    134.8,
+    33.7,
+    141.3
+   ],
+   "label": "Community Property - All parties must sign",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    146.8,
+    33.7,
+    153.2
+   ],
+   "label": "Tenants in Common - All parties must sign",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    158.7,
+    33.7,
+    165.2
+   ],
+   "label": "Uniform Gift to Minors Act - State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    182.7,
+    33.7,
+    189.1
+   ],
+   "label": "Uniform Transfer to Minors Act - State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    194.6,
+    33.7,
+    201.1
+   ],
+   "label": "Qualified Pension or Profit Sharing Plan -Include plan docum",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    206.6,
+    33.7,
+    213.1
+   ],
+   "label": "Trust - Include title, signature and \u201cPowers of the Trustees",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    218.6,
+    33.7,
+    225.1
+   ],
+   "label": "Corporation - Include corporate resolution, articles of inco",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    230.6,
+    33.7,
+    237.0
+   ],
+   "label": "Partnership - Include partnership agreement",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    254.5,
+    33.7,
+    261.0
+   ],
+   "label": "Other (Specify) \u2013",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    305.4,
+    33.7,
+    311.8
+   ],
+   "label": "Traditional IRA - Owner and custodian signatures required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    317.3,
+    33.7,
+    323.8
+   ],
+   "label": "Roth IRA - Owner and custodian signatures required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    329.3,
+    33.7,
+    335.8
+   ],
+   "label": "Simplified Employee Pension/Trust (SEP) -",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    353.3,
+    33.7,
+    359.7
+   ],
+   "label": "KEOGH - Owner and custodian signatures required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    26.7,
+    365.2,
+    33.7,
+    371.7
+   ],
+   "label": "Other -",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    167.1,
+    584.3,
+    182.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    241.9,
+    584.3,
+    257.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    328.7,
+    584.3,
+    344.2
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    80.3,
+    584.3,
+    95.8
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    274.8,
+    584.3,
+    290.3
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    397.5,
+    584.3,
+    413.0
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 13,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 8,
+   "fillCandidates": 3,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 28,
+   "candidates": 33,
+   "fillCandidates": 30,
+   "fillWithField": 27,
+   "strayOverText": 16,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "5": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 5,
+   "candidates": 5,
+   "fillCandidates": 5,
+   "fillWithField": 5,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  }
+ },
+ "fillCandidates": 42,
+ "fillWithField": 36,
+ "signatureCaptions": 20,
+ "signatureFields": 4,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 16,
+  "markedOnly": 6,
+  "overlapsOnly": 0,
+  "add": 6,
+  "addSignature": 0,
+  "total": 28
+ }
+}

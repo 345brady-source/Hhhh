@@ -1,0 +1,1599 @@
+{
+ "id": "c079",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c079/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19c",
+ "when": "2026-12-08T10:00:48.113Z",
+ "row": {
+  "id": "c079",
+  "pages": 17,
+  "textPages": 14,
+  "picturePages": 3,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 1.7,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 3,
+  "marked": 0,
+  "allMarked": 0,
+  "fillCandidates": 83,
+  "fillWithField": 3,
+  "coverage": 3.6,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 80,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 0,
+  "consoleErrors": 0,
+  "sponsorWork": 80,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 0,
+   "overlapsOnly": 0,
+   "add": 80,
+   "addSignature": 0,
+   "total": 80,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 3
+  },
+  "summary": "17 pages read. 0 tick boxes, 3 blanks and 0 signature lines got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for y",
+  "totalSeconds": 2.7,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 889,
+  "readingMs": 1663,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "17 pages read. 0 tick boxes, 3 blanks and 0 signature lines got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "17 pages read. 0 tick boxes, 3 blanks and 0 signature lines got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "Confirm or move the 40 fields marked for review.",
+   "Confirm or move the 40 fields marked for review.No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "17 pages read. 0 tick boxes, 3 blanks and 0 signature lines got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 17,
+   "scanned": [],
+   "failed": [],
+   "places": 3,
+   "left": [],
+   "boxes": 0,
+   "blanks": 3,
+   "signatures": 0,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": true,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   },
+   "sigNoLine": []
+  },
+  "signers": [
+   {
+    "id": "sg-mxej3uoof6i09",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxej3uooaqokk",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxej3uoo80hai",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 0,
+  "editorPages": 17,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 320,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 220,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.191,
+     "box": [
+      173.2,
+      36,
+      618,
+      545.2
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 7,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "picture",
+   "words": 6,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.221,
+     "box": [
+      173.2,
+      36,
+      618,
+      561
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "text",
+   "words": 7,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "picture",
+   "words": 10,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.167,
+     "box": [
+      173.2,
+      81,
+      618,
+      500.2
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 10,
+   "kind": "text",
+   "words": 582,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 11,
+   "kind": "text",
+   "words": 44,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 12,
+   "kind": "text",
+   "words": 168,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 13,
+   "kind": "text",
+   "words": 465,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 14,
+   "kind": "text",
+   "words": 129,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 15,
+   "kind": "text",
+   "words": 502,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 16,
+   "kind": "text",
+   "words": 28,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 17,
+   "kind": "text",
+   "words": 9,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 140,
+  "fill": 83,
+  "byKind": {
+   "rule": 23,
+   "glyphbox": 3,
+   "rule (not counted)": 37,
+   "tick": 23,
+   "box": 34,
+   "box (not counted)": 20
+  },
+  "signatureCaptions": [],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "1": [
+    {
+     "page": 1,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      53,
+      220.2,
+      63,
+      230.2
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 1,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      53,
+      361.9,
+      63,
+      371.9
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 1,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      53,
+      391.9,
+      63,
+      401.9
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    }
+   ],
+   "4": [
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      61.2,
+      414,
+      67.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      184.3,
+      61.9,
+      190.8,
+      67.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      184.3,
+      72,
+      190.8,
+      77.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      72,
+      414,
+      77.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      81.4,
+      414,
+      87.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      184.3,
+      82.1,
+      190.8,
+      87.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      91.4,
+      414,
+      97.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      184.3,
+      102.2,
+      190.8,
+      108
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      102.2,
+      414,
+      108
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      408.2,
+      119.5,
+      414,
+      125.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      184.3,
+      120.2,
+      190.8,
+      126
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185,
+      137.5,
+      190.8,
+      144
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185,
+      164.9,
+      190.8,
+      171.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      185,
+      245.5,
+      190.8,
+      252
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      183.6,
+      380.2,
+      327.6,
+      395.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      326.2,
+      380.2,
+      396,
+      395.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      222.5,
+      396,
+      228.2,
+      402.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      301.7,
+      396,
+      308.2,
+      402.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      411.8,
+      396,
+      418.3,
+      402.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      183.6,
+      423.4,
+      326.9,
+      437.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      325.4,
+      423.4,
+      396,
+      437.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      222.5,
+      438.5,
+      228.2,
+      445
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      301.7,
+      438.5,
+      308.2,
+      445
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      411.8,
+      438.5,
+      418.3,
+      445
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.1,
+      462.2,
+      610.6,
+      476.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.1,
+      481.7,
+      395.3,
+      495.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      449.3,
+      481.7,
+      479.5,
+      495.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      518.4,
+      481.7,
+      610.6,
+      495.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.1,
+      502.6,
+      395.3,
+      517
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      449.3,
+      502.6,
+      610.6,
+      517
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.1,
+      532.8,
+      395.3,
+      545.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      449.3,
+      532.8,
+      479.5,
+      545.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      517.7,
+      532.8,
+      610.6,
+      545.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      218.2,
+      147.6,
+      240.5,
+      163.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      244.1,
+      256.4,
+      385.9,
+      271.9
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      245.5,
+      208.5,
+      387.4,
+      224
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      245.5,
+      228.3,
+      387.4,
+      243.8
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      249.8,
+      168.5,
+      388.1,
+      184
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      283,
+      148,
+      325.4,
+      163.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      328.3,
+      396.8,
+      396,
+      412.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      329,
+      439.6,
+      396,
+      455.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      408.2,
+      44.7,
+      611.3,
+      60.2
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      416.9,
+      121.7,
+      608.4,
+      137.2
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      416.9,
+      162,
+      608.4,
+      177.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      416.9,
+      182.2,
+      608.4,
+      197.7
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      416.9,
+      222.5,
+      608.4,
+      238
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      416.9,
+      242.3,
+      608.4,
+      257.8
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      417.6,
+      202,
+      608.4,
+      217.5
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "7": [
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      260.6,
+      108,
+      608.4,
+      123.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      260.6,
+      130.3,
+      608.4,
+      144
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      260.6,
+      154.1,
+      392.4,
+      167
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      455,
+      154.1,
+      608.4,
+      167
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      260.6,
+      177.1,
+      608.4,
+      190.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      260.6,
+      199.4,
+      424.1,
+      212.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      452.9,
+      199.4,
+      494.6,
+      212.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      532.8,
+      199.4,
+      608.4,
+      212.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      208.8,
+      217.4,
+      215.3,
+      223.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      349.9,
+      217.4,
+      356.4,
+      223.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      522.7,
+      361.5,
+      553.7,
+      377
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      523.4,
+      426.3,
+      553.7,
+      441.8
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      565.9,
+      361.5,
+      600.5,
+      377
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      566.6,
+      426.3,
+      600.5,
+      441.8
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "9": [
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.8,
+      195.8,
+      462.2,
+      212.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.8,
+      221.8,
+      618.5,
+      236.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.8,
+      242.6,
+      425.5,
+      259.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      468.7,
+      242.6,
+      517,
+      259.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      561.6,
+      242.6,
+      618.5,
+      259.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      232.6,
+      245.5,
+      239.8,
+      252
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      262.8,
+      266.4,
+      425.5,
+      285.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      468.7,
+      266.4,
+      618.5,
+      285.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      261.4,
+      291.6,
+      447.1,
+      307.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      261.4,
+      314.6,
+      618.5,
+      331.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      261.4,
+      337.7,
+      399.6,
+      353.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      446.4,
+      337.7,
+      514.1,
+      353.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      560.9,
+      337.7,
+      618.5,
+      353.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "box",
+     "src": "pixel",
+     "box": [
+      446.4,
+      362.2,
+      618.5,
+      377.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      404.6,
+      386,
+      597.6,
+      401.5
+     ],
+     "why": "dark stroke"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 3,
+    "candidates": 7,
+    "fillCandidates": 6,
+    "fillWithField": 3,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 3,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 72,
+    "fillCandidates": 48,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 48,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 17,
+    "fillCandidates": 14,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 14,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "9": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 19,
+    "fillCandidates": 15,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 15,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "10": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "11": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "12": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "13": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "14": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "15": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 11,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "16": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "17": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxej3uuvn1cjh",
+   "page": 1,
+   "kind": "text",
+   "x0": 126.7,
+   "top": 184.6,
+   "x1": 165.2,
+   "bottom": 200.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Total Invested"
+  },
+  {
+   "id": "fd-mxej3uuvqaje3",
+   "page": 1,
+   "kind": "text",
+   "x0": 295.5,
+   "top": 184.6,
+   "x1": 321.5,
+   "bottom": 200.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Total Shares"
+  },
+  {
+   "id": "fd-mxej3uuv3dir2",
+   "page": 1,
+   "kind": "text",
+   "x0": 585.5,
+   "top": 184.6,
+   "x1": 611.5,
+   "bottom": 200.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "State in Which Sale Is Made"
+  }
+ ],
+ "pictures": []
+}

@@ -1,0 +1,36 @@
+== run.js set-a (06:46:46)
+   finished (exit 0; 1 means a document failed, e.g. FAIL offer)
+== run.js set-b (06:55:24)
+   finished (exit 0; 1 means a document failed, e.g. FAIL offer)
+   set-c train documents: 231
+== run.js set-c (07:04:35)
+   finished (exit 0; 1 means a document failed, e.g. FAIL offer)
+== run.js cal (07:29:56)
+   finished (exit 0; 1 means a document failed, e.g. FAIL offer)
+== exact.py held-out A (builder mode: totals only)
+| set | places | fields | found | missed | strays | kindDiff | ownerDiff | label (info) | marked | fixes | requiredDiff | rightFirstTime | exact-ready |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **total (39)** | 3697 | 2471 | 1919 | 1778 | 552 | 164 | 41 | 768 | 1479 | 3442 | 16 | 806 | 0 |
+
+found 51.9% of places; strays 22.3% of fields; of found: kind right 91.5%, owner right 97.9%, label right (info) 54.9% of 1703 labelled; marked fields 59.9% of all fields; right first time 806 of 3697 places (21.8%); places to fix 2890 + strays 552 = fixes 3442; exact-ready documents 0 of 39
+EXACT GATE A: FAIL - strays best 517 now 552
+== exact.py gold (train sheets, with classes): /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-base/exact-gold.md
+| ? | 55 |
+| printed-landscape | 46 |
+| filed-pdf | 3 |
+== tables.py (train rows only): /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-base/tables.md
+== targets.py
+FAIL heldoutA-exact-ready: 0 of 39 (target 39 of 39)
+NOT RUN heldoutB-exact-ready: NOT RUN (held-out B is scored once at the end)
+NOT RUN heldoutB-right-first-time: NOT RUN (held-out B is scored once at the end)
+FAIL whole-ready: 9 of 411 train documents (2.2%) (target at least 95%)
+PASS offer: 0 documents (target 0)
+FAIL zero-field: 13 documents (target 0)
+PASS unreadable-or-timeout: 0 documents (target 0)
+FAIL no-signature: 34 documents (23 could not be told) (target 0)
+FAIL marks: 7478 of 23336 fields (32.04%) (target at most 0.5% of fields)
+FAIL strays: 1364 of 23336 fields (5.85%) (target at most 0.5% of fields)
+PASS p95-seconds: 15.4 s over 411 documents (target at most 60)
+FAIL console-errors: 10 (target 0)
+TARGETS: FAIL
+EXIT 0

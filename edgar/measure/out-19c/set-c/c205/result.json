@@ -1,0 +1,318 @@
+{
+ "id": "c205",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c205/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19c",
+ "when": "2026-12-08T10:08:26.502Z",
+ "row": {
+  "id": "c205",
+  "pages": 2,
+  "textPages": 2,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 1.1,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 4,
+  "marked": 2,
+  "allMarked": 50,
+  "fillCandidates": 4,
+  "fillWithField": 4,
+  "coverage": 100,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 0,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 2,
+  "consoleErrors": 0,
+  "sponsorWork": 2,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 2,
+   "overlapsOnly": 0,
+   "add": 0,
+   "addSignature": 0,
+   "total": 2,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 3,
+   "firm": 1
+  },
+  "summary": "2 pages read. 2 tick boxes, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in fro",
+  "totalSeconds": 2.6,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 440,
+  "readingMs": 1143,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "2 pages read. 2 tick boxes, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "2 pages read. 2 tick boxes, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "Confirm or move the 2 fields marked for review.",
+   "2 fields need your review before investors can sign.",
+   "2 pages read. 2 tick boxes, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 2 fields marked for review.",
+   "2 fields need your review before investors can sign.",
+   "2 fields need your review before investors can sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 2,
+   "scanned": [],
+   "failed": [],
+   "places": 4,
+   "left": [],
+   "boxes": 2,
+   "blanks": 0,
+   "signatures": 2,
+   "initials": 0,
+   "investorPages": [
+    2
+   ],
+   "firmPages": [
+    2
+   ],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   },
+   "sigNoLine": []
+  },
+  "signers": [
+   {
+    "id": "sg-mxejdoj22f7sd",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxejdoj2j2fb9",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxejdoj25a87s",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 2,
+  "editorPages": 2,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 354,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 43,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 7,
+  "fill": 4,
+  "byKind": {
+   "tick": 2,
+   "rule (not counted)": 3,
+   "rule": 2
+  },
+  "signatureCaptions": [
+   {
+    "page": 2,
+    "word": "By:",
+    "box": [
+     33.7,
+     127.2,
+     48.2,
+     137.2
+    ]
+   },
+   {
+    "page": 2,
+    "word": "By:",
+    "box": [
+     33.7,
+     199.9,
+     48.2,
+     209.9
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {},
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 2,
+    "candidates": 4,
+    "fillCandidates": 2,
+    "fillWithField": 2,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 2,
+    "candidates": 3,
+    "fillCandidates": 2,
+    "fillWithField": 2,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 2
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxejdon83qvas",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 232.3,
+   "top": 138.7,
+   "x1": 244,
+   "bottom": 150.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "day of"
+  },
+  {
+   "id": "fd-mxejdon8j57ne",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 273.9,
+   "top": 138.7,
+   "x1": 285.6,
+   "bottom": 150.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": ", 2017 by and between Weiss Strategic Interval Fund, a Delaw"
+  },
+  {
+   "id": "fd-mxejdon8owa52",
+   "page": 2,
+   "kind": "signature",
+   "x0": 68.7,
+   "top": 114.6,
+   "x1": 396.9,
+   "bottom": 140,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxejdon8u4va9",
+   "page": 2,
+   "kind": "signature",
+   "x0": 68.7,
+   "top": 187.5,
+   "x1": 396.9,
+   "bottom": 212.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  }
+ ],
+ "pictures": []
+}

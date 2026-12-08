@@ -1,0 +1,351 @@
+{
+ "fields": 28,
+ "strayOverText": [
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    100.6,
+    39.7,
+    107.0
+   ],
+   "label": "(1) I am a director, executive officer or general partner of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    136.6,
+    39.7,
+    143.1
+   ],
+   "label": "(2) I am a natural person whose individual net worth or join",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    172.6,
+    39.7,
+    179.1
+   ],
+   "label": "(3) I am a natural person who had an individual income in ex",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    244.6,
+    67.5,
+    251.1
+   ],
+   "label": "General Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    321.6,
+    244.6,
+    328.6,
+    251.1
+   ],
+   "label": "Joint Tenants w/Rights of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    268.6,
+    67.5,
+    275.1
+   ],
+   "label": "Limited Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    321.6,
+    268.6,
+    328.6,
+    275.1
+   ],
+   "label": "Tenants-in-Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    292.6,
+    67.5,
+    299.1
+   ],
+   "label": "Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    321.6,
+    292.6,
+    328.6,
+    299.1
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    316.6,
+    67.5,
+    323.1
+   ],
+   "label": "Subchapter S Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    340.6,
+    67.5,
+    347.1
+   ],
+   "label": "\u201cGrantor\u201d Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    364.6,
+    67.5,
+    371.1
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 10,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.5,
+    388.6,
+    67.5,
+    395.1
+   ],
+   "label": "Estate",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 2,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 13,
+   "fillCandidates": 13,
+   "fillWithField": 13,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "10": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 13,
+   "fillCandidates": 13,
+   "fillWithField": 13,
+   "strayOverText": 13,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 28,
+ "fillWithField": 28,
+ "signatureCaptions": 1,
+ "signatureFields": 1,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 13,
+  "markedOnly": 7,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 20
+ }
+}

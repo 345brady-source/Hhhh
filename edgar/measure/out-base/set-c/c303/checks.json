@@ -1,0 +1,95 @@
+{
+ "fields": 5,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    330.6,
+    96.8,
+    354.4,
+    108.3
+   ],
+   "label": "th day of December, 2025, between 21Shares Dogecoin"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    426.8,
+    216.5,
+    450.6,
+    228.0
+   ],
+   "label": "for an aggregate purchase price"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.6,
+    228.5,
+    72.2,
+    240.0
+   ],
+   "label": "(the \u201cPurchase Price\u201d) (such Shares, the \u201cSeed Creation Bask"
+  }
+ ],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 8,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 3,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  }
+ },
+ "fillCandidates": 2,
+ "fillWithField": 2,
+ "signatureCaptions": 2,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 3,
+  "markedOnly": 2,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 5
+ }
+}
