@@ -574,7 +574,10 @@ const parts = {
       await fr.waitForFunction(() => window.__pick.done, null, { timeout: 3000 }).catch(() => {});
       const r2 = await fr.evaluate(() => window.__pick);
       check("closed without a choice it resolves ''", r2.done && r2.v === '', r2);
-      await fr.evaluate((id) => window.CVPortal.studio.focalEditor(id), id);
+      await fr.evaluate((id) => {
+        window.__fe = false;
+        window.CVPortal.studio.focalEditor(id).then(() => (window.__fe = true));
+      }, id);
       await fr.waitForSelector('#dlg[open]', { timeout: 3000 }).catch(() => {});
       const fe = await fr.evaluate(() => ({ open: !!document.getElementById('dlg').open, handle: !!document.querySelector('#dlg .as-focal'), text: document.getElementById('dlg').innerText.replace(/\s+/g, ' ').trim() }));
       check("focalEditor(id) opens that picture's editor as a dialog (focal handle, Describe this picture)", fe.open && fe.handle && copy.has(fe.text, 'describe'), fe.text.slice(0, 200));
@@ -583,6 +586,8 @@ const parts = {
       await fr.waitForTimeout(200);
       check('a change in the dialog editor goes to the draft', await fr.evaluate((id) => ((window.CVPortal.studio.draft.get('pictures') || []).find((p) => p.id === id) || {}).focal.x === 49, id));
       await T.press(fr, '#dlg [data-action="close-dialog"]');
+      await fr.waitForFunction(() => window.__fe, null, { timeout: 3000 }).catch(() => {});
+      check('focalEditor resolves when its dialog closes', await fr.evaluate(() => window.__fe === true && !document.getElementById('dlg').open));
       await common(check, A, fr, 'chooser');
       await quiet(check, A, fr);
     } finally {
@@ -622,7 +627,9 @@ const parts = {
         await T.press(fr, `#view [data-action="pic-edit"][data-id="${id}"]`);
         await fr.waitForTimeout(300);
         await floorsOf(check, fr, `${size} Brand assets, a picture in the editor`);
-        await fr.evaluate(() => window.CVPortal.studio.choosePicture({ slot: 'picture' }));
+        await fr.evaluate(() => {
+          window.CVPortal.studio.choosePicture({ slot: 'picture' });
+        });
         await fr.waitForSelector('#dlg[open]', { timeout: 3000 }).catch(() => {});
         const dl = await fr.evaluate(() => Array.from(document.querySelectorAll('#dlg button, #dlg input, #dlg label.cs-upload')).filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('sr-only')).map((e) => { const r = e.getBoundingClientRect(); return { t: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) }; }));
         const small = size === 'phone' ? dl.filter((x) => x.w < 44 || x.h < 44) : [];
