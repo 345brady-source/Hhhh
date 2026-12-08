@@ -1,5 +1,5 @@
 // gate: browser
-// last "VARIANTS19: PASS (parts run: 4)"
+// last "VARIANTS19: PASS (parts run: 6)"
 // VARIANTS19 (plan 19-48; 19-16 BR-11 adapted onto the ten layouts): the fixed areas' layout variants of Home and one
 // investment, every value read from this tree's pageSchema.FIXED_VARIANTS at run time (names exactly as 19-07).
 // Parts:
@@ -21,6 +21,10 @@
 //   investment each layout: the heading's gallery-above / gallery-below set data-variant on the heading section; a stub
 //              [data-part="gallery"] in the heading stays there for above and is moved right after the Your investment
 //              section for below (the offering gallery itself is the gallery builder's)
+//   figs       (fix-vit) each layout, Home, photos 'mock', investments rows / plates / cards at 1280 and 390: in every
+//              item no two figure boxes (.ip-vit-figs > div) overlap, and no figure's text runs outside its box
+//   mono       (fix-vit) Monolith, Home, photos 'mock', 1280: with rows / plates / cards the investment photos carry the
+//              computed filter of Monolith's own Home list (.ip-inv-pic img), which is not 'none'
 // Env: P6_OUT, P6_SHOTS as every phase 19 check. NODE_PATH=$(npm root -g) node variants19.js [--only <parts>] [--layouts a,b]
 // The last line is "VARIANTS19: PASS (parts run: N)" or "VARIANTS19: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -118,6 +122,33 @@ async function shotOf(A, fr, area, file) {
   if (h + 120 > vp.height) await A.page.setViewportSize(vp);
   await fr.waitForTimeout(150);
 }
+/** Every investment item of the variant: figure boxes that overlap, figure text outside its box. */
+const figFaults = (fr) =>
+  ev(fr, () => {
+    const bad = [];
+    const items = Array.from(document.querySelectorAll('main .ip-vinv .ip-vit'));
+    const tol = 0.5;
+    items.forEach((it) => {
+      const name = ((it.querySelector('.ip-vit-name') || {}).textContent || '').trim();
+      const figs = Array.from(it.querySelectorAll('.ip-vit-figs > div')).filter((d) => d.getBoundingClientRect().width > 0);
+      const R = figs.map((d) => d.getBoundingClientRect());
+      const lab = (d) => ((d.querySelector('dt') || {}).textContent || '').trim();
+      for (let a = 0; a < figs.length; a++)
+        for (let b = a + 1; b < figs.length; b++) {
+          const w = Math.min(R[a].right, R[b].right) - Math.max(R[a].left, R[b].left);
+          const h = Math.min(R[a].bottom, R[b].bottom) - Math.max(R[a].top, R[b].top);
+          if (w > tol && h > tol) bad.push(`${name}: ${lab(figs[a])} overlaps ${lab(figs[b])}`);
+        }
+      figs.forEach((d, j) => {
+        const rg = document.createRange();
+        rg.selectNodeContents(d);
+        const out = Array.from(rg.getClientRects()).filter((t) => t.width > 0 && (t.left < R[j].left - tol || t.right > R[j].right + tol));
+        const dd = d.querySelector('dd');
+        if (out.length || (dd && dd.scrollWidth > dd.clientWidth + 1)) bad.push(`${name}: ${lab(d)} "${((dd || {}).textContent || '').trim()}" runs outside its box (${Math.round(R[j].width)}px)`);
+      });
+    });
+    return { n: items.length, bad };
+  });
 const diff = (a, b) => {
   const A1 = new Set(a);
   const B1 = new Set(b);
@@ -293,6 +324,48 @@ const parts = {
       } finally {
         await close(A);
       }
+    }
+  },
+
+  async figs({ check, S }) {
+    for (const k of KEYS) {
+      for (const size of ['desktop', 'phone']) {
+        const { A, fr } = await Z.open(S, { layout: k, screen: 'home', size, photos: 'mock' });
+        try {
+          const vals = await ev(fr, () => window.CVPortal.pageSchema.FIXED_VARIANTS.home.investments);
+          for (const v of vals) {
+            await publish(fr, 'home', await fixedDoc(fr, 'home', { investments: v }));
+            await redraw(fr);
+            const r = await figFaults(fr);
+            check(`${k} ${size} investments ${v}: ${r.n} items, every figure in its own box (${r.bad.length ? r.bad.slice(0, 3).join(' | ') : 'none overlap or overflow'})`, r.n > 0 && r.bad.length === 0, r.bad);
+          }
+          check(`${k} ${size} figs: no script error`, A.errors.length === 0, errs(A));
+        } finally {
+          await close(A);
+        }
+      }
+    }
+  },
+
+  async mono({ check, S }) {
+    const { A, fr } = await Z.open(S, { layout: 'monolith', screen: 'home', size: 'desktop', photos: 'mock' });
+    try {
+      await redraw(fr);
+      const own = await ev(fr, () => {
+        const i = document.querySelector('main .ip-inv > .ip-inv-pic img');
+        return i ? getComputedStyle(i).filter : '';
+      });
+      check(`monolith: its own Home list's photos have a filter (${own || 'no photo'})`, !!own && own !== 'none', own);
+      const vals = await ev(fr, () => window.CVPortal.pageSchema.FIXED_VARIANTS.home.investments);
+      for (const v of vals) {
+        await publish(fr, 'home', await fixedDoc(fr, 'home', { investments: v }));
+        await redraw(fr);
+        const f = await ev(fr, () => Array.from(document.querySelectorAll('main .ip-vinv .ip-vit-pic img')).map((i) => getComputedStyle(i).filter));
+        check(`monolith investments ${v}: ${f.length} photos, filter ${Array.from(new Set(f)).join(' / ') || 'none drawn'} (own list: ${own})`, f.length > 0 && f.every((x) => x === own), f);
+      }
+      check('monolith mono: no script error', A.errors.length === 0, errs(A));
+    } finally {
+      await close(A);
     }
   },
 
