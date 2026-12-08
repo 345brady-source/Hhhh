@@ -1,0 +1,406 @@
+{
+ "file": "set-a/a035/doc.pdf",
+ "id": "a035",
+ "pages": 22,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ],
+  "17": [
+   612.0,
+   792.0
+  ],
+  "18": [
+   612.0,
+   792.0
+  ],
+  "19": [
+   612.0,
+   792.0
+  ],
+  "20": [
+   612.0,
+   792.0
+  ],
+  "21": [
+   612.0,
+   792.0
+  ],
+  "22": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text",
+  "17": "text",
+  "18": "text",
+  "19": "text",
+  "20": "text",
+  "21": "text",
+  "22": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   21
+  ],
+  "firm_pages": [
+   21
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  },
+  "21": {
+   "total": 9,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 7,
+   "signature": 2,
+   "date": 0
+  },
+  "22": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 12,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 9,
+  "signature": 3,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 2,
+  "investor": 7,
+  "third-party": 2,
+  "unclear": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements",
+  "17": "bootstrap, reviewed disagreements",
+  "18": "bootstrap, reviewed disagreements",
+  "19": "bootstrap, reviewed disagreements",
+  "20": "bootstrap, reviewed disagreements",
+  "21": "bootstrap, reviewed disagreements",
+  "22": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "unclear",
+   "label": "Agreement\") made as of this",
+   "printed_label": "Agreement\") made as of this",
+   "must": false,
+   "x0": 198.1,
+   "y0": 178.0,
+   "x1": 209.8,
+   "y1": 193.5,
+   "printed_as": "item i001 (measure-only), kept on review",
+   "origin": "measure-only",
+   "what": "text",
+   "id": "p01-001"
+  },
+  {
+   "page": 21,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Signature",
+   "printed_label": "Signature",
+   "must": false,
+   "x0": 51.4,
+   "y0": 143.4,
+   "x1": 292.0,
+   "y1": 158.9,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p21-001"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name and title",
+   "printed_label": "Name and Title [please print]",
+   "must": false,
+   "x0": 33.7,
+   "y0": 188.4,
+   "x1": 292.0,
+   "y1": 203.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "title",
+   "origin": "auto",
+   "id": "p21-002"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Address",
+   "printed_label": "Address of Subscriber",
+   "must": false,
+   "x0": 33.7,
+   "y0": 233.4,
+   "x1": 292.0,
+   "y1": 248.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "address",
+   "origin": "auto",
+   "id": "p21-003"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Taxpayer ID",
+   "printed_label": "Taxpayer Identification Number of Subscriber",
+   "must": false,
+   "x0": 33.7,
+   "y0": 278.4,
+   "x1": 292.0,
+   "y1": 293.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "tax number",
+   "origin": "auto",
+   "id": "p21-004"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Name of Holder(s) as it should appear on the security certif",
+   "printed_label": "Name of Holder(s) as it should appear on",
+   "must": false,
+   "x0": 33.7,
+   "y0": 323.4,
+   "x1": 427.0,
+   "y1": 338.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p21-005"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "LRX-",
+   "printed_label": "Subscriber's Account Number at",
+   "must": false,
+   "x0": 33.7,
+   "y0": 503.4,
+   "x1": 286.2,
+   "y1": 518.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p21-006"
+  },
+  {
+   "page": 21,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Name: Nickolas A. Branica",
+   "printed_label": "Name: Nickolas A. Branica",
+   "must": false,
+   "x0": 327.2,
+   "y0": 559.6,
+   "x1": 503.3,
+   "y1": 575.1,
+   "printed_as": "item i002 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p21-007"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 615.9,
+   "x1": 286.2,
+   "y1": 631.4,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p21-008"
+  },
+  {
+   "page": 21,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "Amount of Subscription Accepted",
+   "printed_label": "Amount of Subscription Accepted",
+   "must": false,
+   "x0": 321.4,
+   "y0": 638.4,
+   "x1": 491.6,
+   "y1": 653.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p21-009"
+  },
+  {
+   "page": 22,
+   "kind": "blank",
+   "owner": "third-party",
+   "label": "Name of NASD Member",
+   "printed_label": "Name of NASD Member",
+   "must": false,
+   "x0": 315.5,
+   "y0": 42.1,
+   "x1": 503.4,
+   "y1": 57.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p22-001"
+  },
+  {
+   "page": 22,
+   "kind": "signature",
+   "owner": "third-party",
+   "label": "Authorized Officer Accepted",
+   "printed_label": "Authorized Officer Accepted",
+   "must": false,
+   "x0": 327.3,
+   "y0": 87.1,
+   "x1": 503.4,
+   "y1": 102.6,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p22-002"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:09:41Z",
+ "bootstrap": {
+  "labels": "labels/a035.json",
+  "run": "out-33f/a035/result.json",
+  "auto": 10,
+  "confirmed_no": 0,
+  "items": 2,
+  "kept": 2,
+  "blocks": 11,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 3991
+ }
+}

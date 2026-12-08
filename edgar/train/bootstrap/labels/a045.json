@@ -1,7 +1,7 @@
 {
  "id": "a045",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:33Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -80,7 +80,7 @@
   "13": "text",
   "14": "text"
  },
- "run": "out-18/set-a/a045/result.json",
+ "run": "out-33f/a045/result.json",
  "candidates": "f131929f8297b1f9-f01586d5.json",
  "counts": {
   "fields": 15,
@@ -100,7 +100,7 @@
    "owner": "investor",
    "label": "Number of Units",
    "printed_label": "Number of Units",
-   "must": true,
+   "must": false,
    "x0": 103.3,
    "y0": 45.2,
    "x1": 148.2,
@@ -112,7 +112,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Number of Units"
    },
@@ -127,7 +127,7 @@
    "owner": "investor",
    "label": "comprised of",
    "printed_label": ", comprised of",
-   "must": true,
+   "must": false,
    "x0": 208.2,
    "y0": 45.2,
    "x1": 253.2,
@@ -139,12 +139,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "comprised of"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p05-002",
    "block": "B03"
   },
@@ -154,7 +154,7 @@
    "owner": "investor",
    "label": "and warrants to purchase",
    "printed_label": "shares and warrants to purchase",
-   "must": true,
+   "must": false,
    "x0": 385.3,
    "y0": 45.2,
    "x1": 415.3,
@@ -166,12 +166,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "and warrants to purchase"
    },
    "cand": "underscore",
-   "what": "text",
+   "what": "amount",
    "id": "p05-003",
    "block": "B04"
   },
@@ -248,7 +248,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -275,7 +275,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -302,7 +302,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -329,7 +329,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -383,7 +383,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -397,7 +397,7 @@
    "owner": "investor",
    "label": "DTC Participant Number",
    "printed_label": "6. DTC Participant Number",
-   "must": true,
+   "must": false,
    "x0": 205.1,
    "y0": 393.1,
    "x1": 410.0,
@@ -409,7 +409,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "DTC Participant Number"
    },
@@ -437,7 +437,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",

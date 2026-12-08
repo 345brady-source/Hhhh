@@ -1,7 +1,7 @@
 {
  "id": "b004",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:05Z",
+ "made": "2026-12-08T06:48:34Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -80,18 +80,18 @@
   "13": "text",
   "14": "text"
  },
- "run": "out-18/set-b/b004/result.json",
+ "run": "out-33f/b004/result.json",
  "candidates": "0ef87a9eaca6ffce-f01586d5.json",
  "counts": {
-  "fields": 96,
+  "fields": 95,
   "counted_candidates": 97,
   "pairs": 80,
-  "auto": 78,
-  "reader_only": 16,
+  "auto": 79,
+  "reader_only": 15,
   "measure_only": 17,
-  "kind_clash": 2,
+  "kind_clash": 1,
   "person": 16,
-  "items": 51
+  "items": 49
  },
  "places": [
   {
@@ -176,10 +176,10 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor name",
    "printed_label": "Joint owner\u2019s name (First, M.I., Last)",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 295.8,
    "x1": 579.1,
@@ -188,10 +188,10 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor name"
    },
@@ -230,7 +230,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Joint owner\u2019s social security number",
    "printed_label": "Joint owner\u2019s social security number",
    "must": false,
@@ -242,7 +242,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -287,7 +287,7 @@
    "owner": "investor",
    "label": "Primary owner\u2019s email address",
    "printed_label": "Primary owner\u2019s email address",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 348.6,
    "x1": 579.1,
@@ -299,7 +299,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Primary owner\u2019s email address"
    },
@@ -471,7 +471,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Taxpayer identification number*",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 455.2,
    "x1": 579.1,
@@ -483,7 +483,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -525,7 +525,7 @@
    "owner": "investor",
    "label": "Authorized individual\u2019s email address",
    "printed_label": "Authorized individual\u2019s email address",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 481.3,
    "x1": 579.1,
@@ -537,7 +537,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Authorized individual\u2019s email address"
    },
@@ -658,7 +658,7 @@
    "owner": "investor",
    "label": "Date of trust",
    "printed_label": "Date of trust (MM/DD/YYYY)",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 97.4,
    "x1": 579.1,
@@ -670,7 +670,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date of trust"
    },
@@ -712,7 +712,7 @@
    "owner": "investor",
    "label": "Taxpayer identification number",
    "printed_label": "Taxpayer identification number for the trust*",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 123.4,
    "x1": 579.1,
@@ -724,7 +724,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer identification number"
    },
@@ -736,7 +736,7 @@
   {
    "page": 2,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Co-Trustee\u2019s name",
    "printed_label": "Name of trust",
    "must": false,
@@ -748,7 +748,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -766,7 +766,7 @@
    "owner": "investor",
    "label": "Trustee\u2019s email address",
    "printed_label": "Trustee\u2019s email address",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 149.5,
    "x1": 579.1,
@@ -778,7 +778,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Trustee\u2019s email address"
    },
@@ -820,7 +820,7 @@
    "owner": "investor",
    "label": "Minor\u2019s name",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 308.6,
    "y0": 190.0,
    "x1": 551.5,
@@ -832,7 +832,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Minor\u2019s name"
    },
@@ -847,7 +847,7 @@
    "owner": "investor",
    "label": "Minor\u2019s social security number",
    "printed_label": "(Do not provide the custodian\u2019s social security number)",
-   "must": true,
+   "must": false,
    "x0": 308.6,
    "y0": 216.7,
    "x1": 551.5,
@@ -859,7 +859,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Minor\u2019s social security number"
    },
@@ -871,7 +871,7 @@
   {
    "page": 2,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Custodian\u2019s name",
    "printed_label": "Custodian\u2019s date of birth (MM/DD/YYYY)",
    "must": false,
@@ -883,9 +883,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Custodian\u2019s name"
@@ -901,7 +901,7 @@
    "owner": "investor",
    "label": "Minor\u2019s date of birth",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 308.6,
    "y0": 252.2,
    "x1": 551.5,
@@ -913,7 +913,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Minor\u2019s date of birth"
    },
@@ -925,7 +925,7 @@
   {
    "page": 2,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Custodian\u2019s date of birth",
    "printed_label": "Custodian\u2019s social security number",
    "must": false,
@@ -937,9 +937,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Custodian\u2019s date of birth"
@@ -952,7 +952,7 @@
   {
    "page": 2,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Custodian\u2019s social security number",
    "printed_label": "Custodian\u2019s email address",
    "must": false,
@@ -964,9 +964,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Custodian\u2019s social security number"
@@ -1034,7 +1034,7 @@
    "owner": "investor",
    "label": "Ward/incompetent/minor\u2019s name",
    "printed_label": "Ward/incompetent/minor\u2019s name (First, M.I., Last)",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 355.7,
    "x1": 579.1,
@@ -1046,7 +1046,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Ward/incompetent/minor\u2019s name"
    },
@@ -1088,7 +1088,7 @@
    "owner": "investor",
    "label": "Ward/incompetent/minor\u2019s date of birth",
    "printed_label": "Ward/incompetent/minor\u2019s date of birth (MM/DD/YYYY)",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 381.8,
    "x1": 579.1,
@@ -1100,7 +1100,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Ward/incompetent/minor\u2019s date of birth"
    },
@@ -1142,7 +1142,7 @@
    "owner": "investor",
    "label": "Ward/incompetent/minor\u2019s social security number",
    "printed_label": "Ward/incompetent/minor\u2019s social security number",
-   "must": true,
+   "must": false,
    "x0": 311.3,
    "y0": 408.4,
    "x1": 579.1,
@@ -1154,7 +1154,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Ward/incompetent/minor\u2019s social security number"
    },
@@ -1261,7 +1261,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1329,7 +1329,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 308.9,
    "y0": 89.7,
    "x1": 387.1,
@@ -1341,7 +1341,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1356,7 +1356,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "Zip",
-   "must": true,
+   "must": false,
    "x0": 424.4,
    "y0": 89.7,
    "x1": 579.1,
@@ -1368,7 +1368,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1396,7 +1396,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1464,7 +1464,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 308.9,
    "y0": 161.4,
    "x1": 387.1,
@@ -1476,7 +1476,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1491,7 +1491,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "Zip",
-   "must": true,
+   "must": false,
    "x0": 424.4,
    "y0": 161.4,
    "x1": 579.1,
@@ -1503,7 +1503,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1531,7 +1531,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1585,7 +1585,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1612,7 +1612,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1680,7 +1680,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 308.9,
    "y0": 286.4,
    "x1": 387.1,
@@ -1692,7 +1692,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1707,7 +1707,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "Zip",
-   "must": true,
+   "must": false,
    "x0": 424.4,
    "y0": 286.4,
    "x1": 579.1,
@@ -1719,7 +1719,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1774,7 +1774,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "cell",
@@ -1811,10 +1811,36 @@
   {
    "page": 7,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
+   "label": "Individual Account",
+   "printed_label": "Signature of primary owner",
+   "must": false,
+   "x0": 32.8,
+   "y0": 137.7,
+   "x1": 300.6,
+   "y1": 167.3,
+   "printed_as": "measure candidate: cell",
+   "auto": true,
+   "field": {
+    "kind": "signature",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Individual Account"
+   },
+   "cand": "cell",
+   "id": "p07-001",
+   "block": "B11"
+  },
+  {
+   "page": 7,
+   "kind": "signature",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "Signature of joint owner",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 137.7,
    "x1": 579.1,
@@ -1823,24 +1849,24 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
    "cand": "cell",
-   "id": "p07-001",
+   "id": "p07-002",
    "block": "B11"
   },
   {
    "page": 7,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor name",
    "printed_label": "Name of joint owner",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 183.3,
    "x1": 579.1,
@@ -1849,16 +1875,16 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor name"
    },
    "cand": "cell",
    "what": "name",
-   "id": "p07-002",
+   "id": "p07-003",
    "block": "B12"
   },
   {
@@ -1867,7 +1893,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date (MM/DD/YYY)",
-   "must": true,
+   "must": false,
    "x0": 32.8,
    "y0": 209.9,
    "x1": 300.6,
@@ -1879,12 +1905,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
    "cand": "cell",
-   "id": "p07-003",
+   "id": "p07-004",
    "block": "B12"
   },
   {
@@ -1893,7 +1919,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date (MM/DD/YYY)",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 209.9,
    "x1": 579.1,
@@ -1905,12 +1931,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
    "cand": "cell",
-   "id": "p07-004",
+   "id": "p07-005",
    "block": "B12"
   },
   {
@@ -1919,7 +1945,7 @@
    "owner": "investor",
    "label": "Signature of authorized person signing",
    "printed_label": "Signature of authorized person signing for entity",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 354.5,
    "x1": 579.1,
@@ -1931,12 +1957,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature of authorized person signing"
    },
    "cand": "cell",
-   "id": "p07-005",
+   "id": "p07-006",
    "block": "B13"
   },
   {
@@ -1963,7 +1989,7 @@
    },
    "cand": "cell",
    "what": "name",
-   "id": "p07-006",
+   "id": "p07-007",
    "block": "B13"
   },
   {
@@ -1972,7 +1998,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date (MM/DD/YYYY)",
-   "must": true,
+   "must": false,
    "x0": 317.2,
    "y0": 399.5,
    "x1": 579.1,
@@ -1984,12 +2010,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
    "cand": "cell",
-   "id": "p07-007",
+   "id": "p07-008",
    "block": "B13"
   },
   {
@@ -2527,33 +2553,6 @@
   },
   {
    "type": "reader-only",
-   "page": 2,
-   "box": [
-    31.5,
-    455,
-    580.3,
-    467.5
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": true,
-    "review": false,
-    "label": "3. Distribution options"
-   },
-   "caption": "3. Distribution options",
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "text"
-   },
-   "item": "i016",
-   "block": "B06"
-  },
-  {
-   "type": "reader-only",
    "page": 3,
    "box": [
     276.2,
@@ -2576,7 +2575,7 @@
     "owner": "investor",
     "what": "address"
    },
-   "item": "i017",
+   "item": "i016",
    "block": "B09"
   },
   {
@@ -2603,7 +2602,7 @@
     "owner": "investor",
     "what": "address"
    },
-   "item": "i018",
+   "item": "i017",
    "block": "B09"
   },
   {
@@ -2620,7 +2619,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "City"
    },
@@ -2630,7 +2629,7 @@
     "owner": "investor",
     "what": "address"
    },
-   "item": "i019",
+   "item": "i018",
    "block": "B09"
   },
   {
@@ -2640,6 +2639,33 @@
     276.2,
     193.6,
     309.6,
+    209.1
+   ],
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "5. Your investment advisor should complete this section"
+   },
+   "caption": "",
+   "proposed": {
+    "kind": "blank",
+    "owner": "investor",
+    "what": "text"
+   },
+   "item": "i019",
+   "block": "B09"
+  },
+  {
+   "type": "reader-only",
+   "page": 3,
+   "box": [
+    312.9,
+    193.6,
+    387.8,
     209.1
    ],
    "field": {
@@ -2664,9 +2690,9 @@
    "type": "reader-only",
    "page": 3,
    "box": [
-    312.9,
+    391.7,
     193.6,
-    387.8,
+    425.1,
     209.1
    ],
    "field": {
@@ -2691,10 +2717,10 @@
    "type": "reader-only",
    "page": 3,
    "box": [
-    391.7,
-    193.6,
-    425.1,
-    209.1
+    312.9,
+    211.1,
+    387.8,
+    219.2
    ],
    "field": {
     "kind": "text",
@@ -2702,8 +2728,8 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
-    "label": "5. Your investment advisor should complete this section"
+    "review": false,
+    "label": "Text"
    },
    "caption": "",
    "proposed": {
@@ -2718,9 +2744,9 @@
    "type": "reader-only",
    "page": 3,
    "box": [
-    312.9,
+    391.7,
     211.1,
-    387.8,
+    425.1,
     219.2
    ],
    "field": {
@@ -2729,7 +2755,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -2745,33 +2771,6 @@
    "type": "reader-only",
    "page": 3,
    "box": [
-    391.7,
-    211.1,
-    425.1,
-    219.2
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "caption": "",
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "text"
-   },
-   "item": "i024",
-   "block": "B09"
-  },
-  {
-   "type": "reader-only",
-   "page": 3,
-   "box": [
     312.9,
     221.2,
     387.8,
@@ -2783,7 +2782,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "Advisor\u2019s email address",
@@ -2792,7 +2791,7 @@
     "owner": "investor",
     "what": "email"
    },
-   "item": "i025",
+   "item": "i024",
    "block": "B09"
   },
   {
@@ -2810,7 +2809,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -2819,7 +2818,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i026",
+   "item": "i025",
    "block": "B09"
   },
   {
@@ -2833,9 +2832,9 @@
    ],
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Adviser",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Advisor\u2019s email address"
@@ -2843,10 +2842,10 @@
    "caption": "Advisor\u2019s email address",
    "proposed": {
     "kind": "blank",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "email"
    },
-   "item": "i027",
+   "item": "i026",
    "block": "B09"
   },
   {
@@ -2864,7 +2863,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -2873,7 +2872,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i028",
+   "item": "i027",
    "block": "B09"
   },
   {
@@ -2891,7 +2890,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -2900,7 +2899,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i029",
+   "item": "i028",
    "block": "B09"
   },
   {
@@ -2917,7 +2916,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Firm name"
    },
@@ -2927,40 +2926,8 @@
     "owner": "investor",
     "what": "name"
    },
-   "item": "i030",
+   "item": "i029",
    "block": "B09"
-  },
-  {
-   "type": "kind-clash",
-   "page": 7,
-   "box": [
-    32.8,
-    137.7,
-    300.6,
-    167.3
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": false,
-    "label": "Individual Account"
-   },
-   "caption": "Signature of primary owner",
-   "cand": {
-    "kind": "cell",
-    "family": "sign"
-   },
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "text"
-   },
-   "question": "reader text (line) on a cell candidate the measure reads as sign",
-   "item": "i031",
-   "block": "B11"
   },
   {
    "type": "kind-clash",
@@ -2976,7 +2943,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature of primary owner"
    },
@@ -2991,7 +2958,7 @@
     "what": "name"
    },
    "question": "reader signature (sign) on a cell candidate the measure reads as line",
-   "item": "i032",
+   "item": "i030",
    "block": "B12"
   },
   {
@@ -3014,7 +2981,7 @@
     "owner": "investor",
     "what": "name"
    },
-   "item": "i033",
+   "item": "i031",
    "block": "B13"
   },
   {
@@ -3037,7 +3004,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i034",
+   "item": "i032",
    "block": "B14"
   },
   {
@@ -3060,11 +3027,11 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i035",
+   "item": "i033",
    "block": "B14"
   },
   {
-   "item": "i036",
+   "item": "i034",
    "type": "person",
    "page": 1,
    "box": [
@@ -3080,7 +3047,7 @@
    "heading": ""
   },
   {
-   "item": "i037",
+   "item": "i035",
    "type": "person",
    "page": 1,
    "box": [
@@ -3096,7 +3063,7 @@
    "heading": "ILLIQUID INVESTMENT."
   },
   {
-   "item": "i038",
+   "item": "i036",
    "type": "person",
    "page": 1,
    "box": [
@@ -3112,7 +3079,7 @@
    "heading": "PLEASE PRINT CLEARLY IN BLUE OR BLACK INK AND IN ALL CAPITAL LETTERS."
   },
   {
-   "item": "i039",
+   "item": "i037",
    "type": "person",
    "page": 1,
    "box": [
@@ -3128,7 +3095,7 @@
    "heading": ""
   },
   {
-   "item": "i040",
+   "item": "i038",
    "type": "person",
    "page": 2,
    "box": [
@@ -3144,14 +3111,14 @@
    "heading": ""
   },
   {
-   "item": "i041",
+   "item": "i039",
    "type": "person",
    "page": 2,
    "box": [
-    31.5,
+    32.5,
     336.3,
-    580.3,
-    467.5
+    579.1,
+    444.6
    ],
    "block": "B06",
    "proposed": {
@@ -3160,7 +3127,7 @@
    "heading": "Custodian\u2019s email address"
   },
   {
-   "item": "i042",
+   "item": "i040",
    "type": "person",
    "page": 2,
    "box": [
@@ -3176,7 +3143,7 @@
    "heading": ""
   },
   {
-   "item": "i043",
+   "item": "i041",
    "type": "person",
    "page": 2,
    "box": [
@@ -3192,7 +3159,7 @@
    "heading": ""
   },
   {
-   "item": "i044",
+   "item": "i042",
    "type": "person",
    "page": 3,
    "box": [
@@ -3208,7 +3175,7 @@
    "heading": ""
   },
   {
-   "item": "i045",
+   "item": "i043",
    "type": "person",
    "page": 4,
    "box": [
@@ -3224,7 +3191,7 @@
    "heading": ""
   },
   {
-   "item": "i046",
+   "item": "i044",
    "type": "person",
    "page": 7,
    "box": [
@@ -3235,12 +3202,12 @@
    ],
    "block": "B11",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": ""
   },
   {
-   "item": "i047",
+   "item": "i045",
    "type": "person",
    "page": 7,
    "box": [
@@ -3256,7 +3223,7 @@
    "heading": "Signature of primary owner Signature of joint owner"
   },
   {
-   "item": "i048",
+   "item": "i046",
    "type": "person",
    "page": 7,
    "box": [
@@ -3272,7 +3239,7 @@
    "heading": "INVESTMENT IS APPROPRIATE FOR ANY PARTICULAR PLAN."
   },
   {
-   "item": "i049",
+   "item": "i047",
    "type": "person",
    "page": 8,
    "box": [
@@ -3288,7 +3255,7 @@
    "heading": ""
   },
   {
-   "item": "i050",
+   "item": "i048",
    "type": "person",
    "page": 8,
    "box": [
@@ -3304,7 +3271,7 @@
    "heading": "signature page(s) of general partners)"
   },
   {
-   "item": "i051",
+   "item": "i049",
    "type": "person",
    "page": 9,
    "box": [
@@ -3474,10 +3441,10 @@
    "page": 2,
    "block": "B06",
    "box": [
-    31.5,
+    32.5,
     336.3,
-    580.3,
-    467.5
+    579.1,
+    444.6
    ],
    "heading": "Custodian\u2019s email address",
    "context": [
@@ -3497,8 +3464,7 @@
     "p02-023"
    ],
    "items": [
-    "i015",
-    "i016"
+    "i015"
    ]
   },
   {
@@ -3579,6 +3545,7 @@
     "p03-020"
    ],
    "items": [
+    "i016",
     "i017",
     "i018",
     "i019",
@@ -3591,8 +3558,7 @@
     "i026",
     "i027",
     "i028",
-    "i029",
-    "i030"
+    "i029"
    ]
   },
   {
@@ -3633,11 +3599,10 @@
     "A. Individual Account"
    ],
    "places": [
-    "p07-001"
+    "p07-001",
+    "p07-002"
    ],
-   "items": [
-    "i031"
-   ]
+   "items": []
   },
   {
    "page": 7,
@@ -3656,12 +3621,12 @@
     "Signature of primary owner Signature of joint owner"
    ],
    "places": [
-    "p07-002",
     "p07-003",
-    "p07-004"
+    "p07-004",
+    "p07-005"
    ],
    "items": [
-    "i032"
+    "i030"
    ]
   },
   {
@@ -3681,12 +3646,12 @@
     "and the governing documents of the entity, and has been affirmatively authorized by the governing board or body, if any,"
    ],
    "places": [
-    "p07-005",
     "p07-006",
-    "p07-007"
+    "p07-007",
+    "p07-008"
    ],
    "items": [
-    "i033"
+    "i031"
    ]
   },
   {
@@ -3706,8 +3671,8 @@
    ],
    "places": [],
    "items": [
-    "i034",
-    "i035"
+    "i032",
+    "i033"
    ]
   },
   {

@@ -1,7 +1,7 @@
 {
  "id": "a035",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:48:33Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -120,7 +120,7 @@
   "21": "text",
   "22": "text"
  },
- "run": "out-18/set-a/a035/result.json",
+ "run": "out-33f/a035/result.json",
  "candidates": "b00a33851ef8af7f-f01586d5.json",
  "counts": {
   "fields": 10,
@@ -137,10 +137,10 @@
   {
    "page": 21,
    "kind": "signature",
-   "owner": "firm",
+   "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature",
-   "must": true,
+   "must": false,
    "x0": 51.4,
    "y0": 143.4,
    "x1": 292.0,
@@ -149,10 +149,10 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -163,10 +163,10 @@
   {
    "page": 21,
    "kind": "blank",
-   "owner": "firm",
+   "owner": "investor",
    "label": "Name and title",
    "printed_label": "Name and Title [please print]",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 188.4,
    "x1": 292.0,
@@ -175,10 +175,10 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name and title"
    },
@@ -193,7 +193,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address of Subscriber",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 233.4,
    "x1": 292.0,
@@ -205,7 +205,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -220,7 +220,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Taxpayer Identification Number of Subscriber",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 278.4,
    "x1": 292.0,
@@ -232,7 +232,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -274,7 +274,7 @@
    "owner": "investor",
    "label": "LRX-",
    "printed_label": "Subscriber's Account Number at",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 503.4,
    "x1": 286.2,
@@ -286,7 +286,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "LRX-"
    },
@@ -314,7 +314,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -479,7 +479,7 @@
    ],
    "block": "B02",
    "proposed": {
-    "owner": "firm"
+    "owner": "investor"
    },
    "heading": "WINFIELD CAPITAL CORP."
   },
@@ -495,7 +495,7 @@
    ],
    "block": "B03",
    "proposed": {
-    "owner": "firm"
+    "owner": "investor"
    },
    "heading": "Signature"
   },
