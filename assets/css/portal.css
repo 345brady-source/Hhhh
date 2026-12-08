@@ -117,6 +117,17 @@ body.mode-portal { background: var(--page); }
 .empty-cell { color: var(--fg-3); }
 .pt-wrap > .empty, .pt-wrap > .done-box, .ip-sec > .empty, .ip-sec > .done-box, .hm-main > .empty, .hm-main > .done-box { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: var(--panel-edge), var(--shadow-panel); padding: var(--space-6); margin-bottom: var(--space-8); }
 .pt-wrap > .empty, .ip-sec > .empty, .hm-main > .empty { font-size: var(--type-m); color: var(--color-ink-2); }
+/* Plan 19-50: Documents grouped by year (each year the page's own section heading over Table's rows) and Distributions
+   with the chart beside the figures (from 900px; below, today's stack). The layouts' own rules style the figures, the
+   headings and the tables. */
+body.edition-diy .ip .ip-sec .doc-years { display: grid; gap: var(--space-6); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--space-8); align-items: start; }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > * { grid-column: 1 / -1; min-width: 0; }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs .fig + .fig { box-shadow: 0 -1px 0 var(--color-rule); }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs + .sec { grid-column: 2; grid-row: 2; margin-top: 0; }
+}
 .hm-main > .empty, .hm-main > .done-box { margin-bottom: 0; }
 
 /* Page title (18-UI-SPEC §7.1): the title in the serif at 40px, the sub-line in italic serif; 40px to the first panel */

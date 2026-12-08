@@ -458,7 +458,8 @@
     const drawn = (Array.isArray(sections) ? sections : []).filter((x) => isObj(x) && String(x.html == null ? '' : x.html).trim());
     let html = '';
     for (let i = 0; i < drawn.length; i++) {
-      const sec = (x) => `<section class="ip-sec" data-area="${esc(x.area)}">${x.html}</section>`;
+      // 19-50: a section's variant (FIXED_VARIANTS) as data-variant, for the layout's CSS
+      const sec = (x) => `<section class="ip-sec" data-area="${esc(x.area)}"${x.variant ? ` data-variant="${esc(x.variant)}"` : ''}>${x.html}</section>`;
       if (drawn[i].group === 'cols' && drawn[i + 1] && drawn[i + 1].group === 'cols') {
         let j = i;
         let run = '';

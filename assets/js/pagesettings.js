@@ -9,7 +9,8 @@
  * The settings of a sponsor block in the page creator's right column and phone sheet (plan 19-21; BR-10, BR-08, BR-24,
  * BR-25, BR-28; 19-UI-SPEC §11.2, §14, §15). Amended 2026-12-08 (19-26): no offering pictures panel (19-30 owns Investment
  * photos); the Team people editor and the fixed areas' variants are held for the owner's answer to 19-42's question 3, so a
- * fixed area shows only the page creator's own name, position and moves.
+ * fixed area shows only the page creator's own name, position and moves; 19-50 releases Documents' and Distributions'
+ * content variants (RELEASED).
  *
  *   render(block, ctx)   the panel: Layout (BLOCKS[type].variants), the pictures (Choose from your pictures, Focal point and
  *                        description, Remove; a caption per gallery picture, a required company name per logo), the
@@ -87,6 +88,19 @@
     spacer: { 24: '24 px', 48: '48 px', 96: '96 px' },
     logos: { 4: '4 logos', 6: '6 logos', 8: '8 logos' },
     cta: { button: 'Button', 'button-text': 'Button with a line of text' }
+  };
+  /*
+   * Plan 19-50: the fixed areas whose layout variants are released (the owner asked for the rest of 19-22), keyed by page
+   * and area; every other fixed area stays held (name, position and moves only). '' is today's arrangement with no variant
+   * stored: Distributions' first choice, so a sponsor can return to it (pageSchema takes only chart-above and chart-beside).
+   */
+  const RELEASED = {
+    documents: { content: { values: ['table', 'by-year'], unset: 'table', words: { table: 'Table', 'by-year': 'Grouped by year' } } },
+    distributions: { content: { values: ['', 'chart-above', 'chart-beside'], unset: '', words: { '': 'Chart below the figures', 'chart-above': 'Chart above the figures', 'chart-beside': 'Chart beside the figures' } } }
+  };
+  const releasedOf = (b, page) => {
+    const base = String(page || '').split(':')[0];
+    return isObj(b) && b.type === 'fixed' && RELEASED[base] && RELEASED[base][b.area] ? RELEASED[base][b.area] : null;
   };
   const BG = { none: 'None', color: 'Color', picture: 'Picture', tint: 'Tint' };
   const ROLE = { paper: 'Paper', plate: 'Plate', rail: 'Rail', tint: 'Tint', band: 'Band', brand: 'Brand' };
@@ -256,6 +270,8 @@
   }
   function render(block, ctx) {
     const b = isObj(block) ? block : null;
+    const rel = releasedOf(b, ctx && ctx.page);
+    if (rel) return seg(b, 'variant', SAY.layout, rel.words, rel.values, typeof b.variant === 'string' ? b.variant : rel.unset);
     if (!b || b.type === 'fixed' || !PS() || !PS().BLOCKS[b.type]) return '';
     const spec = PS().BLOCKS[b.type];
     const show = isObj(b.show) ? b.show : { phone: true, desktop: true };
@@ -277,7 +293,16 @@
   }
 
   /* ---------- apply: one setting changed, as a copy ---------- */
-  function apply(block, field, value) {
+  function apply(block, field, value, page) {
+    const rel = releasedOf(block, page);
+    if (rel) {
+      const v = String(value == null ? '' : value);
+      if (field !== 'variant' || rel.values.indexOf(v) < 0) return block;
+      const nb = clone(block);
+      if (v === '') delete nb.variant;
+      else nb.variant = v;
+      return nb;
+    }
     const b = clone(block);
     if (!isObj(b) || !PS() || !PS().BLOCKS[b.type]) return block;
     const spec = PS().BLOCKS[b.type];

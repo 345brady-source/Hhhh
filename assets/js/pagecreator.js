@@ -429,8 +429,10 @@
   function update(id, field, value) {
     const b = blockOf(id);
     const st = NS.pageCreator.settings;
-    if (!b || b.type === 'fixed' || !st || typeof st.apply !== 'function') return false;
-    const nb = st.apply(clone(b), field, value);
+    // 19-50: a fixed area takes only its released variant (pagesettings.js RELEASED decides; anything else comes back unchanged)
+    if (!b || (b.type === 'fixed' && field !== 'variant') || !st || typeof st.apply !== 'function') return false;
+    const nb = st.apply(clone(b), field, value, cur.pageKey);
+    if (b.type === 'fixed' && isObj(nb) && Object.keys(nb).some((k) => k !== 'variant' && JSON.stringify(nb[k]) !== JSON.stringify(b[k]))) return false;
     if (!isObj(nb) || JSON.stringify(nb) === JSON.stringify(b)) return false;
     const next = clone(cur.doc);
     next.blocks[indexOf(id)] = nb;
@@ -512,7 +514,7 @@
     const fixed = b.type === 'fixed';
     const st = NS.pageCreator.settings;
     let more = '';
-    if (!fixed && st && typeof st.render === 'function') {
+    if (st && typeof st.render === 'function') {
       try {
         more = String(st.render(clone(b), { page: cur.pageKey, doc: clone(cur.doc), t: T() }) || '');
       } catch (e) {
