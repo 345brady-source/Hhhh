@@ -170,3 +170,46 @@ Every screen other than Home is derived from Home's vocabulary and is first seen
 - 4ab665d6 docs(19-35): SUMMARY
 - 8b704e2c refactor(19-35): the :root palette (ruling (a))
 - (this commit) fix(19-35): sloplint FAIL 34, REFLEX 24b, WARN F3
+
+## Round 3 (orchestrator, 12:55 UTC): density and the header ring, on origin/wip/19-integ-w10 289d985e
+
+### Failures (first)
+1. None on this plan's lines. SAME SCREENS failed while I ran it against w10 (`base "$338,731.29" plan "1 of 3"`: w10's
+   default layout is Office, which repeats each value three times). Orchestrator ruling (13:14 UTC): compare against PRE19
+   bd6a7ed0 with GATE_FRESH=1. Re-run so: `SAME SCREENS: PASS (parts run: 2)` (ss-pre19.txt). The w10 run is kept as
+   ss.txt for the record.
+2. Partly fixed on the way: the total is now drawn as its own lead figure (m.total.value, `.qy-total`) with P.total's
+   sentence as the caption, as Office draws it. This answers the first missing figure; the mockup's lead figure is the
+   same element.
+
+### Verify lines
+- RED on w10 (untouched): `FAIL theme quarterly overview density compact: list rows 16px (want 8)`, `... standard: list rows
+  16px (want 12)`; LAYOUTS19 `--only screens --screens home`: `keyboard: Ask me anything's ring is not the 2px solid ring in
+  the header's focus colour ... "color":"rgb(0, 108, 149)","focus":"rgb(0, 126, 174)"`. (LAYOUTS19 has no 'keyboard' part on
+  w10: `FAIL unknown only name: keyboard`; the keyboard lines run in 'screens' on investor-frame screens at 1280.)
+- FRAME19: `FRAME19: FAIL (parts run: 7) - phone-tabs, phone-strip, phone-menu, footer, nav` (start tree: `... nav, theme`).
+  12 FAIL lines now, 14 on the start tree; `comm`: none only now; only start: the two quarterly density lines. The 12 are
+  19-31 Failure 1's Cinematic and Office lines.
+- LAYOUTS19 `--only own,photos,facts,honours,contrast`, final tree, GATE_FRESH=1, P19_BASE_COMMIT=bd6a7ed0: `LAYOUTS19: PASS
+  (parts run: 5)` (l19-final.txt). Earlier: PASS (5) before the total change; after it `honours` re-run PASS (1)
+  (density 8 vs 16; the first .ip-num is the figures' row again).
+- LAYOUTS19 `--only screens --screens home`: `LAYOUTS19: PASS (parts run: 1)` (keyboard order, ring, Help).
+- LAYOUT QUARTERLY `--only home,nophoto`: PASS (2); after the total change `--only home`: PASS (1).
+- Ring (scratch probe ring.js): light `rgb(0, 108, 149)` = --ip-h-focus, 2px solid offset 2px, 5.43:1 on the header ground;
+  dark and Follow device (dark) `rgb(91, 175, 220)`, 4.72:1 on the navy.
+
+### What changed
+- Recent documents rows: padding var(--ip-row-pad) (compact 8, standard 12, generous 16) in place of a fixed 16px.
+- --ip-h-focus set in the token blocks: (a) var(--lay-accent), (b) var(--lay-accent-on-dark); the header's ring reads it.
+- The lead total as its own figure, the sentence as its caption (the mockup's arrangement, as Office draws it).
+
+### Round 3 close (orchestrator ruling 13:19 UTC)
+- 439a2714's lead-total change reverted (2f67f1c9): layout-quarterly.css, layout-quarterly.js and checks/layout-quarterly.js
+  are byte-identical to w10's (7bec915c merged there). The SUMMARY's round 3 lines about the lead total and the w10 SAME
+  SCREENS run are superseded.
+- On that state, every run with GATE_FRESH=1 (files in $O/r3):
+```
+f-ss.txt   SAME SCREENS: PASS (parts run: 2)        (P19_LAYOUT=quarterly, P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0, investor parts)
+f-l19.txt  LAYOUTS19: PASS (parts run: 5)           (--layouts quarterly --only own,photos,facts,honours,contrast; P19_BASE_COMMIT=bd6a7ed0)
+f-lq.txt   LAYOUT QUARTERLY: PASS (parts run: 3)    (980 PASS, 0 FAIL: the inherited floors lines are gone on this tree)
+```
