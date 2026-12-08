@@ -146,6 +146,21 @@ $O/checks-out/layout-monolith/<screen>-<desktop|tablet|phone>-<light|dark>.png; 
 home-nophoto-<none|broken>-<desktop|phone>.png.
 ($O = /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-37)
 
+## After the orchestrator's note (19-33 findings)
+
+- **SLOPLINT19 literals at :root: NOT DONE, conflict.** Moving the colour literals into a `:root { --mono-l-*, --mono-d-* }`
+  rule (tried on a copy) makes LAYOUTS19 own fail: `selector not prefixed body.edition-diy.lay-monolith: :root | a colour
+  literal outside the token blocks: :root { #FFFFFF }`. layouts19.js is not this plan's file and no branch changes its lint,
+  so the change was reverted (the CSS is as at 6beb7656 plus the line below). Needs a ruling: change the L6 lint to admit
+  the :root token rule, or waive the Hallmark line.
+- overflow-x: none in this file.
+- REFLEX 26b: `:active` added (050a6397): links and buttons at opacity 0.8 when pressed, the mockup's own rule.
+  `LAYOUTS19: PASS (parts run: 6)` with `--screens home` after it.
+- SAME SCREENS on 050a6397 (P19_LAYOUT=monolith, base 4ff8b4fa, investor-desktop,investor-phone): without 7b7211b6
+  `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 cherry-picked in a scratch worktree (not committed)
+  `SAME SCREENS: PASS (parts run: 2)`. Monolith does not draw m.hello.
+- Commit: 050a6397 fix(19-37): pressed state on links and buttons (the mockup's opacity 0.8)
+
 ## Commits
 
 - caff2004 test(19-37): LAYOUT MONOLITH (home, pages, nophoto)
