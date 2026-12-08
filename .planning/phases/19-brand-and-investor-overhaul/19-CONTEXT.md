@@ -105,3 +105,11 @@ Also ruled by the orchestrator (P5, for the owner's check in 19-42): nothing the
 working; every layout honours Appearance (light/dark/system) with a dark token variant (Night Desk: a light variant);
 Header color and Corners keep working where the layout has that surface; Header shape is set by the layout; the Studio
 shows "{Layout} sets this." in place of a control a layout sets.
+
+## Orchestrator ruling B4 (2026-12-08): the sponsor's blocks on every investor-frame page
+
+On the owner's verbatim words "complete customibillity of the client facing parts" (BR-17): the sponsor's blocks sit
+between the layout's sections on EVERY investor-frame page (Home, Investments, one investment, Distributions, Documents,
+Updates, Messages, Account) and on custom pages, not only on Home. The layout sets the arrangement; each page renders
+through the layout's sections (`section[data-area]`) with a block slot after each pageSchema area (19-29 Home, 19-44 the
+other pages). This widens recorded decision 4 above.
