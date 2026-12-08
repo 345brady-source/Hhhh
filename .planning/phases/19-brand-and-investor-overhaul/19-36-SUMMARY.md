@@ -147,3 +147,35 @@ Every screen other than Home is derived from the Home mockup and is not approved
 - SAME SCREENS (P19_LAYOUT=split, investor-desktop,investor-phone, base 4ff8b4fa) on 7258c864: without 7b7211b6
   `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 cherry-picked in a scratch copy (not committed)
   `SAME SCREENS: PASS (parts run: 2)`. Split Screen does not draw m.hello on Home.
+
+## Second round (orchestrator's SLOPLINT19 run on f04219ce: 38 FAIL, 1 REFLEX, 2 WARN; deviations 1-8 accepted)
+
+- FAIL 34 (line 202, the phone cover): `width: 100vw` and `overflow: hidden` removed. The band now bleeds by the column's own
+  inset (negative margins equal to the column's padding, which this file sets on phones), with `overflow: clip`. The desktop
+  cover also uses `overflow: clip`. LAYOUT SPLIT SCREEN home: `PASS home 390: the band runs the window's width (390 of 390)`.
+  Commit 1f840f0b.
+- REFLEX 26b: pressed states added (7258c864).
+- 36 colour-literal FAILs: **not moved.** Moving them to `:root` fails LAYOUTS19 own (see the first round). Waiting for
+  a ruling.
+- 2 WARNs: not identified here (sloplint.mjs is missing); I need their lines from the orchestrator's run.
+- Found while confirming the floors branch: on the signer's view (esign) at 1280 and 1024, the document was drawn at the
+  width of my 48rem column, so its field type scaled to 15.12px, under the 16px floor. Once wip/19-floors lifts the cap to
+  16px, these were the only 4 lines left. The signer's view now keeps the portal's container (`.ip-wrap:has(.es-doc-sign)`),
+  commit 91882d6c.
+
+Runs on the final tree 91882d6c (unless marked):
+```
+LAYOUT SPLIT SCREEN: FAIL (parts run: 3) - pages      (the same 44 inherited floors lines as before: diff of the sorted lists empty)
+LAYOUTS19: PASS (parts run: 5)                        (own, photos, facts, honours, contrast; on 1f840f0b, the commit before the esign-only change)
+SAME SCREENS: PASS (parts run: 2)                     (P19_LAYOUT=split, investor parts, base 4ff8b4fa; on 1f840f0b)
+MANAGED SAME 19: PASS (parts run: 4)                  (on 1f840f0b)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+wip/19-floors (8cbc3190) merged into a scratch copy of 91882d6c, not committed:
+```
+LAYOUTS19: PASS (parts run: 1)                        (--layouts split --only screens, every L9 screen, 3 widths, light and dark)
+```
+(On 1f840f0b + wip/19-floors, before the esign change: `LAYOUTS19: FAIL (parts run: 1) - screens`, 4 lines, esign 1280/1024
+input 15.12px.)
