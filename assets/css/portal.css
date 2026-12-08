@@ -82,6 +82,8 @@ body.mode-portal { background: var(--page); }
 .pt-foot-row { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); color: var(--color-on-night); font-size: var(--type-s); }
 .pt-foot p { max-width: 75ch; }
 .pt-foot-legal { font-size: var(--type-xs); }
+/* 15-11: the footer's Security link (15-10) is 24 px tall on a phone (the touch-area rule PHONE LAYOUT checks). */
+.pt-foot-legal a[href="#security"] { display: inline-block; min-height: 24px; line-height: 24px; }
 
 /* Logo lockup */
 .lockup { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; color: inherit; }
