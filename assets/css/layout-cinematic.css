@@ -132,7 +132,7 @@ body.edition-diy.lay-cinematic .ip .ip-main .kpis { display: grid; grid-template
 body.edition-diy.lay-cinematic .ip .ip-main .kpis > div { padding: calc(var(--ip-row-pad) + var(--space-3)) var(--space-6) calc(var(--ip-row-pad) + var(--space-3)) 0; border: 0; background: none; border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis > div + div { padding-left: var(--space-6); border-left: 1px solid var(--lay-line); }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis dt { font-size: var(--cin-small); color: var(--lay-muted); }
-body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { order: 0; white-space: normal; margin: var(--space-1) 0 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ip-main .kpis dd { order: 0; white-space: normal; margin: var(--space-1) 0 0; font: 500 var(--cin-fig)/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-cinematic .ip .ip-main .kpis .kpi-note { display: block; margin-top: var(--space-1); font-size: var(--cin-small); color: var(--lay-muted); }
 
 /* the investments: each a full-width chapter, its photo behind an onyx panel at the foot, left */
@@ -231,6 +231,7 @@ body.edition-diy.lay-cinematic .pt-auth .ob-steps { border-radius: 0; }
 /* ---------- phones (900px and under; the mockup's phone arrangement) ---------- */
 @media (max-width: 56.25rem) {
   body.edition-diy.lay-cinematic .ip .ip-home[data-layout="cinematic"] { --cin-in: var(--space-5); }
+  body.edition-diy.lay-cinematic .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head { background: var(--lay-dark); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-open { min-height: 88svh; }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-open-in { padding: var(--cin-open-pad-phone) var(--space-5) var(--space-10); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-open .hm-head h1 { font-size: var(--cin-title-phone); }
@@ -250,6 +251,7 @@ body.edition-diy.lay-cinematic .pt-auth .ob-steps { border-radius: 0; }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-pic { margin: 0 calc(-1 * var(--space-5)) var(--space-6); aspect-ratio: 4 / 3; border-bottom: 2px solid var(--lay-accent-on-dark); }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > :not(.ip-inv-pic) { margin-inline: 0; }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv > .ip-inv-name { font-size: var(--cin-inv-phone); }
+  body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-name a, body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-update a { display: inline-flex; align-items: center; min-height: 44px; }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv-figs dd.ip-num { font-size: var(--cin-inv-fig-phone); }
   body.edition-diy.lay-cinematic .ip .ip-home .ip-inv.ip-nopic { padding: var(--space-6) var(--space-5); }
   body.edition-diy.lay-cinematic .ip .ip-home .cin-closing { grid-template-columns: minmax(0, 1fr); padding: var(--space-12) var(--space-5); gap: var(--space-10); }
