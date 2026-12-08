@@ -5,7 +5,7 @@
 //   ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE  the named patterns for the random parts of a screen (ids from Date.now()/Math.random(), and the
 //                         tokens of invitation and sign-in links, made by crypto, which the seeded random leaves alone)
 //   RULES                 C1..C7 and M: { id, why, when(base, ctx), apply(base, ctx) -> the expected plan record }; plan 19-02's
-//                         P19-AREA, P19-BLOCK, P19-FRAME, P19-OQ4, P19-STUDIO, P19-SIGNIN (self-serve only; they read the record's
+//                         P19-AREA, P19-BLOCK, plan 19-28's P19-LAYOUT, P19-FRAME, P19-OQ4, P19-STUDIO, P19-SIGNIN (self-serve only; they read the record's
 //                         p19 part, same-screens.js readP19, and the joined studio record, joinStudio)
 //   chartsSame(b, p)      §7.11 (CH): each chart's label identical; each note on the plan either a note of the base, a label
 //                         shown in the same section outside the chart, an amount shown there or named in the chart's own
@@ -14,6 +14,8 @@
 //                         rules whose when() holds applied in the table's order (a later plan lands its rules one at a
 //                         time; every difference must still be one of them). A record with 0 content lines or 0 actions
 //                         on either tree is never ok (empty record). opts: { rules: ids enabled (default all), ctx }
+//   layouts19(dir)        plan 19-28: NS.brand.LAYOUTS of the tree at dir (default this tree), its assets/js/brand.js run in a
+//                         vm (self-serve edition); null before 19-26 lands
 //   DIALOGS               one row per `U.dialog(` call site (same-screens.js compares the table with the grep at run time)
 //   line(part, key, d)    a diff as one printable line (through mask)
 const path = require('path');
@@ -570,6 +572,20 @@ const RULES = [
     }
   },
   {
+    id: 'P19-LAYOUT',
+    why: '19-26 Layout rules L7 (words) and 19-CONTEXT.md\'s limit "figures, documents, required steps and legal text can be moved and restyled but not removed or altered" (plan 19-28, BR-27): on a self-serve investor page drawn under a layout (body lay-<key>), the content may move, split and restyle when (1) every base action (tag, href, data-action, data-id, name) is there at least as often, (2) every base figure at least as often, (3) every word of this tree a word of the base page, of a sponsor string or of a §14 string, and (4) every base text line there, whole or split across adjacent lines (a column heading: each of its words anywhere); a counter "NN of NN" allowed',
+    when: (b, ctx) => isInvestor19(b, ctx) && !!ctx.plan.meta.layout,
+    whyNot: (b, ctx) => layoutWhyNot19(b, ctx.plan),
+    apply: (b, ctx) => {
+      if (layoutWhyNot19(b, ctx.plan)) return b;
+      const e = clone(b);
+      e.content = clone(ctx.plan.content);
+      e.heads = clone(ctx.plan.heads);
+      e.charts = clone(ctx.plan.charts);
+      return e;
+    }
+  },
+  {
     id: 'P19-FRAME',
     why: '19-UI-SPEC §7 Frame, §13.3 (BR-02): the frame\'s items stay a multiset of the base\'s; a repeated frame link with the same href and name (A\'s phone tab bar) and a link #p-<slug> to a published custom page (its name) are allowed',
     when: (b, ctx) => isInvestor19(b, ctx),
@@ -729,6 +745,79 @@ function chartsSame(b, p) {
   return out;
 }
 
+/* ---------- plan 19-28: P19-LAYOUT (19-26 L7, 19-CONTEXT.md's limit) ---------- */
+// a figure: an amount or percentage (AMOUNT_RE), a multiple (1.40x), a date (Nov 27, 2026; November 2026; 11/27/2026; 2026-11-27)
+const MONTH19 = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?';
+const FIGURE_RE = new RegExp([AMOUNT_RE.source, '\\b\\d+(?:\\.\\d+)?x\\b', `\\b${MONTH19} \\d{1,2}, \\d{4}\\b`, `\\b${MONTH19} \\d{4}\\b`, '\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b', '\\b\\d{4}-\\d{2}-\\d{2}\\b'].join('|'), 'g');
+// a counter of §14 "{i} of {n}" with two-digit numbers (Gallery 19-39): its numbers are not figures, its "of" is §14's
+const COUNTER_RE = /\b\d{2} of \d{2}\b/g;
+const figures19 = (texts) => [].concat(...texts.map((t) => String(t).replace(COUNTER_RE, ' ').match(FIGURE_RE) || [])).map((f) => f.replace(/\s+/g, ' ').trim());
+const words19 = (t) => String(t || '').replace(COUNTER_RE, ' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const actKey19 = (a) => A({ tag: a.tag, href: a.href, action: a.action, id: a.data && a.data.id, name: a.name });
+const isFigureOnly19 = (t) => !/[\p{L}\p{N}]/u.test(String(t).replace(FIGURE_RE, ' '));
+const flat19 = (t) => String(t).replace(/\s+/g, '');
+let copyWords19 = null;
+/** Every word of a §14 string: lib19.copy's templates when lib19 is on this tree, and 19-UI-SPEC §14 read by line ({slots} dropped). */
+function copyWordSet19() {
+  if (copyWords19) return copyWords19;
+  const out = new Set();
+  const add = (t) => words19(String(t).replace(/\{[^}]+\}/g, ' ')).forEach((w) => out.add(w));
+  const lib = lib19Copy();
+  if (lib && lib.TEMPLATES) Object.keys(lib.TEMPLATES).forEach((k) => add(lib.TEMPLATES[k]));
+  copyTable().rows.forEach((r) => r.raw.forEach(add));
+  copyWords19 = out;
+  return out;
+}
+/** The texts a record shows in its content: lines, headings, action names, alts, titles, placeholders, chart labels and the text drawn in charts. */
+const shown19 = (r) => r.content.lines.concat(r.heads.map((x) => x.text), ...r.content.actions.map((a) => ['name', 'alt', 'title', 'placeholder'].map((k) => a[k] || '')), r.charts.map((c) => c.label), ...r.charts.map((c) => c.notes));
+/** null when the plan record p keeps the base b's actions, figures, words and lines (P19-LAYOUT (1)-(4)), else { at, base, plan } naming the first. */
+function layoutWhyNot19(b, p) {
+  // (1) every base action, at least as often
+  const haveA = tally19(p.content.actions.map(actKey19));
+  const needA = tally19(b.content.actions.map(actKey19));
+  const goneA = Object.keys(needA).find((k) => (haveA[k] || 0) < needA[k]);
+  if (goneA) return { at: 'condition (1) a base action is missing', base: goneA, plan: `${haveA[goneA] || 0} of ${needA[goneA]}` };
+  // (2) every base figure (content lines, chart labels and the text drawn in charts, such as Home's ladder), at least as often
+  const figs = (r) => figures19(r.content.lines.concat(r.charts.map((c) => c.label), ...r.charts.map((c) => c.notes)));
+  const haveF = tally19(figs(p));
+  const needF = tally19(figs(b));
+  const goneF = Object.keys(needF).find((k) => (haveF[k] || 0) < needF[k]);
+  if (goneF) return { at: 'condition (2) a base figure is missing', base: goneF, plan: `${haveF[goneF] || 0} of ${needF[goneF]}` };
+  // (3) every word of this tree: a word of the base page, of a sponsor string or of a §14 string
+  const known = new Set(words19(shown19(b).concat((b.p19 && b.p19.colHeads) || []).join(' ')));
+  words19(((p.p19 && p.p19.strings) || []).join(' ')).forEach((w) => known.add(w));
+  const copyW = copyWordSet19();
+  for (const t of shown19(p)) {
+    const w = words19(t).find((x) => !known.has(x) && !copyW.has(x));
+    if (w) return { at: 'condition (3) a word not on the base page, in a sponsor string or in §14', base: w, plan: t };
+  }
+  // (4) every base text line (not an action name, not a figure): whole, or split across adjacent lines; a column heading
+  // (thead th) when each of its words appears anywhere on this tree's page
+  const names = new Set(b.content.actions.map((a) => a.name).filter(Boolean));
+  const cols = new Set(((b.p19 && b.p19.colHeads) || []).map(norm));
+  const pl = p.content.lines.map(flat19);
+  const everywhere = new Set(words19(shown19(p).join(' ')));
+  const there = (line) => {
+    const want = flat19(line);
+    for (let i = 0; i < pl.length; i++) {
+      if (!pl[i] || want.indexOf(pl[i]) !== 0) continue;
+      let acc = '';
+      for (let j = i; j < pl.length && acc.length < want.length; j++) {
+        acc += pl[j];
+        if (acc === want) return true;
+        if (want.indexOf(acc) !== 0) break;
+      }
+    }
+    return false;
+  };
+  for (const line of b.content.lines) {
+    if (names.has(line) || isFigureOnly19(line)) continue;
+    if (cols.has(line) ? words19(line).every((w) => everywhere.has(w)) : there(line)) continue;
+    return { at: 'condition (4) a base text line is missing', base: line, plan: '(none)' };
+  }
+  return null;
+}
+
 /* ---------- the comparison ---------- */
 function listDiff(region, a, b) {
   const n = Math.max(a.length, b.length);
@@ -782,7 +871,10 @@ function compare(base, plan, opts) {
     if (!d.length) return { ok: true, diffs: [], applied: set.map((r) => r.id) };
     if (!best || d.length < best.d.length) best = { d, set };
   }
-  return { ok: false, diffs: best.d, applied: [], tried: best.set.map((r) => r.id) };
+  // a rule that can say why it did not hold (plan 19-28 P19-LAYOUT) names its condition and first offending item first
+  const said = live.filter((r) => r.whyNot).map((r) => ({ r, why: r.whyNot(base, ctx) })).filter((x) => x.why);
+  const named = said.map((x) => ({ region: x.r.id, at: x.why.at, base: x.why.base, plan: x.why.plan }));
+  return { ok: false, diffs: named.concat(best.d), applied: [], tried: best.set.map((r) => r.id) };
 }
 /** One printable line for a comparison's first difference: "FAIL <part> <key>: <region> <at>: base "…" plan "…"" (masked). */
 function line(part, key, res) {
@@ -874,4 +966,28 @@ const DIALOGS = [
   { file: 'dataroom-ui.js', nth: 2, what: 'A data room document on the prospect\'s own device (the room page through the server; served only)', served: { check: '.planning/phases/14-portal-messaging-and-data-room/checks/room-server-flow.js', part: 'tracer', words: ['Confidential copy'] } }
 ];
 
-module.exports = { RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+/* ---------- plan 19-28: this tree's layouts ---------- */
+const layoutsCache19 = {};
+/** NS.brand.LAYOUTS of the tree at dir (default this tree): its assets/js/brand.js run in a vm, self-serve edition; null without LAYOUTS. */
+function layouts19(dir) {
+  const fs = require('fs');
+  const vm = require('vm');
+  dir = dir || path.join(__dirname, '..', '..', '..', '..');
+  if (dir in layoutsCache19) return layoutsCache19[dir];
+  let out = null;
+  try {
+    const sb = { console, setTimeout, clearTimeout, TextEncoder, TextDecoder };
+    sb.window = sb;
+    sb.CVPortal = { EDITION: Object.freeze({ id: 'diy', diy: true, managed: false }) };
+    vm.createContext(sb);
+    vm.runInContext(fs.readFileSync(path.join(dir, 'assets/js/brand.js'), 'utf8'), sb, { filename: 'brand.js' });
+    const L = sb.CVPortal.brand && sb.CVPortal.brand.LAYOUTS;
+    out = L && typeof L === 'object' && Object.keys(L).length ? JSON.parse(JSON.stringify(L)) : null;
+  } catch (e) {
+    out = null;
+  }
+  layoutsCache19[dir] = out;
+  return out;
+}
+
+module.exports = { layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

@@ -1492,8 +1492,8 @@ const STANDINS_19 = [
 /*
  * Plan 19-28's stand-ins (P19-LAYOUT). No layout exists at SELFTEST_COMMIT_19, so the control draws Home as a layout would:
  * body classes 'lay lay-cinematic', Home's sections reordered (main: Portfolio, Investments, the account notices, updates;
- * side: Recent documents, the company overview, Latest offerings), the account heading's line split from its type
- * ("Account <id>" and "· <type>" on two lines) and a counter "01 of 03" beside the first investment; every figure and
+ * side: Recent documents, the company overview, Latest offerings), so the account heading (header.hm-head, part of the
+ * frame record) stands apart from its notices, and a counter "01 of 03" beside the first investment; every figure and
  * action kept. Each fault is that control plus one more edit. layout-rows draws the Home investments table as labelled rows
  * (ruling B5): each investment under the label "Investment", then "Invested" and "Distributions" each on one line with its
  * figure, "Value" and "Time to exit" each beside its cell; the same figures and links.
@@ -1503,10 +1503,9 @@ const LAY_HOME = E1(
   HOME_TODAY,
   `            \${(document.body.classList.add('lay', 'lay-cinematic'), '')}${['portfolio', 'investments', 'account-notices', 'latest-updates'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </div>\n          <aside class="hm-side">\n            ${['recent-documents', 'company-overview', 'latest-offerings'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </aside>`
 );
-const LAY_SPLIT = E1('assets/js/portal.js', "<p>Account ${h(inv.id)}${typeLabel ? ` · ${h(typeLabel)}` : ''}</p>", "<p>Account ${h(inv.id)}</p>${typeLabel ? `<p>· ${h(typeLabel)}</p>` : ''}");
 const HOME_ROW = '                (p) => `<tr>\n                <th scope="row"><a href';
 const LAY_COUNTER = E1('assets/js/portal.js', HOME_ROW, '                (p, i) => `<tr>\n                <th scope="row">${i === 0 ? \'<p class="ip-count">01 of 03</p>\' : \'\'}<a href');
-const LAY_CONTROL = [LAY_HOME, LAY_SPLIT, LAY_COUNTER];
+const LAY_CONTROL = [LAY_HOME, LAY_COUNTER];
 const HOME_TABLE =
   "          ? `<div class=\"tbl-scroll\"><table class=\"tbl tbl-stack\">\n" +
   '            <thead><tr><th scope="col">Investment</th><th scope="col" class="num">Invested</th><th scope="col" class="num">Distributions</th><th scope="col" class="num">Value</th><th scope="col">Time to exit</th></tr></thead>\n' +
@@ -1536,11 +1535,12 @@ const HOME_ROWS =
 const LAY = (name, kind, more, o) => ST19(name, kind, LAY_CONTROL.concat(more || []), o);
 const STANDINS_28 = [
   LAY('layout-control', 'control', [], { rule: 'P19-LAYOUT' }),
-  ST19('layout-rows', 'control', [LAY_HOME, LAY_SPLIT, E1('assets/js/portal.js', HOME_TABLE, HOME_ROWS)], { rule: 'P19-LAYOUT' }),
+  ST19('layout-rows', 'control', [LAY_HOME, E1('assets/js/portal.js', HOME_TABLE, HOME_ROWS)], { rule: 'P19-LAYOUT' }),
   LAY('layout-figure', 'fault', [E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
   LAY('layout-action', 'fault', [E1('assets/js/portal.js', '<button class="link-btn notice-dismiss" type="button" data-action="notice-dismiss" data-id="${h(n.id)}">Dismiss</button>', '')]),
   LAY('layout-dropfig', 'fault', [E1('assets/js/portal.js', 'Distributed <b>${amt(x.dist)}</b>', 'Distributed')]),
-  LAY('layout-word', 'fault', [E1('assets/js/portal.js', '<h1>${h(inv.title)}</h1><p>Account', '<h1>${h(inv.title)}<br>Wealth</h1><p>Account')]),
+  // the word on a line of its own inside the Portfolio heading, so only condition (3) catches it
+  LAY('layout-word', 'fault', [E1('assets/js/portal.js', "${sec('Portfolio', '<a class=\"sec-link\" href=\"#investments\">View investments</a>')}", "${sec('Portfolio<br>Wealth', '<a class=\"sec-link\" href=\"#investments\">View investments</a>')}")]),
   LAY('layout-dropword', 'fault', [E1('assets/js/portal.js', "${sec('Recent documents', '<a class=\"sec-link\" href=\"#documents\">All documents</a>')}", '<a class="sec-link" href="#documents">All documents</a>')])
 ];
 const stCache = {};
