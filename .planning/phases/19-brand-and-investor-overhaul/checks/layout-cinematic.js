@@ -18,7 +18,7 @@
 //   nophoto  photos 'none' and 'broken', 1280 and 390: .ip-home.ip-nocover; the opening (the child of .ip-home holding the h1)
 //            on the layout's dark ground, holding the investor's name, the account title, the account line and the total, its
 //            height set by its content (under 70% of the viewport); every chapter ip-nopic on the dark ground with no
-//            min-height and no height beyond its own content (2px at most; 19-33 round 3, replacing 'under 60% of the viewport'); layoutlib19.emptyBlocks empty; no [data-slot] in main
+//            min-height and no height beyond its own content (2px at most, padding past 4rem a side counted; 19-33 round 3, replacing 'under 60% of the viewport'); layoutlib19.emptyBlocks empty; no [data-slot] in main
 //   NODE_PATH=$(npm root -g) node layout-cinematic.js [--only home,pages,nophoto] [--screens s1,s2] (pages only)
 // Chromium with the iPhone 13 profile stands in for WebKit on the phone.
 // The last line is "LAYOUT CINEMATIC: PASS (parts run: N)" or "LAYOUT CINEMATIC: FAIL (parts run: N) - <failed parts>".
@@ -327,7 +327,10 @@ const parts = {
               const bottom = kids.length ? Math.max(...kids.map((k) => k.getBoundingClientRect().bottom + parseFloat(getComputedStyle(k).marginBottom))) : 0;
               const box = c.getBoundingClientRect();
               const inner = box.height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth);
-              return { nopic: c.classList.contains('ip-nopic'), h: box.height, void: Math.round(inner - (bottom - top)), minH: s.minHeight, bg: s.backgroundColor };
+              const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+              // padding is the panel's own inset; past 4rem a side it is a void too
+              const padVoid = Math.max(0, parseFloat(s.paddingTop) - 4 * rem) + Math.max(0, parseFloat(s.paddingBottom) - 4 * rem);
+              return { nopic: c.classList.contains('ip-nopic'), h: box.height, void: Math.round(inner - (bottom - top) + padVoid), minH: s.minHeight, bg: s.backgroundColor };
             });
             return {
               nocover: !!home && home.classList.contains('ip-nocover'),
