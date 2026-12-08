@@ -19,6 +19,11 @@
  * applyBody nor the frame (join, coinvestor, the data room, the tax link) get the classes from a load and a hashchange
  * listener here, run after the route's own render. The header's order in the document: lockup, Menu (phones only), the
  * tabs, Ask me anything, the investor; the grid places them as before.
+ * Plan 19-20: "the page is dark" is the dark appearance in effect on the page (data-theme dark, or prefers-color-scheme dark
+ * with no data-theme light: the rule brand.js apply() writes its dark tokens under), and the investor pages are drawn again
+ * when the system's scheme changes. headDark(t): whether the header row of a page outside the frame (the data room, the
+ * co-investor page, the tax link) sits on a dark ground: the Header color Brand color or Graphite fills a layout's header
+ * surface (lay-hc-<nav>), the layout's own scheme is dark, or the page is dark.
  */
 /*
  * The self-serve investor frame (plan 19-09; 19-UI-SPEC §2, §4, §5, §7 Frame row, §13.1, §15). portal.js's shell() and
@@ -156,7 +161,25 @@
   const tab = (x, active) => `<a href="#${esc(x.route)}"${active === x.route ? ' aria-current="page"' : ''}><span class="ip-tab-label">${esc(x.label)}</span>${countHTML(x.count)}</a>`;
   const ask = () => `<button class="help-entry" type="button" data-action="help-open" aria-haspopup="dialog">${icon('search')}<span>Ask me anything</span></button>`;
   const menuButton = (open, extra) => `<button class="pt-menu ${extra}" type="button" data-action="nav-toggle" aria-controls="pt-nav" aria-expanded="${open}">${icon('menu')}<span>Menu</span></button>`;
-  const darkPage = (t) => t.appearance === 'dark' || (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark');
+  /** The dark appearance in effect on the page: data-theme dark, or the system's dark scheme where data-theme is not light. */
+  const darkScheme = () => {
+    if (typeof document === 'undefined') return false;
+    const a = document.documentElement.getAttribute('data-theme');
+    if (a === 'dark' || a === 'light') return a === 'dark';
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    } catch (e) {
+      return false;
+    }
+  };
+  const darkPage = (t) => t.appearance === 'dark' || darkScheme();
+  /** plan 19-20: the header row of a page outside the frame (.pt-auth > .pt-head) sits on a dark ground. */
+  function headDark(t) {
+    t = t || {};
+    const L = layoutOfT(t);
+    const nav = lookOf(t).nav;
+    return (!!L && L.mastSurface && nav !== 'light') || (!!L && L.scheme === 'dark' && document.documentElement.getAttribute('data-theme') !== 'light') || darkPage(t);
+  }
 
   /**
    * The frame of every signed-in investor page in the self-serve edition: `<div class="ip">`, the header of
@@ -245,4 +268,18 @@
   NS.frame.footer = footer;
   NS.frame.navItems = (t) => navItems(t).map((x) => ({ route: x.route, label: x.label, count: x.count }));
   NS.frame.applyBody = applyBody;
+  NS.frame.headDark = headDark;
+  // plan 19-20: the system's scheme changing redraws the investor page (its lockups follow the appearance)
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const redraw = () => {
+        if (diy() && document.body && !document.body.classList.contains('mode-console') && NS.app && NS.app.render) NS.app.render();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', redraw);
+      else if (mq.addListener) mq.addListener(redraw);
+    }
+  } catch (e) {
+    /* no matchMedia: nothing to follow */
+  }
 })(window.CVPortal);
