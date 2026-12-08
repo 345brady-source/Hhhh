@@ -23,8 +23,9 @@
 //   requests      every request: { method, path, headers (authorization cut to 'Bearer …' and its last 4), body (parsed
 //                 JSON or '') }
 //   validation    { deals: [] }: names of deal properties the account requires on create (2026-09 write validation)
-// withCrmServer({ env, store, now, hub }, fn): the integration server (a DATA_KEY made here) with its CRM calls going to
-//   the stand-in hub; fn(base, server); always closed.
+// withCrmServer({ env, store, now, hub, crm }, fn): the integration server (a DATA_KEY made here) with its CRM calls going
+//   to the stand-in hub (crm: more keys of createServer's crm option, touchMs and timeoutMs, plan 17-03); fn(base, server);
+//   always closed.
 import https from 'node:https';
 import { randomBytes } from 'node:crypto';
 import { selfSignedCert } from './smtp-fake.mjs';
@@ -302,9 +303,9 @@ export async function fakeHubspot() {
 }
 
 /** The integration server with its CRM calls going to the stand-in hub; fn(base, server); always closed. */
-export async function withCrmServer({ env = {}, store, now, hub } = {}, fn) {
+export async function withCrmServer({ env = {}, store, now, hub, crm = {} } = {}, fn) {
   const full = Object.assign({ NODE_ENV: 'test', PUBLIC_URL: 'http://verify.test', DATA_KEY: randomBytes(32).toString('base64') }, env);
-  const server = createServer({ env: full, store: store || openStore(null), now, crm: hub ? { base: hub.base, ca: hub.ca } : undefined });
+  const server = createServer({ env: full, store: store || openStore(null), now, crm: hub ? Object.assign({}, crm, { base: hub.base, ca: hub.ca }) : undefined });
   await new Promise((r) => server.listen(0, r));
   try {
     await fn(`http://127.0.0.1:${server.address().port}`, server);

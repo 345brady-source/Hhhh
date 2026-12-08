@@ -1,10 +1,14 @@
-// gate: tests 6
+// gate: tests 15
 // The sync itself, run by hand (plan 17-02; CRM-04, CRM-05, D-05; 17-RESEARCH 1.8, 3.1-3.5): each investor becomes or
 // matches one contact by email, each investor's commitment to an offering becomes one deal upserted by its portal
 // reference at the mapped stage and associated with the investor's contacts (the co-investor's too), and a second run
 // sends nothing. Every call goes to the local stand-in (hubspot-fake.mjs): no real account or key exists here. Every
 // password and key is made by the test; full sessions are made by writing the stage and mfaAt of the test's own session
 // record. Fixtures use example addresses and never-issued values only. Nothing opened is printed.
+// Plan 17-03 (CRM-03, CRM-06, CRM-10, CRM-11; 17-RESEARCH 3.1, 3.5, 3.7): the runs start on their own (a console save, a
+// server invitation's change, the hourly timer, POST /v1/crm/sync) only after syncing is started; stages never move
+// backwards except to the Cancelled mapping; retry-class failures wait with backoff, a revoked key or a missing scope
+// stops the runs with a sentence; every write attempt leaves one sync log entry with its person part sealed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, createHash } from 'node:crypto';
@@ -13,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fakeHubspot, withCrmServer as withCrm } from './hubspot-fake.mjs';
 import { openStore } from '../lib/store.mjs';
+import { REFUSALS } from '../lib/roles.mjs';
 
 const ORIGIN = 'http://127.0.0.1';
 /** withCrmServer with this server's PUBLIC_URL set to the origin the calls send (as the other server tests do). */
@@ -42,21 +47,22 @@ async function call(base, method, path, { body, cookie, origin = ORIGIN } = {}) 
 const promote = (server, cookie) => server.store.put('sessions', { id: sha(cookie.split('=')[1]), stage: 'full', mfaAt: new Date().toISOString(), authAt: new Date().toISOString() });
 /**
  * An Owner signed up, the stand-in account connected, the default pipeline's suggested map saved with syncing on (stages
- * given in `over` replace the suggested ones): { ws, cookie, map }.
+ * given in `over` replace the suggested ones; `on` false saves it with syncing off): { ws, cookie, map, key }.
  */
-async function connected(base, server, hub, over = {}) {
+async function connected(base, server, hub, over = {}, on = true) {
   const r = await call(base, 'POST', '/v1/auth/signup', { body: { firm: 'Harbor Ridge Capital', name: 'Pat Owner', email: 'pat@harborridge.example', password: letters(16) } });
   assert.equal(r.status, 201, r.text);
   promote(server, r.cookie);
   server.store.put('workspaces', { id: r.body.workspace.id, confirmedAt: new Date().toISOString() });
-  const c = await call(base, 'PUT', '/v1/crm/connection', { cookie: r.cookie, body: { key: hub.addKey() } });
+  const key = hub.addKey();
+  const c = await call(base, 'PUT', '/v1/crm/connection', { cookie: r.cookie, body: { key } });
   assert.equal(c.status, 200, c.text);
   const p = await call(base, 'GET', '/v1/crm/pipelines', { cookie: r.cookie });
   assert.equal(p.status, 200, p.text);
   const map = Object.assign({}, p.body.suggested.default, over);
-  const s = await call(base, 'PUT', '/v1/crm/settings', { cookie: r.cookie, body: { pipelineId: 'default', stages: map, on: true } });
+  const s = await call(base, 'PUT', '/v1/crm/settings', { cookie: r.cookie, body: { pipelineId: 'default', stages: map, on } });
   assert.equal(s.status, 200, s.text);
-  return { ws: r.body.workspace.id, cookie: r.cookie, map };
+  return { ws: r.body.workspace.id, cookie: r.cookie, map, key };
 }
 /** The console's save (PUT /v1/workspace) as the Owner: the new version. */
 async function save(base, owner, version, ws) {
@@ -276,6 +282,373 @@ test('coinvestors: a co-investor with an email is a contact of its own on the sa
       const benDeal = dealByName(hub, 'Fund II · Ben Example')[0];
       assert.ok(benDeal && hub.associations.has(`${benDeal.id}:${benContact.id}`), "the second record's deal is on the same contact");
       assert.equal(hub.contacts.size, 2);
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+/* ---------- Plan 17-03: the runs on their own, backoff, the stop, the sync log ---------- */
+const API = `api-token-${randomBytes(12).toString('hex')}`;
+const FAST = { touchMs: 50, timeoutMs: 300 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Polls fn every 20 ms until it is true; fails with `what` after `ms`. */
+async function waitFor(fn, what, ms = 2000) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (fn()) return;
+    await sleep(20);
+  }
+  assert.fail(`not within ${ms} ms: ${what}`);
+}
+/** The stand-in's requests to its contacts and deals (anything under /crm/objects/) from index `from` on. */
+const objects = (hub, from = 0) => hub.requests.slice(from).filter((q) => q.path.startsWith('/crm/objects/'));
+const dealWrites = (hub, from = 0) => writes(hub, from).filter((q) => q.path.startsWith('/crm/objects/2026-03/deals'));
+const pdf = (marker) => Buffer.from(`%PDF-1.4\n% ${marker}\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n`);
+/** A server invitation for Ana and Fund I, made with the shared API token (as invitations-status.test.mjs does). */
+async function serverInvite(base, ws) {
+  const res = await fetch(`${base}/v1/invitations`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${API}` },
+    body: JSON.stringify({
+      workspace: ws,
+      sendEmail: false,
+      portalUrl: 'https://portal.example/diy.html?tenant=harbor',
+      firm: { name: 'Harbor Ridge Capital', shortName: 'Harbor Ridge', legalName: 'Harbor Ridge Capital Management LLC', supportTeam: 'Investor Relations', supportEmail: 'ir@harborridge.example', colors: { primary: '#123456', accent: '#1F7A8C' }, portalName: 'Harbor Ridge Investor Portal', onboarding: { accreditation: false } },
+      investor: { id: 'HRC-1001', contact: 'Ana Example', title: 'Ana Example', type: 'individual', email: 'ana@investor.example' },
+      offering: { id: 'HRF-1', name: 'Harbor Ridge Fund I', shortName: 'Fund I', type: 'Fund', minimum: 50000, exemption: 'Rule 506(b)', classes: [{ id: 'A', name: 'Class A Interests' }], currency: 'USD', documents: [] },
+      invitation: { cents: 2500000, cls: '', note: '', expiresAt: new Date(Date.now() + 30 * 864e5).toISOString() },
+      verification: { connections: [], use: {}, rules: { accreditationFor: '506c' } },
+      esign: { template: { title: 'Subscription agreement', roles: ['investor', 'countersigner'], fields: [], pages: 1, pageSizes: [[612, 792]], sha256: 'abc' }, pdf: pdf('TEMPLATE').toString('base64') }
+    })
+  });
+  const text = await res.text();
+  assert.equal(res.status, 200, text);
+  return JSON.parse(text);
+}
+/** The investor's page reports a step: the invitation's status becomes in_progress. */
+async function progress(base, token) {
+  const res = await fetch(`${base}/v1/invite/progress`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Invite-Token': token }, body: JSON.stringify({ stepKey: 'identity', stepLabel: 'Identity', stepIndex: 1, stepCount: 5 }) });
+  assert.equal(res.status, 200, await res.text());
+}
+async function member(base, server, ws, role) {
+  const password = letters(16);
+  const email = `${role}.${letters(6).toLowerCase()}@harborridge.example`;
+  await server.signin.people.create(Object.assign({ workspace: ws, kind: 'team', role, email, name: `${role} Person`, password }, role === 'accountant' ? { endsOn: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10) } : {}));
+  const s = await call(base, 'POST', '/v1/auth/signin', { body: { email, password } });
+  assert.equal(s.status, 200, s.text);
+  promote(server, s.cookie);
+  return { cookie: s.cookie };
+}
+const crmlog = (server, ws) => server.store.list('crmlog').filter((e) => e.workspace === ws);
+const ANA = () => investor('HRC-1001', 'Ana Example', 'ana@investor.example');
+const CAL = (extra = {}) => investor('HRC-1002', 'Cal Example', 'cal@investor.example', extra);
+
+test('start: with syncing off, a save, a server invitation change and POST /v1/crm/sync send nothing; once started, a save makes the contact and the deal on its own', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST, env: { API_TOKEN: API } }, async (base, server) => {
+      const owner = await connected(base, server, hub, {}, false);
+      const from = hub.requests.length;
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      const v1 = await save(base, owner, 0, ws);
+      const inv = await serverInvite(base, owner.ws);
+      await progress(base, inv.token);
+      const s = await call(base, 'POST', '/v1/crm/sync', { cookie: owner.cookie, body: {} });
+      assert.equal(s.status, 202, s.text);
+      assert.deepEqual(s.body, { queued: true });
+      await sleep(400);
+      assert.deepEqual(objects(hub, from), [], 'nothing reaches contacts or deals before Start syncing');
+      const on = await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: owner.map, on: true } });
+      assert.equal(on.status, 200, on.text);
+      await save(base, owner, v1, ws);
+      await waitFor(() => hub.contacts.size === 1 && hub.deals.size === 1, 'the contact and the deal');
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('triggers: a save makes the deal within 2 s with no direct run; three quick saves make one run; a server invitation change moves the deal to started; the hourly function touches every connected workspace', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: { touchMs: 250, timeoutMs: 300 }, env: { API_TOKEN: API } }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      let v = await save(base, owner, 0, ws);
+      await waitFor(() => dealByName(hub, 'Fund I · Ana Example').length === 1, 'the deal from a save');
+      const deal = dealByName(hub, 'Fund I · Ana Example')[0];
+      assert.equal(deal.properties.dealstage, owner.map.invited);
+      await sleep(400);
+      const from = hub.requests.length;
+      for (const cents of [2600000, 2700000, 2800000]) {
+        ws.invitations[0].cents = cents;
+        v = await save(base, owner, v, ws);
+      }
+      await waitFor(() => hub.deals.get(deal.id).properties.amount === '28000.00', 'the last amount');
+      await sleep(500);
+      assert.equal(dealWrites(hub, from).length, 1, 'three saves inside touchMs make one run');
+      const inv = await serverInvite(base, owner.ws);
+      await progress(base, inv.token);
+      await waitFor(() => hub.deals.get(deal.id).properties.dealstage === owner.map.started, 'the server invitation moves the deal to started');
+      // The hourly function: syncing turned off and on again (settings make no run); the hourly touch sends Cal.
+      await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: owner.map, on: false } });
+      ws.investors.push(CAL());
+      ws.invitations.push(sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000));
+      await save(base, owner, v, ws);
+      await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: owner.map, on: true } });
+      await sleep(400);
+      assert.equal(byEmail(hub, 'cal@investor.example').length, 0, 'not sent before the hourly touch');
+      server.crm.hourly();
+      await waitFor(() => byEmail(hub, 'cal@investor.example').length === 1 && dealByName(hub, 'Fund I · Cal Example').length === 1, 'the hourly touch sends Cal');
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('backwards: a deal at signed is not moved back to started; an unmapped stage writes no dealstage; a removed investor moves the deal to the Cancelled mapping once; nothing is ever deleted', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      // Fund I under Rule 506(c): a signed agreement without verified accreditation reads 'signed'.
+      const offerings = OFFERINGS();
+      offerings[0].structure.exemption = 'Rule 506(c)';
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)], {
+        offerings,
+        requests: [{ id: 'req_1', type: 'subscription', investorId: 'HRC-1001', offeringId: 'HRF-1', cents: 2500000, status: 'pending', envelopeId: 'env_1' }],
+        envelopes: [{ id: 'env_1', status: 'completed', signers: [] }]
+      });
+      let v = await save(base, owner, 0, ws);
+      await server.crm.run(owner.ws);
+      const deal = dealByName(hub, 'Fund I · Ana Example')[0];
+      assert.equal(deal.properties.dealstage, owner.map.signed);
+      // The console data changed so the computed stage reads 'started': no dealstage write.
+      ws.envelopes[0].status = 'sent';
+      ws.invitations[0].status = 'in_progress';
+      v = await save(base, owner, v, ws);
+      let from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.ok(!dealWrites(hub, from).some((q) => JSON.stringify(q.body).includes('dealstage')), 'no dealstage write backwards');
+      assert.equal(hub.deals.get(deal.id).properties.dealstage, owner.map.signed);
+      // 'started' unmapped, then reached by another investor: no dealstage.
+      const s = await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: Object.assign({}, owner.map, { started: '' }), on: true } });
+      assert.equal(s.status, 200, s.text);
+      ws.investors.push(CAL());
+      ws.invitations.push(sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000, 'in_progress'));
+      v = await save(base, owner, v, ws);
+      await server.crm.run(owner.ws);
+      const cal = dealByName(hub, 'Fund I · Cal Example')[0];
+      assert.ok(cal && !('dealstage' in cal.properties), 'the unmapped started stage writes no dealstage');
+      // Ana removed from the workspace: one write with the cancelled mapping.
+      ws.investors = ws.investors.filter((i) => i.id !== 'HRC-1001');
+      ws.invitations = ws.invitations.filter((i) => i.investorId !== 'HRC-1001');
+      ws.requests = [];
+      ws.envelopes = [];
+      v = await save(base, owner, v, ws);
+      from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      const w = dealWrites(hub, from);
+      assert.equal(w.length, 1, w.map((q) => `${q.method} ${q.path}`).join('; '));
+      assert.deepEqual(w[0].body.properties || w[0].body.inputs[0].properties, { dealstage: owner.map.cancelled });
+      assert.equal(hub.deals.get(deal.id).properties.dealstage, owner.map.cancelled);
+      from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.deepEqual(dealWrites(hub, from), [], 'the cancelled move is made once');
+      assert.ok(!hub.requests.some((q) => q.method === 'DELETE'), 'no DELETE ever reaches the CRM');
+      assert.equal(hub.deals.size, 2);
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('retry: 429 waits at least Retry-After and logs one waiting entry; 503 backs off 30 s, 2 min, 10 min; a reset and a hang wait; a contact stored before a timeout is linked, not made twice', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      let v = await save(base, owner, 0, ws);
+      hub.fail = [{ code: 429, method: 'POST', path: '/crm/objects/2026-03/deals/batch/upsert', retryAfter: 2 }];
+      let out = await server.crm.run(owner.ws);
+      assert.equal(out.waiting, 1, JSON.stringify(out));
+      assert.ok(out.retryInMs >= 2000, JSON.stringify(out));
+      const waiting = crmlog(server, owner.ws).filter((e) => e.status === 'waiting');
+      assert.equal(waiting.length, 1);
+      assert.equal(waiting[0].httpStatus, 429);
+      out = await server.crm.run(owner.ws);
+      assert.equal(out.waiting, 0, JSON.stringify(out));
+      assert.equal(hub.deals.size, 1, 'the next run sends it');
+      // 503 three times, then success.
+      ws.invitations[0].cents = 2600000;
+      v = await save(base, owner, v, ws);
+      hub.fail = [{ code: 503, path: '/crm/objects/2026-03/deals', times: 3 }];
+      const steps = [];
+      for (let i = 0; i < 3; i++) steps.push((await server.crm.run(owner.ws)).retryInMs);
+      assert.deepEqual(steps, [30000, 120000, 600000]);
+      out = await server.crm.run(owner.ws);
+      assert.deepEqual([out.waiting, out.failed], [0, 0], JSON.stringify(out));
+      assert.equal(Array.from(hub.deals.values())[0].properties.amount, '26000.00');
+      // A reset and a hang end as waiting.
+      for (const code of ['reset', 'hang']) {
+        ws.invitations[0].cents += 100000;
+        v = await save(base, owner, v, ws);
+        hub.fail = [{ code, path: '/crm/objects/2026-03/deals' }];
+        out = await server.crm.run(owner.ws);
+        assert.equal(out.waiting, 1, `${code}: ${JSON.stringify(out)}`);
+        out = await server.crm.run(owner.ws);
+        assert.equal(out.waiting, 0, `${code} then: ${JSON.stringify(out)}`);
+      }
+      // The contact is stored, then the reply hangs past the timeout: the next run links it.
+      ws.investors.push(CAL());
+      ws.invitations.push(sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000));
+      v = await save(base, owner, v, ws);
+      hub.fail = [{ code: 'hang', afterStore: true, method: 'POST', path: '/crm/objects/2026-03/contacts' }];
+      out = await server.crm.run(owner.ws);
+      assert.equal(out.waiting, 1, JSON.stringify(out));
+      out = await server.crm.run(owner.ws);
+      assert.deepEqual([out.waiting, out.failed], [0, 0], JSON.stringify(out));
+      assert.equal(byEmail(hub, 'cal@investor.example').length, 1, 'one contact for his address');
+      const cal = byEmail(hub, 'cal@investor.example')[0];
+      const deal = dealByName(hub, 'Fund I · Cal Example')[0];
+      assert.ok(deal && hub.associations.has(`${deal.id}:${cal.id}`));
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('stop: a revoked key sets needs attention with a sentence and stops the runs, the key kept sealed; a new key starts them again; a missing deals scope stops them the same way', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      await save(base, owner, 0, workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]));
+      hub.keys.delete(owner.key);
+      let out = await server.crm.run(owner.ws);
+      let view = (await call(base, 'GET', '/v1/crm', { cookie: owner.cookie })).body;
+      assert.equal(view.status, 'needs_attention');
+      assert.equal(view.detail, 'Your CRM no longer accepts this access key. Paste a new key.');
+      const from = hub.requests.length;
+      out = await server.crm.run(owner.ws);
+      assert.equal(out.skipped, 'attention', JSON.stringify(out));
+      assert.equal(hub.requests.length, from, 'no request while it needs attention');
+      const rec = server.store.get('crm', owner.ws);
+      assert.ok(rec.key, 'the key is kept');
+      assert.ok(!JSON.stringify(rec).includes(owner.key.slice(-12)), 'the key is kept sealed');
+      const key2 = hub.addKey();
+      const c = await call(base, 'PUT', '/v1/crm/connection', { cookie: owner.cookie, body: { key: key2 } });
+      assert.equal(c.status, 200, c.text);
+      assert.deepEqual([c.body.status, c.body.detail], ['ok', '']);
+      out = await server.crm.run(owner.ws);
+      assert.equal(out.sent, 2, JSON.stringify(out));
+      assert.equal(hub.deals.size, 1);
+      // The deals write scope taken away: the next deal write stops the runs with the scope's sentence.
+      const s = await call(base, 'PUT', '/v1/workspace', { cookie: owner.cookie, body: { version: 1, ws: workspace([ANA(), CAL()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000), sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000)]) } });
+      assert.equal(s.status, 200, s.text);
+      hub.keys.get(key2).scopes = hub.keys.get(key2).scopes.filter((x) => x !== 'crm.objects.deals.write');
+      await server.crm.run(owner.ws);
+      view = (await call(base, 'GET', '/v1/crm', { cookie: owner.cookie })).body;
+      assert.equal(view.status, 'needs_attention');
+      assert.equal(view.detail, 'Your key is missing permission to change deals. Add it in HubSpot and paste the key again.');
+      const again = hub.requests.length;
+      assert.equal((await server.crm.run(owner.ws)).skipped, 'attention');
+      assert.equal(hub.requests.length, again);
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('log: one sealed entry per write with field names only; the Owner and Staff read it, the Accountant cannot; old entries go after CRM_LOG_DAYS; a validation refusal logs its sentence and never the CRM text', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST, env: { CRM_LOG_DAYS: '1' } }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      let v = await save(base, owner, 0, ws);
+      await server.crm.run(owner.ws);
+      const entries = crmlog(server, owner.ws);
+      assert.equal(entries.length, 2, JSON.stringify(entries.map((e) => [e.kind, e.action])));
+      assert.deepEqual(entries.map((e) => [e.kind, e.action, e.status]).sort(), [['contact', 'create', 'sent'], ['deal', 'create', 'sent']]);
+      for (const e of entries) {
+        assert.match(e.id, /^cl_[0-9a-f]{16}$/);
+        assert.ok(Array.isArray(e.fields) && e.fields.length && e.fields.every((f) => /^[a-z_]+$/.test(f)), JSON.stringify(e.fields));
+        assert.ok(Number.isInteger(e.httpStatus) && e.httpStatus >= 200 && e.httpStatus < 300, String(e.httpStatus));
+      }
+      const text = JSON.stringify(server.store.data());
+      assert.ok(!text.includes('ana@investor.example'), 'the email is stored only sealed');
+      assert.ok(!text.includes(owner.key.slice(8, 20)) && !text.includes(owner.key.slice(-8)), 'no part of the key');
+      const read = await call(base, 'GET', '/v1/crm/log', { cookie: owner.cookie });
+      assert.equal(read.status, 200, read.text);
+      assert.equal(read.body.entries.length, 2);
+      const c = read.body.entries.find((e) => e.kind === 'contact');
+      assert.deepEqual(c.person, { name: 'Ana Example', email: 'ana@investor.example' });
+      const staff = await member(base, server, owner.ws, 'team');
+      assert.equal((await call(base, 'GET', '/v1/crm/log', { cookie: staff.cookie })).status, 200);
+      const acct = await member(base, server, owner.ws, 'accountant');
+      const no = await call(base, 'GET', '/v1/crm/log', { cookie: acct.cookie });
+      assert.equal(no.status, 403, no.text);
+      assert.equal(no.body.error, REFUSALS.personal);
+      // Retention: an entry dated two days earlier is gone after the hourly run.
+      server.store.put('crmlog', { id: entries[0].id, at: new Date(Date.now() - 2 * 864e5).toISOString() });
+      server.crm.hourly();
+      assert.equal(server.store.get('crmlog', entries[0].id), null);
+      assert.ok(server.store.get('crmlog', entries[1].id), 'a newer entry stays');
+      // A validation refusal on a deal create.
+      hub.validation.deals = ['region'];
+      ws.investors.push(CAL());
+      ws.invitations.push(sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000));
+      v = await save(base, owner, v, ws);
+      const out = await server.crm.run(owner.ws);
+      assert.equal(out.failed, 1, JSON.stringify(out));
+      const failed = crmlog(server, owner.ws).filter((e) => e.status === 'failed');
+      assert.equal(failed.length, 1);
+      assert.equal(failed[0].sentence, 'Your CRM requires a field this connection does not send: region.');
+      assert.equal(failed[0].httpStatus, 400);
+      assert.ok(!JSON.stringify(server.store.data()).includes('Property values were not valid'), 'no reply text of the CRM is stored');
+    });
+  } finally {
+    await hub.close();
+  }
+});
+
+test('emailchange: an email changed to one another CRM contact holds is refused once with a sentence; the link, the snapshot and both contacts stay; no second PATCH until the email changes again', async () => {
+  const hub = await fakeHubspot();
+  try {
+    await withCrmServer({ hub, crm: FAST }, async (base, server) => {
+      const owner = await connected(base, server, hub);
+      const ws = workspace([ANA()], [sent('ivt_c1', 'HRC-1001', 'HRF-1', 2500000)]);
+      let v = await save(base, owner, 0, ws);
+      await server.crm.run(owner.ws);
+      const ana = byEmail(hub, 'ana@investor.example')[0];
+      hub.contacts.set('990000099003', { id: '990000099003', properties: { email: 'other@investor.example', firstname: 'Other' } });
+      const linkBefore = server.store.list('crmlinks').find((l) => l.workspace === owner.ws && l.key === 'c:HRC-1001');
+      ws.investors[0].email = 'other@investor.example';
+      v = await save(base, owner, v, ws);
+      hub.fail = [{ code: 409, method: 'PATCH', path: `/crm/objects/2026-03/contacts/${ana.id}` }];
+      let from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.equal(writes(hub, from).filter((q) => q.method === 'PATCH').length, 1);
+      const failed = crmlog(server, owner.ws).filter((e) => e.status === 'failed');
+      assert.equal(failed.length, 1);
+      assert.equal(failed[0].sentence, 'Another contact in your CRM already has this address.');
+      const linkAfter = server.store.list('crmlinks').find((l) => l.workspace === owner.ws && l.key === 'c:HRC-1001');
+      assert.deepEqual([linkAfter.remoteId, linkAfter.sent], [linkBefore.remoteId, linkBefore.sent], 'the link and its snapshot stay');
+      assert.equal(hub.contacts.get(ana.id).properties.email, 'ana@investor.example');
+      assert.equal(hub.contacts.get('990000099003').properties.email, 'other@investor.example');
+      assert.equal(hub.contacts.size, 2);
+      from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.deepEqual(writes(hub, from), [], 'no merge, re-link or second PATCH');
+      ws.investors[0].email = 'ana.new@investor.example';
+      v = await save(base, owner, v, ws);
+      from = hub.requests.length;
+      await server.crm.run(owner.ws);
+      assert.equal(writes(hub, from).filter((q) => q.method === 'PATCH' && q.path === `/crm/objects/2026-03/contacts/${ana.id}`).length, 1, 'a new email is sent again');
+      assert.equal(hub.contacts.get(ana.id).properties.email, 'ana.new@investor.example');
     });
   } finally {
     await hub.close();
