@@ -102,8 +102,13 @@ const parts = {
         const base = NS.views.console.render;
         // stand-in handlers (the dispatcher refuses only keys that have one): each records that it ran
         window.__r19ran = [];
+        // (19-11: a key that has its real handler now is wrapped, so the record shows the handler ran)
         conf.concat(safe).forEach((k) => {
-          if (!NS.actions[k]) NS.actions[k] = () => window.__r19ran.push(k);
+          const real = NS.actions[k];
+          NS.actions[k] = function () {
+            window.__r19ran.push(k);
+            return real ? real.apply(this, arguments) : undefined;
+          };
         });
         const btn = (k, c) => `<button type="button" class="cs-btn" data-r19="${c}" data-action="${k}">${k}</button>`;
         NS.views.console.render = function () {

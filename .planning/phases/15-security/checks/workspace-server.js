@@ -92,12 +92,24 @@ async function loadSave({ check, S }) {
     const v1 = srv.opened(o.up.workspace);
     check('the firm’s first workspace is stored on the server (version 1)', !!v1 && v1.version >= 1, v1 ? v1.version : 0);
 
+    // 19-11 re-base (BR-14): the support fields are in the Brand Studio's Pages section and are saved as a draft until Publish
     await page.evaluate(() => (location.hash = 'console-brand'));
+    await until(page, () => !!document.querySelector('#view [data-action="studio-tab"][data-section="pages"]'), null, 10000);
+    await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
     const brand = await until(page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
     check('the Portal and brand page shows the support phone field', brand);
     if (brand) {
+      const before = await page.evaluate(() => window.CVPortal.state.ws.tenant.support.phone);
       await page.fill('#tb-support-phone', PHONE_NEW);
       await page.locator('#tb-support-phone').dispatchEvent('change');
+      const drafted = await page.evaluate(() => {
+        const t = window.CVPortal.state.ws.tenant;
+        return { live: t.support.phone, draft: ((t.draft && t.draft.fields) || {})['support.phone'] };
+      });
+      check('before Publish the live tenant is unchanged and the draft holds the new phone (19-11, BR-14)', drafted.live === before && drafted.draft === PHONE_NEW, drafted);
+      await page.locator('#view [data-action="studio-publish"]').click();
+      const live = await until(page, (p) => window.CVPortal.state.ws.tenant.support.phone === p && !window.CVPortal.state.ws.tenant.draft, PHONE_NEW, 10000);
+      check('Publish changes puts it in the live tenant and clears the draft', live);
     }
     let v2 = null;
     for (let i = 0; i < 30; i++) {
@@ -110,6 +122,8 @@ async function loadSave({ check, S }) {
     await page.reload();
     await consoleOpen(page, o.up.workspace);
     await page.evaluate(() => (location.hash = 'console-brand'));
+    await until(page, () => !!document.querySelector('#view [data-action="studio-tab"][data-section="pages"]'), null, 10000);
+    await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
     await until(page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
     const shown = await page.evaluate(() => (document.querySelector('#tb-support-phone') || {}).value || '');
     check('a reload shows the saved change', shown === PHONE_NEW, shown);
@@ -303,13 +317,20 @@ async function conflictPart({ check, S }) {
     await B.page.goto(srv.base + '/#console-brand');
     check('two contexts open the Owner’s console', o.open && (await consoleOpen(B.page, o.up.workspace)));
     await A.page.evaluate(() => (location.hash = 'console-brand'));
-    await until(A.page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
-    await until(B.page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
+    // 19-11 re-base (BR-14): the support fields are in the Brand Studio's Pages section; a change is a draft until Publish
+    const pagesTab = async (page) => {
+      await until(page, () => !!document.querySelector('#view [data-action="studio-tab"][data-section="pages"]'), null, 10000);
+      await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
+      await until(page, () => !!document.querySelector('#tb-support-phone'), null, 10000);
+    };
+    await pagesTab(A.page);
+    await pagesTab(B.page);
     await A.page.fill('#tb-support-phone', PHONE_NEW);
     await A.page.locator('#tb-support-phone').dispatchEvent('change');
+    await A.page.locator('#view [data-action="studio-publish"]').click();
     const first = await stored(srv, o.up.workspace, (ws) => ws.tenant.support.phone === PHONE_NEW);
     check('the first context’s change is saved', !!first && first.ws.tenant.support.phone === PHONE_NEW);
-    await B.page.fill('#tb-support-phone', PHONE_OTHER);
+    await B.page.fill('#tb-support-phone', PHONE_OTHER); // the draft's save is B's second save
     await B.page.locator('#tb-support-phone').dispatchEvent('change');
     const said = await until(B.page, (want) => Array.from(document.querySelectorAll('#toasts .toast')).some((n) => n.innerText.includes(want) && n.querySelector('[data-action=session-reload]')), CONFLICT, 8000);
     check('the second save gets the 409 sentence with a Reload button', said, await toastsOf(B.page));
@@ -317,6 +338,7 @@ async function conflictPart({ check, S }) {
     check('the second save stored nothing', kept.ws.tenant.support.phone === PHONE_NEW && kept.version === first.version, kept.version);
     if (said) await B.page.click('[data-action=session-reload]');
     await until(B.page, (want) => window.CVPortal.state.ws.tenant.support.phone === want, PHONE_NEW, 8000);
+    await pagesTab(B.page);
     const shown = await B.page.evaluate(() => (document.querySelector('#tb-support-phone') || {}).value || '');
     check('Reload loads the newer version', shown === PHONE_NEW, shown);
     check('no page error', !A.errors.length && !B.errors.length, A.errors.concat(B.errors).slice(0, 5));

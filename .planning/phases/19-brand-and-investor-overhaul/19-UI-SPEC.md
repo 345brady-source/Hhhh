@@ -584,6 +584,11 @@ US English as the app. Sponsor-facing unless marked "investor".
 | New pair | Bona Nova & Hanken / Engraved, private bank |
 | Preview section | See it across the portal; Your unpublished theme on every investor-facing page; Open; Page; Phone; Desktop |
 | Configuration line | Back up or move your portal's settings: Configuration |
+| Shows on surfaces (19-11, orchestrator 2026-12-08) | Sign-in; Every page header; Emails; Invitations and activation; E-sign signer view; Data room; Browser tab; Buttons; Links; Current page in the navigation; Charts; Email accent; Focus rings; Every investor page; Sign-in, invitation and activation; Home (cover block); Sign-in, until a sign-in picture is set; Brand preview |
+| Type notes (19-11, brand.js FONTS) | Classic, institutional; Light, calm; Clean, neutral; Traditional, institutional; Technical, precise; Sturdy, official; Modern, geometric |
+| Footer and links (19-11) | Footer layout; Columns; Single line; Footer links; Label; Address; Add link; Remove {label} |
+| Footer link errors (19-11) | Use an address that starts with https://.; Up to 4 links.; Enter a label of up to 32 characters. |
+| Pages list (19-11) | Arrange this page |
 | Investor (new) | View all {n} photos; {i} of {n} (slideshow); Previous picture; Next picture; Picture {i}; Pictures, swipe for more; About {short name} (link to a published custom page); Team (default block heading) |
 
 Never on investor screens: invented testimonials, metrics, team names or logos. Every sponsor-entered field shows

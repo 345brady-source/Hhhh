@@ -1,5 +1,22 @@
 // gate: browser
 // last "CONSOLE PAGES LOOK: PASS (parts run: 5)"
+// Phase 19 (19-11) re-base, old -> new (19-11-PLAN.md Task 3; no other part changes):
+//   'studio'  diy.html as admin (EDITIONS[0]), the old preview #tb-preview, words equal to the base tree's diy.html
+//             -> index.html as Carrow & Vale staff (EDITIONS[1]): the managed Portal and brand, which is the start commit's
+//             (console.js untouched); every assertion as written (masthead, lockup centred, tab row under it on a 3px double
+//             ink rule, complete panel, 4px hold rule, labels, options, report rows, control count and headings equal to the
+//             base tree's index.html, 390px on the phone, no script error, zero outside requests); shot
+//             managed-portal-and-brand-<size>, saveDom managed-brand-studio-<390|1280>.
+//             The diy.html assertions it no longer makes moved to STUDIO19 'layout' (19-11), checked against 19-UI-SPEC §14
+//             through lib19.copy, never against the base tree: h1 and section headings -> 'layout' (h1 Portal and brand, the
+//             §14 title line, the four section tabs, Brand assets' Identity/Logo/Color/Pictures, Configuration last);
+//             390px on the phone -> 'layout' (the document 390px wide); no script error and zero outside requests ->
+//             'layout' (T.quiet); diy-brand-studio-<390|1280>.html under LOOK18_DOM -> 'layout' (same file names).
+//             The diy studio's labels, options and control count no longer equal the base tree's (the studio adds §14 controls
+//             and splits the page into four sections); its words are STUDIO19's to check.
+//   'forms'   Portal and brand measured on diy.html and index.html as before: on diy.html the studio's open section (Brand
+//             assets: Identity, Logo, Color, Pictures, the draft bar's buttons, Configuration) carries the same field, label,
+//             checkbox and button assertions; on index.html nothing changed.
 // Plan 18-10 (UI-01, UI-07, UI-09, UI-10, UI-11; D-02, D-06, D-09, D-15; 18-UI-SPEC §7.1-§7.7, §7.10, §11 console rows):
 // every console page in the regal look, measured in the portal itself, in the sandboxed frame that refuses every connection
 // (lib18.framedAt), Kestrel Bay as the sample (lib10 sample: diy.html as its admin, index.html as Carrow & Vale staff),
@@ -29,8 +46,9 @@
 //   pages    every menu page in both editions: no .cs-panel inside another draws a border or shadow; every top-level panel
 //            passes lib18.panelOk; the document as wide as the window; on the phone the Tax documents and Accounting
 //            sticky bars stop under the pinned menu (their top equals --cs-nav-pin)
-//   studio   diy.html Portal and brand: the preview shows the firm's lockup centred over a tab row with a 3px double ink
-//            bottom border, a panel and the 4px hold rule; every option, label and contrast report row equals the base's
+//   studio   index.html Portal and brand (the managed console, as staff): the preview shows the firm's lockup centred over a
+//            tab row with a 3px double ink bottom border, a panel and the 4px hold rule; every option, label and contrast
+//            report row equals the base's (19-11 re-base: the self-serve studio is STUDIO19's)
 // LOOK18_DOM=<folder>: each part saves page.content() of every screen it measures there, at its size (sloplint18 reads it).
 // Screenshots: P6_OUT/look-console-pages (and the owner's set, P6_SHOTS).
 // Without P18_BASE or P18_BASE_COMMIT the base commit is read from base-commit.txt in the folder above P6_OUT.
@@ -728,7 +746,7 @@ function measureStudio() {
   };
 }
 async function studioPart(check, S, size) {
-  const ed = EDITIONS[0];
+  const ed = EDITIONS[1];
   const tag = `studio ${size}`;
   let baseWords = null;
   {
@@ -745,8 +763,8 @@ async function studioPart(check, S, size) {
     await go(fr, 'console-brand');
     const want = await tokens(fr, COLORS);
     const m = await fr.evaluate(measureStudio);
-    await shots(A, fr, `diy-portal-and-brand-${size}`);
-    await saveDom(fr, `diy-brand-studio-${size === 'phone' ? '390' : '1280'}`);
+    await shots(A, fr, `managed-portal-and-brand-${size}`);
+    await saveDom(fr, `managed-brand-studio-${size === 'phone' ? '390' : '1280'}`);
     check(`${tag}: the preview has its masthead, lockup, tab row, panel and hold rule`, !!(m.head && m.logo && m.nav && m.card && m.hold !== null), m);
     if (m.head && m.logo && m.nav) {
       const mid = (b) => b.l + b.w / 2;
