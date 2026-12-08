@@ -21,7 +21,9 @@
 //            way to close it on screen (P6/email-dialog.js's rule)
 //   nodelete the source of assets/js/inbox.js, inbox-ui.js, dataroom.js, dataroom-ui.js, watermark.js, server/lib/inbox.mjs
 //            and server/lib/dataroom.mjs, comment lines removed, has no call of the file store's del, the server store's
-//            remove or removeBlob, and no 'DELETE' route; console.js's docs-remove action equals P14_BASE's byte for byte;
+//            remove or removeBlob, and no 'DELETE' route; the one exception (orchestrator ruling, 14-11): dataroom-ui.js
+//            calls files.del exactly once, inside endEsign (the prospect's own temporary signing copies), and in
+//            remoteSigned's try that await endEsign() comes after roomCall('POST', '/v1/room/nda'); console.js's docs-remove action equals P14_BASE's byte for byte;
 //            no view of the walk (1280x800) has a control labelled Delete or Remove
 //   managed  index.html (the managed edition) as staff and as sponsor: the console menu, the portal menu, the portal's
 //            Home and Documents pages and the console's Documents and Notices pages equal P14_BASE's byte for byte;
@@ -464,6 +466,17 @@ function codeLines(file) {
     .map((l, i) => ({ n: i + 1, l }))
     .filter((x) => !/^\s*(\/\/|\/\*|\*)/.test(x.l));
 }
+/** A function's body in the file: the line numbers of its opening line and of the first line after it that closes it
+ *  at the same indent; null when the opening text is not found. */
+function fnBody(file, opening) {
+  const lines = fs.readFileSync(path.join(Lib.ROOT, file), 'utf8').split('\n');
+  const i = lines.findIndex((l) => l.indexOf(opening) >= 0);
+  if (i < 0) return null;
+  const ind = lines[i].match(/^\s*/)[0];
+  let j = i + 1;
+  while (j < lines.length && lines[j] !== ind + '}') j++;
+  return j < lines.length ? { from: i + 1, to: j + 1 } : null;
+}
 /** console.js's docs-remove action: from its line to the first line that closes it at the same indent. */
 function docsRemove(root) {
   const lines = fs.readFileSync(path.join(root, 'assets/js/console.js'), 'utf8').split('\n');
@@ -550,9 +563,26 @@ const parts = {
         continue;
       }
       const code = codeLines(file);
+      // Orchestrator ruling (14-11): dataroom-ui.js may call the file store's del only inside endEsign, which removes the
+      // prospect's own temporary signing copies in the prospect's browser after the signed NDA was sent (or a failure).
+      const end = file === 'assets/js/dataroom-ui.js' ? fnBody(file, 'async function endEsign(') : null;
       for (const [name, re] of DEL) {
-        const hits = code.filter((x) => re.test(x.l)).map((x) => `${file}:${x.n}: ${x.l.trim().slice(0, 140)}`);
-        check(`${file} has no call of ${name}`, hits.length === 0, hits);
+        const all = code.filter((x) => re.test(x.l));
+        const inEnd = end && name === DEL[0][0] ? all.filter((x) => x.n > end.from && x.n < end.to) : [];
+        const hits = all.filter((x) => inEnd.indexOf(x) < 0).map((x) => `${file}:${x.n}: ${x.l.trim().slice(0, 140)}`);
+        check(`${file} has no call of ${name}${inEnd.length ? ' outside endEsign' : ''}`, hits.length === 0, hits);
+      }
+      if (file === 'assets/js/dataroom-ui.js') {
+        const dels = code.filter((x) => DEL[0][1].test(x.l));
+        check("dataroom-ui.js has exactly one call of the file store's del, inside endEsign", !!end && dels.length === 1 && dels[0].n > end.from && dels[0].n < end.to, { endEsign: end && [end.from, end.to], dels: dels.map((x) => `${x.n}: ${x.l.trim()}`) });
+        const rs = fnBody(file, 'async function remoteSigned(');
+        const body = rs ? code.filter((x) => x.n > rs.from && x.n < rs.to) : [];
+        const at = (re, after) => (body.find((x) => x.n > after && re.test(x.l)) || {}).n || 0;
+        const tryAt = at(/\btry\s*\{/, 0);
+        const postAt = at(/roomCall\('POST', '\/v1\/room\/nda'/, tryAt);
+        const catchAt = at(/\}\s*catch\b/, tryAt);
+        const endAt = at(/await endEsign\(\)/, tryAt);
+        check("remoteSigned: in the try, await endEsign() comes after roomCall('POST', '/v1/room/nda'", tryAt > 0 && postAt > tryAt && endAt > postAt && (!catchAt || endAt < catchAt), { tryAt, postAt, endAt, catchAt });
       }
     }
     const now = docsRemove(Lib.ROOT);
