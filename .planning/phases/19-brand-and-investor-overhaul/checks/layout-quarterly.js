@@ -7,10 +7,10 @@
 //   home     photos 'mock', 1280 and 390 (the sample's own phone navigation). At 1280: the nameplate's rule is a 3px double border and the lockup is centred
 //            within 2px; the lead spread has three columns, the cover at 4:5 (within 1%); the account title 60px and the total
 //            76px in the display face, the four figures down the column at 30px; the contents numbers each investment 01, 02 ...
-//            (48px, display face, --lay-accent) and shows its value, invested, distributions and time to exit; the about
+//            (a counter with decimal-leading-zero on each entry's ::before: 48px, display face, --lay-accent) and shows its value, invested, distributions and time to exit; the about
 //            text's first letter is a drop cap (float) in the display face and --lay-accent; Latest updates in three columns
 //            with each photo 3:2. At 390: the lockup and the header's control (Menu, else Ask me anything) on one row, the double rule under them; every
-//            spread one column; the cover 4:3 above the account; figures 2x2; contents numbers 44px wide; update stories one
+//            spread one column; the cover 4:3 above the account; figures 2x2; contents numbers 44px wide (the first column); update stories one
 //            column. Shots home-desktop.png and home-phone.png saved beside the mockup's k-desk.png and k-phone.png.
 //   pages    photos 'mock': every L9 screen at 1280, 1024 and 390, light and dark: body lay-quarterly; the mast's 3px double
 //            rule (investor frame and sign-in screens: the lockup centred within 2px at 1280 and 1024); the page title (first
@@ -113,9 +113,12 @@ const measure = (fr) =>
     const figs = home ? home.querySelector('[data-part="figures"] .kpis') : null;
     const figCells = figs ? Array.from(figs.children).filter(shown) : [];
     const figDd = figs ? figs.querySelector('dd') : null;
+    // the contents: each investment numbered 01, 02 ... by the stylesheet's counter (decimal-leading-zero) in its ::before
+    // (drawn, not text, so the page's words stay today's): its face, size, colour, and the first column's width
     const invs = home ? Array.from(home.querySelectorAll('[data-part="investments"] .ip-inv')) : [];
-    const items = invs.map((li) => {
-      const n = li.querySelector('.ip-inv-n');
+    const lis = home ? Array.from(home.querySelectorAll('[data-part="investments"] .ip-invs > li')) : [];
+    const items = invs.map((li, i) => {
+      const n = getComputedStyle(li, '::before');
       const name = li.querySelector('.ip-inv-name');
       const figsOf = {};
       Array.from(li.querySelectorAll('.ip-inv-figs > div')).forEach((d) => {
@@ -123,13 +126,18 @@ const measure = (fr) =>
         const dd = d.querySelector('dd');
         if (dt && dd) figsOf[dt.textContent.trim()] = shown(dd) && shown(dt) ? dd.textContent.trim() : '';
       });
+      const counted = /counter\(\s*([\w-]+)\s*,\s*decimal-leading-zero\s*\)/.exec(n.content || '');
+      const liS = lis[i] ? getComputedStyle(lis[i]) : null;
+      const olS = li.closest('ol') ? getComputedStyle(li.closest('ol')) : null;
+      const inc = liS && counted ? new RegExp(`(^|\\s)${counted[1]}(\\s+1)?(\\s|$)`).test(liS.counterIncrement) : false;
+      const reset = olS && counted ? olS.counterReset.indexOf(counted[1]) >= 0 : false;
       return {
-        n: n ? n.textContent.trim() : '',
-        nShown: shown(n),
-        nColour: n ? rgb(getComputedStyle(n).color) : '',
-        nFam: n ? fam(getComputedStyle(n).fontFamily) : '',
-        nSize: px(n, 'fontSize'),
-        nWidth: n ? n.getBoundingClientRect().width : 0,
+        n: counted && inc && reset ? String(i + 1).padStart(2, '0') : `(${n.content})`,
+        nShown: n.display !== 'none' && !!counted,
+        nColour: rgb(n.color),
+        nFam: fam(n.fontFamily),
+        nSize: parseFloat(n.fontSize) || 0,
+        nWidth: parseFloat(getComputedStyle(li).gridTemplateColumns.split(' ')[0]) || 0,
         nameSize: px(name, 'fontSize'),
         nameFam: name ? fam(getComputedStyle(name).fontFamily) : '',
         figs: figsOf
@@ -137,10 +145,12 @@ const measure = (fr) =>
     });
     const about = home ? home.querySelector('[data-part="firm"] .ov-text') : null;
     const fl = about ? getComputedStyle(about, '::first-letter') : null;
-    const posts = home ? home.querySelector('[data-part="posts"] .ip-posts') : null;
-    const postPics = home ? Array.from(home.querySelectorAll('[data-part="posts"] .ip-post-pic img')).filter(shown).map((im) => im.getBoundingClientRect().width / im.getBoundingClientRect().height) : [];
-    const postsNoPic = home ? Array.from(home.querySelectorAll('[data-part="posts"] .ip-post')).filter((p) => !p.querySelector('figure, img')).length : 0;
-    const postsAll = home ? home.querySelectorAll('[data-part="posts"] .ip-post').length : 0;
+    // Latest updates: today's list (P.updates), each story a link, its investment's photo inside it
+    const posts = home ? home.querySelector('[data-part="updates"] .list') : null;
+    const stories = posts ? Array.from(posts.children) : [];
+    const postPics = stories.map((a) => a.querySelector('[data-slot] img')).filter((im) => im && shown(im)).map((im) => im.getBoundingClientRect().width / im.getBoundingClientRect().height);
+    const postsNoPic = stories.filter((a) => !a.querySelector('figure, img')).length;
+    const postsAll = stories.length;
     const leadCols = lead ? getComputedStyle(lead).gridTemplateColumns.split(' ').filter(Boolean).map(parseFloat) : [];
     return {
       display,
