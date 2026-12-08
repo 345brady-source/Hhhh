@@ -555,6 +555,7 @@
     cal.forEach((p, c) => p > cal[best] && (best = c));
     return { classes: m.classes, cal, best, cls: m.classes[best], p: cal[best] };
   }
+  const FAMS = families();
   const threshold = (model, name) => {
     const mk = model && model.marks && (model.marks[name] || (name === 'what' ? model.marks.kind : null));
     return mk && isFinite(mk.threshold) ? mk.threshold : Infinity;
@@ -643,9 +644,12 @@
     kept.forEach((o) => {
       const p = o.p;
       o.byModel = false;
-      // The caption guard: a place whose own caption (on its line before it, or printed under it) names the reader's
-      // kind of signing place keeps that kind (the kind model gives a captioned date line about 0.15 date).
-      const named = o.x && CAPTION_FAMILY[p.type] && o.x[AT[`cap:fam:${CAPTION_FAMILY[p.type]}`]] + o.x[AT[`under:fam:${CAPTION_FAMILY[p.type]}`]] > 0;
+      // The caption guard: a place whose own caption (on its line before it, printed under it, or the label the reader
+      // took from it) names the reader's kind of signing place keeps that kind (the kind model gives a captioned date
+      // line about 0.15 date).
+      const fam = CAPTION_FAMILY[p.type];
+      const named = !!fam && ((o.x && o.x[AT[`cap:fam:${fam}`]] + o.x[AT[`under:fam:${fam}`]] > 0) || count(wordsOf(p.label || ''), FAMS[fam], false, null) > 0);
+      o.was = { type: p.type, role: p.role };
       if (!named && o.kind && o.kind.p >= threshold(model, 'kind')) {
         const t = TYPE_OF[o.kind.cls];
         if (t && p.type !== t) {
@@ -660,10 +664,11 @@
         o.byModel = true;
       }
       if (p.type === 'text' && o.what && o.what.p >= threshold(model, 'what')) {
-        const fam = WHAT_KINDS[o.what.cls] || ['other'];
-        if (fam.indexOf(p.kind) < 0) {
-          p.kind = fam[0];
+        const kinds = WHAT_KINDS[o.what.cls] || ['other'];
+        if (kinds.indexOf(p.kind) < 0) {
+          p.kind = kinds[0];
           delete p.prefill;
+          o.whatChanged = true;
         }
         o.byModel = true;
       }
@@ -704,20 +709,24 @@
       delete p.second;
       delete p.other;
       delete p.co;
-      if (p.role === 'investor' && p.type === 'text' && !p.prefill && PREFILL_OF[p.kind] && P && typeof P.isPlainLabel === 'function' && P.isPlainLabel(p.kind, p.label || '', 'investor')) p.prefill = PREFILL_OF[p.kind];
+      if (o.whatChanged && p.role === 'investor' && p.type === 'text' && !p.prefill && PREFILL_OF[p.kind] && P && typeof P.isPlainLabel === 'function' && P.isPlainLabel(p.kind, p.label || '', 'investor')) p.prefill = PREFILL_OF[p.kind];
       if (!String(p.label || '').trim() && !o.cap) p.label = STANDARD_WORD[p.kind] || STANDARD_WORD[p.type] || '';
       const pOwner = p.role === 'firm' ? o.spo : o.inv;
       p.meaning = { pKind: o.kind ? o.kind.p : NaN, pOwner, pKeep: o.pPlace, by: o.byModel ? 'model' : 'rule', block: o.block };
     });
     const fields = kept.map((o) => o.p);
     const out = Object.assign({}, res, { fields, boxes: 0, signatures: 0, blanks: 0, initials: 0, investorPages: (res.investorPages || []).slice(), firmPages: (res.firmPages || []).slice() });
-    fields.forEach((p) => {
+    kept.forEach((o) => {
+      const p = o.p;
       if (p.type === 'checkbox') out.boxes++;
       else if (p.type === 'signature' || p.type === 'initials') out.signatures++;
       else out.blanks++;
       if (p.type === 'initials') out.initials++;
+      // The pages with a signature line of each person stay as the reader read them (a letter's closing line and a
+      // place for somebody else are not counted there); a signature line whose kind or person decide changed is added.
+      const changed = o.was && (o.was.type !== p.type || o.was.role !== p.role);
       const list = p.role === 'firm' ? out.firmPages : out.investorPages;
-      if (p.type === 'signature' && list.indexOf(p.page) < 0) list.push(p.page);
+      if (changed && p.type === 'signature' && list.indexOf(p.page) < 0) list.push(p.page);
     });
     out.firmPages.sort((a, b) => a - b);
     out.investorPages.sort((a, b) => a - b);
