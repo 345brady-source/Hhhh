@@ -258,8 +258,8 @@ const mastOf = (fr, frame) =>
   }, { frame, kit: COLOUR_KIT.toString() });
 
 /**
- * Every ledger (a stacked table, .tbl-stack) in main: each body row's shown cells grouped into lines by their top edge (cells
- * whose tops lie within 4px share a line); a row drawn on more than two lines is listed.
+ * Every ledger (a stacked table, .tbl-stack) in main: each body row's shown cells grouped into lines (cells whose vertical
+ * extents overlap share a line); a row drawn on more than two lines is listed.
  */
 const ledgerLines = (fr) =>
   ev(fr, () => {
@@ -274,14 +274,15 @@ const ledgerLines = (fr) =>
     tables.forEach((t, ti) => {
       Array.from(t.querySelectorAll('tbody tr')).filter(shown).forEach((tr, ri) => {
         rows++;
-        const tops = Array.from(tr.children).filter(shown).map((c) => c.getBoundingClientRect().top).sort((a, b) => a - b);
+        // a line: cells whose vertical extents overlap (a centred button beside its figures is on their line)
+        const boxes = Array.from(tr.children).filter(shown).map((c) => c.getBoundingClientRect()).sort((a, b) => a.top - b.top);
         let lines = 0;
-        let last = -1e9;
-        tops.forEach((y) => {
-          if (y - last > 4) {
+        let bottom = -1e9;
+        boxes.forEach((r) => {
+          if (r.top >= bottom - 1) {
             lines++;
-            last = y;
-          }
+            bottom = r.bottom;
+          } else bottom = Math.max(bottom, r.bottom);
         });
         if (lines > 2) bad.push(`table ${ti + 1} row ${ri + 1} "${(tr.children[0] || tr).textContent.trim().slice(0, 24)}": ${lines} lines`);
       });

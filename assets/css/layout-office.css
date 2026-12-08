@@ -133,14 +133,16 @@ body.edition-diy.lay-office .ip .ip-head .wm-tag { color: var(--ipo-rail-fg-2); 
 body.edition-diy.lay-office .ip .ip-main a:hover { text-decoration-color: var(--lay-accent); }
 body.edition-diy.lay-office .ip :focus-visible, body.edition-diy.lay-office .pt-auth :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-office .ip .ip-head :focus-visible, body.edition-diy.lay-office .ip .ip-foot-support :focus-visible { outline-color: var(--ipo-rail-mark); }
-body.edition-diy.lay-office .ip .ip-main h1:not(.ipb-h), body.edition-diy.lay-office .ip .ip-main h2:not(.ipb-h), body.edition-diy.lay-office .pt-auth h1:not(.ipb-h), body.edition-diy.lay-office .pt-auth h2:not(.ipb-h) { font-family: var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-office .ip .ip-main h1:not(.ipb-h), body.edition-diy.lay-office .ip .ip-main h2:not(.ipb-h), body.edition-diy.lay-office .pt-auth h1:not(.ipb-h), body.edition-diy.lay-office .pt-auth h2:not(.ipb-h) { font-family: var(--font-display); color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-office .ip .ip-main .pt-title h1 { font-size: var(--lay-fs-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 body.edition-diy.lay-office .ip .ip-main .pt-title p { font-style: normal; font-family: var(--font-body); color: var(--lay-muted); }
 body.edition-diy.lay-office .ip .ip-main .sec-head { column-gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-office .ip .ip-main .sec-head h2 { font-size: var(--lay-fs-h2); font-weight: 600; letter-spacing: 0; }
 body.edition-diy.lay-office .ip .ip-main .sec-link { font-size: var(--type-s); color: var(--lay-ink); }
-/* panels: white, 1px line, square corners (the layout's own; Corners shapes controls only) */
-body.edition-diy.lay-office .ip .ip-main .sec, body.edition-diy.lay-office .ip .ip-main .figs, body.edition-diy.lay-office .ip .ip-main .ip-sec > .empty, body.edition-diy.lay-office .ip .ip-main .ip-sec > .done-box {
+/* the one panel of the layout, everywhere it draws a surface: white, a 1px line, square corners (the layout's own; Corners
+ * shapes controls only). One recipe on purpose: the mockup has a single panel; each page, the overview, the notices and the
+ * flows' forms take it from this rule. */
+body.edition-diy.lay-office .ip .ip-main .sec, body.edition-diy.lay-office .ip .ip-main .figs, body.edition-diy.lay-office .ip .ip-main .ip-sec > .empty, body.edition-diy.lay-office .ip .ip-main .ip-sec > .done-box, body.edition-diy.lay-office .ip .ipo-over, body.edition-diy.lay-office .ip .ip-main .notices, body.edition-diy.lay-office .pt-auth .ob-form, body.edition-diy.lay-office .pt-auth .ivf-form, body.edition-diy.lay-office .pt-auth .auth-card, body.edition-diy.lay-office .pt-auth .dr-sec, body.edition-diy.lay-office .pt-auth .txl-consent, body.edition-diy.lay-office .pt-auth .ivf-msg > .cert {
   background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none;
 }
 body.edition-diy.lay-office .ip .ip-main .sec .figs { border-inline: 0; }
@@ -163,7 +165,6 @@ body.edition-diy.lay-office .ip .ip-home > .ip-block, body.edition-diy.lay-offic
 /* the overview panel: the heading and the total at the left, the four figures 2x2 at the right, the allocation under them */
 body.edition-diy.lay-office .ip .ipo-over {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "head figs" "total figs" "phead phead" "lad lad" "alloc alloc" "key key";
-  background: var(--lay-surface); border: 1px solid var(--lay-line);
 }
 body.edition-diy.lay-office .ip .ipo-over > [data-part="heading"] { grid-area: head; padding: var(--space-6) calc(var(--space-6) + var(--space-1)) 0; }
 body.edition-diy.lay-office .ip .ipo-over > .ip-block { grid-column: 1 / -1; }
@@ -201,8 +202,7 @@ body.edition-diy.lay-office .ip .ipo-kn { color: var(--lay-ink-2); }
 body.edition-diy.lay-office .ip .ipo-kv { color: var(--lay-ink); font-weight: 600; }
 /* the notices: one panel */
 body.edition-diy.lay-office .ip .ip-home > [data-part="notices"] { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
-body.edition-diy.lay-office .ip .ip-main .notices { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
-body.edition-diy.lay-office .ip .ip-home > [data-part="notices"] .notices { margin: 0; background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-office .ip .ip-home > [data-part="notices"] .notices { margin: 0; }
 /* the two columns */
 body.edition-diy.lay-office .ip .ipo-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 body.edition-diy.lay-office .ip .ipo-col, body.edition-diy.lay-office .ip .ipo-side { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
@@ -216,7 +216,7 @@ body.edition-diy.lay-office .ip .ip-inv {
 }
 body.edition-diy.lay-office .ip .ip-inv:last-of-type { border-bottom: 0; padding-bottom: 0; }
 body.edition-diy.lay-office .ip .ip-inv.ip-nopic { grid-template-columns: minmax(0, 1fr) repeat(3, 6.25rem); grid-template-areas: "name f1 f2 f3" "type f1 f2 f3" "exit exit exit exit"; }
-body.edition-diy.lay-office .ip .ip-inv-pic { grid-area: pic; width: 88px; height: 66px; margin: 0; overflow: hidden; }
+body.edition-diy.lay-office .ip .ip-inv-pic { grid-area: pic; width: 88px; height: 66px; margin: 0; overflow: clip; }
 body.edition-diy.lay-office .ip .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 body.edition-diy.lay-office .ip .ip-inv-name { grid-area: name; margin: 0; font: 600 var(--type-m)/1.35 var(--font-body); color: var(--lay-ink); }
 body.edition-diy.lay-office .ip .ip-inv-name a { color: inherit; text-decoration: none; }
@@ -246,7 +246,6 @@ body.edition-diy.lay-office .pt-auth .pt-head .help-entry { background: transpar
 body.edition-diy.lay-office .pt-auth .pt-head .help-entry:hover { color: var(--ipo-rail-fg); border-color: var(--ipo-rail-fg); }
 body.edition-diy.lay-office .pt-auth .pt-head a { color: var(--ipo-rail-fg); text-decoration-color: var(--ipo-rail-mark); }
 body.edition-diy.lay-office .pt-auth .pt-head :focus-visible { outline-color: var(--ipo-rail-mark); }
-body.edition-diy.lay-office .pt-auth .ob-form, body.edition-diy.lay-office .pt-auth .ivf-form, body.edition-diy.lay-office .pt-auth .auth-card, body.edition-diy.lay-office .pt-auth .dr-sec, body.edition-diy.lay-office .pt-auth .txl-consent, body.edition-diy.lay-office .pt-auth .ivf-msg > .cert { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-office .pt-auth.dr-rv .dr-sec { padding: var(--space-6); margin-bottom: var(--space-5); }
 body.edition-diy.lay-office .pt-auth .ob-steps li.current .ob-num, body.edition-diy.lay-office .pt-auth .ob-steps li[aria-current="step"] .ob-num { border-color: var(--lay-accent); color: var(--lay-ink); }
 body.edition-diy.lay-office .pt-auth .ivf-bar > span { background: var(--lay-accent); }
@@ -299,11 +298,20 @@ body.edition-diy.lay-office .pt-auth.ip-si .auth:not(.has-art) > .auth-card { ma
   body.edition-diy.lay-office .ip .ip-inv:not(.ip-nopic) .ip-inv-type { min-height: calc(56px - 1.35em); }
   body.edition-diy.lay-office .ip .ip-inv-figs > div:nth-child(-n + 3) { margin-top: var(--space-3); text-align: left; }
   body.edition-diy.lay-office .ip .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
-  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody th[scope="row"], body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td:not(.num) { flex: 1 1 100%; }
-  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label] { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
-  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label]::after { display: none; }
-  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td.num[data-label] > * { justify-self: start; }
+  /* ledgers on phones: two-line rows: the row's name (its th or lead cell) on the first line, every other cell side by
+   * side on the second, each cell's label (data-label) above its value; the widest text (td-full) takes a larger share */
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); border-bottom: 1px solid var(--lay-line); }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > :where(:not(:empty):not(.empty-td)) { display: flex; flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 0; min-width: min-content; text-align: left; font-size: var(--type-s); }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > th[scope="row"] { flex: 1 1 100%; order: -1; font-size: var(--type-m); }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > .td-lead { flex: 1 1 100%; order: -1; font-size: var(--type-m); }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > .td-full { flex-grow: 3; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > td.nowrap { white-space: normal; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > td:not(.num) * { white-space: normal; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody tr > .td-action { flex: 0 0 auto; align-self: center; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td[data-label]::before { font-size: var(--type-xs); white-space: normal; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td[data-label]::after { display: none; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack tbody td[data-label] > * { justify-self: start; }
+  body.edition-diy.lay-office .ip .ip-main .tbl-stack td .hold { width: auto; align-items: flex-start; text-align: left; }
 }
 
 /* ---------- pressed states (no layout shift: colour and ground only) ---------- */
