@@ -33,7 +33,7 @@
 //   emails         the invitation thumbnail with neither set equals emails.js's output for the published firm; an email
 //                  header chosen and the accent on: the draft holds both, the thumbnail has the header img and the accent
 //                  rule; both unset again: the thumbnail equals the published firm's email again
-//   esign          E-sign signer view lists Typeface, Header color, Corners, Colors, each with Shows on including E-sign
+//   esign          E-sign signer view lists Typeface, Header color, Corners, Color (§8's panel name), each with Shows on including E-sign
 //                  signer view and See it across the portal; no field, switch or button of its own
 //   floors         §15 floors on the Pages section at 375, 390, 1280, 1440; no vendor name; Staff: the panels are absent
 //                  and every key of this plan is refused (the draft unchanged)
@@ -517,7 +517,7 @@ async function esignPart({ check, S }) {
     });
     check('Pages has the E-sign signer view panel', !!got);
     if (got) {
-      check('Typeface, Header color, Corners, Colors in that order', JSON.stringify(got.rows.map((r) => r.name)) === JSON.stringify(['Typeface', 'Header color', 'Corners', 'Colors']), got.rows.map((r) => r.name));
+      check('Typeface, Header color, Corners, Color in that order', JSON.stringify(got.rows.map((r) => r.name)) === JSON.stringify(['Typeface', 'Header color', 'Corners', 'Color']), got.rows.map((r) => r.name));
       check('each with Shows on including E-sign signer view and See it across the portal', got.rows.length === 4 && got.rows.every((r) => r.on.indexOf('E-sign signer view') >= 0 && r.see), got.rows);
       check('no field, switch or button of its own', got.controls === 0, got.controls);
     }

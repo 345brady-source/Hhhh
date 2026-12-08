@@ -125,7 +125,7 @@
         const bad = err.route === x.route;
         const move = home
           ? ''
-          : `<div class="pa-nav-move"><button class="cs-btn pa-move" type="button" data-action="nav-set" data-op="move" data-dir="up" data-route="${h(x.route)}" aria-label="${SAY.moveUp}: ${h(x.label)}"${i <= 1 ? ' disabled' : ''}>${SAY.moveUp}</button><button class="cs-btn pa-move" type="button" data-action="nav-set" data-op="move" data-dir="down" data-route="${h(x.route)}" aria-label="${SAY.moveDown}: ${h(x.label)}"${i >= list.length - 1 ? ' disabled' : ''}>${SAY.moveDown}</button></div>`;
+          : `<div class="pa-nav-move"><button class="cs-btn pa-move" type="button" data-action="nav-set" data-op="move" data-dir="up" data-route="${h(x.route)}" aria-describedby="${id}-name"${i <= 1 ? ' disabled' : ''}>${SAY.moveUp}</button><button class="cs-btn pa-move" type="button" data-action="nav-set" data-op="move" data-dir="down" data-route="${h(x.route)}" aria-describedby="${id}-name"${i >= list.length - 1 ? ' disabled' : ''}>${SAY.moveDown}</button></div>`;
         return `<li class="pa-nav-row" data-route="${h(x.route)}">
           <p class="pa-nav-name" id="${id}-name">${h(x.name)}</p>
           <label class="cs-field pa-nav-label" for="${id}"><span>Label</span><input id="${id}" type="text" maxlength="${LABEL_MAX}" value="${h(bad ? err.value : x.label)}" data-change="nav-set" data-op="label" data-route="${h(x.route)}"${bad ? ` aria-invalid="true" aria-describedby="${id}-err"` : ` aria-describedby="${id}-name"`}><span class="cs-error" id="${id}-err"${bad ? '' : ' hidden'}>${bad ? h(err.msg) : ''}</span></label>
@@ -143,7 +143,7 @@
     const err = ui().addErr || '';
     const full = list.length >= max;
     const rows = list
-      .map((c) => `<li class="pa-page"><p class="pa-page-name">${h(c.name)}</p><div class="pa-page-acts"><a class="pa-link" href="#console-page-custom-${h(c.slug)}">${SAY.arrange}</a><button class="cs-btn cs-btn-danger" type="button" data-action="page-del" data-slug="${h(c.slug)}" aria-label="Delete ${h(c.name)}">Delete</button></div></li>`)
+      .map((c) => `<li class="pa-page"><p class="pa-page-name" id="pa-page-${h(c.slug)}">${h(c.name)}</p><div class="pa-page-acts"><a class="pa-link" href="#console-page-custom-${h(c.slug)}">${SAY.arrange}</a><button class="cs-btn cs-btn-danger" type="button" data-action="page-del" data-slug="${h(c.slug)}" aria-describedby="pa-page-${h(c.slug)}">${SAY.delYes}</button></div></li>`)
       .join('');
     return `${list.length ? `<ul class="pa-pages">${rows}</ul>` : `<p class="pa-empty">${SAY.emptyPages}</p>`}
       <div class="pa-add">
@@ -170,7 +170,7 @@
     const set = !!id && !!img;
     const fb = !set && fallback ? picImg(fallback) : '';
     return `<div class="cs-field cs-wide pa-pic"><span class="pa-pic-label">${label}</span>
-      <div class="pa-pic-row"><div class="pa-thumb">${set ? img : fb}</div>
+      <div class="pa-pic-row">${set || fb ? `<div class="pa-thumb">${set ? img : fb}</div>` : ''}
         <div class="pa-pic-main">${set ? '' : `<p class="pa-pic-state">Not set</p>${fb ? '<p class="cs-hint">Home (cover block)</p>' : ''}`}
           <div class="cs-row"><button class="cs-btn" type="button" data-action="${key}" data-op="choose">${SAY.choose}</button>${set ? `<button class="cs-btn" type="button" data-action="${key}" data-op="focal">${SAY.focal}</button><button class="cs-btn" type="button" data-action="${key}" data-op="remove">Remove</button>` : ''}</div>
         </div>
@@ -246,7 +246,7 @@
     ['Typeface', 'theme', 'Theme', ON.type],
     ['Header color', 'theme', 'Theme', ON.header],
     ['Corners', 'theme', 'Theme', ON.corners],
-    ['Colors', 'assets', 'Brand assets', ON.color]
+    ['Color', 'assets', 'Brand assets', ON.color]
   ];
   const esignPanel = () => `<ul class="pa-esign">${ESIGN.map(([n, sec, secName, on]) => `<li><h3>${n}</h3><p class="pa-esign-in"><a class="pa-link" href="#${ROUTE}" data-studio-go="${sec}">${secName}</a></p>${showsOn(on)}</li>`).join('')}</ul>`;
 
