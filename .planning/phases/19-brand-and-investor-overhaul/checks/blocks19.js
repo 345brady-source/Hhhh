@@ -43,7 +43,8 @@
 //               picture below the first screen is loading=lazy
 //   custom-page a published About us page at #p-about-us drawn inside the frame (div.ip, main#main, the nav's About us
 //               link aria-current="page"); an unpublished slug, a draft-only slug and an unknown slug land on Home
-//   floors      lib19.floors (19-UI-SPEC §15) on the About us page at 375, 390, 1280 and 1440 in both directions
+//   floors      lib19.floors (19-UI-SPEC §15) on the About us page at 375, 390, 1280 and 1440 in both directions (on A's
+//               phone tab bar the page is in Menu: there Menu is opened and About us must be its current link)
 //   NODE_PATH=$(npm root -g) node blocks19.js [--only each-block,guard,gallery,compose,pictures,custom-page,floors]
 // Screenshots: P6_OUT/blocks19.
 // The last line is "BLOCKS19: PASS (parts run: N)" or "BLOCKS19: FAIL (parts run: N) - <failed parts>".
@@ -673,10 +674,10 @@ const parts = {
             s1 = await sl();
             check(`slideshow: thumbnail 5 -> '${s1.count}' (5 of 9)`, s1.count === '5 of 9' && s1.current.join() === '5' && s1.shownPic === nine[4], s1);
             await ev(fr, () => document.querySelector('section[data-id="gs"] .ipg-slides').focus());
-            await fr.keyboard.press('ArrowRight');
+            await A.page.keyboard.press('ArrowRight');
             await fr.waitForTimeout(200);
             const r1 = await sl();
-            await fr.keyboard.press('ArrowLeft');
+            await A.page.keyboard.press('ArrowLeft');
             await fr.waitForTimeout(200);
             const r2 = await sl();
             check(`slideshow: ArrowRight on the focused slideshow -> '${r1.count}' (6 of 9), ArrowLeft -> '${r2.count}' (5 of 9)`, r1.count === '6 of 9' && r2.count === '5 of 9', { r1: r1.count, r2: r2.count });
@@ -982,8 +983,18 @@ const parts = {
           await hideDemo(fr);
           const n = await ev(fr, () => document.querySelectorAll('#main section.ip-block').length);
           check(`${label}: the About us page drawn (${n} blocks)`, n === 9, n);
-          const f = await Y.floors(fr, { current: true });
+          // A's phone tab bar holds four tabs and Menu; a custom page is in Menu (§13.3), so its current link is checked there
+          const inMenu = await ev(fr, () => document.body.classList.contains('pnav-tabs') && innerWidth < 900);
+          const f = await Y.floors(fr, { current: !inMenu });
           check(`${label}: 19-UI-SPEC §15 floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
+          if (inMenu) {
+            await fr.click('.ip-tabbar .pt-menu');
+            await fr.waitForTimeout(400);
+            const cur = await ev(fr, () => Array.from(document.querySelectorAll('#pt-nav a[aria-current="page"]')).filter((a) => a.getBoundingClientRect().height > 0).map((a) => a.getAttribute('href')));
+            check(`${label}: Menu open: About us is the current link (${cur.join(', ')})`, cur.length === 1 && cur[0] === '#p-about-us', cur);
+            await fr.click('.ip-tabbar .pt-menu');
+            await fr.waitForTimeout(300);
+          }
           await Y.shot(A.page, OUT(), `floors-about-${dir}-${w}`);
           await common(check, A, fr, label);
         } finally {

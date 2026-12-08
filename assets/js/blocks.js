@@ -438,12 +438,14 @@
   }
 
   /* ---------- galleries ---------- */
+  /** A second drawing of a picture (the full grid behind 'View all', the phone strip) always waits until it is near. */
+  const lazy = (html) => (/ loading="lazy"/.test(html) ? html : html.replace(/^<img /, '<img loading="lazy" '));
   const figure = (p) => `<figure class="ipg-fig">${p.html}${filled(p.cap) ? `<figcaption class="ipb-cap">${plain(p.cap)}</figcaption>` : ''}</figure>`;
   /** The mosaic: the first picture large beside the next two, 'View all {n} photos' opening the full grid. */
   function mosaic(list) {
     const top = list.slice(0, 3).map((p) => `<figure class="ipg-fig">${p.html}</figure>`).join('');
     const cap = filled(list[0].cap) ? `<p class="ipb-cap ipg-cover-cap">${plain(list[0].cap)}</p>` : '';
-    const all = list.length > 3 ? `<details class="ipg-all"><summary class="btn">${SAY.all(list.length)}</summary><div class="ipg-grid ipg-cols-3">${list.map(figure).join('')}</div></details>` : '';
+    const all = list.length > 3 ? `<details class="ipg-all"><summary class="btn">${SAY.all(list.length)}</summary><div class="ipg-grid ipg-cols-3">${list.map((p) => figure({ html: lazy(p.html), cap: p.cap })).join('')}</div></details>` : '';
     return `<div class="ipg-grid ipg-mosaic">${top}</div>${cap || all ? `<div class="ipg-foot">${cap}${all}</div>` : ''}`;
   }
   const STATE = {}; // gallery id -> the picture shown (index), for this page's life

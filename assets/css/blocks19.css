@@ -11,15 +11,15 @@
 body.edition-diy .ip-main { container-type: inline-size; }
 
 /* ---------- every block ---------- */
-body.edition-diy .ip-block { position: relative; display: block; min-width: 0; color: var(--fg); --ipb-ink-2: var(--fg-2); }
+body.edition-diy :is(.ip-block, .ipg-offering) { position: relative; display: block; min-width: 0; color: var(--fg); --ipb-ink-2: var(--fg-2); }
 body.edition-diy .ip-block :is(h2, h3, p, dt, dd, li, figcaption, blockquote) { color: inherit; }
-body.edition-diy .ip-block img { display: block; width: 100%; height: auto; }
-body.edition-diy .ip-block figure { margin: 0; }
+body.edition-diy :is(.ip-block, .ipg-offering) img { display: block; width: 100%; height: auto; }
+body.edition-diy :is(.ip-block, .ipg-offering) figure { margin: 0; }
 body.edition-diy .ipb-in { min-width: 0; }
-body.edition-diy .ipb-h { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; letter-spacing: var(--tracking-display); }
+body.edition-diy .ipb-h { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; letter-spacing: var(--tracking-display); text-wrap: balance; }
 body.edition-diy .ipb-p { margin: 0; max-width: 65ch; font-size: var(--type-m); line-height: 1.5; }
 body.edition-diy .ipb-h + .ipb-p { margin-top: var(--space-2); }
-body.edition-diy .ip-block .ipb-cap { margin: var(--space-2) 0 0; font-size: var(--type-s); line-height: 1.5; color: var(--ipb-ink-2); }
+body.edition-diy :is(.ip-block, .ipg-offering) .ipb-cap { margin: var(--space-2) 0 0; font-size: var(--type-s); line-height: 1.5; color: var(--ipb-ink-2); }
 
 /* Spacing: the space above and below a block (§11.2 Compact / Standard / Generous) */
 body.edition-diy .ipb-sp-compact { padding-block: var(--space-4); }
@@ -61,7 +61,7 @@ body.edition-diy .ipb-onpic .ipb-h:last-child, body.edition-diy .ipb-onpic .ipb-
 
 /* The editor's stand-in for a pictured block without a picture (never drawn for investors) */
 body.edition-diy .ipb-stand { display: grid; place-items: center; min-height: 160px; padding: var(--space-6); border: 1px dashed var(--ip-edge); background: var(--ip-paper-3); color: var(--fg-2); text-align: center; }
-body.edition-diy .ipb-stand p { margin: 0; max-width: 40ch; }
+body.edition-diy .ipb-stand p { margin: 0; max-width: 45ch; }
 
 /* ---------- Hero ---------- */
 body.edition-diy :is(.ipb-hero--picture-only, .ipb-hero--banner) .ipb-hero-pic img { aspect-ratio: 21 / 9; object-fit: cover; }
@@ -102,12 +102,16 @@ body.edition-diy .ipg-capbar .ipb-cap { margin: 0; }
 body.edition-diy .ipg-count { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 body.edition-diy .ipg-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
 body.edition-diy .ipg-arrow { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid currentColor; border-radius: var(--r-pill); background: transparent; color: inherit; cursor: pointer; }
-body.edition-diy .ipg-arrow:disabled { opacity: 0.45; cursor: default; }
+body.edition-diy .ipg-arrow:disabled { border-color: var(--ip-rule); background: var(--ip-paper-2); color: var(--fg-3); cursor: not-allowed; }
 body.edition-diy .ipg-prev svg { transform: scaleX(-1); }
 body.edition-diy .ipg-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 5 * var(--space-2)) / 6); gap: var(--space-2); overflow-x: auto; padding: var(--space-1); scrollbar-width: none; }
 body.edition-diy .ipg-thumb { position: relative; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 body.edition-diy .ipg-thumb img { aspect-ratio: 3 / 2; object-fit: cover; }
 body.edition-diy .ipg-thumb[aria-current="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid currentColor; }
+/* focus: the portal's 2px ring at once (no transition); pressed: a quieter picture or a filled arrow */
+body.edition-diy :is(.ipg-arrow, .ipg-thumb, .ipg-slides, .ipg-strip, .ipg-all summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+body.edition-diy .ipg-thumb:active img { opacity: 0.7; }
+body.edition-diy .ipg-arrow:not(:disabled):active { background: var(--ip-paper-3); color: var(--fg); }
 
 /* ---------- Single picture, Picture and text, Property map ---------- */
 body.edition-diy .ipb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
@@ -134,7 +138,7 @@ body.edition-diy .ipb-quote-fig:not(:has(.ipb-quote-pic)) > * { grid-column: 1; 
 body.edition-diy .ipb-quote-pic { grid-row: 1 / 3; inline-size: 96px; }
 body.edition-diy .ipb-quote-pic img { aspect-ratio: 1; object-fit: cover; border-radius: var(--r-pill); }
 body.edition-diy .ipb-quote-text { margin: 0; }
-body.edition-diy .ipb-quote-text p { margin: 0; max-width: 40ch; font-family: var(--font-display); font-size: var(--type-l); line-height: 1.35; }
+body.edition-diy .ipb-quote-text p { margin: 0; max-width: 45ch; font-family: var(--font-display); font-size: var(--type-l); line-height: 1.35; }
 body.edition-diy.look-a .ipb-quote-text p { font-style: italic; }
 body.edition-diy .ip-block .ipb-who { margin-top: var(--space-3); font-size: var(--type-s); color: var(--ipb-ink-2); }
 body.edition-diy .ipb-quote--rule .ipb-quote-fig { padding-left: var(--space-8); border-left: 2px solid var(--brand-text); }
