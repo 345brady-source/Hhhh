@@ -80,6 +80,14 @@ const raising = (fr) =>
     o.status = 'Raising';
     return o.id;
   });
+/** The raising offering with its exemption chosen (a data room and an agreement need one), as same-screens agreementState sets it. */
+const raisingWithExemption = (fr) =>
+  T.ws(fr, (w) => {
+    const o = w.offerings.find((x) => x.status === 'Raising') || w.offerings[0];
+    o.status = 'Raising';
+    o.structure = Object.assign({}, o.structure, { exemption: (o.structure && o.structure.exemption) || 'Rule 506(b)' });
+    return o.id;
+  });
 /** setupPortal's agreement state (as same-screens agreementState): the raising offering's subscription agreement stored. */
 async function agreement(A, fr) {
   const P4 = require(path.join(X.ROOT, '.planning/phases/04-signing-inside-onboarding/checks/lib.js'));
@@ -97,7 +105,13 @@ async function agreement(A, fr) {
         o = ws.offerings[0];
         o.status = 'Raising';
       }
+      o.structure = Object.assign({}, o.structure, { exemption: (o.structure && o.structure.exemption) || 'Rule 506(b)' });
+      o.minimum = o.minimum || 50000;
       NS.integrations.ensure(ws).configured = true;
+      const docId = 'doc-ppm-shots';
+      await NS.ops.files.put(docId, new Blob(['%PDF-1.4 test memorandum'], { type: 'application/pdf' }));
+      ws.docs = ws.docs || [];
+      if (!ws.docs.some((d) => d.id === docId)) ws.docs.push({ id: docId, title: 'Private placement memorandum', fileName: 'PPM.pdf', type: 'application/pdf', size: 24, sha256: '', cat: 'Legal', offeringId: o.id, audience: 'fund', investors: [], date: NS.dates.today(), taxYear: '', publishedAt: new Date().toISOString(), publishedBy: 'shots19', offeringDoc: true, hidden: false });
       const bin = atob(b64);
       const u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -223,14 +237,19 @@ const OPEN = {
     }, { inv, off: ag.offeringId });
     if (!env) throw new Error('no envelope could be made from the subscription template');
     await sample(fr, 'investor', inv);
-    await route(fr, `sign-${env}`);
+    await route(fr, `sign-${env}`, 1200);
+    // the sample investor has not consented to signing electronically yet: the consent screen comes first
+    if (await fr.locator('#es-consent-box').count()) {
+      await fr.check('#es-consent-box');
+      await fr.click('[data-action="es-consent"]');
+    }
     await fr.waitForSelector('.es-doc-sign .es-page img', { timeout: 30000 });
     return "The investor's signing view for an agreement from the firm";
   },
   dataroom: async (fr) => {
     await sample(fr, 'admin');
     if (!(await hasView(fr, 'room'))) notHere('the data room page is not on this tree');
-    const off = await raising(fr);
+    const off = await raisingWithExemption(fr);
     await ev(fr, async (off) => {
       const NS = window.CVPortal;
       if (NS.inbox && NS.inbox.ready) await NS.inbox.ready;
