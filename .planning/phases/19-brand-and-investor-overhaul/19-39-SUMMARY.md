@@ -34,6 +34,20 @@ files:
    tall; SAME SCREENS caught that Home had dropped today's Portfolio heading, its "View investments" link and the ladder
    (see Deviations 1).
 
+## After the orchestrator's note (SLOPLINT19 on 19-33; SAME SCREENS 7b7211b6)
+
+- **Hallmark TOKEN_SEL vs the LAYOUTS19 L6 lint: they conflict; not changed, ruling needed.** In a scratch copy I moved
+  every colour literal into one `:root { --gal-l-*; --gal-d-* }` rule and set the token blocks to var() references. The
+  LAYOUTS19 'own' lint, run offline on that copy (its cssLint), then fails:
+  `selector not prefixed body.edition-diy.lay-gallery: :root` and `a colour literal outside the token blocks: :root { #FAFAFA }`.
+  19-33's branch has the same lint. On the branch the literals stay in the (a)/(b) token blocks (LAYOUTS19 own PASS).
+  Ready to apply the :root form the moment the lint accepts a `:root` palette rule.
+- overflow-x: hidden: none in this file. REFLEX 26b: `:active` (opacity 0.8, no movement) added on links and buttons
+  (9a754884). After it: `LAYOUTS19: PASS (parts run: 2)` (own, honours).
+- SAME SCREENS (P19_LAYOUT=gallery, investor parts, base 4ff8b4fa) on 9a754884: without 7b7211b6
+  `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 (scratch copy, not committed) `SAME SCREENS: PASS (parts run: 2)`.
+  Gallery's Home does not show m.hello.
+
 ## Verify lines (verbatim)
 
 Step 0: base 4ff8b4fae88a0472b4f342da39510f15de3f19a9; server `# pass 715`, `# fail 0`.
@@ -140,4 +154,6 @@ photos: home-gallery-nophoto-*, signin-gallery-nophoto-*. Home compares with MOC
 - 52c68543 feat(19-39): Gallery layout: tokens light and dark, mast, Home, pages, sign-in, flows
 - (fix) tax link and sub-form panels square and flat; 1px solid row rules
 - e4482352 fix(19-39): Home keeps Portfolio heading, link and ladder; card links 44px; phone ledgers; density probe
-- (this commit) docs(19-39): SUMMARY
+- fbc776f5 docs(19-39): SUMMARY
+- 9a754884 fix(19-39): pressed state on links and buttons (REFLEX 26b)
+- (this commit) docs(19-39): SUMMARY, after the orchestrator's note
