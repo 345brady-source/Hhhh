@@ -387,6 +387,9 @@ async function dialogsPart(check, S, size) {
         return o;
       })
     );
+    // Phase 19 re-base (orchestrator, after 19-19): the dialog title's face is the theme's display face (19-09 made it the
+    // firm's chosen face; the sample's is Bona Nova), measured inside the dialog as re-base 1 does for the step numbers
+    tk.face = await displayFace(W.fr, '#dlg');
     const m = await dlgOf(W.fr);
     const safe = key.replace(/[^\w]+/g, '-');
     // scale: 'css' (wave esign7-focus): a screenshot at the device's scale on the emulated phone makes Playwright change the
@@ -454,7 +457,7 @@ function JUDGE(check, part, want, results, calls) {
     // a dialog with no close X on the base tree has none here either (adding one is markup, not this plan's CSS): its
     // title is still measured and the row is named
     if (!m.x && x.baseX === false) console.log(`NOTE ${part} ${key} "${m.title}": no close X on the base tree either (closes by its own buttons, Escape and back)`);
-    check(`${part} ${key}: title 24px Brygada 1918${m.x || x.baseX !== false ? ' with the 44x44 close X on its row' : ''}`, !!m.h2 && m.h2.size === '24px' && /Brygada 1918/.test(m.h2.font) && (m.x ? m.x.w === 44 && m.x.h === 44 && m.x.t < m.h2.b : x.baseX === false), { h2: m.h2, x: m.x, baseX: x.baseX });
+    check(`${part} ${key}: title 24px in the theme's display face${m.x || x.baseX !== false ? ' with the 44x44 close X on its row' : ''}`, !!m.h2 && m.h2.size === '24px' && !!x.tk.face && m.h2.font === x.tk.face && (m.x ? m.x.w === 44 && m.x.h === 44 && m.x.t < m.h2.b : x.baseX === false), { h2: m.h2, face: x.tk.face, x: m.x, baseX: x.baseX });
     check(`${part} ${key}: width ${m.w}px equals the base tree's (${x.baseW}) within 1px; the dialog inside the viewport`, x.baseW !== undefined && x.baseW !== null && near(m.w, x.baseW, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, base: x.baseW, top: m.top, bottom: m.bottom, vh: m.vh });
     if (x.destructive) check(`${part} ${key} "${m.title}": the confirm button "${x.confirm ? x.confirm.text : '(none found)'}" filled --color-bad with --color-on-bad text`, !!x.confirm && x.confirm.bg === x.tk['--color-bad'] && x.confirm.fg === x.tk['--color-on-bad'], { confirm: x.confirm, btns: m.btns, tk: x.tk });
     // focus after Escape: on the opener, or where the base tree puts it for the same row (unchanged behaviour: a dialog
