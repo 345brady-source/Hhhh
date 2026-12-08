@@ -295,3 +295,12 @@ Nothing is running. Every piece of work is committed and pushed:
   - SAME SCREENS failed on the investor's name on the cover. Fixed in the check: wip/19-ss-frame 7b7211b6, the investors' own names read as account data (a first try with frame words was reverted: the phone base shows no name). On 19-33: SAME SCREENS PASS 2; selftest PASS.
   - SLOPLINT19 FAIL 0->47: the plans' L6 put literals in body.lay-<key> blocks, and Hallmark only accepts html/:root token rules. Ruling: literals as --<key>-l/d-* tokens at :root; lay blocks hold only var(). Sent to all ten W4 builders. 19-33 sent back to fix that, overflow clip, and :active.
   - Floors inherited (comm-equal to the start tree).
+- 11:20Z W4 reports in: 19-33, 36, 37, 39, 40, 41.
+  - All inherit only the 44 floors lines; all pass SAME SCREENS and MANAGED SAME 19.
+  - SLOPLINT19 FAIL on every layout CSS: 33-54 colour literals in body.lay blocks, plus one overflow-x: hidden each (split also has 100vw), plus REFLEX 26b :active. Sent back with exact lists.
+  - Deviations accepted, except 19-40's !important: overruled. Orchestrator adds :not(.lay-nightdesk) to investor19.css's default dark block at merge.
+- 19-floors merged: wip/19-integ-w5 = w4 + floors + ss-frame + main (editor fix).
+  - The floors fix added 5 raw spacing lengths; replaced with tokens, same values.
+  - SLOPLINT19 PASS 36, server 715/0, editor 104/104.
+  - signing-step 73/75: SIGN-05 390/320, the doc page has a 39px side inset. It's 75/75 at PRE19, so a phase 19 regression; bisecting.
+  - Floors builder now fixing the flow headers' Ask icon (light on light at phone).
