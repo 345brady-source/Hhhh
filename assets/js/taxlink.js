@@ -66,7 +66,9 @@
   const four = (v) => (/^\d{4}$/.test(String(v || '')) ? String(v) : '');
   /** The last four digits on record: the W-9's, the investor's, or (the only number on record) the foreign number's. */
   const last4Of = (inv) => (inv ? four(inv.taxCert && inv.taxCert.tinLast4) || four(inv.tinLast4) || four(inv.taxW8 && inv.taxW8.ftinLast4) : '');
-  const portalPage = () => `${location.origin}${location.pathname}`;
+  // plan 19-20: the link names the firm (?tenant=, as the invitation and co-investor links do), so the page it opens on any
+  // device can read the firm's look as the signed-out sign-in reads it
+  const portalPage = (ws) => `${location.origin}${location.pathname}${ws && ws.tenant && ws.tenant.id ? `?tenant=${encodeURIComponent(ws.tenant.id)}` : ''}`;
   function b64(u8) {
     let s = '';
     for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
@@ -139,7 +141,7 @@
         investor: { id: inv.id, name: m.name, email: m.to, last4 },
         firm: { name: m.firm, contact: m.contact },
         consent: { inEffect: !consentNeeded, version: C.version, lines: C.lines(m.contact).map((l) => l.text) },
-        portalUrl: portalPage(),
+        portalUrl: portalPage(ws),
         sendEmail: true
       });
       t.link = { linkId: r.id, status: 'sent', emailStatus: r.emailStatus, emailError: r.emailError || '', consentNeeded, at: stamp(), mail: m };
@@ -251,7 +253,7 @@
   async function resend(ws, doc) {
     const l = doc.tax.link;
     if (!l || !l.linkId) return send(ws, doc);
-    const r = await api(ws, 'POST', `/v1/taxdocs/${encodeURIComponent(l.linkId)}/resend`, { portalUrl: portalPage(), sendEmail: true });
+    const r = await api(ws, 'POST', `/v1/taxdocs/${encodeURIComponent(l.linkId)}/resend`, { portalUrl: portalPage(ws), sendEmail: true });
     Object.assign(l, { status: r.status || 'sent', emailStatus: r.emailStatus, emailError: r.emailError || '', at: stamp() });
     const inv = investorOf(ws, (doc.investors || [])[0]);
     if (inv) logMail(ws, inv.id, l.mail || mailOf(ws, doc, inv), r.link, r.emailStatus, !!l.consentNeeded && !l.consentAt);
@@ -304,8 +306,51 @@
       return '#sign-in';
     }
   };
+  /*
+   * Plan 19-20 (19-UI-SPEC §7, BR-17): the firm's look on this page, read as the signed-out sign-in reads it (portal.js siFirm,
+   * plan 19-12): the workspace on this device when it is the firm the link names (?tenant=), else the fields GET
+   * /v1/workspace/brand?workspace=<?tenant=> gives on the link's server, over the template; none (today's plain header) when
+   * the link names no firm or the server gives none.
+   */
+  const BR = { id: '', t: null, busy: false };
+  const tenantParam = () => {
+    try {
+      return new URLSearchParams(location.search).get('tenant') || '';
+    } catch (e) {
+      return '';
+    }
+  };
+  function brandOf(b) {
+    const T0 = NS.TENANT_TEMPLATE || {};
+    const pub = b.pages && b.pages.published && typeof b.pages.published === 'object' ? b.pages.published : {};
+    return Object.assign({}, T0, b, { signin: Object.assign({}, T0.signin, b.signin), support: Object.assign({}, b.support), pages: Object.assign({}, T0.pages, { published: Object.assign({}, pub) }), home: Object.assign({}, T0.home) });
+  }
+  function firmLook() {
+    const id = tenantParam();
+    const ws = S().ws;
+    if (ws && ws.tenant && (!id || ws.tenant.id === id)) return ws.tenant;
+    const r = S().remote;
+    if (!id || !r || r.refused || !r.server) return null;
+    if (BR.id !== id && !BR.busy) {
+      BR.busy = true;
+      fetch(`${r.server}/v1/workspace/brand?workspace=${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+        .then((b) => {
+          BR.busy = false;
+          BR.id = id;
+          BR.t = b && typeof b === 'object' ? brandOf(b) : null;
+          if (BR.t && NS.brand && NS.brand.apply && !S().ws) NS.brand.apply(BR.t);
+          if (BR.t && S().route === 'taxdoc') NS.app.render();
+        });
+    }
+    return BR.id === id ? BR.t : null;
+  }
   function page(firm, inner) {
-    return `<div class="pt pt-auth txl"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${h(firm || '')}</span></div></header><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}<p class="txl-way"><a class="txl-out" href="${h(portalHome())}">Go to the investor portal</a></p></div></main></div>`;
+    const t = firmLook();
+    if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
+    const logo = t && NS.brand && NS.brand.lockup ? NS.brand.lockup(t, { dark: !!(NS.frame && NS.frame.headDark && NS.frame.headDark(t)) }) : h(firm || '');
+    return `<div class="pt pt-auth txl"><header class="pt-head ip-fl-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span></div></header><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}<p class="txl-way"><a class="txl-out" href="${h(portalHome())}">Go to the investor portal</a></p></div></main></div>`;
   }
   function render(param) {
     const r = S().remote;

@@ -39,7 +39,9 @@
 //   words      the visible words of #view main on the four screens (signer view, data room, co-investor, tax link in the
 //              preview) on this tree and on the start commit (P19_BASE_COMMIT): equal, ID-like values masked
 //   floors     lib19.floors (19-UI-SPEC §15) on the four screens under quarterly and office at 375, 390, 1280 and 1440, and
-//              office with Appearance Dark at 1280; lib18.noVendor over the investor text of each
+//              office with Appearance Dark at 1280 (checkboxes and radio buttons as 24px boxes in 44px rows, except the e-sign
+//              document's own fields, data-fid, which pass only by their 44px .sf-hit tap area, the 19-floors rule); lib18.noVendor
+//              over the investor text of each
 //   NODE_PATH=$(npm root -g) node surfaces19.js [--only signer,geometry,dataroom,coinvestor,taxdoc,words,floors]
 // Screenshots: P6_OUT/surfaces19 (<part>-<layout>-<header colour>-<screen>-<width>[-dark].png).
 // The last line is "SURFACES19: PASS (parts run: N)" or "SURFACES19: FAIL (parts run: N) - <failed parts>".
@@ -225,7 +227,11 @@ async function servedTax(check, S) {
     await page.evaluate((dark) => {
       const NS = window.CVPortal;
       const t = NS.state.ws.tenant;
-      t.theme = Object.assign({}, t.theme, { layout: 'bento', nav: 'brand' });
+      // the Header color as the brand endpoint carries it (the top-level nav, as SIGNIN19 stores it: GET /v1/workspace/brand
+      // gives theme.layout but not theme.nav, so a Studio-set theme.nav does not reach a served page; reported in 19-20-SUMMARY)
+      t.theme = Object.assign({}, t.theme, { layout: 'bento' });
+      delete t.theme.nav;
+      t.nav = 'brand';
       t.logo = Object.assign({}, t.logo, { darkImage: dark });
       NS.app.save(true);
     }, DARK_LOGO);
@@ -467,7 +473,9 @@ const parts = {
         try {
           await screen(A, fr, name);
           await shot(A, `floors-${r.layout}-${name}-${r.w}${r.dark ? '-dark' : ''}`);
-          const f = await Y.floors(fr, { allow24: ['input[type="checkbox"]', 'input[type="radio"]'] });
+          // the e-sign document's own fields (data-fid) are not allowed the 24px row: they pass only through the 19-floors
+          // rule, a 44px .sf-hit holding the field's centre and topmost there (lib19 hitPasses)
+          const f = await Y.floors(fr, { allow24: ['input[type="checkbox"]:not([data-fid])', 'input[type="radio"]:not([data-fid])'] });
           check(`${tag}: §15 floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
           const nv = X.noVendor(await Y.investorText(fr));
           check(`${tag}: no vendor, model or library name`, nv.ok, nv.hits && nv.hits.slice(0, 3));

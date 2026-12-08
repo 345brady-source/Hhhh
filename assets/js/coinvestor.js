@@ -438,7 +438,8 @@
     return (ws.coSignInRetired || []).some((r) => r.hash === hash) ? { error: 'gone' } : { error: 'missing' };
   }
   function bare(inner, t) {
-    return `<div class="pt pt-auth ivf">${t ? `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>` : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
+    // plan 19-20: the header row on the theme's header tokens (.ip-fl-head), the logo for dark grounds where it is dark
+    return `<div class="pt pt-auth ivf">${t ? `<header class="pt-head${E.diy ? ' ip-fl-head' : ''}"><div class="pt-head-in"><span class="pt-logo">${E.diy ? B.lockup(t, { dark: !!(NS.frame && NS.frame.headDark && NS.frame.headDark(t)) }) : B.lockup(t)}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>` : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
   }
   const contactOf = (t) => `${h(t.support.team)}${t.support.email ? ` at ${h(t.support.email)}` : ''}${t.support.phone ? ` or ${h(t.support.phone)}` : ''}`;
   NS.views.co = {
