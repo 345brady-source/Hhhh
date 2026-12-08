@@ -375,8 +375,9 @@
     if (!c) return;
     ui().deleting = slug;
     U.dialog(
-      `<div class="dlg-head"><div><h2>${h(SAY.delAsk(c.name.trim()))}</h2></div></div>
-      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="page-del-yes" data-slug="${h(slug)}">${SAY.delYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.delNo}</button></div></div>`
+      `<div class="dlg-head"><div><h2>${h(SAY.delAsk(c.name.trim()))}</h2></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${U.icon('close')}</button></div>
+      <div class="dlg-body"><div class="cs-row cs-row-end"><button class="cs-btn cs-btn-danger" type="button" data-action="page-del-yes" data-slug="${h(slug)}">${SAY.delYes}</button><button class="cs-btn" type="button" data-action="close-dialog" autofocus>${SAY.delNo}</button></div></div>`,
+      'dlg-es'
     );
   };
   NS.actions['page-del-yes'] = (el) => {
