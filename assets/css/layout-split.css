@@ -258,6 +258,10 @@ body.edition-diy.lay-split .pt-auth .ob-steps .ob-num { font-family: var(--font-
 body.edition-diy.lay-split .pt-auth .ob-steps [aria-current] .ob-num { border-color: var(--lay-accent); }
 body.edition-diy.lay-split .pt-auth a:not(.btn):not(.btn-primary):not(.btn-secondary) { text-decoration-color: var(--lay-accent); }
 
+/* ---------- pressed states: the mockup's (links and buttons dim while pressed; nothing moves) ---------- */
+body.edition-diy.lay-split .ip a:active, body.edition-diy.lay-split .ip button:active, body.edition-diy.lay-split .pt-auth a:active, body.edition-diy.lay-split .pt-auth button:active { opacity: 0.8; }
+body.edition-diy.lay-split .ip .ip-nav a:active { color: var(--lay-ink); }
+
 /* ---------- figures: tabular lining numerals wherever a rule above set their face (the font shorthand resets them) ---------- */
 body.edition-diy.lay-split .ip .ip-main .ip-num.ip-num.ip-num, body.edition-diy.lay-split .ip .ip-main td.num.num.num { font-variant-numeric: lining-nums tabular-nums; }
 @media (max-width: 56.25rem) {
