@@ -23,7 +23,7 @@
 //   served   the Owner of a served firm uploads gps.jpg: the file reaches the server's store (same sha256 id, read back
 //            through GET /v1/workspace/pictures/<id> as image/jpeg), IndexedDB holds no file and the upload carries no
 //            file name; an investor of the firm signed in on the served portal loads img(id) by its URL
-//            (/v1/workspace/pictures/<id>, srcset with the 800 px rendition) with natural size 2400; hydrate on a root
+//            (/v1/workspace/pictures/<id>, srcset with the 800 px rendition; the file it serves is 2400 px wide); hydrate on a root
 //            holding an img of the stored id and one of a missing id ('pic-' + 16 zeros) resolves, the stored one has
 //            its src, the missing one none, with no script error; no request leaves the portal's origin
 //   usedIn   a picture placed in a draft Home hero, an offering and the sign-in field: usedIn lists the three; another
@@ -92,7 +92,8 @@ async function acceptIn(fr, file, slot) {
     const n = (t.pictures || []).length;
     const keys = async () => {
       const d = await new Promise((ok) => {
-        const r = indexedDB.open('cvp-documents');
+        const r = indexedDB.open('cvp-documents', 1); // as operations.js opens it (a first open makes its store)
+        r.onupgradeneeded = () => r.result.createObjectStore('files');
         r.onsuccess = () => ok(r.result);
         r.onerror = () => ok(null);
       });
@@ -126,7 +127,8 @@ async function acceptIn(fr, file, slot) {
 const stored = (fr, id) =>
   fr.evaluate(async (id) => {
     const d = await new Promise((ok) => {
-      const r = indexedDB.open('cvp-documents');
+      const r = indexedDB.open('cvp-documents', 1); // as operations.js opens it (a first open makes its store)
+      r.onupgradeneeded = () => r.result.createObjectStore('files');
       r.onsuccess = () => ok(r.result);
       r.onerror = () => ok(null);
     });
@@ -179,7 +181,7 @@ const parts = {
         const bb = Buffer.from(big.b64, 'base64');
         const sb = Buffer.from(small.b64, 'base64');
         check(`${name}: stored as JPEG (image/jpeg, FF D8 FF)`, big.type === 'image/jpeg' && small.type === 'image/jpeg' && bb[0] === 0xff && bb[1] === 0xd8 && sb[0] === 0xff && sb[1] === 0xd8, [big.type, small.type]);
-        check(`${name}: long edge ${long} (${big.w}x${big.h}), the rendition 800 (${small.w}x${small.h})`, Math.max(big.w, big.h) === long && Math.max(small.w, small.h) === 800 && Math.abs(big.w / big.h - w0 / h0) < 0.01, { big: [big.w, big.h], small: [small.w, small.h] });
+        check(`${name}: long edge ${long} (${big.w}x${big.h}, ${bb.length} bytes), the rendition 800 (${small.w}x${small.h}, ${sb.length} bytes)`, Math.max(big.w, big.h) === long && Math.max(small.w, small.h) === 800 && Math.abs(big.w / big.h - w0 / h0) < 0.01, { big: [big.w, big.h], small: [small.w, small.h] });
         check(`${name}: ids are pic- + 16 hex of the stored bytes' sha256`, rec.id === idOf(bb) && rec.small === idOf(sb), { id: rec.id, small: rec.small });
         check(`${name}: no Exif, GPS or Software tag in either file`, !Y.hasExif(bb) && !Y.hasExif(sb) && bb.indexOf('CameraKit') < 0 && sb.indexOf('CameraKit') < 0);
         const keys = Object.keys(rec).sort();
@@ -211,6 +213,7 @@ const parts = {
           p.focal = { x: 30, y: 70 };
           const box = document.createElement('div');
           box.id = 'p19-box';
+          box.style.cssText = 'position:fixed;top:0;left:0;width:400px;z-index:9999';
           box.innerHTML = NS.pictures.img(id) + NS.pictures.img(id, { eager: true });
           document.body.appendChild(box);
           const before = box.innerHTML;
@@ -223,17 +226,24 @@ const parts = {
           t.home = Object.assign({}, t.home, { hero: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' });
           const hero = NS.pictures.img('hero');
           const one = imgs[0];
+          // the width of the file the src names (naturalWidth is scaled by the srcset candidate's density)
+          const real = await new Promise((ok) => {
+            const i = new Image();
+            i.onload = () => ok(i.naturalWidth);
+            i.onerror = () => ok(0);
+            i.src = one.getAttribute('src') || 'about:blank';
+          });
           return {
             before,
             deco,
             hero,
-            a: { pic: one.getAttribute('data-pic'), alt: one.getAttribute('alt'), w: one.getAttribute('width'), h: one.getAttribute('height'), pos: one.style.objectPosition, sizes: one.getAttribute('sizes'), loading: one.getAttribute('loading'), src: one.getAttribute('src') || '', srcset: one.getAttribute('srcset') || '', nw: one.naturalWidth },
+            a: { pic: one.getAttribute('data-pic'), alt: one.getAttribute('alt'), w: one.getAttribute('width'), h: one.getAttribute('height'), pos: one.style.objectPosition, sizes: one.getAttribute('sizes'), loading: one.getAttribute('loading'), src: one.getAttribute('src') || '', srcset: one.getAttribute('srcset') || '', nw: real, shown: one.naturalWidth > 0 && !!one.currentSrc },
             b: { loading: imgs[1].getAttribute('loading'), src: imgs[1].getAttribute('src') || '' }
           };
         }, rec.id);
         check('img(): data-pic, the alt, width and height, object-position 30% 70%, sizes', m.a.pic === rec.id && m.a.alt === 'The Ashwell Ridge office on Main Street' && m.a.w === String(rec.w) && m.a.h === String(rec.h) && m.a.pos === '30% 70%' && m.a.sizes === SIZES, m.a);
         check("img(): loading='lazy', and none with { eager: true }", m.a.loading === 'lazy' && m.b.loading === null, [m.a.loading, m.b.loading]);
-        check('hydrate(): blob: src (the picture loads) and a srcset of the two renditions', /^blob:/.test(m.a.src) && m.a.nw === rec.w && /^blob:\S+ 800w, blob:\S+ \d+w$/.test(m.a.srcset) && /^blob:/.test(m.b.src), { src: m.a.src.slice(0, 12), srcset: m.a.srcset.replace(/blob:[^ ]+/g, 'blob:..'), nw: m.a.nw });
+        check('hydrate(): blob: src (the picture loads) and a srcset of the two renditions', /^blob:/.test(m.a.src) && m.a.shown && m.a.nw === rec.w && /^blob:\S+ 800w, blob:\S+ \d+w$/.test(m.a.srcset) && /^blob:/.test(m.b.src), { src: m.a.src.slice(0, 12), srcset: m.a.srcset.replace(/blob:[^ ]+/g, 'blob:..'), nw: m.a.nw });
         check("img() of a decorative picture has alt=''", /\balt=""/.test(m.deco) && m.deco.indexOf('Main Street') < 0, m.deco);
         check("img('hero') draws tenant.home.hero", /data-pic="hero"/.test(m.hero) && /src="data:image\/png;base64,/.test(m.hero), m.hero.slice(0, 120));
         clean(check, 'preview', m.before + m.deco);
@@ -387,10 +397,13 @@ const parts = {
         async ({ id, missing }) => {
           const NS = window.CVPortal;
           const box = document.createElement('div');
+          box.style.cssText = 'position:fixed;top:0;left:0;width:400px;z-index:9999';
           box.innerHTML = NS.pictures.img(id);
           document.body.appendChild(box);
           const img = box.querySelector('img');
           if (img) await new Promise((ok) => (img.complete ? ok() : (img.addEventListener('load', ok, { once: true }), img.addEventListener('error', ok, { once: true }))));
+          // the width of the file the URL serves (naturalWidth is scaled by the srcset candidate's density)
+          const real = img ? await fetch(img.getAttribute('src'), { credentials: 'same-origin' }).then((x) => x.blob()).then((b) => createImageBitmap(b)).then((bm) => bm.width, () => 0) : 0;
           const small = img ? await fetch(img.getAttribute('srcset').split(' ')[0], { credentials: 'same-origin' }).then((x) => x.status, () => 0) : 0;
           const root = document.createElement('div');
           root.innerHTML = `<img data-pic="${id}" alt=""><img data-pic="${missing}" alt="">`;
@@ -402,7 +415,8 @@ const parts = {
             html: box.innerHTML,
             src: img ? img.getAttribute('src') : '',
             srcset: img ? img.getAttribute('srcset') : '',
-            nw: img ? img.naturalWidth : 0,
+            nw: real,
+            shown: img ? img.naturalWidth > 0 && !!img.currentSrc : false,
             alt: img ? img.getAttribute('alt') : '',
             small,
             settled,
@@ -412,7 +426,7 @@ const parts = {
         },
         { id: rec.id, missing: MISSING }
       );
-      check(`the investor's img(id) loads by URL /v1/workspace/pictures/${rec.id} (natural width ${m.nw})`, m.src === `/v1/workspace/pictures/${rec.id}` && m.nw === 2400 && m.alt === 'The Harbor Ridge office on Main Street', { src: m.src, nw: m.nw, alt: m.alt });
+      check(`the investor's img(id) loads by URL /v1/workspace/pictures/${rec.id} (the file it serves is ${m.nw} px wide)`, m.src === `/v1/workspace/pictures/${rec.id}` && m.shown && m.nw === 2400 && m.alt === 'The Harbor Ridge office on Main Street', { src: m.src, nw: m.nw, alt: m.alt });
       check('its srcset names the 800 px rendition by URL and that loads', m.srcset === `/v1/workspace/pictures/${rec.small} 800w, /v1/workspace/pictures/${rec.id} 2400w` && m.small === 200, { srcset: m.srcset, small: m.small });
       check('hydrate resolves: the stored picture has its src, the missing one none', m.settled === 'resolved' && m.stored === `/v1/workspace/pictures/${rec.id}` && m.missing === false, { settled: m.settled, stored: m.stored, missing: m.missing });
       clean(check, 'served', m.html);
@@ -443,7 +457,7 @@ const parts = {
             t.draft = { fields: {}, pages: { home: hero(a) } };
             ws.offerings[0].pictures = [{ id: a, caption: '' }];
             t.signin = Object.assign({}, t.signin, { picture: a });
-            t.pages = { published: { about: Object.assign(hero(b), { page: 'custom:about' }) }, custom: [{ slug: 'about', name: 'About' }] };
+            t.pages = { published: { 'custom:about': Object.assign(hero(b), { page: 'custom:about' }) }, custom: [{ slug: 'about', name: 'About' }] };
             t.team = [{ id: 'tm-1', name: 'Morgan Lee', title: 'Principal', photo: b, bio: '' }];
             t.email = { header: b, accent: false };
             ws.notices = ws.notices || [];
