@@ -46,6 +46,14 @@
 //   floors      lib19.floors (19-UI-SPEC §15) on the About us page at 375, 390, 1280 and 1440 in both directions (on A's
 //               phone tab bar the page is in Menu: there Menu is opened and About us must be its current link)
 //   NODE_PATH=$(npm root -g) node blocks19.js [--only each-block,guard,gallery,compose,pictures,custom-page,floors]
+// Phase 19 (19-31) re-base: looks A and B are retired; "both directions" -> the two layouts the old directions map to,
+// quarterly (A's map) and office (B's map), stored as tenant.theme.layout, in every part (each-block, guard: every background
+// role x {quarterly, office} x light/dark, gallery, compose under office, pictures under quarterly, custom-page, floors).
+// A's own defaults that some assertions exercise are stored with quarterly (lookOf's fallbacks are the old standard's since
+// 19-31): theme.gallery 'grid' (the offering gallery's mosaic and swipe strip) and theme.phoneNav 'tabs' (the About us page
+// in Menu on the phone). blocks19.css's A-only editorial rules (italic quote, display-face beside text, ruled facts, ruled
+// CTA) were not asserted here; B's edged plates now read --lay-line and --lay-panel-radius (asserted by the guard and floors
+// parts as before, and by LAYOUTS19 contrast on custom-page). Every assertion is otherwise unchanged.
 // Screenshots: P6_OUT/blocks19.
 // The last line is "BLOCKS19: PASS (parts run: N)" or "BLOCKS19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
@@ -66,7 +74,7 @@ const OUT = () => {
   fs.mkdirSync(d, { recursive: true });
   return d;
 };
-L.describeShots([[/^.*\.png$/, 'The sponsor blocks on investor pages (plan 19-13): the name says part, direction and width (this tree)']]);
+L.describeShots([[/^.*\.png$/, 'The sponsor blocks on investor pages (plan 19-13): the name says part, layout (19-31) and width (this tree)']]);
 
 let files = null;
 async function pics() {
@@ -106,13 +114,23 @@ async function sample(fr) {
   await fr.waitForTimeout(300);
 }
 const VP = { 1280: null, 1440: { width: 1440, height: 900 }, 390: null, 375: { width: 375, height: 667 } };
-/** The sample investor at width w in direction dir, o.tenant stored before the page's scripts run. */
+/** The sample investor at width w in layout dir (19-31: quarterly or office), o.tenant stored before the page's scripts run. */
+// quarterly keeps A's own defaults these parts exercise (the grid gallery, the phone tab bar); lookOf falls back to B's since 19-31
+const A_THEME = { theme: { gallery: 'grid', phoneNav: 'tabs' } };
+const plainObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const merge = (a, b) => {
+  const o = Object.assign({}, a);
+  Object.keys(b || {}).forEach((k) => (o[k] = plainObj(a[k]) && plainObj(b[k]) ? merge(a[k], b[k]) : b[k]));
+  return o;
+};
 async function openAt(S, w, dir, o) {
   o = o || {};
   const size = w >= 900 ? 'desktop' : 'phone';
   const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
   if (VP[w]) await A.page.setViewportSize(VP[w]);
-  await Y.look(A.context, { direction: dir, tenant: o.tenant || null });
+  if (['quarterly', 'office'].indexOf(dir) < 0) throw new Error(`openAt: layout quarterly or office, not ${dir}`);
+  const tenant = dir === 'quarterly' ? merge(A_THEME, o.tenant || {}) : o.tenant || null;
+  await Y.look(A.context, { layout: dir, tenant });
   const fr = await A.reload();
   await sample(fr);
   await go(fr, o.route || 'overview');
@@ -395,9 +413,9 @@ const ROUTES = ['#investments', '#documents', '#distributions', '#messages', '#r
 
 const parts = {
   async 'each-block'({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['quarterly', 'office']) {
       for (const w of [1280, 390]) {
-        const label = `${dir.toUpperCase()} ${w}`;
+        const label = `${dir} ${w}`;
         const { A, fr } = await openAt(S, w, dir);
         try {
           if (!(await blocksReady(fr))) {
@@ -475,9 +493,9 @@ const parts = {
   },
 
   async guard({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['quarterly', 'office']) {
       for (const scheme of ['light', 'dark']) {
-        const label = `${dir.toUpperCase()} ${scheme}`;
+        const label = `${dir} ${scheme}`;
         const { A, fr } = await openAt(S, 1280, dir, { tenant: { appearance: scheme } });
         try {
           if (!(await blocksReady(fr)) || !(await ev(fr, () => typeof window.CVPortal.blocks.guard === 'function'))) {
@@ -595,8 +613,8 @@ const parts = {
 
   async gallery({ check, S }) {
     // the gallery block's modes (B 1280) and the offering gallery: A 1280, A phone, B phone
-    for (const [dir, w] of [['b', 1280], ['a', 1280], ['a', 390], ['b', 390]]) {
-      const label = `${dir.toUpperCase()} ${w}`;
+    for (const [dir, w] of [['office', 1280], ['quarterly', 1280], ['quarterly', 390], ['office', 390]]) {
+      const label = `${dir} ${w}`;
       const { A, fr } = await openAt(S, w, dir);
       try {
         if (!(await blocksReady(fr)) || !(await ev(fr, () => typeof window.CVPortal.blocks.offeringGallery === 'function'))) {
@@ -605,7 +623,7 @@ const parts = {
         }
         const p = await upload(fr);
         const nine = p.slice(0, 9);
-        if (dir === 'b' && w === 1280) {
+        if (dir === 'office' && w === 1280) {
           const list = [2, 3, 4]
             .map((c) => ({ id: `g${c}`, type: 'gallery', variant: 'grid', columns: c, mosaic: false, pictures: nine }))
             .concat([
@@ -713,13 +731,13 @@ const parts = {
               lazy: Array.from(document.querySelectorAll('#main img[data-pic]')).slice(1).every((i) => i.getAttribute('loading') === 'lazy')
             };
           });
-          if (dir === 'a' && w === 1280) check(`A 1280: the offering gallery is the mosaic with 'View all 9 photos' (${g.all})`, g.mosaic && g.all === 'View all 9 photos' && !g.strip && !g.slides, g);
-          if (dir === 'a' && w === 390) {
-            check(`A phone: the swipe strip shown, the mosaic hidden`, g.strip && !g.mosaic, g);
-            check(`A phone: the strip a focusable region named 'Pictures, swipe for more' (tabindex ${g.tab}), scroll-snap ${g.snap}, scrolling inside itself`, g.tab === '0' && /x mandatory/.test(g.snap) && g.scrolls, g);
-            check(`A phone: the page no wider than the window (${g.sw} <= ${g.vw})`, g.sw <= g.vw, g);
+          if (dir === 'quarterly' && w === 1280) check(`quarterly 1280: the offering gallery is the mosaic with 'View all 9 photos' (${g.all})`, g.mosaic && g.all === 'View all 9 photos' && !g.strip && !g.slides, g);
+          if (dir === 'quarterly' && w === 390) {
+            check(`quarterly phone: the swipe strip shown, the mosaic hidden`, g.strip && !g.mosaic, g);
+            check(`quarterly phone: the strip a focusable region named 'Pictures, swipe for more' (tabindex ${g.tab}), scroll-snap ${g.snap}, scrolling inside itself`, g.tab === '0' && /x mandatory/.test(g.snap) && g.scrolls, g);
+            check(`quarterly phone: the page no wider than the window (${g.sw} <= ${g.vw})`, g.sw <= g.vw, g);
           }
-          if (dir === 'b' && w === 390) check(`B phone: the slideshow without its arrows (slides ${g.slides}, prev ${g.prev}, next ${g.next}, thumbnails ${g.thumbs})`, g.slides && !g.prev && !g.next && g.thumbs === 9 && g.sw <= g.vw, g);
+          if (dir === 'office' && w === 390) check(`office phone: the slideshow without its arrows (slides ${g.slides}, prev ${g.prev}, next ${g.next}, thumbnails ${g.thumbs})`, g.slides && !g.prev && !g.next && g.thumbs === 9 && g.sw <= g.vw, g);
           check(`${label}: every picture after the first is loading=lazy`, g.lazy, g.lazy);
           await Y.shot(A.page, OUT(), `gallery-offering-${dir}-${w}`);
         }
@@ -731,7 +749,7 @@ const parts = {
   },
 
   async compose({ check, S }) {
-    const { A, fr } = await openAt(S, 1280, 'b');
+    const { A, fr } = await openAt(S, 1280, 'office');
     try {
       if (!(await blocksReady(fr)) || !(await ev(fr, () => typeof window.CVPortal.blocks.doc === 'function' && typeof window.CVPortal.blocks.ctx === 'function'))) {
         check('NS.blocks.compose, doc and ctx exist', false, 'missing');
@@ -825,7 +843,7 @@ const parts = {
   },
 
   async pictures({ check, S }) {
-    const { A, fr } = await openAt(S, 1280, 'a');
+    const { A, fr } = await openAt(S, 1280, 'quarterly');
     try {
       if (!(await blocksReady(fr))) {
         check('NS.blocks exists', false, 'missing');
@@ -925,8 +943,8 @@ const parts = {
   },
 
   async 'custom-page'({ check, S }) {
-    for (const dir of ['a', 'b']) {
-      const label = dir.toUpperCase();
+    for (const dir of ['quarterly', 'office']) {
+      const label = dir;
       const { A, fr } = await openAt(S, 1280, dir);
       try {
         if (!(await blocksReady(fr)) || !(await ev(fr, () => !!(window.CVPortal.views['custom-page'] && window.CVPortal.views['custom-page'].mode === 'portal')))) {
@@ -968,9 +986,9 @@ const parts = {
   },
 
   async floors({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['quarterly', 'office']) {
       for (const w of [375, 390, 1280, 1440]) {
-        const label = `${dir.toUpperCase()} ${w}`;
+        const label = `${dir} ${w}`;
         const { A, fr } = await openAt(S, w, dir);
         try {
           if (!(await blocksReady(fr)) || !(await ev(fr, () => !!window.CVPortal.views['custom-page']))) {
