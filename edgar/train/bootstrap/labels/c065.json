@@ -1,7 +1,7 @@
 {
  "id": "c065",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:07Z",
+ "made": "2026-12-08T06:47:17Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -90,7 +90,7 @@
   "15": "text",
   "16": "text"
  },
- "run": "out-18/set-c/c065/result.json",
+ "run": "out-29/c065/result.json",
  "candidates": "6de11e96fa700360-f01586d5.json",
  "counts": {
   "fields": 19,
@@ -137,7 +137,7 @@
    "owner": "investor-individual",
    "label": "Signature",
    "printed_label": "Signature (Individual)",
-   "must": true,
+   "must": false,
    "x0": 114.6,
    "y0": 271.4,
    "x1": 294.9,
@@ -149,7 +149,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -163,7 +163,7 @@
    "owner": "investor-individual",
    "label": "Signature",
    "printed_label": "Signature (Joint)",
-   "must": true,
+   "must": false,
    "x0": 114.6,
    "y0": 307.4,
    "x1": 299.5,
@@ -175,7 +175,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -229,7 +229,7 @@
     "forType": "person",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -256,7 +256,7 @@
     "forType": "person",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -270,7 +270,7 @@
    "owner": "investor-individual",
    "label": "City, state and ZIP",
    "printed_label": "City, State and Zip Code",
-   "must": true,
+   "must": false,
    "x0": 114.6,
    "y0": 464.9,
    "x1": 299.5,
@@ -282,7 +282,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City, state and ZIP"
    },
@@ -297,7 +297,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Tax Identification or",
-   "must": true,
+   "must": false,
    "x0": 309.9,
    "y0": 500.9,
    "x1": 492.3,
@@ -309,7 +309,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -324,7 +324,7 @@
    "owner": "investor",
    "label": "Age",
    "printed_label": "Age",
-   "must": true,
+   "must": false,
    "x0": 334.3,
    "y0": 461.9,
    "x1": 489.2,
@@ -336,7 +336,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Age"
    },
@@ -351,7 +351,7 @@
    "owner": "investor",
    "label": "Residence",
    "printed_label": "Residence",
-   "must": true,
+   "must": false,
    "x0": 149.1,
    "y0": 550.4,
    "x1": 306.5,
@@ -363,7 +363,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Residence"
    },
@@ -378,7 +378,7 @@
    "owner": "investor",
    "label": "Business",
    "printed_label": "Business",
-   "must": true,
+   "must": false,
    "x0": 354.8,
    "y0": 550.4,
    "x1": 509.8,
@@ -390,7 +390,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Business"
    },
@@ -405,7 +405,7 @@
    "owner": "investor",
    "label": "Email",
    "printed_label": "Email Address",
-   "must": true,
+   "must": false,
    "x0": 171.6,
    "y0": 575.9,
    "x1": 329.0,
@@ -417,7 +417,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Email"
    },
@@ -432,7 +432,7 @@
    "owner": "investor",
    "label": "Cell Phone",
    "printed_label": "Cell Phone",
-   "must": true,
+   "must": false,
    "x0": 388.4,
    "y0": 575.9,
    "x1": 543.4,
@@ -444,7 +444,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Cell Phone"
    },
@@ -456,7 +456,7 @@
   {
    "page": 14,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "other person who will be acting as your purchaser representative ?Yes",
    "printed_label": "representative(s)?Yes",
    "must": false,
@@ -468,7 +468,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -526,7 +526,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -1144,7 +1144,7 @@
    ],
    "block": "B15",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": ""
   },

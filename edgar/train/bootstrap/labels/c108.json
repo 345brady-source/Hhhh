@@ -1,7 +1,7 @@
 {
  "id": "c108",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:08Z",
+ "made": "2026-12-08T06:47:17Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -240,18 +240,18 @@
   "45": "text",
   "46": "text"
  },
- "run": "out-18/set-c/c108/result.json",
+ "run": "out-29/c108/result.json",
  "candidates": "a179ac5d4820da39-f01586d5.json",
  "counts": {
-  "fields": 136,
+  "fields": 135,
   "counted_candidates": 138,
   "pairs": 106,
   "auto": 42,
-  "reader_only": 30,
+  "reader_only": 29,
   "measure_only": 32,
   "kind_clash": 64,
   "person": 62,
-  "items": 188
+  "items": 187
  },
  "places": [
   {
@@ -260,7 +260,7 @@
    "owner": "investor",
    "label": "20",
    "printed_label": ", 20 , for $",
-   "must": true,
+   "must": false,
    "x0": 197.7,
    "y0": 190.1,
    "x1": 379.1,
@@ -272,7 +272,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "20"
    },
@@ -300,7 +300,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -338,10 +338,10 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "firm",
+   "owner": "investor",
    "label": "Name",
    "printed_label": "Social Security Number of Subscriber",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 328.4,
    "x1": 295.5,
@@ -350,10 +350,10 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "firm",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Name"
    },
@@ -368,7 +368,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Date of Birth of Subscriber",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 354.6,
    "x1": 295.5,
@@ -380,7 +380,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Taxpayer ID"
    },
@@ -446,7 +446,7 @@
    "page": 24,
    "kind": "blank",
    "owner": "firm",
-   "label": "Name",
+   "label": "Text",
    "printed_label": "Print Name (joint owner, if applicable)",
    "must": false,
    "x0": 33.7,
@@ -462,7 +462,7 @@
     "other": "",
     "required": false,
     "review": true,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "rule",
    "what": "name",
@@ -498,7 +498,7 @@
   },
   {
    "page": 25,
-   "kind": "blank",
+   "kind": "date",
    "owner": "investor",
    "label": "Date of Birth (joint owner, if applicable",
    "printed_label": "Date of Birth (joint owner, if applicable)",
@@ -510,7 +510,7 @@
    "printed_as": "measure candidate: rule",
    "auto": true,
    "field": {
-    "kind": "text",
+    "kind": "date",
     "owner": "investor",
     "forType": "",
     "other": "",
@@ -519,7 +519,6 @@
     "label": "Date of Birth (joint owner, if applicable"
    },
    "cand": "rule",
-   "what": "date",
    "id": "p25-001",
    "block": "B10"
   },
@@ -661,9 +660,9 @@
    "page": 27,
    "kind": "blank",
    "owner": "investor-entity",
-   "label": "Name",
+   "label": "Text",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 238.9,
    "x1": 231.6,
@@ -675,9 +674,9 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
-    "label": "Name"
+    "label": "Text"
    },
    "cand": "underscore",
    "what": "name",
@@ -703,7 +702,7 @@
     "forType": "person",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -730,7 +729,7 @@
     "forType": "person",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -757,7 +756,7 @@
     "forType": "person",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -811,7 +810,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -822,7 +821,7 @@
   {
    "page": 28,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Name of Custodian or Trustee",
    "printed_label": "",
    "must": false,
@@ -834,9 +833,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Name of Custodian or Trustee"
@@ -849,7 +848,7 @@
   {
    "page": 28,
    "kind": "signature",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "By",
    "printed_label": "By",
    "must": false,
@@ -861,9 +860,9 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "By"
@@ -875,7 +874,7 @@
   {
    "page": 28,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Name of Authorized Signatory",
    "printed_label": "",
    "must": false,
@@ -887,9 +886,9 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Name of Authorized Signatory"
@@ -905,7 +904,7 @@
    "owner": "investor",
    "label": "Other",
    "printed_label": "Other (describe)",
-   "must": true,
+   "must": false,
    "x0": 439.6,
    "y0": 583.9,
    "x1": 555.0,
@@ -917,7 +916,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Other"
    },
@@ -932,7 +931,7 @@
    "owner": "investor",
    "label": "Tax year end",
    "printed_label": "4. Tax year end (month and day)",
-   "must": true,
+   "must": false,
    "x0": 190.8,
    "y0": 614.6,
    "x1": 306.2,
@@ -944,7 +943,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Tax year end"
    },
@@ -959,7 +958,7 @@
    "owner": "investor",
    "label": "a fund of funds",
    "printed_label": "5. Is the Subscriber a \u201cfund of funds\u201d?",
-   "must": true,
+   "must": false,
    "x0": 213.8,
    "y0": 637.9,
    "x1": 241.3,
@@ -971,7 +970,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "a fund of funds"
    },
@@ -1272,7 +1271,7 @@
    "owner": "investor",
    "label": "I",
    "printed_label": "I,",
-   "must": true,
+   "must": false,
    "x0": 43.5,
    "y0": 394.1,
    "x1": 131.5,
@@ -1284,7 +1283,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "I"
    },
@@ -1299,7 +1298,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "Signature",
-   "must": true,
+   "must": false,
    "x0": 81.7,
    "y0": 429.4,
    "x1": 290.5,
@@ -1311,7 +1310,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -1325,7 +1324,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date",
-   "must": true,
+   "must": false,
    "x0": 319.8,
    "y0": 429.4,
    "x1": 424.3,
@@ -1337,7 +1336,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Date signed"
    },
@@ -1351,7 +1350,7 @@
    "owner": "investor",
    "label": "Legal Entity Identifier",
    "printed_label": "Legal Entity Identifier",
-   "must": true,
+   "must": false,
    "x0": 134.8,
    "y0": 454.1,
    "x1": 283.2,
@@ -1363,7 +1362,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Legal Entity Identifier"
    },
@@ -1443,7 +1442,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Investor name"
    },
@@ -1475,7 +1474,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -2138,33 +2137,6 @@
    "block": "B12"
   },
   {
-   "type": "reader-only",
-   "page": 26,
-   "box": [
-    409.3,
-    134.3,
-    425.8,
-    145.1
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "firm",
-    "forType": "",
-    "other": "",
-    "required": true,
-    "review": true,
-    "label": "20"
-   },
-   "caption": ", 20",
-   "proposed": {
-    "kind": "blank",
-    "owner": "firm",
-    "what": "text"
-   },
-   "item": "i033",
-   "block": "B14"
-  },
-  {
    "type": "kind-clash",
    "page": 27,
    "box": [
@@ -2178,7 +2150,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -2193,7 +2165,7 @@
     "what": "text"
    },
    "question": "reader signature (sign) on a underscore candidate the measure reads as line",
-   "item": "i034",
+   "item": "i033",
    "block": "B17"
   },
   {
@@ -2225,7 +2197,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i035",
+   "item": "i034",
    "block": "B24"
   },
   {
@@ -2257,7 +2229,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i036",
+   "item": "i035",
    "block": "B25"
   },
   {
@@ -2289,7 +2261,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i037",
+   "item": "i036",
    "block": "B24"
   },
   {
@@ -2321,7 +2293,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i038",
+   "item": "i037",
    "block": "B25"
   },
   {
@@ -2353,7 +2325,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i039",
+   "item": "i038",
    "block": "B24"
   },
   {
@@ -2385,7 +2357,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i040",
+   "item": "i039",
    "block": "B25"
   },
   {
@@ -2417,7 +2389,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i041",
+   "item": "i040",
    "block": "B24"
   },
   {
@@ -2449,7 +2421,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i042",
+   "item": "i041",
    "block": "B25"
   },
   {
@@ -2481,7 +2453,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i043",
+   "item": "i042",
    "block": "B24"
   },
   {
@@ -2513,7 +2485,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i044",
+   "item": "i043",
    "block": "B25"
   },
   {
@@ -2545,7 +2517,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i045",
+   "item": "i044",
    "block": "B24"
   },
   {
@@ -2577,7 +2549,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i046",
+   "item": "i045",
    "block": "B24"
   },
   {
@@ -2609,7 +2581,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i047",
+   "item": "i046",
    "block": "B25"
   },
   {
@@ -2641,7 +2613,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i048",
+   "item": "i047",
    "block": "B24"
   },
   {
@@ -2673,7 +2645,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i049",
+   "item": "i048",
    "block": "B25"
   },
   {
@@ -2705,7 +2677,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i050",
+   "item": "i049",
    "block": "B26"
   },
   {
@@ -2737,7 +2709,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i051",
+   "item": "i050",
    "block": "B27"
   },
   {
@@ -2769,7 +2741,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i052",
+   "item": "i051",
    "block": "B26"
   },
   {
@@ -2801,7 +2773,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i053",
+   "item": "i052",
    "block": "B27"
   },
   {
@@ -2833,7 +2805,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i054",
+   "item": "i053",
    "block": "B26"
   },
   {
@@ -2865,7 +2837,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i055",
+   "item": "i054",
    "block": "B27"
   },
   {
@@ -2897,7 +2869,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i056",
+   "item": "i055",
    "block": "B26"
   },
   {
@@ -2929,7 +2901,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i057",
+   "item": "i056",
    "block": "B27"
   },
   {
@@ -2961,7 +2933,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i058",
+   "item": "i057",
    "block": "B26"
   },
   {
@@ -2993,7 +2965,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i059",
+   "item": "i058",
    "block": "B27"
   },
   {
@@ -3025,7 +2997,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i060",
+   "item": "i059",
    "block": "B26"
   },
   {
@@ -3057,7 +3029,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i061",
+   "item": "i060",
    "block": "B27"
   },
   {
@@ -3089,7 +3061,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i062",
+   "item": "i061",
    "block": "B26"
   },
   {
@@ -3121,7 +3093,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i063",
+   "item": "i062",
    "block": "B27"
   },
   {
@@ -3153,7 +3125,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i064",
+   "item": "i063",
    "block": "B26"
   },
   {
@@ -3185,7 +3157,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i065",
+   "item": "i064",
    "block": "B27"
   },
   {
@@ -3217,7 +3189,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i066",
+   "item": "i065",
    "block": "B26"
   },
   {
@@ -3249,7 +3221,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i067",
+   "item": "i066",
    "block": "B27"
   },
   {
@@ -3281,7 +3253,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i068",
+   "item": "i067",
    "block": "B27"
   },
   {
@@ -3313,7 +3285,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i069",
+   "item": "i068",
    "block": "B27"
   },
   {
@@ -3331,7 +3303,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -3340,7 +3312,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i070",
+   "item": "i069",
    "block": "B29"
   },
   {
@@ -3372,7 +3344,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i071",
+   "item": "i070",
    "block": "B30"
   },
   {
@@ -3404,7 +3376,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i072",
+   "item": "i071",
    "block": "B30"
   },
   {
@@ -3436,7 +3408,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i073",
+   "item": "i072",
    "block": "B30"
   },
   {
@@ -3468,7 +3440,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i074",
+   "item": "i073",
    "block": "B30"
   },
   {
@@ -3500,7 +3472,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i075",
+   "item": "i074",
    "block": "B30"
   },
   {
@@ -3532,7 +3504,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i076",
+   "item": "i075",
    "block": "B30"
   },
   {
@@ -3564,7 +3536,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i077",
+   "item": "i076",
    "block": "B30"
   },
   {
@@ -3596,7 +3568,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i078",
+   "item": "i077",
    "block": "B30"
   },
   {
@@ -3628,7 +3600,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i079",
+   "item": "i078",
    "block": "B31"
   },
   {
@@ -3660,7 +3632,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i080",
+   "item": "i079",
    "block": "B31"
   },
   {
@@ -3692,7 +3664,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i081",
+   "item": "i080",
    "block": "B31"
   },
   {
@@ -3724,7 +3696,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i082",
+   "item": "i081",
    "block": "B32"
   },
   {
@@ -3756,7 +3728,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i083",
+   "item": "i082",
    "block": "B33"
   },
   {
@@ -3788,7 +3760,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i084",
+   "item": "i083",
    "block": "B34"
   },
   {
@@ -3820,7 +3792,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i085",
+   "item": "i084",
    "block": "B34"
   },
   {
@@ -3852,7 +3824,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i086",
+   "item": "i085",
    "block": "B35"
   },
   {
@@ -3884,7 +3856,7 @@
     "what": "amount"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i087",
+   "item": "i086",
    "block": "B36"
   },
   {
@@ -3916,7 +3888,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i088",
+   "item": "i087",
    "block": "B37"
   },
   {
@@ -3948,7 +3920,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i089",
+   "item": "i088",
    "block": "B38"
   },
   {
@@ -3980,7 +3952,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i090",
+   "item": "i089",
    "block": "B39"
   },
   {
@@ -4012,7 +3984,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i091",
+   "item": "i090",
    "block": "B40"
   },
   {
@@ -4044,7 +4016,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i092",
+   "item": "i091",
    "block": "B41"
   },
   {
@@ -4076,7 +4048,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i093",
+   "item": "i092",
    "block": "B42"
   },
   {
@@ -4108,7 +4080,7 @@
     "what": "text"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i094",
+   "item": "i093",
    "block": "B42"
   },
   {
@@ -4125,7 +4097,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "A-4"
    },
@@ -4135,7 +4107,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i095",
+   "item": "i094",
    "block": "B43"
   },
   {
@@ -4158,7 +4130,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i096",
+   "item": "i095",
    "block": "B44"
   },
   {
@@ -4190,7 +4162,7 @@
     "what": "percentage"
    },
    "question": "reader checkbox (tick) on a underscore candidate the measure reads as line",
-   "item": "i097",
+   "item": "i096",
    "block": "B45"
   },
   {
@@ -4198,7 +4170,7 @@
    "page": 36,
    "box": [
     32.7,
-    81.7,
+    81.8,
     579.2,
     89.6
    ],
@@ -4207,7 +4179,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "A-6"
    },
@@ -4217,7 +4189,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i098",
+   "item": "i097",
    "block": "B52"
   },
   {
@@ -4234,7 +4206,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "A-7"
    },
@@ -4244,7 +4216,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i099",
+   "item": "i098",
    "block": "B58"
   },
   {
@@ -4267,7 +4239,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i100",
+   "item": "i099",
    "block": "B59"
   },
   {
@@ -4290,7 +4262,7 @@
     "owner": "investor",
     "what": "percentage"
    },
-   "item": "i101",
+   "item": "i100",
    "block": "B59"
   },
   {
@@ -4307,7 +4279,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Name"
    },
@@ -4317,7 +4289,7 @@
     "owner": "investor-entity",
     "what": "name"
    },
-   "item": "i102",
+   "item": "i101",
    "block": "B59"
   },
   {
@@ -4344,7 +4316,7 @@
     "owner": "investor-entity",
     "what": "address"
    },
-   "item": "i103",
+   "item": "i102",
    "block": "B59"
   },
   {
@@ -4371,7 +4343,7 @@
     "owner": "investor",
     "what": "tax number"
    },
-   "item": "i104",
+   "item": "i103",
    "block": "B59"
   },
   {
@@ -4398,7 +4370,7 @@
     "owner": "investor",
     "what": "tax number"
    },
-   "item": "i105",
+   "item": "i104",
    "block": "B59"
   },
   {
@@ -4416,7 +4388,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4425,7 +4397,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i106",
+   "item": "i105",
    "block": "B60"
   },
   {
@@ -4435,7 +4407,7 @@
     351.5,
     555.8,
     457.7,
-    568.9
+    569
    ],
    "field": {
     "kind": "text",
@@ -4443,16 +4415,16 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
    "proposed": {
     "kind": "blank",
     "owner": "investor",
-    "what": "text"
+    "what": "tax number"
    },
-   "item": "i107",
+   "item": "i106",
    "block": "B60"
   },
   {
@@ -4462,7 +4434,7 @@
     223.2,
     571.5,
     346,
-    586.9
+    587
    ],
    "field": {
     "kind": "text",
@@ -4470,7 +4442,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4479,7 +4451,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i108",
+   "item": "i107",
    "block": "B60"
   },
   {
@@ -4489,7 +4461,7 @@
     351.5,
     571.5,
     457.7,
-    586.9
+    587
    ],
    "field": {
     "kind": "text",
@@ -4497,7 +4469,34 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "proposed": {
+    "kind": "blank",
+    "owner": "investor",
+    "what": "text"
+   },
+   "item": "i108",
+   "block": "B60"
+  },
+  {
+   "type": "reader-only",
+   "page": 38,
+   "box": [
+    462.5,
+    571.5,
+    577,
+    587
+   ],
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4513,24 +4512,24 @@
    "type": "reader-only",
    "page": 38,
    "box": [
-    462.5,
-    571.5,
-    577,
-    586.9
+    223.2,
+    589.5,
+    346,
+    605
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
-    "forType": "",
+    "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
    "proposed": {
     "kind": "blank",
-    "owner": "investor",
+    "owner": "investor-entity",
     "what": "text"
    },
    "item": "i110",
@@ -4540,24 +4539,24 @@
    "type": "reader-only",
    "page": 38,
    "box": [
-    223.2,
+    351.5,
     589.5,
-    346,
-    604.9
+    457.7,
+    605
    ],
    "field": {
     "kind": "text",
     "owner": "investor",
-    "forType": "entity",
+    "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
    "proposed": {
     "kind": "blank",
-    "owner": "investor-entity",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i111",
@@ -4567,10 +4566,10 @@
    "type": "reader-only",
    "page": 38,
    "box": [
-    351.5,
+    462.5,
     589.5,
-    457.7,
-    604.9
+    577,
+    605
    ],
    "field": {
     "kind": "text",
@@ -4578,7 +4577,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4594,33 +4593,6 @@
    "type": "reader-only",
    "page": 38,
    "box": [
-    462.5,
-    589.5,
-    577,
-    604.9
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "caption": "",
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "text"
-   },
-   "item": "i113",
-   "block": "B60"
-  },
-  {
-   "type": "reader-only",
-   "page": 38,
-   "box": [
     223.2,
     607.5,
     346,
@@ -4632,7 +4604,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4641,7 +4613,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i114",
+   "item": "i113",
    "block": "B60"
   },
   {
@@ -4659,7 +4631,34 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "proposed": {
+    "kind": "blank",
+    "owner": "investor",
+    "what": "text"
+   },
+   "item": "i114",
+   "block": "B60"
+  },
+  {
+   "type": "reader-only",
+   "page": 38,
+   "box": [
+    462.5,
+    607.5,
+    577,
+    623
+   ],
+   "field": {
+    "kind": "text",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4675,33 +4674,6 @@
    "type": "reader-only",
    "page": 38,
    "box": [
-    462.5,
-    607.5,
-    577,
-    623
-   ],
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "caption": "",
-   "proposed": {
-    "kind": "blank",
-    "owner": "investor",
-    "what": "text"
-   },
-   "item": "i116",
-   "block": "B60"
-  },
-  {
-   "type": "reader-only",
-   "page": 38,
-   "box": [
     223.2,
     625.5,
     346,
@@ -4713,7 +4685,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4722,7 +4694,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i117",
+   "item": "i116",
    "block": "B60"
   },
   {
@@ -4740,7 +4712,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4749,7 +4721,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i118",
+   "item": "i117",
    "block": "B60"
   },
   {
@@ -4767,7 +4739,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4776,7 +4748,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i119",
+   "item": "i118",
    "block": "B60"
   },
   {
@@ -4794,7 +4766,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4803,7 +4775,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i120",
+   "item": "i119",
    "block": "B61"
   },
   {
@@ -4821,7 +4793,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4830,7 +4802,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i121",
+   "item": "i120",
    "block": "B61"
   },
   {
@@ -4848,7 +4820,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4857,7 +4829,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i122",
+   "item": "i121",
    "block": "B61"
   },
   {
@@ -4875,7 +4847,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4884,7 +4856,7 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i123",
+   "item": "i122",
    "block": "B61"
   },
   {
@@ -4902,7 +4874,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4911,7 +4883,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i124",
+   "item": "i123",
    "block": "B61"
   },
   {
@@ -4929,7 +4901,7 @@
     "forType": "entity",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4938,7 +4910,7 @@
     "owner": "investor-entity",
     "what": "text"
    },
-   "item": "i125",
+   "item": "i124",
    "block": "B61"
   },
   {
@@ -4956,7 +4928,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "caption": "",
@@ -4965,11 +4937,11 @@
     "owner": "investor",
     "what": "text"
    },
-   "item": "i126",
+   "item": "i125",
    "block": "B62"
   },
   {
-   "item": "i127",
+   "item": "i126",
    "type": "person",
    "page": 12,
    "box": [
@@ -4985,7 +4957,7 @@
    "heading": ""
   },
   {
-   "item": "i128",
+   "item": "i127",
    "type": "person",
    "page": 24,
    "box": [
@@ -5001,7 +4973,7 @@
    "heading": ""
   },
   {
-   "item": "i129",
+   "item": "i128",
    "type": "person",
    "page": 24,
    "box": [
@@ -5017,7 +4989,7 @@
    "heading": "Subscribers who are Individuals Subscribers other than Individuals"
   },
   {
-   "item": "i130",
+   "item": "i129",
    "type": "person",
    "page": 24,
    "box": [
@@ -5033,7 +5005,7 @@
    "heading": "Subscribers who are Individuals Subscribers other than Individuals"
   },
   {
-   "item": "i131",
+   "item": "i130",
    "type": "person",
    "page": 24,
    "box": [
@@ -5049,7 +5021,7 @@
    "heading": "Signature of Subscriber Signature of Authorized Signatory"
   },
   {
-   "item": "i132",
+   "item": "i131",
    "type": "person",
    "page": 24,
    "box": [
@@ -5065,7 +5037,7 @@
    "heading": "Signature of Subscriber Signature of Authorized Signatory"
   },
   {
-   "item": "i133",
+   "item": "i132",
    "type": "person",
    "page": 24,
    "box": [
@@ -5081,7 +5053,7 @@
    "heading": "Signature of Subscriber Signature of Authorized Signatory"
   },
   {
-   "item": "i134",
+   "item": "i133",
    "type": "person",
    "page": 24,
    "box": [
@@ -5097,7 +5069,7 @@
    "heading": "Signature (joint owner, if applicable)"
   },
   {
-   "item": "i135",
+   "item": "i134",
    "type": "person",
    "page": 24,
    "box": [
@@ -5113,7 +5085,7 @@
    "heading": "Signature (joint owner, if applicable)"
   },
   {
-   "item": "i136",
+   "item": "i135",
    "type": "person",
    "page": 25,
    "box": [
@@ -5129,7 +5101,7 @@
    "heading": ""
   },
   {
-   "item": "i137",
+   "item": "i136",
    "type": "person",
    "page": 25,
    "box": [
@@ -5145,7 +5117,7 @@
    "heading": "Signature Printed Name Title Number"
   },
   {
-   "item": "i138",
+   "item": "i137",
    "type": "person",
    "page": 25,
    "box": [
@@ -5161,7 +5133,7 @@
    "heading": "Signature Printed Name Title Number"
   },
   {
-   "item": "i139",
+   "item": "i138",
    "type": "person",
    "page": 26,
    "box": [
@@ -5177,7 +5149,7 @@
    "heading": ""
   },
   {
-   "item": "i140",
+   "item": "i139",
    "type": "person",
    "page": 26,
    "box": [
@@ -5193,7 +5165,7 @@
    "heading": ""
   },
   {
-   "item": "i141",
+   "item": "i140",
    "type": "person",
    "page": 26,
    "box": [
@@ -5209,7 +5181,7 @@
    "heading": ""
   },
   {
-   "item": "i142",
+   "item": "i141",
    "type": "person",
    "page": 27,
    "box": [
@@ -5225,7 +5197,7 @@
    "heading": "ADDITIONAL REPRESENTATION WITH RESPECT TO INVESTMENT FOR AN IRA"
   },
   {
-   "item": "i143",
+   "item": "i142",
    "type": "person",
    "page": 27,
    "box": [
@@ -5241,7 +5213,7 @@
    "heading": ""
   },
   {
-   "item": "i144",
+   "item": "i143",
    "type": "person",
    "page": 27,
    "box": [
@@ -5257,7 +5229,7 @@
    "heading": "Signature"
   },
   {
-   "item": "i145",
+   "item": "i144",
    "type": "person",
    "page": 27,
    "box": [
@@ -5273,7 +5245,7 @@
    "heading": ""
   },
   {
-   "item": "i146",
+   "item": "i145",
    "type": "person",
    "page": 27,
    "box": [
@@ -5289,7 +5261,7 @@
    "heading": ""
   },
   {
-   "item": "i147",
+   "item": "i146",
    "type": "person",
    "page": 28,
    "box": [
@@ -5300,12 +5272,12 @@
    ],
    "block": "B21",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "IRA CUSTODIAN/TRUSTEE ACKNOWLEDGEMENT:"
   },
   {
-   "item": "i148",
+   "item": "i147",
    "type": "person",
    "page": 28,
    "box": [
@@ -5316,12 +5288,12 @@
    ],
    "block": "B22",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "IRA CUSTODIAN/TRUSTEE ACKNOWLEDGEMENT:"
   },
   {
-   "item": "i149",
+   "item": "i148",
    "type": "person",
    "page": 28,
    "box": [
@@ -5332,12 +5304,12 @@
    ],
    "block": "B23",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Signature of Authorized Signatory"
   },
   {
-   "item": "i150",
+   "item": "i149",
    "type": "person",
    "page": 29,
    "box": [
@@ -5353,7 +5325,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i151",
+   "item": "i150",
    "type": "person",
    "page": 29,
    "box": [
@@ -5369,7 +5341,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i152",
+   "item": "i151",
    "type": "person",
    "page": 29,
    "box": [
@@ -5385,7 +5357,7 @@
    "heading": "Broker-dealer SEC-regulated BDC"
   },
   {
-   "item": "i153",
+   "item": "i152",
    "type": "person",
    "page": 29,
    "box": [
@@ -5401,7 +5373,7 @@
    "heading": "Broker-dealer SEC-regulated BDC"
   },
   {
-   "item": "i154",
+   "item": "i153",
    "type": "person",
    "page": 29,
    "box": [
@@ -5417,7 +5389,7 @@
    "heading": "Joint tenants Other trust"
   },
   {
-   "item": "i155",
+   "item": "i154",
    "type": "person",
    "page": 29,
    "box": [
@@ -5433,7 +5405,7 @@
    "heading": ""
   },
   {
-   "item": "i156",
+   "item": "i155",
    "type": "person",
    "page": 31,
    "box": [
@@ -5449,7 +5421,7 @@
    "heading": ""
   },
   {
-   "item": "i157",
+   "item": "i156",
    "type": "person",
    "page": 31,
    "box": [
@@ -5465,7 +5437,7 @@
    "heading": ""
   },
   {
-   "item": "i158",
+   "item": "i157",
    "type": "person",
    "page": 31,
    "box": [
@@ -5481,7 +5453,7 @@
    "heading": ""
   },
   {
-   "item": "i159",
+   "item": "i158",
    "type": "person",
    "page": 32,
    "box": [
@@ -5497,7 +5469,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i160",
+   "item": "i159",
    "type": "person",
    "page": 32,
    "box": [
@@ -5513,7 +5485,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i161",
+   "item": "i160",
    "type": "person",
    "page": 32,
    "box": [
@@ -5529,7 +5501,7 @@
    "heading": ""
   },
   {
-   "item": "i162",
+   "item": "i161",
    "type": "person",
    "page": 32,
    "box": [
@@ -5545,7 +5517,7 @@
    "heading": ""
   },
   {
-   "item": "i163",
+   "item": "i162",
    "type": "person",
    "page": 32,
    "box": [
@@ -5561,7 +5533,7 @@
    "heading": ""
   },
   {
-   "item": "i164",
+   "item": "i163",
    "type": "person",
    "page": 32,
    "box": [
@@ -5577,7 +5549,7 @@
    "heading": ""
   },
   {
-   "item": "i165",
+   "item": "i164",
    "type": "person",
    "page": 32,
    "box": [
@@ -5593,7 +5565,7 @@
    "heading": ""
   },
   {
-   "item": "i166",
+   "item": "i165",
    "type": "person",
    "page": 33,
    "box": [
@@ -5609,7 +5581,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i167",
+   "item": "i166",
    "type": "person",
    "page": 33,
    "box": [
@@ -5625,7 +5597,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i168",
+   "item": "i167",
    "type": "person",
    "page": 33,
    "box": [
@@ -5641,7 +5613,7 @@
    "heading": ""
   },
   {
-   "item": "i169",
+   "item": "i168",
    "type": "person",
    "page": 33,
    "box": [
@@ -5657,7 +5629,7 @@
    "heading": ""
   },
   {
-   "item": "i170",
+   "item": "i169",
    "type": "person",
    "page": 34,
    "box": [
@@ -5673,7 +5645,7 @@
    "heading": ""
   },
   {
-   "item": "i171",
+   "item": "i170",
    "type": "person",
    "page": 34,
    "box": [
@@ -5689,7 +5661,7 @@
    "heading": ""
   },
   {
-   "item": "i172",
+   "item": "i171",
    "type": "person",
    "page": 35,
    "box": [
@@ -5705,7 +5677,7 @@
    "heading": ""
   },
   {
-   "item": "i173",
+   "item": "i172",
    "type": "person",
    "page": 35,
    "box": [
@@ -5721,7 +5693,7 @@
    "heading": ""
   },
   {
-   "item": "i174",
+   "item": "i173",
    "type": "person",
    "page": 35,
    "box": [
@@ -5737,7 +5709,7 @@
    "heading": ""
   },
   {
-   "item": "i175",
+   "item": "i174",
    "type": "person",
    "page": 35,
    "box": [
@@ -5753,7 +5725,7 @@
    "heading": ""
   },
   {
-   "item": "i176",
+   "item": "i175",
    "type": "person",
    "page": 35,
    "box": [
@@ -5769,7 +5741,7 @@
    "heading": ""
   },
   {
-   "item": "i177",
+   "item": "i176",
    "type": "person",
    "page": 35,
    "box": [
@@ -5785,12 +5757,12 @@
    "heading": ""
   },
   {
-   "item": "i178",
+   "item": "i177",
    "type": "person",
    "page": 36,
    "box": [
     32.7,
-    81.7,
+    81.8,
     579.2,
     89.6
    ],
@@ -5801,7 +5773,7 @@
    "heading": ""
   },
   {
-   "item": "i179",
+   "item": "i178",
    "type": "person",
    "page": 37,
    "box": [
@@ -5817,7 +5789,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i180",
+   "item": "i179",
    "type": "person",
    "page": 37,
    "box": [
@@ -5833,7 +5805,7 @@
    "heading": "INVESTOR QUESTIONNAIRE"
   },
   {
-   "item": "i181",
+   "item": "i180",
    "type": "person",
    "page": 37,
    "box": [
@@ -5849,7 +5821,7 @@
    "heading": ""
   },
   {
-   "item": "i182",
+   "item": "i181",
    "type": "person",
    "page": 37,
    "box": [
@@ -5865,7 +5837,7 @@
    "heading": ""
   },
   {
-   "item": "i183",
+   "item": "i182",
    "type": "person",
    "page": 37,
    "box": [
@@ -5881,7 +5853,7 @@
    "heading": ""
   },
   {
-   "item": "i184",
+   "item": "i183",
    "type": "person",
    "page": 37,
    "box": [
@@ -5897,7 +5869,7 @@
    "heading": ""
   },
   {
-   "item": "i185",
+   "item": "i184",
    "type": "person",
    "page": 38,
    "box": [
@@ -5913,7 +5885,7 @@
    "heading": ""
   },
   {
-   "item": "i186",
+   "item": "i185",
    "type": "person",
    "page": 38,
    "box": [
@@ -5929,7 +5901,7 @@
    "heading": ""
   },
   {
-   "item": "i187",
+   "item": "i186",
    "type": "person",
    "page": 39,
    "box": [
@@ -5945,7 +5917,7 @@
    "heading": ""
   },
   {
-   "item": "i188",
+   "item": "i187",
    "type": "person",
    "page": 39,
    "box": [
@@ -6274,9 +6246,7 @@
    "places": [
     "p26-002"
    ],
-   "items": [
-    "i033"
-   ]
+   "items": []
   },
   {
    "page": 26,
@@ -6339,7 +6309,7 @@
    ],
    "places": [],
    "items": [
-    "i034"
+    "i033"
    ]
   },
   {
@@ -6481,14 +6451,14 @@
    ],
    "places": [],
    "items": [
-    "i035",
-    "i037",
-    "i039",
-    "i041",
-    "i043",
+    "i034",
+    "i036",
+    "i038",
+    "i040",
+    "i042",
+    "i044",
     "i045",
-    "i046",
-    "i048"
+    "i047"
    ]
   },
   {
@@ -6509,13 +6479,13 @@
    ],
    "places": [],
    "items": [
-    "i036",
-    "i038",
-    "i040",
-    "i042",
-    "i044",
-    "i047",
-    "i049"
+    "i035",
+    "i037",
+    "i039",
+    "i041",
+    "i043",
+    "i046",
+    "i048"
    ]
   },
   {
@@ -6536,15 +6506,15 @@
    ],
    "places": [],
    "items": [
-    "i050",
-    "i052",
-    "i054",
-    "i056",
-    "i058",
-    "i060",
-    "i062",
-    "i064",
-    "i066"
+    "i049",
+    "i051",
+    "i053",
+    "i055",
+    "i057",
+    "i059",
+    "i061",
+    "i063",
+    "i065"
    ]
   },
   {
@@ -6568,17 +6538,17 @@
     "p29-003"
    ],
    "items": [
-    "i051",
-    "i053",
-    "i055",
-    "i057",
-    "i059",
-    "i061",
-    "i063",
-    "i065",
+    "i050",
+    "i052",
+    "i054",
+    "i056",
+    "i058",
+    "i060",
+    "i062",
+    "i064",
+    "i066",
     "i067",
-    "i068",
-    "i069"
+    "i068"
    ]
   },
   {
@@ -6620,7 +6590,7 @@
    ],
    "places": [],
    "items": [
-    "i070"
+    "i069"
    ]
   },
   {
@@ -6641,14 +6611,14 @@
    ],
    "places": [],
    "items": [
+    "i070",
     "i071",
     "i072",
     "i073",
     "i074",
     "i075",
     "i076",
-    "i077",
-    "i078"
+    "i077"
    ]
   },
   {
@@ -6669,9 +6639,9 @@
    ],
    "places": [],
    "items": [
+    "i078",
     "i079",
-    "i080",
-    "i081"
+    "i080"
    ]
   },
   {
@@ -6692,7 +6662,7 @@
    ],
    "places": [],
    "items": [
-    "i082"
+    "i081"
    ]
   },
   {
@@ -6712,7 +6682,7 @@
    ],
    "places": [],
    "items": [
-    "i083"
+    "i082"
    ]
   },
   {
@@ -6733,8 +6703,8 @@
    ],
    "places": [],
    "items": [
-    "i084",
-    "i085"
+    "i083",
+    "i084"
    ]
   },
   {
@@ -6755,7 +6725,7 @@
    ],
    "places": [],
    "items": [
-    "i086"
+    "i085"
    ]
   },
   {
@@ -6776,7 +6746,7 @@
    ],
    "places": [],
    "items": [
-    "i087"
+    "i086"
    ]
   },
   {
@@ -6797,7 +6767,7 @@
    ],
    "places": [],
    "items": [
-    "i088"
+    "i087"
    ]
   },
   {
@@ -6818,7 +6788,7 @@
    ],
    "places": [],
    "items": [
-    "i089"
+    "i088"
    ]
   },
   {
@@ -6839,7 +6809,7 @@
    ],
    "places": [],
    "items": [
-    "i090"
+    "i089"
    ]
   },
   {
@@ -6860,7 +6830,7 @@
    ],
    "places": [],
    "items": [
-    "i091"
+    "i090"
    ]
   },
   {
@@ -6881,7 +6851,7 @@
    ],
    "places": [],
    "items": [
-    "i092"
+    "i091"
    ]
   },
   {
@@ -6902,8 +6872,8 @@
    ],
    "places": [],
    "items": [
-    "i093",
-    "i094"
+    "i092",
+    "i093"
    ]
   },
   {
@@ -6922,7 +6892,7 @@
    ],
    "places": [],
    "items": [
-    "i095"
+    "i094"
    ]
   },
   {
@@ -6943,7 +6913,7 @@
    ],
    "places": [],
    "items": [
-    "i096"
+    "i095"
    ]
   },
   {
@@ -6964,7 +6934,7 @@
    ],
    "places": [],
    "items": [
-    "i097"
+    "i096"
    ]
   },
   {
@@ -7098,7 +7068,7 @@
    "block": "B52",
    "box": [
     32.7,
-    81.7,
+    81.8,
     579.2,
     89.6
    ],
@@ -7109,7 +7079,7 @@
    ],
    "places": [],
    "items": [
-    "i098"
+    "i097"
    ]
   },
   {
@@ -7235,7 +7205,7 @@
    ],
    "places": [],
    "items": [
-    "i099"
+    "i098"
    ]
   },
   {
@@ -7256,12 +7226,12 @@
    ],
    "places": [],
    "items": [
+    "i099",
     "i100",
     "i101",
     "i102",
     "i103",
-    "i104",
-    "i105"
+    "i104"
    ]
   },
   {
@@ -7282,6 +7252,7 @@
    ],
    "places": [],
    "items": [
+    "i105",
     "i106",
     "i107",
     "i108",
@@ -7294,8 +7265,7 @@
     "i115",
     "i116",
     "i117",
-    "i118",
-    "i119"
+    "i118"
    ]
   },
   {
@@ -7321,12 +7291,12 @@
     "p39-004"
    ],
    "items": [
+    "i119",
     "i120",
     "i121",
     "i122",
     "i123",
-    "i124",
-    "i125"
+    "i124"
    ]
   },
   {
@@ -7347,7 +7317,7 @@
    ],
    "places": [],
    "items": [
-    "i126"
+    "i125"
    ]
   }
  ]

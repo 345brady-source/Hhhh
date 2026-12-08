@@ -1,7 +1,7 @@
 {
  "id": "c067",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:07Z",
+ "made": "2026-12-08T06:47:17Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -55,7 +55,7 @@
   "8": "text",
   "9": "text"
  },
- "run": "out-18/set-c/c067/result.json",
+ "run": "out-29/c067/result.json",
  "candidates": "8993550c1805369c-f01586d5.json",
  "counts": {
   "fields": 70,
@@ -75,7 +75,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Social Security or Tax ID Number(s)",
-   "must": true,
+   "must": false,
    "x0": 197.2,
    "y0": 111.6,
    "x1": 578.2,
@@ -87,7 +87,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -129,7 +129,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name(s) in which Units are to be registered",
-   "must": true,
+   "must": false,
    "x0": 246.7,
    "y0": 150.6,
    "x1": 578.2,
@@ -141,7 +141,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -416,7 +416,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address for correspondence",
-   "must": true,
+   "must": false,
    "x0": 176.2,
    "y0": 341.1,
    "x1": 578.2,
@@ -428,7 +428,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -596,7 +596,7 @@
   {
    "page": 4,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Second Registered Representative\u2019s Name and Number",
    "printed_label": "Second Registered Representative\u2019s Name and Number",
    "must": false,
@@ -608,9 +608,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Representative",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Second Registered Representative\u2019s Name and Number"
@@ -623,7 +623,7 @@
   {
    "page": 4,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Registered Representative\u2019s Office Address",
    "printed_label": "Registered Representative\u2019s Office Address",
    "must": false,
@@ -635,9 +635,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Representative",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Registered Representative\u2019s Office Address"
@@ -650,7 +650,7 @@
   {
    "page": 4,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Telephone Number",
    "printed_label": "Telephone Number",
    "must": false,
@@ -662,9 +662,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Telephone Number"
@@ -677,7 +677,7 @@
   {
    "page": 4,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Registered Representative",
    "printed_label": "Registered Representative",
    "must": false,
@@ -689,9 +689,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Representative",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Registered Representative"
@@ -704,7 +704,7 @@
   {
    "page": 4,
    "kind": "date",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Date",
    "printed_label": "Date",
    "must": false,
@@ -716,9 +716,9 @@
    "auto": true,
    "field": {
     "kind": "date",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Date"
@@ -730,7 +730,7 @@
   {
    "page": 4,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "General Securities Principal",
    "printed_label": "General Securities Principal",
    "must": false,
@@ -742,9 +742,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "General Securities Principal"
@@ -757,7 +757,7 @@
   {
    "page": 4,
    "kind": "date",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Date",
    "printed_label": "Date",
    "must": false,
@@ -769,9 +769,9 @@
    "auto": true,
    "field": {
     "kind": "date",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Date"
@@ -786,7 +786,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Social Security or Tax ID Number(s)",
-   "must": true,
+   "must": false,
    "x0": 197.2,
    "y0": 111.6,
    "x1": 578.2,
@@ -798,7 +798,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -840,7 +840,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name(s) in which Units are to be registered",
-   "must": true,
+   "must": false,
    "x0": 247.5,
    "y0": 150.6,
    "x1": 578.2,
@@ -852,7 +852,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -1127,7 +1127,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address for correspondence",
-   "must": true,
+   "must": false,
    "x0": 176.2,
    "y0": 317.1,
    "x1": 578.2,
@@ -1139,7 +1139,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -1307,7 +1307,7 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "9.",
    "printed_label": "",
    "must": false,
@@ -1319,9 +1319,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "9."
@@ -1334,7 +1334,7 @@
   {
    "page": 8,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Registered Representative\u2019s Office Address",
    "printed_label": "Registered Representative\u2019s Office Address",
    "must": false,
@@ -1346,9 +1346,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Representative",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Registered Representative\u2019s Office Address"
@@ -1361,7 +1361,7 @@
   {
    "page": 8,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Telephone Number",
    "printed_label": "Telephone Number",
    "must": false,
@@ -1373,9 +1373,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Telephone Number"
@@ -1388,7 +1388,7 @@
   {
    "page": 8,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Registered Representative",
    "printed_label": "Registered Representative",
    "must": false,
@@ -1400,9 +1400,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Representative",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Registered Representative"
@@ -1415,7 +1415,7 @@
   {
    "page": 8,
    "kind": "date",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Date",
    "printed_label": "Date",
    "must": false,
@@ -1427,9 +1427,9 @@
    "auto": true,
    "field": {
     "kind": "date",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Date"
@@ -1441,7 +1441,7 @@
   {
    "page": 8,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "General Securities Principal",
    "printed_label": "General Securities Principal",
    "must": false,
@@ -1453,9 +1453,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "General Securities Principal"
@@ -1468,7 +1468,7 @@
   {
    "page": 8,
    "kind": "date",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Date",
    "printed_label": "Date",
    "must": false,
@@ -1480,9 +1480,9 @@
    "auto": true,
    "field": {
     "kind": "date",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Date"
@@ -1500,13 +1500,13 @@
     128.7,
     279.7,
     579.2,
-    295.1
+    295.2
    ],
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "As Custodian"
@@ -1514,7 +1514,7 @@
    "caption": "\u00a8 As Custodian for",
    "proposed": {
     "kind": "blank",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i001",
@@ -1527,7 +1527,7 @@
     113,
     300.7,
     579.2,
-    316.1
+    316.2
    ],
    "field": {
     "kind": "text",
@@ -1554,7 +1554,7 @@
     80.7,
     321.7,
     579.2,
-    337.1
+    337.2
    ],
    "field": {
     "kind": "text",
@@ -1611,7 +1611,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -1666,7 +1666,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -1695,9 +1695,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -1709,7 +1709,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -1727,9 +1727,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -1741,7 +1741,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -1759,9 +1759,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -1773,7 +1773,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -1787,13 +1787,13 @@
     128.7,
     268.2,
     579.2,
-    283.2
+    283.1
    ],
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "As Custodian"
@@ -1801,7 +1801,7 @@
    "caption": "\u00a8 As Custodian for",
    "proposed": {
     "kind": "blank",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "item": "i011",
@@ -1814,7 +1814,7 @@
     113,
     285.2,
     579.2,
-    298.1
+    298.2
    ],
    "field": {
     "kind": "text",
@@ -1898,7 +1898,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -1953,7 +1953,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -1982,9 +1982,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -1996,7 +1996,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -2014,9 +2014,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -2028,7 +2028,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -2046,9 +2046,9 @@
    ],
    "field": {
     "kind": "signature",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "X"
@@ -2060,7 +2060,7 @@
    },
    "proposed": {
     "kind": "signature",
-    "owner": "third-party",
+    "owner": "investor",
     "what": "text"
    },
    "question": "reader signature (sign) on a rule candidate the measure reads as line",
@@ -2276,7 +2276,7 @@
    ],
    "block": "B09",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -2292,7 +2292,7 @@
    ],
    "block": "B10",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -2308,7 +2308,7 @@
    ],
    "block": "B11",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
@@ -2324,7 +2324,7 @@
    ],
    "block": "B12",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
@@ -2340,7 +2340,7 @@
    ],
    "block": "B13",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
@@ -2484,7 +2484,7 @@
    ],
    "block": "B22",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Information:"
   },
@@ -2500,7 +2500,7 @@
    ],
    "block": "B23",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Information:"
   },
@@ -2516,7 +2516,7 @@
    ],
    "block": "B24",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -2532,7 +2532,7 @@
    ],
    "block": "B25",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -2548,7 +2548,7 @@
    ],
    "block": "B26",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
@@ -2564,7 +2564,7 @@
    ],
    "block": "B27",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
@@ -2580,7 +2580,7 @@
    ],
    "block": "B28",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Broker/Dealer Firm Registered Representative\u2019s Office Address"
   },
