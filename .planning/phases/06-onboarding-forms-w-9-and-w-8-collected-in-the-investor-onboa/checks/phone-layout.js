@@ -51,7 +51,10 @@ const HMAC = (k, m) => require('crypto').createHmac('sha1', Buffer.from(k)).upda
 
 const OUT = path.join(Lib.OUT, 'phone-layout');
 const P18 = process.env.PHONE_LAYOUT_18 === '1';
-const STANDIN = P18 ? process.env.PHONE_LAYOUT_STANDIN || '' : '';
+const P19 = process.env.PHONE_LAYOUT_19 === '1';
+// cover: only with a phase entry on (as before); frame (plan 19-02): read on its own, so the same moved tree can be run with
+// and without PHONE_LAYOUT_19
+const STANDIN = P18 || P19 ? process.env.PHONE_LAYOUT_STANDIN || '' : process.env.PHONE_LAYOUT_STANDIN === 'frame' ? 'frame' : '';
 // phase 18's screen record and comparison (loaded when a desktop screen is measured)
 let x18 = null;
 const L18 = () => x18 || (x18 = require(path.join(__dirname, '../../18-ui-overhaul/checks/lib18.js')));
@@ -375,6 +378,15 @@ function reachOf(arg) {
 /** Measure the screen as it stands and keep it under `label`. */
 async function screen(W, label, wait) {
   await W.fr.waitForTimeout(wait == null ? 250 : wait);
+  // PHONE_LAYOUT_STANDIN=frame (plan 19-02, never set by a gate): the frame of every desktop screen moved 8px down
+  if (STANDIN === 'frame' && W.vp === 'desktop')
+    await W.fr.evaluate(() => {
+      if (document.getElementById('standin-frame')) return;
+      const st = document.createElement('style');
+      st.id = 'standin-frame';
+      st.textContent = '#view .cs-nav, #view .pt-head, #view header { margin-top: 8px !important; }';
+      document.head.appendChild(st);
+    });
   const m = await W.fr.evaluate(measure, { geo: W.vp === 'desktop' });
   if (m.geo) {
     W.geo[label] = m.geo;
