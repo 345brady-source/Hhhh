@@ -2817,6 +2817,9 @@ async function toggleOffCase({ check, S }) {
     const page = A.page;
     const portal = await Lib.setupPortal(S, A);
     await Lib.consoleRoute(page, 'console-brand', 'section.cs-panel');
+    // 19-11 re-base: Investor onboarding is in the Brand Studio's Pages section
+    await page.locator('#view [data-action="studio-tab"][data-section="pages"]').click();
+    await page.waitForTimeout(300);
     const pt = await panelText(page);
     await page.locator('section.cs-panel', { has: page.locator('.cs-panel-head h2', { hasText: 'Investor onboarding' }) }).first().screenshot({ path: path.join(dir, 'toggle-off-selfserve-settings.png') });
     check('self-serve settings: no "Collect a substitute W-9 certification" toggle and no switch bound to onboarding.taxForm', !/substitute W-9/i.test(pt) && (await page.locator('[data-bind="tenant:onboarding.taxForm"]').count()) === 0, pt);
