@@ -145,7 +145,7 @@ function overhaul18(ctx) {
   const key = (a) => [a.tag, a.action || '', a.href || '', a.name || ''].join('|');
   const have = {};
   ctx.now.content.actions.concat(ctx.now.frame.actions).forEach((a) => (have[key(a)] = (have[key(a)] || 0) + 1));
-  const words = S18.compare(ctx.base, ctx.now);
+  const words = S18.compare(ctx.base, ctx.now, { ctx: { baseByKey: ctx.baseAll || {} } });
   const gone = [];
   ctx.base.content.actions.concat(ctx.base.frame.actions).forEach((a) => {
     if (have[key(a)]) have[key(a)]--;
@@ -463,6 +463,10 @@ async function screen(W, label, wait) {
       W.navReach = W.navReach || {};
       W.navReach[label] = await W.fr.evaluate(navReachOf);
     }
+    if (P18 || P19) {
+      const j = await studioJoined(W, label);
+      if (j) (W.studio = W.studio || {})[label] = j;
+    }
   }
   m.at = label;
   W.M.push(m);
@@ -470,6 +474,50 @@ async function screen(W, label, wait) {
 }
 const shot = (W, name) => W.A.page.screenshot({ path: path.join(OUT, `${W.vp}-${name}.png`), fullPage: false });
 
+/**
+ * fix-gate19a: Portal and brand is the Brand Studio (19-11): its controls sit in four sections, one shown at a time, so the
+ * screen's own record holds only the open section. When the page shows the four section tabs (screens18 STUDIO_SECTIONS,
+ * [data-action="studio-tab"]), each section is opened by its tab and recorded, and the four are joined into one record
+ * exactly as SAME SCREENS does (same-screens.js studioRec, screens18 joinStudio: content in section order, the sections kept
+ * as p19studio, with the layout, the offerings' names and the header colour it reads); the open tab and the scroll are put
+ * back. The phase entries compare the base screen with this joined record (screens18 P19-STUDIO: every RELOCATE_19 control
+ * in its section and panel unchanged). The geometry is measured before, on the open section, as on every screen. Null
+ * when the page has no studio tabs.
+ */
+async function studioJoined(W, label) {
+  const S18 = L18().S18;
+  const tabs = await W.fr.evaluate((names) => Array.from(document.querySelectorAll('#view [data-action="studio-tab"]')).map((b) => ({ n: names.find((n) => { const t = b.textContent.replace(/\s+/g, ' ').trim(); return t === n || t.indexOf(n + ' ') === 0; }) || '', open: b.getAttribute('aria-current') === 'true' })), S18.STUDIO_SECTIONS);
+  const names = tabs.map((t) => t.n);
+  if (tabs.length !== 4 || S18.STUDIO_SECTIONS.some((n) => names.indexOf(n) < 0)) return null;
+  const was = Math.max(0, tabs.findIndex((t) => t.open));
+  const scroll = await W.fr.evaluate(() => [window.scrollX, window.scrollY]);
+  const tab = (i) => W.fr.locator('#view [data-action="studio-tab"]').nth(i);
+  const plan = {};
+  for (const n of S18.STUDIO_SECTIONS) {
+    if (!(await press(W, tab(names.indexOf(n))))) return null;
+    plan[`${label} › ${n}`] = await L18().record(W.fr, { key: `${label} › ${n}`, size: 'desktop', wait: 0 });
+  }
+  const first = plan[`${label} › ${S18.STUDIO_SECTIONS[0]}`];
+  const read = await W.fr.evaluate(() => {
+    const NS = window.CVPortal;
+    const t = NS.state.ws.tenant;
+    const lay = NS.brand && typeof NS.brand.layoutOf === 'function' ? NS.brand.layoutOf(t).layout || '' : t.theme && typeof t.theme.layout === 'string' ? t.theme.layout : '';
+    const look = NS.brand.lookOf(t);
+    return {
+      lay,
+      offers: ((NS.state.ws || {}).offerings || []).map((o) => String(o.name || '').replace(/\s+/g, ' ').trim()).filter(Boolean),
+      nav: { legacy: t.nav === undefined ? null : t.nav, themeNav: t.theme && t.theme.nav !== undefined ? t.theme.nav : null, direction: look.direction, look: look.nav }
+    };
+  });
+  if (read.lay) first.meta.layout = read.lay;
+  first.p19offers = read.offers;
+  first.p19nav = read.nav;
+  await press(W, tab(was));
+  await W.fr.evaluate((xy) => window.scrollTo(xy[0], xy[1]), scroll);
+  await W.fr.waitForTimeout(250);
+  S18.joinStudio({ [label]: true }, plan);
+  return plan[label] || null;
+}
 /** Tap (phone) or click (desktop) the first match the way a person does; false when it is not there or cannot be pressed. */
 async function press(W, sel, o) {
   const l = typeof sel === 'string' ? W.fr.locator(sel).first() : sel;
@@ -610,7 +658,7 @@ function verdict(check, W) {
         const added = now.filter((x) => addedKeys.indexOf(key(x)) >= 0);
         if (!gone.length && !added.length) return;
         // a change the fix makes on every screen size on purpose, named with its reason (DESKTOP_EXPECTED); anything else fails
-        const ctx = { k, base: BI[k], now: (W.ident || {})[k], reach: (W.reach || {})[k] || [], baseReach: BR ? BR[k] || [] : null, navReach: (W.navReach || {})[k] || [], failed: CURRENT.failed() };
+        const ctx = { k, base: BI[k], baseAll: BI, now: (W.studio || {})[k] || (W.ident || {})[k], reach: (W.reach || {})[k] || [], baseReach: BR ? BR[k] || [] : null, navReach: (W.navReach || {})[k] || [], failed: CURRENT.failed() };
         const why = entries.find((e) => {
           if (!e.at.test(k)) return false;
           if (!e.test) return gone.concat(added).every((x) => e.el.test(x));

@@ -302,15 +302,17 @@ const tally19 = (l) => l.reduce((m, x) => ((m[key19(x)] = (m[key19(x)] || 0) + 1
  * shows lookOf's colour as chosen. Exactly this is accepted: the base's checked White (tenant:nav light) is expected
  * unchecked, and lookOf's colour (graphite) checked. Any other colour shown for legacy 'light' under B (White included) is
  * refused. Returns { b } (b with that one action mapped, or unchanged when the case does not arise) or { why }.
+ * fix-gate19a: 19-31 retired the looks A and B (fca0d076): lookOf's direction is '' unless a legacy 'a' or 'b' is stored, and
+ * with no theme.nav its colour is the fixed fallback, Graphite, as under B before. The same mapping holds for direction ''.
  */
 const isNav19 = (a) => a.tag === 'input' && a.type === 'radio' && a.bind === 'tenant:nav';
 function navLegacy19(b, j) {
   const white = b.content.actions.find((a) => isNav19(a) && a.value === 'light' && a.checked === true);
   const n = j.p19nav;
-  if (!white || !n || n.legacy !== 'light' || n.themeNav !== null || n.direction !== 'b') return { b };
+  if (!white || !n || n.legacy !== 'light' || n.themeNav !== null || (n.direction !== 'b' && n.direction !== '')) return { b };
   const shown = j.content.actions.filter((a) => isNav19(a) && a.checked === true).map((a) => a.value);
   const uniq = shown.filter((v, i) => shown.indexOf(v) === i);
-  if (n.look !== 'graphite' || uniq.length !== 1 || uniq[0] !== n.look) return { why: `Header color: the legacy 'light' header under direction B must show lookOf's ${n.look} as chosen, not ${uniq.join(', ') || 'nothing'}` };
+  if (n.look !== 'graphite' || uniq.length !== 1 || uniq[0] !== n.look) return { why: `Header color: the legacy 'light' header under direction ${n.direction ? n.direction.toUpperCase() : 'B or none (19-31)'} must show lookOf's ${n.look} as chosen, not ${uniq.join(', ') || 'nothing'}` };
   const off = Object.assign({}, white, { checked: false });
   const b2 = clone(b);
   b2.content.actions = b.content.actions.map((a) => (a === white ? off : a));
@@ -329,9 +331,14 @@ function navLegacySelftest19(check) {
   };
   const ok = studioWhyNot(base, plan('graphite'));
   check(`control nav-legacy-graphite passes (P19-STUDIO): legacy 'light' under B shown as Graphite ${ok === null ? 'accepted' : `refused: ${ok}`}`, ok === null);
+  // fix-gate19a: after 19-31, no stored direction (lookOf's direction '') with the Graphite fallback
+  const ok0 = studioWhyNot(base, plan('graphite', { direction: '' }));
+  check(`control nav-legacy-graphite-no-direction passes (P19-STUDIO): legacy 'light' with no direction (19-31) shown as Graphite ${ok0 === null ? 'accepted' : `refused: ${ok0}`}`, ok0 === null);
   [
     ['fault nav-legacy-brand', plan('brand')],
     ['fault nav-legacy-white', plan('light')],
+    ['fault nav-legacy-no-direction-white', plan('light', { direction: '' })],
+    ['fault nav-legacy-no-direction-brand', plan('brand', { direction: '' })],
     ['fault nav-legacy-direction-a', plan('graphite', { direction: 'a', look: 'light' })]
   ].forEach(([name, p]) => {
     const why = studioWhyNot(base, p);
