@@ -9,41 +9,48 @@
  * pages only: the token remap is skipped on console pages (body.mode-console). */
 
 /* ---------- Direction tokens ---------- */
+:root {
+  /* the two directions' colours, held here as tokens; the direction rules below point at them (values unchanged) */
+  --ip-a-paper: oklch(98.8% 0.002 250); --ip-a-paper-2: oklch(95.6% 0.005 250); --ip-a-paper-3: oklch(91.5% 0.007 250); --ip-a-ink: oklch(21% 0.015 255); --ip-a-ink-2: oklch(37% 0.015 255); --ip-a-muted: oklch(46% 0.014 255); --ip-a-rule: oklch(88% 0.006 250); --ip-a-edge: oklch(57% 0.012 250);
+  --ip-b-paper: oklch(96.4% 0.006 80); --ip-b-plate: oklch(99.3% 0.003 80); --ip-b-paper-3: oklch(90.5% 0.008 80); --ip-b-ink: oklch(21% 0.012 60); --ip-b-ink-2: oklch(36% 0.012 60); --ip-b-muted: oklch(46% 0.012 60); --ip-b-rule: oklch(87% 0.008 80); --ip-b-edge: oklch(57% 0.012 70);
+  --ip-a-dark-paper: oklch(17% 0.012 255); --ip-a-dark-paper-2: oklch(21% 0.012 255); --ip-a-dark-paper-3: oklch(26% 0.012 255); --ip-a-dark-ink: oklch(94.5% 0.006 250); --ip-a-dark-ink-2: oklch(84% 0.008 250); --ip-a-dark-muted: oklch(74.5% 0.01 250); --ip-a-dark-rule: oklch(32% 0.012 255); --ip-a-dark-edge: oklch(60% 0.012 250);
+  --ip-b-dark-paper: oklch(17% 0.008 60); --ip-b-dark-plate: oklch(21% 0.008 60); --ip-b-dark-paper-3: oklch(27% 0.008 60); --ip-b-dark-ink: oklch(94% 0.006 80); --ip-b-dark-ink-2: oklch(84% 0.008 80); --ip-b-dark-muted: oklch(74% 0.01 80); --ip-b-dark-rule: oklch(32% 0.01 60); --ip-b-dark-edge: oklch(60% 0.012 70);
+}
 body.edition-diy.look-a {
-  --ip-paper: oklch(98.8% 0.002 250); --ip-paper-2: oklch(95.6% 0.005 250); --ip-paper-3: oklch(91.5% 0.007 250); --ip-plate: var(--ip-paper);
-  --ip-ink: oklch(21% 0.015 255); --ip-ink-2: oklch(37% 0.015 255); --ip-muted: oklch(46% 0.014 255);
-  --ip-rule: oklch(88% 0.006 250); --ip-edge: oklch(57% 0.012 250);
+  --ip-paper: var(--ip-a-paper); --ip-paper-2: var(--ip-a-paper-2); --ip-paper-3: var(--ip-a-paper-3); --ip-plate: var(--ip-paper);
+  --ip-ink: var(--ip-a-ink); --ip-ink-2: var(--ip-a-ink-2); --ip-muted: var(--ip-a-muted);
+  --ip-rule: var(--ip-a-rule); --ip-edge: var(--ip-a-edge);
   --ip-display: 2.75rem; --ip-display-phone: 2rem; --ip-phone-row: 64px; --ip-light-head: var(--ip-paper-2);
 }
 body.edition-diy.look-b {
-  --ip-paper: oklch(96.4% 0.006 80); --ip-plate: oklch(99.3% 0.003 80); --ip-paper-3: oklch(90.5% 0.008 80); --ip-paper-2: var(--ip-plate);
-  --ip-ink: oklch(21% 0.012 60); --ip-ink-2: oklch(36% 0.012 60); --ip-muted: oklch(46% 0.012 60);
-  --ip-rule: oklch(87% 0.008 80); --ip-edge: oklch(57% 0.012 70);
+  --ip-paper: var(--ip-b-paper); --ip-plate: var(--ip-b-plate); --ip-paper-3: var(--ip-b-paper-3); --ip-paper-2: var(--ip-plate);
+  --ip-ink: var(--ip-b-ink); --ip-ink-2: var(--ip-b-ink-2); --ip-muted: var(--ip-b-muted);
+  --ip-rule: var(--ip-b-rule); --ip-edge: var(--ip-b-edge);
   --ip-display: 3.5rem; --ip-display-phone: 2.5rem; --ip-phone-row: 60px; --ip-light-head: var(--ip-plate);
 }
 /* A's dark ink and muted sit 0.5% lighter than the mockup's 94% / 74%, which measure 15.96:1 and 8.25:1 on the dark paper;
  * these reach the spec's 16.0:1 and 8.3:1 (§5.4). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.look-a {
-    --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-    --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
-    --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
+    --ip-paper: var(--ip-a-dark-paper); --ip-paper-2: var(--ip-a-dark-paper-2); --ip-paper-3: var(--ip-a-dark-paper-3);
+    --ip-ink: var(--ip-a-dark-ink); --ip-ink-2: var(--ip-a-dark-ink-2); --ip-muted: var(--ip-a-dark-muted);
+    --ip-rule: var(--ip-a-dark-rule); --ip-edge: var(--ip-a-dark-edge);
   }
   :root:not([data-theme="light"]) body.edition-diy.look-b {
-    --ip-paper: oklch(17% 0.008 60); --ip-plate: oklch(21% 0.008 60); --ip-paper-3: oklch(27% 0.008 60);
-    --ip-ink: oklch(94% 0.006 80); --ip-ink-2: oklch(84% 0.008 80); --ip-muted: oklch(74% 0.01 80);
-    --ip-rule: oklch(32% 0.01 60); --ip-edge: oklch(60% 0.012 70);
+    --ip-paper: var(--ip-b-dark-paper); --ip-plate: var(--ip-b-dark-plate); --ip-paper-3: var(--ip-b-dark-paper-3);
+    --ip-ink: var(--ip-b-dark-ink); --ip-ink-2: var(--ip-b-dark-ink-2); --ip-muted: var(--ip-b-dark-muted);
+    --ip-rule: var(--ip-b-dark-rule); --ip-edge: var(--ip-b-dark-edge);
   }
 }
 :root[data-theme="dark"] body.edition-diy.look-a {
-  --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-  --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
-  --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
+  --ip-paper: var(--ip-a-dark-paper); --ip-paper-2: var(--ip-a-dark-paper-2); --ip-paper-3: var(--ip-a-dark-paper-3);
+  --ip-ink: var(--ip-a-dark-ink); --ip-ink-2: var(--ip-a-dark-ink-2); --ip-muted: var(--ip-a-dark-muted);
+  --ip-rule: var(--ip-a-dark-rule); --ip-edge: var(--ip-a-dark-edge);
 }
 :root[data-theme="dark"] body.edition-diy.look-b {
-  --ip-paper: oklch(17% 0.008 60); --ip-plate: oklch(21% 0.008 60); --ip-paper-3: oklch(27% 0.008 60);
-  --ip-ink: oklch(94% 0.006 80); --ip-ink-2: oklch(84% 0.008 80); --ip-muted: oklch(74% 0.01 80);
-  --ip-rule: oklch(32% 0.01 60); --ip-edge: oklch(60% 0.012 70);
+  --ip-paper: var(--ip-b-dark-paper); --ip-plate: var(--ip-b-dark-plate); --ip-paper-3: var(--ip-b-dark-paper-3);
+  --ip-ink: var(--ip-b-dark-ink); --ip-ink-2: var(--ip-b-dark-ink-2); --ip-muted: var(--ip-b-dark-muted);
+  --ip-rule: var(--ip-b-dark-rule); --ip-edge: var(--ip-b-dark-edge);
 }
 /* The investor pages read today's names: they take the direction's values (never on console pages). */
 body.edition-diy.look-a:not(.mode-console), body.edition-diy.look-b:not(.mode-console) {
@@ -198,7 +205,7 @@ body.edition-diy .ip-tabbar { display: none; }
   /* Bottom tabs (A): a fixed bar of Home, Investments, Distributions, Documents and Menu; focus never hidden under it */
   html:has(body.edition-diy.pnav-tabs.mode-portal) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-main { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
-  body.edition-diy.pnav-tabs .ip-foot { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  body.edition-diy.pnav-tabs .ip-foot { padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-tabbar {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky-nav);
     padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px)); background: var(--ip-paper); border-top: 1px solid var(--ip-rule);
@@ -207,7 +214,7 @@ body.edition-diy .ip-tabbar { display: none; }
     display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-width: 0; min-height: 56px; padding: var(--space-1) 0;
     border: 0; background: none; color: var(--ip-muted); font: inherit; font-size: var(--type-xs); text-decoration: none; cursor: pointer; transition: color var(--dur-micro) ease-out;
   }
-  body.edition-diy .ip-tabbar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.edition-diy .ip-tabbar span { max-width: 100%; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   body.edition-diy .ip-tabbar .i { width: 20px; height: 20px; }
   body.edition-diy .ip-tabbar a:hover, body.edition-diy .ip-tabbar button:hover { color: var(--ip-ink); }
   body.edition-diy .ip-tabbar a:active, body.edition-diy .ip-tabbar button:active { color: var(--ip-ink-2); }
@@ -253,6 +260,66 @@ body.edition-diy.foot-single .ip-foot-in { display: flex; flex-wrap: wrap; align
 body.edition-diy.foot-single .ip-foot-disc { flex-basis: 100%; order: 9; }
 @media (max-width: 56.25rem) {
   body.edition-diy .ip-foot-in { padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px)) max(var(--space-4), env(safe-area-inset-right, 0px)); }
+}
+
+/* ---------- Sign-in, code, reset, accept (plan 19-12; 19-UI-SPEC §7 sign-in row, §11.1, §15) ---------- */
+/* Ported from mockups/src/a.js and b.js SIGN_CSS: A the picture 4:5 at the left (7fr) and the form on paper; B the picture
+ * 3:2 at the left and the form on a plate inside a graphite column. The published signin page's form variant moves the
+ * picture (.si-left, .si-right, .si-above) and sets the form's ground (.si-on-paper, .si-on-plate). Phones: the picture
+ * above the form (A 3:2, B 4:3); today's portal.css hides it there. The header row takes the header colour (.ip-hc-*). */
+body.edition-diy .ip-si { min-height: 100dvh; display: flex; flex-direction: column; background: var(--ip-paper); color: var(--ip-ink); font-family: var(--font-body); }
+body.edition-diy .ip-si > .pt-main { flex: 1; min-width: 0; }
+body.edition-diy .ip-si > .pt-head { background: var(--ip-h-bg); color: var(--ip-h-fg); border-bottom: 1px solid var(--ip-h-rule); }
+body.edition-diy .ip-si.ip-hc-brand > .pt-head, body.edition-diy .ip-si.ip-hc-graphite > .pt-head { --mark-p: var(--brand-on-band); --mark-a: var(--band-rule); --mark-ink: var(--band); }
+body.edition-diy .ip-si > .pt-head :focus-visible { outline-color: var(--ip-h-focus); }
+body.edition-diy .ip-si .pt-logo .wm-tag { color: var(--ip-h-muted); }
+body.edition-diy .ip-si > .pt-head .sd-signin { min-height: 44px; color: var(--ip-h-fg); }
+body.edition-diy .ip-si > .pt-head .sd-signin:hover { color: var(--ip-h-fg-2); }
+body.edition-diy .ip-si :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+body.edition-diy .ip-si .auth-form h1, body.edition-diy .ip-si .sd-h { font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.1; color: var(--ip-ink); }
+body.edition-diy .ip-si .auth-form .lede, body.edition-diy .ip-si .sg-lede { color: var(--ip-ink-2); }
+body.edition-diy .ip-si .field input { font-size: max(1rem, 16px); }
+body.edition-diy .ip-si .auth-links .link-btn { min-height: 44px; }
+body.edition-diy .ip-si .auth-form .btn-primary, body.edition-diy .ip-si .sg-card .btn-primary { min-height: 48px; }
+body.edition-diy .ip-si .auth-art { min-height: 0; border-radius: var(--radius-panel); background: var(--ip-paper-3); box-shadow: none; }
+body.edition-diy .ip-si .auth-art img { object-fit: cover; }
+/* the form's ground */
+body.edition-diy .ip-si.si-on-paper .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy .ip-si.si-on-plate .auth-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); box-shadow: none; padding: var(--ip-plate-pad); }
+body.edition-diy.look-b .ip-si.si-on-plate .auth-card { background: var(--band); color: var(--on-band); border: 0; padding: var(--space-12); }
+body.edition-diy.look-b .ip-si.si-on-plate .auth-form { padding: var(--space-6); background: var(--ip-plate); color: var(--ip-ink); border-radius: var(--radius-panel); }
+body.edition-diy.look-b .ip-si.si-on-plate .auth-help { border-top-color: var(--band-2); color: var(--on-band-2); }
+body.edition-diy.look-b .ip-si.si-on-plate .auth-help h2 { color: var(--on-band); }
+body.edition-diy.look-b .ip-si.si-on-plate .auth-help :focus-visible { outline-color: var(--brand-on-band); }
+/* the investor screens of signin.js: the card on the page's ground */
+body.edition-diy .ip-si .sg-card { background: var(--ip-plate); color: var(--ip-ink); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); box-shadow: none; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy .ip-si .auth.has-art { max-width: var(--container); gap: var(--space-12); align-items: start; padding-block: var(--space-12); }
+  body.edition-diy.look-a .ip-si .auth.has-art { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  body.edition-diy.look-b .ip-si .auth.has-art { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; padding-block: 0; }
+  body.edition-diy .ip-si .auth-art { order: 1; align-self: start; position: sticky; top: 0; }
+  body.edition-diy .ip-si .auth-card { order: 2; }
+  body.edition-diy.look-a .ip-si .auth-art { aspect-ratio: 4 / 5; }
+  body.edition-diy.look-b .ip-si .auth-art { aspect-ratio: 3 / 2; border-radius: 0; }
+  body.edition-diy.look-b .ip-si.si-on-plate .auth-card { align-self: stretch; border-radius: 0; }
+  body.edition-diy .ip-si.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.look-b .ip-si.si-right .auth.has-art { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  body.edition-diy .ip-si.si-right .auth-art { order: 3; }
+  body.edition-diy .ip-si.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); max-width: 960px; gap: var(--space-8); }
+  body.edition-diy .ip-si.si-above .auth-art { order: 1; aspect-ratio: 5 / 2; }
+  body.edition-diy .ip-si.si-above .auth-card { width: 100%; max-width: 560px; justify-self: center; }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy .ip-si > .pt-main:has(.auth.has-art) { padding-top: 0; }
+  body.edition-diy .ip-si .auth.has-art { grid-template-columns: minmax(0, 1fr); max-width: none; gap: var(--space-6); padding: 0 0 var(--space-12); }
+  body.edition-diy .ip-si .auth-art { display: block; order: 1; border-radius: 0; aspect-ratio: 3 / 2; }
+  body.edition-diy.look-b .ip-si .auth-art { aspect-ratio: 4 / 3; }
+  body.edition-diy .ip-si .auth-card { order: 2; margin-inline: max(var(--space-4), env(safe-area-inset-left, 0px)) max(var(--space-4), env(safe-area-inset-right, 0px)); }
+  body.edition-diy.look-b .ip-si.si-on-plate .auth-card { margin-inline: 0; border-radius: 0; padding: var(--space-6) var(--space-4) var(--space-8); }
+  body.edition-diy.look-b .ip-si.si-on-plate .auth.has-art { gap: 0; padding-bottom: 0; }
+  body.edition-diy.look-b .ip-si.si-on-plate .auth-form { padding: var(--space-4); }
+  body.edition-diy .ip-si .auth-help .si-mail { display: flex; align-items: center; min-height: 44px; }
+  body.edition-diy .ip-si .ip-foot a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* ---------- Reduced motion ---------- */

@@ -1700,6 +1700,8 @@
   // sample investor signs in with any password, and the page says so. Nothing is ever prefilled in the password.
   const SERVED = () => !!(NS.session && NS.session.on);
   const DEMO_SIGNIN = 'Demo: sample investors sign in with any password here; a live portal checks it on its server.';
+  // An investor who chose a password on this device: the sign-in and code screens say where it is checked (plan 15-11).
+  const DEMO_DEVICE = 'Demo: sign-in and two-step codes are checked on this device only.';
   const SI = { tenant: '', brand: null, brandFor: '', loading: false, code: '', busy: false, leaving: false };
   /** The firm this sign-in page is for: the page's ?tenant=, else the workspace last shown. */
   function siTenant() {
@@ -1715,7 +1717,68 @@
   function siFirm() {
     if (W()) return W().tenant;
     if (!SI.brand) return null;
-    return Object.assign({}, NS.TENANT_TEMPLATE, SI.brand, { signin: Object.assign({}, NS.TENANT_TEMPLATE.signin, SI.brand.signin), support: Object.assign({}, SI.brand.support), home: {} });
+    // Plan 19-12 (BR-19): every key the brand endpoint returns (type pair, corners, header colour, appearance, tagline,
+    // disclosure, theme, the published sign-in page) over the template; home is the template's (the sign-in picture comes
+    // from the public picture line, never from home.hero).
+    const b = SI.brand;
+    const T0 = NS.TENANT_TEMPLATE;
+    const pub = b.pages && b.pages.published && typeof b.pages.published === 'object' ? b.pages.published : {};
+    return Object.assign({}, T0, b, {
+      signin: Object.assign({}, T0.signin, b.signin),
+      support: Object.assign({}, b.support),
+      pages: Object.assign({}, T0.pages, { published: Object.assign({}, pub) }),
+      home: Object.assign({}, T0.home)
+    });
+  }
+  NS.signinFirm = siFirm; // plan 19-12: signin.js's investor screens take the same firm's look before anyone signs in
+  /**
+   * Plan 19-12 (BR-02, BR-19, 19-UI-SPEC §7 sign-in row), self-serve: the sign-in look of firm t. place: the picture left,
+   * right or above (the published signin page's form variant, else left); surface: the form on paper or a plate (else A
+   * paper, B plate); nav: the header colour (lookOf). The picture: tenant.signin.picture, else the Home cover (the
+   * published home's first Hero picture, else today's home.hero); served, the public picture line names it.
+   */
+  function siLook(t) {
+    const k = B.lookOf ? B.lookOf(t || {}) : { direction: 'b', nav: 'graphite' };
+    const pub = t && t.pages && t.pages.published && t.pages.published.signin;
+    const area = pub && Array.isArray(pub.blocks) ? pub.blocks.find((b) => b && b.type === 'fixed' && b.area === 'form') : null;
+    const v = area && typeof area.variant === 'string' ? area.variant.split('-') : [];
+    const place = ['left', 'right', 'above'].indexOf(v[0]) >= 0 ? v[0] : 'left';
+    const surface = ['paper', 'plate'].indexOf(v[1]) >= 0 ? v[1] : k.direction === 'a' ? 'paper' : 'plate';
+    return { k, place, surface };
+  }
+  /** The sign-in picture's id in the workspace in memory (see siLook), '' when none. */
+  function siPictureId(t) {
+    const si = t.signin || {};
+    if (typeof si.picture === 'string' && si.picture) return si.picture;
+    const home = t.pages && t.pages.published && t.pages.published.home;
+    if (home && typeof home === 'object') {
+      const hero = Array.isArray(home.blocks) ? home.blocks.find((b) => b && b.type === 'hero') : null;
+      const p = hero && Array.isArray(hero.pictures) ? hero.pictures[0] : '';
+      return typeof p === 'string' ? p : (p && p.id) || '';
+    }
+    return (t.home || {}).hero ? 'hero' : '';
+  }
+  /** The picture's HTML: served, the public line (alt from the brand endpoint); in the workspace, NS.pictures.img. */
+  function siPicture(t, served) {
+    if (served) {
+      const id = siTenant();
+      const alt = (SI.brand && SI.brand.signin && SI.brand.signin.pictureAlt) || '';
+      return id ? `<img class="si-img" src="/v1/workspace/brand/picture?workspace=${encodeURIComponent(id)}" alt="${h(alt)}">` : '';
+    }
+    const id = siPictureId(t);
+    if (!id) return '';
+    if (id === 'hero') {
+      const art = B.safeImage((t.home || {}).hero);
+      return art ? `<img class="si-img" data-pic="hero" src="${art}" alt="">` : '';
+    }
+    return NS.pictures && NS.pictures.img ? NS.pictures.img(id, { eager: true, sizes: '(max-width: 900px) 100vw, 60vw' }).replace('<img ', '<img class="si-img" ') : '';
+  }
+  /** Served, no workspace: the disclosure and the legal line of the firm the server named (the signed-in footer's lines). */
+  function siFoot(t) {
+    return `<footer class="pt-foot ip-foot si-foot"><div class="ip-foot-in">
+      ${t.disclaimer ? `<p class="ip-foot-disc">${h(t.disclaimer)}</p>` : ''}
+      ${t.legalName ? `<p class="pt-foot-legal ip-foot-legal">© ${new Date().getFullYear()} ${h(t.legalName)}</p>` : ''}
+    </div></footer>`;
   }
   function siError(msg) {
     const n = document.getElementById('si-error');
@@ -1764,16 +1827,22 @@
       const served = SERVED();
       const inv = !served && W() ? viewer() : null;
       const pending = !served && W() ? W().investors.find((x) => x.onboarding.status !== 'complete') : null;
-      const art = t ? B.safeImage((t.home || {}).hero) : '';
-      const demo = !served && !(inv && inv.demoAuth && inv.demoAuth.hash) ? `<p class="meta si-demo">${DEMO_SIGNIN}</p>` : '';
+      const demo = served ? '' : `<p class="meta si-demo">${inv && inv.demoAuth && inv.demoAuth.hash ? DEMO_DEVICE : DEMO_SIGNIN}</p>`;
       const sup = t ? t.support || {} : {};
+      // Plan 19-12: the firm's look (body classes, header colour, picture place and form surface).
+      if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
+      const L = t ? siLook(t) : null;
+      const root = L ? ` ip-si ip-hc-${L.k.nav} si-${L.place} si-on-${L.surface}` : '';
+      const logo = t ? B.lockup(t, { dark: !!L && L.k.nav !== 'light' }) : '';
+      const foot = W() ? footer() : t ? siFoot(t) : '';
       if (SI.code && !served) {
-        return `<div class="pt pt-auth">
-        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${t ? B.lockup(t) : ''}</span></div></header>
+        return `<div class="pt pt-auth${root}">
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span></div></header>
         <main class="pt-main" id="main" tabindex="-1"><div class="auth"><div class="auth-card">
           <form class="auth-form" data-form="si-code" novalidate>
             <h1>Two-step sign-in</h1>
             <p class="lede">Enter the 6-digit code from your authenticator app.</p>
+            <p class="meta si-demo">${DEMO_DEVICE}</p>
             <label class="field" for="si-code"><span>6-digit code</span><input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
             <p class="field-error" id="si-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" type="submit">Sign in</button>
@@ -1782,8 +1851,11 @@
         ${W() ? footer() : ''}
       </div>`;
       }
-      return `<div class="pt pt-auth">
-        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${t ? B.lockup(t) : ''}</span>${t ? askEntry(t) : ''}</div></header>
+      const pic = t ? siPicture(t, served) : '';
+      const alt = /\salt="[^"]+"/.test(pic);
+      const help = [sup.team, sup.phone, sup.email, sup.hours].filter(Boolean).map((x) => `<p${x === sup.email ? ' class="si-mail"' : ''}>${h(x)}</p>`).join('');
+      return `<div class="pt pt-auth${root}">
+        <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${t ? askEntry(t) : ''}</div></header>
         <main class="pt-main" id="main" tabindex="-1"><div class="auth has-art">
           <div class="auth-card">
           <form class="auth-form" data-form="sign-in" novalidate>
@@ -1798,11 +1870,11 @@
               pending ? `<button class="link-btn" type="button" data-action="activate" data-id="${h(pending.id)}">First time here? Activate your account</button>` : ''
             }</div>
           </form>
-          <aside class="auth-help"><h2>Need help signing in?</h2>${[sup.team, sup.phone, sup.email, sup.hours].filter(Boolean).map((x) => `<p>${h(x)}</p>`).join('')}</aside>
+          <aside class="auth-help"><h2>Need help signing in?</h2>${help}</aside>
           </div>
-          <div class="auth-art" aria-hidden="true">${art ? `<img src="${art}" alt="">` : '<canvas class="auth-engrave" aria-hidden="true"></canvas>'}</div>
+          <div class="auth-art"${alt ? '' : ' aria-hidden="true"'}>${pic || '<canvas class="auth-engrave" aria-hidden="true"></canvas>'}</div>
         </div></main>
-        ${W() ? footer() : ''}
+        ${foot}
       </div>`;
     },
     after() {
@@ -1810,6 +1882,18 @@
       const c = document.querySelector('.auth-engrave');
       const t = siFirm();
       if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
+      // Plan 19-12: the workspace's picture gets its source (pictures.js); a picture that cannot be read leaves the ground.
+      const art = SELF() ? document.querySelector('.pt-auth .auth-art') : null;
+      const img = art ? art.querySelector('img.si-img') : null;
+      if (img) {
+        img.addEventListener('error', () => {
+          art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
+          art.setAttribute('aria-hidden', 'true');
+          const cv = art.querySelector('canvas');
+          if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
+        });
+        if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(art);
+      }
       if (!SERVED()) return;
       // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
       if (NS.session.person() && !SI.leaving) {
