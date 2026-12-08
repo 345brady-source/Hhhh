@@ -1,0 +1,442 @@
+{
+ "file": "set-a/a043/doc.pdf",
+ "id": "a043",
+ "pages": 40,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ],
+  "17": [
+   612.0,
+   792.0
+  ],
+  "18": [
+   612.0,
+   792.0
+  ],
+  "19": [
+   612.0,
+   792.0
+  ],
+  "20": [
+   612.0,
+   792.0
+  ],
+  "21": [
+   612.0,
+   792.0
+  ],
+  "22": [
+   612.0,
+   792.0
+  ],
+  "23": [
+   612.0,
+   792.0
+  ],
+  "24": [
+   612.0,
+   792.0
+  ],
+  "25": [
+   612.0,
+   792.0
+  ],
+  "26": [
+   612.0,
+   792.0
+  ],
+  "27": [
+   612.0,
+   792.0
+  ],
+  "28": [
+   612.0,
+   792.0
+  ],
+  "29": [
+   612.0,
+   792.0
+  ],
+  "30": [
+   612.0,
+   792.0
+  ],
+  "31": [
+   612.0,
+   792.0
+  ],
+  "32": [
+   612.0,
+   792.0
+  ],
+  "33": [
+   612.0,
+   792.0
+  ],
+  "34": [
+   612.0,
+   792.0
+  ],
+  "35": [
+   612.0,
+   792.0
+  ],
+  "36": [
+   612.0,
+   792.0
+  ],
+  "37": [
+   612.0,
+   792.0
+  ],
+  "38": [
+   612.0,
+   792.0
+  ],
+  "39": [
+   612.0,
+   792.0
+  ],
+  "40": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text",
+  "17": "text",
+  "18": "text",
+  "19": "text",
+  "20": "text",
+  "21": "text",
+  "22": "text",
+  "23": "text",
+  "24": "text",
+  "25": "text",
+  "26": "text",
+  "27": "text",
+  "28": "text",
+  "29": "text",
+  "30": "text",
+  "31": "text",
+  "32": "text",
+  "33": "text",
+  "34": "text",
+  "35": "text",
+  "36": "text",
+  "37": "text",
+  "38": "text",
+  "39": "text",
+  "40": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   15
+  ],
+  "firm_pages": [
+   14
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "14": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 0,
+   "signature": 1,
+   "date": 0
+  },
+  "15": {
+   "total": 7,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 6,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 8,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 6,
+  "signature": 2,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 1,
+  "investor": 1,
+  "investor-entity": 6
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements",
+  "17": "bootstrap, reviewed disagreements",
+  "18": "bootstrap, reviewed disagreements",
+  "19": "bootstrap, reviewed disagreements",
+  "20": "bootstrap, reviewed disagreements",
+  "21": "bootstrap, reviewed disagreements",
+  "22": "bootstrap, reviewed disagreements",
+  "23": "bootstrap, reviewed disagreements",
+  "24": "bootstrap, reviewed disagreements",
+  "25": "bootstrap, reviewed disagreements",
+  "26": "bootstrap, reviewed disagreements",
+  "27": "bootstrap, reviewed disagreements",
+  "28": "bootstrap, reviewed disagreements",
+  "29": "bootstrap, reviewed disagreements",
+  "30": "bootstrap, reviewed disagreements",
+  "31": "bootstrap, reviewed disagreements",
+  "32": "bootstrap, reviewed disagreements",
+  "33": "bootstrap, reviewed disagreements",
+  "34": "bootstrap, reviewed disagreements",
+  "35": "bootstrap, reviewed disagreements",
+  "36": "bootstrap, reviewed disagreements",
+  "37": "bootstrap, reviewed disagreements",
+  "38": "bootstrap, reviewed disagreements",
+  "39": "bootstrap, reviewed disagreements",
+  "40": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 14,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 53.2,
+   "y0": 134.4,
+   "x1": 258.0,
+   "y1": 149.9,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p14-001"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Investor name",
+   "printed_label": "Name of Purchaser",
+   "must": false,
+   "x0": 113.6,
+   "y0": 122.4,
+   "x1": 406.1,
+   "y1": 137.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p15-001"
+  },
+  {
+   "page": 15,
+   "kind": "signature",
+   "owner": "investor-entity",
+   "label": "Signature",
+   "printed_label": "Signature of Authorized Signatory of Purchaser",
+   "must": false,
+   "x0": 224.4,
+   "y0": 146.4,
+   "x1": 409.6,
+   "y1": 161.9,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p15-002"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Name",
+   "printed_label": "Name of Authorized Signatory",
+   "must": false,
+   "x0": 158.8,
+   "y0": 170.4,
+   "x1": 407.5,
+   "y1": 185.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "name",
+   "origin": "auto",
+   "id": "p15-003"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Title",
+   "printed_label": "Title of Authorized Signatory",
+   "must": false,
+   "x0": 153.6,
+   "y0": 194.4,
+   "x1": 407.1,
+   "y1": 209.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "title",
+   "origin": "auto",
+   "id": "p15-004"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Email Address of Purchaser",
+   "printed_label": "Email Address of Purchaser",
+   "must": false,
+   "x0": 147.5,
+   "y0": 218.4,
+   "x1": 405.8,
+   "y1": 233.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "email",
+   "origin": "auto",
+   "id": "p15-005"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Facsimile Number of Purchaser",
+   "printed_label": "Facsimile Number of Purchaser",
+   "must": false,
+   "x0": 162.6,
+   "y0": 242.4,
+   "x1": 411.3,
+   "y1": 257.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p15-006"
+  },
+  {
+   "page": 15,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "Subscription Amount: $",
+   "must": false,
+   "x0": 126.9,
+   "y0": 434.4,
+   "x1": 200.0,
+   "y1": 449.9,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p15-007"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:55:49Z",
+ "bootstrap": {
+  "labels": "labels/a043.json",
+  "run": "out-33/set-a/a043/result.json",
+  "auto": 17,
+  "confirmed_no": 9,
+  "items": 2,
+  "kept": 0,
+  "blocks": 12,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 1435
+ }
+}

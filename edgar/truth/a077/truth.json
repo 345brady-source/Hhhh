@@ -1,0 +1,342 @@
+{
+ "file": "set-a/a077/doc.pdf",
+ "id": "a077",
+ "pages": 13,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   13
+  ],
+  "firm_pages": [],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "4": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  },
+  "5": {
+   "total": 3,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 3,
+   "signature": 0,
+   "date": 0
+  },
+  "7": {
+   "total": 5,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 5,
+   "signature": 0,
+   "date": 0
+  },
+  "13": {
+   "total": 2,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 11,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 10,
+  "signature": 1,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "investor": 9,
+  "third-party": 2
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 4,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "the amount of",
+   "printed_label": "make check payable in the amount of $",
+   "must": false,
+   "x0": 333.1,
+   "y0": 562.0,
+   "x1": 397.7,
+   "y1": 577.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p04-001"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "purchase",
+   "must": false,
+   "x0": 86.6,
+   "y0": 78.3,
+   "x1": 245.1,
+   "y1": 93.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-001"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "price of",
+   "printed_label": "price of",
+   "must": false,
+   "x0": 86.6,
+   "y0": 112.0,
+   "x1": 192.2,
+   "y1": 127.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-002"
+  },
+  {
+   "page": 5,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Dollars (",
+   "printed_label": "Dollars ($",
+   "must": false,
+   "x0": 256.8,
+   "y0": 112.0,
+   "x1": 315.5,
+   "y1": 127.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p05-003"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "this Subscription Agreement this",
+   "printed_label": "this Subscription Agreement this",
+   "must": false,
+   "x0": 227.5,
+   "y0": 359.5,
+   "x1": 309.6,
+   "y1": 375.0,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p07-001"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "250,000 Shares @$0.001/share)(250,000 Shares) Number of Shar",
+   "printed_label": "",
+   "must": false,
+   "x0": 374.2,
+   "y0": 505.8,
+   "x1": 462.3,
+   "y1": 521.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p07-002"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Commitment amount",
+   "printed_label": "$",
+   "must": false,
+   "x0": 380.1,
+   "y0": 539.5,
+   "x1": 462.3,
+   "y1": 555.0,
+   "printed_as": "measure candidate: underscore",
+   "what": "amount",
+   "origin": "auto",
+   "id": "p07-003"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "third-party",
+   "label": "On",
+   "printed_label": "On",
+   "must": false,
+   "x0": 51.4,
+   "y0": 697.0,
+   "x1": 157.0,
+   "y1": 712.5,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p07-004"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "third-party",
+   "label": "personally appeared",
+   "printed_label": "personally appeared",
+   "must": false,
+   "x0": 151.1,
+   "y0": 708.3,
+   "x1": 303.8,
+   "y1": 723.8,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p07-005"
+  },
+  {
+   "page": 13,
+   "kind": "signature",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 239.2,
+   "y0": 438.3,
+   "x1": 432.9,
+   "y1": 453.8,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p13-001"
+  },
+  {
+   "page": 13,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "Text",
+   "printed_label": "",
+   "must": false,
+   "x0": 239.2,
+   "y0": 505.8,
+   "x1": 438.8,
+   "y1": 521.3,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p13-002"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:02:12Z",
+ "bootstrap": {
+  "labels": "labels/a077.json",
+  "run": "out-33/set-a/a077/result.json",
+  "auto": 12,
+  "confirmed_no": 1,
+  "items": 2,
+  "kept": 0,
+  "blocks": 10,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 313
+ }
+}

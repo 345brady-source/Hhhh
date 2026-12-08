@@ -1,0 +1,22 @@
+a002|executed copy: signatures already made; the printed places count (BRIEF)
+a012|both readers missed the signature, name and date cells of the 45-106F9/F4 'your name and signature' tables (not in the sheet)
+a012|fee/commission amount and seller-name blanks of form 45-106F4, and the F9 'total amount of the investment' blank, judged issuer-filled (dropped); the F4 'I am investing $' blank kept
+a012|i021: the box covers only the lower part of its initials cell; i006: registration-address place kept on a short measured rule
+a018|left-column State/Province and Country kept on review but dropped as overlapping the auto City and Zip places, which span the whole shared line (one place where the page prints two)
+a022|co-purchaser initials of the second risk row (auto place read as a text blank) corrected with confirm kind=<k>; 'price per unit' blank treated as an offering term
+a028|both readers missed: 'Your full name' and 'previous names' (no printed line), the 'describe below' and 'additional information' lines on pp13/16/17, the investment-objectives choice (circle one), and every cell of the two beneficial-owner tables (pp21-22)
+a028|area-code segments of the two telephone numbers dropped as part of one place each; owners: entity and ERISA questionnaires and the beneficial-owner certification set to investor-entity
+a033|payment-instruction blanks of the issuer's bank (p2) and the printed price per share judged issuer-filled; acceptance Name/Title have no printed line and are not in the sheet
+a039|the two lines under the title page heading ('To be Completed by Subscriber') kept as subscriber places with doubt over what they hold; notary blanks kept as third-party places
+a043|the purchaser's notice and delivery addresses have no printed line (missed by both readers); exhibits (articles of amendment, warrant and its exercise notice) are not places; price blanks issuer-filled
+a048|Purchaser Name, Name and Title under the purchaser's By line have no printed line (missed by both readers); warrant share count blank kept as a purchaser place, with doubt
+a062|subscriber Name/Title under the By lines, Email Address and Attn have no printed line (missed by both readers)
+a068|the ten ownership-type check lines (p6) were read as text blanks by both readers and corrected with confirm kind=<k> (adjudicate.py of reader-data ff29c619); agreement date blank judged issuer-filled; recital subscriber-name blank owner unclear; the Q20 registration-name line missed by both
+a072|the execution and acceptance day and year blanks kept on review were dropped as overlapping the auto month places, whose boxes span them
+a077|the subscriber's signature line on the investment letter was read as a text blank by both readers and corrected with confirm kind=<k> (adjudicate.py of reader-data ff29c619); WITNESS, Signature of Subscriber and the questionnaire answers have no printed line (missed by both)
+a086|income-range, Yes-answer and initial-category check lines that both readers read as text blanks were corrected with confirm kind=<k> (adjudicate.py of reader-data ff29c619) (p10 five, p11 two, p13 four); the measure's own check lines next to them are kept as tickboxes. School/degree/year columns kept as the three printed dashes only. The second 'Signature of Prospective Investor' on the questionnaire is taken as the co-investor's
+a091|the subscriber's and joint tenant's signature, name, SSN, date, address and telephone captions have no printed line (missed by both readers); TEN ENT check line read as a text blank by both, corrected with confirm kind=<k>; price per share judged an offering term
+a096|Print Name and Address lines carry the text-file caption 'Signature:' and were read as signatures by both readers: corrected with confirm kind=<k> (adjudicate.py of reader-data ff29c619); the issuer's wire-transfer bank blanks are issuer-filled; prospectus date issuer-filled
+a104|registration effective date blank judged issuer-filled
+a110|prospectus and registration filing dates judged issuer-filled
+a012|the Print name of Purchaser line (auto kind date) corrected to blank with confirm kind=<k>

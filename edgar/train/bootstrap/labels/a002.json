@@ -1,7 +1,7 @@
 {
  "id": "a002",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:03Z",
+ "made": "2026-12-08T06:47:42Z",
  "how_made": "filed-pdf",
  "made_group": "filed PDF",
  "broker_dealer": false,
@@ -30,7 +30,7 @@
   "3": "text",
   "4": "text"
  },
- "run": "out-18/set-a/a002/result.json",
+ "run": "out-33/set-a/a002/result.json",
  "candidates": "d624bada8c0a730b-f01586d5.json",
  "counts": {
   "fields": 2,
@@ -50,7 +50,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 94.0,
    "y0": 160.4,
    "x1": 282.3,
@@ -62,7 +62,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },

@@ -1,0 +1,322 @@
+{
+ "file": "set-a/a091/doc.pdf",
+ "id": "a091",
+ "pages": 7,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [
+   7
+  ],
+  "co_investor": false,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "2": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  },
+  "3": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "5": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 1,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "6": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 0,
+   "date": 0
+  },
+  "7": {
+   "total": 5,
+   "tickbox": 3,
+   "initials": 0,
+   "blank": 1,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 12,
+  "tickbox": 7,
+  "initials": 1,
+  "blank": 3,
+  "signature": 1,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "firm": 2,
+  "investor": 10
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 2,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "and agrees to purchase",
+   "printed_label": "(\"Subscriber\") hereby subscribes to and agrees to purchase",
+   "must": false,
+   "x0": 454.4,
+   "y0": 672.6,
+   "x1": 526.4,
+   "y1": 688.1,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p02-001"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "A natural person who has a net worth (together with my spous",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 181.1,
+   "x1": 74.7,
+   "y1": 193.1,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-001"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "A natural person who had income in excess of $200,000 ($300,",
+   "printed_label": "the",
+   "must": false,
+   "x0": 63.7,
+   "y0": 206.6,
+   "x1": 74.7,
+   "y1": 218.6,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-002"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "As otherwise specified in SEC Rule 501(a)",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 245.6,
+   "x1": 74.7,
+   "y1": 257.6,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-003"
+  },
+  {
+   "page": 3,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Subscriber does not meet the requirements as an accredited i",
+   "printed_label": "",
+   "must": false,
+   "x0": 63.7,
+   "y0": 296.6,
+   "x1": 74.7,
+   "y1": 308.6,
+   "printed_as": "measure candidate: tick",
+   "origin": "auto",
+   "id": "p03-004"
+  },
+  {
+   "page": 5,
+   "kind": "initials",
+   "owner": "investor",
+   "label": "Initial if Florida Resident",
+   "printed_label": "Initial if Florida Resident",
+   "must": false,
+   "x0": 452.2,
+   "y0": 470.1,
+   "x1": 578.2,
+   "y1": 485.6,
+   "printed_as": "item i001 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p05-001"
+  },
+  {
+   "page": 6,
+   "kind": "blank",
+   "owner": "investor",
+   "label": "executed by Subscriber effective",
+   "printed_label": "Agreement has been executed by Subscriber effective",
+   "must": false,
+   "x0": 381.8,
+   "y0": 264.6,
+   "x1": 465.8,
+   "y1": 280.1,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p06-001"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 203.1,
+   "x1": 69.7,
+   "y1": 218.6,
+   "printed_as": "item i002 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-001"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 33.7,
+   "y0": 228.6,
+   "x1": 69.7,
+   "y1": 244.1,
+   "printed_as": "item i003 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-002"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "TEN ENT: As tenants by the entireties",
+   "printed_label": "M Street",
+   "must": false,
+   "x0": 33.7,
+   "y0": 254.1,
+   "x1": 69.7,
+   "y1": 269.6,
+   "printed_as": "measure candidate: underscore; kind corrected on confirm",
+   "origin": "auto",
+   "id": "p07-003"
+  },
+  {
+   "page": 7,
+   "kind": "blank",
+   "owner": "firm",
+   "label": "Agreed and accepted, effective",
+   "printed_label": "Agreed and accepted, effective",
+   "must": false,
+   "x0": 185.1,
+   "y0": 305.1,
+   "x1": 287.1,
+   "y1": 320.6,
+   "printed_as": "measure candidate: underscore",
+   "what": "text",
+   "origin": "auto",
+   "id": "p07-004"
+  },
+  {
+   "page": 7,
+   "kind": "signature",
+   "owner": "firm",
+   "label": "Signature",
+   "printed_label": "By",
+   "must": true,
+   "x0": 54.1,
+   "y0": 330.6,
+   "x1": 300.1,
+   "y1": 346.1,
+   "printed_as": "measure candidate: underscore",
+   "origin": "auto",
+   "id": "p07-005"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:02:12Z",
+ "bootstrap": {
+  "labels": "labels/a091.json",
+  "run": "out-33/set-a/a091/result.json",
+  "auto": 10,
+  "confirmed_no": 1,
+  "items": 3,
+  "kept": 3,
+  "blocks": 9,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 315
+ }
+}

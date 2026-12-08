@@ -1,7 +1,7 @@
 {
  "id": "a077",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:47:43Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -75,7 +75,7 @@
   "12": "text",
   "13": "text"
  },
- "run": "out-18/set-a/a077/result.json",
+ "run": "out-33/set-a/a077/result.json",
  "candidates": "f0b20153f3949f49-f01586d5.json",
  "counts": {
   "fields": 14,
@@ -95,7 +95,7 @@
    "owner": "investor",
    "label": "the amount of",
    "printed_label": "make check payable in the amount of $",
-   "must": true,
+   "must": false,
    "x0": 333.1,
    "y0": 562.0,
    "x1": 397.7,
@@ -107,7 +107,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "the amount of"
    },
@@ -149,7 +149,7 @@
    "owner": "investor",
    "label": "price of",
    "printed_label": "price of",
-   "must": true,
+   "must": false,
    "x0": 86.6,
    "y0": 112.0,
    "x1": 192.2,
@@ -161,7 +161,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "price of"
    },
@@ -176,7 +176,7 @@
    "owner": "investor",
    "label": "Dollars (",
    "printed_label": "Dollars ($",
-   "must": true,
+   "must": false,
    "x0": 256.8,
    "y0": 112.0,
    "x1": 315.5,
@@ -188,7 +188,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Dollars ("
    },
@@ -203,7 +203,7 @@
    "owner": "investor",
    "label": "this Subscription Agreement this",
    "printed_label": "this Subscription Agreement this",
-   "must": true,
+   "must": false,
    "x0": 227.5,
    "y0": 359.5,
    "x1": 309.6,
@@ -215,7 +215,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "this Subscription Agreement this"
    },
@@ -281,7 +281,7 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "On",
    "printed_label": "On",
    "must": false,
@@ -293,7 +293,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -308,7 +308,7 @@
   {
    "page": 7,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "personally appeared",
    "printed_label": "personally appeared",
    "must": false,
@@ -320,7 +320,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -338,7 +338,7 @@
    "owner": "investor",
    "label": "April 27, 2001",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 708.3,
    "x1": 157.0,
@@ -350,7 +350,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "April 27, 2001"
    },
@@ -378,7 +378,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -405,7 +405,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "underscore",
@@ -429,7 +429,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "April 27, 2001"
    },
@@ -461,7 +461,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "April 27, 2001"
    },
@@ -555,7 +555,7 @@
    ],
    "block": "B05",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "CITY/COUNTY OF )"
   },

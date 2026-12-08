@@ -1,7 +1,7 @@
 {
  "id": "a062",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:04Z",
+ "made": "2026-12-08T06:47:43Z",
  "how_made": "printed-portrait",
  "made_group": "browser portrait",
  "broker_dealer": false,
@@ -150,7 +150,7 @@
   "27": "text",
   "28": "text"
  },
- "run": "out-18/set-a/a062/result.json",
+ "run": "out-33/set-a/a062/result.json",
  "candidates": "294106e83385a555-f01586d5.json",
  "counts": {
   "fields": 50,
@@ -170,7 +170,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 389.2,
    "y0": 128.5,
    "x1": 578.2,
@@ -182,7 +182,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -196,7 +196,7 @@
    "owner": "investor",
    "label": "Signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 61.5,
    "y0": 128.5,
    "x1": 279.0,
@@ -208,7 +208,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -219,10 +219,10 @@
   {
    "page": 24,
    "kind": "signature",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor signature",
    "printed_label": "By",
-   "must": true,
+   "must": false,
    "x0": 360.7,
    "y0": 128.5,
    "x1": 578.2,
@@ -231,10 +231,10 @@
    "auto": true,
    "field": {
     "kind": "signature",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor signature"
    },
@@ -248,7 +248,7 @@
    "owner": "investor",
    "label": "(Please print. Please indicate name and",
    "printed_label": "(Please print. Please indicate name and",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 226.0,
    "x1": 279.0,
@@ -260,7 +260,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "(Please print. Please indicate name and"
    },
@@ -272,10 +272,10 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Co-investor name",
    "printed_label": "(Please print. Please indicate name and",
-   "must": true,
+   "must": false,
    "x0": 333.0,
    "y0": 226.0,
    "x1": 578.2,
@@ -284,10 +284,10 @@
    "auto": true,
    "field": {
     "kind": "name",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Co-investor name"
    },
@@ -407,7 +407,7 @@
    "owner": "investor",
    "label": "Taxpayer ID",
    "printed_label": "Subscriber\u2019s EIN",
-   "must": true,
+   "must": false,
    "x0": 110.5,
    "y0": 442.4,
    "x1": 185.4,
@@ -419,7 +419,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Taxpayer ID"
    },
@@ -474,7 +474,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -485,7 +485,7 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Business Address-Street",
    "printed_label": "",
    "must": false,
@@ -497,7 +497,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -539,7 +539,7 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "City, State, Zip",
    "printed_label": "City, State, Zip",
    "must": false,
@@ -551,7 +551,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -569,7 +569,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Telephone No",
-   "must": true,
+   "must": false,
    "x0": 97.7,
    "y0": 581.1,
    "x1": 192.7,
@@ -581,7 +581,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -593,7 +593,7 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Telephone No.",
    "printed_label": "Telephone No",
    "must": false,
@@ -605,7 +605,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -623,7 +623,7 @@
    "owner": "investor",
    "label": "Facsimile No.",
    "printed_label": "Facsimile No",
-   "must": true,
+   "must": false,
    "x0": 95.1,
    "y0": 606.2,
    "x1": 195.1,
@@ -635,7 +635,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Facsimile No."
    },
@@ -647,7 +647,7 @@
   {
    "page": 24,
    "kind": "blank",
-   "owner": "co-investor",
+   "owner": "investor",
    "label": "Facsimile No.",
    "printed_label": "Facsimile No",
    "must": false,
@@ -659,7 +659,7 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "co-investor",
+    "owner": "investor",
     "forType": "",
     "other": "",
     "required": false,
@@ -677,7 +677,7 @@
    "owner": "investor",
    "label": "Aggregate Number of Acquired Shares subscribed",
    "printed_label": "",
-   "must": true,
+   "must": false,
    "x0": 33.7,
    "y0": 642.2,
    "x1": 118.7,
@@ -689,7 +689,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Aggregate Number of Acquired Shares subscribed"
    },
@@ -1525,7 +1525,7 @@
    ],
    "block": "B03",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "SUBSCRIBER:"
   },
@@ -1557,7 +1557,7 @@
    ],
    "block": "B05",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "SUBSCRIBER:"
   },
@@ -1621,7 +1621,7 @@
    ],
    "block": "B09",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "Subscriber\u2019s EIN: Joint Subscriber\u2019s EIN:"
   },
@@ -1653,7 +1653,7 @@
    ],
    "block": "B11",
    "proposed": {
-    "owner": "co-investor"
+    "owner": "investor"
    },
    "heading": "Subscriber\u2019s EIN: Joint Subscriber\u2019s EIN:"
   },
