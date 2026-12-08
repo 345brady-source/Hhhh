@@ -23,18 +23,12 @@ files:
      "Use a recovery code"; "Go to Documents" 40px; "Download this agreement" 32px; "Go to the investor portal" 20px; sixteen
      esign controls), esign inputs 15px, and "tabbing reached N controls (5 wanted)" on signin-code, reset, accept,
      coinvestor and taxdoc. Every other screens assertion passes on all 21 screens x 3 widths x 2 appearances.
-2. **Tables on phones are not all two-line rows.** My rule makes numeric cells (td.num) sit side by side under the row's name.
-   Ledgers whose cells are mostly text (the Distributions payment history: Investment, Type, Status) still draw today's
-   statement blocks, one line per column (picture shots19/distributions-office-phone-full.png). No check measures this.
-   Not changed while the proof ran: it touches every ledger on phones and needs the full proof again. Decision needed.
+2. **Tables on phones: fixed in round 2 (below).** Every ledger (table.tbl-stack) on phones is now a two-line row.
 3. **Regression run, FAIL lines in $O/reg/for-19-31.txt (10 lines):**
    - FRAME19 `--only dark` (4 lines): only "body classes look-a / look-b": A/B retirement (19-43's list). Every FRAME19 dark
      floor passes: ink on paper 17.06:1 (Appearance Dark, >= 15), dark device 17.06:1 (>= 16), muted 9.68:1, --brand-text 5.83:1.
-   - FLOWS LOOK (6 lines): **not A/B retirement, caused by this layout**, recorded for a ruling rather than fixed:
-     (a) 5 lines "the form is one panel" fail only on `radius: false`: Private Office's panels are square by its approved
-     mockup (L4: the layout's own panels keep their shape); (b) toasts: the toast is drawn on body's --color-night, which
-     19-43 maps to --lay-dark (this layout's navy #0F172A); the check reads --color-night on :root (#0D1B2A). Every layout
-     that sets --lay-dark (L6 requires it) will hit (b). Recommend re-basing both in the check; orchestrator to rule.
+   - FLOWS LOOK: fixed in round 2 by the two re-bases the orchestrator ruled (look-flows.js, separate commit). Now
+     `FLOWS LOOK: PASS (parts run: 6)`, with both negative cases refused.
 4. **SLOPLINT19: not run** (I cannot run it). CSS file for you: `assets/css/layout-office.css`. Your 19-33 note is applied:
    every colour literal sits once in a `:root` palette rule (`--ofc-l-*`, `--ofc-d-*`), the token blocks hold var() only,
    no `overflow-x: hidden`, :active states added.
@@ -172,3 +166,43 @@ $O = /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchp
 68704791 test (RED); 445755c5 tokens, rail, Home; 365f8adc every screen, sign-in, flows; 60188388 check: mast at page top;
 bb0e3017 Portfolio heading and ladder, tabular figures, density, block headings; 9374e4e0 :root palette, pressed states;
 (this commit) docs SUMMARY.
+
+## Round 2 (orchestrator, 2026-12-08 11:21 and 11:30 UTC)
+
+Failures first: the ledger screens still fail only on the inherited floors. LAYOUTS19 screens has 2 FAIL lines on
+investments, investment, distributions and documents (a.back "Investments" 32px at 390, light and dark). The start tree has
+the same 2: `comm` is empty both ways, for LAYOUTS19 and for my pages part.
+
+1. **Phone ledgers as two-line rows.** RED first: a new pages assertion says every ledger row on phones is at most two
+   lines. A line is cells whose vertical extents overlap. $O/red-2.txt shows 8 FAIL lines (4 screens x light/dark: 4 or 5
+   lines per row). Built: each row's name (its th or td-lead) takes the first line; every other cell sits side by side on
+   the second, label above value, at 14px. Cells take a zero basis with a min-content floor, so a word is never broken and
+   amounts never wrap. The long text cell (td-full) takes a larger share. Dates, labels and status badges wrap at spaces.
+   The ledgers covered: Investments (2), one investment (capital calls, distributions, documents), Distributions payment
+   history, and Documents.
+   Results:
+   ```
+   PASS x8: every ledger row on the phone is at most two lines (investments, investment, distributions, documents; light and dark)
+   LAYOUT PRIVATE OFFICE: FAIL (parts run: 1) - pages      (only the 2 inherited floors lines)
+   LAYOUTS19: FAIL (parts run: 1) - screens               (the same 2 lines; comm empty against the start tree)
+   SAME SCREENS: PASS (parts run: 1)                       (investor-phone, P19_LAYOUT=office)
+   ```
+2. **Sloplint.**
+   - .ip-inv-pic uses overflow: clip (the only overflow: hidden).
+   - The display heads have text-wrap: balance.
+   - F7: the white panel recipe is now one rule over every surface: pages, overview, notices and flow forms. The comment
+     gives the reason: the mockup has a single panel.
+   - 24a: the two `gap: 2px` are now var(--space-3xs). No other raw margin, padding or gap equals a token; the 72px in the
+     phone row's name indent is the photo width.
+   - WARN 74 (the slate swatches in the palette) is left as it is: these are the owner-approved mockup colours, and the
+     owner is deciding whether to keep them.
+3. **FLOWS LOOK check faults** (look-flows.js, separate commit, each change commented old -> new):
+   - (3) "the form is one panel": under a layout, the corners must equal the layout's --lay-panel-radius. Old rule: radius
+     > 0. Negative case: a radius 7px off is refused (7px vs 0px).
+   - (4) toasts: the colours are read on body when the toast is measured. Old rule: read on the console page before the
+     role switch. Negative case: a toast with background rgb(1, 2, 3) is refused.
+   Result: `FLOWS LOOK: PASS (parts run: 6)`.
+4. LAYOUTS19 own, with 498b480e cherry-picked in a scratch copy, passes on the round-2 stylesheet.
+
+Round 2 commits: 10f03046 (RED), 6d71445a (ledgers, panel recipe, clip, balance, check grouping), c6748c27 (look-flows.js),
+4aaad953 (--space-3xs), and this SUMMARY.
