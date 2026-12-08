@@ -641,17 +641,18 @@
 
   /*
    * Self-serve defaults (19-UI-SPEC §11.6, OQ-5), applied once at load in the self-serve edition only; the managed
-   * edition's data is never touched. New firms, and the samples that stored the previous standard pair 'brygada', show
-   * the standard direction's pair; Kestrel Bay and Pellbrook (no property photographs) start from the Statement template.
+   * edition's data is never touched. Plan 19-43 (19-26 L3): new firms, and the samples that stored the old standard pair
+   * ('brygada' or 'bonanova'), show the layout's own type pair ('layout'); a sample that chose another FONTS pair keeps it.
+   * Kestrel Bay and Pellbrook (no property photographs) start from the Statement template.
    * No theme object is stored: brand.js lookOf resolves every unset theme value from the direction.
    */
   function selfServeDefaults() {
     const dirs = NS.brand && NS.brand.DIRECTIONS;
     const dir = dirs && dirs[NS.DEFAULT_DIRECTION];
     if (!dir) return;
-    NS.TENANT_TEMPLATE.font = dir.font;
+    NS.TENANT_TEMPLATE.font = 'layout';
     NS.TENANTS.forEach((t) => {
-      if (t.font === 'brygada') t.font = dir.font;
+      if (t.font === 'brygada' || t.font === 'bonanova') t.font = 'layout';
       if (t.id === 'kestrel-bay' || t.id === 'pellbrook') t.pages = { template: 'statement' };
     });
   }

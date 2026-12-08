@@ -322,6 +322,149 @@ body.edition-diy .ip-si .sg-card { background: var(--ip-plate); color: var(--ip-
   body.edition-diy .ip-si .ip-foot a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
+/* ---------- Layouts (19-43): the lay contract (19-26 L4, L5, L6, L9) ---------- */
+/* applyBody (frame.js) no longer adds look-* or hdr-*: every self-serve investor-facing page carries `lay lay-<key>` and,
+ * where the layout draws a header surface (LAYOUTS mastSurface), `lay-hc-<nav>` (Header color). This section:
+ * (1) the default --lay-* values, light and dark: today's direction B (the standard) and its dark tokens, so a layout whose
+ *     plan has not landed (a stub) draws as today; each layout-<key>.css overrides them in its own blocks (it loads later);
+ * (2) today's names and the frame's --ip-* names mapped onto --lay-*, on body, so the investor frame, the sign-in screens and
+ *     the flows' .pt-auth roots take the layout's colours in both appearances;
+ * (3) Header color onto --lay-mast-bg (the class is doubled so it outranks a layout's dark block, which sets it too);
+ * (4) the header under the lay contract: today's B band header (76px row: lockup, Ask me anything, the investor; the tabs
+ *     under it), and B's plates, sign-in, flow and block rules, ported from the look-b rules onto body.lay;
+ * (5) the default composition's photo cell. Tokens and --space-* only. */
+:root {
+  /* today's dark ground and what sits on it (tokens.css, both appearances), read on :root so the default --lay-dark can be
+   * today's --color-night while body maps --color-night onto --lay-dark (no var() cycle on body) */
+  --ip-root-night: var(--color-night); --ip-root-on-night: var(--color-on-night); --ip-root-on-night-2: var(--color-on-night-2);
+  /* B's dark muted 0.5% lighter than 74% (8.29:1 on B's dark paper), so the default dark block meets FRAME19's 8.3:1 (8.44:1) */
+  --ip-lay-dark-muted: oklch(74.5% 0.01 80);
+}
+body.edition-diy.lay:not(.mode-console) {
+  --lay-bg: var(--ip-b-paper); --lay-surface: var(--ip-b-plate); --lay-surface-2: var(--ip-b-paper-3);
+  --lay-ink: var(--ip-b-ink); --lay-ink-2: var(--ip-b-ink-2); --lay-muted: var(--ip-b-muted);
+  --lay-line: var(--ip-b-rule); --lay-rule: var(--ip-b-edge);
+  --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
+  --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay:not(.mode-console) {
+    --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
+    --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
+    --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
+    --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
+    --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+  }
+}
+:root[data-theme="dark"] body.edition-diy.lay:not(.mode-console) {
+  --lay-bg: var(--ip-b-dark-paper); --lay-surface: var(--ip-b-dark-plate); --lay-surface-2: var(--ip-b-dark-paper-3);
+  --lay-ink: var(--ip-b-dark-ink); --lay-ink-2: var(--ip-b-dark-ink-2); --lay-muted: var(--ip-lay-dark-muted);
+  --lay-line: var(--ip-b-dark-rule); --lay-rule: var(--ip-b-dark-edge);
+  --lay-dark: var(--ip-root-night); --lay-on-dark: var(--ip-root-on-night); --lay-on-dark-2: var(--ip-root-on-night-2);
+  --lay-panel-radius: var(--radius-panel); --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+}
+/* the token contract: today's names and the frame's names read the layout's tokens (never on console pages) */
+body.edition-diy.lay:not(.mode-console) {
+  --ip-paper: var(--lay-bg); --ip-plate: var(--lay-surface); --ip-paper-2: var(--lay-surface); --ip-paper-3: var(--lay-surface-2);
+  --ip-ink: var(--lay-ink); --ip-ink-2: var(--lay-ink-2); --ip-muted: var(--lay-muted); --ip-rule: var(--lay-line); --ip-edge: var(--lay-rule);
+  --ip-light-head: var(--lay-surface);
+  --ip-display: 3.5rem; --ip-display-phone: 2.5rem; --ip-phone-row: 60px;
+  --page: var(--lay-bg); --bg: var(--lay-bg); --surface: var(--lay-surface); --surface-2: var(--lay-surface); --surface-3: var(--lay-surface-2);
+  --fg: var(--lay-ink); --fg-2: var(--lay-ink-2); --fg-3: var(--lay-muted); --line: var(--lay-line); --line-2: var(--lay-line);
+  --color-paper: var(--lay-bg); --color-panel: var(--lay-surface); --color-ink: var(--lay-ink); --color-ink-2: var(--lay-ink-2); --color-ink-3: var(--lay-muted);
+  --color-rule: var(--lay-line); --color-edge: var(--lay-rule); --color-night: var(--lay-dark); --color-on-night: var(--lay-on-dark);
+  /* the header's tokens: an unfilled mast on the page ground unless Header color fills it (below) */
+  --ip-h-bg: var(--lay-mast-bg); --ip-h-fg: var(--lay-ink); --ip-h-fg-2: var(--lay-ink-2); --ip-h-muted: var(--lay-muted);
+  --ip-h-rule: var(--lay-line); --ip-h-field: var(--lay-bg); --ip-h-edge: var(--lay-rule); --ip-h-hover: var(--lay-bg);
+  --ip-h-marker: var(--lay-accent); --ip-h-focus: var(--focus);
+  /* no Ysabeau SC small-capital labels on the self-serve investor side (§3, Hallmark gate 67): labels take the body face */
+  --font-label: var(--font-body);
+  background: var(--lay-bg); color: var(--lay-ink);
+}
+/* Header color (White / Brand color / Graphite) on the layouts with a header surface */
+:root body.edition-diy.lay.lay-hc-light.lay-hc-light:not(.mode-console) { --lay-mast-bg: var(--lay-surface); }
+:root body.edition-diy.lay.lay-hc-brand.lay-hc-brand:not(.mode-console), :root body.edition-diy.lay.lay-hc-graphite.lay-hc-graphite:not(.mode-console) {
+  --lay-mast-bg: var(--band);
+  --ip-h-fg: var(--on-band); --ip-h-fg-2: var(--on-band-2); --ip-h-muted: var(--on-band-2);
+  --ip-h-rule: var(--band-2); --ip-h-field: var(--band-2); --ip-h-edge: var(--band-photo); --ip-h-hover: var(--band-2);
+  --ip-h-marker: var(--brand-on-band); --ip-h-focus: var(--brand-on-band);
+}
+/* the sign-in and flow header rows still carry ip-hc-<nav> (signin.js, portal.js, onboarding.js): under the lay contract
+ * they take the body's header tokens, so a layout without a header surface draws them unfilled as the frame's */
+body.edition-diy.lay :is(.ip-hc-light, .ip-hc-brand, .ip-hc-graphite) {
+  --ip-h-bg: inherit; --ip-h-fg: inherit; --ip-h-fg-2: inherit; --ip-h-muted: inherit; --ip-h-rule: inherit; --ip-h-field: inherit;
+  --ip-h-edge: inherit; --ip-h-hover: inherit; --ip-h-marker: inherit; --ip-h-focus: inherit;
+}
+body.edition-diy.lay .ip-si:is(.ip-hc-brand, .ip-hc-graphite) > .pt-head, body.edition-diy.lay .ip-fl-head:is(.ip-hc-brand, .ip-hc-graphite) { --mark-p: inherit; --mark-a: inherit; --mark-ink: inherit; }
+body.edition-diy.lay:is(.lay-hc-brand, .lay-hc-graphite) :is(.ip-head, .ip-si > .pt-head, .ip-fl-head) { --mark-p: var(--brand-on-band); --mark-a: var(--band-rule); --mark-ink: var(--band); }
+/* links' underline in the sponsor's colour (L5) */
+body.edition-diy.lay .ip-main a { text-decoration-color: var(--lay-accent); }
+
+/* the header: today's B band at desktop (a 76px row that scrolls away, the tabs stay) */
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay .ip-head { top: -76px; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 76px auto; grid-template-areas: "logo ask who" "tabs tabs tabs"; border-bottom-color: var(--band-rule); }
+  body.edition-diy.lay .ip .help-entry { width: 280px; }
+  body.edition-diy.lay .ip-nav { gap: var(--space-6); overflow-x: auto; scrollbar-width: none; }
+  body.edition-diy.lay .ip-nav a { min-height: 48px; border-bottom: 2px solid transparent; }
+  body.edition-diy.lay .ip-nav a[aria-current="page"] { border-bottom-color: var(--ip-h-marker); }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay .ip-head { border-bottom-color: var(--band-rule); }
+}
+
+/* B's plates: each section on a plate (a section inside a section stays flat) */
+body.edition-diy.lay .ip-main .sec { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+body.edition-diy.lay .ip-main .sec .sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+
+/* B's sign-in: the form on a plate inside a dark column; the picture 3:2 (phones 4:3) */
+body.edition-diy.lay .ip-si.si-on-plate .auth-card { background: var(--band); color: var(--on-band); border: 0; padding: var(--space-12); }
+body.edition-diy.lay .ip-si.si-on-plate .auth-form { padding: var(--space-6); background: var(--ip-plate); color: var(--ip-ink); border-radius: var(--radius-panel); }
+body.edition-diy.lay .ip-si.si-on-plate .auth-help { border-top-color: var(--band-2); color: var(--on-band-2); }
+body.edition-diy.lay .ip-si.si-on-plate .auth-help h2 { color: var(--on-band); }
+body.edition-diy.lay .ip-si.si-on-plate .auth-help :focus-visible { outline-color: var(--brand-on-band); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay .ip-si .auth.has-art { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; padding-block: 0; }
+  body.edition-diy.lay .ip-si .auth-art { aspect-ratio: 3 / 2; border-radius: 0; }
+  body.edition-diy.lay .ip-si.si-on-plate .auth-card { align-self: stretch; border-radius: 0; }
+  body.edition-diy.lay .ip-si.si-right .auth.has-art { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  body.edition-diy.lay .ip-si.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); max-width: 960px; gap: var(--space-8); }
+  body.edition-diy.lay .ip-si.si-above .auth-art { aspect-ratio: 5 / 2; }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay .ip-si .auth-art { aspect-ratio: 4 / 3; }
+  body.edition-diy.lay .ip-si.si-on-plate .auth-card { margin-inline: 0; border-radius: 0; padding: var(--space-6) var(--space-4) var(--space-8); }
+  body.edition-diy.lay .ip-si.si-on-plate .auth.has-art { gap: 0; padding-bottom: 0; }
+  body.edition-diy.lay .ip-si.si-on-plate .auth-form { padding: var(--space-4); }
+}
+
+/* B's flows (flows19.css look-b rules): Ask me anything in the body face, the form and step numbers on a plate */
+body.edition-diy.lay .ip-fl-head .help-entry { font-style: normal; font-family: var(--font-body); }
+body.edition-diy.lay .fl-page .ob-form { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); box-shadow: none; }
+body.edition-diy.lay .fl-page .ob-num { background: var(--ip-plate); }
+body.edition-diy.lay .fl-page .ob-form .ob-actions { border-top-color: var(--ip-rule); }
+@media (max-width: 56.25rem) {
+  /* the layout's own type sets the lockup wider than Bona Nova did: on a phone the note and Ask me anything keep one row (the row gap spaces them) */
+  body.edition-diy.lay .ip-fl-head .ob-note + .help-entry { margin-left: 0; }
+}
+
+/* B's blocks (blocks19.css look-b rules): plates and rails edged, figures on paper on a plate */
+body.edition-diy.lay :is(.ipb-bg-plate, .ipb-bg-rail) { border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); }
+body.edition-diy.lay .ipb-facts-on-paper { padding-inline: var(--ip-plate-pad); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); background: var(--surface); color: var(--fg); --ipb-ink-2: var(--fg-2); }
+body.edition-diy.lay :is(.ipb-facts-on-tint, .ipb-facts-on-band) { border-radius: var(--radius-panel); }
+
+/* Density (L4) reaches the Home figures' cells: today's 20/16px (phones 16/16) at Standard, a step less at Compact, more at
+ * Generous (portal.css .kpis > div keeps its inline padding) */
+body.edition-diy.lay .ip-main .kpis > div { padding-top: calc(var(--ip-row-pad) + var(--space-2)); padding-bottom: calc(var(--ip-row-pad) + var(--space-1)); }
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay .ip-main .kpis > div { padding-top: calc(var(--ip-row-pad) + var(--space-1)); }
+  /* the tab strip's shortest tab keeps a 44px target */
+  body.edition-diy.lay.pnav-strip .ip-nav a { min-width: 44px; justify-content: center; }
+}
+
+/* the default composition: an investment's photo in the Home table, 56px square, cropped to fill */
+body.edition-diy.lay .ip-home .ip-pic { display: block; width: var(--space-14); height: var(--space-14); margin-bottom: var(--space-2); overflow: hidden; border-radius: var(--radius-inner); }
+body.edition-diy.lay .ip-home .ip-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy .ip *, body.edition-diy .ip *::before, body.edition-diy .ip *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

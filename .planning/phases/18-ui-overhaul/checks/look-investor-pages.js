@@ -14,6 +14,8 @@
 //            contributed amount (row 2); each visible label in .pf-bars is a figure-row label plus its figure-row amount;
 //            the figure row's four figures in the firm's display face, 20-40px, single-line, their text boxes pairwise
 //            disjoint, on a 1px --color-rule top hairline; the Total value line and "As of" in italic in the display face
+//            (Phase 19 (19-43): the samples' pair is 'layout', so the expected face is the one brand.js fontOf applies; the
+//            Brygada stand-in is kept.)
 //            (plan 19-03, OQ-5: the display face is the tenant's pair as brand.js apply() resolves it, FONTS[t.font] else
 //            Brygada & Ysabeau: Bona Nova for the self-serve standard pair, Brygada 1918 on the managed edition and for
 //            firms that chose the Brygada pair; stand-ins: a sans face forced on the figure row and on the Total value
@@ -98,13 +100,14 @@ async function openAs(S, size, tree, o) {
   if (o.prep) await o.prep(fr);
   return { A, fr };
 }
-/** Plan 19-03: the firm's display face as brand.js apply() resolves it (FONTS[tenant.font], else FONTS.brygada), checked
- *  against the --font-display the page computes. */
+/** Plan 19-03: the firm's display face as brand.js apply() resolves it, checked against the --font-display the page computes.
+ *  Phase 19 (19-43): the samples' pair is 'layout', so the expected face is the one brand.js fontOf applies; the Brygada
+ *  stand-in is kept. (Before: FONTS[tenant.font], else FONTS.brygada.) */
 async function displayFace(fr) {
   return fr.evaluate(() => {
     const NS = window.CVPortal;
     const B = NS.brand;
-    const f = B.FONTS[NS.state.ws.tenant.font] || B.FONTS.brygada;
+    const f = B.fontOf(NS.state.ws.tenant);
     const first = (v) => String(v || '').split(',')[0].trim().replace(/^['"]|['"]$/g, '');
     return { face: first(f.display), applied: first(getComputedStyle(document.documentElement).getPropertyValue('--font-display')), font: NS.state.ws.tenant.font };
   });

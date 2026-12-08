@@ -7,6 +7,9 @@
 //   2. "the form is one panel" (invitation steps 1 and 2, activation, join at 1280 and 390): a panel with a box-shadow ->
 //      the self-serve plate (19-09 / 19-19 direction B: a 1px border on every side and the panel corners, no shadow);
 //      lib18.panelOk's borders and radius results, its shadow result no longer required
+// Phase 19 (19-43): the samples' pair is 'layout', so the expected face is the one brand.js fontOf applies; the Brygada
+// stand-in is kept. The step numbers' face (re-base 1) is now NS.brand.fontOf(tenant).display as the page computes it inside
+// the same root (stepFace), not var(--font-display); the dialog title's line is unchanged.
 // Plan 18-11 (UI-01, UI-09, UI-10, UI-11; 18-UI-SPEC §7.5, §7.6, §7.8, §7.9, §7.10, §11 onboarding and dialog rows): the
 // investor's onboarding and invitations, the sponsor sign-up and join pages, every U.dialog call site and the toasts in
 // the regal look, measured in the portal itself in the sandboxed frame that refuses every connection (lib18.framedAt),
@@ -67,6 +70,19 @@ const displayFace = (fr, within) =>
     const p = document.createElement('i');
     (document.querySelector(within || 'body') || document.body).appendChild(p);
     p.style.fontFamily = 'var(--font-display)';
+    const f = getComputedStyle(p).fontFamily;
+    p.remove();
+    return f;
+  }, within || '');
+// Phase 19 (19-43): the step numbers' expected face: brand.js fontOf(tenant).display (the pair the portal applies), computed
+// inside `within` so its string compares with the step number's computed font-family.
+const stepFace = (fr, within) =>
+  fr.evaluate((within) => {
+    const NS = window.CVPortal;
+    const t = (NS.state && NS.state.ws && NS.state.ws.tenant) || {};
+    const p = document.createElement('i');
+    (document.querySelector(within || 'body') || document.body).appendChild(p);
+    p.style.fontFamily = NS.brand.fontOf(t).display;
     const f = getComputedStyle(p).fontFamily;
     p.remove();
     return f;
@@ -178,7 +194,7 @@ async function invitationAt(S, size, check) {
       out.push(s);
       const stepN = (/Step (\d+) of (\d+)/.exec(s.count) || [])[1];
       if (size === 'desktop') {
-        const face = await displayFace(fr, '.ivf');
+        const face = await stepFace(fr, '.ivf');
         check(`1280 invitation step ${n}: the step list 240px wide, numbers in the theme's display face, the current one ringed 2px in --brand-fill`, !!s.steps && s.steps.display !== 'none' && near(s.steps.w, 240, 1) && !!s.num && s.num.font === face && s.num.border === '2px' && s.num.borderColor === brand['--brand-fill'], { steps: s.steps, num: s.num, face, brand: brand['--brand-fill'] });
         if (n === 2) check('1280 invitation step 2: the done step in --color-ink', s.doneColor === brand['--color-ink'], { done: s.doneColor, ink: brand['--color-ink'] });
         check(`1280 invitation step ${n}: "${s.count}" over a 2px progress rule filled in --brand-fill, role=progressbar, aria-valuenow ${stepN}`, !!s.bar && near(s.bar.h, 2) && s.bar.role === 'progressbar' && s.bar.now === stepN && s.bar.fill === brand['--brand-fill'], s.bar);
@@ -215,7 +231,7 @@ async function invitationAt(S, size, check) {
       await shot(A, 'activation-1280');
       await saveDom(fr, 'activation', 1280);
       const p = await plateOk(fr, '.ob-form');
-      const face = await displayFace(fr, '.pt-auth');
+      const face = await stepFace(fr, '.pt-auth');
       check("1280 activation page: the step list 240px wide with numbers in the theme's display face, the form one panel with 40px padding, the actions on a 1px hairline", !!s.steps && near(s.steps.w, 240, 1) && !!s.num && s.num.font === face && p.ok && s.form.pad[0] === '40px' && !!s.acts && s.acts.borderTop === '1px', { steps: s.steps, num: s.num, p, form: s.form, acts: s.acts });
     }
     check(`${w}: no page error`, A.errors.length === 0, A.errors);
