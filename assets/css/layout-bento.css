@@ -50,6 +50,8 @@ body.edition-diy.lay-bento .ip, body.edition-diy.lay-bento .pt-auth { --containe
 body.edition-diy.lay-bento .ip, body.edition-diy.lay-bento .pt-auth { background: var(--lay-bg); color: var(--lay-ink-2); }
 body.edition-diy.lay-bento .ip :focus-visible, body.edition-diy.lay-bento .pt-auth :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 body.edition-diy.lay-bento .ip .ip-main a:hover { color: var(--lay-accent); }
+/* pressed (the mockup's common.css): a little lighter, the bounds unchanged */
+body.edition-diy.lay-bento .ip a:active, body.edition-diy.lay-bento .ip button:active, body.edition-diy.lay-bento .pt-auth a:active, body.edition-diy.lay-bento .pt-auth button:active { opacity: 0.8; }
 body.edition-diy.lay-bento .ip .ip-num, body.edition-diy.lay-bento .ip td.num, body.edition-diy.lay-bento .pt-auth td.num { font-variant-numeric: lining-nums tabular-nums; }
 
 /* ---------- The mast: a translucent bar, pill tabs, a pill Ask me anything ---------- */

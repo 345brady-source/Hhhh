@@ -45,6 +45,21 @@ Nothing here is ready until the owner has checked it himself. **Owner check pend
      lockups (ink) on graphite (1.01:1); narrowed to the sign-in head. Sign-in's Ask me anything took the muted ink on the
      dark field (2.68:1); it now takes the header's second ink.
 
+## Orchestrator note of 10:33 UTC (sloplint findings from 19-33, SAME SCREENS 7b7211b6)
+
+- **Conflict, not resolved here: moving the colour literals to `:root` breaks LAYOUTS19 own (19-26 L6).** I moved every
+  literal into a `:root` block (`--bento-l-*`, `--bento-d-*`) with the three token blocks holding only var() references, as
+  asked. LAYOUTS19 `--only own` then fails: `selector not prefixed body.edition-diy.lay-bento: :root | a colour literal
+  outside the token blocks: :root { #F5F5F7 }`. The two checks cannot both pass, so I kept the L6-compliant file
+  (`LAYOUTS19: PASS (parts run: 1)` for own) and saved the variant for a ruling: $O/root-literals-variant.patch and
+  $O/layout-bento.root-variant.css. One of the two checks needs to change; the orchestrator decides which.
+- `overflow-x: hidden`: none in layout-bento.css.
+- REFLEX 26b: added the mockup's pressed state (common.css `a:active, button:active { opacity: 0.8; }`) for `.ip` and
+  `.pt-auth` links and buttons; the bounds do not change.
+- SAME SCREENS (P19_LAYOUT=bento, investor-desktop,investor-phone, base 4ff8b4fa) on the tree with the pressed state:
+  without 7b7211b6 `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 cherry-picked into a scratch worktree (not committed)
+  `SAME SCREENS: PASS (parts run: 2)`. Bento greets with the account title (m.title), not m.hello.
+
 ## Verify lines (verbatim)
 
 Step 0: base 4ff8b4fa…; server `# pass 715`.
@@ -161,4 +176,5 @@ Folder: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scrat
 - 66b4df17 feat(19-34): Bento tokens, mast and Home board, desktop and phone, with and without photos; first pass of pages, sign-in and flows
 - f9129d25 feat(19-34): Bento across every investor page, sign-in and the flows; the total as today's sentence; Density on tiles; mast in two rows under 1280
 - a5453724 fix(19-34): tabular figures on the total and the Home figures; LAYOUT BENTO reads a custom page's first heading as its title
-- (this commit) docs(19-34): SUMMARY
+- a83f1305 docs(19-34): SUMMARY
+- (this commit) fix(19-34): pressed state; SUMMARY on the orchestrator note
