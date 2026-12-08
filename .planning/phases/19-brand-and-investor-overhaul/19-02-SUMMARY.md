@@ -81,3 +81,19 @@ Branch wip/19-02, start commit a47c2ba3 (O = S/exec-19-02). Touches no product f
 fea4d638 RED (stand-ins), then the P19 rules, RED (frame stand-in), the PHONE_LAYOUT_19 entry, this SUMMARY.
 
 Screens: none changed (no product file). Owner check pending.
+
+## Follow-up on the merged wave-1 tree (orchestrator, origin/wip/19-integ 413b4449, base PRE19 bd6a7ed0)
+
+Before: 3 FAILs (selftest pass-block; console-desktop and console-phone admin console-brand, the added type pair).
+
+- pass-block: with 19-01's lib19.js on the tree, copy19 took lib19 keys named /investor/ as the investor strings; the
+  only one is previewAsInvestor (a sponsor string). Now the investor strings are the lib19 keys whose template is a piece
+  of §14's "Investor (new)" row (chosen by text). Stand-in unchanged.
+- P19-FONT (new, seventh P19 rule): self-serve Portal and brand gains exactly "Bona Nova & Hanken" (bonanova) after the
+  last pair; it is checked, and Brygada unchecked, only when the firm stored brygada on the base and bonanova on this tree
+  (19-03 tenants.js selfServeDefaults, §11.6). Stand-ins: pass-font PASS, fault-font-other (Lora & Inter) FAIL,
+  pass-font-switch PASS, fault-font-switch-other (brygada -> manrope) FAIL.
+- After: `SAME SCREENS: PASS (parts run: 11)` on 413b4449 + fixes, P18_BASE_COMMIT=bd6a7ed0;
+  `PASS console-desktop admin console-brand (P19-FONT)`, `PASS console-phone admin console-brand (P19-FONT)`.
+- Count changed by a later plan's need: 19-02 Task 1's `grep -c "id: 'P19-"` now measures 7, expected 6 (P19-FONT added
+  for 19-03). Reported, the check is not changed.

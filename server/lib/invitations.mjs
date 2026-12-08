@@ -99,6 +99,11 @@ export function cleanFirm(x) {
   // three letters or digits, a boolean plate); anything else is dropped, never refused, so older consoles keep working.
   const m = obj(f.mark);
   const mark = m && typeof m.type === 'string' && /^[a-z]{1,20}$/.test(m.type) && typeof m.letters === 'string' && /^[A-Za-z0-9]{1,3}$/.test(m.letters) && typeof m.plate === 'boolean' ? { mark: { type: m.type, letters: m.letters, plate: m.plate } } : {};
+  // Plan 19-10 (BR-20): the investor email's header picture (a picture id and its alt text; the mailer reads the bytes from
+  // the firm's own stored pictures) and its header rule colour; kept only in that shape, else dropped.
+  const h = obj(f.header);
+  const header = h && typeof h.id === 'string' && /^pic-[0-9a-f]{16}$/.test(h.id) ? { header: { id: h.id, alt: clip(typeof h.alt === 'string' ? h.alt : '', 300) } } : {};
+  const accentRule = typeof f.accentRule === 'string' && /^#[0-9a-f]{6}$/i.test(f.accentRule) ? { accentRule: f.accentRule } : {};
   return Object.assign({
     name: clip(f.name, 120).trim(),
     shortName: clip(f.shortName, 60),
@@ -113,7 +118,7 @@ export function cleanFirm(x) {
     disclaimer: clip(f.disclaimer, 4000),
     postalAddress: postal(f.postalAddress),
     onboarding: cleanJson(f.onboarding, 32 * KB, 'firm.onboarding') || {}
-  });
+  }, header, accentRule);
 }
 /** The firm's postal address (the footer of possibly commercial mail, C-06): at most 4 lines and 300 characters. */
 function postal(x) {

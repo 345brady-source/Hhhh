@@ -248,6 +248,7 @@ export function createServer(opts = {}) {
   const guards = createGuards({ signin, store, now }); // the route table's checks (lib/roles.mjs, plan 15-05)
   const team = createTeam({ store, signin, audit: auditLog, now, env }); // the firm's people, roles and invitations (plan 15-05)
   const workspaces = createWorkspaces({ env, store, vault: invites.vault, now, audit: auditLog, signin }); // the firm's workspace, sealed, by role (plan 15-06)
+  invites.mailer.usePictures(workspaces); // the investor email's header picture from the firm's own stored pictures (plan 19-10)
   const closing = createClosing({ store, vault: invites.vault, workspaces, signin, audit: auditLog, now, env }); // export, close and reopen the portal (plan 15-20)
   /** The firm record the workspace keeps on this server (lib/workspace.mjs, server mode), or null (C-06, plan 13-04). */
   function storedTenant(ws) {
