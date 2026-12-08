@@ -395,6 +395,7 @@
       .toLowerCase()
       .replace(/^((of|the|for|and|or|by) )+|( (of|the|for|and|or|by))+$/g, '');
   const WHY = {
+    noLine: 'No printed line was found over this caption, so the field is on the free space above it. Check that this is where it is signed.',
     who: 'Could not tell whether the investor or your firm fills this in.',
     above: 'This label sits above its line, which can also belong to the line before.',
     between: 'Could not tell whether this label belongs to the line above it or the line below it.',
@@ -721,6 +722,76 @@
     return { x: slot.x0 - pad.l, y: slot.y - up, w: slot.x1 - slot.x0 + pad.l + pad.r, h: up + pad.d };
   }
 
+  /** A row of letter boxes has at least this many boxes (plan 01.4-19). */
+  const MIN_COMB = 4;
+  const MONTH_WORD = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
+  /**
+   * The role each blank of a date printed in parts plays, from the words printed between them (plan 01.4-19, D-20):
+   *   "Date: ____ / ____ / ______"        month, day, year      (slashes after a date caption, as dates are written in the US)
+   * A date written in words ("this ___ day of ________, 20__") is not joined: the answer sheets call each of its blanks a
+   * typed blank (orchestrator ruling, 2026-12-08; the owner can overrule).
+   * before: the words before the first blank on its line; between[i]: the words between blank i and blank i + 1; widths
+   * in points. Returns the roles, or null when the blanks are not one date.
+   */
+  function datePieceRoles(before, between, widths) {
+    const n = widths.length;
+    if (n < 2 || n > 3) return null;
+    const low = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const b = low(before);
+    const gaps = between.map(low);
+    // Slashes (or hyphens or dots) between the blanks, after a date caption: month, day, year.
+    if (n === 3 && gaps.every((g) => /^[/.\-]$/.test(g)) && /\b(date|dated|born|birth|dob)\b[^.]*[:\uFF1A]?$/.test(b)) return ['month', 'day', widths[2] >= 24 ? 'year' : 'yy'];
+    // "this __ day of ____, 20__" is a typed blank for each part, as the answer sheets have it (orchestrator ruling,
+    // 2026-12-08, the default while the owner has not answered): it is not joined into a date field.
+    return null;
+  }
+  /**
+   * Blanks on one printed line that are the parts of one date (datePieceRoles) become ONE date field over them, whose
+   * parts are the blanks (PDF points, each with its role). Never one field per part. made: the page's proposals.
+   */
+  function datePieces(L, made) {
+    L.lines.forEach((ln) => {
+      const els = ln.els || [];
+      const slots = els.filter((e) => e.t === 'slot' && e.slot.made && made.indexOf(e.slot.made) >= 0 && !e.slot.cell && e.slot.made.kind !== 'checkbox' && e.slot.made.kind !== 'signature' && e.slot.made.kind !== 'initials');
+      for (let a = 0; a < slots.length; a++) {
+        for (let len = Math.min(3, slots.length - a); len >= 2; len--) {
+          const run = slots.slice(a, a + len);
+          // Between neighbouring blanks only words (no tick box, no other blank).
+          const between = [];
+          let ok = true;
+          for (let k = 0; k < run.length - 1 && ok; k++) {
+            const mid = els.slice(run[k].i + 1, run[k + 1].i);
+            if (mid.some((e) => e.t !== 'seg') || run[k + 1].slot.x0 - run[k].slot.x1 > 120) ok = false;
+            else between.push(mid.map((e) => e.seg.s).join(' '));
+          }
+          if (!ok) continue;
+          const pre = els.slice(0, run[0].i).filter((e) => e.t === 'seg').map((e) => e.seg.s).join(' ');
+          const ms = run.map((e) => e.slot.made);
+          const roles = datePieceRoles(pre, between, ms.map((m) => m.p.w));
+          if (!roles) continue;
+          const base = ms.find((m) => m.kind === 'date') || ms[0];
+          const x0 = Math.min.apply(null, ms.map((m) => m.p.x));
+          const y0 = Math.min.apply(null, ms.map((m) => m.p.y));
+          const x1 = Math.max.apply(null, ms.map((m) => m.p.x + m.p.w));
+          const y1 = Math.max.apply(null, ms.map((m) => m.p.y + m.p.h));
+          const parts = ms.map((m, i) => ({ x: m.p.x, y: m.p.y, w: m.p.w, h: m.p.h, role: roles[i] }));
+          const role = base.p.role || (ms.find((m) => m.p.role) || { p: {} }).p.role;
+          Object.assign(base.p, { type: 'date', kind: 'date', x: x0, y: y0, w: x1 - x0, h: y1 - y0, label: base.kind === 'date' && base.p.label ? base.p.label : 'Date', required: KINDS.date.required, conf: 'high', why: '', parts });
+          if (role) base.p.role = role;
+          delete base.p.prefill;
+          Object.assign(base, { kind: 'date', x0: Math.min(base.x0, x0), x1 });
+          ms.forEach((m) => {
+            if (m === base) return;
+            m.slot.made = base;
+            made.splice(made.indexOf(m), 1);
+          });
+          a += len - 1;
+          break;
+        }
+      }
+    });
+  }
+
   /** Proposed fields for one page. */
   function pageFields(pg, c, out) {
     const L = layout(pg);
@@ -849,9 +920,117 @@
       if (up && ln.y - up.y <= 2.6 * ln.h) para.push(up);
       return para.some((x) => /\bif you (choose|elect|wish|prefer|want)\b|\b(this|that) option\b|\boptional\b|\bif (the )?(subscriber|investor) (so )?(chooses|elects|wishes)\b/i.test(x.text));
     };
+    /*
+     * 0. Rows of letter boxes (plan 01.4-19, D-20, D-22: class 16): four or more equal squares in a row, touching or a
+     * little apart with nothing printed between or inside them, are ONE text field with a box count (comb), named by the
+     * words before the row; never one field per box. A stack of three or more such rows is a table (left to the cell
+     * rule). A row typed as bars and underscores ("|_|_|_|_|") is one such field too.
+     */
+    const combRuns = [];
+    L.lines.forEach((ln) => {
+      const bs = ln.els.filter((e) => e.t === 'box').sort((a, b) => a.box.x0 - b.box.x0);
+      let run = [];
+      const flush = () => {
+        if (run.length >= MIN_COMB) {
+          const b0 = run[0].box;
+          const bn = run[run.length - 1].box;
+          combRuns.push({ ln, els: run, x0: b0.x0, x1: bn.x1, y0: Math.min.apply(null, run.map((e) => e.box.y0)), y1: Math.max.apply(null, run.map((e) => e.box.y1)) });
+        }
+        run = [];
+      };
+      bs.forEach((e) => {
+        const b = e.box;
+        const w = b.x1 - b.x0;
+        const hh = b.y1 - b.y0;
+        const last = run[run.length - 1];
+        const lb = last && last.box;
+        const gap = lb ? b.x0 - lb.x1 : 0;
+        // Nothing printed between the two squares (a word between them makes them tick boxes of a list of choices), but
+        // a hyphen or a slash narrower than a box, as a taxpayer number groups its figures ("[ ][ ]-[ ][ ][ ]").
+        const mid = lb ? ln.els.filter((o) => o.t === 'seg' && o.i > last.i && o.i < e.i) : [];
+        const dash = mid.length === 1 && /^[-\u2010-\u2014/]$/.test(mid[0].seg.s) && gap <= 0.6 * w;
+        const between = mid.length > 0 && !dash;
+        const like = lb && Math.abs(w - (lb.x1 - lb.x0)) <= 1.5 && Math.abs(hh - (lb.y1 - lb.y0)) <= 1.5 && Math.abs(b.y0 - lb.y0) <= 1.5 && gap >= -2.5 && gap <= Math.max(6, 0.6 * w) && !between;
+        if (like && dash) mid[0].seg.used = 'comb';
+        if (!like) flush();
+        if (w <= 32 && hh <= 32) run.push(e);
+      });
+      flush();
+    });
+    // Rows standing in a stack of three or more, same left and right edge, each within three row heights of the next.
+    const stackOf = (r) => {
+      const col = combRuns.filter((o) => Math.abs(o.x0 - r.x0) <= 2 && Math.abs(o.x1 - r.x1) <= 2).sort((a, b) => a.y0 - b.y0);
+      let n = 1;
+      let i = col.indexOf(r);
+      for (let k = i - 1; k >= 0 && col[k + 1].y0 - col[k].y1 <= 3 * (r.y1 - r.y0); k--) n++;
+      for (let k = i + 1; k < col.length && col[k].y0 - col[k - 1].y1 <= 3 * (r.y1 - r.y0); k++) n++;
+      return n;
+    };
+    const combBox = new Set();
+    combRuns.forEach((r) => {
+      r.els.forEach((e) => combBox.add(e));
+      if (stackOf(r) >= 3) return;
+      const first = r.els[0];
+      const prev = r.ln.els[first.i - 1];
+      let seg = prev && prev.t === 'seg' && first.box.x0 - prev.seg.x1 <= 72 && !prev.seg.used && /[A-Za-z]{2}/.test(prev.seg.s) ? prev.seg : null;
+      // No words before the row on its line: the caption set right above it, at its left edge.
+      if (!seg && !(prev && prev.t === 'seg' && /[A-Za-z]{2}/.test(prev.seg.s))) seg = L.segs.filter((g) => !g.used && g.y < r.y0 + 1 && r.y0 - g.y <= 24 && Math.abs(g.x0 - r.x0) <= 6 && /[A-Za-z]{2}/.test(g.s)).sort((a, b) => b.y - a.y)[0] || null;
+      combMade(r.x0, r.x1, r.y0, r.y1, r.els.length, seg ? seg.s : '', seg, r.ln);
+    });
+    // A row typed as bars and underscores: its characters placed along the line in proportion to each run's width.
+    L.lines.forEach((ln) => {
+      let str = '';
+      const xs = [];
+      let lastX = null;
+      ln.parts.forEach((p) => {
+        if (p.t !== 'text' && p.t !== 'gap') {
+          lastX = null;
+          str += ' ';
+          xs.push([p.x0, p.x1]);
+          return;
+        }
+        const t = p.t === 'gap' ? '_'.repeat(Math.max(3, Math.round((p.x1 - p.x0) / (0.5 * p.h)))) : p.s;
+        if (lastX != null && p.x0 - lastX > 0.12 * p.h) {
+          str += ' ';
+          xs.push([lastX, p.x0]);
+        }
+        const chars = Array.from(t);
+        const wsum = chars.reduce((a, ch) => a + charW(ch), 0) || 1;
+        let x = p.x0;
+        chars.forEach((ch) => {
+          const cw = ((p.x1 - p.x0) * charW(ch)) / wsum;
+          str += ch;
+          xs.push([x, x + cw]);
+          x += cw;
+        });
+        lastX = p.x1;
+      });
+      const re = /\|(?:_{1,3}\|){3,}/g;
+      let m;
+      while ((m = re.exec(str))) {
+        const x0 = xs[m.index][0];
+        const x1 = xs[m.index + m[0].length - 1][1];
+        const n = (m[0].match(/_+/g) || []).length;
+        const before = str.slice(0, m.index).split(/\s{2,}/).pop().replace(/[|_\s]+$/, '');
+        const segs = ln.els.filter((e) => e.t === 'seg' && overlap(e.seg.x0, e.seg.x1, x0, x1) > 0);
+        if (made.some((o) => o.p.page === pg.page && overlap(o.p.x, o.p.x + o.p.w, x0, x1) > 0 && overlap(o.p.y, o.p.y + o.p.h, ln.y - ln.h, ln.y + 2) > 0)) continue;
+        combMade(x0, x1, ln.y - 0.9 * ln.h, ln.y + 0.25 * ln.h, n, before, segs[0] ? segs[0].seg : null, ln);
+        segs.forEach((e) => (e.seg.used = e.seg.used || 'comb'));
+      }
+    });
+    function combMade(x0, x1, y0, y1, n, caption, seg, ln) {
+      const words = clean(String(caption || '').replace(/[:\uFF1A]\s*$/, ''));
+      const p = { type: 'text', role: '', page: pg.page, x: x0, y: y0, w: x1 - x0, h: y1 - y0, label: words || KINDS.other.label, required: false, conf: 'high', why: '', kind: 'other', comb: n };
+      const m = { p, slot: null, seg, info: words ? classify(words) : null, kind: 'other', block: false, who: '', x0: seg ? Math.min(seg.x0, x0) : x0, x1, y: y1, line: ln };
+      if (seg) seg.used = seg.used || 'comb';
+      made.push(m);
+      if (!words) weaken(m, WHY.boxBare);
+      return m;
+    }
+
     /* 1. Tick boxes: every printed square and every box written as text, labelled with the words beside it. */
     L.lines.forEach((ln) => {
-      const bs = ln.els.filter((e) => e.t === 'box');
+      const bs = ln.els.filter((e) => e.t === 'box' && !combBox.has(e));
       if (!bs.length) return;
       // A row of squares that touch one another is a comb for single characters, not tick boxes.
       const comb = (e) => bs.some((o) => o !== e && Math.abs(overlap(o.box.x0, o.box.x1, e.box.x0, e.box.x1)) <= 2.5 && overlap(o.box.y0, o.box.y1, e.box.y0, e.box.y1) > 0 && (o.box.x0 > e.box.x0 ? o.box.x0 - e.box.x1 : e.box.x0 - o.box.x1) <= 2.5);
@@ -1213,8 +1392,9 @@
             }
           }
         }
-        // A label printed after its blank: "______ (Signature)", "____ Initials".
-        if (after) {
+        // A label printed after its blank: "______ (Signature)", "____ Initials". (A lone sign-here "X" after a blank
+        // marks the place that follows it, another column's signature: it never names the blank before it.)
+        if (after && !/^[xX\u00D7]$/.test(tidy(after.s))) {
           const lead = after.s.match(/^[([]\s*([^()[\]]{1,60}?)\s*[)\]]/);
           const info = classify(lead ? lead[1] : after.s);
           if (info && info.kind === 'skip') return second(slot, info, after);
@@ -1289,6 +1469,134 @@
       const alt = new RegExp(`\\b(choose|select|check|complete)\\b.{0,40}(\\b${esc}\\b.{0,30}\\bor\\b|\\bor\\b.{0,30}(^|[^-\\w])${esc}\\b)`);
       return L.lines.some((ln) => ln.y < from && alt.test(tidy(ln.text).toLowerCase()));
     };
+    /*
+     * 7. A signature block whose lines the page does not draw where the reader can see them (plan 01.4-19, D-01, D-03:
+     * class 7): a caption for a signature printed under free writing room ("Signature of Investor", "(Signature)") with no
+     * blank, rule or box over it gets a signature field on that room, marked for review; a date, name, title or "Its"
+     * caption on the same row, under free room too, gets its own kind. Room that holds any print (but a sign-here "X" at
+     * its left end) gets no field: nothing is invented.
+     */
+    const SIG_CAP = /^\(?\s*(the\s+)?(((subscriber|investor|purchaser|member|partner|owner|holder|trustee|authori[sz]ed|joint)('?s)?)\s+)*signature(\s+of\s+[a-z][a-z ,.'\/()&-]{0,70})?\s*\)?$/i;
+    const ROW_CAP = [
+      [/^\(?\s*date(d| signed)?\s*\)?$/i, 'date'],
+      [/^\(?\s*(print(ed)?\s+)?name(\s+of\s+[a-z ]{1,40})?\s*\)?$/i, 'name'],
+      [/^\(?\s*(title|its)\s*\)?$/i, 'title']
+    ];
+    function captionedRoom() {
+      const ROOM = 18;
+      const free = (x0, x1, y0, y1, me) => {
+        const items = (pg.items || []).filter((it) => it && isFinite(it.x) && overlap(it.x, it.x + (it.w || 0), x0, x1) > 0 && overlap(it.y - 0.8 * (it.h || 10), it.y + 0.2 * (it.h || 10), y0, y1) > 0);
+        const marks = items.filter((it) => /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x <= x0 + 14);
+        if (items.length > marks.length) return false;
+        if ((pg.boxes || []).some((b) => overlap(b.x, b.x + b.w, x0, x1) > 0 && overlap(b.y, b.y + b.h, y0, y1) > 0)) return false;
+        // (A rule the reading set aside, unused, is the writing line itself: it does not fill the room.)
+        if (L.slots.some((o) => !(o.skip && !o.made) && overlap(o.x0, o.x1, x0, x1) > 0 && o.y > y0 - 2 && o.y < y1 + 4)) return false;
+        return !made.some((m) => m !== me && m.p.page === pg.page && overlap(m.p.x, m.p.x + m.p.w, x0, x1) > 0 && overlap(m.p.y, m.p.y + m.p.h, y0, y1) > 0);
+      };
+      const roomOf = (g, row) => {
+        const next = row.filter((o) => o !== g && o.x0 > g.x1).sort((a, b) => a.x0 - b.x0)[0];
+        const x1 = Math.min(next ? next.x0 - 8 : pg.w - 36, g.x0 + 220);
+        const y1 = g.y - 0.85 * g.h - 1;
+        // A sign-here "X" at the room's left end stays in view: the field starts just after it.
+        const mark = (pg.items || []).find((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= g.x0 - 4 && it.x <= g.x0 + 14 && it.y >= y1 - ROOM && it.y <= y1 + 3);
+        const x0 = mark ? mark.x + (mark.w || 7) + 2 : g.x0 - 2;
+        return { x0, x1: Math.max(x1, g.x1), y0: y1 - ROOM, y1, edge: g.x0 - 2 };
+      };
+      // Evidence that the room is a writing line: a printed rule along its foot (one the reading set aside, or too short or
+      // too cramped to be a blank of its own), or a sign-here "X" at its left end. Free paper alone is no place.
+      const lined = (r) =>
+        (pg.rules || []).some((q) => q && overlap(q.x0, q.x1, r.x0, r.x1) >= 0.5 * Math.min(q.x1 - q.x0, r.x1 - r.x0) && q.x1 - q.x0 >= 36 && q.y >= r.y1 - 8 && q.y <= r.y1 + 6) ||
+        (pg.items || []).some((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= (r.edge != null ? r.edge : r.x0) - 2 && it.x <= (r.edge != null ? r.edge : r.x0) + 14 && it.y >= r.y0 && it.y <= r.y1 + 3);
+      const place = (kind, g, r, label) => {
+        const slot = { x0: r.x0, x1: r.x1, y: r.y1, clear: ROOM + 1, pad: null, line: null, fromText: false, cut: false, cell: false, table: false };
+        const info = classify(label) || { kind, who: whoIn(plain(label)), forType: typeIn(plain(label)), optional: false, colon: false, by: false, text: label };
+        const m = propose(kind, slot, FIELD(info.kind) || info.kind === 'skip' ? info : null, { seg: g, label: kind === 'signature' ? '' : label });
+        g.used = 'caption';
+        weaken(m, WHY.noLine);
+        return m;
+      };
+      L.lines.forEach((ln) => {
+        const row = ln.els.filter((e) => e.t === 'seg').map((e) => e.seg);
+        row.forEach((g) => {
+          const t = tidy(g.s);
+          if (g.used || !SIG_CAP.test(t) || wordsOf(t).length > 12 || (/^[A-Z\s]+$/.test(t) && wordsOf(t).length < 3)) return;
+          const r = roomOf(g, row);
+          if (r.x1 - r.x0 < 72 || r.y0 < 0.05 * pg.h) return;
+          // A signature caption with no line to sign on: nothing is invented, and the summary says so (see read: sigNoLine).
+          if (!lined(r) || !free(r.x0, r.x1, r.y0, r.y1)) {
+            if (!made.some((m) => m.kind === 'signature' && m.p.page === pg.page && Math.abs(m.p.y + m.p.h - r.y1) <= 30 && overlap(m.p.x, m.p.x + m.p.w, r.x0, r.x1) > 0)) (c.sigNoLine = c.sigNoLine || []).indexOf(pg.page) < 0 && c.sigNoLine.push(pg.page);
+            return;
+          }
+          place('signature', g, r, t);
+          // The row's other captions under free room: date, name, title.
+          row.forEach((o) => {
+            if (o === g || o.used) return;
+            const hit = ROW_CAP.find(([re]) => re.test(tidy(o.s)));
+            if (!hit) return;
+            const ro = roomOf(o, row);
+            if (ro.x1 - ro.x0 >= 36 && lined(ro) && free(ro.x0, ro.x1, ro.y0, ro.y1)) place(hit[1], o, ro, tidy(o.s).replace(/^\(|\)$/g, ''));
+          });
+        });
+      });
+    }
+    /*
+     * 2d. A fill-in table (plan 01.4-19, D-01, D-03: class 11): a table of empty ruled cells under a caption row, which
+     * the words just above it ask the investor to complete ("List below ...", "Complete the table"). Each empty cell of a
+     * column that has a caption is a text field named by that caption, when another empty cell stands in its column or
+     * its row. The guard: a table with any row of figures or words under its captions is an ordinary table (a
+     * schedule), and so is one the words above call information only: none of its cells is a place.
+     */
+    const FILL_ASK = /\b(list|complete|fill in|fill out|provide|enter|write|insert|identify|indicate|give)\b/;
+    const FILL_NOT = /\bfor (your )?information( only)?\b|\binformational\b|\bfor reference\b|\bschedule\b/;
+    function fillCells() {
+      const empty = L.slots.filter((s) => s.cell && !s.made && !s.skip);
+      if (empty.length < 2) return;
+      const topOf = (s) => s.y - s.clear - 1;
+      const sameCol = (a, b) => Math.abs(a.x0 - b.x0) <= 3 && Math.abs(a.x1 - b.x1) <= 3;
+      const sameRow = (a, b) => Math.abs(a.y - b.y) <= 1.5;
+      // The tables: empty cells joined through shared rows and columns.
+      const seen = new Set();
+      const tables = [];
+      empty.forEach((s) => {
+        if (seen.has(s)) return;
+        const t = [s];
+        seen.add(s);
+        for (let i = 0; i < t.length; i++) empty.forEach((o) => !seen.has(o) && (sameCol(o, t[i]) || (sameRow(o, t[i]) && Math.abs(o.x0 - t[i].x1) <= 8) || (sameRow(o, t[i]) && Math.abs(t[i].x0 - o.x1) <= 8)) && (seen.add(o), t.push(o)));
+        tables.push(t);
+      });
+      tables.forEach((t) => {
+        const x0 = Math.min.apply(null, t.map((s) => s.x0));
+        const x1 = Math.max.apply(null, t.map((s) => s.x1));
+        const top = Math.min.apply(null, t.map(topOf));
+        const bottom = Math.max.apply(null, t.map((s) => s.y));
+        // The caption row: words directly over the table's top, inside its width, within about two lines.
+        const head = L.segs.filter((g) => !g.used && g.y <= top + 1 && top - g.y <= 30 && (g.x0 + g.x1) / 2 > x0 && (g.x0 + g.x1) / 2 < x1);
+        if (!head.length) return;
+        const headTop = Math.min.apply(null, head.map((g) => g.y - g.h));
+        // A row of the table under the captions holds words or figures: an ordinary table.
+        if (L.segs.some((g) => g.y > top + 2 && g.y < bottom + 1 && overlap(g.x0, g.x1, x0, x1) > 0)) return;
+        // The words just above the caption row ask for the table to be completed (and do not call it information only).
+        const above = L.lines.filter((ln) => ln.y < headTop - 1 && headTop - ln.y <= 60 && ln.text).slice(-3).map((ln) => ln.text.toLowerCase()).join(' ');
+        if (!FILL_ASK.test(above) || FILL_NOT.test(above)) return;
+        const capOf = (s) => {
+          const segs = head.filter((g) => (g.x0 + g.x1) / 2 >= s.x0 - 2 && (g.x0 + g.x1) / 2 <= s.x1 + 2).sort((a, b) => a.y - b.y || a.x0 - b.x0);
+          const whole = tidy(segs.map((g) => g.s).join(' ')).replace(/[:\uFF1A]\s*$/, '');
+          return segs.length && labelLike(whole) ? { segs, whole } : null;
+        };
+        const used = new Set();
+        t.forEach((s) => {
+          const col = t.filter((o) => sameCol(o, s));
+          const top0 = col.reduce((a, b) => (topOf(b) < topOf(a) ? b : a));
+          const cap = capOf(top0);
+          if (!cap || (col.length < 2 && t.filter((o) => sameRow(o, s)).length < 2)) return;
+          const info = classify(cap.whole);
+          const kind = info && ['date', 'signature', 'initials'].indexOf(info.kind) >= 0 ? info.kind : 'other';
+          propose(kind, s, info && kind !== 'other' ? info : null, { seg: cap.segs[0], label: cap.whole, required: false });
+          cap.segs.forEach((g) => used.add(g));
+        });
+        used.forEach((g) => (g.used = 'label'));
+      });
+    }
     function cellCaptions() {
       // (An empty cell beside words that are no label of it, rowSkip, is still named by a caption printed over it.)
       const cells = L.slots.filter((s) => s.cell && !s.made && !s.skip).sort((a, b) => a.y - b.y || a.x0 - b.x0);
@@ -1434,6 +1742,7 @@
       sl.skip = true;
     });
     cellCaptions();
+    fillCells();
     L.slots.forEach((s) => s.rowSkip && !s.made && (s.skip = true));
     const lonely = L.slots.filter((s) => !s.made && !s.skip).sort((a, b) => a.y - b.y || a.x0 - b.x0);
     // Stacks of such blanks in one column are read together: either every label is a caption, or every label is above.
@@ -2113,6 +2422,10 @@
       m.p.firmDoubt = true;
       ownLabel(m);
     });
+    // A signature caption with no printed line over it (plan 01.4-19, D-01, D-03: class 7).
+    captionedRoom();
+    // A date printed in parts (plan 01.4-19, D-20, D-22: class 6): one date field over its blanks, with parts.
+    datePieces(L, made);
     // Printed places the reading recognised and could not name (see read: left).
     L.slots.forEach((s) => s.unnamed && !s.made && (c.unplaced = c.unplaced || []).push({ page: pg.page, x0: s.x0, x1: s.x1, y0: s.y - s.clear, y1: s.y }));
     made.forEach((m) => out.push(m.p));
@@ -2728,6 +3041,8 @@
         keep.push(p);
       });
     res.fields = out.filter((p) => keep.indexOf(p) >= 0);
+    // Pages with a signature caption that prints no line to sign on and got no signature field (plan 01.4-19).
+    res.sigNoLine = (c.sigNoLine || []).filter((n) => !res.fields.some((p) => p.page === n && p.type === 'signature')).sort((a, b) => a - b);
     // The printed places read: one for every proposal, and one for every place recognised that got none (an empty cell
     // with no caption in a row of captioned cells). A place whose proposal was dropped, or that got none, is left
     // without a field, and said so: the fields and the places left add up to the places read.

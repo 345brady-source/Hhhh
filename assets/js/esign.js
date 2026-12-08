@@ -153,6 +153,72 @@
     }
     return usDate(iso);
   };
+  /* ---------- A date printed in parts, a row of letter boxes (plan 01.4-19, D-20) ---------- */
+  const PART_ROLES = ['day', 'month', 'year', 'yy'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const MAX_COMB = 60;
+  /**
+   * A field's parts as stored (fractions of the field's own box, each with its role), made safe: a part with a value that
+   * is not a finite number or a role the portal does not know is dropped, and each part is clamped inside the field's box.
+   * [] when the field has none (or fewer than two that are sound).
+   */
+  function partsOf(f) {
+    if (!f || !Array.isArray(f.parts)) return [];
+    const out = [];
+    f.parts.forEach((p) => {
+      if (!p || PART_ROLES.indexOf(p.role) < 0 || ![p.x, p.y, p.w, p.h].every((v) => typeof v === 'number' && isFinite(v))) return;
+      const x = Math.min(Math.max(p.x, 0), 1);
+      const y = Math.min(Math.max(p.y, 0), 1);
+      const w = Math.min(Math.max(p.w, 0), 1 - x);
+      const hh = Math.min(Math.max(p.h, 0), 1 - y);
+      if (w > 0 && hh > 0) out.push({ x, y, w, h: hh, role: p.role });
+    });
+    return out.length >= 2 ? out : [];
+  }
+  /** How many letter boxes a field has: a whole number from 2 to MAX_COMB, else 0 (none). */
+  const combOf = (f) => {
+    const n = f ? Math.floor(Number(f.comb)) : 0;
+    return n >= 2 && n <= MAX_COMB ? n : 0;
+  };
+  /** A stored field made safe on load and save: parts and comb that are not sound are taken away (T-01.4-23). */
+  function cleanShape(f) {
+    if (!f) return f;
+    if ('parts' in f) {
+      const pp = partsOf(f);
+      if (pp.length) f.parts = pp;
+      else delete f.parts;
+    }
+    if ('comb' in f) {
+      const n = combOf(f);
+      if (n) f.comb = n;
+      else delete f.comb;
+    }
+    return f;
+  }
+  /**
+   * The value of a date field cut into its parts, in the order of parts: the day as a number; the month by its name when
+   * its part is at least 40 pt wide (wideMonth), else as a number; the year in four figures; yy in two. The value is the
+   * date as the portal fills it (MM/DD/YYYY or MM-DD-YYYY) or YYYY-MM-DD. [] when the value is not a date.
+   */
+  function splitDate(value, parts, wideMonth) {
+    const v = String(value == null ? '' : value).trim();
+    let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    let y;
+    let mo;
+    let d;
+    if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
+    else if ((m = v.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/))) [mo, d, y] = [+m[1], +m[2], +m[3]];
+    else return [];
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return [];
+    return (parts || []).map((p, i) => {
+      if (p.role === 'day') return String(d);
+      if (p.role === 'month') return (typeof wideMonth === 'function' ? wideMonth(p, i) : !!wideMonth) ? MONTHS[mo - 1] : String(mo);
+      if (p.role === 'yy') return String(y).slice(-2);
+      return String(y);
+    });
+  }
+  /** A value cut into its letter boxes: one character a box, at most n (a longer value is cut off at n). */
+  const combCells = (value, n) => Array.from(String(value == null ? '' : value)).slice(0, Math.max(0, n | 0));
   function stamp(iso) {
     if (!iso) return '';
     return new Date(iso).toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }) + ' UTC';
@@ -1238,6 +1304,24 @@
         const p = (a, c) => P(a * w, c * hh);
         page.drawLine({ start: p(0.16, 0.48), end: p(0.42, 0.22), thickness: t, color: ink });
         page.drawLine({ start: p(0.42, 0.22), end: p(0.86, 0.8), thickness: t, color: ink });
+      } else if (combOf(f) || (f.type === 'date' && partsOf(f).length)) {
+        // A row of letter boxes: one character centred in each box. A date in parts: each part fitted in its own blank.
+        const n = combOf(f);
+        const parts = n ? null : partsOf(f);
+        const raw = pdfText(fieldText(f)).trim();
+        if (!raw) continue;
+        const bits = n ? combCells(raw, n) : splitDate(raw, parts, (p) => p.w * w >= 40);
+        // A date the parts cannot take (not a date) is written whole across the field, as before.
+        const cells = n ? bits.map((ch, i) => ({ t: ch, x: (i * w) / n, y: 0, w: w / n, h: hh })) : bits.length ? bits.map((t, i) => ({ t, x: parts[i].x * w, y: (1 - parts[i].y - parts[i].h) * hh, w: parts[i].w * w, h: parts[i].h * hh })) : [{ t: raw, x: 0, y: 0, w, h: hh }];
+        for (const c of cells) {
+          const text = printed(fonts, c.t);
+          if (!text) continue;
+          const fit = fitText(text, (s, z) => textWidth(fonts, font, s, z), c.w + 3, c.h) || fitText(text, (s, z) => textWidth(fonts, font, s, z), c.w + 3, Math.max(c.h, MIN_TEXT_PT * 1.3));
+          if (!fit) throw new Error(`The text in “${f.label || TYPES[f.type].label}” is too long for its box. Shorten it and try again.`);
+          const tw = textWidth(fonts, font, fit.lines[0], fit.size);
+          const ly = c.y + (c.h - fit.size) / 2 + fit.size * 0.22;
+          drawText(page, fonts, fit.lines[0], Object.assign(P(c.x + Math.max(0, (c.w - tw) / 2), ly), { size: fit.size, font, color: ink, rotate, picture: !printable(fonts, text) }));
+        }
       } else {
         const text = printed(fonts, pdfText(fieldText(f)));
         if (!text) continue;
@@ -2023,6 +2107,21 @@
   /** Properties the field editor does not know itself. Returns whether the field changed. */
   function placementSetProp(f, k, v) {
     if (k === 'review') return PL().confirm(f);
+    if (k === 'comb') {
+      const n = Math.floor(Number(v));
+      const next = n >= 2 && n <= MAX_COMB ? n : 0;
+      if (next === combOf(f)) return false;
+      if (next) f.comb = next;
+      else delete f.comb;
+      return true;
+    }
+    if (k === 'parts') {
+      if (!!v === !!partsOf(f).length) return false;
+      if (!v) delete f.parts;
+      // Turned on by hand: three equal parts, month, day and year, as a date is written in the United States.
+      else f.parts = ['month', 'day', 'year'].map((role, i) => ({ x: i / 3, y: 0, w: 1 / 3, h: 1, role }));
+      return true;
+    }
     if (k !== 'prefill' && k !== 'forType') return false;
     if ((f[k] || '') === (v || '')) return false;
     if (v) f[k] = String(v);
@@ -2228,7 +2327,7 @@
     const other = isOther(f);
     const name = f.label || t.label;
     const whom = other ? `someone else (${f.other})` : s.name;
-    return `<div class="es-fld es-fld-${h(f.type)}${sel ? ' is-sel' : ''}${req ? ' is-req' : f.type === 'date' ? ' is-auto' : ' is-opt'}${other ? ' is-else' : ''}${mark.cls ? ' ' + h(mark.cls) : ''}" data-fid="${h(f.id)}" tabindex="0" role="button" aria-pressed="${sel}" title="${h(other ? `${name}, for ${whom}, optional` : name)}" aria-label="${h(name)} for ${h(whom)}, page ${f.page}${req ? ', required' : other ? ', optional' : ''}${mark.say ? ', ' + h(mark.say) : ''}. Drag or use the arrow keys to move, Delete removes." style="${boxStyle(f, other ? 'var(--es-paper-ink-2)' : s.color)}"><span class="es-fld-glyph" aria-hidden="true">${NS.fieldEditor ? NS.fieldEditor.glyph(f.type === 'checkbox' && mark.cls ? 'alert' : f.type) : ''}</span><span class="es-fld-label">${f.type === 'checkbox' ? '' : h(f.label || t.label)}${req ? '<b aria-hidden="true">*</b>' : ''}</span>${mark.html}</div>`;
+    return `<div class="es-fld es-fld-${h(f.type)}${sel ? ' is-sel' : ''}${req ? ' is-req' : f.type === 'date' ? ' is-auto' : ' is-opt'}${other ? ' is-else' : ''}${mark.cls ? ' ' + h(mark.cls) : ''}" data-fid="${h(f.id)}" tabindex="0" role="button" aria-pressed="${sel}" title="${h(other ? `${name}, for ${whom}, optional` : name)}" aria-label="${h(name)} for ${h(whom)}, page ${f.page}${req ? ', required' : other ? ', optional' : ''}${mark.say ? ', ' + h(mark.say) : ''}. Drag or use the arrow keys to move, Delete removes." style="${boxStyle(f, other ? 'var(--es-paper-ink-2)' : s.color)}"><span class="es-fld-glyph" aria-hidden="true">${NS.fieldEditor ? NS.fieldEditor.glyph(f.type === 'checkbox' && mark.cls ? 'alert' : f.type) : ''}</span><span class="es-fld-label">${f.type === 'checkbox' ? '' : h(f.label || t.label)}${req ? '<b aria-hidden="true">*</b>' : ''}</span>${NS.fieldEditor && NS.fieldEditor.shapeHTML ? NS.fieldEditor.shapeHTML(partsOf(f), combOf(f)) : ''}${mark.html}</div>`;
   }
   /** The selected field's properties: its type, who it is for, its label, whether it is required, and duplicate and remove. */
   function editorPropsHTML(env, sel) {
@@ -2243,9 +2342,21 @@
       <label class="cs-field" for="es-fs"><span>Signer</span><select id="es-fs" data-change="es-fprop" data-k="signerId">${isOther(sel) ? `<option value="" selected>Someone else (${h(sel.other)})</option>` : ''}${env.signers.map((s) => `<option value="${h(s.id)}"${s.id === sel.signerId && !isOther(sel) ? ' selected' : ''}>${h(s.name)}</option>`).join('')}</select></label>
       <label class="cs-field" for="es-fl"><span>Label <em>(shown to the signer)</em></span><input id="es-fl" type="text" maxlength="90" data-input="es-fprop" data-k="label" value="${h(sel.label || '')}" placeholder="${h(t.label)}"></label>
       ${sel.type === 'date' ? '<p class="cs-hint">Filled automatically with the date the signer signs.</p>' : optional || `<label class="cs-check" for="es-fr"><input id="es-fr" type="checkbox" data-change="es-fprop" data-k="required"${req ? ' checked' : ''}><span>Required${(sel.type === 'signature' || sel.type === 'initials') && !req ? '<span class="cs-hint">Optional: the signer can finish without signing here.</span>' : sel.type === 'checkbox' ? '<span class="cs-hint">Required means the signer must tick it to finish.</span>' : ''}</span></label>`}
+      ${shapeControlsHTML(sel)}
       ${placementControlsHTML(env, sel)}
       <div class="es-props-acts"><button class="cs-btn cs-btn-small" type="button" data-action="fe-dup">${icon('copy')}Duplicate</button><button class="cs-btn cs-btn-small cs-btn-danger" type="button" data-action="es-fdel">${icon('x')}Remove</button></div>
     </div>`;
+  }
+  /**
+   * Plan 01.4-19 (D-20): a text field's letter boxes (how many; 0 for a plain field) and a date's parts (printed in parts
+   * or not). Each change is one step of the editor's history (placementSetProp through ctx.setExtra).
+   */
+  function shapeControlsHTML(sel) {
+    if (sel.type === 'text' || sel.type === 'name')
+      return `<label class="cs-field" for="es-fcomb"><span>Letter boxes <em>(0 for none)</em></span><input id="es-fcomb" type="number" min="0" max="${MAX_COMB}" step="1" inputmode="numeric" data-change="es-fprop" data-k="comb" value="${combOf(sel)}"></label>`;
+    if (sel.type === 'date')
+      return `<label class="cs-check" for="es-fparts"><input id="es-fparts" type="checkbox" data-change="es-fprop" data-k="parts"${partsOf(sel).length ? ' checked' : ''}><span>Printed in parts<span class="cs-hint">The date is written part by part in the agreement's own blanks: day, month and year.</span></span></label>`;
+    return '';
   }
   /** Whether the draft can go out yet, as the line at the foot of the editor's left column. */
   function editorStatusHTML(env) {
@@ -2599,7 +2710,8 @@
         const c = Object.assign({}, f, { id: uid('tf'), signerRole: roles[i] || 'Investor' });
         delete c.signerId;
         c.value = '';
-        return c;
+        // Parts and letter boxes that are not sound are not saved (T-01.4-23).
+        return cleanShape(c);
       }),
       subscription: sub,
       offeringId,
@@ -2660,6 +2772,8 @@
     if (f.type !== 'text' && f.type !== 'name') return false;
     const t = pdfText(v).trim();
     if (!t) return false;
+    // A row of letter boxes takes one character a box.
+    if (combOf(f)) return Array.from(t).length > combOf(f);
     const ps = env.pageSizes[f.page - 1] || { w: 612, h: 792 };
     return !fitText(t, browserWidth, f.w * ps.w, f.h * ps.h);
   }
@@ -2682,8 +2796,18 @@
       const sig = f.type === 'initials' ? owner.initials : owner.signature;
       inner = sig && sig.png ? `<img src="${h(sig.png)}" alt="${h(TYPES[f.type].label)} of ${h(owner.name)}">` : '';
     } else if (f.type === 'checkbox') inner = `${icon('check')}<span class="sr-only">${h(label)}: checked</span>`;
+    else if (f.type === 'date' && partsOf(f).length) inner = partsFaceHTML(env, f, f.value);
     else inner = `<span>${h(f.value)}</span>`;
     return `<div class="es-f es-f-done es-f-${f.type}" style="${st}">${inner}</div>`;
+  }
+  /** A date in parts as shown on the page: each part's value in its own blank, in fractions of the field's box. */
+  function partsFaceHTML(env, f, v) {
+    const parts = partsOf(f);
+    const ps = env.pageSizes[f.page - 1] || { w: 612, h: 792 };
+    const bits = splitDate(v, parts, (p) => p.w * f.w * ps.w >= 40);
+    if (!bits.length) return `<span>${h(v)}</span>`;
+    const pct = (x) => (x * 100).toFixed(3) + '%';
+    return parts.map((p, i) => `<span class="es-f-part" aria-hidden="true" style="position:absolute;left:${pct(p.x)};top:${pct(p.y)};width:${pct(p.w)};height:${pct(p.h)};display:flex;align-items:center;justify-content:center;overflow:visible;white-space:nowrap;background:color-mix(in srgb, var(--sc) 10%, transparent)">${h(bits[i])}</span>`).join('');
   }
   function myFieldHTML(env, s, f, st, disabled) {
     const v = st.vals[f.id];
@@ -2695,13 +2819,20 @@
       const sig = st.adopted[f.type] || (f.type === 'initials' ? s.initials : s.signature);
       return `<button type="button" class="es-f es-f-mine es-f-sig${v ? ' is-filled' : ''}" style="${style}" data-action="es-sig" data-fid="${h(f.id)}" aria-label="${h(label)}${req ? ', required' : ', optional'}${v ? ', signed. Select to change.' : '. Select to sign.'}"${dis}>${v && sig ? `<img src="${h(sig.png)}" alt="">` : `<span class="es-f-cue">${f.type === 'initials' ? 'Initial' : 'Sign'}${req ? '' : ' (optional)'}</span>`}</button>`;
     }
+    // A date printed in parts is one control, its day, month and year each shown in its own blank (the printed words
+    // between them stay in view), as the finished PDF writes them.
+    if (f.type === 'date' && partsOf(f).length) return `<div class="es-f es-f-mine es-f-auto is-filled es-f-parts" style="${style};--bx-edge:transparent;--bx-fill:transparent;background:transparent" title="Date signed (filled automatically): ${h(v)}" aria-label="Date signed, filled automatically: ${h(v)}">${partsFaceHTML(env, f, v)}</div>`;
     if (f.type === 'date') return `<div class="es-f es-f-mine es-f-auto is-filled" style="${style}" title="Date signed (filled automatically)"><span>${h(v)}</span></div>`;
     if (f.type === 'checkbox') {
       // Nothing is drawn beside the box, where the agreement's own sentence is printed: its name is spoken, and the guide shows it.
       return `<label class="es-f es-f-mine es-f-check${v ? ' is-filled' : ''}${req ? ' is-req' : ''}" style="${style}"><input type="checkbox" data-fid="${h(f.id)}" data-change="es-val"${v ? ' checked' : ''}${req ? ' required aria-required="true"' : ''}${f.locked || disabled ? ' disabled' : ''}><span class="sr-only">${h(label)}${req ? ', required' : ''}</span></label>`;
     }
     const over = !f.locked && tooLong(env, f, v);
-    return `<label class="es-f es-f-mine es-f-text${filledVal(f, v) ? ' is-filled' : ''}${over ? ' is-over' : ''}${f.locked ? ' is-locked' : ''}" style="${style}"><input class="es-f-input" type="text" data-fid="${h(f.id)}" data-input="es-val" value="${h(v)}" maxlength="200" aria-label="${h(label)}${req ? ', required' : ''}${f.locked ? ', filled in by the sender' : ''}" placeholder="${h(label)}"${over ? ' aria-invalid="true"' : ''}${f.locked ? ' readonly' : ''}${dis}></label>`;
+    // A row of letter boxes is one input that takes one character a box, its letters spread over the boxes.
+    const n = combOf(f);
+    // (signflow.js spreads the letters over the boxes once the page is drawn, where the box's width is known)
+    const comb = n ? ' style="font-family:monospace"' : '';
+    return `<label class="es-f es-f-mine es-f-text${n ? ' es-f-comb' : ''}${filledVal(f, v) ? ' is-filled' : ''}${over ? ' is-over' : ''}${f.locked ? ' is-locked' : ''}" style="${style}${n ? `;--comb:${n}` : ''}"><input class="es-f-input" type="text" data-fid="${h(f.id)}" data-input="es-val" value="${h(v)}" maxlength="${n || 200}"${n ? ` data-comb="${n}"` : ''}${comb} aria-label="${h(label)}${req ? ', required' : ''}${f.locked ? ', filled in by the sender' : ''}" placeholder="${h(label)}"${over ? ' aria-invalid="true"' : ''}${f.locked ? ' readonly' : ''}${dis}></label>`;
   }
   /** The signing page. opts.ctx is 'portal' (investor) or 'console' (sponsor countersigner). */
   function signHTML(env, s, opts) {
@@ -3657,7 +3788,7 @@
     res = await serverReading(env, layout, res, opts);
     // D-38: no reading leaves the firm fields to complete and nowhere to sign.
     res = firmSigned(res, layout, !!(read.server && read.server.used));
-    Object.assign(read, { ok: res.pages > 0, pages: res.pages, scanned: res.scanned, failed: res.failed, places: res.places, left: res.left.slice(), investorPages: res.investorPages, firmPages: res.firmPages, pictured: res.pictured || [], otherPages: (res.otherPages || []).slice(), others: res.others || 0, otherSignaturePages: (res.otherSignaturePages || []).slice(), coPages: (res.coPages || []).slice(), cos: res.cos || 0, coSignaturePages: (res.coSignaturePages || []).slice(), firmDoubtPages: (res.firmDoubtPages || []).slice(), signaturePageMentioned: !!res.signaturePageMentioned, notEmpty: res.notEmpty || 0, wordless: Object.assign({}, res.wordless || {}) });
+    Object.assign(read, { ok: res.pages > 0, pages: res.pages, scanned: res.scanned, failed: res.failed, places: res.places, left: res.left.slice(), investorPages: res.investorPages, firmPages: res.firmPages, pictured: res.pictured || [], otherPages: (res.otherPages || []).slice(), others: res.others || 0, otherSignaturePages: (res.otherSignaturePages || []).slice(), coPages: (res.coPages || []).slice(), cos: res.cos || 0, coSignaturePages: (res.coSignaturePages || []).slice(), firmDoubtPages: (res.firmDoubtPages || []).slice(), signaturePageMentioned: !!res.signaturePageMentioned, sigNoLine: (res.sigNoLine || []).slice(), notEmpty: res.notEmpty || 0, wordless: Object.assign({}, res.wordless || {}) });
     const inv = env.signers.find((s) => s.role === 'investor');
     const cs = env.signers.find((s) => s.role === 'countersigner');
     res.fields.forEach((p) => {
@@ -3683,9 +3814,25 @@
       if (p.second) f.second = true;
       // A place for somebody else names its party (one of the reader's fixed names, never words from the PDF).
       if (p.second && p.other) f.other = String(p.other);
+      // A date printed in parts (its blanks in PDF points, each with its role) and a row of letter boxes (D-20): kept as
+      // fractions of the field's own box, so moving or resizing the field carries them.
+      if (Array.isArray(p.parts) && p.parts.length && p.type === 'date') {
+        const fw = f.w * ps.w;
+        const fh = f.h * ps.h;
+        const fx = f.x * ps.w;
+        const fy = f.y * ps.h;
+        f.parts = p.parts.map((q) => ({ x: (q.x - fx) / fw, y: (q.y - fy) / fh, w: q.w / fw, h: q.h / fh, role: q.role }));
+        cleanShape(f);
+      }
+      if (p.comb && (p.type === 'text' || p.type === 'name')) {
+        f.comb = p.comb;
+        cleanShape(f);
+      }
       // What the reading wrote, kept so that a later reading can tell a field the sponsor has not touched from one they have.
       f.placed = { page: f.page, x: f.x, y: f.y, w: f.w, h: f.h, type: f.type, signerId: f.signerId, role: p.role, label: f.label, required: f.required, forType: f.forType || '', prefill: f.prefill || '' };
       if (f.other) f.placed.other = f.other;
+      if (f.parts) f.placed.parts = f.parts.map((q) => Object.assign({}, q));
+      if (f.comb) f.placed.comb = f.comb;
       env.fields.push(f);
       read[p.type === 'checkbox' ? 'boxes' : p.type === 'signature' || p.type === 'initials' ? 'signatures' : 'blanks']++;
       if (p.type === 'initials') read.initials++;
@@ -4037,6 +4184,9 @@
     const out = [made ? `${n(r.pages, 'page', 'pages')} read. ${counts} got a field, each on a place the agreement prints.` : `${n(r.pages, 'page', 'pages')} read: no line, blank or tick box to complete was found, so no field was placed.`];
     const left = (r.left || []).slice().sort((a, b) => a - b);
     if (left.length) out.push(`Not every printed place got a field: check ${on(left)} and add what is missing by hand.`);
+    // A signature caption with no line printed to sign on (plan 01.4-19): no field was invented for it.
+    const noLine = (r.sigNoLine || []).slice().sort((a, b) => a - b);
+    if (noLine.length) out.push(`A signature caption on ${on(noLine)} has no line printed to sign on, so no signature field was placed there. Add one where the signer should sign.`);
     const seen = (r.pictured || []).length;
     if (seen) out.push(`${on(r.pictured.slice().sort((a, b) => a - b)).replace(/^p/, 'P')} had no text, so the portal read ${seen === 1 ? 'it from the picture of the page' : 'them from the picture of each page'}. Check the fields on ${seen === 1 ? 'that page' : 'those pages'}.`);
     // What a page read from its picture left without a field, and the pages whose words could not be read there (their
