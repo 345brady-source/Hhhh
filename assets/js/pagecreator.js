@@ -800,16 +800,30 @@
   /* ---------- dragging (pointer; Move up / Move down and choosing a library block are the single-pointer ways) ---------- */
   let drag = null; // { kind: 'lib' | 'block', type, id, x, y, on, el }
   let swallow = false;
-  function gapAt(clientY) {
+  /**
+   * The place a drop at (clientX, clientY) goes to: { index, y, left, width } (overlay pixels). A sponsor block is drawn
+   * right after the block before it in the page's order (layouts.js blockSlots), while a layout draws its fixed areas
+   * where it sets them (side by side in some), so the only places offered are those a block is drawn at: at the foot of
+   * any drawn block (after it) and at the top of a drawn sponsor block (before it). The nearest to the pointer wins,
+   * the column under the pointer first.
+   */
+  function gapAt(clientX, clientY) {
     const r = root();
     const ov = r && r.querySelector('.pc-ov');
     if (!ov) return null;
     const o = ov.getBoundingClientRect();
+    const x = clientX - o.left;
     const y = clientY - o.top;
-    const list = places.filter((p) => !drag || p.id !== drag.id).slice().sort((a, b) => a.top - b.top || a.i - b.i);
-    for (const p of list) if (y < p.top + p.height / 2) return { index: p.i, y: p.top };
-    const last = list[list.length - 1];
-    return { index: cur.doc.blocks.length, y: last ? last.top + last.height : 0 };
+    const gaps = [];
+    places.forEach((p) => {
+      if (!p.drawn || (drag && p.id === drag.id)) return;
+      const b = cur.doc.blocks[p.i];
+      if (b && b.type !== 'fixed') gaps.push({ index: p.i, y: p.top, left: p.left, width: p.width });
+      gaps.push({ index: p.i + 1, y: p.top + p.height, left: p.left, width: p.width });
+    });
+    if (!gaps.length) return { index: cur.doc.blocks.length, y: 0, left: 0, width: ov.clientWidth };
+    const away = (g) => Math.abs(y - g.y) + Math.max(0, g.left - x, x - (g.left + g.width)) * 4;
+    return gaps.reduce((best, g) => (away(g) < away(best) ? g : best));
   }
   function showDrop(g, label) {
     const r = root();
@@ -828,6 +842,8 @@
     }
     if (el.textContent !== label) el.textContent = label;
     el.style.top = Math.max(0, g.y) + 'px';
+    el.style.left = g.left + 'px';
+    el.style.width = g.width + 'px';
   }
   function overCanvas(x, y) {
     const cv = root() && root().querySelector('.pc-cv');
@@ -871,7 +887,7 @@
     else if (e.clientY > cr.bottom - 40) cv.scrollTop += 12;
     if (!overCanvas(e.clientX, e.clientY)) return showDrop(null);
     const name = drag.kind === 'lib' ? BLOCK_NAMES[drag.type] : nameOf(drag.id);
-    showDrop(gapAt(e.clientY), SAY.release(name));
+    showDrop(gapAt(e.clientX, e.clientY), SAY.release(name));
   }
   function onUp(e) {
     if (!drag) return;
@@ -882,7 +898,7 @@
     swallow = true;
     setTimeout(() => (swallow = false), 0);
     showDrop(null);
-    const g = overCanvas(e.clientX, e.clientY) ? gapAt(e.clientY) : null;
+    const g = overCanvas(e.clientX, e.clientY) ? gapAt(e.clientX, e.clientY) : null;
     if (d.kind === 'block') cur.lifted = null;
     if (!g) return paintBoxes();
     if (d.kind === 'lib') {

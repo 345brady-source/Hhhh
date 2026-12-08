@@ -423,7 +423,11 @@
     const root = host.querySelector('.ip-home') || host;
     const order = NS.pageSchema.fixedAreas(pageKey);
     const lastOf = (a) => {
-      const all = Array.from(root.querySelectorAll(`[data-area="${a}"]`)).filter((e) => !e.closest('.ip-block'));
+      // an area's own pieces, not the parts inside one (a layout may mark each investment row with its area too)
+      const all = Array.from(root.querySelectorAll(`[data-area="${a}"]`)).filter((e) => {
+        const up = e.parentElement && e.parentElement.closest(`[data-area="${a}"]`);
+        return !e.closest('.ip-block') && !(up && root.contains(up));
+      });
       let el = all[all.length - 1] || null;
       while (el && el.parentElement && el.parentElement !== root && root.contains(el.parentElement) && el.parentElement.getAttribute('data-area') === a) el = el.parentElement;
       return el;
