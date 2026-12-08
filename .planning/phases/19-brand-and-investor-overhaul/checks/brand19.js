@@ -53,6 +53,26 @@
 //               --lay-accent-2-on-dark (>= 4.5:1 on its dark) in light and dark; the managed derive is byte-identical to
 //               the start commit's (and to exec-19-26/derive-managed.json when that file exists)
 //   NODE_PATH=$(npm root -g) node brand19.js [--case directions,fill,tokens,scrim,logo,suggest,fonts,defaults,mobile,layouts]
+// Phase 19 (19-31) re-base: looks A and B are retired (brand.js DIRECTIONS and tenants.js NS.DEFAULT_DIRECTION removed; the
+// ten layouts replace them; a stored theme.direction opens its layout through LEGACY_LAYOUT). Each changed assertion, old -> new:
+//   directions  "brand.js exports DIRECTIONS a and b; tenants.js sets NS.DEFAULT_DIRECTION = 'b'" -> "neither exists (brand.js
+//               exports no DIRECTIONS, tenants.js and brand.js name no DEFAULT_DIRECTION); LEGACY_LAYOUT is { a: quarterly,
+//               b: office }"
+//               "lookOf({}) is B's values" -> "lookOf({}) is the fixed fallbacks, equal to B's old values (template
+//               private-bank, font bonanova, header band, nav graphite, gallery slideshow; density standard, buttons filled,
+//               footer { columns, [] }, phoneNav strip) with direction '' and layout office"
+//               "theme.direction 'a' gives A's" -> "direction 'a' is kept as 'a' and opens layout quarterly; every other value is
+//               the fallback's" (A's own values are covered by the quarterly layout: LAYOUT QUARTERLY and LAYOUTS19)
+//               "invalid values are replaced by the standard direction's (phoneNav strip, direction b)" -> "... by the fallbacks
+//               (phoneNav strip, direction '')"
+//               "with DEFAULT_DIRECTION 'a' every default switches to A's and nothing else changes" -> "with NS.DEFAULT_LAYOUT
+//               'quarterly' (the same tenants.js, its one line changed) a new firm opens quarterly: lookOf differs in layout
+//               only, and the stored data not at all"
+//   defaults    "TENANT_TEMPLATE.font and Kestrel Bay / Pellbrook show the direction's pair 'bonanova'" -> "... show 'layout'
+//               (the layout's own type pair; 19-43 a72d2d1e)"; the rest unchanged
+//   mobile      "the copies hold DIRECTIONS and DEFAULT_DIRECTION 'b'" -> "the copies hold lookOf, layoutOf, LEGACY_LAYOUT and
+//               NS.DEFAULT_LAYOUT = 'office', and neither DIRECTIONS nor DEFAULT_DIRECTION; the vm copy's DEFAULT_LAYOUT is
+//               'office'"
 // The last line is "BRAND19: PASS (cases run: N)" or "BRAND19: FAIL (cases run: N) - <failed cases>".
 const fs = require('fs');
 const path = require('path');
@@ -140,10 +160,6 @@ function presets() {
   if (!m) return [];
   return Array.from(m[1].matchAll(/\[\s*'(#[0-9A-Fa-f]{6})'\s*,\s*'(#[0-9A-Fa-f]{6})'\s*,\s*'([^']*)'/g)).map((x) => ({ p: x[1], a: x[2], label: x[3] }));
 }
-const DIRS = {
-  a: { label: 'Prospectus', template: 'prospectus', font: 'brygada', header: 'rail', nav: 'light', phoneNav: 'tabs', gallery: 'grid' },
-  b: { label: 'Private bank', template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' }
-};
 const NEW_TOKENS = ['brand-on-band', 'band', 'band-2', 'band-rule', 'on-band', 'on-band-2', 'band-photo', 'brand-tint'];
 const BONANOVA = { label: 'Bona Nova & Hanken', note: 'Engraved, private bank', display: "'Bona Nova', Georgia, serif", body: "'Hanken Grotesk', system-ui, sans-serif", css: ['bona-nova', 'hanken-grotesk'], weight: 400, tracking: '0' };
 const INTEGRITY = 'sha512-S49NXHbESYg4SCNJUm7OOhcVtG6R3V7Y9MbV1NYX8SdcYM4WjE5C63fWlVJp6vuVBsfpbN4gRTcj1CUtkSzujA==';
@@ -181,37 +197,42 @@ const cases = {
   async directions({ check }) {
     const NS = planNS(true);
     const B = NS.brand || {};
-    check('brand.js exports DIRECTIONS a and b exactly as the interfaces', J(B.DIRECTIONS) === J(DIRS), B.DIRECTIONS);
-    check("tenants.js sets NS.DEFAULT_DIRECTION = 'b'", NS.DEFAULT_DIRECTION === 'b', NS.DEFAULT_DIRECTION);
-    if (!fn(B, 'lookOf')) return check('brand.js exports lookOf', false);
+    check('brand.js exports no DIRECTIONS (looks A and B retired, 19-31)', !('DIRECTIONS' in B), Object.keys(B).filter((k) => /DIRECTION/.test(k)));
+    check('tenants.js and brand.js name no DEFAULT_DIRECTION', !('DEFAULT_DIRECTION' in NS) && !/DEFAULT_DIRECTION/.test(treeSrc('tenants.js')) && !/DEFAULT_DIRECTION|DIRECTIONS/.test(treeSrc('brand.js')), NS.DEFAULT_DIRECTION);
+    check("brand.js LEGACY_LAYOUT is { a: 'quarterly', b: 'office' }", J(B.LEGACY_LAYOUT) === J({ a: 'quarterly', b: 'office' }), B.LEGACY_LAYOUT);
+    if (!fn(B, 'lookOf') || !fn(B, 'layoutOf')) return check('brand.js exports lookOf and layoutOf', false);
+    const FALL = { template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' };
     const base = { density: 'standard', buttons: 'filled', footer: { layout: 'columns', links: [] } };
-    const want = (d) => Object.assign({ direction: d }, { template: DIRS[d].template, font: DIRS[d].font, header: DIRS[d].header, nav: DIRS[d].nav, phoneNav: DIRS[d].phoneNav }, base, { gallery: DIRS[d].gallery });
+    const want = (direction, layout) => Object.assign({ direction, layout }, FALL, base);
     const norm = (o) => J(Object.keys(o || {}).sort().reduce((a, k) => ((a[k] = o[k]), a), {}));
     const empty = B.lookOf({});
-    check('lookOf({}) is B with density standard, buttons filled, footer { columns, [] }', norm(empty) === norm(want('b')), empty);
+    check("lookOf({}) is the fixed fallbacks (B's old values), density standard, buttons filled, footer { columns, [] }, phoneNav strip, direction '', layout office", norm(empty) === norm(want('', 'office')), empty);
     const a = B.lookOf({ theme: { direction: 'a' } });
-    check("lookOf({ theme: { direction: 'a' } }) is A's", norm(a) === norm(want('a')), a);
+    check("lookOf({ theme: { direction: 'a' } }) keeps direction 'a', opens quarterly, every other value the fallback's", norm(a) === norm(want('a', 'quarterly')), a);
+    const b = B.lookOf({ theme: { direction: 'b' } });
+    check("lookOf({ theme: { direction: 'b' } }) keeps direction 'b', opens office", norm(b) === norm(want('b', 'office')), b);
     const kept = B.lookOf({ theme: { header: 'centered', phoneNav: 'menu', density: 'generous', buttons: 'outlined', gallery: 'grid', footer: { layout: 'single', links: [{ label: 'Terms', href: 'https://example.com/t' }] } }, font: 'plex' });
     check('stored valid values are kept (header centered, phone menu, density generous, buttons outlined, gallery grid, footer single, font plex)', kept.header === 'centered' && kept.phoneNav === 'menu' && kept.density === 'generous' && kept.buttons === 'outlined' && kept.gallery === 'grid' && kept.footer.layout === 'single' && kept.footer.links.length === 1 && kept.font === 'plex', kept);
+    const tabs = B.lookOf({ theme: { phoneNav: 'tabs' } });
+    check("a stored phoneNav 'tabs' is kept", tabs.phoneNav === 'tabs', tabs);
     const bad = B.lookOf({ theme: { header: 'zigzag', phoneNav: 9, density: 'huge', direction: 'q' }, font: 'nope' });
-    check('invalid stored values are replaced by the standard direction\'s', bad.header === 'band' && bad.phoneNav === 'strip' && bad.density === 'standard' && bad.direction === 'b' && bad.font === 'bonanova', bad);
-    // the switch: the same tenants.js with DEFAULT_DIRECTION 'a'
+    check("invalid stored values are replaced by the fallbacks (header band, phoneNav strip, density standard, direction '', layout office, font bonanova)", bad.header === 'band' && bad.phoneNav === 'strip' && bad.density === 'standard' && bad.direction === '' && bad.layout === 'office' && bad.font === 'bonanova', bad);
+    // the switch: the same tenants.js with NS.DEFAULT_LAYOUT 'quarterly'
     const src = treeSrc('tenants.js');
-    const swapped = src.replace("NS.DEFAULT_DIRECTION = 'b';", "NS.DEFAULT_DIRECTION = 'a';");
-    check("tenants.js holds the line NS.DEFAULT_DIRECTION = 'b'; exactly once", swapped !== src && src.split("NS.DEFAULT_DIRECTION = 'b';").length === 2);
+    const swapped = src.replace("NS.DEFAULT_LAYOUT = 'office';", "NS.DEFAULT_LAYOUT = 'quarterly';");
+    check("tenants.js holds the line NS.DEFAULT_LAYOUT = 'office'; exactly once", swapped !== src && src.split("NS.DEFAULT_LAYOUT = 'office';").length === 2);
     const NA = planNS(true, swapped);
     const tA = NA.TENANT_TEMPLATE;
     const tB = NS.TENANT_TEMPLATE;
     const lA = NA.brand.lookOf(tA);
     const lB = B.lookOf(tB);
     const diff = Object.keys(lB).filter((k) => J(lA[k]) !== J(lB[k])).sort();
-    console.log(`MEASURE new firm, B: ${J(lB)}`);
-    console.log(`MEASURE new firm, A: ${J(lA)}`);
-    check("with DEFAULT_DIRECTION 'a' a new firm resolves to A: template prospectus, pair brygada, header rail, header colour light, phone tabs, gallery grid", lA.direction === 'a' && lA.template === 'prospectus' && lA.font === 'brygada' && lA.header === 'rail' && lA.nav === 'light' && lA.phoneNav === 'tabs' && lA.gallery === 'grid' && tA.font === 'brygada', lA);
-    check('and nothing else differs between the two (direction, template, font, header, nav, phoneNav, gallery only)', J(diff) === J(['direction', 'font', 'gallery', 'header', 'nav', 'phoneNav', 'template']), diff);
-    const strip = (t) => J(Object.assign({}, t, { font: null, pages: null }));
-    const other = [tA].concat(NA.TENANTS).filter((t, i) => strip(t) !== strip([tB].concat(NS.TENANTS)[i])).map((t) => t.id);
-    check('the stored data differs only in font (and the templates stored for Kestrel Bay and Pellbrook, the same in both)', other.length === 0 && J(NA.TENANTS.map((t) => t.pages || null)) === J(NS.TENANTS.map((t) => t.pages || null)), other);
+    console.log(`MEASURE new firm, office: ${J(lB)}`);
+    console.log(`MEASURE new firm, quarterly: ${J(lA)}`);
+    check("with DEFAULT_LAYOUT 'quarterly' a new firm opens quarterly (lookOf and layoutOf)", lA.layout === 'quarterly' && NA.brand.layoutOf(tA).layout === 'quarterly' && lB.layout === 'office', lA);
+    check('and nothing else in lookOf differs (layout only)', J(diff) === J(['layout']), diff);
+    const other = [tA].concat(NA.TENANTS).filter((t, i) => J(t) !== J([tB].concat(NS.TENANTS)[i])).map((t) => t.id);
+    check('the stored data does not differ', other.length === 0, other);
   },
 
   async fill({ check }) {
@@ -507,17 +528,17 @@ const cases = {
     const SN = startNS(false);
     const MN = planNS(false);
     check("managed: TENANT_TEMPLATE and TENANTS equal the start commit's", J(MN.TENANT_TEMPLATE) === J(SN.TENANT_TEMPLATE) && J(MN.TENANTS) === J(SN.TENANTS));
-    const want = DIRS[NS.DEFAULT_DIRECTION || 'b'].font;
-    check(`self-serve: TENANT_TEMPLATE.font is the direction's pair '${want}' (${NS.TENANT_TEMPLATE.font})`, NS.TENANT_TEMPLATE.font === want && want === 'bonanova', NS.TENANT_TEMPLATE.font);
+    const want = 'layout';
+    check(`self-serve: TENANT_TEMPLATE.font is the layout's own pair '${want}' (${NS.TENANT_TEMPLATE.font})`, NS.TENANT_TEMPLATE.font === want, NS.TENANT_TEMPLATE.font);
     const was = Object.fromEntries(SN.TENANTS.map((t) => [t.id, t.font]));
     const fonts = NS.TENANTS.filter((t) => t.sample).map((t) => `${t.id} ${was[t.id]} -> ${t.font}`);
     console.log(`NOTE sample fonts (self-serve): ${fonts.join(', ')}`);
     const by = Object.fromEntries(NS.TENANTS.map((t) => [t.id, t]));
-    check("self-serve: Kestrel Bay and Pellbrook (stored 'brygada') show 'bonanova'; Ashwell Ridge keeps franklin, Greywater plex", by['kestrel-bay'] && by['kestrel-bay'].font === 'bonanova' && by.pellbrook && by.pellbrook.font === 'bonanova' && by['ashwell-ridge'] && by['ashwell-ridge'].font === 'franklin' && by.greywater && by.greywater.font === 'plex', fonts);
+    check("self-serve: Kestrel Bay and Pellbrook (stored 'brygada') show 'layout'; Ashwell Ridge keeps franklin, Greywater plex", by['kestrel-bay'] && by['kestrel-bay'].font === 'layout' && by.pellbrook && by.pellbrook.font === 'layout' && by['ashwell-ridge'] && by['ashwell-ridge'].font === 'franklin' && by.greywater && by.greywater.font === 'plex', fonts);
     if (!fn(B, 'lookOf')) return check('brand.js exports lookOf', false);
     const tpl = Object.fromEntries(['kestrel-bay', 'pellbrook', 'ashwell-ridge', 'greywater'].map((id) => [id, by[id] ? B.lookOf(by[id]).template : '(none)']));
     console.log(`NOTE sample templates (self-serve): ${J(tpl)}`);
-    check('Kestrel Bay and Pellbrook start from Statement; Ashwell Ridge and Greywater from the direction\'s standard (private-bank)', J(tpl) === J({ 'kestrel-bay': 'statement', pellbrook: 'statement', 'ashwell-ridge': 'private-bank', greywater: 'private-bank' }), tpl);
+    check('Kestrel Bay and Pellbrook start from Statement; Ashwell Ridge and Greywater from the fallback (private-bank)', J(tpl) === J({ 'kestrel-bay': 'statement', pellbrook: 'statement', 'ashwell-ridge': 'private-bank', greywater: 'private-bank' }), tpl);
     const themed = [NS.TENANT_TEMPLATE].concat(NS.TENANTS).filter((t) => 'theme' in t).map((t) => t.id);
     check('no theme object is stored by default', themed.length === 0, themed);
     const other = NS.TENANTS.filter((t) => J(Object.assign({}, t, { font: null, pages: null })) !== J(Object.assign({}, SN.TENANTS.find((x) => x.id === t.id), { font: null, pages: null }))).map((t) => t.id);
@@ -617,9 +638,10 @@ const cases = {
     }
     const mb = fs.readFileSync(path.join(ROOT, 'mobile/src/core/brand.js'), 'utf8');
     const mt = fs.readFileSync(path.join(ROOT, 'mobile/src/core/tenants.js'), 'utf8');
-    check('the mobile copies hold DIRECTIONS, lookOf and DEFAULT_DIRECTION', /DIRECTIONS/.test(mb) && /lookOf/.test(mb) && /NS\.DEFAULT_DIRECTION = 'b';/.test(mt));
+    check("the mobile copies hold lookOf, layoutOf, LEGACY_LAYOUT and NS.DEFAULT_LAYOUT = 'office'", /lookOf/.test(mb) && /layoutOf/.test(mb) && /LEGACY_LAYOUT/.test(mb) && /NS\.DEFAULT_LAYOUT = 'office';/.test(mt));
+    check('the mobile copies hold neither DIRECTIONS nor DEFAULT_DIRECTION (19-31)', !/DIRECTIONS|DEFAULT_DIRECTION/.test(mb + mt));
     const M = core([['brand.js', mb], ['tenants.js', mt]], false);
-    check('the mobile copies load in a vm (managed, no EDITION) with lookOf and the start data', fn(M.brand, 'lookOf') && M.TENANTS.length === 4 && M.DEFAULT_DIRECTION === 'b');
+    check('the mobile copies load in a vm (managed, no EDITION) with lookOf and the start data', fn(M.brand, 'lookOf') && M.TENANTS.length === 4 && M.DEFAULT_LAYOUT === 'office');
   }
 };
 

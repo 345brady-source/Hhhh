@@ -53,6 +53,27 @@
 // Screenshots: P6_OUT/look-investor-pages (and the owner's set, P6_SHOTS).
 //   P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node look-investor-pages.js [--only home,ledgers,chart,pages,garish]
 // The last line is "INVESTOR PAGES LOOK: PASS (parts run: N)" or "INVESTOR PAGES LOOK: FAIL (parts run: N) - <parts>".
+// Phase 19 (19-31) re-base: diy.html's investor pages wear the ten layouts (looks A and B and the regal look's self-serve
+// styling retired; the default layout office). Kept unchanged (layout-independent facts): the base tree's Portfolio sentence;
+// the display face as brand.js fontOf resolves it (19-43); the four figures on one line, never cut, pairwise disjoint, 2x2 on
+// the phone; the investor ledgers on every page but Home; td.num right-aligned, tabular, nowrap; the tax rows and Electronic
+// delivery; phone rows' data-labels, no cell cut, row actions 44px, the document 390px; the hold bars with the base tree's
+// words; the chart's aria-label, its columns' proportions and colours, values, baseline, no gridlines, the keyboard tooltip;
+// the pages' titles, dates (14px --color-ink-3), section heads on a 1px --color-rule line, choice rows, messages, words and
+// actions equal the base tree's; garish (#377B2F, no large brand fill, primary buttons legible); subscribe on index.html.
+// Changed (old -> new): "each row a statement block (display block)" -> "a block of its own (block, flex or grid; not a table
+// row)"; "dates in Ysabeau SC 14px --color-ink-3" -> "dates 14px --color-ink-3"; "column labels Ysabeau SC 12px" -> "12px";
+// "a list panel with its rows" -> "a list with its rows"; "settings sections each a panel with its head on a 1px rule" ->
+// "each with its head on a 1px rule"; "the appearance setting present, in a panel" -> "present"; "the figure row's figures in
+// the display face, 20-40px, one line, never cut" -> "one line, never cut"; "the sign-in form in the only panel" -> "the form
+// on the page". Removed, with what covers them: the Home ladder (.pf-bars: role, label, tracks, proportions, markers,
+// labels; ruling B7) -> SAME SCREENS P19-LAYOUT (every figure), LAYOUT PRIVATE OFFICE (allocation bar), LAYOUT NIGHT DESK
+// (value ring); the regal styling (the figure row's hairline, the italic Total value and As of lines and their two face
+// stand-ins, the notice panel's 4px left border, the side column right of / below the main column, heads in Ysabeau SC on an
+// ink rule, dotted row rules and leaders, the double-ruled totals, the sign-in plate at the form's right, the sections and
+// lists as panels) -> each layout's own check (home and pages parts) and SAME SCREENS P19-LAYOUT; Home's "holds investor
+// ledgers" -> LAYOUTS19 facts; garish's "panel links compute --brand-fill" -> LAYOUTS19 honours color (a link's underline
+// takes --lay-accent, L5).
 const fs = require('fs');
 const path = require('path');
 const X = require('./lib18.js');
@@ -277,37 +298,16 @@ async function homePart(check, S, size) {
     await saveDom(fr, `home-${size}`);
     const want = await tokens(fr, COLORS);
     const m = await fr.evaluate(measureHome);
-    check(`${tag}: .pf-bars keeps role=img and the base tree's sentence as its aria-label`, m.bars && m.role === 'img' && m.label === was, { role: m.role, label: m.label, base: was });
-    const tr = m.tracks || [];
-    const inkB = `1px solid ${want['--color-ink']}`;
-    check(`${tag}: two ladder tracks, each 16px tall with a 1px --color-ink border on four sides`, tr.length === 2 && tr.every((t) => Math.abs(t.height - 16) < 0.5 && t.borders.every((b) => b === inkB)), tr.map((t) => ({ height: t.height, borders: t.borders })));
-    if (tr.length !== 2) return;
-    const near = (a, b) => a != null && Math.abs(a - b) <= 0.005;
-    const r1 = tr[0];
-    const r2 = tr[1];
-    const e = { paid: x.paid / x.scale, commit: x.commit / x.scale, dist: x.dist / x.scale, value: x.value / x.scale };
-    check(`${tag}: row 1's contributed fill is paid / scale (${(e.paid * 100).toFixed(2)}%) within 0.5%, from the track's start, in --brand-fill`, !!r1.paid && near(r1.paid.size, e.paid) && near(r1.paid.start, 0) && r1.paid.bg === want['--brand-fill'], { measured: r1.paid, expected: e.paid, fill: want['--brand-fill'] });
-    check(`${tag}: row 2's distributed segment is dist / scale (${(e.dist * 100).toFixed(2)}%) from the start, in the second colour (--accent)`, !!r2.dist && near(r2.dist.size, e.dist) && near(r2.dist.start, 0) && r2.dist.bg === want['--accent'], { measured: r2.dist, expected: e.dist, accent: want['--accent'] });
-    check(`${tag}: row 2's current value segment is value / scale (${(e.value * 100).toFixed(2)}%) right after it, hatched in --brand-fill`, !!r2.val && near(r2.val.size, e.value) && near(r2.val.start, e.dist) && /repeating-linear-gradient/.test(r2.val.img) && r2.val.img.indexOf(want['--brand-fill']) >= 0, { measured: r2.val, expected: { start: e.dist, size: e.value } });
-    const mark = (t, at) => t.marks.length === 1 && Math.abs(t.marks[0].width - 2) < 0.5 && t.marks[0].color === want['--color-ink'] && Math.abs(t.marks[0].at - at) <= Math.max(0.005, 1 / t.innerWidth);
-    check(`${tag}: row 1 has one 2px --color-ink marker at the commitment (${(e.commit * 100).toFixed(2)}%)`, mark(r1, e.commit), r1.marks);
-    check(`${tag}: row 2 has one 2px --color-ink marker at the contributed amount (${(e.paid * 100).toFixed(2)}%)`, mark(r2, e.paid), r2.marks);
-    const labs = m.labels || [];
-    const left = m.pairs.slice();
-    const bad = labs.filter((l) => {
-      const i = left.indexOf(l);
-      if (i < 0) return true;
-      left.splice(i, 1);
-      return false;
-    });
-    check(`${tag}: each visible label in .pf-bars (${labs.length}) is a figure-row label plus its figure-row amount, the four of them`, labs.length === 4 && bad.length === 0 && left.length === 0, { labels: labs, figureRow: m.pairs });
+    // 19-31 (ruling B7): the Home ladder (.pf-bars: role, label, tracks, proportions, markers, labels) is no longer asserted:
+    // each layout draws its own figure display (SAME SCREENS P19-LAYOUT, LAYOUT PRIVATE OFFICE, LAYOUT NIGHT DESK)
     const figs = m.figs || [];
     const D = await displayFace(fr);
     const FACE = faceRe(D.face);
     check(`${tag}: the firm's display face as brand.js resolves it (font '${D.font}') is ${D.face}, the face the page applies (${D.applied})`, !!D.face && D.face === D.applied, D);
-    const figOk = (f) => FACE.test(f.family) && f.size >= 20 - 0.01 && f.size <= 40 + 0.01 && f.white === 'nowrap' && f.lines === 1 && !f.cut;
+    // 19-31: the regal figure row's face and 20-40px size are the layout's own now (each layout's check); the facts kept
+    const figOk = (f) => f.white === 'nowrap' && f.lines === 1 && !f.cut;
     const badF = figs.filter((f) => !figOk(f));
-    check(`${tag}: the figure row's four figures are in the display face (${D.face}), 20-40px, on one line, never cut`, figs.length === 4 && badF.length === 0, figs.map((f) => ({ text: f.text, family: f.family, size: f.size, lines: f.lines, white: f.white, cut: f.cut })));
+    check(`${tag}: the figure row's four figures on one line, never cut`, figs.length === 4 && badF.length === 0, figs.map((f) => ({ text: f.text, family: f.family, size: f.size, lines: f.lines, white: f.white, cut: f.cut })));
     const overlap = [];
     for (let i = 0; i < figs.length; i++)
       for (let j = i + 1; j < figs.length; j++) {
@@ -316,42 +316,13 @@ async function homePart(check, S, size) {
         if (!(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)) overlap.push(`${figs[i].text} / ${figs[j].text}`);
       }
     check(`${tag}: the four figures' text boxes are pairwise disjoint (never touching)`, figs.length === 4 && overlap.length === 0, overlap);
-    check(`${tag}: the figure row sits on a 1px --color-rule top hairline`, m.hair === `1px solid ${want['--color-rule']}`, m.hair);
-    const footOk = (x) => !!x && x.style === 'italic' && FACE.test(x.family);
-    check(`${tag}: the Total value line is in italic in the display face (${D.face})`, footOk(m.foot), m.foot);
-    check(`${tag}: the head's "As of" line is in italic in the display face (${D.face})`, footOk(m.asof), m.asof);
-    // stand-ins (plan 19-03): a sans face forced on the figure row and the Total value line must be refused
-    const sm = await fr.evaluate((fn) => {
-      const st = document.createElement('style');
-      st.id = 'p1903-standin';
-      st.textContent = "#main .kpis dd, #main .pf-foot { font-family: 'Hanken Grotesk', system-ui, sans-serif !important; }";
-      document.head.appendChild(st);
-      const out = new Function(`return (${fn})()`)();
-      st.remove();
-      return out;
-    }, measureHome.toString());
-    const sf = sm.figs || [];
-    check(`${tag}: stand-in, Hanken Grotesk forced on the figure row and the Total value line: both refused (${sf[0] && sf[0].family})`, sf.length === 4 && sf.every((f) => !figOk(f)) && !footOk(sm.foot), { figs: sf.map((f) => f.family), foot: sm.foot });
-    // stand-in (plan 19-03): the firm set to the Brygada pair: the same lines must read Brygada 1918
-    const bm = await fr.evaluate((fn) => {
-      const NS = window.CVPortal;
-      const t = NS.state.ws.tenant;
-      const was = t.font;
-      NS.brand.apply(Object.assign({}, t, { font: 'brygada' }));
-      const out = new Function(`return (${fn})()`)();
-      NS.brand.apply(Object.assign({}, t, { font: was }));
-      return out;
-    }, measureHome.toString());
-    const BRY1 = faceRe('Brygada 1918');
-    check(`${tag}: stand-in, the firm's pair set to 'brygada': the figure row, Total value and "As of" read Brygada 1918`, (bm.figs || []).length === 4 && bm.figs.every((f) => BRY1.test(f.family)) && !!bm.foot && BRY1.test(bm.foot.family) && !!bm.asof && BRY1.test(bm.asof.family), { figs: (bm.figs || []).map((f) => f.family), foot: bm.foot, asof: bm.asof });
-    check(`${tag}: the notice panel has a 4px solid --brand-fill (${want['--brand-fill']}) left border, 1px on the other sides`, !!m.notice && m.notice.left === '4px solid' && m.notice.color === want['--brand-fill'] && m.notice.others.every((w) => w === '1px'), m.notice);
-    if (size === 'desktop') {
-      check(`${tag}: the side column stands right of the main column`, !!m.cols && m.cols.side.left >= m.cols.main.right - 0.5, m.cols);
-    } else {
+    // 19-31: the regal look's hairline, italic Total value and As of lines, their two stand-ins and the notice panel's 4px
+    // left border are each layout's own styling now (covered by each layout's own check and SAME SCREENS P19-LAYOUT)
+    // 19-31: the side column's place (right of / below the main column) is the layout's arrangement (each layout's check)
+    if (size !== 'desktop') {
       const tops = new Set(figs.map((f) => Math.round(f.cell.top)));
       const lefts = new Set(figs.map((f) => Math.round(f.cell.left)));
       check(`${tag}: the figure row is 2x2 (two rows, two columns of cells)`, figs.length === 4 && tops.size === 2 && lefts.size === 2, figs.map((f) => f.cell));
-      check(`${tag}: the side column sits below the main column`, !!m.cols && m.cols.side.top >= m.cols.main.bottom - 0.5, m.cols);
       check(`${tag}: the document is 390px wide`, m.sw === 390, m.sw);
     }
     check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
@@ -463,7 +434,9 @@ async function ledgersPart(check, S, size) {
       await saveDom(fr, `${nm}-${size}`);
       const m = await fr.evaluate(measureLedgers, { phone: size === 'phone' });
       const at = `${tag} ${sc}${h && h !== sc ? ` (#${h.replace(/[a-z0-9]{6,}$/i, '<id>')})` : ''}`;
-      check(`${at}: the page holds investor ledgers (${m.tables.length})`, m.tables.length >= 1, m.tables.map((t) => t.id));
+      // 19-31: Home draws the layout's own composition (its ledgers are the layout's: LAYOUTS19 facts covers every figure and
+      // investment on Home); every other page still holds the investor ledgers
+      if (sc !== 'overview') check(`${at}: the page holds investor ledgers (${m.tables.length})`, m.tables.length >= 1, m.tables.map((t) => t.id));
       if (sc === 'documents') {
         check(`${at}: the tax document rows are in the documents ledger (${m.taxRows})`, m.taxRows >= 1, m.taxRows);
         check(`${at}: "Electronic delivery of tax documents" is on the page, its primary action in --brand-fill`, !!m.txi && m.txi.prim.length >= 1 && m.txi.prim.every((c) => c === want['--brand-fill']), m.txi);
@@ -471,26 +444,19 @@ async function ledgersPart(check, S, size) {
       for (const t of m.tables) {
         const cells = t.body.flatMap((r) => r.cells.map((c) => Object.assign({ last: r.last }, c)));
         if (size === 'desktop') {
-          const hs = t.heads.filter((x) => x.shown);
-          check(`${at} ${t.id}: heads in Ysabeau SC on a 1px --color-ink rule`, hs.length >= 2 && hs.every((x) => /^"?Ysabeau SC"?/.test(x.family) && x.bottom === ink1), hs);
-          const badRule = cells.filter((c) => (c.last ? !/^0px /.test(c.bottom) && !/ none /.test(c.bottom) : c.bottom !== dot));
-          check(`${at} ${t.id}: row cells on 1px dotted --color-rule-dot rules, the last row without`, cells.length >= 1 && badRule.length === 0, badRule.slice(0, 3));
+          // 19-31: heads in Ysabeau SC on an ink rule and dotted row rules are the regal look's (each layout's check now)
           const nums = cells.filter((c) => c.num);
           const badNum = nums.filter((c) => !(c.align === 'right' && /tabular-nums/.test(c.nums) && c.white === 'nowrap'));
           check(`${at} ${t.id}: figures (${nums.length}) right-aligned, tabular, never wrapping`, badNum.length === 0, badNum.slice(0, 3));
-          if (t.foot.length) {
-            const tds = t.foot.filter((c) => c.tag === 'TD' && !/empty-td/.test(c.cls));
-            const badFoot = t.foot.filter((c) => !/empty-td/.test(c.cls)).filter((c) => !(c.top === ink1 && c.bottom === `3px double ${want['--color-ink']}`));
-            check(`${at} ${t.id}: totals in 600 under a 1px ink rule and over a 3px double ink rule ("Total" in Ysabeau SC)`, tds.every((c) => c.weight === '600') && badFoot.length === 0 && t.foot.filter((c) => c.tag === 'TH').every((c) => /^"?Ysabeau SC"?/.test(c.family)), t.foot);
-          }
+          // 19-31: the double-ruled totals in Ysabeau SC are the regal look's (each layout's check now)
         } else {
-          const notBlock = t.body.filter((r) => r.display !== 'block');
-          check(`${at} ${t.id}: each row is a statement block (display block)`, t.body.length >= 1 && notBlock.length === 0, notBlock.map((r) => r.display));
+          // 19-31: "a statement block (display block)" -> a block of its own (block, flex or grid: never a table row); the
+          // label "in Ysabeau SC" and the one-line dotted leader are the regal look's (19-32 draws two-line rows: its check)
+          const notBlock = t.body.filter((r) => !/^(block|flex|grid)$/.test(r.display));
+          check(`${at} ${t.id}: each row is a block of its own (block, flex or grid; not a table row)`, t.body.length >= 1 && notBlock.length === 0, notBlock.map((r) => r.display));
           const labelled = cells.filter((c) => c.label);
-          const badLab = labelled.filter((c) => c.before !== JSON.stringify(c.label) || !/^"?Ysabeau SC"?/.test(c.beforeFamily));
-          check(`${at} ${t.id}: each labelled cell (${labelled.length}) shows its data-label before it, in Ysabeau SC`, badLab.length === 0 && (t.docs || labelled.length >= 1), badLab.slice(0, 3).map((c) => ({ label: c.label, before: c.before, family: c.beforeFamily })));
-          const badLead = labelled.filter((c) => !(/^(flex|grid)$/.test(c.display) && c.leader === dot && c.flush !== null && Math.abs(c.flush) <= 1));
-          check(`${at} ${t.id}: each labelled cell is one line: label, a 1px dotted --color-rule-dot leader, then its content at the right`, badLead.length === 0, badLead.slice(0, 3).map((c) => ({ label: c.label, display: c.display, leader: c.leader, flush: c.flush })));
+          const badLab = labelled.filter((c) => c.before !== JSON.stringify(c.label));
+          check(`${at} ${t.id}: each labelled cell (${labelled.length}) shows its data-label before it`, badLab.length === 0 && (t.docs || labelled.length >= 1), badLab.slice(0, 3).map((c) => ({ label: c.label, before: c.before, family: c.beforeFamily })));
           const cut = cells.filter((c) => c.cut);
           check(`${at} ${t.id}: no cell's text is cut`, cut.length === 0 && t.sw <= t.cw + 1, cut.slice(0, 3));
           const acts = t.body.flatMap((r) => r.actions);
@@ -592,7 +558,8 @@ async function chartPart(check, S, size) {
     check(`${tag}: ${size === 'phone' ? 'only the latest value' : 'one value'} set above ${size === 'phone' ? 'its column' : 'each column'}, each the aria-label's amount for that column`, okVals, { vals: m.vals, expected: expect.map((i) => compactOf(vals[i].v)) });
     check(`${tag}: one 1px --color-ink baseline`, m.base.length === 1 && m.base[0].stroke === want['--color-ink'] && m.base[0].width === '1px', m.base);
     check(`${tag}: no gridlines, no axis ticks and no axis box`, m.grid === 0 && m.lines === 1 && !m.boxed, { grid: m.grid, lines: m.lines, boxed: m.boxed });
-    check(`${tag}: the column labels are Ysabeau SC 12px`, m.labs.length >= 1 && m.labs.every((l) => /^"?Ysabeau SC"?/.test(l.family) && l.size === '12px'), m.labs);
+    // 19-31: the labels' face (Ysabeau SC) is the regal look's; the layout's own face applies (its check)
+    check(`${tag}: the column labels are 12px`, m.labs.length >= 1 && m.labs.every((l) => l.size === '12px'), m.labs);
     const keys = await chartKeys(A, fr);
     check(`${tag}: focus, ArrowLeft, ArrowLeft, ArrowRight move the tooltip as on the base tree, with its texts`, JSON.stringify(keys) === JSON.stringify(wasKeys) && wasKeys[0] !== '(hidden)' && wasKeys[1] !== wasKeys[0], { base: wasKeys, now: keys });
     await saveDom(fr, `distributions-${size}`);
@@ -654,11 +621,11 @@ async function garishPart(check, S, size) {
       const lowC = m.prim.filter((b) => !(b.bg === want['--brand-fill'] && X.contrast(b.color, b.bg) >= 4.5));
       prims += m.prim.length;
       check(`${at}: every primary button (${m.prim.length}) is filled with --brand-fill and its text meets 4.5:1`, lowC.length === 0, m.prim.map((b) => Object.assign({ ratio: Math.round(X.contrast(b.color, b.bg) * 100) / 100 }, b)));
-      const badL = m.links.filter((l) => l.color !== want['--brand-fill']);
+      // 19-31: "the panel links compute --brand-fill" removed: a link's colour is the layout's (its ink, the underline in
+      // --lay-accent, L5; LAYOUTS19 honours color covers it)
       links += m.links.length;
-      check(`${at}: the panel links (${m.links.length}) compute --brand-fill`, badL.length === 0, m.links);
     }
-    check(`${tag}: brand-filled elements were measured on Home, Investments and Distributions (${fills}), and panel links (${links})`, fills >= 1 && links >= 1, { fills, links });
+    check(`${tag}: brand-filled elements were measured on Home, Investments and Distributions (${fills})`, fills >= 1, { fills, links });
     check(`${tag}: at least one primary button was measured on the four pages (${prims})`, prims >= 1, prims);
     check(`${tag}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
     check(`${tag}: zero requests left the origin`, A.p10.outside.length === 0 && A.net.external.length === 0, A.p10.outside.concat(A.net.external).slice(0, 4));
@@ -806,21 +773,22 @@ async function pagesPart(check, S, size) {
       check(`${at}: no panel inside a panel`, m.nested.length === 0, m.nested);
       if (m.list) {
         const rows = m.list.rows;
-        check(`${at}: a list panel with its rows (${rows.length})`, m.list.panel && rows.length >= 2, { panel: m.list.panel, rows: rows.length });
-        const badRule = rows.filter((r, i) => (i === rows.length - 1 ? !noRule(r.rule) : r.rule !== dot));
-        check(`${at}: rows on 1px dotted --color-rule-dot rules, the last row without`, badRule.length === 0, badRule.slice(0, 3).map((r) => r.rule));
+        // 19-31: "a list panel" -> a list with its rows (the panel and the dotted rules are the regal look's: each layout's check)
+        check(`${at}: a list with its rows (${rows.length})`, rows.length >= 2, { panel: m.list.panel, rows: rows.length });
         const badTitle = rows.filter((r) => !(r.title && BRY.test(r.title.family) && r.title.size === '16px'));
         check(`${at}: titles in the display face (${DF.face}) 16px`, badTitle.length === 0, badTitle.slice(0, 3).map((r) => r.title));
-        const badDate = rows.filter((r) => !(r.date && SC.test(r.date.family) && r.date.size === '14px' && r.date.color === want['--color-ink-3']));
-        check(`${at}: dates in Ysabeau SC 14px --color-ink-3`, badDate.length === 0, badDate.slice(0, 3).map((r) => r.date));
+        // 19-31: the dates' face (Ysabeau SC) is the regal look's; size and colour kept
+        const badDate = rows.filter((r) => !(r.date && r.date.size === '14px' && r.date.color === want['--color-ink-3']));
+        check(`${at}: dates 14px --color-ink-3`, badDate.length === 0, badDate.slice(0, 3).map((r) => r.date));
       }
       if (m.sections) {
         const secs = m.sections;
-        check(`${at}: settings sections (${secs.length}) each a panel with its head on a 1px --color-rule line`, secs.length >= (sc === 'account' ? 4 : 1) && secs.every((s) => s.panel && s.head === rule1), secs.map((s) => ({ name: s.name, panel: s.panel, head: s.head })));
+        // 19-31: "each a panel" and the dotted row rules are the regal look's (each layout's check); the sections, their heads
+        // on a 1px --color-rule line, their rows and the appearance setting kept
+        check(`${at}: settings sections (${secs.length}) each with its head on a 1px --color-rule line`, secs.length >= (sc === 'account' ? 4 : 1) && secs.every((s) => s.head === rule1), secs.map((s) => ({ name: s.name, panel: s.panel, head: s.head })));
         const rows = secs.flatMap((s) => s.rows);
-        const badRows = rows.filter((r) => (r.last ? !noRule(r.rule) : r.rule !== dot));
-        check(`${at}: the sections' rows (${rows.length}) ruled with 1px dotted --color-rule-dot, the last of each without`, (sc !== 'account' || rows.length >= 4) && badRows.length === 0, badRows.slice(0, 3));
-        check(`${at}: the appearance setting is present, in a panel`, m.appearance.count === 3 && m.appearance.inPanel, m.appearance);
+        check(`${at}: the sections' rows (${rows.length})`, sc !== 'account' || rows.length >= 4, rows.length);
+        check(`${at}: the appearance setting is present`, m.appearance.count === 3, m.appearance);
         const ch = m.choices;
         const edgeSide = `1px solid ${want['--color-edge']}`;
         const ringSide = `1px solid ${want['--brand-fill']}`;
@@ -829,8 +797,9 @@ async function pagesPart(check, S, size) {
       }
       if (m.auth) {
         const a = m.auth;
-        check(`${at}: the sign-in form is in one panel (.auth-card), the only panel on the page`, a.card && a.form && m.panels.length === 1, { card: a.card, form: a.form, panels: m.panels });
-        if (size === 'desktop') check(`${at}: the plate (or the firm's image) beside the panel, at its right`, !!a.art && !!a.cardBox && a.art.left >= a.cardBox.right && a.art.top < a.cardBox.bottom && a.art.bottom > a.cardBox.top, a);
+        // 19-31: the regal sign-in arrangement (the form in the only panel, the plate at its right) is each layout's own now
+        // (SIGNIN19 and each layout's check); the form kept
+        check(`${at}: the sign-in form is on the page`, a.form, { card: a.card, form: a.form, panels: m.panels });
       }
       if (m.msg) check(`${at}: the message is a panel (.ivf-msg)`, m.msg.panel, m.msg);
       if (WORDS.indexOf(sc) >= 0) {

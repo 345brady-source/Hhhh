@@ -3715,7 +3715,7 @@
     if (!flowDiy()) return `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${lead}${ask || ''}</div></header>`;
     if (NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
     const nav = NS.brand.lookOf(t).nav;
-    return `<header class="pt-head ip-fl-head ip-hc-${nav}"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t, { dark: nav !== 'light' })}</span>${lead}${ask || ''}</div></header>`;
+    return `<header class="pt-head ip-fl-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t, { dark: nav !== 'light' })}</span>${lead}${ask || ''}</div></header>`;
   }
   /** The offering's cover (the snapshot's, else its first picture), alt the offering's name; '' when it has none. */
   function flowCover(o) {

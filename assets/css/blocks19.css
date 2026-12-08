@@ -43,7 +43,8 @@ body.edition-diy .ipb-bg-tint { background: var(--brand-tint); color: var(--fg);
 body.edition-diy .ipb-bg-band { background: var(--band); color: var(--on-band); --ipb-ink-2: var(--on-band-2); }
 body.edition-diy .ipb-bg-brand { background: var(--brand-fill); color: var(--brand-fill-ink); --ipb-ink-2: var(--brand-fill-ink); }
 body.edition-diy :is(.ipb-bg-paper, .ipb-bg-plate, .ipb-bg-rail, .ipb-bg-tint, .ipb-bg-band, .ipb-bg-brand) { padding-inline: var(--ip-plate-pad); }
-body.edition-diy.look-b :is(.ipb-bg-plate, .ipb-bg-rail) { border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); }
+/* plan 19-31: B's edged plates and rails re-based onto the layouts: each layout's line and panel corners */
+body.edition-diy.lay :is(.ipb-bg-plate, .ipb-bg-rail) { border: 1px solid var(--lay-line); border-radius: var(--lay-panel-radius); }
 body.edition-diy :is(.ipb-bg-band, .ipb-bg-brand) .ipb-cta-btn { border-color: currentColor; }
 
 /* Text over a picture: the band under the words at the guard's opacity (light --ipb-a, dark --ipb-a-d) */
@@ -139,7 +140,6 @@ body.edition-diy .ipb-quote-pic { grid-row: 1 / 3; inline-size: 96px; }
 body.edition-diy .ipb-quote-pic img { aspect-ratio: 1; object-fit: cover; border-radius: var(--r-pill); }
 body.edition-diy .ipb-quote-text { margin: 0; }
 body.edition-diy .ipb-quote-text p { margin: 0; max-width: 45ch; font-family: var(--font-display); font-size: var(--type-l); line-height: 1.35; }
-body.edition-diy.look-a .ipb-quote-text p { font-style: italic; }
 body.edition-diy .ip-block .ipb-who { margin-top: var(--space-3); font-size: var(--type-s); color: var(--ipb-ink-2); }
 body.edition-diy .ipb-quote--rule .ipb-quote-fig { padding-left: var(--space-8); border-left: 2px solid var(--brand-text); }
 body.edition-diy .ipb-quote--centered .ipb-quote-fig { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
@@ -149,7 +149,6 @@ body.edition-diy .ipb-quote--centered .ipb-quote-pic { grid-row: auto; margin-bo
 /* ---------- Text section ---------- */
 body.edition-diy .ipb-beside { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-12); }
 body.edition-diy .ipb-beside .ipb-h { margin: 0; }
-body.edition-diy.look-a .ipb-text--heading-beside .ipb-p { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; }
 
 /* ---------- Key facts strip: on paper, tint or band ---------- */
 body.edition-diy .ipb-facts-dl { display: grid; grid-template-columns: repeat(var(--ipb-c, 3), minmax(0, 1fr)); gap: var(--space-6); margin: 0; padding-block: var(--space-6); }
@@ -159,11 +158,10 @@ body.edition-diy .ipb-facts-dl > div { display: flex; flex-direction: column; ga
 body.edition-diy .ipb-facts-dl dt { font-size: var(--type-s); color: var(--ipb-ink-2); }
 body.edition-diy .ipb-facts-dl dd { order: -1; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: min(var(--type-xl), 4.2cqi); line-height: 1; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
 body.edition-diy .ipb-facts-dl.ipb-cols-6 dd { font-size: min(var(--type-l), 2.6cqi); }
-body.edition-diy.look-a .ipb-facts-on-paper { border-block: 1px solid currentColor; }
-body.edition-diy.look-b .ipb-facts-on-paper { padding-inline: var(--ip-plate-pad); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); background: var(--surface); color: var(--fg); --ipb-ink-2: var(--fg-2); }
+body.edition-diy.lay .ipb-facts-on-paper { padding-inline: var(--ip-plate-pad); border: 1px solid var(--lay-line); border-radius: var(--lay-panel-radius); background: var(--surface); color: var(--fg); --ipb-ink-2: var(--fg-2); }
 body.edition-diy .ipb-facts-on-tint { padding-inline: var(--ip-plate-pad); background: var(--brand-tint); color: var(--fg); --ipb-ink-2: var(--fg-2); }
 body.edition-diy .ipb-facts-on-band { padding-inline: var(--ip-plate-pad); background: var(--band); color: var(--on-band); --ipb-ink-2: var(--on-band-2); }
-body.edition-diy.look-b :is(.ipb-facts-on-tint, .ipb-facts-on-band) { border-radius: var(--radius-panel); }
+body.edition-diy.lay :is(.ipb-facts-on-tint, .ipb-facts-on-band) { border-radius: var(--lay-panel-radius); }
 
 /* ---------- Divider, Spacer ---------- */
 body.edition-diy .ipb-rule { margin: 0; border: 0; border-top: 1px solid var(--ip-rule); }
@@ -182,7 +180,6 @@ body.edition-diy .ipb-logos-grid img { aspect-ratio: 3 / 1; object-fit: contain;
 /* ---------- Call to action ---------- */
 body.edition-diy .ipb-cta-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); }
 body.edition-diy .ipb-cta--button .ipb-cta-in { justify-content: flex-start; }
-body.edition-diy.look-a .ipb-cta--button-text .ipb-cta-in { padding-top: var(--space-8); border-top: 1px solid currentColor; }
 body.edition-diy .ipb-cta-line { margin: 0; max-width: 40ch; font-family: var(--font-display); font-size: var(--type-l); line-height: 1.3; }
 body.edition-diy .ipb-cta-btn { min-height: 44px; }
 
@@ -195,7 +192,6 @@ body.edition-diy .ipb-cta-btn { min-height: 44px; }
   body.edition-diy :is(.ipb-hero-split, .ipb-split, .ipb-beside, .ipb-map--beside .ipb-map-fig) { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   body.edition-diy .ipb-hero--picture-text-left .ipb-hero-text, body.edition-diy .ipb-picture-text--picture-right .ipb-split-pic { order: 0; }
   body.edition-diy .ipb-onpic { max-width: calc(100% - 2 * var(--space-4)); margin: var(--space-4); padding: var(--space-4); }
-  body.edition-diy.look-a .ipb-text--heading-beside .ipb-p { font-size: 1.125rem; }
   body.edition-diy .ipg-grid:not(.ipg-mosaic) { --ipg-c: 2; }
   body.edition-diy .ipg-masonry { column-count: 2; }
   body.edition-diy .ipg-slide img { aspect-ratio: 4 / 3; }

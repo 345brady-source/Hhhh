@@ -6,14 +6,16 @@
  * frame.js (19-09): NS.frame = { shell(inner, active, opts) -> HTML, footer() -> HTML, navItems(t) -> [{ route, label }], applyBody(t) }
  *
  * Markup contract:
- * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes look-a|look-b, hdr-rail|hdr-band|hdr-top|hdr-centered,
+ * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes
  * pnav-tabs|pnav-strip|pnav-menu, dens-compact|dens-standard|dens-generous, btn-filled|btn-outlined, foot-columns|foot-single.
+ * Plan 19-31: looks A and B are retired; the direction and desktop header classes are gone (the layout sets the header).
  * Plan 19-29 (19-26 L6): applyBody also adds `lay lay-<key>` (NS.brand.layoutOf(t).layout) in the self-serve edition, on every
  * page that calls it (the investor frame, sign-in, the flows).
- * Plan 19-43 (19-26 L6): look-* and hdr-* are no longer added (still cleared); the layout sets the header's shape. applyBody adds
+ * Plan 19-43 (19-26 L6): the layout sets the header's shape. applyBody adds
  * `lay-hc-<nav>` (lookOf(t).nav: the Header color) where LAYOUTS[layout].mastSurface is true, so investor19.css sets
- * --lay-mast-bg from it. The shell root is `ip pt` (no ip-hc-*). The lockup is the dark variant where the layout's mast is dark
- * (LAYOUTS mast 'dark', unless the Header color White fills that mast) or the page is dark. The flows that call neither
+ * --lay-mast-bg from it. The shell root is `ip pt`. The lockup is the dark variant where the layout's mast is dark
+ * (LAYOUTS mast 'dark', unless the Header color White fills that mast) or the page is dark. Plan 19-31: also where the layout
+ * lays its mast on Home's cover photo (MAST_ON_COVER) and Home draws its cover, whatever the Header color. The flows that call neither
  * applyBody nor the frame (join, coinvestor, the data room, the tax link) get the classes from a load and a hashchange
  * listener here, run after the route's own render. The header's order in the document: lockup, Menu (phones only), the
  * tabs, Ask me anything, the investor; the grid places them as before.
@@ -21,8 +23,8 @@
 /*
  * The self-serve investor frame (plan 19-09; 19-UI-SPEC §2, §4, §5, §7 Frame row, §13.1, §15). portal.js's shell() and
  * footer() hand over to it in the self-serve edition only (two guarded lines); the managed edition never loads this file.
- * Contract changes made here by the owning plan (plan check pass 4): the fourth header value is 'centered' (body class
- * hdr-centered, as brand.js THEME.header); the header colour is the string tenant.theme.nav read through lookOf(t).nav; the
+ * Contract changes made here by the owning plan (plan check pass 4): the header colour is the string tenant.theme.nav read
+ * through lookOf(t).nav; the
  * menu list is its own key, tenant.theme.navItems: [{ route, label (<= 24), shown }].
  * Kept hooks other checks select: #pt-nav and .pt-nav on the nav of the investor tabs (one element), .pt-nav-out on its Sign
  * out, .pt-menu on the Menu button where a Menu exists, .pt-foot on the footer.
@@ -51,12 +53,16 @@
   const LABEL_MAX = 24;
   // The bottom tab bar's glyphs (the portal's own icon set).
   const GLYPH = { overview: 'building', investments: 'trend', distributions: 'bank', documents: 'file' };
-  const BODY = ['look-a', 'look-b', 'hdr-rail', 'hdr-band', 'hdr-top', 'hdr-centered', 'pnav-tabs', 'pnav-strip', 'pnav-menu', 'dens-compact', 'dens-standard', 'dens-generous', 'btn-filled', 'btn-outlined', 'foot-columns', 'foot-single'];
+  const BODY = ['pnav-tabs', 'pnav-strip', 'pnav-menu', 'dens-compact', 'dens-standard', 'dens-generous', 'btn-filled', 'btn-outlined', 'foot-columns', 'foot-single'];
   // plan 19-29 (19-26 L6): 'lay' and 'lay-<key>' of the tenant's layout (NS.brand.layoutOf), beside today's classes
   // plan 19-43: and 'lay-hc-<nav>' (the Header color) where the layout draws a header surface (LAYOUTS mastSurface)
   const layClasses = () => ['lay', 'lay-hc-light', 'lay-hc-brand', 'lay-hc-graphite'].concat(NS.brand && NS.brand.LAYOUTS ? Object.keys(NS.brand.LAYOUTS).map((k) => 'lay-' + k) : []);
   /** The tenant's layout entry of NS.brand.LAYOUTS ({ mastSurface, mast, ... }), or null. */
   const layoutOfT = (t) => (NS.brand && NS.brand.layoutOf && NS.brand.LAYOUTS ? NS.brand.LAYOUTS[NS.brand.layoutOf(t).layout] || null : null);
+  // plan 19-31 (19-43 deviation 3, 19-33 deviation 3): the layouts whose Home lays the mast on its cover photo
+  // (layout-cinematic.css: .ip:has(.ip-home[data-layout="cinematic"]:not(.ip-nocover)) .ip-head), so there the mast is dark
+  // whatever the Header color, and an uploaded logo shows its dark-ground variant
+  const MAST_ON_COVER = ['cinematic'];
 
   const lookOf = (t) => NS.brand.lookOf(t || {});
 
@@ -171,7 +177,9 @@
     // the dark lockup where the layout's mast is dark (L4 Logo: the dark variant on dark grounds); a White Header color fills
     // a header surface with the light ground, so there the light lockup stays
     const L = layoutOfT(t);
-    const darkMast = !!L && L.mast === 'dark' && !(L.mastSurface && k.nav === 'light');
+    const key = L ? NS.brand.layoutOf(t).layout : '';
+    const onCover = MAST_ON_COVER.indexOf(key) >= 0 && String(inner).indexOf(`<div class="ip-home" data-layout="${key}"`) >= 0;
+    const darkMast = !!L && L.mast === 'dark' && (onCover || !(L.mastSurface && k.nav === 'light'));
     const dark = darkMast || darkPage(t);
     const name = `${esc(t.name)} ${esc(t.portalName)}`;
     const logo = `<a class="ip-logo" href="#overview" aria-label="${name}"><span class="ip-lock-full">${NS.brand.lockup(t, { dark })}</span><span class="ip-lock-compact">${NS.brand.lockup(t, { dark, compact: true })}</span></a>`;

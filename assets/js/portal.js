@@ -1884,7 +1884,7 @@
       // Plan 19-12: the firm's look (body classes, header colour, picture place and form surface).
       if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
       const L = t ? siLook(t) : null;
-      const root = L ? ` ip-si ip-hc-${L.k.nav} si-${L.place} si-on-${L.surface}` : '';
+      const root = L ? ` ip-si si-${L.place} si-on-${L.surface}` : '';
       const logo = t ? B.lockup(t, { dark: !!L && L.k.nav !== 'light' }) : '';
       const foot = W() ? footer() : t ? siFoot(t) : '';
       if (SI.code && !served) {

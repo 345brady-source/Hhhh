@@ -204,16 +204,13 @@
     };
   }
 
-  /* ---------- Phase 19: the two directions and the theme a tenant resolves to ---------- */
+  /* ---------- Phase 19: the theme a tenant resolves to ---------- */
   /*
-   * 19-UI-SPEC §2 and §11.6: A "The Prospectus" and B "The Private Bank". The standard is one stored value, tenants.js
-   * NS.DEFAULT_DIRECTION (OQ-1, 19-CONTEXT.md); tenant.theme.direction picks the other. Every theme value a tenant has
-   * not stored (or stored as something not on the list) comes from its direction.
+   * Plan 19-31: looks A and B are retired; the ten layouts replace them (recorded decision, 19-CONTEXT.md 2026-12-08
+   * 05:08 UTC). Every theme value a tenant has not stored (or stored as something not on the list) takes a fixed fallback,
+   * the old standard's values; a stored theme.direction opens its layout through LEGACY_LAYOUT (layoutOf below).
    */
-  const DIRECTIONS = {
-    a: { label: 'Prospectus', template: 'prospectus', font: 'brygada', header: 'rail', nav: 'light', phoneNav: 'tabs', gallery: 'grid' },
-    b: { label: 'Private bank', template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' }
-  };
+  const LOOK_FALLBACK = Object.freeze({ template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' });
   // 19-UI-SPEC §13.1 (Theme controls) and §11.6 (templates): the values each theme setting may hold.
   const THEME = {
     template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
@@ -227,26 +224,29 @@
   };
   const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   /**
-   * The look a tenant resolves to: { direction, template, font, header, nav, phoneNav, density, buttons, footer, gallery }.
-   * Stored values: tenant.theme.<key>; the template also from tenant.pages.template, the pair from tenant.font. The header
-   * colour (nav): tenant.theme.nav, else the console's existing Header color when it is not the stored default 'light'
-   * (tenant.nav 'brand'), else the direction's.
+   * The look a tenant resolves to: { direction, layout, template, font, header, nav, phoneNav, density, buttons, footer,
+   * gallery }. Stored values: tenant.theme.<key>; the template also from tenant.pages.template, the pair from tenant.font.
+   * The header colour (nav): tenant.theme.nav, else the console's existing Header color when it is not the stored default
+   * 'light' (tenant.nav 'brand'), else the fallback. layout is layoutOf(t)'s. phoneNav: the stored value, else the old
+   * standard's 'strip' (plan 19-31 deviation: layoutOf's 'menu' would change every layout's phone navigation). direction is
+   * the stored legacy value ('a' or 'b') or ''.
    */
   function lookOf(t) {
     t = t || {};
     const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
     const pages = t.pages && typeof t.pages === 'object' ? t.pages : {};
     const on = (k, v) => THEME[k].indexOf(v) >= 0;
-    const direction = has(DIRECTIONS, th.direction) ? th.direction : has(DIRECTIONS, NS.DEFAULT_DIRECTION) ? NS.DEFAULT_DIRECTION : 'b';
-    const D = DIRECTIONS[direction];
-    const pick = (k) => (on(k, th[k]) ? th[k] : D[k]);
+    const direction = th.direction === 'a' || th.direction === 'b' ? th.direction : '';
+    const pick = (k) => (on(k, th[k]) ? th[k] : LOOK_FALLBACK[k]);
     const ft = th.footer && typeof th.footer === 'object' ? th.footer : {};
+    const lay = layoutOf(t);
     return {
       direction,
-      template: on('template', th.template) ? th.template : on('template', pages.template) ? pages.template : D.template,
-      font: has(FONTS, t.font) ? t.font : D.font,
+      layout: lay.layout,
+      template: on('template', th.template) ? th.template : on('template', pages.template) ? pages.template : LOOK_FALLBACK.template,
+      font: has(FONTS, t.font) ? t.font : LOOK_FALLBACK.font,
       header: pick('header'),
-      nav: on('nav', th.nav) ? th.nav : t.nav === 'brand' || t.nav === 'graphite' ? t.nav : D.nav,
+      nav: on('nav', th.nav) ? th.nav : t.nav === 'brand' || t.nav === 'graphite' ? t.nav : LOOK_FALLBACK.nav,
       phoneNav: pick('phoneNav'),
       density: on('density', th.density) ? th.density : 'standard',
       buttons: on('buttons', th.buttons) ? th.buttons : 'filled',
@@ -995,7 +995,7 @@
   NS.brand = {
     normHex, contrast, ensureContrast, mix, onColor, deltaE, toOklch, oklch,
     FONTS, RADII, MARKS, OLD, markKey, STANDARD, derive, apply, markSVG, markBody, lockup, safeImage, esc,
-    DIRECTIONS, lookOf, scrim, textOn, logoContrast, suggestFromImage,
+    lookOf, scrim, textOn, logoContrast, suggestFromImage,
     LAYOUTS, LEGACY_LAYOUT, layoutOf, fontOf
   };
 })(window);
