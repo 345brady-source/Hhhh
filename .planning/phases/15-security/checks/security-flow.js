@@ -425,7 +425,8 @@ const ROLE_LINES = {
 };
 const HINT_SENT = 'They get an email to set a password and turn on two-step sign-in.';
 const HINT_LINK = 'You get a link to send them yourself. It works for 7 days.';
-const HINT_DEMO = 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+// 15-11: the hint takes phase 13's C-18 marker '(simulated in this demo)' (orchestrator decision, a deliberate change).
+const HINT_DEMO = 'A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo).';
 const teamShown = (page) => until(page, () => /^#console-team/.test(location.hash) && !!document.querySelector('form[data-form=team-invite]') && !document.querySelector('.cs-main .cs-loading'));
 /** The Team page's rows: name, the role shown (select value or text), and the row's text. */
 const teamRows = (page) =>
