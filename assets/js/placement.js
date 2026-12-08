@@ -395,6 +395,7 @@
       .toLowerCase()
       .replace(/^((of|the|for|and|or|by) )+|( (of|the|for|and|or|by))+$/g, '');
   const WHY = {
+    noLine: 'No printed line was found over this caption, so the field is on the free space above it. Check that this is where it is signed.',
     who: 'Could not tell whether the investor or your firm fills this in.',
     above: 'This label sits above its line, which can also belong to the line before.',
     between: 'Could not tell whether this label belongs to the line above it or the line below it.',
@@ -955,9 +956,13 @@
         const last = run[run.length - 1];
         const lb = last && last.box;
         const gap = lb ? b.x0 - lb.x1 : 0;
-        // Nothing printed between the two squares (a word between them makes them tick boxes of a list of choices).
-        const between = lb && ln.els.some((o) => o.t === 'seg' && o.i > last.i && o.i < e.i);
-        const like = lb && Math.abs(w - (lb.x1 - lb.x0)) <= 1.5 && Math.abs(hh - (lb.y1 - lb.y0)) <= 1.5 && Math.abs(b.y0 - lb.y0) <= 1.5 && gap >= -2.5 && gap <= 6 && !between;
+        // Nothing printed between the two squares (a word between them makes them tick boxes of a list of choices), but
+        // a hyphen or a slash narrower than a box, as a taxpayer number groups its figures ("[ ][ ]-[ ][ ][ ]").
+        const mid = lb ? ln.els.filter((o) => o.t === 'seg' && o.i > last.i && o.i < e.i) : [];
+        const dash = mid.length === 1 && /^[-\u2010-\u2014/]$/.test(mid[0].seg.s) && gap <= 0.6 * w;
+        const between = mid.length > 0 && !dash;
+        const like = lb && Math.abs(w - (lb.x1 - lb.x0)) <= 1.5 && Math.abs(hh - (lb.y1 - lb.y0)) <= 1.5 && Math.abs(b.y0 - lb.y0) <= 1.5 && gap >= -2.5 && gap <= Math.max(6, 0.6 * w) && !between;
+        if (like && dash) mid[0].seg.used = 'comb';
         if (!like) flush();
         if (w <= 32 && hh <= 32) run.push(e);
       });
@@ -978,7 +983,9 @@
       if (stackOf(r) >= 3) return;
       const first = r.els[0];
       const prev = r.ln.els[first.i - 1];
-      const seg = prev && prev.t === 'seg' && first.box.x0 - prev.seg.x1 <= 72 && !prev.seg.used ? prev.seg : null;
+      let seg = prev && prev.t === 'seg' && first.box.x0 - prev.seg.x1 <= 72 && !prev.seg.used && /[A-Za-z]{2}/.test(prev.seg.s) ? prev.seg : null;
+      // No words before the row on its line: the caption set right above it, at its left edge.
+      if (!seg && !(prev && prev.t === 'seg' && /[A-Za-z]{2}/.test(prev.seg.s))) seg = L.segs.filter((g) => !g.used && g.y < r.y0 + 1 && r.y0 - g.y <= 24 && Math.abs(g.x0 - r.x0) <= 6 && /[A-Za-z]{2}/.test(g.s)).sort((a, b) => b.y - a.y)[0] || null;
       combMade(r.x0, r.x1, r.y0, r.y1, r.els.length, seg ? seg.s : '', seg, r.ln);
     });
     // A row typed as bars and underscores: its characters placed along the line in proportion to each run's width.
@@ -1472,6 +1479,63 @@
       const alt = new RegExp(`\\b(choose|select|check|complete)\\b.{0,40}(\\b${esc}\\b.{0,30}\\bor\\b|\\bor\\b.{0,30}(^|[^-\\w])${esc}\\b)`);
       return L.lines.some((ln) => ln.y < from && alt.test(tidy(ln.text).toLowerCase()));
     };
+    /*
+     * 7. A signature block whose lines the page does not draw where the reader can see them (plan 01.4-19, D-01, D-03:
+     * class 7): a caption for a signature printed under free writing room ("Signature of Investor", "(Signature)") with no
+     * blank, rule or box over it gets a signature field on that room, marked for review; a date, name, title or "Its"
+     * caption on the same row, under free room too, gets its own kind. Room that holds any print (but a sign-here "X" at
+     * its left end) gets no field: nothing is invented.
+     */
+    const SIG_CAP = /^\(?\s*(the\s+)?(((subscriber|investor|purchaser|member|partner|owner|holder|trustee|authori[sz]ed|joint)('?s)?)\s+)*signature(\s+of\s+[a-z][a-z ,.'\/()&-]{0,70})?\s*\)?$/i;
+    const ROW_CAP = [
+      [/^\(?\s*date(d| signed)?\s*\)?$/i, 'date'],
+      [/^\(?\s*(print(ed)?\s+)?name(\s+of\s+[a-z ]{1,40})?\s*\)?$/i, 'name'],
+      [/^\(?\s*(title|its)\s*\)?$/i, 'title']
+    ];
+    function captionedRoom() {
+      const ROOM = 18;
+      const free = (x0, x1, y0, y1, me) => {
+        const items = (pg.items || []).filter((it) => it && isFinite(it.x) && overlap(it.x, it.x + (it.w || 0), x0, x1) > 0 && overlap(it.y - 0.8 * (it.h || 10), it.y + 0.2 * (it.h || 10), y0, y1) > 0);
+        const marks = items.filter((it) => /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x <= x0 + 14);
+        if (items.length > marks.length) return false;
+        if ((pg.boxes || []).some((b) => overlap(b.x, b.x + b.w, x0, x1) > 0 && overlap(b.y, b.y + b.h, y0, y1) > 0)) return false;
+        // (A rule the reading set aside, unused, is the writing line itself: it does not fill the room.)
+        if (L.slots.some((o) => !(o.skip && !o.made) && overlap(o.x0, o.x1, x0, x1) > 0 && o.y > y0 - 2 && o.y < y1 + 4)) return false;
+        return !made.some((m) => m !== me && m.p.page === pg.page && overlap(m.p.x, m.p.x + m.p.w, x0, x1) > 0 && overlap(m.p.y, m.p.y + m.p.h, y0, y1) > 0);
+      };
+      const roomOf = (g, row) => {
+        const next = row.filter((o) => o !== g && o.x0 > g.x1).sort((a, b) => a.x0 - b.x0)[0];
+        const x1 = Math.min(next ? next.x0 - 8 : pg.w - 36, g.x0 + 220);
+        const y1 = g.y - 0.85 * g.h - 1;
+        return { x0: g.x0 - 2, x1: Math.max(x1, g.x1), y0: y1 - ROOM, y1 };
+      };
+      const place = (kind, g, r, label) => {
+        const slot = { x0: r.x0, x1: r.x1, y: r.y1, clear: ROOM + 1, pad: null, line: null, fromText: false, cut: false, cell: false, table: false };
+        const info = classify(label) || { kind, who: whoIn(plain(label)), forType: typeIn(plain(label)), optional: false, colon: false, by: false, text: label };
+        const m = propose(kind, slot, FIELD(info.kind) || info.kind === 'skip' ? info : null, { seg: g, label: kind === 'signature' ? '' : label });
+        g.used = 'caption';
+        weaken(m, WHY.noLine);
+        return m;
+      };
+      L.lines.forEach((ln) => {
+        const row = ln.els.filter((e) => e.t === 'seg').map((e) => e.seg);
+        row.forEach((g) => {
+          const t = tidy(g.s);
+          if (g.used || !SIG_CAP.test(t) || wordsOf(t).length > 12 || (/^[A-Z\s]+$/.test(t) && wordsOf(t).length < 3)) return;
+          const r = roomOf(g, row);
+          if (r.x1 - r.x0 < 72 || r.y0 < 0.05 * pg.h || !free(r.x0, r.x1, r.y0, r.y1)) return;
+          place('signature', g, r, t);
+          // The row's other captions under free room: date, name, title.
+          row.forEach((o) => {
+            if (o === g || o.used) return;
+            const hit = ROW_CAP.find(([re]) => re.test(tidy(o.s)));
+            if (!hit) return;
+            const ro = roomOf(o, row);
+            if (ro.x1 - ro.x0 >= 36 && free(ro.x0, ro.x1, ro.y0, ro.y1)) place(hit[1], o, ro, tidy(o.s).replace(/^\(|\)$/g, ''));
+          });
+        });
+      });
+    }
     /*
      * 2d. A fill-in table (plan 01.4-19, D-01, D-03: class 11): a table of empty ruled cells under a caption row, which
      * the words just above it ask the investor to complete ("List below ...", "Complete the table"). Each empty cell of a
@@ -2355,6 +2419,8 @@
       m.p.firmDoubt = true;
       ownLabel(m);
     });
+    // A signature caption with no printed line over it (plan 01.4-19, D-01, D-03: class 7).
+    captionedRoom();
     // A date printed in parts (plan 01.4-19, D-20, D-22: class 6): one date field over its blanks, with parts.
     datePieces(L, made);
     // Printed places the reading recognised and could not name (see read: left).
