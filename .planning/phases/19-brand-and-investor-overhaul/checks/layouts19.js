@@ -32,7 +32,8 @@
 //             sections, right after the last section whose data-area is the area it follows (that section's outermost box of
 //             the same area, climbing through wrappers without an area such as a list's li and ol; one assertion per
 //             layout); fix-inv-area: the Quote block after 'investments' has no ancestor of that area (nor an li, ol or ul)
-//             and its top is at or below the foot of every box of that area, at 1280 and at 390;
+//             and its top is at or below the foot of every box of that area, at 1280 and at 390, and with Home's Investments
+//             drawn as each of rows, plates and cards (19-48) at 1280 and 390;
 //             19-44 (ruling B4): on Investments, one investment, Distributions, Documents, Updates, Messages and Account a
 //             published document with a Text block after the page's first area draws it once, right after the last section
 //             of that area, between sections; with the document removed the block is gone and the page's text is the text
@@ -262,10 +263,10 @@ const factsOf = (fr) =>
     const missingActs = acts.filter((s) => !main || !main.querySelector(s));
     return { figures: want.length, names: m.investments.length, actions: acts.length, missingFigs, missingNames, missingActs };
   });
-const BLOCK_DOC = (areas) => {
+const BLOCK_DOC = (areas, invVariant) => {
   const blocks = [];
   areas.forEach((a) => {
-    blocks.push({ id: `f-${a}`, type: 'fixed', area: a });
+    blocks.push(Object.assign({ id: `f-${a}`, type: 'fixed', area: a }, a === 'investments' && invVariant ? { variant: invVariant } : {}));
     if (a === 'portfolio') blocks.push({ id: 'b-p19-text', type: 'text', variant: 'one-column', heading: 'A note from the firm', text: 'We report to every investor each quarter.' });
     if (a === 'investments') blocks.push({ id: 'b-p19-quote', type: 'quote', variant: 'rule', quote: 'Steady income from real businesses.', who: 'The investment team', pictures: [] });
   });
@@ -769,18 +770,26 @@ const parts = {
       } finally {
         await close(A);
       }
-      {
-        const { A: A3, fr: f3 } = await Z.open(S, { layout: k, screen: 'home', size: 'phone' });
+      // fix-inv-area: the same at 390, and at 1280 and 390 with the Investments area drawn as each of 19-48's variants
+      for (const size of ['desktop', 'phone']) {
+        const w = size === 'phone' ? '390' : '1280';
+        const { A: A3, fr: f3 } = await Z.open(S, { layout: k, screen: 'home', size });
         try {
           const areas = await ev(f3, () => (window.CVPortal.pageSchema ? window.CVPortal.pageSchema.PAGES.home.areas.slice() : []));
-          await setTenant(f3, (t, doc) => {
-            t.pages = Object.assign({}, t.pages);
-            t.pages.published = Object.assign({}, t.pages.published, { home: doc });
-          }, BLOCK_DOC(areas));
-          await go(f3, 'overview', 700);
-          const p = await blockPlaces(f3);
-          check(`${k} 390: the Quote block placed after Investments is drawn after the investments list, outside it (inside: ${p.error || p.quote.inside}; top ${p.quote.top}, Investments' foot ${p.quote.foot})`, !p.error && p.quote.ok, p.quote);
-          check(`${k} 390: no script error`, A3.errors.length === 0, errs(A3));
+          const vars = await ev(f3, () => ((window.CVPortal.pageSchema && window.CVPortal.pageSchema.FIXED_VARIANTS && window.CVPortal.pageSchema.FIXED_VARIANTS.home && window.CVPortal.pageSchema.FIXED_VARIANTS.home.investments) || []).slice());
+          if (size === 'desktop') check(`${k}: Home's Investments area offers rows, plates and cards (${vars.join(', ')})`, ['rows', 'plates', 'cards'].every((v) => vars.indexOf(v) >= 0), vars);
+          for (const v of (size === 'phone' ? [''] : []).concat(['rows', 'plates', 'cards'])) {
+            await setTenant(f3, (t, doc) => {
+              t.pages = Object.assign({}, t.pages);
+              t.pages.published = Object.assign({}, t.pages.published, { home: doc });
+            }, BLOCK_DOC(areas, v));
+            await go(f3, 'investments', 300);
+            await go(f3, 'overview', 700);
+            const drawn = v ? await ev(f3, (v) => !!document.querySelector(`.ip-home section[data-area="investments"][data-variant="${v}"]`), v) : true;
+            const p = await blockPlaces(f3);
+            check(`${k} ${w}${v ? ` ${v}` : ''}: the Quote block placed after Investments is drawn after the investments list, outside it (${v ? `variant drawn: ${drawn}; ` : ''}inside: ${p.error || p.quote.inside}; top ${p.quote.top}, Investments' foot ${p.quote.foot})`, drawn && !p.error && p.quote.ok, Object.assign({ drawn }, p.quote));
+          }
+          check(`${k} ${w} variants: no script error`, A3.errors.length === 0, errs(A3));
         } finally {
           await close(A3);
         }
