@@ -116,7 +116,8 @@ SAME SCREENS --only console-desktop (P18_BASE_COMMIT=bd6a7ed0 PRE19):
 - 090ee4a test(19-18): PAGESADMIN19 check, RED (8 parts; template part per the 19-26 amendment)
 - 912813d feat(19-18): Pages panels: investor menu, custom pages, sign-in picture, emails, e-sign signer view; an unlisted custom page is not shown
 - fe2d452 fix(19-18): no empty picture box; row controls named by §14; the Pages panels' words added to §14 as 19-11 and 19-30 did
-- (this SUMMARY)
+- 3447dee docs(19-18): SUMMARY
+- (this update: final-tree ROLES19, MANAGED SAME 19 and light/dark shots re-run, all PASS)
 
 ## Screenshots for the owner
 SHOTS19 (light), folder /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-18/shots19/:
