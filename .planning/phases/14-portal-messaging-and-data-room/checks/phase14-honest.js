@@ -329,6 +329,17 @@ async function legalView(check, fr, label, key) {
   const t = await fr.evaluate((sel) => Array.from(document.querySelectorAll(sel)).filter((e) => e.offsetParent || e.closest('dialog[open]')).map((e) => e.innerText.trim()), sel);
   check(`${label}: '${TBC}' is beside ${name}`, t.length > 0 && t.every((x) => x.indexOf(TBC) >= 0), t);
 }
+/** 14-11 fix: no sentence ends a name that already ends with a period with a second one ("Fund II, L.P.." ). */
+const DOUBLE_DOT = /(^|[^.])\.\.(?!\.)/;
+const doubleDots = (s) => String(s || '').split('\n').filter((l) => DOUBLE_DOT.test(l)).map((l) => l.trim().slice(0, 160));
+async function dotsView(check, fr, label) {
+  const text = await fr.evaluate(() => {
+    const roots = [document.getElementById('view'), document.querySelector('#dlg[open]')].filter(Boolean);
+    return roots.map((r) => r.innerText + '\n' + Array.from(r.querySelectorAll('textarea, input[type="text"]')).map((x) => x.value).join('\n')).join('\n');
+  });
+  const hits = doubleDots(text);
+  check(`${label}: no name followed by a second period`, hits.length === 0, hits);
+}
 async function netView(check, A, fr, label, noServer) {
   const refused = await fr.evaluate(() => (window.__cspv || []).slice());
   check(`${label}: no request (the policy refused nothing and nothing left the page)`, refused.length === 0 && A.p10.outside.length === 0 && A.net.external.length === 0, { refused, outside: A.p10.outside.concat(A.net.external) });
@@ -338,6 +349,28 @@ async function waysView(check, fr, label) {
   const o = await fr.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: innerWidth }));
   check(`${label}: no horizontal overflow`, o.doc <= o.vw, o);
   if (await dialogOpen(fr)) {
+    // 14-11 fix: a dialog's title breaks between words only ("Memorandum" whole at 390 px) and stays on the screen
+    const split = await fr.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('#dlg .dlg-head h2').forEach((h2) => {
+        const tw = document.createTreeWalker(h2, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = tw.nextNode())) {
+          const re = /\S+/g;
+          let m;
+          while ((m = re.exec(n.data))) {
+            const r = document.createRange();
+            r.setStart(n, m.index);
+            r.setEnd(n, m.index + m[0].length);
+            const tops = new Set(Array.from(r.getClientRects()).filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (tops.size > 1) out.push(`split: ${m[0]}`);
+          }
+        }
+        if (h2.getBoundingClientRect().right > innerWidth + 1) out.push(`off the screen: ${h2.innerText}`);
+      });
+      return out;
+    });
+    check(`${label}: the dialog's title keeps each word on one line and stays on the screen`, split.length === 0, split);
     const end = await fr.evaluate(async () => {
       const d = document.getElementById('dlg');
       const els = Array.from(d.querySelectorAll('*')).filter((el) => el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY));
@@ -504,6 +537,7 @@ const parts = {
     for (const size of ['desktop', 'phone']) {
       const { A, fr } = await walk(check, S, size, async (label, c) => {
         await leakView(check, c.fr, `${size} ${label}`);
+        await dotsView(check, c.fr, `${size} ${label}`);
         if (c.legal) await legalView(check, c.fr, `${size} ${label}`, c.legal);
       });
       if (size === 'desktop') {
@@ -519,6 +553,20 @@ const parts = {
           return out;
         });
         check('the four notice kinds render their samples', ['message_notice', 'message_received', 'room_invite', 'room_activity'].every((k) => mails.some((m) => m.k === k && m.subject && m.text && m.html)), mails.map((m) => `${m.k}/${m.v}`));
+        const lp = await fr.evaluate(() => {
+          const E = window.CVPortal.emails;
+          const out = [];
+          ['room_invite', 'room_activity'].forEach((k) =>
+            E.KINDS[k].variants.forEach((v) => {
+              const d = E.KINDS[k].sample(v);
+              d.offering = { name: 'Kestrel Bay Fund II, L.P.' };
+              const r = E.render(k, d);
+              out.push({ k, v, all: [r.subject, r.text, r.html].join('\n'), periods: (r.text.match(/L\.P\.+/g) || []) });
+            })
+          );
+          return out;
+        });
+        for (const m of lp) check(`email ${m.k} (${m.v}) with an offering named "Kestrel Bay Fund II, L.P.": exactly one period after L.P`, doubleDots(m.all).length === 0 && m.periods.length > 0 && m.periods.every((x) => x === 'L.P.'), { hits: doubleDots(m.all), periods: m.periods });
         for (const m of mails) {
           for (const f of ['subject', 'text', 'html']) {
             const r = Lib.leakCheck(m[f]);

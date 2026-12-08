@@ -683,9 +683,11 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     const first = variant === 'prospect' ? `${who} asked a question in the data room. Open it on the Messages page.` : 'Open it on the Messages page.';
     return layout(firm, `${firm.name}: ${who} sent a message`, first, { paras: [first], button: d.link ? { label: 'Open Messages', href: d.link } : null }, d.opts);
   }
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '')) ? '' : '.');
   function roomInvite(firm, d, variant) {
     const off = oneLine(d.offering && d.offering.name);
-    const first = variant === 'open' ? `Here is your personal link to the documents for ${off}.` : `${firm.name} invited you to review the documents for ${off}.`;
+    const first = variant === 'open' ? `Here is your personal link to the documents for ${off}${endDot(off)}` : `${firm.name} invited you to review the documents for ${off}${endDot(off)}`;
     const support = supportSentence(firm);
     return layout(firm, `${firm.name}: documents for ${off}`, first, {
       greeting: greeting(d.prospect && d.prospect.name),
@@ -699,7 +701,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     const who = oneLine(d.prospect && d.prospect.name);
     const off = oneLine(d.offering && d.offering.name);
     const subject = variant === 'interest' ? `${firm.name}: ${who} updated their indication of interest` : `${firm.name}: ${who} agreed to the NDA`;
-    const first = variant === 'interest' ? `${who} updated their indication of interest in ${off}. Open the Data room page for the details.` : `${who} agreed to the NDA for ${off}. Open the Data room page for the details.`;
+    const first = variant === 'interest' ? `${who} updated their indication of interest in ${off}${endDot(off)} Open the Data room page for the details.` : `${who} agreed to the NDA for ${off}${endDot(off)} Open the Data room page for the details.`;
     return layout(firm, subject, first, { paras: [first], button: d.link ? { label: 'Open the Data room', href: d.link } : null }, d.opts);
   }
 
