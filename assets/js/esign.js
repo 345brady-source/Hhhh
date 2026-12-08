@@ -3788,7 +3788,7 @@
     res = await serverReading(env, layout, res, opts);
     // D-38: no reading leaves the firm fields to complete and nowhere to sign.
     res = firmSigned(res, layout, !!(read.server && read.server.used));
-    Object.assign(read, { ok: res.pages > 0, pages: res.pages, scanned: res.scanned, failed: res.failed, places: res.places, left: res.left.slice(), investorPages: res.investorPages, firmPages: res.firmPages, pictured: res.pictured || [], otherPages: (res.otherPages || []).slice(), others: res.others || 0, otherSignaturePages: (res.otherSignaturePages || []).slice(), coPages: (res.coPages || []).slice(), cos: res.cos || 0, coSignaturePages: (res.coSignaturePages || []).slice(), firmDoubtPages: (res.firmDoubtPages || []).slice(), signaturePageMentioned: !!res.signaturePageMentioned, notEmpty: res.notEmpty || 0, wordless: Object.assign({}, res.wordless || {}) });
+    Object.assign(read, { ok: res.pages > 0, pages: res.pages, scanned: res.scanned, failed: res.failed, places: res.places, left: res.left.slice(), investorPages: res.investorPages, firmPages: res.firmPages, pictured: res.pictured || [], otherPages: (res.otherPages || []).slice(), others: res.others || 0, otherSignaturePages: (res.otherSignaturePages || []).slice(), coPages: (res.coPages || []).slice(), cos: res.cos || 0, coSignaturePages: (res.coSignaturePages || []).slice(), firmDoubtPages: (res.firmDoubtPages || []).slice(), signaturePageMentioned: !!res.signaturePageMentioned, sigNoLine: (res.sigNoLine || []).slice(), notEmpty: res.notEmpty || 0, wordless: Object.assign({}, res.wordless || {}) });
     const inv = env.signers.find((s) => s.role === 'investor');
     const cs = env.signers.find((s) => s.role === 'countersigner');
     res.fields.forEach((p) => {
@@ -4184,6 +4184,9 @@
     const out = [made ? `${n(r.pages, 'page', 'pages')} read. ${counts} got a field, each on a place the agreement prints.` : `${n(r.pages, 'page', 'pages')} read: no line, blank or tick box to complete was found, so no field was placed.`];
     const left = (r.left || []).slice().sort((a, b) => a - b);
     if (left.length) out.push(`Not every printed place got a field: check ${on(left)} and add what is missing by hand.`);
+    // A signature caption with no line printed to sign on (plan 01.4-19): no field was invented for it.
+    const noLine = (r.sigNoLine || []).slice().sort((a, b) => a - b);
+    if (noLine.length) out.push(`A signature caption on ${on(noLine)} has no line printed to sign on, so no signature field was placed there. Add one where the signer should sign.`);
     const seen = (r.pictured || []).length;
     if (seen) out.push(`${on(r.pictured.slice().sort((a, b) => a - b)).replace(/^p/, 'P')} had no text, so the portal read ${seen === 1 ? 'it from the picture of the page' : 'them from the picture of each page'}. Check the fields on ${seen === 1 ? 'that page' : 'those pages'}.`);
     // What a page read from its picture left without a field, and the pages whose words could not be read there (their

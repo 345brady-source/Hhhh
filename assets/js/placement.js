@@ -1403,8 +1403,9 @@
             }
           }
         }
-        // A label printed after its blank: "______ (Signature)", "____ Initials".
-        if (after) {
+        // A label printed after its blank: "______ (Signature)", "____ Initials". (A lone sign-here "X" after a blank
+        // marks the place that follows it, another column's signature: it never names the blank before it.)
+        if (after && !/^[xX\u00D7]$/.test(tidy(after.s))) {
           const lead = after.s.match(/^[([]\s*([^()[\]]{1,60}?)\s*[)\]]/);
           const info = classify(lead ? lead[1] : after.s);
           if (info && info.kind === 'skip') return second(slot, info, after);
@@ -1509,6 +1510,11 @@
         const y1 = g.y - 0.85 * g.h - 1;
         return { x0: g.x0 - 2, x1: Math.max(x1, g.x1), y0: y1 - ROOM, y1 };
       };
+      // Evidence that the room is a writing line: a printed rule along its foot (one the reading set aside, or too short or
+      // too cramped to be a blank of its own), or a sign-here "X" at its left end. Free paper alone is no place.
+      const lined = (r) =>
+        (pg.rules || []).some((q) => q && overlap(q.x0, q.x1, r.x0, r.x1) >= 0.5 * Math.min(q.x1 - q.x0, r.x1 - r.x0) && q.x1 - q.x0 >= 36 && q.y >= r.y1 - 8 && q.y <= r.y1 + 6) ||
+        (pg.items || []).some((it) => it && /^\s*[xX\u00D7]\s*$/.test(it.s) && it.x >= r.x0 - 2 && it.x <= r.x0 + 14 && it.y >= r.y0 && it.y <= r.y1 + 3);
       const place = (kind, g, r, label) => {
         const slot = { x0: r.x0, x1: r.x1, y: r.y1, clear: ROOM + 1, pad: null, line: null, fromText: false, cut: false, cell: false, table: false };
         const info = classify(label) || { kind, who: whoIn(plain(label)), forType: typeIn(plain(label)), optional: false, colon: false, by: false, text: label };
@@ -1523,7 +1529,12 @@
           const t = tidy(g.s);
           if (g.used || !SIG_CAP.test(t) || wordsOf(t).length > 12 || (/^[A-Z\s]+$/.test(t) && wordsOf(t).length < 3)) return;
           const r = roomOf(g, row);
-          if (r.x1 - r.x0 < 72 || r.y0 < 0.05 * pg.h || !free(r.x0, r.x1, r.y0, r.y1)) return;
+          if (r.x1 - r.x0 < 72 || r.y0 < 0.05 * pg.h) return;
+          // A signature caption with no line to sign on: nothing is invented, and the summary says so (see read: sigNoLine).
+          if (!lined(r) || !free(r.x0, r.x1, r.y0, r.y1)) {
+            if (!made.some((m) => m.kind === 'signature' && m.p.page === pg.page && Math.abs(m.p.y + m.p.h - r.y1) <= 30 && overlap(m.p.x, m.p.x + m.p.w, r.x0, r.x1) > 0)) (c.sigNoLine = c.sigNoLine || []).indexOf(pg.page) < 0 && c.sigNoLine.push(pg.page);
+            return;
+          }
           place('signature', g, r, t);
           // The row's other captions under free room: date, name, title.
           row.forEach((o) => {
@@ -1531,7 +1542,7 @@
             const hit = ROW_CAP.find(([re]) => re.test(tidy(o.s)));
             if (!hit) return;
             const ro = roomOf(o, row);
-            if (ro.x1 - ro.x0 >= 36 && free(ro.x0, ro.x1, ro.y0, ro.y1)) place(hit[1], o, ro, tidy(o.s).replace(/^\(|\)$/g, ''));
+            if (ro.x1 - ro.x0 >= 36 && lined(ro) && free(ro.x0, ro.x1, ro.y0, ro.y1)) place(hit[1], o, ro, tidy(o.s).replace(/^\(|\)$/g, ''));
           });
         });
       });
@@ -3038,6 +3049,8 @@
         keep.push(p);
       });
     res.fields = out.filter((p) => keep.indexOf(p) >= 0);
+    // Pages with a signature caption that prints no line to sign on and got no signature field (plan 01.4-19).
+    res.sigNoLine = (c.sigNoLine || []).filter((n) => !res.fields.some((p) => p.page === n && p.type === 'signature')).sort((a, b) => a - b);
     // The printed places read: one for every proposal, and one for every place recognised that got none (an empty cell
     // with no caption in a row of captioned cells). A place whose proposal was dropped, or that got none, is left
     // without a field, and said so: the fields and the places left add up to the places read.

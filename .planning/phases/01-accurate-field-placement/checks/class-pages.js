@@ -867,6 +867,13 @@ ${at(72, 172, 10, 'Taxpayer number')}<div data-k="bracket" data-x='${attr(capTex
     read: { investorPages: [1], firmPages: [] },
     html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}${under(inv('signature', { other: false }), 'Signature of Subscriber')}`)
   },
+  // A signature caption printed with no line to sign on (nothing printed over it, no sign-here mark): no field is
+  // invented, and the read summary names the page.
+  sigCaptionNoLine: {
+    read: { investorPages: [] },
+    summary: [/A signature caption on page 1 has no line printed to sign on/],
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}<p class="gap" style="margin-top:60pt"><span class="cap">Signature of Subscriber</span></p>`)
+  },
   // An entity's block: a line for the entity's name, then "By" and "Its": an entity-name text field, a signature and a
   // title field.
   sigBlockNameTitleDate: {
