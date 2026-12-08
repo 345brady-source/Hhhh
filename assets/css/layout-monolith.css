@@ -23,6 +23,7 @@ body.edition-diy.lay-monolith:not(.mode-console) {
   --lay-ink: var(--monolith-l-ink); --lay-ink-2: var(--monolith-l-ink-2); --lay-muted: var(--monolith-l-muted);
   --lay-line: var(--monolith-l-line); --lay-rule: var(--monolith-l-rule);
   --lay-dark: var(--monolith-l-dark); --lay-on-dark: var(--monolith-l-on-dark); --lay-on-dark-2: var(--monolith-l-on-dark-2);
+  --lay-m-accent-ink: var(--lay-accent);
   --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-l-mast-bg);
   /* the mockup's type sizes (m.css) */
   --lay-m-giant: clamp(4rem, 14vw, 12rem); --lay-m-line: clamp(1.75rem, 4.2vw, 3.75rem); --lay-m-title: clamp(2.5rem, 5vw, 4rem);
@@ -36,6 +37,7 @@ body.edition-diy.lay-monolith:not(.mode-console) {
   --lay-ink: var(--monolith-d-ink); --lay-ink-2: var(--monolith-d-ink-2); --lay-muted: var(--monolith-d-muted);
   --lay-line: var(--monolith-d-line); --lay-rule: var(--monolith-d-rule);
   --lay-dark: var(--monolith-d-dark); --lay-on-dark: var(--monolith-d-on-dark); --lay-on-dark-2: var(--monolith-d-on-dark-2);
+  --lay-m-accent-ink: var(--lay-accent-on-dark);
   --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-d-mast-bg);
 }
 @media (prefers-color-scheme: dark) {
@@ -45,14 +47,15 @@ body.edition-diy.lay-monolith:not(.mode-console) {
     --lay-ink: var(--monolith-d-ink); --lay-ink-2: var(--monolith-d-ink-2); --lay-muted: var(--monolith-d-muted);
     --lay-line: var(--monolith-d-line); --lay-rule: var(--monolith-d-rule);
     --lay-dark: var(--monolith-d-dark); --lay-on-dark: var(--monolith-d-on-dark); --lay-on-dark-2: var(--monolith-d-on-dark-2);
+    --lay-m-accent-ink: var(--lay-accent-on-dark);
     --lay-panel-radius: 0px; --lay-shadow: none; --lay-mast-bg: var(--monolith-d-mast-bg);
   }
 }
 
 /* ---------- Everywhere: square flat panels (controls keep the sponsor's Corners), the accent focus ring, links ---------- */
 body.edition-diy.lay-monolith .ip, body.edition-diy.lay-monolith .pt { --radius-panel: 0px; --r-card: 0px; }
-body.edition-diy.lay-monolith .pt :focus-visible, body.edition-diy.lay-monolith .pt .ip-head :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
-body.edition-diy.lay-monolith .pt .pt-main a:not(.btn):hover { color: var(--lay-accent); }
+body.edition-diy.lay-monolith .pt :focus-visible, body.edition-diy.lay-monolith .pt .ip-head :focus-visible { outline: 2px solid var(--lay-m-accent-ink); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-monolith .pt .pt-main a:not(.btn):hover { color: var(--lay-m-accent-ink); }
 /* pressed: the mockup's a:active, button:active { opacity: 0.8 } (no movement, no layout shift) */
 body.edition-diy.lay-monolith .pt a:active, body.edition-diy.lay-monolith .pt button:active { opacity: 0.8; }
 body.edition-diy.lay-monolith .pt h1, body.edition-diy.lay-monolith .pt h2, body.edition-diy.lay-monolith .pt h3 { color: var(--lay-ink); text-wrap: balance; }
@@ -81,7 +84,7 @@ body.edition-diy.lay-monolith .ip .help-entry:hover { border-color: var(--lay-in
 /* the footer under a 2px rule */
 body.edition-diy.lay-monolith .pt .ip-foot { border-top: 2px solid var(--lay-rule); background: var(--lay-bg); color: var(--lay-muted); }
 body.edition-diy.lay-monolith .pt .ip-foot a { color: var(--lay-ink-2); }
-body.edition-diy.lay-monolith .pt .ip-foot a:hover { color: var(--lay-accent); }
+body.edition-diy.lay-monolith .pt .ip-foot a:hover { color: var(--lay-m-accent-ink); }
 
 /* ---------- Home (1280 and wider): black on white with huge space ---------- */
 body.edition-diy.lay-monolith .ip .ip-home { color: var(--lay-ink-2); }
@@ -98,7 +101,7 @@ body.edition-diy.lay-monolith .ip .ip-hero .ip-total-sec { margin-top: var(--spa
 body.edition-diy.lay-monolith .ip .ip-hero .ip-total { margin: 0 0 var(--space-10); font: 900 var(--lay-m-giant)/0.85 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-monolith .ip .ip-hero .pf-foot { margin: 0; font: 400 var(--lay-m-note)/1.5 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-monolith .ip .ip-hero .pf-foot strong { font-weight: 700; color: var(--lay-ink); }
-body.edition-diy.lay-monolith .ip .ip-hero .pf-foot strong + strong { color: var(--lay-accent); }
+body.edition-diy.lay-monolith .ip .ip-hero .pf-foot strong + strong { color: var(--lay-m-accent-ink); }
 /* section heads: 800 at 16px, the link beside */
 body.edition-diy.lay-monolith .ip .ip-home .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin: 0; padding-bottom: var(--space-4); border: 0; }
 body.edition-diy.lay-monolith .ip .ip-main .ip-home .sec-head h2 { font: 800 var(--lay-m-h2)/1.2 var(--font-display); letter-spacing: 0; color: var(--lay-ink); text-wrap: balance; }
@@ -137,7 +140,7 @@ body.edition-diy.lay-monolith .ip .ip-home .ip-inv { display: flex; flex-wrap: w
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv::before { content: ""; order: 3; flex-basis: 100%; height: 0; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name { order: 1; flex: 1 1 0; min-width: 0; margin: 0; font: 800 var(--lay-m-line)/1.05 var(--font-display); letter-spacing: -0.04em; overflow-wrap: break-word; text-wrap: balance; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lay-ink); text-decoration: none; }
-body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a:hover { color: var(--lay-accent); }
+body.edition-diy.lay-monolith .ip .ip-home .ip-inv-name a:hover { color: var(--lay-m-accent-ink); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs { display: contents; }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs > div { order: 5; display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--lay-m-body); color: var(--lay-muted); }
 body.edition-diy.lay-monolith .ip .ip-home .ip-inv-figs dt { margin: 0; font: inherit; color: var(--lay-muted); }
@@ -232,7 +235,7 @@ body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-form { padding: 0; back
 body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-form h1 { font: 800 var(--lay-m-title)/1.02 var(--font-display); letter-spacing: -0.04em; color: var(--lay-ink); text-wrap: balance; }
 body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-help { border-top: 2px solid var(--lay-rule); color: var(--lay-ink-2); }
 body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-help h2 { font-weight: 800; color: var(--lay-ink); text-wrap: balance; }
-body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-help :focus-visible { outline-color: var(--lay-accent); }
+body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-help :focus-visible { outline-color: var(--lay-m-accent-ink); }
 body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-art { border-radius: 0; background: none; box-shadow: none; }
 body.edition-diy.lay-monolith .pt-auth.ip-si .auth .auth-art img { filter: grayscale(1); }
 body.edition-diy.lay-monolith .pt-auth .sg-card { background: none; border: 0; border-top: 2px solid var(--lay-rule); border-radius: 0; box-shadow: none; }
