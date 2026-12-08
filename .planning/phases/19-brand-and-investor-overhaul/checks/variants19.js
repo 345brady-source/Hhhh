@@ -181,13 +181,14 @@ const parts = {
           }
         }
       }
-      // Documents' fixed area stays held here (19-50 releases it)
+      // Documents' fixed area: 19-50 released it (merged into w12); this plan adds nothing to it, so the Layout control
+      // shows exactly 19-50's two choices and no Home/investment value leaks onto it
       await fr.evaluate(() => (location.hash = 'console-page-documents'));
       await fr.waitForTimeout(1200);
       await fr.evaluate(() => window.CVPortal.pageCreator.select('f-content'));
       await fr.waitForTimeout(200);
-      const docShown = await ev(fr, () => document.querySelectorAll('.pc-set [data-field="variant"]').length);
-      check(`documents content: no Layout control from this plan (${docShown})`, docShown === 0, docShown);
+      const docShown = await ev(fr, () => Array.from(document.querySelectorAll('.pc-set [data-field="variant"]')).map((b) => b.getAttribute('data-value')));
+      check(`documents content: Layout shows only 19-50's Table / Grouped by year (${docShown.join(' / ')})`, JSON.stringify(docShown) === JSON.stringify(['table', 'by-year']), docShown);
       check('settings: no script error', A.errors.length === 0, errs(A));
     } finally {
       await close(A);
