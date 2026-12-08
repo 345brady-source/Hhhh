@@ -506,9 +506,24 @@ const parts = {
         await tab(fr, 'preview');
         await common(check, A, fr, `Preview section ${size}`);
         await fr.evaluate(() => window.CVPortal.preview19.open({ investorId: window.CVPortal.state.ws.investors[0].id, route: 'overview', from: 'studio' }));
-        await layer(fr);
-        const fails = await lib19.floors(fr, {});
-        check(`the preview bar ${size}: 19-UI-SPEC §15 floors`, fails.length === 0, fails);
+        const inner = await layer(fr);
+        // the bar is this document (its one control, Back, and the frame); the previewed page is the frame's document:
+        // the page-wide floors on the bar's document, the back link's ring, and every floor on the page shown in the frame
+        await fr.evaluate(() => document.getElementById('demo') && (document.getElementById('demo').style.display = 'none'));
+        const fails = await lib19.floors(fr, { focus: false });
+        const ring = await fr.evaluate(() => {
+          const b = document.querySelector('.pv19-layer [data-action="preview-close"]');
+          b.blur();
+          b.focus();
+          const s = getComputedStyle(b);
+          const r = b.getBoundingClientRect();
+          return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) || 0, h: r.height, w: r.width };
+        });
+        check(`the preview bar ${size}: 19-UI-SPEC §15 floors on the bar's document`, fails.length === 0, fails);
+        check(`the preview bar ${size}: Back shows a 2px focus ring and is at least 44px high`, ring.style !== 'none' && ring.width >= 2 && ring.h >= 44, ring);
+        const inFails = await lib19.floors(inner, {});
+        check(`the page in the preview ${size}: 19-UI-SPEC §15 floors`, inFails.length === 0, inFails);
+        await fr.evaluate(() => document.getElementById('demo') && (document.getElementById('demo').style.display = ''));
         await back(fr);
         await T.quiet(check, A, fr);
       } finally {
