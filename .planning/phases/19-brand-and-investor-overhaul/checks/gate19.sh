@@ -230,17 +230,203 @@ self_test() {
   exit 1
 }
 
-# STEPS-BEGIN (RED: stubs)
-reference() { :; }
-count() { :; }
-base_tree() { :; }
-checks_always() { :; }
-phone() { :; }
-checks18() { :; }
-checks19() { :; }
-statusmath_ownfonts() { :; }
-sloplint() { :; }
-# STEPS-END
+# ---------- 1. the reference gate (gate18 step 1) ----------
+reference() {
+  [ -f "$REF" ] || { bad "the reference gate $REF is missing; nothing was run"; finish; }
+  NCD=$(grep -cE '^cd .+ \|\| exit [0-9]+$' "$REF")
+  NOUT=$(grep -cE '^O=' "$REF")
+  if [ "$NCD" != 1 ] || [ "$NOUT" != 1 ]; then
+    bad "the reference gate's folder line was found $NCD times and its output line $NOUT times (each must be there exactly once); nothing was run"
+    finish
+  fi
+  CDL="cd $(quote "$ROOT") || exit 9" OL="O=$(quote "$G")" awk '/^cd .+ \|\| exit [0-9]+$/ { print ENVIRON["CDL"]; next } /^O=/ { print ENVIRON["OL"]; next } { print }' "$REF" > "$G/reference-run.sh"
+  bash "$G/reference-run.sh" > "$G/reference.txt" 2>&1
+  # Its GATE lines and its counts, without its own server test count (step 2) and without its GATE_EXIT line.
+  grep -E '^(GATE (ok|FAIL)|NEW FAIL|signing: |record: |# (tests|pass|fail) )' "$G/reference.txt" | grep -vE '^GATE (ok|FAIL) +server tests [0-9]+( \(kept from [^)]*\))?$'
+  if grep -E '^GATE FAIL' "$G/reference.txt" | grep -qvE '^GATE FAIL +server tests [0-9]+( \(kept from [^)]*\))?$'; then FAIL=1; fi
+  grep -qE '^GATE_EXIT=[01]$' "$G/reference.txt" || bad "the reference gate did not run to its end (no GATE_EXIT line; see $G/reference.txt)"
+  grep -E '^GATE ok' "$G/reference.txt" | grep -qvE '^GATE ok +server tests [0-9]+( \(kept from [^)]*\))?$' || bad "the reference gate passed no step (see $G/reference.txt)"
+}
+
+# ---------- 2. the server test count (gate18 step 2) ----------
+tests_in() { sed -nE 's/^# tests ([0-9]+)$/\1/p' "$1" 2>/dev/null | tail -n 1; }
+marker() { head -n 3 | sed -nE 's#^// gate: tests ([0-9]+)$#\1#p' | head -n 1; }
+base_tests() {
+  local BL=0
+  [ -e "$G/base-tree/server/node_modules" ] || { ln -s "$(readlink -f "$ROOT/server/node_modules")" "$G/base-tree/server/node_modules"; BL=1; }
+  npm --prefix "$G/base-tree/server" test
+  [ "$BL" = 1 ] && rm -f "$G/base-tree/server/node_modules"
+}
+count() {
+  if [ -n "$COUNTS" ]; then
+    set -- $COUNTS
+    TREE=$1 BASEN=$2 DELTA=$3
+  else
+    TREE=$(tests_in "$G/server.txt")
+    BASEN=
+    BASE=$(cat "$GATE_OUT/base-commit.txt")
+    base_tree
+    if [ -d "$G/base-tree/server" ]; then
+      gate_step base-server-tests "$G/server-base.txt" --base "$BASE" -- base_tests
+      gate_end "[ -n \"\$(tests_in '$G/server-base.txt')\" ]"
+      BASEN=$(tests_in "$G/server-base.txt")
+    fi
+    DELTA=0
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      H=$(git show "HEAD:$f" 2>/dev/null | marker)
+      B=$(git show "$BASE:$f" 2>/dev/null | marker)
+      DELTA=$((DELTA + ${H:-0} - ${B:-0}))
+    done < <(git diff --name-only "$BASE" HEAD -- server/test)
+  fi
+  if [ -z "$TREE" ] || [ -z "$BASEN" ]; then bad "server tests could not be counted (this tree: ${TREE:-none}; base tree: ${BASEN:-none}; see $G/server.txt and $G/server-base.txt)"; return; fi
+  if [ "$TREE" = "$((BASEN + DELTA))" ]; then ok "server tests $TREE = base $BASEN + $DELTA declared"; else bad "server tests $TREE = base $BASEN + $DELTA declared"; fi
+}
+# The base tree (git archive of the base commit), kept while its stamp names this base commit. Stand-ins have none.
+base_tree() {
+  [ "$STANDIN" = 1 ] && return 0
+  gate_base_tree "$G/base-tree" "$(cat "$GATE_OUT/base-commit.txt")" > /dev/null || bad "the base tree of $(cat "$GATE_OUT/base-commit.txt") could not be extracted"
+}
+
+# ---------- 3, 5 and 6. the phase 12..16, phase 18 and phase 19 checks ----------
+check_env() { # the settings every check runs with
+  local B="$G/base-tree"
+  printf '%s\n' env -u P10_ROOT P18_BASE="$B" P10_BASE="$B" P11_BASE="$B" P12_BASE="$B" P13_BASE="$B" P14_BASE="$B" P15_BASE="$B" P16_BASE="$B" P11_ROOT="$B" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots"
+}
+run_checks() { # folder, prefix of the output files, extra VAR=value settings...; sets RAN
+  local dir="$1" pre="$2" f NAME KIND LAST OUTF GOT
+  shift 2
+  GN=$(npm root -g 2>/dev/null)
+  BASEC=$(cat "$GATE_OUT/base-commit.txt")
+  RAN=0
+  for f in "$dir"/*.js; do
+    [ -e "$f" ] || continue
+    NAME=$(basename "$f" .js)
+    KIND=$(head -n 5 "$f" | sed -nE 's#^// gate: (node|browser|none)$#\1#p' | head -n 1)
+    [ "$KIND" = none ] && continue
+    LAST=$(head -n 5 "$f" | sed -nE 's#^// last "(.*)"$#\1#p' | head -n 1)
+    if [ -z "$KIND" ] || [ -z "$LAST" ]; then
+      bad "$NAME.js has no gate marker (\"// gate: node\", \"// gate: browser\" or \"// gate: none\", then // last \"<last line>\")"
+      continue
+    fi
+    RAN=$((RAN + 1))
+    OUTF="$G/$pre$NAME.txt"
+    if [ "$KIND" = browser ]; then
+      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env) "$@" NODE_PATH="$GN" bash "$HEAVY" node "$f"
+    else
+      gate_step "check-$pre$NAME" "$OUTF" --base "$BASEC" -- $(check_env) "$@" node "$f"
+    fi
+    GOT=$(tail -n 1 "$OUTF")
+    if ! gate_ok "${LAST%%:*}" "test $(quote "$GOT") = $(quote "$LAST")"; then
+      echo "  $NAME.js: the last line should be: $LAST"
+      echo "  $NAME.js: the last line was:       $GOT"
+    fi
+    gate_end
+  done
+}
+# Step 3: phases 12 to 16, always (MOBILE SYNC is phase 16's mobile-sync.js).
+checks_always() {
+  local nn dir
+  for nn in 12 13 14 15 16; do
+    dir=$(phase_dir "$nn")
+    if [ -z "$dir" ] || [ ! -d "$dir" ]; then ok "phase $nn checks: none in this tree"; continue; fi
+    run_checks "$dir" "p$nn-"
+  done
+}
+# Step 5: phase 18's checks.
+checks18() {
+  run_checks "$CHECKS18" "p18-"
+  [ "$RAN" -ge 1 ] || bad "no phase 18 check was run (none found in $CHECKS18)"
+}
+# Step 6: phase 19's checks, with the base commit as P19_BASE_COMMIT and P18_BASE_COMMIT.
+checks19() {
+  local BC
+  BC=$(cat "$GATE_OUT/base-commit.txt")
+  run_checks "$CHECKS" "p19-" P19_BASE_COMMIT="$BC" P18_BASE_COMMIT="$BC"
+  [ "$RAN" -ge 1 ] || bad "no phase 19 check was run (none found in $CHECKS)"
+}
+
+# ---------- 4. PHONE LAYOUT desktop against the base tree (gate18 step 5, with PHONE_LAYOUT_19=1) ----------
+in_dir() { # folder, command...: the command run from that folder
+  local d="$1"
+  shift
+  (cd "$d" && "$@")
+}
+phone() {
+  local BASEC PR PHB PH GOT GN
+  GN=$(npm root -g 2>/dev/null)
+  BASEC=$(cat "$GATE_OUT/base-commit.txt")
+  PR="$G/phone-root"
+  if [ "$STANDIN" = 1 ]; then
+    PHB="$PHONE"
+    PH="$PHONE"
+    mkdir -p "$PR"
+  else
+    if ! gate_base_tree "$PR" "$BASEC" > /dev/null; then bad "PHONE LAYOUT DESKTOP vs base: the base commit could not be extracted into $PR"; return; fi
+    # the base tree's product with this tree's phase 6 checks (the comparison's own code is this tree's)
+    rm -rf "${PR:?}/$P6" && mkdir -p "$PR/$P6" && cp -r "$ROOT/$P6/." "$PR/$P6/" || { bad "PHONE LAYOUT DESKTOP vs base: this tree's phase 6 checks could not be copied into $PR"; return; }
+    PHB="$PR/$P6/phone-layout.js"
+    PH="$ROOT/$P6/phone-layout.js"
+  fi
+  gate_step phone-base "$G/phone-base.txt" --base "$BASEC" -- in_dir "$PR" env -u PHONE_LAYOUT_BASE -u PHONE_LAYOUT_18 -u PHONE_LAYOUT_19 NODE_PATH="$GN" P6_OUT="$G/phone-base" P6_SHOTS="$G/shots" bash "$HEAVY" node "$PHB" --only "$PHONE_PARTS"
+  gate_end
+  gate_step phone-19 "$G/phone19.txt" --base "$BASEC" -- env NODE_PATH="$GN" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots" PHONE_LAYOUT_BASE="$G/phone-base/phone-layout" PHONE_LAYOUT_18=1 PHONE_LAYOUT_19=1 bash "$HEAVY" node "$PH" --only "$PHONE_PARTS"
+  GOT=$(tail -n 1 "$G/phone19.txt" 2>/dev/null)
+  if ! gate_ok "PHONE LAYOUT DESKTOP vs base" "test $(quote "$GOT") = 'PHONE LAYOUT: PASS (parts run: 4)'"; then
+    echo "  phone-layout.js against the base: the last line should be: PHONE LAYOUT: PASS (parts run: 4)"
+    echo "  phone-layout.js against the base: the last line was:       $GOT (base run: $(tail -n 1 "$G/phone-base.txt" 2>/dev/null))"
+  fi
+  gate_end
+  rm -rf "$PR"
+  [ -d "$G/phone-base" ] && find "$G/phone-base" -name '*.png' -delete
+}
+
+# ---------- 7. STATUS MATH and OWN FONTS ----------
+statusmath_ownfonts() {
+  local BASEC GN GOT LAST
+  BASEC=$(cat "$GATE_OUT/base-commit.txt")
+  GN=$(npm root -g 2>/dev/null)
+  gate_step status-math "$G/status-math.txt" --base "$BASEC" -- env NODE_PATH="$GN" node "$STATUSMATH"
+  GOT=$(tail -n 1 "$G/status-math.txt" 2>/dev/null)
+  if ! gate_ok "STATUS MATH" "printf '%s' $(quote "$GOT") | grep -q '^STATUS MATH: PASS'"; then
+    echo "  status-math.js: the last line should begin: STATUS MATH: PASS"
+    echo "  status-math.js: the last line was:         $GOT"
+  fi
+  gate_end
+  LAST=$(head -n 5 "$OWNFONTS" 2>/dev/null | sed -nE 's#^// last "(.*)"$#\1#p' | head -n 1)
+  if [ -z "$LAST" ]; then bad "OWN FONTS: $OWNFONTS has no // last \"<last line>\" line"; return; fi
+  gate_step own-fonts "$G/own-fonts.txt" --base "$BASEC" -- $(check_env) NODE_PATH="$GN" bash "$HEAVY" node "$OWNFONTS"
+  GOT=$(tail -n 1 "$G/own-fonts.txt" 2>/dev/null)
+  if ! gate_ok "OWN FONTS" "test $(quote "$GOT") = $(quote "$LAST")"; then
+    echo "  own-fonts.js: the last line should be: $LAST"
+    echo "  own-fonts.js: the last line was:       $GOT"
+  fi
+  gate_end
+}
+
+# ---------- 8. SLOPLINT19 over every stylesheet changed since the base ----------
+css_changed() { # every CSS file changed since the base commit (committed or not, deleted ones left out) and untracked ones
+  if [ "$STANDIN" = 1 ]; then printf '%s\n' $GATE19_CSS; return; fi
+  { git diff --name-only --diff-filter=d "$(cat "$GATE_OUT/base-commit.txt")" -- '*.css'; git ls-files --others --exclude-standard -- '*.css'; } | sort -u
+}
+sloplint() {
+  local files=() f GOT RC
+  while IFS= read -r f; do [ -n "$f" ] && files+=("$f"); done < <(css_changed)
+  if [ "${#files[@]}" = 0 ]; then ok "SLOPLINT19 (no stylesheet changed since the base)"; return; fi
+  printf '%s\n' "${files[@]}" > "$G/sloplint19-files.txt"
+  bash "$SLOPLINT" "${files[@]}" > "$G/sloplint19.txt" 2>&1
+  RC=$?
+  GOT=$(tail -n 1 "$G/sloplint19.txt")
+  if [ "$RC" = 2 ] && [ "$GOT" = 'SLOPLINT19: NOT RUN (sloplint.mjs missing)' ]; then
+    echo "GATE NOT RUN SLOPLINT19 (sloplint.mjs missing; files: ${#files[@]}: ${files[*]}); the orchestrator runs it where Hallmark is installed"
+    NOTRUN=1
+  elif [ "$RC" = 0 ] && [ "$GOT" = "SLOPLINT19: PASS (files: ${#files[@]})" ]; then
+    ok "SLOPLINT19 (files: ${#files[@]})"
+  else
+    bad "SLOPLINT19 (files: ${#files[@]}): $GOT"
+    grep '^SLOPLINT19 ' "$G/sloplint19.txt" | grep -E ' - ' | sed 's/^/  /'
+  fi
+}
 
 # ---------- run ----------
 [ -n "$GATE_OUT" ] || { bad "GATE_OUT is not set"; finish; }

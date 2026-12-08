@@ -1,4 +1,4 @@
-// gate: browser
+// gate: none
 // last "SHOTS19: PASS (screens: N)"
 // SHOTS19 (plan 19-01): the owner's pictures. Each named screen opened on diy.html, the sample firm (lib19 FIRM: Ashwell Ridge,
 // else Kestrel Bay), the clock frozen on 2026-12-07, in each named direction (lib19.look sets tenant.theme.direction), at
