@@ -8,7 +8,10 @@
 /* Hallmark · answered F7 · the shared outline is the console's one control frame from phase 18; library blocks, tabs and chips differ by icon, size and state */
 /* Scope: every rule under body.edition-diy (BR-01: the managed edition, index.html, never loads this file). Plan 19-17. */
 
-:root { --pc-lifted: color-mix(in oklab, var(--color-steel) 12%, transparent); --pc-on-steel-hover: color-mix(in oklab, var(--color-on-night) 14%, transparent); --pc-on-steel-active: color-mix(in oklab, var(--color-on-night) 24%, transparent); }
+:root { --pc-lifted: color-mix(in oklab, var(--color-steel) 12%, transparent); --pc-bar-ground: var(--color-steel); --pc-bar-ink: var(--color-on-night); --pc-on-steel-hover: color-mix(in oklab, var(--pc-bar-ink) 14%, transparent); --pc-on-steel-active: color-mix(in oklab, var(--pc-bar-ink) 24%, transparent); }
+/* dark: tokens.css turns the steel light blue, so the toolbar's ink turns night (light 6.6:1; dark night on light steel) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pc-bar-ink: var(--color-night); } }
+:root[data-theme="dark"] { --pc-bar-ink: var(--color-night); }
 
 body.edition-diy .pc { --pc-bot-h: 65px; position: fixed; inset: 0; z-index: var(--z-sticky-nav); display: grid; grid-template-columns: 272px minmax(0, 1fr) 336px; grid-template-rows: 64px minmax(0, 1fr); background: var(--cv-bg); color: var(--color-ink); font-family: var(--cv-font); }
 body.edition-diy .pc .i { width: 18px; height: 18px; flex-shrink: 0; }
@@ -82,12 +85,12 @@ body.edition-diy .pc-blk:hover .pc-tag, body.edition-diy .pc-blk:focus-visible .
 body.edition-diy .pc-blk.fixed .pc-tag { opacity: 1; background: var(--cv-panel-3); color: var(--color-ink); }
 
 /* the floating toolbar (44px each) */
-body.edition-diy .pc-bar { position: absolute; z-index: 4; display: flex; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); border-radius: var(--radius-inner); background: var(--color-steel); color: var(--color-on-night); box-shadow: var(--cv-shadow-float); }
+body.edition-diy .pc-bar { position: absolute; z-index: 4; display: flex; align-items: center; gap: var(--space-3xs); padding: var(--space-3xs); border-radius: var(--radius-inner); background: var(--pc-bar-ground); color: var(--pc-bar-ink); box-shadow: var(--cv-shadow-float); }
 body.edition-diy .pc-bar button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--cv-r-sm); background: none; color: inherit; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 body.edition-diy .pc-bar button:hover:not(:disabled) { background: var(--pc-on-steel-hover); }
 body.edition-diy .pc-bar button:active:not(:disabled) { background: var(--pc-on-steel-active); }
 body.edition-diy .pc-bar button:disabled { opacity: 0.55; cursor: not-allowed; }
-body.edition-diy .pc-bar button:focus-visible { outline: 2px solid var(--color-on-night); outline-offset: -2px; }
+body.edition-diy .pc-bar button:focus-visible { outline: 2px solid var(--pc-bar-ink); outline-offset: -2px; }
 body.edition-diy .pc-bar .pc-grip { cursor: grab; touch-action: none; }
 body.edition-diy .pc-nm { padding: 0 var(--space-xs); font: 600 var(--text-sm)/1.3 var(--cv-font); white-space: nowrap; }
 

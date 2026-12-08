@@ -138,3 +138,35 @@ Folder: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scrat
 - editor-sheet-a-desktop.png, editor-sheet-b-desktop.png: a block selected, its settings column and toolbar
 - editor-sheet-a-phone.png, editor-sheet-b-phone.png: a block selected, the settings sheet with Move up / Move down / Duplicate / Delete
 (The sample firm is Ashwell Ridge; its Hero has no picture yet, so the canvas shows "No picture yet. Choose one from your pictures.")
+
+## Round 2 (orchestrator, after merge into wip/19-integ-w9 b8ac5762): the toolbar in dark
+
+SLOPLINT19 (run by the orchestrator) gave `WARN 40 editor19.css:85 2.05:1 < 4.5:1 on body.edition-diy .pc-bar`. In dark,
+tokens.css turns `--color-steel` light blue (#8FB3D9), and the toolbar's ink `--color-on-night` (#F5F8FC) stayed light.
+
+- RED (EDITOR19 layout-desktop, on b8ac5762 + the new assertion only; `$O/red-2.txt`). The check measures each enabled
+  toolbar button's computed `color` (its icons are drawn in currentColor) against the toolbar's computed background, and
+  holds it to 4.5:1, the text ratio, which is stricter than 3:1 for icons:
+  ```
+  PASS layout-desktop light: the toolbar's icons on its ground are 4.5:1 or more (6.63, 6.63, 6.63, 6.63)
+  FAIL layout-desktop data-theme=dark: ... (2.05, 2.05, 2.05, 2.05)
+  FAIL layout-desktop device dark: ... (2.05, 2.05, 2.05, 2.05)
+  EDITOR19: FAIL (parts run: 1) - layout-desktop
+  ```
+- Fix, all through tokens with no literal. In editor19.css's `:root` token block, `--pc-bar-ground: var(--color-steel)`
+  and `--pc-bar-ink: var(--color-on-night)`. In dark, `--pc-bar-ink: var(--color-night)`, set both under
+  `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) }` and under `:root[data-theme="dark"]`. The hover
+  and active mixes and the buttons' focus ring now read `--pc-bar-ink`, so in dark they darken the steel, and the hover
+  stays visible.
+- After:
+  ```
+  PASS layout-desktop light: ... (6.63, 6.63, 6.63, 6.63)
+  PASS layout-desktop data-theme=dark: ... (8.81, 8.81, 8.81, 8.81)
+  PASS layout-desktop device dark: ... (8.81, 8.81, 8.81, 8.81)
+  NOTE WebKit not run: Chromium with the iPhone profile stands in; the owner's iPhone check covers Safari
+  EDITOR19: PASS (parts run: 9)          (121 PASS lines, 0 FAIL)
+  ```
+- Dark screenshots are in /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-17/dark/:
+  editor-dark-{datatheme,device}-{desktop,phone}.png and editor-dark-{datatheme,device}-desktop-hover.png (Move down hovered).
+  The canvas inside stays in the investor page's own appearance; only the page creator's chrome goes dark.
+- SLOPLINT19 is still NOT RUN here (sloplint.mjs missing). The orchestrator re-runs it.
