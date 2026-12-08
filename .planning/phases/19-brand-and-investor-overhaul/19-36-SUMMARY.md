@@ -200,3 +200,34 @@ SHOTS19: PASS (screens: 21)
 SHOTS19: PASS (screens: 2)
 SHOTS19: PASS (screens: 3)
 ```
+
+## Round 4 (from origin/wip/19-integ-w10 289d985e: 19-31 merged; LAYOUTS19 keyboard asserts the ring in --ip-h-focus)
+
+RED on w10 (`--layouts split --only screens --screens home`):
+`FAIL screens split home 1280 light: header keyboard order and Help (... "color":"rgb(0, 108, 149)","focus":"rgb(0, 126, 174)" ...)`,
+`LAYOUTS19: FAIL (parts run: 1) - screens`.
+
+Built:
+- bd2cf689: `--ip-h-focus` is set in the token blocks: (a) `var(--lay-accent)`, both (b) `var(--lay-accent-on-dark)`. Every ring of
+  the layout reads `var(--ip-h-focus)`. Ring against its ground (scratch probe, Ask me anything's mast): light 0,108,149 on
+  250,248,244 = 5.53:1; dark 91,175,220 on 23,37,84 = 6.03:1 (home and sign-in alike), both above 3:1.
+- 9fe1883f: SAME SCREENS against w10 failed `condition (2) a base figure is missing: base "$701,312" plan "0 of 1"` (w10
+  itself fails the same way: inherited). Cause: the check's amount pattern reads "$701,312," (with the comma) in the
+  sentence, and w10's default layout (office) also draws the total alone. Fix: the total is drawn alone from the model
+  (label, value, the tail of today's sentence), aria-hidden, and today's sentence P.total is kept whole as `sr-only` for
+  screen readers. It looks the same as before; LAYOUT SPLIT SCREEN home: PASS.
+
+Verify (on 9fe1883f):
+```
+LAYOUTS19: PASS (parts run: 5)                    (own, photos, facts, honours, contrast)
+LAYOUTS19: PASS (parts run: 1)                    (screens on the 10 investor-frame screens: keyboard ring, order and Help at 1280 light)
+LAYOUT SPLIT SCREEN: PASS (parts run: 2)          (home, nophoto)
+SAME SCREENS: FAIL (parts run: 2) - investor-desktop, investor-phone   (P19_LAYOUT=split, base w10 289d985e)
+SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=split, base PRE19 bd6a7ed0)
+SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=split, base w4 4ff8b4fa)
+```
+**Failure (needs a ruling, not fixed):** against w10 the remaining line is `condition (2) a base figure is missing: base
+"$338,731.29" plan "1 of 3"`. On w10 the base Home is the office layout (DEFAULT_LAYOUT), which draws each investment's value
+three times (the row, the allocation key, the allocation bar's label). Split draws it once, as mockup l does. Any layout
+without office's allocation bar and key fails the same way against a w10 base. Against PRE19 and against w4 (today's Home,
+the default composition) it passes.
