@@ -168,7 +168,7 @@ body.edition-diy.lay-gallery .ip .ip-home .g-cards { list-style: none; margin: 0
 body.edition-diy.lay-gallery .ip .ip-home .g-cards > li { display: flex; min-width: 0; scroll-snap-align: start; }
 body.edition-diy.lay-gallery .ip .ip-home .ip-inv { flex: 1; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0 0 var(--space-6); background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-gallery .ip .ip-home .ip-inv > :not(figure) { margin-inline: var(--space-6); }
-body.edition-diy.lay-gallery .ip .ip-home .ip-inv-pic { margin: 0; aspect-ratio: 2 / 1; overflow: hidden; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-pic { margin: 0; aspect-ratio: 2 / 1; overflow: clip; }
 body.edition-diy.lay-gallery .ip .ip-home .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 body.edition-diy.lay-gallery .ip .ip-home .ip-inv-n { display: block; margin-top: var(--space-6); color: var(--lay-muted); font-size: var(--lay-g-small); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-gallery .ip .ip-home .ip-inv-name { margin-top: var(--space-1); margin-bottom: 0; font-family: var(--font-display); font-size: var(--lay-g-card-name); font-weight: 500; line-height: 1.15; }
