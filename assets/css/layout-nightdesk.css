@@ -66,6 +66,13 @@ body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.b
 body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--nd-link); text-decoration-color: var(--nd-link); }
 body.edition-diy.lay-nightdesk .ip .ip-main .sec-link { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-accent); }
 
+/* pressed states: the pressed link, tab, row action and notice control drop to the second ink (no change of size) */
+body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):active { color: var(--lay-ink-2); }
+body.edition-diy.lay-nightdesk .ip .ip-nav a:active { color: var(--ip-h-fg-2); }
+body.edition-diy.lay-nightdesk .ip .ip-main .link-btn:active { color: var(--lay-ink-2); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody tr:active > * { background: var(--lay-surface-2); }
+body.edition-diy.lay-nightdesk .pt-auth a:active { color: var(--lay-ink-2); }
+
 /* ---------- the mast: one bar on the panel's ground, the tabs marked by the accent ---------- */
 body.edition-diy.lay-nightdesk .ip .ip-head { border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-nightdesk .ip .ip-logo .wm-name { font-weight: 600; font-size: 1.25rem; }
