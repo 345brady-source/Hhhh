@@ -721,6 +721,87 @@
     return { x: slot.x0 - pad.l, y: slot.y - up, w: slot.x1 - slot.x0 + pad.l + pad.r, h: up + pad.d };
   }
 
+  /** A row of letter boxes has at least this many boxes (plan 01.4-19). */
+  const MIN_COMB = 4;
+  const MONTH_WORD = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
+  /**
+   * The role each blank of a date printed in parts plays, from the words printed between them (plan 01.4-19, D-20):
+   *   "this ___ day of ________, 20__"    day, month, yy        (a blank after a printed 19 or 20 is the year's last figures)
+   *   "the ___ day of ________, ____"     day, month, year
+   *   "Date: ____ / ____ / ______"        month, day, year      (slashes after a date caption, as dates are written in the US)
+   * before: the words before the first blank on its line; between[i]: the words between blank i and blank i + 1; widths
+   * in points. Returns the roles, or null when the blanks are not one date.
+   */
+  function datePieceRoles(before, between, widths) {
+    const n = widths.length;
+    if (n < 2 || n > 3) return null;
+    const low = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const b = low(before);
+    const gaps = between.map(low);
+    // Slashes (or hyphens or dots) between the blanks, after a date caption: month, day, year.
+    if (n === 3 && gaps.every((g) => /^[/.\-]$/.test(g)) && /\b(date|dated|born|birth|dob)\b[^.]*[:\uFF1A]?$/.test(b)) return ['month', 'day', widths[2] >= 24 ? 'year' : 'yy'];
+    const roles = [];
+    for (let i = 0; i < n; i++) {
+      const pre = i === 0 ? b : gaps[i - 1];
+      const post = i < n - 1 ? gaps[i] : '';
+      if (/^(st|nd|rd|th)?\s*day\b/.test(post)) roles.push('day');
+      else if (/(^|\s|,)(19|20)$/.test(pre) && widths[i] < 30) roles.push('yy');
+      else if (/\bday of( the month of)?$|^of$/.test(pre)) roles.push('month');
+      else if (i === n - 1 && /^,$/.test(pre) && roles.indexOf('month') >= 0) roles.push('year');
+      else return null;
+    }
+    // Every part named once, the day and the month both there; and the words between are only the date's own words.
+    if (new Set(roles).size !== n || roles.indexOf('day') < 0 || roles.indexOf('month') < 0) return null;
+    if (!gaps.every((g) => /^((st|nd|rd|th)?\s*day of( the month of)?|,?\s*(19|20)|,)$/.test(g) || MONTH_WORD.test(g))) return null;
+    return roles;
+  }
+  /**
+   * Blanks on one printed line that are the parts of one date (datePieceRoles) become ONE date field over them, whose
+   * parts are the blanks (PDF points, each with its role). Never one field per part. made: the page's proposals.
+   */
+  function datePieces(L, made) {
+    L.lines.forEach((ln) => {
+      const els = ln.els || [];
+      const slots = els.filter((e) => e.t === 'slot' && e.slot.made && made.indexOf(e.slot.made) >= 0 && !e.slot.cell && e.slot.made.kind !== 'checkbox' && e.slot.made.kind !== 'signature' && e.slot.made.kind !== 'initials');
+      for (let a = 0; a < slots.length; a++) {
+        for (let len = Math.min(3, slots.length - a); len >= 2; len--) {
+          const run = slots.slice(a, a + len);
+          // Between neighbouring blanks only words (no tick box, no other blank).
+          const between = [];
+          let ok = true;
+          for (let k = 0; k < run.length - 1 && ok; k++) {
+            const mid = els.slice(run[k].i + 1, run[k + 1].i);
+            if (mid.some((e) => e.t !== 'seg') || run[k + 1].slot.x0 - run[k].slot.x1 > 120) ok = false;
+            between.push(mid.map((e) => e.seg.s).join(' '));
+          }
+          if (!ok) continue;
+          const pre = els.slice(0, run[0].i).filter((e) => e.t === 'seg').map((e) => e.seg.s).join(' ');
+          const ms = run.map((e) => e.slot.made);
+          const roles = datePieceRoles(pre, between, ms.map((m) => m.p.w));
+          if (!roles) continue;
+          const base = ms.find((m) => m.kind === 'date') || ms[0];
+          const x0 = Math.min.apply(null, ms.map((m) => m.p.x));
+          const y0 = Math.min.apply(null, ms.map((m) => m.p.y));
+          const x1 = Math.max.apply(null, ms.map((m) => m.p.x + m.p.w));
+          const y1 = Math.max.apply(null, ms.map((m) => m.p.y + m.p.h));
+          const parts = ms.map((m, i) => ({ x: m.p.x, y: m.p.y, w: m.p.w, h: m.p.h, role: roles[i] }));
+          const role = base.p.role || (ms.find((m) => m.p.role) || { p: {} }).p.role;
+          Object.assign(base.p, { type: 'date', kind: 'date', x: x0, y: y0, w: x1 - x0, h: y1 - y0, label: base.kind === 'date' && base.p.label ? base.p.label : 'Date', required: KINDS.date.required, conf: 'high', why: '', parts });
+          if (role) base.p.role = role;
+          delete base.p.prefill;
+          Object.assign(base, { kind: 'date', x0: Math.min(base.x0, x0), x1 });
+          ms.forEach((m) => {
+            if (m === base) return;
+            m.slot.made = base;
+            made.splice(made.indexOf(m), 1);
+          });
+          a += len - 1;
+          break;
+        }
+      }
+    });
+  }
+
   /** Proposed fields for one page. */
   function pageFields(pg, c, out) {
     const L = layout(pg);
@@ -849,9 +930,111 @@
       if (up && ln.y - up.y <= 2.6 * ln.h) para.push(up);
       return para.some((x) => /\bif you (choose|elect|wish|prefer|want)\b|\b(this|that) option\b|\boptional\b|\bif (the )?(subscriber|investor) (so )?(chooses|elects|wishes)\b/i.test(x.text));
     };
+    /*
+     * 0. Rows of letter boxes (plan 01.4-19, D-20, D-22: class 16): four or more equal squares in a row, touching or a
+     * little apart with nothing printed between or inside them, are ONE text field with a box count (comb), named by the
+     * words before the row; never one field per box. A stack of three or more such rows is a table (left to the cell
+     * rule). A row typed as bars and underscores ("|_|_|_|_|") is one such field too.
+     */
+    const combRuns = [];
+    L.lines.forEach((ln) => {
+      const bs = ln.els.filter((e) => e.t === 'box').sort((a, b) => a.box.x0 - b.box.x0);
+      let run = [];
+      const flush = () => {
+        if (run.length >= MIN_COMB) {
+          const b0 = run[0].box;
+          const bn = run[run.length - 1].box;
+          combRuns.push({ ln, els: run, x0: b0.x0, x1: bn.x1, y0: Math.min.apply(null, run.map((e) => e.box.y0)), y1: Math.max.apply(null, run.map((e) => e.box.y1)) });
+        }
+        run = [];
+      };
+      bs.forEach((e) => {
+        const b = e.box;
+        const w = b.x1 - b.x0;
+        const hh = b.y1 - b.y0;
+        const last = run[run.length - 1];
+        const lb = last && last.box;
+        const gap = lb ? b.x0 - lb.x1 : 0;
+        // Nothing printed between the two squares (a word between them makes them tick boxes of a list of choices).
+        const between = lb && ln.els.some((o) => o.t === 'seg' && o.i > last.i && o.i < e.i);
+        const like = lb && Math.abs(w - (lb.x1 - lb.x0)) <= 1.5 && Math.abs(hh - (lb.y1 - lb.y0)) <= 1.5 && Math.abs(b.y0 - lb.y0) <= 1.5 && gap >= -2.5 && gap <= 6 && !between;
+        if (!like) flush();
+        if (w <= 32 && hh <= 32) run.push(e);
+      });
+      flush();
+    });
+    // Rows standing in a stack of three or more, same left and right edge, each within three row heights of the next.
+    const stackOf = (r) => {
+      const col = combRuns.filter((o) => Math.abs(o.x0 - r.x0) <= 2 && Math.abs(o.x1 - r.x1) <= 2).sort((a, b) => a.y0 - b.y0);
+      let n = 1;
+      let i = col.indexOf(r);
+      for (let k = i - 1; k >= 0 && col[k + 1].y0 - col[k].y1 <= 3 * (r.y1 - r.y0); k--) n++;
+      for (let k = i + 1; k < col.length && col[k].y0 - col[k - 1].y1 <= 3 * (r.y1 - r.y0); k++) n++;
+      return n;
+    };
+    const combBox = new Set();
+    combRuns.forEach((r) => {
+      r.els.forEach((e) => combBox.add(e));
+      if (stackOf(r) >= 3) return;
+      const first = r.els[0];
+      const prev = r.ln.els[first.i - 1];
+      const seg = prev && prev.t === 'seg' && first.box.x0 - prev.seg.x1 <= 72 && !prev.seg.used ? prev.seg : null;
+      combMade(r.x0, r.x1, r.y0, r.y1, r.els.length, seg ? seg.s : '', seg, r.ln);
+    });
+    // A row typed as bars and underscores: its characters placed along the line in proportion to each run's width.
+    L.lines.forEach((ln) => {
+      let str = '';
+      const xs = [];
+      let lastX = null;
+      ln.parts.forEach((p) => {
+        if (p.t !== 'text' && p.t !== 'gap') {
+          lastX = null;
+          str += ' ';
+          xs.push([p.x0, p.x1]);
+          return;
+        }
+        const t = p.t === 'gap' ? '_'.repeat(Math.max(3, Math.round((p.x1 - p.x0) / (0.5 * p.h)))) : p.s;
+        if (lastX != null && p.x0 - lastX > 0.12 * p.h) {
+          str += ' ';
+          xs.push([lastX, p.x0]);
+        }
+        const chars = Array.from(t);
+        const wsum = chars.reduce((a, ch) => a + charW(ch), 0) || 1;
+        let x = p.x0;
+        chars.forEach((ch) => {
+          const cw = ((p.x1 - p.x0) * charW(ch)) / wsum;
+          str += ch;
+          xs.push([x, x + cw]);
+          x += cw;
+        });
+        lastX = p.x1;
+      });
+      const re = /\|(?:_{1,3}\|){3,}/g;
+      let m;
+      while ((m = re.exec(str))) {
+        const x0 = xs[m.index][0];
+        const x1 = xs[m.index + m[0].length - 1][1];
+        const n = (m[0].match(/_+/g) || []).length;
+        const before = str.slice(0, m.index).split(/\s{2,}/).pop().replace(/[|_\s]+$/, '');
+        const segs = ln.els.filter((e) => e.t === 'seg' && overlap(e.seg.x0, e.seg.x1, x0, x1) > 0);
+        if (made.some((o) => o.p.page === pg.page && overlap(o.p.x, o.p.x + o.p.w, x0, x1) > 0 && overlap(o.p.y, o.p.y + o.p.h, ln.y - ln.h, ln.y + 2) > 0)) continue;
+        combMade(x0, x1, ln.y - 0.9 * ln.h, ln.y + 0.25 * ln.h, n, before, segs[0] ? segs[0].seg : null, ln);
+        segs.forEach((e) => (e.seg.used = e.seg.used || 'comb'));
+      }
+    });
+    function combMade(x0, x1, y0, y1, n, caption, seg, ln) {
+      const words = clean(String(caption || '').replace(/[:\uFF1A]\s*$/, ''));
+      const p = { type: 'text', role: '', page: pg.page, x: x0, y: y0, w: x1 - x0, h: y1 - y0, label: words || KINDS.other.label, required: false, conf: 'high', why: '', kind: 'other', comb: n };
+      const m = { p, slot: null, seg, info: words ? classify(words) : null, kind: 'other', block: false, who: '', x0: seg ? Math.min(seg.x0, x0) : x0, x1, y: y1, line: ln };
+      if (seg) seg.used = seg.used || 'comb';
+      made.push(m);
+      if (!words) weaken(m, WHY.boxBare);
+      return m;
+    }
+
     /* 1. Tick boxes: every printed square and every box written as text, labelled with the words beside it. */
     L.lines.forEach((ln) => {
-      const bs = ln.els.filter((e) => e.t === 'box');
+      const bs = ln.els.filter((e) => e.t === 'box' && !combBox.has(e));
       if (!bs.length) return;
       // A row of squares that touch one another is a comb for single characters, not tick boxes.
       const comb = (e) => bs.some((o) => o !== e && Math.abs(overlap(o.box.x0, o.box.x1, e.box.x0, e.box.x1)) <= 2.5 && overlap(o.box.y0, o.box.y1, e.box.y0, e.box.y1) > 0 && (o.box.x0 > e.box.x0 ? o.box.x0 - e.box.x1 : e.box.x0 - o.box.x1) <= 2.5);
@@ -2113,6 +2296,8 @@
       m.p.firmDoubt = true;
       ownLabel(m);
     });
+    // A date printed in parts (plan 01.4-19, D-20, D-22: class 6): one date field over its blanks, with parts.
+    datePieces(L, made);
     // Printed places the reading recognised and could not name (see read: left).
     L.slots.forEach((s) => s.unnamed && !s.made && (c.unplaced = c.unplaced || []).push({ page: pg.page, x0: s.x0, x1: s.x1, y0: s.y - s.clear, y1: s.y }));
     made.forEach((m) => out.push(m.p));
