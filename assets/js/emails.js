@@ -320,7 +320,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       return investorMessage(firm, d, again, off ? `${firm.name}: your invitation to invest in ${off.name}` : `${firm.name}: set up your investor account`, {
         paras: [
           again
-            ? `Here is a new link to complete your investor onboarding with ${firm.name}${off ? ` for ${off.name}` : ''}. Any earlier link we sent no longer works.`
+            ? `Here is a new link to complete your investor onboarding with ${firm.name}${off ? ` for ${off.name}` : ''}${endDot(off ? off.name : firm.name)} Any earlier link we sent no longer works.`
             : off
               ? `${senderLine(firm, inv)} has invited you to invest in ${off.name} and to open your investor account.`
               : `${senderLine(firm, inv)} has invited you to set up your investor account.`
@@ -342,7 +342,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       const rows = again ? [] : [['Offering', off.name]];
       if (inv.cents) rows.push(['Commitment', money(inv.cents, off.currency)]);
       return investorMessage(firm, d, again, `${firm.name}: your subscription to ${off.name}`, {
-        paras: [again ? `Here is a new link to your subscription to ${off.name} with ${firm.name}. Any earlier link we sent no longer works.` : `${senderLine(firm, inv)} has invited you to subscribe to ${off.name}.`],
+        paras: [again ? `Here is a new link to your subscription to ${off.name} with ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.` : `${senderLine(firm, inv)} has invited you to subscribe to ${off.name}${endDot(off.name)}`],
         rows,
         before: [
           again
@@ -358,7 +358,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     access(firm, d, again) {
       return investorMessage(firm, d, again, `${firm.name}: your investor portal`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} has set up your investor portal.`, `Here is a new link to your investor portal with ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} has set up your investor portal.`, `Here is a new link to your investor portal with ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           'Your account is already set up from the documents you completed with us, so there is nothing to fill in. The link below lets you create your login and opens your portal, where you will find your investments, statements and documents.'
@@ -371,7 +371,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       const form = `Form ${taxFormOf(d.investor)}`;
       return investorMessage(firm, d, again, `${firm.name}: your ${form}`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} asks you to complete your ${form}.`, `Here is a new link to complete your ${form} for ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} asks you to complete your ${form}.`, `Here is a new link to complete your ${form} for ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           `The link below opens your ${form}, filled in from the details we hold. You check it and sign it online, or upload a completed form instead. Nothing else is asked.`
@@ -383,7 +383,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     reverify(firm, d, again) {
       return investorMessage(firm, d, again, `${firm.name}: verify your accredited investor status`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} asks you to verify your accredited investor status again.`, `Here is a new link to verify your accredited investor status for ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} asks you to verify your accredited investor status again.`, `Here is a new link to verify your accredited investor status for ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           'The link below opens the accreditation step only: you verify your status online. Nothing else is asked.'
@@ -814,7 +814,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
         paras,
         before: ['To open it on any device, use the link below.'],
         button: { label: 'Open your tax document', href: d.link },
-        after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}. Once the document is open, use Save to keep a copy, and print the saved file.`, until ? `It stays available until ${until}.` : '', questionsLine(firm, d.contact)].filter(Boolean)
+        after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}${endDot(firm.name)} Once the document is open, use Save to keep a copy, and print the saved file.`, until ? `It stays available until ${until}.` : '', questionsLine(firm, d.contact)].filter(Boolean)
       }, d.opts);
     }
     const paras = [`A tax document is available for you in the investor portal: ${oneLine(doc.label)} for ${oneLine(doc.year)}${doc.replaces ? ', which replaces the one posted earlier' : ''}.`, 'To open it, sign in, go to Documents and tap it. Use Download to save or print it.'];
@@ -835,7 +835,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       paras: [first],
       before: ['To read how electronic delivery works and give your consent, use the link below on any device.'],
       button: { label: 'Review and give your consent', href: d.link },
-      after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}. Once you consent, the document opens there; use Save to keep a copy, and print the saved file.`, 'If you do not consent, the document will be sent to you on paper.', questionsLine(firm, d.contact)]
+      after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}${endDot(firm.name)} Once you consent, the document opens there; use Save to keep a copy, and print the saved file.`, 'If you do not consent, the document will be sent to you on paper.', questionsLine(firm, d.contact)]
     }, d.opts);
   }
 

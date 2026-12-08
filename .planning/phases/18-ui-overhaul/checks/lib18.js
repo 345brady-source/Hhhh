@@ -444,4 +444,92 @@ const panelOk = (fr, sel) =>
     return { ok: borders && radius && !!shadow, borders, radius, shadow: s.boxShadow };
   }, sel);
 
-module.exports = { ROOT, P6, P10, P13, L, T, L13, S18, baseRoot, archiveTree, removeTree, serveDir: L13.serveDir, framedAt, PHONE, notePhone, freeze, clockScript, record, readScreen, mask, noVendor, style, rect, contrast, panelOk, TREE_FILES };
+/**
+ * Plan 19-02 (moved from same-screens.js by fix-gate19a, unchanged): what the P19 rules (screens18.js) read on a self-serve
+ * investor screen, kept beside the record as r.p19. See same-screens.js for the full description.
+ */
+async function readP19(fr) {
+  const info = await fr.evaluate(() => {
+    const NS = window.CVPortal || {};
+    const ws = (NS.state && NS.state.ws) || {};
+    const t = ws.tenant || {};
+    const view = document.getElementById('view');
+    const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    const secs = view ? Array.from(view.querySelectorAll('[data-area], [data-block]')).filter((el) => !el.parentElement.closest('[data-area], [data-block]')) : [];
+    const parts = secs.map((el, i) => {
+      el.setAttribute('data-p19rec', String(i));
+      return el.hasAttribute('data-block') ? { kind: 'block', type: el.getAttribute('data-block'), id: el.getAttribute('data-id') || '', at: i } : { kind: 'area', area: el.getAttribute('data-area'), at: i };
+    });
+    const tabs = view ? Array.from(view.querySelectorAll('nav a[href="#overview"]')).map((a) => a.closest('nav'))[0] : null;
+    const last = tabs ? Array.from(tabs.querySelectorAll('a, button')).pop() : null;
+    const strings = [];
+    const leaves = (x, d) => {
+      if (x === null || x === undefined || d > 14) return;
+      if (typeof x === 'string') {
+        if (!/^data:/.test(x)) strings.push(x);
+      } else if (Array.isArray(x)) x.forEach((y) => leaves(y, d + 1));
+      else if (typeof x === 'object') Object.keys(x).forEach((k) => leaves(x[k], d + 1));
+    };
+    // plan 19-28: the layout the page is drawn under (body lay-<key>, 19-26 L6) and the column headings of its tables
+    const lay = Array.from(document.body.classList).find((c) => /^lay-[a-z0-9]+$/.test(c));
+    if (parts.some((p) => p.kind === 'block') || lay) {
+      leaves(t, 0);
+      // orchestrator (19-33 report, Dec 8): the investors' own names (account data, like the sponsor's strings), so a
+      // layout may greet the investor by name (layouts.js m.hello: inv.contact or the co-investor's name)
+      (ws.investors || []).forEach((i) => {
+        if (!i) return;
+        leaves(i.contact, 0);
+        leaves(i.coInvestor && i.coInvestor.name, 0);
+      });
+      (ws.offerings || []).forEach((o) => {
+        leaves(o.name, 0);
+        (o.pictures || []).forEach((p) => leaves(p && p.caption, 0));
+        leaves(o.terms, 0);
+        leaves(o.summary, 0);
+      });
+    }
+    // the phone navigation and direction as the page draws them: NS.brand.lookOf (19-03) resolves the unset theme values
+    // from the direction (B's tab strip is its default, not stored); before lookOf, the stored value
+    const look = NS.brand && typeof NS.brand.lookOf === 'function' ? NS.brand.lookOf(t) : null;
+    const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
+    const out = {
+      parts,
+      layout: lay ? lay.slice(4) : '',
+      colHeads: view ? Array.from(view.querySelectorAll('thead th')).map((th) => sq(th.textContent)).filter(Boolean) : [],
+      phoneNav: look ? look.phoneNav : th.phoneNav || '',
+      direction: look ? look.direction : th.direction || '',
+      stripEnd: last ? sq(last.textContent) : '',
+      // the links of the nav holding the investor's tabs, in order, shown or not (the menu's items; on B's phone, the strip)
+      navLinks: tabs ? Array.from(tabs.querySelectorAll('a[href]')).map((a) => ({ href: a.getAttribute('href'), name: sq(a.textContent), current: a.getAttribute('aria-current') || '' })) : [],
+      storedNav: Array.isArray(th.navItems) ? th.navItems.map((x) => ({ route: x && typeof x.route === 'string' ? x.route : '', label: x && typeof x.label === 'string' ? x.label : '' })) : [],
+      lock: { short: t.shortName || '', name: t.name || '', tagline: t.tagline || '' },
+      custom: ((t.pages && t.pages.custom) || []).map((c) => ({ slug: c.slug, name: c.name })),
+      strings
+    };
+    if (/^#sign-in/.test(location.hash) && view) {
+      const shown = (el) => {
+        for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          if (s.display === 'none' || s.visibility === 'hidden') return false;
+        }
+        return el.getClientRects().length > 0;
+      };
+      out.signinImgs = Array.from(view.querySelectorAll('img')).filter((im) => !im.closest('header, footer, nav') && shown(im)).map((im) => (im.hasAttribute('alt') ? im.getAttribute('alt') : '(no alt)'));
+      const pid = (t.signin && t.signin.picture) || '';
+      const pic = (t.pictures || []).find((p) => p.id === pid);
+      out.signinAlt = pic && !pic.decorative ? pic.alt || '' : '';
+    }
+    return out;
+  });
+  for (const p of info.parts) {
+    const raw = await fr.evaluate(readScreen, { root: `[data-p19rec="${p.at}"]` });
+    const n = S18.normalize(raw);
+    Object.assign(p, { lines: n.content.lines, actions: n.content.actions, heads: n.heads, charts: n.charts });
+  }
+  await fr.evaluate(() => document.querySelectorAll('[data-p19rec]').forEach((el) => el.removeAttribute('data-p19rec')));
+  info.areas = info.parts.filter((p) => p.kind === 'area');
+  info.blocks = info.parts.filter((p) => p.kind === 'block');
+  delete info.parts;
+  return info;
+}
+module.exports = { readP19, ROOT, P6, P10, P13, L, T, L13, S18, baseRoot, archiveTree, removeTree, serveDir: L13.serveDir, framedAt, PHONE, notePhone, freeze, clockScript, record, readScreen, mask, noVendor, style, rect, contrast, panelOk, TREE_FILES };

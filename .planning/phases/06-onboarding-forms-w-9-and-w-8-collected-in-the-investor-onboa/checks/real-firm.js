@@ -794,7 +794,15 @@ function documentsPart(vp) {
     const home = await screen(fr);
     const recent = await docRows(fr, 'section[aria-label="Recent documents"]');
     check('Home’s "Recent documents" lists the same ones', same(recent) && !GENERATED_RE.test(home.text), recent.map((r) => r.title));
-    const toExit = await fr.evaluate(() => Array.from(document.querySelectorAll('td[data-label="Time to exit"]')).map((td) => td.innerText.trim()));
+    // The value under "Time to exit" in whichever markup the layout draws: today's table cell (td[data-label]) or the
+    // shared investment card's dt/dd pair (layouts.js P.investment, e.g. Private Office's Home). Shown ones only, one
+    // per investment.
+    const toExit = await fr.evaluate(() => {
+      const shown = (el) => !!el && el.getClientRects().length > 0;
+      const cells = Array.from(document.querySelectorAll('td[data-label="Time to exit"]'));
+      const dds = Array.from(document.querySelectorAll('dt')).filter((dt) => dt.textContent.trim() === 'Time to exit').map((dt) => dt.nextElementSibling).filter((dd) => dd && dd.tagName === 'DD');
+      return cells.concat(dds).filter(shown).map((el) => el.innerText.trim());
+    });
     check('Home prints no maturity, no 1900 and no "Matured" for the offering', !NINETEEN_RE.test(home.text) && !MATURED_RE.test(home.text) && !MATURITY_RE.test(home.text) && toExit.length === 1 && !toExit[0], { toExit, found: (home.text.match(/[^\n]*(1900|Matur)[^\n]*/i) || [''])[0] });
     // Investments
     await J.go('investments', '.pt-title');

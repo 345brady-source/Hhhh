@@ -6,6 +6,8 @@
  */
 (function (NS) {
   'use strict';
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '').trim()) ? '' : '.');
   const B = NS.brand;
   const U = NS.ui;
   const { h, icon } = U;
@@ -2780,8 +2782,8 @@
           ${resign ? `<p class="meta ivf-why">Or sign the agreement again on this page: ${h(t.shortName)}’s agreement is prepared again with the same details and commitment, and your details are sent once you sign it.</p>` : ''}
           ${action ? `<div class="ob-actions">${action}</div>` : ''}`;
       }
-      if (c.it.coSign) return `${ivfH1('Sending your signature…')}<p class="lede ivf-loading" role="status">Sending your signature to ${h(t.name)}.</p>`;
-      return `${ivfH1('Finishing your account…')}<p class="lede ivf-loading" role="status">Saving your details and sending them to ${h(t.name)}.</p>`;
+      if (c.it.coSign) return `${ivfH1('Sending your signature…')}<p class="lede ivf-loading" role="status">Sending your signature to ${h(t.name)}${endDot(t.name)}</p>`;
+      return `${ivfH1('Finishing your account…')}<p class="lede ivf-loading" role="status">Saving your details and sending them to ${h(t.name)}${endDot(t.name)}</p>`;
     }
     if (c.it.coSign) return coDone(c);
     if (c.it.taxRequest) return taxDone(c);
@@ -2839,7 +2841,7 @@
     const name = c.fl.coName || c.inv.contact;
     return `<div class="ivf-done">
       ${ivfH1(`Thank you, ${h(name)}`)}
-      <p class="lede">Your signature is recorded and sent to ${h(t.name)}.</p>
+      <p class="lede">Your signature is recorded and sent to ${h(t.name)}${endDot(t.name)}</p>
       <p class="meta">Questions? ${h(t.support.team)}${t.support.email ? ` at ${h(t.support.email)}` : ''}${t.support.phone ? ` or ${h(t.support.phone)}` : ''}.</p>
     </div>`;
   }
@@ -4209,7 +4211,7 @@
       // Plan 08-09: the sponsor asked the investor to verify their accreditation again
       if (it && it.reverify) return `<div class="done-box ivf-invited"><p class="lede">${h(T().shortName)} asked you to verify your accreditation again.</p><a class="btn btn-primary" href="${href}">Verify your accreditation</a></div>`;
       const o = it && ws.offerings.find((x) => x.id === it.offeringId && x.status === 'Raising');
-      return o ? `<div class="done-box ivf-invited"><p class="lede">${h(T().shortName)} invited you to subscribe to ${h(o.name)}.</p><a class="btn btn-primary" href="${href}">Continue your subscription</a></div>` : '';
+      return o ? `<div class="done-box ivf-invited"><p class="lede">${h(T().shortName)} invited you to subscribe to ${h(o.name)}${endDot(o.name)}</p><a class="btn btn-primary" href="${href}">Continue your subscription</a></div>` : '';
     });
   }
 
