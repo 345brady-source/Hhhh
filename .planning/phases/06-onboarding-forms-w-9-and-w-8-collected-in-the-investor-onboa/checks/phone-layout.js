@@ -40,7 +40,18 @@
 // after lines are written to desktop-diff-18-<part>.txt for the owner. Without the variable nothing may move, as before.
 // PHONE_LAYOUT_STANDIN=cover, read only together with PHONE_LAYOUT_18=1 and never set by a gate, lays one box over the
 // first desktop screen while its reach is tried (the proof that the reach test fails).
-//   [PHONE_LAYOUT_BASE=<dir>] [PHONE_LAYOUT_18=1] NODE_PATH=$(npm root -g) node phone-layout.js [--only sample-phone,sample-desktop,firms-phone,firms-desktop,owner-phone,owner-desktop,editor-phone,editor-desktop]
+// PHONE_LAYOUT_19=1 (plan 19-02; set by phase 19's plans only) adds phase 19's entry beside phase 18's, with the same three
+// tests (present, words, reachable) and the part still working, on self-serve (diy.html) screens only: the self-serve
+// investor frame `.ip` (19-UI-SPEC §7 Frame: rail, band, top bar, centred header; on phones bottom tabs, tab strip or Menu,
+// §4's 64px bars, 76px band, 48px strip and 56px tab cells) and the Brand Studio's four section tabs (§8); words are
+// screens18.compare with its P19 rules; reachable adds the frame: every link of the nav holding the investor's tabs is
+// reachable (on screen and hit), or the Menu button that opens it is. Accepted screens are printed (NOTE ... phase 19
+// layout change on "<screen>") and written to desktop-diff-19-<part>.txt. The phone floors (16px fields, 24px targets,
+// nothing sideways, the dialog X) are unchanged. Managed (index.html) screens are never accepted by it.
+// PHONE_LAYOUT_STANDIN=frame (plan 19-02, never set by a gate; read with or without a phase entry) moves the frame of every
+// desktop screen 8px down: run against a PHONE_LAYOUT_BASE run of the same tree it FAILs desktop without PHONE_LAYOUT_19
+// and passes with it, through phase 19's entry.
+//   [PHONE_LAYOUT_BASE=<dir>] [PHONE_LAYOUT_18=1] [PHONE_LAYOUT_19=1] NODE_PATH=$(npm root -g) node phone-layout.js [--only sample-phone,sample-desktop,firms-phone,firms-desktop,owner-phone,owner-desktop,editor-phone,editor-desktop]
 // The last line is "PHONE LAYOUT: PASS (parts run: N)" or "PHONE LAYOUT: FAIL (parts run: N) - <failed parts>".
 const path = require('path');
 const fs = require('fs');
@@ -51,7 +62,10 @@ const HMAC = (k, m) => require('crypto').createHmac('sha1', Buffer.from(k)).upda
 
 const OUT = path.join(Lib.OUT, 'phone-layout');
 const P18 = process.env.PHONE_LAYOUT_18 === '1';
-const STANDIN = P18 ? process.env.PHONE_LAYOUT_STANDIN || '' : '';
+const P19 = process.env.PHONE_LAYOUT_19 === '1';
+// cover: only with a phase entry on (as before); frame (plan 19-02): read on its own, so the same moved tree can be run with
+// and without PHONE_LAYOUT_19
+const STANDIN = P18 || P19 ? process.env.PHONE_LAYOUT_STANDIN || '' : process.env.PHONE_LAYOUT_STANDIN === 'frame' ? 'frame' : '';
 // phase 18's screen record and comparison (loaded when a desktop screen is measured)
 let x18 = null;
 const L18 = () => x18 || (x18 = require(path.join(__dirname, '../../18-ui-overhaul/checks/lib18.js')));
@@ -99,8 +113,19 @@ const DESKTOP_EXPECTED = [
   // size. Anything else still fails.
   { at: /^onboarding: (the tax form to sign|the agreement to sign|the agreement, a field open|Subscription agreement)$/, test: (gone, added) => hintLine(gone, added), why: 'walkthrough 2, earlier failure 14 (the rest), plan 06-35: the signing bar’s hint is shown in full on a desktop; the bar grows by a line and what lies below it moves down by that line' },
   // plan 18-02: used only when process.env.PHONE_LAYOUT_18 === '1' (phase 18's gate); last, so every entry above is tried first
-  { at: /./, phase18: true, test: (gone, added, ctx) => overhaul18(ctx), why: 'phase 18 (D-13 to D-17, the owner-approved regal overhaul): layout may move on the screens of 18-UI-SPEC §11; on each, every element is present, its words are identical (screens18 rules), every control is reachable and the part still works' }
+  { at: /./, phase18: true, test: (gone, added, ctx) => overhaul18(ctx), why: 'phase 18 (D-13 to D-17, the owner-approved regal overhaul): layout may move on the screens of 18-UI-SPEC §11; on each, every element is present, its words are identical (screens18 rules), every control is reachable and the part still works' },
+  // plan 19-02: used only when process.env.PHONE_LAYOUT_19 === '1' (phase 19's plans); after phase 18's, self-serve screens only
+  { at: /./, phase19: true, test: (gone, added, ctx) => overhaul19(ctx), why: 'phase 19 (19-UI-SPEC §7, §8, §15): the self-serve investor frame and the Brand Studio may move; on each self-serve screen every element is present, its words are identical (screens18 rules with P19), every control and every link of the investor tabs (or the Menu that opens them) is reachable and the part still works' }
 ];
+/** Phase 19's entry (plan 19-02): phase 18's three tests on a self-serve screen, and the investor frame's nav links reachable. */
+function overhaul19(ctx) {
+  if (!ctx.now || ctx.now.meta.edition !== 'diy' || /index\.html$/.test(ctx.now.meta.page || '')) return { ok: false, why: 'self-serve only: a managed (index.html) screen may not move' };
+  const r = overhaul18(ctx);
+  if (!r.ok) return r;
+  const bad = (ctx.navReach || []).filter((x) => !x.ok);
+  if (bad.length) return { ok: false, why: L18().mask(`reachable: ${bad.length} link(s) of the investor frame not reachable, first ${bad[0].name} (on screen ${bad[0].on}, hit ${bad[0].hit})`) };
+  return { ok: true, why: '' };
+}
 /** The phase 18 entry's verdict on one screen: { ok, why } (why: present, words, reachable or works, with the detail). */
 // The base run and this run are made minutes apart with the page's own clock (phone-layout does not freeze it), so machine
 // data that carries the time differs: a NACHA record's creation time, an export's SHA-256. Before the comparison, in both
@@ -372,9 +397,56 @@ function reachOf(arg) {
   return out;
 }
 
+/**
+ * Plan 19-02: the self-serve investor frame's tab links (the nav holding a[href="#overview"] inside `.ip`): each rendered link
+ * on screen after scrollIntoView and hit at its middle; a link not rendered counts as reachable when a rendered Menu button
+ * (data-action nav-toggle) is there to open it. [] when the screen has no `.ip` frame.
+ */
+function navReachOf() {
+  const ip = document.querySelector('#view .ip');
+  if (!ip) return [];
+  const nav = Array.from(ip.querySelectorAll('nav a[href="#overview"]')).map((a) => a.closest('nav'))[0];
+  if (!nav) return [{ name: 'the investor tabs', on: false, hit: false, ok: false }];
+  const rendered = (el) => {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden') return false;
+    }
+    return el.getClientRects().length > 0;
+  };
+  const menu = Array.from(ip.querySelectorAll('[data-action="nav-toggle"]')).some(rendered);
+  const sx = window.scrollX;
+  const sy = window.scrollY;
+  const out = Array.from(nav.querySelectorAll('a[href]')).map((a) => {
+    const name = `a ${a.getAttribute('href')} ${String(a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 30)}`;
+    if (!rendered(a)) return { name, on: false, hit: false, ok: menu };
+    a.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const r = a.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const x = Math.min(Math.max(r.left + r.width / 2, 0), vw - 1);
+    const y = Math.min(Math.max(r.top + r.height / 2, 0), vh - 1);
+    const at = document.elementFromPoint(x, y);
+    const on = r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
+    const hit = !!at && (at === a || a.contains(at));
+    return { name, on, hit, ok: on && hit };
+  });
+  window.scrollTo(sx, sy);
+  return out;
+}
+
 /** Measure the screen as it stands and keep it under `label`. */
 async function screen(W, label, wait) {
   await W.fr.waitForTimeout(wait == null ? 250 : wait);
+  // PHONE_LAYOUT_STANDIN=frame (plan 19-02, never set by a gate): the frame of every desktop screen moved 8px down
+  if (STANDIN === 'frame' && W.vp === 'desktop')
+    await W.fr.evaluate(() => {
+      if (document.getElementById('standin-frame')) return;
+      const st = document.createElement('style');
+      st.id = 'standin-frame';
+      st.textContent = '#view .cs-nav, #view .pt-head, #view header { margin-top: 8px !important; }';
+      document.head.appendChild(st);
+    });
   const m = await W.fr.evaluate(measure, { geo: W.vp === 'desktop' });
   if (m.geo) {
     W.geo[label] = m.geo;
@@ -387,6 +459,10 @@ async function screen(W, label, wait) {
     const cover = STANDIN === 'cover' && !W.covered;
     if (cover) W.covered = label;
     W.reach[label] = await W.fr.evaluate(reachOf, { cover });
+    if (P19) {
+      W.navReach = W.navReach || {};
+      W.navReach[label] = await W.fr.evaluate(navReachOf);
+    }
   }
   m.at = label;
   W.M.push(m);
@@ -506,9 +582,11 @@ function verdict(check, W) {
       const BI = fs.existsSync(fi) ? JSON.parse(fs.readFileSync(fi, 'utf8')) : {};
       const fr2 = path.join(baseDir, `reach-${W.part}.json`);
       const BR = fs.existsSync(fr2) ? JSON.parse(fs.readFileSync(fr2, 'utf8')) : null;
-      const entries = DESKTOP_EXPECTED.filter((e) => !e.phase18 || P18);
+      const entries = DESKTOP_EXPECTED.filter((e) => (!e.phase18 || P18) && (!e.phase19 || P19));
       const diff18 = [];
       const rejected18 = [];
+      const diff19 = [];
+      const rejected19 = [];
       const labels = Object.keys(W.geo);
       const missing = labels.filter((k) => !B[k]).concat(Object.keys(B).filter((k) => !W.geo[k]));
       const moved = [];
@@ -532,7 +610,7 @@ function verdict(check, W) {
         const added = now.filter((x) => addedKeys.indexOf(key(x)) >= 0);
         if (!gone.length && !added.length) return;
         // a change the fix makes on every screen size on purpose, named with its reason (DESKTOP_EXPECTED); anything else fails
-        const ctx = { k, base: BI[k], now: (W.ident || {})[k], reach: (W.reach || {})[k] || [], baseReach: BR ? BR[k] || [] : null, failed: CURRENT.failed() };
+        const ctx = { k, base: BI[k], now: (W.ident || {})[k], reach: (W.reach || {})[k] || [], baseReach: BR ? BR[k] || [] : null, navReach: (W.navReach || {})[k] || [], failed: CURRENT.failed() };
         const why = entries.find((e) => {
           if (!e.at.test(k)) return false;
           if (!e.test) return gone.concat(added).every((x) => e.el.test(x));
@@ -541,13 +619,26 @@ function verdict(check, W) {
             if (!r.ok) rejected18.push({ at: k, why: r.why });
             return r.ok;
           }
+          if (e.phase19) {
+            if (!r.ok) rejected19.push({ at: k, why: r.why });
+            return r.ok;
+          }
           return r;
         });
         if (why && why.phase18) diff18.push({ at: k, gone, added });
-        (why ? expected : moved).push({ at: k, why: why ? why.why : undefined, phase18: !!(why && why.phase18), before: gone.slice(0, 4), now: added.slice(0, 4), n: Math.max(gone.length, added.length) });
+        if (why && why.phase19) diff19.push({ at: k, gone, added });
+        (why ? expected : moved).push({ at: k, why: why ? why.why : undefined, phase18: !!(why && why.phase18), phase19: !!(why && why.phase19), before: gone.slice(0, 4), now: added.slice(0, 4), n: Math.max(gone.length, added.length) });
       });
-      expected.filter((e) => !e.phase18).forEach((e) => console.log(`NOTE ${W.part} desktop change made on purpose on "${e.at}": ${e.why} (before: ${JSON.stringify(e.before)}; now: ${JSON.stringify(e.now)})`));
+      expected.filter((e) => !e.phase18 && !e.phase19).forEach((e) => console.log(`NOTE ${W.part} desktop change made on purpose on "${e.at}": ${e.why} (before: ${JSON.stringify(e.before)}; now: ${JSON.stringify(e.now)})`));
       expected.filter((e) => e.phase18).forEach((e) => console.log(`NOTE ${W.part} phase 18 layout change on "${e.at}": before ${JSON.stringify(e.before)}; after ${JSON.stringify(e.now)}`));
+      expected.filter((e) => e.phase19).forEach((e) => console.log(`NOTE ${W.part} phase 19 layout change on "${e.at}": before ${JSON.stringify(e.before)}; after ${JSON.stringify(e.now)}`));
+      if (P19) {
+        const lines = [`PHONE LAYOUT, part ${W.part}: the desktop screens whose layout moved under phase 19's entry (PHONE_LAYOUT_19=1), each with every element line before (-) and after (+): name, place, size, text size.`, ''];
+        diff19.forEach((d) => lines.push(`== ${d.at} (${d.gone.length} lines before, ${d.added.length} after)`, ...d.gone.map((x) => `- ${x}`), ...d.added.map((x) => `+ ${x}`), ''));
+        fs.writeFileSync(path.join(OUT, `desktop-diff-19-${W.part}.txt`), lines.join('\n'));
+        // a screen phase 19's entry turned down is reported only when no other entry took it
+        rejected19.filter((r) => !expected.some((e) => e.at === r.at)).forEach((r) => check(`desktop phase 19: "${r.at}" ${r.why}`, false));
+      }
       if (P18) {
         const lines = [`PHONE LAYOUT, part ${W.part}: the desktop screens whose layout moved under phase 18's entry (PHONE_LAYOUT_18=1), each with every element line before (-) and after (+): name, place, size, text size.`, ''];
         diff18.forEach((d) => lines.push(`== ${d.at} (${d.gone.length} lines before, ${d.added.length} after)`, ...d.gone.map((x) => `- ${x}`), ...d.added.map((x) => `+ ${x}`), ''));
