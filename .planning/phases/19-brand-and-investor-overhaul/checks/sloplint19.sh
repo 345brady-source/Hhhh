@@ -14,7 +14,8 @@
 # count dropped (b < a). Last line "SLOPLINT19: PASS (files: N)" (exit 0) or "SLOPLINT19: FAIL (files: N) - <files>" (exit 1).
 # --self-test: a temporary copy of the tree's stylesheets with one colour literal added to portal.css outside the tokens must
 # be reported worse ("SLOPLINT19 SELF-TEST: PASS"), and the unchanged copy must not be.
-# HALLMARK_SLOPLINT names sloplint.mjs when it is not at /root/.claude/skills/hallmark/scripts/sloplint.mjs.
+# HALLMARK_SLOPLINT names sloplint.mjs (default /root/.claude/skills/hallmark/scripts/sloplint.mjs). Without it: "SLOPLINT19: NOT RUN
+# (sloplint.mjs missing)", exit 2, never a pass.
 set -u
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 BASE="$ROOT/.planning/phases/19-brand-and-investor-overhaul/sloplint-baseline.txt"
@@ -22,9 +23,10 @@ LINT="${HALLMARK_SLOPLINT:-/root/.claude/skills/hallmark/scripts/sloplint.mjs}"
 cd "$ROOT" || exit 1
 
 if [ ! -f "$LINT" ]; then
-  echo "FAIL sloplint is not installed: no $LINT (Hallmark, github.com/Nutlope/hallmark at 04977e1, skills/hallmark)"
-  if [ "${1:-}" = "--self-test" ]; then echo "SLOPLINT19 SELF-TEST: FAIL"; else echo "SLOPLINT19: FAIL (files: 0) - sloplint not installed"; fi
-  exit 1
+  # never a pass: the orchestrator runs it where Hallmark is installed (orchestrator's ruling, 2026-12-08)
+  echo "NOTE no $LINT (Hallmark, github.com/Nutlope/hallmark at 04977e1, skills/hallmark)"
+  if [ "${1:-}" = "--self-test" ]; then echo "SLOPLINT19 SELF-TEST: NOT RUN (sloplint.mjs missing)"; else echo "SLOPLINT19: NOT RUN (sloplint.mjs missing)"; fi
+  exit 2
 fi
 [ -f "$BASE" ] || { echo "SLOPLINT19: FAIL (files: 0) - no baseline $BASE"; exit 1; }
 
