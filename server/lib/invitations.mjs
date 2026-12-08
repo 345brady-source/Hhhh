@@ -123,11 +123,14 @@ export function cleanFirm(x) {
 // Plan 19-12 (BR-19): the sponsor's whole brand travels with the invitation, each field kept only in its known shape and
 // size. Values off the lists are dropped, never refused (older consoles keep working); the logos and pictures are refused
 // by type and size as the logo is. FIRM_FONTS: the keys of assets/js/brand.js FONTS (the self-serve pair 'bonanova' too).
-const FIRM_FONTS = ['brygada', 'funnel', 'hanken', 'serif', 'plex', 'franklin', 'manrope', 'bonanova'];
+// 'layout' (plan 19-26): the layout's own pair (brand.js fontOf).
+const FIRM_FONTS = ['brygada', 'funnel', 'hanken', 'serif', 'plex', 'franklin', 'manrope', 'bonanova', 'layout'];
 const FIRM_WORDS = { font: FIRM_FONTS, radius: ['sharp', 'soft', 'round'], nav: ['light', 'brand', 'graphite'], appearance: ['light', 'dark', 'auto'] };
 // assets/js/brand.js THEME and DIRECTIONS (19-05 as corrected by 19-09: header 'centered'; nav the Header color string).
 const FIRM_THEME = {
   direction: ['a', 'b'],
+  // plan 19-26: brand.js LAYOUTS keys, in order
+  layout: ['office', 'cinematic', 'bento', 'quarterly', 'split', 'monolith', 'atrium', 'gallery', 'nightdesk', 'timeline'],
   template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
   header: ['rail', 'band', 'top', 'centered'],
   nav: ['light', 'brand', 'graphite'],
