@@ -162,6 +162,9 @@ async function saveWs(base, who, ws) {
 const investorOne = (base, server, ws, email = 'one.login@investor.example') => person(base, server, ws, { kind: 'investor', investorId: 'inv-1', email, name: 'Investor One' });
 const brandPicture = (base, ws, extra = '') => call(base, 'GET', `/v1/workspace/brand/picture?workspace=${encodeURIComponent(ws)}${extra}`, { origin: '' });
 
+/** Home's seven fixed areas (plan 19-07: the server refuses a home document without them). */
+const HOME_FIXED = ['account-notices', 'portfolio', 'investments', 'latest-updates', 'latest-offerings', 'company-overview', 'recent-documents'].map((area) => ({ id: `f-${area}`, type: 'fixed', area }));
+
 /* --- the ten tests --- */
 
 test('1 the Owner uploads a JPEG and reads it inline', async () => {
@@ -312,7 +315,8 @@ test('8 only the sign-in picture is public', async () => {
     const other = png([], 6);
     for (const b of [sign, hero, other]) assert.equal((await upload(base, o, b, idOf(b), 'image/png')).status, 200);
     const pics = [sign, hero, other].map((b) => picture(idOf(b), { type: 'image/png' }));
-    const heroDoc = (first) => ({ home: { version: 1, page: 'home', blocks: [{ id: 'f-portfolio', type: 'fixed', area: 'portfolio' }, { id: 'b1', type: 'hero', variant: 'picture-only', pictures: [first, idOf(other)] }] } });
+    // plan 19-07: a stored home document holds its seven fixed areas and a Hero takes one picture (19-UI-SPEC §11.1, §11.2)
+    const heroDoc = (first) => ({ home: { version: 1, page: 'home', blocks: HOME_FIXED.slice(0, 1).concat([{ id: 'b1', type: 'hero', variant: 'picture-only', pictures: [first] }, { id: 'b2', type: 'hero', variant: 'banner', pictures: [idOf(other)] }], HOME_FIXED.slice(1)) } });
     const dataUrl = `data:image/jpeg;base64,${JPEG.toString('base64')}`;
 
     await saveWs(base, o, WORKSPACE({ pictures: pics, signin: { headline: 'Welcome back', sub: '', picture: idOf(sign) }, pages: { template: 'private-bank', published: heroDoc(idOf(hero)) } }));
@@ -354,7 +358,7 @@ test('9 the brand endpoint carries the sign-in look and nothing private', async 
     const o = await owner(base, server);
     assert.equal((await upload(base, o, JPEG)).status, 200);
     const signinDoc = { version: 1, page: 'signin', blocks: [{ id: 'f-form', type: 'fixed', area: 'form' }] };
-    await saveWs(base, o, WORKSPACE({ pictures: [picture(idOf(JPEG))], signin: { headline: 'Welcome back', sub: 'Sign in.', picture: idOf(JPEG) }, pages: { template: 'private-bank', published: { signin: signinDoc, home: { version: 1, page: 'home', blocks: [] } } } }));
+    await saveWs(base, o, WORKSPACE({ pictures: [picture(idOf(JPEG))], signin: { headline: 'Welcome back', sub: 'Sign in.', picture: idOf(JPEG) }, pages: { template: 'private-bank', published: { signin: signinDoc, home: { version: 1, page: 'home', blocks: HOME_FIXED } } } }));
     const r = await call(base, 'GET', `/v1/workspace/brand?workspace=${encodeURIComponent(o.ws)}`, { origin: '' });
     assert.equal(r.status, 200, r.text);
     const b = r.body;
