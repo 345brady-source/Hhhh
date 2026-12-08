@@ -9,6 +9,10 @@ The guide trim is merged (sponsor guide 44,641 of 48,000 bytes on 2026-11-27). L
 - `7. "Accept all suggestions", then choose an account for each line and "Post".`
 - `8. "Mark reconciled" at a statement date once the difference is $0.00.`
 
+## 17-05 (CRM, after "Email sending" in `## console-integrations`) (467 bytes)
+Held back: the sponsor guide is 47,995 of 48,000 bytes on 17-05's start tree (47,999 with fix-gate19a's restored Filings lines); with this bullet it measured 48,462 and help-guide.test.mjs refused it. It names no vendor (CRM-14).
+- `- "CRM": on a portal opened from your integration server, paste the "Access key" and "Connect", choose the pipeline and the stage for each step, then "Start syncing". Names, email addresses, phone numbers, offerings, amounts and stages are sent; never taxpayer, bank, ID or accreditation details. People with access to your CRM see these fields whatever their role here. Deleting an investor here does not delete them in your CRM. "Live connection: To be confirmed".`
+
 ## From other plans' SUMMARYs (copy the exact lines from each "Guide lines for the guide pass" section when it merges)
 - 08-09 (211 bytes): `## console-investors`: `"Ask to re-verify", then "Send request", asks the investor to verify again.`; `## invite/accreditation`: `A re-verification link holds this step and the done screen only.`; `## investments`: `"Verify your accreditation" opens the firm's re-verification request.`
 - 12-08 (178 bytes), at the end of the report builder entry: `In a report, choose who it is for, then "Generate". Type your name and "Deliver": each investor finds it in Documents. "Tell investors" fills in a notice on Notices; you send it.`

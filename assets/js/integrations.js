@@ -1568,6 +1568,273 @@
       select();
     }
   };
+  /* ---------- Console: CRM (plan 17-05; CRM-01, CRM-03, CRM-11, CRM-14, CRM-15; PD-20..PD-23) ----------
+   * The firm's CRM connection, read from and written to the integration server's /v1/crm routes (plans 17-01..17-03).
+   * Live only on a console the server serves (the person's own session: PD-20); with a shared token or no server it is one
+   * line and no request is made. The CRM's name appears only inside this served panel (D-02, CRM-14). The access key is
+   * typed into a password field, sent once and never kept: the field is drawn empty after every answer. Everything the
+   * server or the CRM says (pipelines, stages, sentences, names) is drawn as text. */
+  const CRM_STEPS = [['invited', 'Invited'], ['started', 'Started'], ['signed', 'Signed'], ['accredited', 'Accredited'], ['funded', 'Funded'], ['cancelled', 'Cancelled']];
+  const CRM_ACTIONS = { create: 'Created', update: 'Updated', link: 'Linked', stage: 'Stage changed', cancel: 'Cancelled' };
+  function crmState() {
+    const st = pageState();
+    if (!st.crm) st.crm = { loading: false, loaded: false, data: null, pipes: null, log: [], draft: null, busy: '', error: '', keyError: '' };
+    return st.crm;
+  }
+  const str = (x) => (typeof x === 'string' ? x : typeof x === 'number' && Number.isFinite(x) ? String(x) : '');
+  const count = (x) => Math.max(0, Math.round(Number(x) || 0));
+  const cleanCrm = (d) => {
+    d = d && typeof d === 'object' ? d : {};
+    const s = d.settings && typeof d.settings === 'object' ? d.settings : {};
+    const c = d.counts && typeof d.counts === 'object' ? d.counts : {};
+    return {
+      connected: d.connected === true,
+      label: str(d.label),
+      account: d.account && typeof d.account === 'object' ? { id: str(d.account.id), domain: str(d.account.domain) } : null,
+      status: ['ok', 'needs_attention', 'not_connected'].indexOf(d.status) >= 0 ? d.status : 'not_connected',
+      detail: str(d.detail),
+      settings: { pipelineId: str(s.pipelineId), stages: Object.fromEntries(CRM_STEPS.map(([k]) => [k, str((s.stages || {})[k])])), on: s.on === true },
+      counts: { contacts: count(c.contacts), deals: count(c.deals), removed: count(c.removed), failed: count(c.failed) },
+      lastRunAt: str(d.lastRunAt),
+      live: d.live === true
+    };
+  };
+  const cleanPipes = (d) => ({
+    pipelines: (Array.isArray(d && d.pipelines) ? d.pipelines : []).filter((p) => p && typeof p === 'object').map((p) => ({ id: str(p.id), label: str(p.label), stages: (Array.isArray(p.stages) ? p.stages : []).filter((s) => s && typeof s === 'object').map((s) => ({ id: str(s.id), label: str(s.label) })) })),
+    suggested: d && d.suggested && typeof d.suggested === 'object' ? d.suggested : {}
+  });
+  const cleanLog = (list) =>
+    (Array.isArray(list) ? list : []).filter((e) => e && typeof e === 'object').map((e) => ({ at: str(e.at), key: str(e.key), kind: e.kind === 'deal' ? 'deal' : 'contact', action: str(e.action), fields: Array.isArray(e.fields) ? e.fields.map(str) : [], status: str(e.status), sentence: str(e.sentence), name: str(e.person && e.person.name) }));
+  /** One call on the person's session; a stale sign-in asks for the password and tries once more (PD-23, diy.js teamCall). */
+  async function crmCall(method, path, body) {
+    const run = () => NS.session.api(method, path, body);
+    try {
+      return await run();
+    } catch (e) {
+      if (e.status === 401 && e.code === 'fresh' && (await NS.session.confirmPassword())) return run();
+      throw e;
+    }
+  }
+  const crmSaid = (e) => (e && e.status ? e.message : 'The integration server could not be reached.');
+  async function crmLoad() {
+    const m = crmState();
+    m.loading = true;
+    try {
+      m.data = cleanCrm(await crmCall('GET', '/v1/crm'));
+      if (!m.data.connected) {
+        m.pipes = null;
+        m.draft = null;
+      } else if (!m.pipes && m.data.status === 'ok') {
+        try {
+          m.pipes = cleanPipes(await crmCall('GET', '/v1/crm/pipelines'));
+        } catch (e) {
+          m.error = crmSaid(e);
+        }
+      }
+      try {
+        m.log = cleanLog((await crmCall('GET', '/v1/crm/log')).entries);
+      } catch (e) {
+        m.log = [];
+      }
+    } catch (e) {
+      m.error = crmSaid(e);
+    }
+    m.loading = false;
+    m.loaded = true;
+    if (onPage()) NS.app.render();
+  }
+  /** After a sync is asked for: the status and the log read again once the run has had time to finish. */
+  const crmLater = () => setTimeout(() => onPage() && !crmState().loading && crmLoad(), 2000);
+  /** The map on screen: the person's unsaved choice, else the saved one, else the first pipeline with its suggested stages. */
+  function crmMap(m) {
+    const pipes = (m.pipes && m.pipes.pipelines) || [];
+    if (m.draft && pipes.some((p) => p.id === m.draft.pipelineId)) return m.draft;
+    const s = m.data.settings;
+    if (s.pipelineId && pipes.some((p) => p.id === s.pipelineId)) return { pipelineId: s.pipelineId, stages: Object.assign({}, s.stages) };
+    const first = pipes[0];
+    if (!first) return { pipelineId: '', stages: {} };
+    return { pipelineId: first.id, stages: Object.assign({}, m.pipes.suggested[first.id] || {}) };
+  }
+  const crmWhen = (at) => {
+    const t = new Date(at);
+    return Number.isNaN(t.getTime()) ? '' : `${date(at.slice(0, 10))} ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  };
+  function crmPanel(ws) {
+    const wrap = (body) => `<section class="cs-panel" id="iv-crm" aria-labelledby="iv-crm-h"><div class="cs-panel-head"><h2 id="iv-crm-h">CRM</h2></div>${body}</section>`;
+    // PD-20: a shared token or no server: one line, no request, no vendor name.
+    if (!SERVED()) return wrap(`<p class="cs-hint" id="iv-crm-line">${serverUrl(ws) ? 'Connecting your CRM needs the portal opened from your integration server, with your own sign-in.' : 'Connecting your CRM needs your integration server.'}</p>`);
+    const m = crmState();
+    if (!m.loaded && !m.loading) {
+      m.loading = true;
+      Promise.resolve().then(crmLoad);
+    }
+    const d = m.data;
+    const busy = m.busy ? ' disabled' : '';
+    const out = [];
+    if (d && d.connected && d.status === 'needs_attention') out.push(`<p class="cs-error" id="crm-attention" role="alert">Needs attention: ${h(d.detail)}</p>`);
+    if (d && d.connected && d.status === 'ok' && d.account) out.push(`<p id="crm-status">Connected to HubSpot account ${h(d.account.id)} (${h(d.account.domain)}).</p>`);
+    if (d && (!d.connected || d.status === 'needs_attention')) {
+      const fe = m.keyError;
+      out.push(`<form class="crm-connect" data-form="crm-connect" novalidate>
+        <div class="cs-row" style="align-items: flex-end; flex-wrap: wrap">
+          <label class="cs-field" for="crm-key" style="flex: 1 1 16rem; min-width: 0"><span>Access key</span><input id="crm-key" type="password" autocomplete="off" spellcheck="false"${fe ? ' aria-invalid="true" aria-describedby="crm-key-err"' : ''}${busy}>${fe ? `<span class="cs-error" id="crm-key-err">${h(fe)}</span>` : ''}<span class="cs-hint">In HubSpot, make a service key that can read and change contacts and deals and add their properties, then paste it here. The exact steps are to be confirmed.</span></label>
+          <button class="cs-btn" style="min-height: 44px" type="submit"${busy}>${m.busy === 'connect' ? 'Connecting…' : 'Connect'}</button>
+        </div>
+      </form>`);
+    }
+    if (d && d.connected && d.status === 'ok' && m.pipes) {
+      const map = crmMap(m);
+      const pipe = m.pipes.pipelines.find((p) => p.id === map.pipelineId);
+      const opt = (v, text, sel) => `<option value="${h(v)}"${sel ? ' selected' : ''}>${h(text)}</option>`;
+      const on = d.settings.on;
+      out.push(`<form class="crm-map" data-form="crm-settings" novalidate>
+        <div class="cs-grid cs-grid-3">
+          <label class="cs-field" for="crm-pipeline"><span>Pipeline</span><select id="crm-pipeline" data-change="crm-map"${busy}>${m.pipes.pipelines.map((p) => opt(p.id, p.label, p.id === map.pipelineId)).join('')}</select></label>
+          ${CRM_STEPS.map(([k, label]) => `<label class="cs-field" for="crm-stage-${k}"><span>${label}</span><select id="crm-stage-${k}" data-step="${k}" data-change="crm-map"${busy}>${opt('', 'Not mapped', !map.stages[k])}${(pipe ? pipe.stages : []).map((s) => opt(s.id, s.label, s.id === map.stages[k])).join('')}</select></label>`).join('')}
+        </div>
+        <div class="cs-row" style="flex-wrap: wrap">${on ? `<button class="cs-btn cs-btn-primary" style="min-height: 44px" type="submit"${busy}>Save</button><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-stop"${busy}>Stop syncing</button><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-sync"${busy}>Sync now</button>` : `<button class="cs-btn cs-btn-primary" style="min-height: 44px" type="submit"${busy}>Start syncing</button>`}</div>
+      </form>`);
+    }
+    if (d && d.connected) out.push(`<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-disconnect"${busy}>Disconnect</button></div>`);
+    if (m.error) out.push(`<p class="cs-error" id="crm-error" role="alert">${h(m.error)}</p>`);
+    if (d && (d.connected || d.account)) {
+      const c = d.counts;
+      if (c.contacts || c.deals || c.removed || c.failed || d.lastRunAt) out.push(`<p class="cs-hint" id="crm-counts">${c.contacts} contacts, ${c.deals} deals, ${c.removed} removed in your CRM, ${c.failed} failed.${d.lastRunAt ? `<br>Last run ${h(crmWhen(d.lastRunAt))}` : ''}</p>`);
+    }
+    if (m.log.length) {
+      const newest = {};
+      const row = (e) => {
+        const first = !newest[e.key];
+        newest[e.key] = true;
+        const outcome = e.status === 'sent' ? 'Sent' : e.status === 'failed' ? `Failed: ${h(e.sentence)}` : e.status === 'waiting' ? 'Waiting' : e.status === 'removed' ? `Removed in your CRM${first && d && d.connected ? ` <button class="cs-btn cs-btn-small" type="button" style="min-height: 44px" data-action="crm-relink" data-key="${h(e.key)}"${busy}>Link again</button>` : ''}` : h(e.status);
+        return `<li><span class="cs-muted">${h(crmWhen(e.at))}</span> · <strong>${h(e.name)}</strong> · ${e.kind === 'deal' ? 'Deal' : 'Contact'} · ${h(CRM_ACTIONS[e.action] || e.action)}${e.fields.length ? ` · ${h(e.fields.join(', '))}` : ''} · ${outcome}</li>`;
+      };
+      out.push(`<h3>Sync log</h3><ul class="cs-list crm-log">${m.log.slice(0, 20).map(row).join('')}</ul>`);
+    }
+    if (d && !d.connected && (d.account || d.lastRunAt)) out.push(`<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-forget"${busy}>Forget this CRM's records</button></div>`);
+    out.push(`<p class="cs-hint">Sent: names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages. Never sent: taxpayer numbers, bank details, ID documents or accreditation evidence.</p>
+      <p class="cs-hint">People with access to your HubSpot account see the synced fields there, whatever their role in this portal.</p>
+      <p class="cs-hint">Investors who turned offering emails off in the portal are marked "Offering emails turned off in the portal" in HubSpot: leave them out of your offering emails there. Email-law handling: To be confirmed with counsel.</p>
+      <p class="cs-hint">Deleting an investor here does not delete them in HubSpot: handle an erasure request in both places.</p>
+      ${d && d.live ? '' : '<p class="cs-hint crm-live">Live connection: To be confirmed</p>'}
+      <p class="cs-hint">Privacy notice for investors: To be confirmed with counsel</p>`);
+    return wrap(out.join(''));
+  }
+  /** The person's choice in the map, kept across renders; a new pipeline starts from its suggested stages. */
+  NS.changes['crm-map'] = (el) => {
+    const m = crmState();
+    if (!m.pipes || !m.data) return;
+    const was = crmMap(m);
+    if (el.id === 'crm-pipeline') m.draft = { pipelineId: el.value, stages: Object.assign({}, m.pipes.suggested[el.value] || {}) };
+    else m.draft = { pipelineId: was.pipelineId, stages: Object.assign({}, was.stages, { [el.getAttribute('data-step')]: el.value }) };
+    NS.app.render();
+  };
+  /** Save the map with syncing on or off; nothing is sent to the CRM until syncing is on. */
+  async function crmSettings(on) {
+    const m = crmState();
+    if (m.busy || !SERVED() || !m.data || !m.pipes) return;
+    const map = crmMap(m);
+    const started = on && !m.data.settings.on;
+    m.busy = 'settings';
+    m.error = '';
+    NS.app.render();
+    try {
+      m.data = cleanCrm(await crmCall('PUT', '/v1/crm/settings', { pipelineId: map.pipelineId, stages: Object.fromEntries(CRM_STEPS.map(([k]) => [k, map.stages[k] || ''])), on }));
+      m.draft = null;
+      if (started) {
+        await crmCall('POST', '/v1/crm/sync', {});
+        crmLater();
+      }
+    } catch (e) {
+      m.error = crmSaid(e);
+    }
+    m.busy = '';
+    if (onPage()) NS.app.render();
+  }
+  NS.forms['crm-connect'] = async (f) => {
+    const m = crmState();
+    if (m.busy || !SERVED()) return;
+    const input = f.querySelector('#crm-key');
+    const key = String(input ? input.value : '').trim();
+    if (input) input.value = '';
+    m.busy = 'connect';
+    m.keyError = '';
+    m.error = '';
+    NS.app.render();
+    let ok = false;
+    try {
+      m.data = cleanCrm(await crmCall('PUT', '/v1/crm/connection', { key }));
+      m.pipes = null;
+      m.draft = null;
+      ok = true;
+    } catch (e) {
+      m.keyError = crmSaid(e);
+    }
+    m.busy = '';
+    if (ok) await crmLoad();
+    if (!onPage()) return;
+    NS.app.render();
+    const el = document.getElementById(ok ? 'crm-status' : 'crm-key');
+    if (el) el.focus();
+  };
+  NS.forms['crm-settings'] = () => crmSettings(true);
+  NS.actions['crm-stop'] = () => crmSettings(false);
+  NS.actions['crm-sync'] = async () => {
+    const m = crmState();
+    if (m.busy || !SERVED()) return;
+    m.error = '';
+    try {
+      await crmCall('POST', '/v1/crm/sync', {});
+      U.toast('Sync started.');
+      crmLater();
+    } catch (e) {
+      m.error = crmSaid(e);
+      if (onPage()) NS.app.render();
+    }
+  };
+  NS.actions['crm-relink'] = async (el) => {
+    const m = crmState();
+    if (m.busy || !SERVED()) return;
+    m.error = '';
+    try {
+      await crmCall('POST', '/v1/crm/sync', { relink: el.getAttribute('data-key') });
+      crmLater();
+    } catch (e) {
+      m.error = crmSaid(e);
+      if (onPage()) NS.app.render();
+    }
+  };
+  /** Disconnect and Forget ask first (a dialog); the dialog's button runs the same action with data-confirm. */
+  function crmAsk(action, title, text, button) {
+    U.dialog(
+      `<div class="dlg-head"><div><h2>${title}</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
+      <div class="dlg-body iv-dlg">
+        <p>${text}</p>
+        <div class="cs-row cs-row-end"><button class="cs-btn" style="min-height: 44px" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" style="min-height: 44px" type="button" data-action="${action}" data-confirm="1">${button}</button></div>
+      </div>`,
+      'dlg-iv'
+    );
+  }
+  async function crmEnd(el, method, path, ask) {
+    const m = crmState();
+    if (m.busy || !SERVED()) return;
+    if (!el.getAttribute('data-confirm')) return ask();
+    U.closeDialog();
+    m.busy = 'end';
+    m.error = '';
+    NS.app.render();
+    try {
+      m.data = cleanCrm(await crmCall(method, path, {}));
+      m.pipes = null;
+      m.draft = null;
+    } catch (e) {
+      m.error = crmSaid(e);
+    }
+    m.busy = '';
+    await crmLoad();
+  }
+  NS.actions['crm-disconnect'] = (el) => crmEnd(el, 'DELETE', '/v1/crm/connection', () => crmAsk('crm-disconnect', 'Disconnect your CRM?', 'The access key is deleted now; what was synced stays in HubSpot.', 'Disconnect'));
+  NS.actions['crm-forget'] = (el) => crmEnd(el, 'POST', '/v1/crm/forget', () => crmAsk('crm-forget', 'Forget what this portal sent to your CRM?', 'Links and the sync log are deleted here; nothing is deleted in HubSpot.', 'Forget'));
   NS.views['console-integrations'] = {
     mode: 'console',
     edition: 'diy',
@@ -1608,6 +1875,7 @@
           ${list.length ? `<ul class="cs-list iv-connectors">${list.map((x) => `<li><strong>${h(x.name || x.id)}</strong> <code>${h(x.id)}</code> · ${h(checkList(x.checks))}${x.builtin ? ' · built in' : ''} · ${x.configured ? 'ready' : `<span class="cs-error">missing ${x.missing.map((m) => h(m)).join(', ') || 'settings'}</span>`}</li>`).join('')}</ul>` : ''}`
         )}
         ${mailPanel(ws)}
+        ${crmPanel(ws)}
         ${activity(ws)}`,
         'console-integrations'
       );
