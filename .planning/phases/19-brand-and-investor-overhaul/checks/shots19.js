@@ -17,6 +17,7 @@
 //                     and every screen opens Kestrel Bay as Davis Family Trust (the L9 sample), clock 2026-12-07
 //   --photos mock|none  with --layouts: before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
 //                     (mock) or none; files of --photos none carry -nophoto
+//   --update-picture  with --layouts (plan 19-47): a notice to the investor carrying an uploaded picture (layoutlib19.seedUpdatePicture)
 //   --appearance light|dark  with --layouts (default light): dark stores tenant.appearance 'dark'; files carry -dark
 //   files with --layouts: <name>-<layout>[-nophoto][-dark]-phone.png / -desktop.png (+ -full); index.txt names the layout,
 //   the appearance and whether photos were placed.
@@ -45,6 +46,7 @@ const OUT = arg('--out');
 const layouts = list(arg('--layouts'));
 const photos = arg('--photos');
 const appearance = arg('--appearance') || 'light';
+const updatePicture = argv.indexOf('--update-picture') >= 0; // plan 19-47
 /** The firm the openers open and the investor (by title) sample() chooses; use() sets them (plan 19-29). */
 const DEF = { firm: Y.FIRM, investor: '' };
 function use(o) {
@@ -474,7 +476,7 @@ async function main() {
   // plan 19-29: each layout opens Kestrel Bay as Davis Family Trust (19-26 L9); without --layouts the directions as before
   const variants = layouts.length ? layouts.map((k) => ({ layout: k })) : directions.map((d) => ({ dir: d }));
   if (layouts.length) use({ firm: 'kestrel-bay', investor: 'Davis Family Trust' });
-  const LIB = layouts.length && photos ? require('./layoutlib19.js') : null;
+  const LIB = layouts.length && (photos || updatePicture) ? require('./layoutlib19.js') : null;
   const miss = L.missingVendor();
   if (miss) {
     console.log(`NOT RUN: the vendor file ${miss} is missing`);
@@ -502,7 +504,8 @@ async function main() {
             const fr = await A.reload();
             if (LIB) {
               await sample(fr, 'admin');
-              await LIB.seedPhotos(fr, v.layout, photos);
+              if (photos) await LIB.seedPhotos(fr, v.layout, photos);
+              if (updatePicture) await LIB.seedUpdatePicture(fr);
             }
             const what = await OPEN[name](fr, A);
             await fr.waitForFunction(() => !document.querySelector('#view .rb-wait, #view [aria-busy="true"]'), null, { timeout: 15000 }).catch(() => {});
