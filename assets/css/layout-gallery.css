@@ -225,7 +225,7 @@ body.edition-diy.lay-gallery .ip .ip-home .g-pair .ov-metrics dt { color: var(--
 body.edition-diy.lay-gallery .pt-auth.ip-si > .pt-head { background: var(--lay-bg); border-bottom: 1px solid var(--lay-line); }
 body.edition-diy.lay-gallery .pt-auth.ip-si .auth-form h1, body.edition-diy.lay-gallery .pt-auth.ip-si .sd-h { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; color: var(--lay-ink); }
 body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { border-radius: 0; background: var(--lay-surface); border: 1px solid var(--lay-line); padding: var(--space-3); aspect-ratio: 2 / 1; }
-body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { position: relative; min-height: 0; overflow: hidden; }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { position: relative; min-height: 0; overflow: clip; }
 body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art img { position: absolute; inset: var(--space-3); width: calc(100% - 2 * var(--space-3)); height: calc(100% - 2 * var(--space-3)); object-fit: cover; }
 /* without a picture, the form alone */
 body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art:not(:has(img)) { display: none; }
