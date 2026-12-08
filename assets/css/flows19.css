@@ -1,3 +1,77 @@
 /* Hallmark · shape: app screen · genre: editorial (direction A "The Prospectus", a selectable template) and modern-minimal (direction B "The Private Bank", the standard) · theme: custom · copy: verbatim
  * contract header (plan 19-05): the sign-in, invitation and e-sign signer screens; no rule yet, the body is built by the plan that owns this file (19-05-PLAN.md interfaces block) */
 /* Scope: every rule under body.edition-diy (BR-01: the managed edition, index.html, never loads this file). */
+/* Plan 19-19: the investor's first pages in the sponsor's theme (19-UI-SPEC §7 row "Invitation, activation, join,
+ * onboarding steps", §11.1 invitation's fixed area 'steps', §12, §15): the invitation (invite-<token>), the activation and
+ * bank update page (onboarding) and the join page (join-<id>). No mockup draws them: the tokens, header rows and plates of
+ * investor19.css (19-09, 19-12) are the reference. The header row (.ip-fl-head) takes the header colour (.ip-hc-*: White,
+ * Brand color, Graphite); the page under it (.fl-page) holds the published invitation page's Hero above the steps and the
+ * offering's cover (.fl-cover). Direction A, "The Prospectus": the step list in the display face, the current number ringed
+ * in the sponsor's colour, the form on paper. Direction B, "The Private Bank": the band header, the form on a plate.
+ * Phones: one column, the step list hidden as today, actions 44px full width in DOM order, fields 16px. Every colour is a
+ * token, every space a --space-* step; every rule under body.edition-diy. */
+
+/* ---------- The header row ---------- */
+body.edition-diy .ip-fl-head { background: var(--ip-h-bg); color: var(--ip-h-fg); border-bottom: 1px solid var(--ip-h-rule); }
+body.edition-diy .ip-fl-head.ip-hc-brand, body.edition-diy .ip-fl-head.ip-hc-graphite { --mark-p: var(--brand-on-band); --mark-a: var(--band-rule); --mark-ink: var(--band); }
+body.edition-diy .ip-fl-head .pt-logo { color: var(--ip-h-fg); }
+body.edition-diy .ip-fl-head .pt-logo .wm-tag, body.edition-diy .ip-fl-head .ob-note { color: var(--ip-h-muted); }
+body.edition-diy .ip-fl-head :focus-visible { outline: 2px solid var(--ip-h-focus); outline-offset: 2px; }
+body.edition-diy .ip-fl-head .help-entry { min-height: 44px; color: var(--ip-h-muted); border-color: var(--ip-h-edge); }
+body.edition-diy .ip-fl-head .help-entry:hover, body.edition-diy .ip-fl-head .help-entry:active { color: var(--ip-h-fg); }
+body.edition-diy.look-b .ip-fl-head .help-entry { font-style: normal; font-family: var(--font-body); }
+
+/* ---------- The page under it: the sponsor's Hero, the offering's cover, the steps ---------- */
+body.edition-diy .fl-page { max-width: var(--container); margin: 0 auto; width: 100%; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+body.edition-diy .fl-page > .ip-block { padding-block: 0 var(--space-8); }
+body.edition-diy .fl-page .ipb-hero-pic { overflow: hidden; border-radius: var(--radius-panel); background: var(--ip-paper-3); }
+body.edition-diy .fl-page .ip-area > .pt-wrap { max-width: none; padding-inline: 0; }
+body.edition-diy .fl-cover { width: 240px; max-width: 100%; margin: 0 0 var(--space-6); overflow: hidden; border-radius: var(--radius-panel); background: var(--ip-paper-3); }
+body.edition-diy .fl-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+/* Desktop: the cover heads the 240px step column, beside the form (the steps area takes today's .ob grid; the wide signing
+ * steps keep their own grid, the cover above them) */
+@media (min-width: 901px) {
+  body.edition-diy .fl-page .ip-area:has(> .fl-cover):not(:has(.ivf-wide)) { display: grid; grid-template-columns: 240px minmax(0, 700px); grid-template-rows: auto 1fr; column-gap: var(--space-8); align-items: start; }
+  body.edition-diy .fl-page .ip-area:has(> .fl-cover):not(:has(.ivf-wide)) > .pt-wrap.ob { display: contents; }
+  body.edition-diy .fl-page .ip-area:has(> .fl-cover):not(:has(.ivf-wide)) > .fl-cover { grid-column: 1; grid-row: 1; }
+  body.edition-diy .fl-page .ip-area:has(> .fl-cover):not(:has(.ivf-wide)) .ob-steps { grid-column: 1; grid-row: 2; }
+  body.edition-diy .fl-page .ip-area:has(> .fl-cover):not(:has(.ivf-wide)) :is(.ivf-col, .ob > .ob-form) { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* ---------- The step list ---------- */
+body.edition-diy .fl-page .ob-steps li { color: var(--ip-muted); }
+body.edition-diy .fl-page .ob-steps li.current, body.edition-diy .fl-page .ob-steps li.done { color: var(--ip-ink); }
+body.edition-diy .fl-page .ob-steps li.current .ob-num { border-color: var(--brand-fill); }
+body.edition-diy .fl-page .ob-form h1 { color: var(--ip-ink); }
+
+/* Direction A, "The Prospectus": the step list in the display face; the form on paper */
+body.edition-diy.look-a .fl-page .ob-steps li { font-family: var(--font-display); font-size: var(--type-m); }
+body.edition-diy.look-a .fl-page .ob-num { background: var(--ip-paper); }
+body.edition-diy.look-a .fl-page .ob-form { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0 0 var(--space-4); }
+body.edition-diy.look-a .fl-page .ob-form .ob-actions { border-top-color: var(--ip-rule); }
+
+/* Direction B, "The Private Bank": the form on a plate */
+body.edition-diy.look-b .fl-page .ob-form { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--radius-panel); box-shadow: none; }
+body.edition-diy.look-b .fl-page .ob-num { background: var(--ip-plate); }
+body.edition-diy.look-b .fl-page .ob-form .ob-actions { border-top-color: var(--ip-rule); }
+
+/* ---------- Choices (§15: checkboxes in 44px rows, 24px boxes; the ring on the focused control itself) ---------- */
+body.edition-diy .fl-page :is(.check, .choice-row) input:is([type="checkbox"], [type="radio"]) { width: 24px; height: 24px; margin-top: 0; }
+body.edition-diy .fl-page .check { align-items: flex-start; min-height: 44px; }
+body.edition-diy .fl-page .choice-row:has(input:focus-visible) { outline: none; }
+body.edition-diy .fl-page :is(.check, .choice-row) input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Phones (§15): one column, the step list hidden as today ---------- */
+@media (max-width: 900px) {
+  body.edition-diy .fl-page > .ip-block { padding-bottom: var(--space-6); }
+  body.edition-diy .fl-cover { width: 100%; max-width: 240px; margin-bottom: var(--space-4); }
+}
+@media (max-width: 640px) {
+  body.edition-diy .fl-page .ob-form :is(input, select, textarea) { font-size: max(1rem, 16px); }
+  body.edition-diy .fl-page .ob-actions > .btn { min-height: 44px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy :is(.ip-fl-head, .fl-page) *, body.edition-diy :is(.ip-fl-head, .fl-page) *::before, body.edition-diy :is(.ip-fl-head, .fl-page) *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

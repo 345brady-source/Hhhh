@@ -241,7 +241,9 @@
       const ws = W();
       const t = ws.tenant;
       const o = ws.offerings.find((x) => x.id === oid);
-      const headWith = (ask) => `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span>${ask}</div></header>`;
+      // Plan 19-19: the header row in the theme's header colour and the sponsor's picture above the form (onboarding.js NS.flowKit).
+      const FK = NS.flowKit;
+      const headWith = (ask) => (FK ? FK.head(t, 'Investor sign-up', ask) : `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span>${ask}</div></header>`);
       const head = headWith('');
       if (!o || o.status !== 'Raising') return `<div class="pt pt-auth">${head}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap"><p class="empty">This offering is not accepting new investors. Contact ${h(t.support.team)} at ${h(t.support.email)}.</p></div></main></div>`;
       const f = joinState(oid);
@@ -250,7 +252,7 @@
       const terms = (o.terms || []).filter((r) => r.show && r.label).slice(0, 6);
       const needAcc = NS.integrations && NS.integrations.needsAccreditation(ws, null, o);
       return `<div class="pt pt-auth">${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}
-        <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob">
+        <main class="pt-main" id="main" tabindex="-1">${(FK ? FK.blocks : (x, html) => html)(t, `<div class="pt-wrap ob">
           <div class="ob-form">
             <h1>${h(o.name)}</h1>
             <p class="lede">${h(o.type)}${o.summary ? ` · ${h(o.summary)}` : ''}</p>
@@ -264,7 +266,7 @@
               <div class="ob-actions field-wide"><button class="btn btn-primary" type="submit">Create my account</button></div>
             </form>
           </div>
-        </div></main>${NS.portalFooter ? NS.portalFooter() : ''}</div>`;
+        </div>`, o)}</main>${NS.portalFooter ? NS.portalFooter() : ''}</div>`;
     }
   };
   NS.binders.join = (path, v) => {

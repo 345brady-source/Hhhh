@@ -686,7 +686,7 @@
       }
       const o = ob();
       const steps = stepsFor(o.mode);
-      const headWith = (ask) => `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span>${ask}</div></header>`;
+      const headWith = (ask) => flowHead(t, o.mode === 'bank' ? 'Update bank account' : 'Account activation', ask);
       const head = headWith('');
       if (o.done) {
         const i = inv();
@@ -707,7 +707,7 @@
         .join('');
       const last = o.step === steps.length - 1;
       return `<div class="pt pt-auth">${head}
-        <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob">
+        <main class="pt-main" id="main" tabindex="-1">${flowBlocks(t, `<div class="pt-wrap ob">
           ${steps.length > 1 ? `<ol class="ob-steps" aria-label="Steps">${list}</ol>` : ''}
           <form class="ob-form" data-form="ob-step" novalidate>
             ${steps.length > 1 ? `<p class="ob-count">Step ${o.step + 1} of ${steps.length}</p>` : ''}
@@ -717,7 +717,7 @@
               <button class="btn btn-primary" type="submit">${last ? (o.mode === 'bank' ? 'Save bank account' : 'Sign and activate account') : 'Continue'}</button>
             </div>
           </form>
-        </div></main>
+        </div>`)}</main>
       </div>`;
     }
   };
@@ -3696,9 +3696,58 @@
     });
   }
 
+  /* ---------- Plan 19-19: the flow pages in the sponsor's theme (self-serve only) ---------- */
+  /*
+   * The invitation, the activation and bank update page (NS.views.onboarding) and the join page (diy.js, through
+   * NS.flowKit) in the self-serve edition: the header row in the theme's header colour (lookOf(t).nav) with the lockup for
+   * that ground, and the published 'invitation' page's blocks (a Hero banner only, as pageschema allows) above the steps
+   * through NS.blocks.compose. A tenant built from a server snapshot (19-12) has no pictures library: its Hero is the
+   * snapshot's header picture and the offering's cover the snapshot's, both JPEG data URLs, never a /v1/workspace/pictures
+   * address. Every step, field and word is the caller's, unchanged. The managed edition gets today's strings.
+   */
+  function flowDiy() {
+    return !!(NS.EDITION && NS.EDITION.diy && NS.brand && NS.brand.lookOf);
+  }
+  const JPEG_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+  /** The header row: the lockup, the page's note (a fixed string) and the help entry. */
+  function flowHead(t, note, ask) {
+    const lead = note ? `<span class="ob-note">${note}</span>` : '';
+    if (!flowDiy()) return `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${lead}${ask || ''}</div></header>`;
+    if (NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
+    const nav = NS.brand.lookOf(t).nav;
+    return `<header class="pt-head ip-fl-head ip-hc-${nav}"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t, { dark: nav !== 'light' })}</span>${lead}${ask || ''}</div></header>`;
+  }
+  /** The offering's cover (the snapshot's, else its first picture), alt the offering's name; '' when it has none. */
+  function flowCover(o) {
+    if (!o) return '';
+    let img = '';
+    if (typeof o.cover === 'string' && JPEG_URL.test(o.cover)) img = `<img src="${o.cover}" alt="${h(o.name)}">`;
+    else if (Array.isArray(o.pictures) && typeof o.pictures[0] === 'string' && NS.pictures && NS.pictures.img) {
+      const one = NS.pictures.img(o.pictures[0], { sizes: '240px', eager: true });
+      if (one) img = one.replace(/ alt="[^"]*"/, () => ` alt="${h(o.name)}"`);
+    }
+    return img ? `<figure class="fl-cover">${img}</figure>` : '';
+  }
+  /** The page under the header: the sponsor's blocks above the steps (steps: today's HTML, unchanged); o: the offering. */
+  function flowBlocks(t, steps, o) {
+    if (!flowDiy()) return steps;
+    const area = flowCover(o) + steps;
+    let out;
+    if (isRemote(W())) {
+      const pic = typeof t.headerPicture === 'string' && JPEG_URL.test(t.headerPicture) ? t.headerPicture : '';
+      const hero = pic ? `<section class="ip-block ipb-hero ipb-hero--banner ipb-sp-standard ipb-al-left ipb-w-page ipb-bg-none" data-block="hero" data-id="b-hero" data-variant="banner"><div class="ipb-in"><div class="ipb-hero-pic"><img src="${pic}" alt=""></div></div></section>` : '';
+      out = `${hero}<section class="ip-area" data-area="steps">${area}</section>`;
+    } else if (NS.blocks && NS.blocks.compose && NS.blocks.ctx) out = NS.blocks.compose('invitation', { steps: area }, NS.blocks.ctx(t));
+    else out = area;
+    // a picture of the sponsor's library gets its source once the page is drawn (pictures.js)
+    if (out.indexOf('<img data-pic=') >= 0 && NS.pictures && NS.pictures.hydrate) setTimeout(() => NS.pictures.hydrate(document.getElementById('view')), 0);
+    return `<div class="fl-page">${out}</div>`;
+  }
+  NS.flowKit = { head: flowHead, blocks: flowBlocks };
+
   /* ---------- The page ---------- */
   function bare(inner, t) {
-    return `<div class="pt pt-auth ivf">${t ? `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>` : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
+    return `<div class="pt pt-auth ivf">${t ? flowHead(t, '', NS.portalKit ? NS.portalKit.askEntry(t) : '') : ''}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}</div></main>${t && NS.portalFooter ? NS.portalFooter() : ''}</div>`;
   }
   function resolve(param) {
     const ws = W();
@@ -3746,7 +3795,7 @@
       const n = steps.indexOf(key);
       // The step on screen: Continue and Back act on it only while it is still the current step (shownChanged).
       o.shownKey = key;
-      const head = `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${B.lockup(t)}</span><span class="ob-note">${c.it.coSign ? 'Co-investor signature' : c.it.taxRequest ? 'Tax form' : c.it.reverify ? 'Accreditation' : 'Account setup'}</span>${NS.portalKit ? NS.portalKit.askEntry(t) : ''}</div></header>`;
+      const head = flowHead(t, c.it.coSign ? 'Co-investor signature' : c.it.taxRequest ? 'Tax form' : c.it.reverify ? 'Accreditation' : 'Account setup', NS.portalKit ? NS.portalKit.askEntry(t) : '');
       const list = steps.map((s, i) => `<li class="${i < n || (key === 'done' && c.fl.completedAt) ? 'done' : i === n ? 'current' : ''}"${i === n ? ' aria-current="step"' : ''}><span class="ob-num">${i < n || (key === 'done' && c.fl.completedAt) ? icon('check') : i + 1}</span><span>${h(stepLabel(c, s))}</span></li>`).join('');
       const progress = `<div class="ivf-progress"><p class="ob-count">Step ${n + 1} of ${steps.length}<span class="ivf-count-label">: ${h(stepLabel(c, key))}</span></p><div class="ivf-bar" role="progressbar" aria-label="Account setup progress" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${n + 1}" aria-valuetext="Step ${n + 1} of ${steps.length}: ${h(stepLabel(c, key))}"><span style="width:${(((n + 1) / steps.length) * 100).toFixed(1)}%"></span></div></div>`;
       const taxEnv = key === 'tax' ? taxSignEnv(c) : null;
@@ -3768,10 +3817,10 @@
             ? `<div class="ob-form ivf-form ivf-agreement">${body}<div class="ob-actions">${back}${lostAgreement(c) ? '<button class="btn btn-primary" type="button" data-action="ivf-sign-later">Continue and sign later</button>' : ''}</div>${saved}</div>`
             : `<form class="ob-form ivf-form" data-form="ivf-step" novalidate>${body}<div class="ob-actions">${back}<button class="btn btn-primary" type="submit"${o.busy ? ' disabled' : ''}>${o.busy ? 'Saving…' : submit}</button></div>${saved}</form>`;
       return `<div class="pt pt-auth ivf">${head}
-        <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob ivf-wrap${key === 'agreement' || taxEnv ? ' ivf-wide' : ''}">
+        <main class="pt-main" id="main" tabindex="-1">${flowBlocks(t, `<div class="pt-wrap ob ivf-wrap${key === 'agreement' || taxEnv ? ' ivf-wide' : ''}">
           <ol class="ob-steps" aria-label="Steps">${list}</ol>
           <div class="ivf-col">${progress}${inner}</div>
-        </div></main>${NS.portalFooter ? NS.portalFooter() : ''}
+        </div>`, c.off)}</main>${NS.portalFooter ? NS.portalFooter() : ''}
       </div>`;
     },
     after(param) {
