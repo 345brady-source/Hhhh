@@ -18,6 +18,8 @@
 //   --photos mock|none  with --layouts: before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
 //                     (mock) or none; files of --photos none carry -nophoto
 //   --appearance light|dark  with --layouts (default light): dark stores tenant.appearance 'dark'; files carry -dark
+//   --variant page:area=value  with --layouts (plan 19-48): the page's published document is its fixed areas alone, in
+//                     order, with that one area's layout variant (pageSchema FIXED_VARIANTS); files carry -<area>-<value>
 //   files with --layouts: <name>-<layout>[-nophoto][-dark]-phone.png / -desktop.png (+ -full); index.txt names the layout,
 //   the appearance and whether photos were placed.
 //   New screens: signin-code (the two-step code), reset (#reset, Forgot your password?) and accept (choosing a password
@@ -45,6 +47,16 @@ const OUT = arg('--out');
 const layouts = list(arg('--layouts'));
 const photos = arg('--photos');
 const appearance = arg('--appearance') || 'light';
+// plan 19-48: one fixed area's variant, published as the page's document of its fixed areas
+const variantArg = arg('--variant');
+const variantDoc = (() => {
+  const m = /^([a-z]+):([a-z-]+)=([a-z-]+)$/.exec(variantArg || '');
+  if (!m) return null;
+  const PS = require(path.join(X.ROOT, 'assets/js/pageschema.js'));
+  const [, page, area, value] = m;
+  if (!PS.PAGES[page] || ((PS.FIXED_VARIANTS[page] || {})[area] || []).indexOf(value) < 0) throw new Error(`--variant: ${variantArg} is not in FIXED_VARIANTS`);
+  return { page, suffix: `-${area}-${value}`, doc: { version: 1, page, blocks: PS.PAGES[page].areas.map((a) => Object.assign({ id: `f-${a}`, type: 'fixed', area: a }, a === area ? { variant: value } : {})) } };
+})();
 /** The firm the openers open and the investor (by title) sample() chooses; use() sets them (plan 19-29). */
 const DEF = { firm: Y.FIRM, investor: '' };
 function use(o) {
@@ -494,10 +506,11 @@ async function main() {
         if (!here) break;
         for (const size of ['phone', 'desktop']) {
           if (!here) break;
-          const file = v.layout ? `${name}-${v.layout}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
+          const file = v.layout ? `${name}-${v.layout}${variantDoc ? variantDoc.suffix : ''}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
           const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
           try {
-            if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: appearance === 'dark' ? { appearance: 'dark' } : null });
+            const tn = Object.assign({}, appearance === 'dark' ? { appearance: 'dark' } : {}, variantDoc ? { pages: { published: { [variantDoc.page]: variantDoc.doc } } } : {});
+            if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: Object.keys(tn).length ? tn : null });
             else await Y.look(A.context, { direction: v.dir });
             const fr = await A.reload();
             if (LIB) {
