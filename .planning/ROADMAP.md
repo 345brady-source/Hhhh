@@ -566,7 +566,7 @@ Plans:
 **Goal:** The sponsor's branding on the portal becomes encompassing and thorough (every custom option the research finds worth offering), and the investor side is overhauled to look nothing like it does now: a very professional, modern yet regal look with many more of the sponsor's own pictures. Owner's request of 2026-12-07, recorded verbatim in 19-CONTEXT.md.
 **Requirements**: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22, BR-23, BR-24, BR-25, BR-26, BR-27, BR-28, BR-29, BR-30 (19-UI-SPEC.md section 18)
 **Depends on:** phase 18 (the regal look), its order to be settled with the owner
-**Plans:** 25 plans in 7 waves (plan check pending)
+**Plans:** 25 plans in 8 waves (plan check in revision: pass 1 committed bd6a7ed0, pass 2 revised)
 
 Plans:
 - [ ] 19-01-PLAN.md — proof tools: lib19, SLOPLINT19, MANAGED SAME 19, SHOTS19 (W1)
@@ -586,11 +586,11 @@ Plans:
 - [ ] 19-14-PLAN.md — Brand assets: logo, color, pictures (W3)
 - [ ] 19-15-PLAN.md — See it across the portal, Preview as an investor (W3)
 - [ ] 19-16-PLAN.md — investor Home, investments, offerings (W4)
-- [ ] 19-17-PLAN.md — drag-and-drop page creator (W4)
-- [ ] 19-18-PLAN.md — Pages panels: templates, navigation, custom pages, sign-in, emails (W4)
 - [ ] 19-19-PLAN.md — invitation, activation, join in the theme (W4)
+- [ ] 19-17-PLAN.md — drag-and-drop page creator (W5)
 - [ ] 19-20-PLAN.md — e-sign signer, data room, co-investor, tax link in the theme (W5)
-- [ ] 19-21-PLAN.md — block settings, team, offering pictures (W5)
 - [ ] 19-22-PLAN.md — distributions, documents, updates, messages, account (W5)
-- [ ] 19-23-PLAN.md — help guide entries within the caps (W6)
-- [ ] 19-25-PLAN.md — closing walk, gate, preview, owner's iPhone check (W7)
+- [ ] 19-18-PLAN.md — Pages panels: templates, navigation, custom pages, sign-in, emails (W6)
+- [ ] 19-21-PLAN.md — block settings, team, offering pictures (W6)
+- [ ] 19-23-PLAN.md — help guide entries within the caps (W7)
+- [ ] 19-25-PLAN.md — closing walk, gate, preview, owner's iPhone check (W8)

@@ -329,7 +329,8 @@
   /** Fill {merge_fields} for one investor. Unknown fields are left as typed. */
   NS.mergeNotice = function (text, inv, tenant, notice, offering) {
     const map = {
-      first_name: String(inv.contact || '').split(' ')[0],
+      // Plan 13-06 (EM-02): the self-serve edition gives the given name ('Shah, Anita' is Anita)
+      first_name: NS.EDITION && NS.EDITION.diy && NS.emails ? NS.emails.givenName(inv.contact) : String(inv.contact || '').split(' ')[0],
       account_name: inv.title,
       investment: offering ? offering.name : 'your investments',
       quarter: notice.quarter || '',

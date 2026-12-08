@@ -320,6 +320,18 @@ Folded in from **19-MARKET-RESEARCH.md** (written in parallel and committed 2026
 
 Each is a question with a recommended default and its reason. None is assumed; the orchestrator asks them (push notification; 15-minute rule).
 
+**Status: RESOLVED (2026-12-07). The owner's answers are recorded verbatim in 19-CONTEXT.md, section "Owner's answers (2026-12-07, verbatim)"; this table is kept as the record of the questions asked.**
+
+| # | Resolution | Pointer |
+|---|------------|---------|
+| Q1 | RESOLVED: managed edition unchanged, index.html byte-identical | 19-CONTEXT.md "Settled by it", Q1 line |
+| Q2, Q3, Q4, Q7, Q8, Q11, Q14, Q15, Q16 | RESOLVED: recommended default taken, owner's "go with your choices" | 19-CONTEXT.md "Owner's answers", first quote |
+| Q4 direction | RESOLVED: Direction B default under the 15-minute rule, one stored setting (NS.DEFAULT_DIRECTION) | 19-CONTEXT.md "OQ-1 default taken under the 15-minute rule" |
+| Q5 | RESOLVED: recommended default, widened by the owner to a page creator and customisation of every client-facing part, Brand Studio for integration, UI UX Pro Max for the look | 19-CONTEXT.md "Owner's answers", quotes 1 to 5 |
+| Q6, Q9 | RESOLVED: sponsor's own photos only, portal's own file store, no outside service | 19-CONTEXT.md "Settled by it", Q6/Q9 line |
+| Q10 | RESOLVED: setting kept, routing and certificates later as hosting work | 19-CONTEXT.md "Settled by it", Q10 line |
+| Q12, Q13 | RESOLVED: emails get header picture and accent only, layout unchanged; statements and report PDFs unchanged | 19-CONTEXT.md "Settled by it", Q12/Q13 line |
+
 | # | Question | Recommended default | Reason |
 |---|----------|--------------------|--------|
 | Q1 | Does phase 19 change the managed edition (index.html)? | No: index.html stays byte-identical; the new look and new options are self-serve only (scoped under `body.edition-diy`, render branches on `NS.EDITION.diy`) | Every phase has kept it; its proofs (managed-same parts, MANAGED_SLICES) stay valid; the owner can extend later. Cost: shared CSS and render code must branch. |
@@ -436,7 +448,7 @@ body.edition-diy .pt { /* self-serve investor rules only */ }
 ## Open Questions
 
 1. 19-MARKET-RESEARCH.md section 6 lists what it could not verify (Juniper Square fields, several custom-domain claims); the gap list carries those rows as evidence, not certainty.
-2. Q1-Q16 above, all for the owner.
+2. Q1-Q16 above: RESOLVED (2026-12-07), see the status table in section 6 and 19-CONTEXT.md "Owner's answers (2026-12-07, verbatim)" and "OQ-1 default taken under the 15-minute rule".
 3. Whether HEIC (iPhone camera default) decodes in Chromium-based desktop browsers for sponsors uploading from a Mac: not measured here; Safari decodes it [ASSUMED]. The picture check should test a HEIC input.
 
 ## Environment Availability

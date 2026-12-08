@@ -12,8 +12,9 @@
 //                    file is not held
 //   draft-desktop    a draft downloaded and not recorded, then drafted again for the same offering and date: the
 //                    already-sent sentence and Download waiting for Build again; built again, both files go on the run
-//   team-phone       a team member: Generate works, the preview shows accounts by their last four, no Download, Copy or
-//                    Build again, and the actions refuse with the admin sentence
+//   team-phone       a team member (Staff): since plan 15-08 (phase 15 C-10; owner default 2026-12-08) only an Admin or the
+//                    Owner builds, downloads, copies or records a payment file: Generate and Record distribution are
+//                    disabled with the pay sentence, nothing is built or recorded, no full account number is shown
 //   managed-desktop  index.html as Carrow & Vale staff: Download records the file and the History shows the record
 // Plan 16-09 (AC-02..AC-05, AC-07, AC-12, AC-14 on screen):
 //   held-phone       a new account (never-issued numbers) is held from the draft's file with the pre-note reason; the
@@ -470,30 +471,32 @@ const parts = {
     const { A, fr } = await T.framed(S, 'phone', { clock: TODAY });
     await T.proveRefused(check, A, fr);
     await T.sample(fr, { role: 'team' });
-    await fillDraft(fr, '10000.00', NEXT);
-    const g = await generate(fr);
-    const s = await section(fr);
-    check('a team member can generate the file and read its preview', !!g && s.fileText, { g, fileText: s.fileText });
-    check('no Download, Copy or Build again for a team member, with the admin sentence', s.download === 'none' && s.copy === 'none' && s.again === 'none' && s.text.indexOf(ADMIN) >= 0, s);
-    const masked = await fr.evaluate(() => {
-      const f = window.CVPortal.state.ui.dist.file;
-      const shown = Array.from(document.querySelectorAll('#nacha-text .nl-6 .nl-t')).map((x) => x.textContent);
-      const ends = f.lines.filter((l) => l[0] === '6').map((l) => l.slice(12, 29).trim().slice(-4));
-      return { n: shown.length, all: shown.length === ends.length && shown.every((l, i) => /\*/.test(l.slice(12, 29)) && l.slice(12, 29).trim().endsWith(ends[i]) && l.length === 94) };
-    });
-    check('the preview shows each account by its last four (the rest masked), records still 94 characters', masked.n > 0 && masked.all, masked);
-    await T.press(fr, '.nl-6');
+    await go(fr, 'console-distributions', '[data-action=dist-record]');
+    if (!(await fr.evaluate(() => !!document.getElementById('ds-total')))) await T.press(fr, 'input[name=ds-mode][value=total]');
+    await fr.waitForSelector('#ds-total');
+    await fr.fill('#ds-date', NEXT);
+    await fr.fill('#ds-total', '10000.00');
     await fr.waitForTimeout(300);
-    await noAccounts(check, fr, true, 'the preview and its field view');
-    await shot(A, fr, 'phone-team.png');
+    const PAY = await fr.evaluate(() => window.CVPortal.roles.REFUSALS.pay);
+    const keys = ['nacha-build', 'nacha-download', 'nacha-copy', 'nacha-again', 'dist-record'];
+    const rule = await fr.evaluate((ks) => ks.map((k) => window.CVPortal.app.roleRule.refusalOf(k)), keys);
+    check('the role table refuses Staff every payment-file key with pay', rule.every((p) => p === 'pay'), { keys, rule });
     const before = await logs(fr);
-    for (const act of ['nacha-download', 'nacha-copy', 'nacha-again']) {
-      await clearToasts(fr);
-      await fr.evaluate((a) => window.CVPortal.actions[a](), act);
-      await fr.waitForTimeout(300);
-      const msg = await toastText(fr);
-      check(`${act} pressed through the action is refused with the admin sentence`, msg === ADMIN, msg);
-    }
+    const btns = await fr.evaluate(() => ['nacha-build', 'dist-record'].map((a) => {
+      const b = document.querySelector(`#view [data-action=${a}]`);
+      return b ? { a, disabled: b.disabled, title: b.getAttribute('title') } : { a, disabled: null };
+    }));
+    check('Generate and Record distribution are disabled for Staff with the pay sentence', btns.every((b) => b.disabled === true && b.title === PAY), btns);
+    await fr.evaluate(() => {
+      const b = document.querySelector('#view [data-action=nacha-build]');
+      if (b) b.click();
+    });
+    await fr.waitForTimeout(500);
+    const s = await section(fr);
+    const built = await fr.evaluate(() => !!(window.CVPortal.state.ui.dist && window.CVPortal.state.ui.dist.file));
+    check('a tap on Generate builds no file and shows no Download, Copy or Build again', !built && !s.fileText && s.download !== 'enabled' && s.copy !== 'enabled' && s.again !== 'enabled', { built, s });
+    await noAccounts(check, fr, true, 'the Distributions page');
+    await shot(A, fr, 'phone-team.png');
     const after = await logs(fr);
     check('nothing is recorded', after.ach.length === before.ach.length && after.audit.length === before.audit.length);
     // the History's "ACH file" on a seeded run: the notice, and no Build again for a team member
