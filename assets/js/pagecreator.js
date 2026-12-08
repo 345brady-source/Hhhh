@@ -198,11 +198,20 @@
     const t = NS.studio && NS.studio.draft && NS.studio.draft.applied ? NS.studio.draft.applied() : T();
     return { pictures: (Array.isArray(t.pictures) ? t.pictures : []).map((p) => p && p.id).filter(Boolean), offerings: (W().offerings || []).filter((o) => o && o.status === 'Raising').map((o) => o.id) };
   };
+  function storedHas(pageKey) {
+    const t = T() || {};
+    const keys = String(pageKey).indexOf('investment:') === 0 ? [pageKey, 'investment'] : [pageKey];
+    const ok = (st) => isObj(st) && keys.some((k) => isObj(st[k]) && Array.isArray(st[k].blocks));
+    return ok(t.draft && t.draft.pages) || ok(t.pages && t.pages.published);
+  }
   function docFor(pageKey) {
     let d = null;
     if (NS.blocks && typeof NS.blocks.doc === 'function') d = NS.blocks.doc(pageKey, { t: T(), preview: true });
     else d = PS().defaultsFor('', pageKey, {});
     d = isObj(d) && Array.isArray(d.blocks) ? clone(d) : PS().defaultsFor('', pageKey, {});
+    // 19-48: a page with no stored document starts from the template without its fixed areas' variants: the layout draws
+    // each area as today until the sponsor chooses one
+    if (!storedHas(pageKey)) d.blocks.forEach((b) => b && b.type === 'fixed' && delete b.variant);
     d.version = 1;
     d.page = pageKey;
     return d;
@@ -429,8 +438,8 @@
   function update(id, field, value) {
     const b = blockOf(id);
     const st = NS.pageCreator.settings;
-    if (!b || b.type === 'fixed' || !st || typeof st.apply !== 'function') return false;
-    const nb = st.apply(clone(b), field, value);
+    if (!b || !st || typeof st.apply !== 'function') return false;
+    const nb = st.apply(clone(b), field, value, cur.pageKey);
     if (!isObj(nb) || JSON.stringify(nb) === JSON.stringify(b)) return false;
     const next = clone(cur.doc);
     next.blocks[indexOf(id)] = nb;
@@ -512,7 +521,7 @@
     const fixed = b.type === 'fixed';
     const st = NS.pageCreator.settings;
     let more = '';
-    if (!fixed && st && typeof st.render === 'function') {
+    if (st && typeof st.render === 'function') {
       try {
         more = String(st.render(clone(b), { page: cur.pageKey, doc: clone(cur.doc), t: T() }) || '');
       } catch (e) {

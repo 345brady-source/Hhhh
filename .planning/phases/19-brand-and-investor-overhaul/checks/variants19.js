@@ -12,7 +12,8 @@
 //   default    each layout, Home at 1280, photos 'mock': a published document of the fixed areas with no variant, and one
 //              with every 'stacked' and 'with-ladder', draw main's HTML byte for byte as with no document
 //   home       each layout, Home, photos 'mock', at 1280 and 390, one published document per value: main's words equal the
-//              words with no document (as a set); at 1280 investments rows / plates / cards each differ in the area's
+//              words with no document (as a set; named exemptions for investments: Gallery's track counter "01 of 03",
+//              and the figure labels Invested / Distributions / Value / Time to exit a layout hides on its own table); at 1280 investments rows / plates / cards each differ in the area's
 //              geometry from the layout's own and from each other; latest-updates beside and recent-documents beside differ
 //              from the layout's own; account-notices beside differs where the layout has a cover picture, and with photos
 //              'none' draws exactly as the layout's own; without-ladder draws no .pf-bars and every model figure; at both
@@ -239,6 +240,12 @@ const parts = {
               await shotOf(A, fr, area, path.join(OUT(), `${k}-${area}-${v}-${size}.png`));
               const w = await words(fr);
               const d = diff(baseWords, w);
+              if (area === 'investments') {
+                // named exemptions: Gallery's sideways-track counter ("01 of 03") belongs to its track; the figure labels
+                // a layout hides on its own table (Night Desk on phones) are shown by the variants
+                if (k === 'gallery') d.missing = d.missing.filter((x) => !/^\d\d$/.test(x));
+                d.extra = d.extra.filter((x) => ['Invested', 'Distributions', 'Value', 'Time', 'to', 'exit'].indexOf(x) < 0);
+              }
               check(`${label}: the same words as the layout's own Home (missing ${d.missing.slice(0, 4).join(' ') || 'none'}; extra ${d.extra.slice(0, 4).join(' ') || 'none'})`, !d.missing.length && !d.extra.length, d);
               const f = await Y.floors(fr, { current: true, focus: false, motion: false });
               check(`${label}: floors (${f.length ? f.slice(0, 3).join(' | ') : 'none failed'})`, f.length === 0, f);
