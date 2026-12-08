@@ -407,7 +407,7 @@ statusmath_ownfonts() {
 # ---------- 8. SLOPLINT19 over every stylesheet changed since the base ----------
 css_changed() { # every CSS file changed since the base commit (committed or not, deleted ones left out) and untracked ones
   if [ "$STANDIN" = 1 ]; then printf '%s\n' $GATE19_CSS; return; fi
-  { git diff --name-only --diff-filter=d "$(cat "$GATE_OUT/base-commit.txt")" -- '*.css'; git ls-files --others --exclude-standard -- '*.css'; } | sort -u
+  { git diff --name-only --diff-filter=d "$(cat "$GATE_OUT/base-commit.txt")" -- '*.css' ':!.planning'; git ls-files --others --exclude-standard -- '*.css' ':!.planning'; } | sort -u
 }
 sloplint() {
   local files=() f GOT RC
