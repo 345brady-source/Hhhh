@@ -132,3 +132,18 @@ Every screen other than Home is derived from the Home mockup and is not approved
 - 7edfe279 feat(19-36): Split Screen on every other investor screen
 - cb8689f8 fix(19-36): tabular figures on Home, 44px investment links on phones, darker dark surfaces
 - (this commit) docs(19-36): SUMMARY
+
+## After the orchestrator's note (19-33 findings), 2026-12-08
+
+- SLOPLINT19 causes, as named for 19-33: `overflow-x: hidden` is not in layout-split.css (none to fix). REFLEX 26b (no
+  `:active`): pressed states added (links and buttons dim to 0.8 while pressed, the current-tab colour on tabs; nothing
+  moves), commit 7258c864. LAYOUTS19 'own' still `PASS (parts run: 1)`.
+- **Not done, blocked on a ruling: moving the colour literals to `:root`.** I tried it in a scratch worktree: one
+  `:root { --split-l-bg: #FAF8F4; }` rule with `--lay-bg: var(--split-l-bg)` makes LAYOUTS19 fail:
+  `FAIL own split: ... (selector not prefixed body.edition-diy.lay-split: :root | a colour literal outside the token blocks: :root { #FAF8F4 })`,
+  `LAYOUTS19: FAIL (parts run: 1) - own`. L6's lint (every selector prefixed body.edition-diy.lay-<key>, literals only in
+  the (a)/(b) blocks) and Hallmark's TOKEN_SEL (literals only under html / :root) cannot both pass. The colour lines
+  stay as they are until the orchestrator rules (or LAYOUTS19's lint accepts one `:root` token rule).
+- SAME SCREENS (P19_LAYOUT=split, investor-desktop,investor-phone, base 4ff8b4fa) on 7258c864: without 7b7211b6
+  `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 cherry-picked in a scratch copy (not committed)
+  `SAME SCREENS: PASS (parts run: 2)`. Split Screen does not draw m.hello on Home.
