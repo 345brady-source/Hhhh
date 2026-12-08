@@ -53,19 +53,20 @@ test("2 the type pair 'layout' (the layout's own pair) is kept; an unknown pair 
   assert.ok(!('font' in cleanFirm(firm({ font: 'xyz' }))), 'xyz dropped');
 });
 
-test('3 the brand endpoint returns theme.layout as stored', async () => {
+test('3 the brand endpoint returns theme.layout and theme.nav as stored', async () => {
   await withServer({ env: env() }, async (base, server) => {
     const password = letters(16);
     const r = await call(base, 'POST', '/v1/auth/signup', { body: { firm: 'Harbor Ridge Capital', name: 'Pat Owner', email: 'pat@harborridge.example', password } });
     assert.equal(r.status, 201, r.text);
     server.store.put('sessions', { id: sha(r.cookie.split('=')[1]), stage: 'full', mfaAt: new Date().toISOString() });
-    const ws = { v: 4, tenant: { id: 'harbor-ridge-capital', name: 'Harbor Ridge Capital', colors: { primary: '#0f2742', accent: '#b08d57' }, logo: '', theme: { layout: 'bento', density: 'compact' } }, offerings: [], investors: [], notices: [], docs: [], requests: [], runs: [], calls: [] };
+    const ws = { v: 4, tenant: { id: 'harbor-ridge-capital', name: 'Harbor Ridge Capital', colors: { primary: '#0f2742', accent: '#b08d57' }, logo: '', theme: { layout: 'bento', density: 'compact', nav: 'graphite' } }, offerings: [], investors: [], notices: [], docs: [], requests: [], runs: [], calls: [] };
     const put = await call(base, 'PUT', '/v1/workspace', { cookie: r.cookie, body: { version: 0, ws } });
     assert.equal(put.status, 200, put.text);
     const b = await call(base, 'GET', `/v1/workspace/brand?workspace=${encodeURIComponent(r.body.workspace.id)}`, { origin: '' });
     assert.equal(b.status, 200, b.text);
     assert.equal(b.body.theme.layout, 'bento');
     assert.equal(b.body.theme.density, 'compact');
+    assert.equal(b.body.theme.nav, 'graphite', "the Studio's Header color (theme.nav) reaches served pages");
   });
 });
 
