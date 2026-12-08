@@ -349,7 +349,10 @@
   function page(firm, inner) {
     const t = firmLook();
     if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
-    const logo = t && NS.brand && NS.brand.lockup ? NS.brand.lockup(t, { dark: !!(NS.frame && NS.frame.headDark && NS.frame.headDark(t)) }) : h(firm || '');
+    // the firm's logo only where the page knows the firm: the link names it (?tenant=), or the server's firm is this
+    // workspace's; a link that cannot be opened here names no firm, so its header shows none, as before
+    const named = !!t && (!!tenantParam() || (!!firm && t.name === firm));
+    const logo = named && NS.brand && NS.brand.lockup ? NS.brand.lockup(t, { dark: !!(NS.frame && NS.frame.headDark && NS.frame.headDark(t)) }) : h(firm || '');
     return `<div class="pt pt-auth txl"><header class="pt-head ip-fl-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span></div></header><main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ivf-msg">${inner}<p class="txl-way"><a class="txl-out" href="${h(portalHome())}">Go to the investor portal</a></p></div></main></div>`;
   }
   function render(param) {

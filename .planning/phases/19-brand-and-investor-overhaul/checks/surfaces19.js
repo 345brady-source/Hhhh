@@ -30,7 +30,8 @@
 //   coinvestor the co-investor's link (co-<token>) under office, each Header color as dataroom (header row, lockup); its
 //              words equal the start commit's
 //   taxdoc     the tax document link (taxdoc-<token>) in the browser preview (no server: its message page) under office,
-//              each Header color as dataroom; served behind the test server (P6 lib serverPortal; the firm's workspace
+//              each Header color as dataroom, except that this page names no firm (no server, no ?tenant=), so its header
+//              shows no logo, as on the start commit (the workspace open here may not be the link's firm); served behind the test server (P6 lib serverPortal; the firm's workspace
 //              stored on that server with layout bento, Brand color and the dark logo: neither is the default, office and Graphite): a K-1 delivered to the server, its
 //              emailed link opened on a fresh device with no portal data: the page names the firm (?tenant=), reads the
 //              firm's look from GET /v1/workspace/brand (body lay-bento lay-hc-brand), draws the header row on a dark
@@ -137,6 +138,7 @@ function headIn() {
     lum: lum(bg),
     lumH: lum(tok('--ip-h-bg')),
     lock: lock ? { dark: lock.classList.contains('lockup-dark'), src: img ? (img.getAttribute('src') || '').slice(0, 40) : '' } : null,
+    logoText: ((head.querySelector('.pt-logo') || {}).textContent || '').trim(),
     body: document.body.className,
     theme: document.documentElement.getAttribute('data-theme') || '',
     h1: h1 ? { text: h1.textContent.trim().slice(0, 60), font: getComputedStyle(h1).fontFamily } : null,
@@ -151,7 +153,8 @@ function standaloneHead(check, tag, m, want) {
   check(`${tag}: the header row takes the theme's header tokens (.ip-fl-head; ${m.bg} = --ip-h-bg ${m.hbg})`, /(^| )ip-fl-head( |$)/.test(m.cls) && m.bg === m.hbg, { cls: m.cls, bg: m.bg, hbg: m.hbg });
   const dark = darkGround(m);
   check(`${tag}: the header row on ${want.dark ? 'a dark' : 'a light'} ground (luminance ${m.lum === null ? 'n/a' : m.lum.toFixed(3)})`, dark === want.dark, { bg: m.bg, lum: m.lum, body: m.body });
-  check(`${tag}: the ${want.dark ? 'dark lockup (the logo for dark grounds)' : 'full logo (not the dark variant)'}`, !!m.lock && m.lock.dark === want.dark && (!want.dark || m.lock.src === DARK_LOGO.slice(0, 40)), m.lock);
+  if (want.noLogo) check(`${tag}: the page names no firm (no server, no ?tenant=): no logo in the header, as on the start commit`, !m.lock && !m.logoText, { lock: m.lock, text: m.logoText });
+  else check(`${tag}: the ${want.dark ? 'dark lockup (the logo for dark grounds)' : 'full logo (not the dark variant)'}`, !!m.lock && m.lock.dark === want.dark && (!want.dark || m.lock.src === DARK_LOGO.slice(0, 40)), m.lock);
   if (m.h1) check(`${tag}: the heading "${m.h1.text}" in the theme's display face (${m.display})`, m.h1.font === m.display, m.h1);
 }
 
@@ -319,7 +322,7 @@ async function standaloneParts(check, S, name) {
       await screen(A, fr, name);
       await shot(A, `${name}-office-${nav}-1280`);
       const m = await ev(fr, headIn);
-      standaloneHead(check, `${name} office ${nav} 1280`, m, { dark: nav !== 'light' });
+      standaloneHead(check, `${name} office ${nav} 1280`, m, { dark: nav !== 'light', noLogo: name === 'taxdoc' });
       check(`${name} office ${nav}: no page error`, A.errors.length === 0, A.errors);
     } finally {
       await A.context.close().catch(() => {});
@@ -333,7 +336,7 @@ async function standaloneParts(check, S, name) {
       await shot(A, `${name}-office-light-1280-dark${v.scheme ? '-os' : ''}`);
       const m = await ev(fr, headIn);
       check(`${name} office light ${how}: the dark appearance is on (data-theme "${m && m.theme}")`, !!m && (v.scheme ? m.theme !== 'light' : m.theme === 'dark'), m && m.theme);
-      standaloneHead(check, `${name} office light ${how}`, m, { dark: true });
+      standaloneHead(check, `${name} office light ${how}`, m, { dark: true, noLogo: name === 'taxdoc' });
     } finally {
       await A.context.close().catch(() => {});
     }
