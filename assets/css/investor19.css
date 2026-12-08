@@ -9,41 +9,48 @@
  * pages only: the token remap is skipped on console pages (body.mode-console). */
 
 /* ---------- Direction tokens ---------- */
+:root {
+  /* the two directions' colours, held here as tokens; the direction rules below point at them (values unchanged) */
+  --ip-a-paper: oklch(98.8% 0.002 250); --ip-a-paper-2: oklch(95.6% 0.005 250); --ip-a-paper-3: oklch(91.5% 0.007 250); --ip-a-ink: oklch(21% 0.015 255); --ip-a-ink-2: oklch(37% 0.015 255); --ip-a-muted: oklch(46% 0.014 255); --ip-a-rule: oklch(88% 0.006 250); --ip-a-edge: oklch(57% 0.012 250);
+  --ip-b-paper: oklch(96.4% 0.006 80); --ip-b-plate: oklch(99.3% 0.003 80); --ip-b-paper-3: oklch(90.5% 0.008 80); --ip-b-ink: oklch(21% 0.012 60); --ip-b-ink-2: oklch(36% 0.012 60); --ip-b-muted: oklch(46% 0.012 60); --ip-b-rule: oklch(87% 0.008 80); --ip-b-edge: oklch(57% 0.012 70);
+  --ip-a-dark-paper: oklch(17% 0.012 255); --ip-a-dark-paper-2: oklch(21% 0.012 255); --ip-a-dark-paper-3: oklch(26% 0.012 255); --ip-a-dark-ink: oklch(94.5% 0.006 250); --ip-a-dark-ink-2: oklch(84% 0.008 250); --ip-a-dark-muted: oklch(74.5% 0.01 250); --ip-a-dark-rule: oklch(32% 0.012 255); --ip-a-dark-edge: oklch(60% 0.012 250);
+  --ip-b-dark-paper: oklch(17% 0.008 60); --ip-b-dark-plate: oklch(21% 0.008 60); --ip-b-dark-paper-3: oklch(27% 0.008 60); --ip-b-dark-ink: oklch(94% 0.006 80); --ip-b-dark-ink-2: oklch(84% 0.008 80); --ip-b-dark-muted: oklch(74% 0.01 80); --ip-b-dark-rule: oklch(32% 0.01 60); --ip-b-dark-edge: oklch(60% 0.012 70);
+}
 body.edition-diy.look-a {
-  --ip-paper: oklch(98.8% 0.002 250); --ip-paper-2: oklch(95.6% 0.005 250); --ip-paper-3: oklch(91.5% 0.007 250); --ip-plate: var(--ip-paper);
-  --ip-ink: oklch(21% 0.015 255); --ip-ink-2: oklch(37% 0.015 255); --ip-muted: oklch(46% 0.014 255);
-  --ip-rule: oklch(88% 0.006 250); --ip-edge: oklch(57% 0.012 250);
+  --ip-paper: var(--ip-a-paper); --ip-paper-2: var(--ip-a-paper-2); --ip-paper-3: var(--ip-a-paper-3); --ip-plate: var(--ip-paper);
+  --ip-ink: var(--ip-a-ink); --ip-ink-2: var(--ip-a-ink-2); --ip-muted: var(--ip-a-muted);
+  --ip-rule: var(--ip-a-rule); --ip-edge: var(--ip-a-edge);
   --ip-display: 2.75rem; --ip-display-phone: 2rem; --ip-phone-row: 64px; --ip-light-head: var(--ip-paper-2);
 }
 body.edition-diy.look-b {
-  --ip-paper: oklch(96.4% 0.006 80); --ip-plate: oklch(99.3% 0.003 80); --ip-paper-3: oklch(90.5% 0.008 80); --ip-paper-2: var(--ip-plate);
-  --ip-ink: oklch(21% 0.012 60); --ip-ink-2: oklch(36% 0.012 60); --ip-muted: oklch(46% 0.012 60);
-  --ip-rule: oklch(87% 0.008 80); --ip-edge: oklch(57% 0.012 70);
+  --ip-paper: var(--ip-b-paper); --ip-plate: var(--ip-b-plate); --ip-paper-3: var(--ip-b-paper-3); --ip-paper-2: var(--ip-plate);
+  --ip-ink: var(--ip-b-ink); --ip-ink-2: var(--ip-b-ink-2); --ip-muted: var(--ip-b-muted);
+  --ip-rule: var(--ip-b-rule); --ip-edge: var(--ip-b-edge);
   --ip-display: 3.5rem; --ip-display-phone: 2.5rem; --ip-phone-row: 60px; --ip-light-head: var(--ip-plate);
 }
 /* A's dark ink and muted sit 0.5% lighter than the mockup's 94% / 74%, which measure 15.96:1 and 8.25:1 on the dark paper;
  * these reach the spec's 16.0:1 and 8.3:1 (§5.4). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.look-a {
-    --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-    --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
-    --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
+    --ip-paper: var(--ip-a-dark-paper); --ip-paper-2: var(--ip-a-dark-paper-2); --ip-paper-3: var(--ip-a-dark-paper-3);
+    --ip-ink: var(--ip-a-dark-ink); --ip-ink-2: var(--ip-a-dark-ink-2); --ip-muted: var(--ip-a-dark-muted);
+    --ip-rule: var(--ip-a-dark-rule); --ip-edge: var(--ip-a-dark-edge);
   }
   :root:not([data-theme="light"]) body.edition-diy.look-b {
-    --ip-paper: oklch(17% 0.008 60); --ip-plate: oklch(21% 0.008 60); --ip-paper-3: oklch(27% 0.008 60);
-    --ip-ink: oklch(94% 0.006 80); --ip-ink-2: oklch(84% 0.008 80); --ip-muted: oklch(74% 0.01 80);
-    --ip-rule: oklch(32% 0.01 60); --ip-edge: oklch(60% 0.012 70);
+    --ip-paper: var(--ip-b-dark-paper); --ip-plate: var(--ip-b-dark-plate); --ip-paper-3: var(--ip-b-dark-paper-3);
+    --ip-ink: var(--ip-b-dark-ink); --ip-ink-2: var(--ip-b-dark-ink-2); --ip-muted: var(--ip-b-dark-muted);
+    --ip-rule: var(--ip-b-dark-rule); --ip-edge: var(--ip-b-dark-edge);
   }
 }
 :root[data-theme="dark"] body.edition-diy.look-a {
-  --ip-paper: oklch(17% 0.012 255); --ip-paper-2: oklch(21% 0.012 255); --ip-paper-3: oklch(26% 0.012 255);
-  --ip-ink: oklch(94.5% 0.006 250); --ip-ink-2: oklch(84% 0.008 250); --ip-muted: oklch(74.5% 0.01 250);
-  --ip-rule: oklch(32% 0.012 255); --ip-edge: oklch(60% 0.012 250);
+  --ip-paper: var(--ip-a-dark-paper); --ip-paper-2: var(--ip-a-dark-paper-2); --ip-paper-3: var(--ip-a-dark-paper-3);
+  --ip-ink: var(--ip-a-dark-ink); --ip-ink-2: var(--ip-a-dark-ink-2); --ip-muted: var(--ip-a-dark-muted);
+  --ip-rule: var(--ip-a-dark-rule); --ip-edge: var(--ip-a-dark-edge);
 }
 :root[data-theme="dark"] body.edition-diy.look-b {
-  --ip-paper: oklch(17% 0.008 60); --ip-plate: oklch(21% 0.008 60); --ip-paper-3: oklch(27% 0.008 60);
-  --ip-ink: oklch(94% 0.006 80); --ip-ink-2: oklch(84% 0.008 80); --ip-muted: oklch(74% 0.01 80);
-  --ip-rule: oklch(32% 0.01 60); --ip-edge: oklch(60% 0.012 70);
+  --ip-paper: var(--ip-b-dark-paper); --ip-plate: var(--ip-b-dark-plate); --ip-paper-3: var(--ip-b-dark-paper-3);
+  --ip-ink: var(--ip-b-dark-ink); --ip-ink-2: var(--ip-b-dark-ink-2); --ip-muted: var(--ip-b-dark-muted);
+  --ip-rule: var(--ip-b-dark-rule); --ip-edge: var(--ip-b-dark-edge);
 }
 /* The investor pages read today's names: they take the direction's values (never on console pages). */
 body.edition-diy.look-a:not(.mode-console), body.edition-diy.look-b:not(.mode-console) {
@@ -198,7 +205,7 @@ body.edition-diy .ip-tabbar { display: none; }
   /* Bottom tabs (A): a fixed bar of Home, Investments, Distributions, Documents and Menu; focus never hidden under it */
   html:has(body.edition-diy.pnav-tabs.mode-portal) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-main { padding-bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px)); }
-  body.edition-diy.pnav-tabs .ip-foot { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  body.edition-diy.pnav-tabs .ip-foot { padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom, 0px)); }
   body.edition-diy.pnav-tabs .ip-tabbar {
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky-nav);
     padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px)); background: var(--ip-paper); border-top: 1px solid var(--ip-rule);
@@ -207,7 +214,7 @@ body.edition-diy .ip-tabbar { display: none; }
     display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-width: 0; min-height: 56px; padding: var(--space-1) 0;
     border: 0; background: none; color: var(--ip-muted); font: inherit; font-size: var(--type-xs); text-decoration: none; cursor: pointer; transition: color var(--dur-micro) ease-out;
   }
-  body.edition-diy .ip-tabbar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.edition-diy .ip-tabbar span { max-width: 100%; overflow: clip; text-overflow: ellipsis; white-space: nowrap; }
   body.edition-diy .ip-tabbar .i { width: 20px; height: 20px; }
   body.edition-diy .ip-tabbar a:hover, body.edition-diy .ip-tabbar button:hover { color: var(--ip-ink); }
   body.edition-diy .ip-tabbar a:active, body.edition-diy .ip-tabbar button:active { color: var(--ip-ink-2); }
