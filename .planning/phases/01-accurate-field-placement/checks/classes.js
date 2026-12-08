@@ -57,6 +57,9 @@ function pageFails(fx, expect, out, j) {
   j.blanks.filter((b) => b.e.flag && b.f && !b.f.review).forEach((b) => fails.push(`${where(b.e)} should carry a review mark and does not`));
   j.blanks.filter((b) => b.e.why && b.f && !new RegExp(b.e.why, 'i').test(b.f.why || '')).forEach((b) => fails.push(`${where(b.e)}: the reason shown is "${b.f.why || ''}", not the one about "${b.e.why}"`));
   j.blanks.filter((b) => b.e.kinds && b.f && b.e.kinds.indexOf(b.f.kind) < 0).forEach((b) => fails.push(`${where(b.e)}: read as the kind "${b.f.kind}", not ${b.e.kinds.join(' or ')}`));
+  // Plan 01.4-19: a date in parts carries its parts, a row of letter boxes its number of boxes (and nothing else does).
+  j.blanks.filter((b) => b.f && (b.e.parts || 0) !== (b.f.parts || 0)).forEach((b) => fails.push(`${where(b.e)}: ${b.f.parts || 'no'} part(s), not ${b.e.parts || 'none'}`));
+  j.blanks.filter((b) => b.f && (b.e.comb || 0) !== (b.f.comb || 0)).forEach((b) => fails.push(`${where(b.e)}: ${b.f.comb || 'no'} letter box(es), not ${b.e.comb || 'none'}`));
   j.blanks.filter((b) => b.e.fill != null && b.e.box && b.f).forEach((b) => {
     const bx = b.e.box;
     const off = Math.max(Math.abs(b.f.x0 - bx.x0), Math.abs(b.f.x1 - bx.x1), Math.abs(b.f.top - bx.y0), Math.abs(b.f.bottom - bx.y1));
