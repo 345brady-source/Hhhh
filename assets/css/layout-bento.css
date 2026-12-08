@@ -3,6 +3,8 @@
  * waive 3: none */
 /*
  * Bento (bento): the investor layout drawn from mockup j.html (plan 19-34). L6 contract (19-26-PLAN.md Layout rules):
+ *   the palette: every colour literal once, in the one :root rule (--bento-l-* light, --bento-d-* dark; orchestrator ruling
+ *       2026-12-08 on SLOPLINT19 vs L6, LAYOUTS19 cssLint 498b480e); the token blocks below hold var() references only;
  *   (a) the own scheme: the mockup's :root (soft grey ground, white tiles, navy total tile, the soft tile shadow);
  *   (b) the dark variant, written twice with the same declarations: the navy ground (LAYOUTS bento alt), slate tiles edged
  *       by a 1px ring in the shadow, the total tile one step darker.
@@ -11,36 +13,65 @@
  * grey ground, --lay-accent-on-dark on the total tile; the focus ring --focus as brand.js derives it. Every other selector
  * begins body.edition-diy.lay-bento and targets a descendant of .ip or .pt-auth.
  */
+:root {
+  /* the mockup's colours, once: light (l) from j.css :root, dark (d) on the navy ground (LAYOUTS bento alt) */
+  --bento-l-bg: #F5F5F7;
+  --bento-l-surface: #FFFFFF;
+  --bento-l-surface-2: #EBEBEF;
+  --bento-l-ink: #1D1D1F;
+  --bento-l-ink-2: #3A3A3C;
+  --bento-l-muted: #6E6E73;
+  --bento-l-line: #E5E5EA;
+  --bento-l-rule: #8E8E93;
+  --bento-l-dark: #0F172A;
+  --bento-l-on-dark: #F5F5F7;
+  --bento-l-on-dark-2: #A1A1AA;
+  --bento-l-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --bento-l-mast-bg: rgb(245 245 247 / 0.9);
+  --bento-d-bg: #0F172A;
+  --bento-d-surface: #1E293B;
+  --bento-d-surface-2: #334155;
+  --bento-d-ink: #F1F5F9;
+  --bento-d-ink-2: #CBD5E1;
+  --bento-d-muted: #A3B1C4;
+  --bento-d-line: #334155;
+  --bento-d-rule: #64748B;
+  --bento-d-dark: #020617;
+  --bento-d-on-dark: #F1F5F9;
+  --bento-d-on-dark-2: #A3B1C4;
+  --bento-d-shadow: 0 0 0 1px #334155, 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --bento-d-mast-bg: rgb(15 23 42 / 0.9);
+}
 body.edition-diy.lay-bento:not(.mode-console) {
   --lay-key: bento;
-  --lay-bg: #F5F5F7; --lay-surface: #FFFFFF; --lay-surface-2: #EBEBEF;
-  --lay-ink: #1D1D1F; --lay-ink-2: #3A3A3C; --lay-muted: #6E6E73;
-  --lay-line: #E5E5EA; --lay-rule: #8E8E93;
-  --lay-dark: #0F172A; --lay-on-dark: #F5F5F7; --lay-on-dark-2: #A1A1AA;
+  --lay-bg: var(--bento-l-bg); --lay-surface: var(--bento-l-surface); --lay-surface-2: var(--bento-l-surface-2);
+  --lay-ink: var(--bento-l-ink); --lay-ink-2: var(--bento-l-ink-2); --lay-muted: var(--bento-l-muted);
+  --lay-line: var(--bento-l-line); --lay-rule: var(--bento-l-rule);
+  --lay-dark: var(--bento-l-dark); --lay-on-dark: var(--bento-l-on-dark); --lay-on-dark-2: var(--bento-l-on-dark-2);
   --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
-  --lay-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
-  --lay-mast-bg: rgb(245 245 247 / 0.9);
+  --lay-shadow: var(--bento-l-shadow);
+  --lay-mast-bg: var(--bento-l-mast-bg);
 }
 :root[data-theme="dark"] body.edition-diy.lay-bento:not(.mode-console) {
   --lay-key: bento;
-  --lay-bg: #0F172A; --lay-surface: #1E293B; --lay-surface-2: #334155;
-  --lay-ink: #F1F5F9; --lay-ink-2: #CBD5E1; --lay-muted: #A3B1C4;
-  --lay-line: #334155; --lay-rule: #64748B;
-  --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #A3B1C4;
+  --lay-bg: var(--bento-d-bg); --lay-surface: var(--bento-d-surface); --lay-surface-2: var(--bento-d-surface-2);
+  --lay-ink: var(--bento-d-ink); --lay-ink-2: var(--bento-d-ink-2); --lay-muted: var(--bento-d-muted);
+  --lay-line: var(--bento-d-line); --lay-rule: var(--bento-d-rule);
+  --lay-dark: var(--bento-d-dark); --lay-on-dark: var(--bento-d-on-dark); --lay-on-dark-2: var(--bento-d-on-dark-2);
   --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
-  --lay-shadow: 0 0 0 1px #334155, 0 8px 24px -12px rgb(0 0 0 / 0.5);
-  --lay-mast-bg: rgb(15 23 42 / 0.9);
+  --lay-shadow: var(--bento-d-shadow);
+  --lay-mast-bg: var(--bento-d-mast-bg);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-bento:not(.mode-console) {
     --lay-key: bento;
-    --lay-bg: #0F172A; --lay-surface: #1E293B; --lay-surface-2: #334155;
-    --lay-ink: #F1F5F9; --lay-ink-2: #CBD5E1; --lay-muted: #A3B1C4;
-    --lay-line: #334155; --lay-rule: #64748B;
-    --lay-dark: #020617; --lay-on-dark: #F1F5F9; --lay-on-dark-2: #A3B1C4;
+    --lay-bg: var(--bento-d-bg); --lay-surface: var(--bento-d-surface); --lay-surface-2: var(--bento-d-surface-2);
+    --lay-ink: var(--bento-d-ink); --lay-ink-2: var(--bento-d-ink-2); --lay-muted: var(--bento-d-muted);
+    --lay-line: var(--bento-d-line); --lay-rule: var(--bento-d-rule);
+    --lay-dark: var(--bento-d-dark); --lay-on-dark: var(--bento-d-on-dark); --lay-on-dark-2: var(--bento-d-on-dark-2);
     --lay-panel-radius: calc(4px + (var(--radius-panel) - 4px) * 20 / 18);
-    --lay-shadow: 0 0 0 1px #334155, 0 8px 24px -12px rgb(0 0 0 / 0.5);
-    --lay-mast-bg: rgb(15 23 42 / 0.9);
+    --lay-shadow: var(--bento-d-shadow);
+    --lay-mast-bg: var(--bento-d-mast-bg);
   }
 }
 
