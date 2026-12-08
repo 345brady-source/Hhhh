@@ -6,7 +6,8 @@
  * formats no figure (every figure comes from m).
  *
  * The arrangement (mockup h): the overview panel (a portfolio section holding the account heading, the total with its
- * label and sentence, the four figures and the allocation bar with its key), the notices, then two columns: the holdings
+ * label and sentence, the four figures, today's Portfolio heading and its link (m._src.portfolioHead), today's
+ * contributed / distributed ladder (P.ladder: every base figure stays), the allocation bar with its key), the notices, then two columns: the holdings
  * (the investments table's own heading, one row per investment with its photo) and beside them Recent documents, Latest
  * updates, open offerings and the firm. Every part keeps its data-area, so the sponsor's blocks land between sections.
  * A new subscriber: the heading and notices, then P.newSubscriber beside the firm.
@@ -31,7 +32,7 @@
     const total = m.total ? `<div class="ipo-total"><p class="ipo-tl">${m.total.label}</p><p class="ipo-tv ip-num">${m.total.value}</p>${P.total(m)}</div>` : `<div class="ipo-total">${P.total(m)}</div>`;
     const items = m.allocation.items;
     const key = items.length ? `<ul class="ipo-key">${items.map((x, n) => `<li><span class="ipo-sw ipo-sw-${n + 1 > 3 ? 'n' : n + 1}" aria-hidden="true"></span><span class="ipo-kn">${x.name}</span><span class="ipo-kv ip-num">${x.value}</span></li>`).join('')}</ul>` : '';
-    const over = `<section class="ipo-over" data-area="portfolio">${P.heading(m)}${total}${P.figures(m)}${P.allocationBar(m)}${key}</section>`;
+    const over = `<section class="ipo-over" data-area="portfolio">${P.heading(m)}${total}${P.figures(m)}${m._src.portfolioHead}${P.ladder(m)}${P.allocationBar(m)}${key}</section>`;
     const rows = m.investments.map((i) => P.investment(m, i, { pic: true })).join('');
     const holds = rows ? `<section class="ipo-holds sec" data-area="investments">${tableHead(P, m)}${rows}</section>` : '';
     const side = `${P.docs(m)}${P.updates(m)}${P.offerings(m)}${P.firm(m)}`;
