@@ -23,8 +23,11 @@ files:
 2. **LAYOUTS19: FAIL (parts run: 1) - screens.** 44 FAIL lines, all `floors`; the start tree 4ff8b4fa (a worktree, nightdesk
    as the stub) fails exactly the same 44 (`comm -3` of the sorted FAIL lines: empty both ways). Every other screens assertion
    passes, including the header keyboard order and Help, nothing overlapping at 1024, no layout name drawn.
-3. **SLOPLINT19: NOT RUN (sloplint.mjs missing).** File for the orchestrator: `assets/css/layout-nightdesk.css`.
-   Note for that run: the token declarations carry `!important` (Deviation 1).
+3. **SLOPLINT19** (orchestrator's run on 150a8bcb): 55 FAIL, 1 REFLEX, 1 WARN. Fixed since: overflow hidden -> clip (00f4d1ba),
+   :active states (abdb5326, REFLEX 26b). **Open: the 54 colour-literal FAILs.** Moving the literals to a `:root` rule
+   (Hallmark TOKEN_SEL) fails LAYOUTS19 'own' (cssLint: every selector outside the three token blocks must start
+   body.edition-diy.lay-nightdesk, and no colour literal outside them), on every branch. Waiting on the orchestrator's ruling;
+   the `:root` version is prepared at exec-19-40/layout-nightdesk.root.css (36 literals, not committed).
 4. **No new subscriber checked**: the sample has no investor without positions (NOTE printed, as the plan allows). The m.empty
    branch of home() is written but not seen in a browser.
 5. Not run here: WebKit (absent).
@@ -87,7 +90,10 @@ Only the three owned files changed against 4ff8b4fa outside .planning.
 
 ## Deviations (each for the orchestrator to overrule)
 
-1. **`!important` on the token declarations** (not on --lay-key, not on --lay-mast-bg). investor19.css's default dark block
+1. **Overruled and changed (00f4d1ba): no `!important`.** The orchestrator patches investor19.css at merge. Verified in scratch
+   copy A (00f4d1ba + that patch): both default dark selectors read
+   `:root:not([data-theme="light"]) body.edition-diy.lay:not(.mode-console):not(.lay-nightdesk)` (inside the dark media query) and
+   `:root[data-theme="dark"] body.edition-diy.lay:not(.mode-console):not(.lay-nightdesk)`. Original note: investor19.css's default dark block
    (`:root:not([data-theme="light"]) body.edition-diy.lay`, `:root[data-theme="dark"] body.edition-diy.lay`) outranks the lint's
    exact (a) selector `body.edition-diy.lay-nightdesk:not(.mode-console)`, so a dark device or Appearance Dark drew today's dark B
    tokens. Night Desk is the only layout whose own scheme is dark, so it alone hits this. Cleaner fix outside my files: the
@@ -107,6 +113,26 @@ Only the three owned files changed against 4ff8b4fa outside .planning.
 7. Ledgers on phones: name line, then the figures side by side (label above, right-aligned), the time to exit under them: three
    lines for Home's table, not strictly two.
 8. Muted #CBD5E1 per ruling N3 (equal to the second ink). Light variant: ink #0F172A, muted #334155, surface white.
+
+## Re-run after the orchestrator's rulings (scratch copies, nothing of them committed)
+
+A = 00f4d1ba + the investor19.css patch above:
+```
+LAYOUT NIGHT DESK: FAIL (parts run: 3) - pages          (44 floors lines only)
+LAYOUTS19: FAIL (parts run: 1) - screens                (44 floors lines; comm against the start tree: 0 differ)
+LAYOUTS19: PASS (parts run: 5)
+SAME SCREENS: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+SHOTS19: PASS (screens: 21) / PASS (screens: 2) / PASS (screens: 3)
+```
+FRAME19 floors in A: Appearance Dark ink 18.41:1 >= 15, Follow device dark 18.41:1 >= 16, light 16.30:1 >= 15; muted 13.59 / 13.59
+/ 9.45 >= 8.3; --brand-text 6.58 / 6.58 / 5.36 >= 4.5 (unchanged).
+B = A + `git merge --no-commit origin/wip/19-floors` (8cbc3190):
+```
+LAYOUT NIGHT DESK: PASS (parts run: 3)
+LAYOUTS19: PASS (parts run: 1)                          (screens)
+```
+SAME SCREENS with 7b7211b6 cherry-picked (abdb5326): PASS (parts run: 2); without: PASS (parts run: 2). Night Desk does not draw m.hello.
 
 ## UI UX Pro Max pre-delivery checklist
 
@@ -143,4 +169,7 @@ Only Home was drawn as a mockup; every other screen is first seen by the owner i
 - cd55cc92 feat(19-40): Night Desk layout: tokens, mast, Home with the value ring, other screens, sign-in and flows
 - 07ac963f fix(19-40): account line and Portfolio link kept, links in the sponsor's colour, density, sign-in Ask legible
 - d3b89645 fix(19-40): coinvestor, data room and tax link header rows on the dark mast in the light variant
-- (this commit) docs(19-40): SUMMARY
+- 150a8bcb docs(19-40): SUMMARY
+- abdb5326 fix(19-40): pressed (:active) states
+- 00f4d1ba fix(19-40): no !important in the token blocks; the cover clips
+- (this commit) docs(19-40): SUMMARY after the rulings
