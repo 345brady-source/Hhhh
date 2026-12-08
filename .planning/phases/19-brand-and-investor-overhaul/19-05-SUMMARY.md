@@ -80,7 +80,7 @@ Server tests: base 676, after 676 pass, 0 fail (+0, as declared).
    role can look at this but not change it."), because app.js's existing rule checks 'operate' first. ROLES19 asserts
    exactly that. Unchanged behaviour of 15-08, recorded so nobody expects the configure sentence for those two.
 3. Plan-check correction (orchestrator, Dec 8; owner: emails gain only the header picture and accent): the email PNG
-   logo (O31, tenant.logo.png) is removed from phase 19. The interfaces block's tenant.logo line still names \`png\`;
+   logo (O31, tenant.logo.png) is removed from phase 19. The interfaces block's tenant.logo line still names `png`;
    no contract header written here carries that line or plans any logo.png write (the only "png" in the headers is the
    picture type 'image/png' in pictures.js). 19-14's check asserts no logo.png is written.
 4. Commit trailers carry this session's link (the system's attribution), not the one written in build-session.md.
