@@ -135,6 +135,58 @@
     return t;
   }
   /**
+   * The investor page's body for tenant t, for the contrast guard (ctx.body): a hidden same-origin frame holding this page's
+   * stylesheets, t's brand tokens (as NS.brand.apply writes them), the investor page's body classes (NS.frame.applyBody's,
+   * without mode-console) and its appearance (the viewer's own choice, else t's, else light, as app.js applyAppearance).
+   * The guard then reads the layout's tokens the investor sees, as in the page creator's canvas, not the console's.
+   * { body, done() }, or null outside the self-serve edition or when the frame cannot be built (the console's tokens then).
+   */
+  function investorBody(t) {
+    if (typeof document === 'undefined' || !document.body || !document.body.classList.contains('edition-diy')) return null;
+    if (!NS.brand || typeof NS.brand.derive !== 'function' || !NS.frame || typeof NS.frame.applyBody !== 'function') return null;
+    const own = document.body.className;
+    let cls;
+    try {
+      // applyBody writes the console's body; its classes are read and the console's put back before any style is read
+      NS.frame.applyBody(t);
+      cls = document.body.className;
+    } finally {
+      document.body.className = own;
+    }
+    const f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true');
+    f.tabIndex = -1;
+    f.style.cssText = 'position:fixed;left:-200vw;top:0;width:100vw;height:100vh;border:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(f);
+    const done = () => f.remove();
+    try {
+      const d = f.contentDocument;
+      const css = [];
+      Array.from(document.styleSheets).forEach((sh) => {
+        if (sh.ownerNode && sh.ownerNode.id === 'cv-brand-tokens') return;
+        try {
+          css.push(Array.from(sh.cssRules).map((r) => r.cssText).join('\n'));
+        } catch (e) {
+          /* a sheet from another origin holds no colour tokens */
+        }
+      });
+      const tk = NS.brand.derive(t, { diy: true });
+      const block = (o) => Object.keys(o || {}).map((k) => `--${k}:${o[k]};`).join('');
+      css.push(`:root{${block(tk.light)}${block(tk.paper)}}`, `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${block(tk.dark)}color-scheme:dark}}`, `:root[data-theme="dark"]{${block(tk.dark)}color-scheme:dark}`);
+      const st = d.createElement('style');
+      st.textContent = css.join('\n');
+      d.head.appendChild(st);
+      const mine = NS.store && NS.store.get ? NS.store.get('appearance', null) : null;
+      const pref = mine || t.appearance || 'light';
+      if (pref === 'light' || pref === 'dark') d.documentElement.setAttribute('data-theme', pref);
+      d.body.className = cls.split(/\s+/).filter((c) => c && c !== 'mode-console').join(' ');
+      return { body: d.body, done };
+    } catch (e) {
+      done();
+      return null;
+    }
+  }
+  /**
    * O34: every draft page is validated (NS.pageSchema.validate) and, when NS.blocks.guard is there (19-13), every block of
    * it guarded; any failure blocks Publish ({ ok: false, n }). Otherwise the draft is copied into the tenant (fields by dot
    * path, pages, custom pages, template, offering pictures) and cleared.
@@ -147,21 +199,28 @@
     // pageschema.js validate reads ctx.pictures (the library's ids, the draft's list when it has one) and ctx.offerings (the
     // offerings open for investment), as the server's check does (server/lib/pages-schema.mjs)
     const lists = { pictures: (Array.isArray(after.pictures) ? after.pictures : []).map((p) => p && p.id).filter(Boolean), offerings: (W().offerings || []).filter((o) => o && o.status === 'Raising').map((o) => o.id) };
-    const ctxFor = (key) => Object.assign({}, NS.blocks && typeof NS.blocks.ctx === 'function' ? NS.blocks.ctx(after) : { t: after, ws: W(), page: key, editor: false, direction: B.lookOf(after).direction }, lists);
+    // the guard judges against the investor page's tokens (the layout's), not the console's (investorBody)
+    const guarding = NS.blocks && typeof NS.blocks.guard === 'function' && Object.keys(d.pages || {}).some((k) => d.pages[k] && Array.isArray(d.pages[k].blocks));
+    const probe = guarding ? investorBody(after) : null;
+    const ctxFor = (key) => Object.assign({}, NS.blocks && typeof NS.blocks.ctx === 'function' ? NS.blocks.ctx(after) : { t: after, ws: W(), page: key, editor: false, direction: B.lookOf(after).direction }, lists, probe ? { body: probe.body } : {});
     let n = 0;
-    Object.keys(d.pages || {}).forEach((key) => {
-      const doc = d.pages[key];
-      const ctx = ctxFor(key);
-      if (NS.pageSchema && typeof NS.pageSchema.validate === 'function') {
-        const r = NS.pageSchema.validate(doc, ctx);
-        if (!r || r.ok !== true) n += 1;
-      }
-      if (NS.blocks && typeof NS.blocks.guard === 'function' && doc && Array.isArray(doc.blocks))
-        doc.blocks.forEach((b) => {
-          const r = NS.blocks.guard(b, ctx);
+    try {
+      Object.keys(d.pages || {}).forEach((key) => {
+        const doc = d.pages[key];
+        const ctx = ctxFor(key);
+        if (NS.pageSchema && typeof NS.pageSchema.validate === 'function') {
+          const r = NS.pageSchema.validate(doc, ctx);
           if (!r || r.ok !== true) n += 1;
-        });
-    });
+        }
+        if (NS.blocks && typeof NS.blocks.guard === 'function' && doc && Array.isArray(doc.blocks))
+          doc.blocks.forEach((b) => {
+            const r = NS.blocks.guard(b, ctx);
+            if (!r || r.ok !== true) n += 1;
+          });
+      });
+    } finally {
+      if (probe) probe.done();
+    }
     if (n > 0) return { ok: false, n };
     const changed = Object.keys(d.fields || {});
     changed.forEach((p) => NS.app.setPath(t, p, clone(d.fields[p])));

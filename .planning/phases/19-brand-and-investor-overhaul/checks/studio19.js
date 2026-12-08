@@ -30,7 +30,12 @@
 //            Logo and Color list 19-UI-SPEC §8's surfaces; the link opens the Preview section (its tab current)
 //   guard    O34 with stand-ins: NS.pageSchema.validate failing the draft home page blocks Publish with the §14 sentence
 //            (n = 1) and nothing is published; validate passing and no NS.blocks.guard: Publish proceeds; a stand-in
-//            NS.blocks.guard failing one block of the draft home page blocks it (n = 1); the guard passing: Publish proceeds
+//            NS.blocks.guard failing one block of the draft home page blocks it (n = 1); the guard passing: Publish proceeds;
+//            then the real NS.blocks.guard (19-13) judges against the investor page's tokens, not the console's (fix
+//            19-publish-contrast): Quarterly in the draft with its plate ground planted at #767676 on investor pages only
+//            (a layout ground near the line; no sponsor colour reaches it on this tree): the console's tokens pass the plate
+//            block, the investor page's fail it, Publish is blocked (n = 1); the sponsor colour #5B6CFF under Quarterly with
+//            a block on every role (paper, plate, rail, tint, band, brand), no plant: passes on both, Publish proceeds
 //   pages    1280 and the iPhone profile: the Pages section lists §8's nine entries in order; Investor home page, Investor
 //            onboarding and Support and disclosures hold today's fields with today's words; a change to Team name and to
 //            "Require consent to electronic delivery" goes to the draft and, after Publish, to the tenant
@@ -629,6 +634,7 @@ const parts = {
             window.__g19 = { validated: [], guarded: [] };
             // 19-07's NS.pageSchema is frozen: the stand-in is a copy of it with validate replaced
             window.__realSchema = window.__realSchema || NS.pageSchema || {};
+            window.__realGuard = window.__realGuard || (NS.blocks && NS.blocks.guard) || null;
             NS.pageSchema = Object.assign({}, window.__realSchema, {
               validate: (doc) => {
                 window.__g19.validated.push(doc && doc.page);
@@ -688,6 +694,84 @@ const parts = {
       await publish(fr);
       const d = await result();
       check('the guard passes every block: Publish proceeds', !d.err && d.published && !d.draft, d);
+      // the real guard: the investor page's tokens (the layout's), not the console's
+      const ROLES6 = ['paper', 'plate', 'rail', 'tint', 'band', 'brand'];
+      const layoutCase = (o) =>
+        fr.evaluate(
+          ({ o, ROLES6 }) => {
+            const NS = window.CVPortal;
+            NS.pageSchema = window.__realSchema;
+            const real = window.__realGuard;
+            const t = NS.state.ws.tenant;
+            if (t.pages && t.pages.published) delete t.pages.published.home;
+            delete t.draft;
+            const old = document.getElementById('g19-plant');
+            if (old) old.remove();
+            if (o.plant) {
+              const st = document.createElement('style');
+              st.id = 'g19-plant';
+              st.textContent = `body.edition-diy.lay-quarterly:not(.mode-console) { --lay-surface: ${o.plant}; }`;
+              document.head.appendChild(st);
+            }
+            const roles = o.roles;
+            const blocks = roles.map((r) => ({ id: 'b-' + r, type: 'text', variant: 'one-column', heading: 'About us', text: 'Text.', background: r === 'tint' ? { kind: 'tint' } : { kind: 'color', role: r } }));
+            if (o.primary) NS.studio.draft.set('colors.primary', o.primary);
+            NS.studio.draft.set('theme.layout', 'quarterly');
+            // the template's default home page (it passes the real validator) with the blocks after it
+            const base = NS.pageSchema.defaultsFor(NS.brand.lookOf(NS.studio.draft.applied()).template, 'home');
+            NS.studio.draft.set('pages.home', Object.assign({}, base, { blocks: base.blocks.concat(blocks) }));
+            NS.app.render();
+            // the console's own judgement of each block (its tokens), and the one Publish makes (recorded, never changed)
+            const after = NS.studio.draft.applied();
+            const consoleCtx = Object.assign({}, NS.blocks.ctx(after));
+            const cons = {};
+            blocks.forEach((b) => (cons[b.id] = real(b, consoleCtx).ratio));
+            window.__g19 = { pub: {} };
+            NS.blocks.guard = (b, ctx) => {
+              const r = real(b, ctx);
+              if (b && /^b-/.test(b.id)) window.__g19.pub[b.id] = r.ratio;
+              return r;
+            };
+            return cons;
+          },
+          { o, ROLES6 }
+        );
+      const layoutResult = () =>
+        fr.evaluate(() => {
+          const t = window.CVPortal.state.ws.tenant;
+          const err = document.querySelector('#view .st-publish-err');
+          const out = { err: err && !err.hidden ? err.textContent.replace(/\s+/g, ' ').trim() : '', published: !!(t.pages && t.pages.published && t.pages.published.home), draft: !!(t.draft && t.draft.pages && t.draft.pages.home), layout: window.CVPortal.app.getPath(t, 'theme.layout'), pub: window.__g19.pub, frames: document.querySelectorAll('iframe').length };
+          window.CVPortal.blocks.guard = window.__realGuard;
+          const p = document.getElementById('g19-plant');
+          if (p) p.remove();
+          return out;
+        });
+      await fr.evaluate(() => {
+        window.CVPortal.app.render();
+      });
+      const hasReal = await fr.evaluate(() => typeof window.__realGuard === 'function');
+      if (!hasReal) check('the real NS.blocks.guard (19-13) was kept before the stand-ins', false, 'window.__realGuard missing');
+      else {
+        const frames0 = await fr.evaluate(() => document.querySelectorAll('iframe').length);
+        const consE = await layoutCase({ plant: '#767676', roles: ['paper', 'plate'] });
+        await publish(fr);
+        const e = await layoutResult();
+        e.console = consE;
+        check(
+          'the real guard, Quarterly in the draft, its plate planted at #767676 on investor pages: the console passes the plate block, the investor page fails it, Publish blocked with n = 1',
+          consE['b-plate'] >= 4.5 && e.pub['b-plate'] < 4.5 && e.pub['b-paper'] >= 4.5 && e.err === '1 blocks need attention before you can publish.' && !e.published && e.draft && e.frames === frames0,
+          e
+        );
+        const consF = await layoutCase({ primary: '#5B6CFF', roles: ROLES6 });
+        await publish(fr);
+        const g = await layoutResult();
+        g.console = consF;
+        check(
+          'the real guard, the sponsor colour #5B6CFF under Quarterly, a block on every role: passes on the console and the investor page, Publish proceeds',
+          ROLES6.every((r) => consF['b-' + r] >= 4.5 && g.pub['b-' + r] >= 4.5) && !g.err && g.published && !g.draft && g.layout === 'quarterly' && g.frames === frames0,
+          g
+        );
+      }
       await common(check, A, fr, 'guard');
       await quiet(check, A, fr);
     } finally {
