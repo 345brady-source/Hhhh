@@ -278,7 +278,8 @@ const blockPlaces = (fr) =>
       const b = els[0];
       const secs = Array.from(home.querySelectorAll(`section[data-area="${area}"]`)).filter((s) => !s.closest('.ip-block'));
       let last = secs[secs.length - 1] || null;
-      while (last && last.parentElement && last.parentElement !== home && last.parentElement.closest('.ip-home') === home && last.parentElement.getAttribute('data-area') === area) last = last.parentElement;
+      // the outermost element of the same area that holds it (an area's parts can sit inside a list of that area's section)
+      for (let p = last && last.parentElement; last && p && p !== home && p.closest('.ip-home') === home; p = p.parentElement) if (p.getAttribute('data-area') === area) last = p;
       const prev = b.previousElementSibling;
       const parentHasSections = Array.from(b.parentElement.children).some((c) => c.tagName === 'SECTION' && c.hasAttribute('data-area'));
       return { id, count: 1, ok: !!last && prev === last && parentHasSections, prev: prev ? `${prev.tagName.toLowerCase()}[data-area=${prev.getAttribute('data-area')}]` : '(none)' };
