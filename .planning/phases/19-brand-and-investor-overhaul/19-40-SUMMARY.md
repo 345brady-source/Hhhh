@@ -221,3 +221,10 @@ LAYOUT NIGHT DESK: PASS (parts run: 1)  (--only home: the top panel changed)
 ```
 FRAME19 floors unchanged: ink 18.41 / 18.41 / 16.30; muted 13.59 / 13.59 / 9.45; --brand-text 6.58 / 6.58 / 5.36.
 WARN 74 swatches left as they are.
+
+Round 3 outcome (orchestrator ruling): only b4d9c36e (the ring fix) is taken. 6c6284a9, 6759f1f9 and b257b1de are reverted
+(they answered SAME SCREENS against the integration tree 289d985e; the ruling compares against PRE19 bd6a7ed0, with GATE_FRESH=1,
+where Night Desk passes: SAME SCREENS: PASS (parts run: 2)). Owner rule: no additions beyond the approved mockup and the plan.
+Suggestion for the owner's check: a key under the ring (each investment's colour swatch, name and current value). Today the
+ring's segments are tied to the investments by colour alone (the ledger's colour squares); a text key would make it readable
+without colour. If wanted, it comes back as its own change.
