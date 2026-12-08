@@ -465,16 +465,15 @@ async function barPhone({ check, S }) {
   await fr.waitForSelector('#sd-firm');
   // the scan reads alt texts and aria-labels: a vendor name planted in each is found, then removed
   {
-    const probe = { A: W.A, fr, screens: [], leaks: [] };
     await fr.evaluate(() => {
       const d = document.createElement('div');
       d.id = 'se-plant';
       d.innerHTML = '<img alt="Signed with DocuSign" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="1" height="1"><span aria-label="Open in Adobe"></span>';
       document.body.appendChild(d);
     });
-    await visit(probe, 'the planted alt text and aria-label');
+    // the same words visit() searches (screenWords), every hit kept
+    const hits = Lib.leakCheck(await screenWords(fr)).hits;
     await fr.evaluate(() => document.getElementById('se-plant').remove());
-    const hits = probe.leaks.length ? probe.leaks[0].hits : [];
     check('the scan finds a vendor name in an img alt text and in an aria-label', hits.some((h) => /DocuSign/.test(h)) && hits.some((h) => /Adobe/.test(h)), hits);
   }
   await edges(check, W, 'the sign-up page', true);
