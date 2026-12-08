@@ -1,0 +1,1029 @@
+{
+ "fields": 80,
+ "strayOverText": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    518.5,
+    45.5,
+    524.1
+   ],
+   "label": "Individual (If TOD, attach application)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    518.5,
+    278.0,
+    524.1
+   ],
+   "label": "Traditional (Individual) IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    526.7,
+    278.0,
+    532.3
+   ],
+   "label": "Simple IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    529.4,
+    45.5,
+    535.0
+   ],
+   "label": "Joint Tenant (If TOD, attach application)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    538.0,
+    278.0,
+    543.6
+   ],
+   "label": "SEP IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    540.6,
+    45.5,
+    546.2
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    548.5,
+    278.0,
+    554.1
+   ],
+   "label": "Roth IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    551.1,
+    45.5,
+    556.7
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    559.7,
+    278.0,
+    565.3
+   ],
+   "label": "Beneficial",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    562.4,
+    45.5,
+    568.0
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    570.2,
+    45.5,
+    575.8
+   ],
+   "label": "UGMA: State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    578.5,
+    45.5,
+    584.1
+   ],
+   "label": "UTMA: State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    581.1,
+    278.0,
+    586.7
+   ],
+   "label": "Profit Sharing Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    592.4,
+    45.5,
+    598.0
+   ],
+   "label": "Corporation, Limited Liability Company or Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    592.4,
+    278.0,
+    598.0
+   ],
+   "label": "Pension Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    602.9,
+    45.5,
+    608.5
+   ],
+   "label": "Non-Profit Organization",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    272.0,
+    602.9,
+    278.0,
+    608.5
+   ],
+   "label": "KEOGH Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    611.5,
+    45.5,
+    617.1
+   ],
+   "label": "Other",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    57.5,
+    213.8,
+    64.5,
+    220.3
+   ],
+   "label": "US Citizen",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    126.6,
+    213.8,
+    133.6,
+    220.3
+   ],
+   "label": "US Citizen residing outside the US",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    57.5,
+    231.8,
+    64.5,
+    238.3
+   ],
+   "label": "Foreign citizen, country",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    139.0,
+    398.4,
+    146.0,
+    404.9
+   ],
+   "label": "INS Permanent",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    259.6,
+    398.4,
+    266.6,
+    404.9
+   ],
+   "label": "Passport with U.S",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    377.1,
+    398.4,
+    384.1,
+    404.9
+   ],
+   "label": "Employment",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    315.2,
+    690.2,
+    322.2,
+    696.7
+   ],
+   "label": "Checking",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    368.5,
+    690.2,
+    375.5,
+    696.7
+   ],
+   "label": "Savings",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    126.6,
+    213.8,
+    133.6,
+    220.3
+   ],
+   "label": "US Citizen residing outside the US"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    139.0,
+    398.4,
+    146.0,
+    404.9
+   ],
+   "label": "INS Permanent"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    259.6,
+    398.4,
+    266.6,
+    404.9
+   ],
+   "label": "Passport with U.S"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    377.1,
+    398.4,
+    384.1,
+    404.9
+   ],
+   "label": "Employment"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    315.2,
+    690.2,
+    322.2,
+    696.7
+   ],
+   "label": "Checking"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    368.5,
+    690.2,
+    375.5,
+    696.7
+   ],
+   "label": "Savings"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    56.0,
+    204.4,
+    66.0,
+    214.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    56.0,
+    306.4,
+    66.0,
+    316.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    270.5,
+    436.9,
+    280.5,
+    446.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 6,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    56.0,
+    247.2,
+    66.0,
+    257.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 6,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    41.0,
+    447.4,
+    51.0,
+    457.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 6,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    41.0,
+    483.4,
+    51.0,
+    493.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 11,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    674.7,
+    414.5,
+    684.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 11,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    718.9,
+    414.5,
+    728.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    92.7,
+    414.5,
+    102.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    124.9,
+    414.5,
+    134.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    169.2,
+    414.5,
+    179.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    224.7,
+    414.5,
+    234.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    280.9,
+    414.5,
+    290.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    445.2,
+    414.5,
+    455.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    512.7,
+    414.5,
+    522.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    616.9,
+    414.5,
+    626.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 13,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    404.5,
+    685.2,
+    414.5,
+    695.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    76.0,
+    315.2,
+    176.0,
+    330.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    248.7,
+    315.2,
+    323.7,
+    330.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    362.3,
+    315.2,
+    452.2,
+    330.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    73.8,
+    327.2,
+    173.8,
+    342.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    230.4,
+    327.2,
+    325.4,
+    342.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    373.4,
+    327.2,
+    453.3,
+    342.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    101.0,
+    339.2,
+    176.0,
+    354.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    240.9,
+    339.2,
+    325.9,
+    354.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 16,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    379.9,
+    339.2,
+    454.9,
+    354.7
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 6,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 28,
+   "candidates": 36,
+   "fillCandidates": 31,
+   "fillWithField": 28,
+   "strayOverText": 18,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 30,
+   "candidates": 35,
+   "fillCandidates": 32,
+   "fillWithField": 29,
+   "strayOverText": 6,
+   "strayNoPlace": 4,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "7": {
+   "kind": "text",
+   "fields": 7,
+   "candidates": 7,
+   "fillCandidates": 5,
+   "fillWithField": 5,
+   "strayOverText": 2,
+   "strayNoPlace": 2,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "8": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 5,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 5,
+   "candidates": 9,
+   "fillCandidates": 7,
+   "fillWithField": 5,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 12,
+   "fillCandidates": 10,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 9,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "15": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 4,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "16": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 16,
+   "fillCandidates": 13,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 9,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "17": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 103,
+ "fillWithField": 77,
+ "signatureCaptions": 19,
+ "signatureFields": 6,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 26,
+  "markedOnly": 16,
+  "overlapsOnly": 0,
+  "add": 26,
+  "addSignature": 0,
+  "total": 68
+ }
+}

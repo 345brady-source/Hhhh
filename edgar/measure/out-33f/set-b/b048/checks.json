@@ -1,0 +1,419 @@
+{
+ "fields": 112,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 10,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    409.4,
+    632.5,
+    421.2,
+    648.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 10,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    474.0,
+    632.5,
+    485.7,
+    648.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 10,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    409.4,
+    677.5,
+    421.2,
+    693.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 10,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    474.0,
+    677.5,
+    485.7,
+    693.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    45.5,
+    236.4,
+    268.6,
+    251.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    268.6,
+    236.4,
+    515.1,
+    251.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    45.5,
+    270.1,
+    277.4,
+    285.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    277.4,
+    270.1,
+    515.1,
+    285.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    45.5,
+    382.6,
+    227.4,
+    398.1
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    227.4,
+    382.6,
+    318.4,
+    398.1
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    318.4,
+    382.6,
+    515.1,
+    398.1
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    45.5,
+    416.4,
+    312.6,
+    431.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 10,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    312.6,
+    416.4,
+    515.1,
+    431.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 11,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    168.8,
+    598.8,
+    180.5,
+    614.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 11,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    245.1,
+    598.8,
+    256.8,
+    614.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 11,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    362.5,
+    598.8,
+    374.2,
+    614.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 11,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    444.6,
+    598.8,
+    456.4,
+    614.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 12,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    168.8,
+    497.5,
+    180.5,
+    513.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 12,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    245.1,
+    497.5,
+    256.8,
+    513.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 12,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    368.3,
+    497.5,
+    380.1,
+    513.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 12,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    444.6,
+    497.5,
+    456.4,
+    513.0
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 3,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 2,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 20,
+   "candidates": 26,
+   "fillCandidates": 20,
+   "fillWithField": 20,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "7": {
+   "kind": "text",
+   "fields": 20,
+   "candidates": 28,
+   "fillCandidates": 19,
+   "fillWithField": 19,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "8": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 20,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "9": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 6,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 28,
+   "fillCandidates": 15,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 13,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 24,
+   "candidates": 30,
+   "fillCandidates": 28,
+   "fillWithField": 24,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "12": {
+   "kind": "text",
+   "fields": 16,
+   "candidates": 21,
+   "fillCandidates": 20,
+   "fillWithField": 16,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 2
+  }
+ },
+ "fillCandidates": 131,
+ "fillWithField": 110,
+ "signatureCaptions": 30,
+ "signatureFields": 11,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 27,
+  "overlapsOnly": 0,
+  "add": 21,
+  "addSignature": 0,
+  "total": 48
+ }
+}

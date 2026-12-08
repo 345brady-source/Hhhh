@@ -1,0 +1,412 @@
+{
+ "fields": 36,
+ "strayOverText": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.4,
+    421.6,
+    48.8,
+    426.8
+   ],
+   "label": "Custodial Accounts\u2013 Forward this Subscription Agreement dire",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    31.4,
+    487.1,
+    36.8,
+    492.2
+   ],
+   "label": "I elect to participate in the distribution reinvestment",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    304.4,
+    487.1,
+    309.8,
+    492.2
+   ],
+   "label": "I elect to participate in the distribution reinvestment",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    31.4,
+    515.1,
+    36.8,
+    520.2
+   ],
+   "label": "I prefer distributions be paid to me at my address",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    304.4,
+    515.1,
+    309.8,
+    520.2
+   ],
+   "label": "I prefer",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    31.4,
+    543.1,
+    36.8,
+    548.3
+   ],
+   "label": "I prefer distributions to be deposited directly into my",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    31.4,
+    580.5,
+    36.8,
+    585.6
+   ],
+   "label": "I prefer to direct distributions to a party other than the",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.6,
+    230.5,
+    49.6,
+    237.5
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.6,
+    358.8,
+    49.6,
+    365.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.6,
+    376.4,
+    49.6,
+    383.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.6,
+    402.4,
+    49.6,
+    409.3
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    605.9,
+    37.6,
+    612.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    307.1,
+    605.9,
+    314.1,
+    612.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    615.3,
+    37.6,
+    622.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    307.1,
+    615.3,
+    314.1,
+    622.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    307.1,
+    624.6,
+    314.1,
+    631.5
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    634.0,
+    37.6,
+    640.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    645.4,
+    37.6,
+    652.3
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    656.8,
+    37.6,
+    663.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    691.1,
+    37.6,
+    698.0
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    725.4,
+    37.6,
+    732.3
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    748.2,
+    37.6,
+    755.1
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    41.0,
+    37.6,
+    47.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    86.7,
+    37.6,
+    93.6
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    132.4,
+    37.6,
+    139.3
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.7,
+    178.1,
+    37.6,
+    185.0
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 17,
+   "fillCandidates": 16,
+   "fillWithField": 1,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 15,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 12,
+   "fillCandidates": 10,
+   "fillWithField": 6,
+   "strayOverText": 6,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 20,
+   "candidates": 22,
+   "fillCandidates": 20,
+   "fillWithField": 20,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "4": {
+   "kind": "text",
+   "fields": 9,
+   "candidates": 9,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 54,
+ "fillWithField": 35,
+ "signatureCaptions": 19,
+ "signatureFields": 4,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 7,
+  "markedOnly": 3,
+  "overlapsOnly": 0,
+  "add": 19,
+  "addSignature": 0,
+  "total": 29
+ }
+}

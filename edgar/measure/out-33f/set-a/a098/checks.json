@@ -1,0 +1,143 @@
+{
+ "fields": 21,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    291.8,
+    72.7,
+    298.3
+   ],
+   "label": "Joint Tenants with Right of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    303.9,
+    72.7,
+    310.3
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    315.8,
+    72.7,
+    322.3
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    363.8,
+    72.7,
+    370.3
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    375.9,
+    72.7,
+    382.4
+   ],
+   "label": "Estate",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.7,
+    387.9,
+    72.7,
+    394.4
+   ],
+   "label": "Power of Attorney",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 6,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "2": {
+   "kind": "text",
+   "fields": 20,
+   "candidates": 23,
+   "fillCandidates": 20,
+   "fillWithField": 20,
+   "strayOverText": 6,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 7
+  }
+ },
+ "fillCandidates": 21,
+ "fillWithField": 21,
+ "signatureCaptions": 4,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 6,
+  "markedOnly": 8,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 14
+ }
+}

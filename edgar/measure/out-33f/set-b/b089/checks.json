@@ -1,0 +1,2076 @@
+{
+ "fields": 158,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    105.5,
+    136.4,
+    146.5,
+    151.9
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    365.7,
+    172.4,
+    410.5,
+    187.9
+   ],
+   "label": "Last Name"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    196.2,
+    174.8,
+    214.0,
+    187.9
+   ],
+   "label": "First Name"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    105.5,
+    279.7,
+    146.5,
+    295.2
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    149.7,
+    282.0,
+    193.0,
+    295.2
+   ],
+   "label": "City"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    105.5,
+    392.3,
+    146.5,
+    407.7
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    149.7,
+    392.3,
+    193.0,
+    407.7
+   ],
+   "label": "Joint Owner/Co-Investor"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    361.2,
+    428.2,
+    406.0,
+    443.7
+   ],
+   "label": "Last Name"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    195.5,
+    430.6,
+    214.0,
+    443.7
+   ],
+   "label": "First Name"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    105.5,
+    535.5,
+    146.5,
+    551.0
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    149.7,
+    537.8,
+    193.0,
+    551.0
+   ],
+   "label": "City"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    501.5,
+    125.1,
+    536.5,
+    140.6
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    142.2,
+    268.4,
+    562.7,
+    283.9
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    164.0,
+    309.9,
+    562.7,
+    321.4
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    201.5,
+    676.5,
+    562.0,
+    692.0
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 9,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    161.7,
+    204.9,
+    324.2,
+    217.1
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 9,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    103.2,
+    372.1,
+    562.0,
+    384.4
+   ],
+   "label": "Text"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    49.9,
+    221.6,
+    184.1,
+    230.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 1,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    446.6,
+    303.4,
+    570.4,
+    337.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 1,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    446.6,
+    346.1,
+    570.4,
+    355.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 1,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    446.6,
+    360.4,
+    570.4,
+    388.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    332.2,
+    325.8,
+    344.2,
+    337.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    29.7,
+    473.6,
+    41.7,
+    485.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    178.2,
+    473.6,
+    190.2,
+    485.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    321.2,
+    473.6,
+    333.2,
+    485.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    458.7,
+    473.6,
+    470.7,
+    485.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    46.1,
+    493.1,
+    58.1,
+    505.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    46.1,
+    512.6,
+    58.1,
+    524.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    422.6,
+    181.9,
+    569.6,
+    210.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    333.4,
+    298.9,
+    363.4,
+    322.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    422.6,
+    298.9,
+    569.6,
+    322.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    121.1,
+    354.4,
+    278.6,
+    363.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    169.1,
+    409.9,
+    299.6,
+    422.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    116.6,
+    50.5,
+    128.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    124.1,
+    303.1,
+    136.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    143.6,
+    303.1,
+    155.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    148.8,
+    50.5,
+    160.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    161.6,
+    303.1,
+    173.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    190.8,
+    50.5,
+    202.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    215.6,
+    50.5,
+    227.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    218.6,
+    303.1,
+    230.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    233.6,
+    50.5,
+    245.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    235.8,
+    303.1,
+    247.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    251.6,
+    50.5,
+    263.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    253.1,
+    303.1,
+    265.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    277.1,
+    50.5,
+    289.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    291.1,
+    278.6,
+    303.1,
+    290.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    313.8,
+    50.5,
+    325.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    341.6,
+    50.5,
+    353.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    297.7,
+    341.6,
+    309.7,
+    353.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    397.1,
+    50.5,
+    409.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    300.9,
+    397.1,
+    312.9,
+    409.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    212.6,
+    150.4,
+    223.1,
+    181.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.1,
+    257.6,
+    361.9,
+    288.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    409.9,
+    257.6,
+    452.6,
+    288.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    212.6,
+    406.1,
+    223.1,
+    436.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.1,
+    513.4,
+    357.4,
+    544.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    405.4,
+    513.4,
+    448.1,
+    544.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    183.4,
+    696.4,
+    210.4,
+    705.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    294.4,
+    696.4,
+    413.6,
+    705.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    538.9,
+    714.4,
+    556.1,
+    723.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    183.4,
+    739.1,
+    210.4,
+    748.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    294.4,
+    739.1,
+    413.6,
+    748.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    538.9,
+    739.1,
+    556.1,
+    748.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    615.6,
+    114.0,
+    631.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    615.6,
+    159.7,
+    631.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    162.7,
+    615.6,
+    237.7,
+    631.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    657.6,
+    114.0,
+    673.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    657.6,
+    159.7,
+    673.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    162.7,
+    657.6,
+    237.7,
+    673.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    682.4,
+    160.5,
+    697.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    691.4,
+    160.5,
+    706.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    700.4,
+    114.0,
+    715.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    700.4,
+    294.7,
+    715.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    709.4,
+    114.0,
+    724.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    709.4,
+    294.7,
+    724.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    725.1,
+    160.5,
+    740.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    734.1,
+    160.5,
+    749.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    86.2,
+    743.1,
+    114.0,
+    758.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    743.1,
+    294.0,
+    758.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    504.4,
+    163.1,
+    516.4,
+    175.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    528.8,
+    163.1,
+    540.8,
+    175.1
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.9,
+    308.6,
+    225.9,
+    320.6
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.9,
+    325.8,
+    225.9,
+    337.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.9,
+    339.3,
+    225.9,
+    351.3
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    504.4,
+    418.8,
+    516.4,
+    430.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    528.8,
+    418.8,
+    540.8,
+    430.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.8,
+    564.3,
+    225.8,
+    576.3
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.8,
+    580.8,
+    225.8,
+    592.8
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    213.8,
+    594.3,
+    225.8,
+    606.3
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    183.4,
+    70.9,
+    210.4,
+    79.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    294.4,
+    70.9,
+    413.6,
+    79.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    538.9,
+    88.9,
+    556.1,
+    97.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    183.4,
+    119.6,
+    210.4,
+    128.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    294.4,
+    119.6,
+    413.6,
+    128.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    538.9,
+    119.6,
+    556.1,
+    128.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    23.1,
+    114.0,
+    38.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    23.1,
+    294.7,
+    38.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    32.1,
+    114.0,
+    47.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    56.9,
+    160.5,
+    72.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    65.9,
+    160.5,
+    81.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    74.9,
+    114.0,
+    90.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    74.9,
+    294.7,
+    90.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    83.9,
+    114.0,
+    99.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    83.9,
+    294.7,
+    99.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    105.6,
+    160.5,
+    121.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    116.2,
+    114.6,
+    160.5,
+    130.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    123.6,
+    114.0,
+    139.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    123.6,
+    294.7,
+    139.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    85.5,
+    132.6,
+    114.0,
+    148.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    240.0,
+    132.6,
+    294.7,
+    148.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    141.6,
+    114.0,
+    157.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    72.4,
+    357.4,
+    573.4,
+    381.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    115.9,
+    433.1,
+    190.1,
+    457.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    100.1,
+    470.6,
+    195.4,
+    494.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    104.6,
+    727.9,
+    572.6,
+    751.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    265.5,
+    162.6,
+    315.0,
+    178.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    265.5,
+    186.6,
+    315.0,
+    202.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    72.0,
+    380.9,
+    99.7,
+    396.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    102.7,
+    380.9,
+    129.7,
+    396.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    72.0,
+    405.6,
+    99.7,
+    421.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    102.7,
+    405.6,
+    129.7,
+    421.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    358.5,
+    419.1,
+    380.2,
+    434.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    381.7,
+    419.1,
+    557.2,
+    434.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    358.5,
+    443.1,
+    380.2,
+    458.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    381.7,
+    443.1,
+    557.2,
+    458.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    369.0,
+    456.6,
+    414.0,
+    472.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    415.5,
+    456.6,
+    557.2,
+    472.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 6,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    436.1,
+    40.9,
+    566.6,
+    64.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    216.7,
+    185.9,
+    243.0,
+    201.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    99.4,
+    270.4,
+    148.1,
+    294.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 9,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    191.6,
+    509.6,
+    267.4,
+    533.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 9,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    430.9,
+    509.6,
+    512.6,
+    533.6
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    99.0,
+    527.1,
+    192.0,
+    542.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    351.7,
+    527.1,
+    384.7,
+    542.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    386.2,
+    527.1,
+    418.5,
+    542.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    99.0,
+    551.1,
+    192.0,
+    566.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    351.7,
+    551.1,
+    384.7,
+    566.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    386.2,
+    551.1,
+    418.5,
+    566.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    324.0,
+    558.6,
+    357.0,
+    574.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    358.5,
+    558.6,
+    391.5,
+    574.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    324.0,
+    567.6,
+    357.0,
+    583.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    358.5,
+    567.6,
+    391.5,
+    583.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 10,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    485.6,
+    124.9,
+    572.6,
+    148.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 10,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    485.6,
+    178.9,
+    572.6,
+    202.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 10,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    155.6,
+    224.6,
+    453.4,
+    250.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 10,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    485.6,
+    232.9,
+    572.6,
+    241.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 10,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    235.1,
+    302.6,
+    278.6,
+    327.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 10,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    436.5,
+    288.6,
+    567.0,
+    304.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 11,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    436.9,
+    457.1,
+    482.6,
+    489.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 11,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    519.4,
+    457.1,
+    577.9,
+    489.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 11,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    436.9,
+    586.9,
+    482.6,
+    619.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 11,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    519.4,
+    586.9,
+    577.9,
+    619.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 12,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    164.6,
+    365.6,
+    425.6,
+    390.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 12,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    484.9,
+    412.9,
+    572.6,
+    436.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 12,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    175.1,
+    460.1,
+    430.9,
+    484.1
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 12,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    484.9,
+    507.4,
+    572.6,
+    531.4
+   ],
+   "why": "ruled cell"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 20,
+   "fillCandidates": 17,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 11,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "2": {
+   "kind": "text",
+   "fields": 7,
+   "candidates": 28,
+   "fillCandidates": 26,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 24,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 80,
+   "candidates": 73,
+   "fillCandidates": 70,
+   "fillWithField": 32,
+   "strayOverText": 0,
+   "strayNoPlace": 11,
+   "placeNoField": 38,
+   "overlaps": 0,
+   "marked": 48
+  },
+  "4": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 31,
+   "fillCandidates": 28,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 22,
+   "overlaps": 0,
+   "marked": 13
+  },
+  "5": {
+   "kind": "text",
+   "fields": 15,
+   "candidates": 32,
+   "fillCandidates": 28,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 4,
+   "placeNoField": 16,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "6": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 5,
+   "fillCandidates": 4,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 19,
+   "candidates": 22,
+   "fillCandidates": 20,
+   "fillWithField": 19,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 10,
+   "candidates": 23,
+   "fillCandidates": 21,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 2,
+   "placeNoField": 13,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 11,
+   "fillCandidates": 7,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 6,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 20,
+   "fillCandidates": 4,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 8,
+   "fillCandidates": 4,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 229,
+ "fillWithField": 89,
+ "signatureCaptions": 16,
+ "signatureFields": 0,
+ "noSignature": 1,
+ "sponsorWork": {
+  "removeOrMove": 17,
+  "markedOnly": 63,
+  "overlapsOnly": 0,
+  "add": 140,
+  "addSignature": 1,
+  "total": 221
+ }
+}

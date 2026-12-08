@@ -1,0 +1,263 @@
+{
+ "fields": 85,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    511.5,
+    252.6,
+    551.2,
+    268.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    89.2,
+    534.6,
+    300.7,
+    550.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    306.7,
+    534.6,
+    513.0,
+    550.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    518.2,
+    534.6,
+    578.2,
+    550.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    182.0,
+    380.1,
+    223.4,
+    395.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    465.1,
+    380.1,
+    506.5,
+    395.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    182.0,
+    497.1,
+    223.4,
+    512.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    465.1,
+    497.1,
+    506.5,
+    512.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    182.0,
+    626.1,
+    223.4,
+    641.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    465.1,
+    626.1,
+    506.5,
+    641.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 8,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    62.2,
+    96.6,
+    91.4,
+    112.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 8,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    84.0,
+    239.9,
+    251.2,
+    255.4
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 2,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 8,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 14,
+   "fillCandidates": 13,
+   "fillWithField": 9,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "5": {
+   "kind": "text",
+   "fields": 26,
+   "candidates": 32,
+   "fillCandidates": 32,
+   "fillWithField": 26,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 6,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "6": {
+   "kind": "text",
+   "fields": 15,
+   "candidates": 15,
+   "fillCandidates": 15,
+   "fillWithField": 15,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "7": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 17,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 13
+  },
+  "8": {
+   "kind": "text",
+   "fields": 9,
+   "candidates": 13,
+   "fillCandidates": 13,
+   "fillWithField": 11,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 4
+  }
+ },
+ "fillCandidates": 100,
+ "fillWithField": 88,
+ "signatureCaptions": 17,
+ "signatureFields": 8,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 30,
+  "overlapsOnly": 0,
+  "add": 12,
+  "addSignature": 0,
+  "total": 42
+ }
+}

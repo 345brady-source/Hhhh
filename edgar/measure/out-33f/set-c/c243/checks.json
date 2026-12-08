@@ -1,0 +1,1473 @@
+{
+ "fields": 132,
+ "strayOverText": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    77.7,
+    685.7,
+    84.7,
+    692.2
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    77.7,
+    709.7,
+    84.7,
+    716.2
+   ],
+   "label": "Joint Tenants with Right of Survivorship (Both signatures mu",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    77.7,
+    733.7,
+    84.7,
+    740.2
+   ],
+   "label": "Corporation, Limited Liability Company or Partnership (Corpo",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    77.7,
+    43.6,
+    84.7,
+    50.0
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    77.7,
+    118.6,
+    84.7,
+    125.1
+   ],
+   "label": "Other: Provide detailed information in the space immediately",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    76.6,
+    72.4,
+    83.0
+   ],
+   "label": "Check box if you are a U.S. citizen residing outside of the",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    95.3,
+    72.4,
+    101.8
+   ],
+   "label": "Check this box if you are subject to backup withholding",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    398.4,
+    67.0,
+    404.9
+   ],
+   "label": "I (We) have annual income from whatever source of at least $",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    429.1,
+    67.0,
+    435.6
+   ],
+   "label": "I (We) have a net worth of at least $150,000, exclusive of h",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    447.9,
+    67.0,
+    454.4
+   ],
+   "label": "I (We) reside in Iowa and I (We) have a net worth of $60,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    478.6,
+    67.0,
+    485.1
+   ],
+   "label": "I (We) reside in Kansas and I (We) have a net worth of $60,0",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    509.4,
+    67.0,
+    515.9
+   ],
+   "label": "I (We) reside in Nebraska and I (We) have a new worth of $65",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    281.3,
+    117.6,
+    287.8
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    281.3,
+    199.2,
+    287.8
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    317.3,
+    117.6,
+    323.8
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    317.3,
+    199.2,
+    323.8
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    365.4,
+    117.6,
+    371.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    365.4,
+    199.2,
+    371.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    413.4,
+    117.6,
+    419.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    413.4,
+    199.2,
+    419.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    461.4,
+    117.6,
+    467.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    461.4,
+    199.2,
+    467.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    515.4,
+    117.6,
+    521.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    515.4,
+    199.2,
+    521.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    563.4,
+    117.6,
+    569.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    563.4,
+    199.2,
+    569.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    611.4,
+    117.6,
+    617.9
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    611.4,
+    199.2,
+    617.9
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    94.6,
+    117.6,
+    101.0
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    94.6,
+    199.2,
+    101.0
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.6,
+    130.6,
+    117.6,
+    137.1
+   ],
+   "label": "Yes",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    192.2,
+    130.6,
+    199.2,
+    137.1
+   ],
+   "label": "No",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    94.2,
+    166.6,
+    101.2,
+    173.1
+   ],
+   "label": "Often",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    187.0,
+    166.6,
+    194.0,
+    173.1
+   ],
+   "label": "Occasional",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    298.9,
+    166.6,
+    305.9,
+    173.1
+   ],
+   "label": "Seldom",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    250.6,
+    59.2,
+    257.1
+   ],
+   "label": "Under $50,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    262.6,
+    59.2,
+    269.1
+   ],
+   "label": "$50,000 \u2014 $250,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    262.6,
+    324.9,
+    269.1
+   ],
+   "label": "Under $50,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    274.6,
+    59.2,
+    281.1
+   ],
+   "label": "$250,000 \u2014 $500,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    274.6,
+    324.9,
+    281.1
+   ],
+   "label": "$50,000 \u2014 $74,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    286.6,
+    59.2,
+    293.1
+   ],
+   "label": "$500,000 \u2014 $1,000,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    286.6,
+    324.9,
+    293.1
+   ],
+   "label": "$75,000 \u2014 $99,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    298.6,
+    59.2,
+    305.1
+   ],
+   "label": "Over $1,000,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    298.6,
+    324.9,
+    305.1
+   ],
+   "label": "Over $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    358.6,
+    59.2,
+    365.1
+   ],
+   "label": "Under $25,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    358.6,
+    324.9,
+    365.1
+   ],
+   "label": "Under $50,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    370.6,
+    59.2,
+    377.1
+   ],
+   "label": "$25,000 \u2014 $49,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    370.6,
+    324.9,
+    377.1
+   ],
+   "label": "$50,000 \u2014 $74,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    382.6,
+    59.2,
+    389.1
+   ],
+   "label": "$50,000 \u2014 $74,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    382.6,
+    324.9,
+    389.1
+   ],
+   "label": "$75,000 \u2014 $99,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    394.6,
+    59.2,
+    401.1
+   ],
+   "label": "Over $75,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    394.6,
+    324.9,
+    401.1
+   ],
+   "label": "Over $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    442.6,
+    59.2,
+    449.1
+   ],
+   "label": "Under $25,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    454.6,
+    59.2,
+    461.1
+   ],
+   "label": "$25,000 \u2014 $49,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    454.6,
+    324.9,
+    461.1
+   ],
+   "label": "Under $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    466.6,
+    59.2,
+    473.1
+   ],
+   "label": "$50,000 \u2014 $74,999",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    466.6,
+    324.9,
+    473.1
+   ],
+   "label": "Over $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.2,
+    478.6,
+    59.2,
+    485.1
+   ],
+   "label": "Over $75,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    514.6,
+    324.9,
+    521.1
+   ],
+   "label": "Under $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    526.6,
+    324.9,
+    533.1
+   ],
+   "label": "Over $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    562.6,
+    324.9,
+    569.1
+   ],
+   "label": "Under $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    317.9,
+    574.6,
+    324.9,
+    581.1
+   ],
+   "label": "Over $100,000",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    94.2,
+    166.6,
+    101.2,
+    173.1
+   ],
+   "label": "Often"
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    187.0,
+    166.6,
+    194.0,
+    173.1
+   ],
+   "label": "Occasional"
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    298.9,
+    166.6,
+    305.9,
+    173.1
+   ],
+   "label": "Seldom"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    317.8,
+    373.4,
+    367.8,
+    388.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    385.4,
+    83.7,
+    400.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    336.7,
+    385.4,
+    386.7,
+    400.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    319.5,
+    155.4,
+    334.5,
+    170.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    275.5,
+    167.4,
+    290.5,
+    182.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    195.9,
+    290.9,
+    245.9,
+    306.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    44.6,
+    368.9,
+    94.6,
+    384.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    92.9,
+    111.9,
+    107.9,
+    127.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    187.4,
+    197.2,
+    202.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    224.2,
+    187.4,
+    458.2,
+    202.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    486.0,
+    187.4,
+    578.2,
+    202.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    111.7,
+    152.1,
+    451.5,
+    167.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    185.9,
+    149.2,
+    201.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    177.0,
+    185.9,
+    292.5,
+    201.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    319.5,
+    185.9,
+    435.0,
+    201.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    462.7,
+    185.9,
+    578.2,
+    201.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    177.0,
+    226.4,
+    292.5,
+    241.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    319.5,
+    226.4,
+    435.0,
+    241.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    462.7,
+    226.4,
+    578.2,
+    241.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 9,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    381.0,
+    332.4,
+    395.9,
+    347.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 11,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    277.3,
+    290.4,
+    292.2,
+    305.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 12,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    318.0,
+    136.4,
+    368.0,
+    151.9
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 14,
+   "fillCandidates": 13,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 5,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 4,
+   "fillCandidates": 3,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 6,
+   "fillCandidates": 6,
+   "fillWithField": 3,
+   "strayOverText": 3,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 7,
+   "fillCandidates": 7,
+   "fillWithField": 6,
+   "strayOverText": 2,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 19,
+   "candidates": 22,
+   "fillCandidates": 18,
+   "fillWithField": 18,
+   "strayOverText": 7,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "7": {
+   "kind": "text",
+   "fields": 27,
+   "candidates": 35,
+   "fillCandidates": 34,
+   "fillWithField": 27,
+   "strayOverText": 16,
+   "strayNoPlace": 0,
+   "placeNoField": 7,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "8": {
+   "kind": "text",
+   "fields": 34,
+   "candidates": 31,
+   "fillCandidates": 31,
+   "fillWithField": 31,
+   "strayOverText": 34,
+   "strayNoPlace": 3,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 13,
+   "fillCandidates": 13,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "12": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 15,
+   "fillCandidates": 15,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "13": {
+   "kind": "text",
+   "fields": 9,
+   "candidates": 9,
+   "fillCandidates": 9,
+   "fillWithField": 9,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  }
+ },
+ "fillCandidates": 150,
+ "fillWithField": 128,
+ "signatureCaptions": 16,
+ "signatureFields": 10,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 62,
+  "markedOnly": 24,
+  "overlapsOnly": 0,
+  "add": 22,
+  "addSignature": 0,
+  "total": 108
+ }
+}

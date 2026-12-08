@@ -1,0 +1,69 @@
+06:34:35 serving /home/user/Hhhh on http://localhost:8971; 63 documents; results in /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-33f/final-b
+06:34:42 held-out document 1: read; result sealed
+06:35:05 held-out document 2: read; result sealed
+06:35:14 held-out document 3: read; result sealed
+06:35:27 held-out document 4: read; result sealed
+06:35:31 held-out document 5: read; result sealed
+06:35:40 held-out document 6: read; result sealed
+06:35:59 held-out document 7: read; result sealed
+06:36:13 held-out document 8: read; result sealed
+06:36:25 held-out document 9: read; result sealed
+06:36:35 held-out document 10: read; result sealed
+06:36:49 held-out document 11: read; result sealed
+06:37:15 held-out document 12: read; result sealed
+06:37:21 held-out document 13: read; result sealed
+06:37:24 held-out document 14: read; result sealed
+06:37:26 held-out document 15: read; result sealed
+06:37:28 held-out document 16: read; result sealed
+06:37:32 held-out document 17: read; result sealed
+06:37:44 held-out document 18: read; result sealed
+06:38:08 held-out document 19: read; result sealed
+06:38:10 held-out document 20: read; result sealed
+06:38:12 held-out document 21: read; result sealed
+06:38:14 held-out document 22: read; result sealed
+06:38:33 held-out document 23: read; result sealed
+06:38:35 held-out document 24: read; result sealed
+06:38:38 held-out document 25: read; result sealed
+06:38:41 held-out document 26: read; result sealed
+06:38:43 held-out document 27: read; result sealed
+06:38:46 held-out document 28: read; result sealed
+06:38:48 held-out document 29: read; result sealed
+06:38:52 held-out document 30: read; result sealed
+06:38:55 held-out document 31: read; result sealed
+06:38:57 held-out document 32: read; result sealed
+06:39:01 held-out document 33: read; result sealed
+06:39:02 held-out document 34: read; result sealed
+06:39:06 held-out document 35: read; result sealed
+06:39:08 held-out document 36: read; result sealed
+06:39:10 held-out document 37: read; result sealed
+06:39:12 held-out document 38: read; result sealed
+06:39:14 held-out document 39: read; result sealed
+06:39:18 held-out document 40: read; result sealed
+06:39:21 held-out document 41: read; result sealed
+06:39:23 held-out document 42: read; result sealed
+06:39:26 held-out document 43: read; result sealed
+06:39:28 held-out document 44: read; result sealed
+06:39:30 held-out document 45: read; result sealed
+06:39:33 held-out document 46: read; result sealed
+06:39:39 held-out document 47: read; result sealed
+06:39:42 held-out document 48: read; result sealed
+06:39:45 held-out document 49: read; result sealed
+06:39:47 held-out document 50: read; result sealed
+06:39:49 held-out document 51: read; result sealed
+06:39:55 held-out document 52: read; result sealed
+06:39:57 held-out document 53: read; result sealed
+06:39:59 held-out document 54: read; result sealed
+06:40:01 held-out document 55: read; result sealed
+06:40:03 held-out document 56: read; result sealed
+06:40:07 held-out document 57: read; result sealed
+06:40:09 held-out document 58: read; result sealed
+06:40:14 held-out document 59: read; result sealed
+06:40:18 held-out document 60: read; result sealed
+06:40:20 held-out document 61: read; result sealed
+06:40:22 held-out document 62: read; result sealed
+06:40:24 held-out document 63: read; result sealed
+
+| document | ready to send | fail | sponsor work | pages | picture p. | offer | s | opened | fields | marked % | places with a field % | place, no field | stray: no place | stray: over text | overlaps | no signature | console errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **total** | 0/0 | 0 failed | 0 | 0 | 0 | 0 shown | 348.1 | 0/0 | 0 | 0 |  | 0 | 0 | 0 | 0 | 0 (0 unknown) | 0 |
+06:40:24 summary: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-33f/final-b/summary.md
