@@ -275,7 +275,7 @@
 
   /* ---------- Shows on (19-UI-SPEC §8, §13.1) ---------- */
   const showsOn = (list) =>
-    `<div class="st-shows"><p class="st-shows-h">Shows on</p><ul>${list.map((s) => `<li>${h(s)}</li>`).join('')}</ul><a class="st-see" href="#${ROUTE}" data-action="studio-tab" data-section="preview">See it across the portal</a></div>`;
+    `<div class="st-shows"><p class="st-shows-h">Shows on</p><ul>${list.map((s) => `<li>${h(s)}</li>`).join('')}</ul><a class="st-see" href="#${ROUTE}" data-studio-go="preview">See it across the portal</a></div>`;
   const ON = {
     identity: ['Sign-in', 'Every page header', 'Emails', 'Invitations and activation'],
     logo: ['Sign-in', 'Every page header', 'Emails', 'Invitations and activation', 'E-sign signer view', 'Data room', 'Browser tab'],
@@ -392,7 +392,7 @@
     render: () => {
       const look = B.lookOf(applied());
       return `<fieldset class="cs-field st-field"><legend>Header</legend><div class="st-opts">${HEADERS.map(
-        ([x, l, n]) => `<label class="st-opt"><input type="radio" name="st-header" value="${x}" data-change="studio-set" data-path="theme.header"${look.header === x ? ' checked' : ''}><span><svg class="st-dia" viewBox="0 0 64 40" aria-hidden="true">${DIAGRAM[x]}</svg><strong>${l}</strong><span class="cs-hint">${n}</span></span></label>`
+        ([x, l, n]) => `<label class="st-opt"><input type="radio" name="st-header" value="${x}" data-change="studio-set" data-path="theme.header" aria-label="${l}" aria-describedby="st-hdr-${x}"${look.header === x ? ' checked' : ''}><span><svg class="st-dia" viewBox="0 0 64 40" aria-hidden="true">${DIAGRAM[x]}</svg><strong>${l}</strong><br><span class="cs-hint" id="st-hdr-${x}">${n}</span></span></label>`
       ).join('')}</div></fieldset>
         <div class="cs-grid">
           ${seg('Header color', 'nav', [['light', 'White'], ['brand', 'Brand color'], ['graphite', 'Graphite']], look.nav)}
@@ -506,7 +506,7 @@
     const opts = (W().investors || []).map((i) => `<option value="${h(i.id)}"${S().ui.previewAs === i.id ? ' selected' : ''}>${h(i.title)}</option>`).join('') + `<option value="new"${S().ui.previewAs === 'new' ? ' selected' : ''}>a new investor, before sign-in</option>`;
     return `<div class="st-draft">
       <p class="st-draft-text" role="status"><strong>${n} changes not yet published.</strong> Investors see the published portal until you publish.</p>
-      <label class="st-preview-as" for="st-preview-as"><span>Preview as</span><select id="st-preview-as" data-change="preview-as">${opts}</select></label>
+      <label class="st-preview-as" for="st-preview-as"><span>Preview as an investor</span><select id="st-preview-as" data-change="preview-as">${opts}</select></label>
       <div class="cs-row"><button class="cs-btn" type="button" data-action="studio-discard"${n ? '' : ' disabled'}>Discard changes</button><button class="cs-btn cs-btn-primary" type="button" data-action="studio-publish"${n ? '' : ' disabled'}>Publish changes</button></div>
       <p class="cs-error st-publish-err" role="alert"${blocked ? '' : ' hidden'}>${blocked ? `${blocked} blocks need attention before you can publish.` : ''}</p>
     </div>`;
@@ -525,14 +525,14 @@
       if (sec === 'theme') loadPairFaces();
       const panels = panelsOf(sec).map(panelHTML).join('');
       const tabs = SECTIONS.map(
-        ([k, n, d]) => `<button type="button" class="st-tab" data-action="studio-tab" data-section="${k}" data-studio-tab="${k}" aria-label="${n}"${k === sec ? ' aria-current="true"' : ''}><strong>${n}</strong><br><span>${d}</span></button>`
+        ([k, n, d]) => `<div class="st-tab"><button type="button" data-action="studio-tab" data-section="${k}" data-studio-tab="${k}" aria-describedby="st-tab-${k}"${k === sec ? ' aria-current="true"' : ''}>${n}</button><span id="st-tab-${k}">${d}</span></div>`
       ).join('');
       const body = sec === 'assets' ? `<div class="cs-split st-split"><div class="cs-split-main st-section" data-section="assets">${panels}</div><aside class="cs-split-side" id="tb-preview">${brandPreview()}</aside></div>` : `<div class="st-section" data-section="${sec}">${panels}</div>`;
       return K.shell(
         `<div class="cs-head st-head"><div><h1>Portal and brand</h1><p class="st-title">Your Brand Studio: customize every investor-facing page of your portal with your own logo, colors, type and photos.</p><p class="st-today">How your portal looks to investors, and what onboarding asks of them.</p></div></div>
         ${draftBar()}
         <div class="st-tabs" role="group" aria-label="Brand Studio sections">${tabs}</div>
-        <div class="st-body">${body}${configPanel()}<p class="st-foot">Back up or move your portal's settings: <a href="#${ROUTE}" data-action="studio-tab" data-section="configuration">Configuration</a></p></div>`,
+        <div class="st-body">${body}${configPanel()}<p class="st-foot"><a href="#${ROUTE}" data-studio-go="configuration">Back up or move your portal's settings: Configuration</a></p></div>`,
         ROUTE
       );
     }
@@ -570,7 +570,7 @@
   NS.changes['studio-set'] = NS.actions['studio-set'];
   NS.actions['studio-tab'] = (el, e) => {
     if (e && e.preventDefault) e.preventDefault();
-    const k = el.getAttribute('data-section');
+    const k = el.getAttribute('data-section') || el.getAttribute('data-studio-go');
     if (k === 'configuration') {
       const c = document.getElementById('st-configuration');
       if (c) {
@@ -581,12 +581,18 @@
     }
     open(k);
   };
+  // The links "See it across the portal" and "Configuration" open a section as its tab does (studio-tab, a read-only
+  // key); they carry data-studio-go so the four tabs stay the page's only studio-tab controls (SAME SCREENS studioRec).
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('#view [data-studio-go]') : null;
+    if (a && S().route === ROUTE) NS.actions['studio-tab'](a, e);
+  });
   NS.changes['preview-as'] = (el) => {
     S().ui.previewAs = el.value;
     if (NS.preview19 && typeof NS.preview19.open === 'function') NS.preview19.open(el.value === 'new' ? { investorId: 'new', route: 'signin' } : { investorId: el.value, route: 'overview' });
   };
   NS.actions['studio-publish'] = () => {
-    if (!canConfigure()) return;
+    if (!canConfigure() || !count()) return;
     const r = publish();
     if (!r.ok) {
       S().studioBlocked = r.n;
@@ -594,7 +600,6 @@
       return;
     }
     NS.app.render();
-    U.toast('Changes published');
   };
   NS.actions['studio-discard'] = () => {
     const n = count();

@@ -8,7 +8,7 @@
 // policy and zero requests leaving the origin.
 // Parts:
 //   layout   1280 and the iPhone profile: h1 Portal and brand; the §14 title line in the display italic; today's sentence;
-//            the draft bar (§14 Draft bar, Publish changes, Discard changes, Preview as with each investor of the firm and
+//            the draft bar (§14 Draft bar, Publish changes, Discard changes, Preview as an investor with each investor and
 //            "a new investor, before sign-in"); four section tabs with their §14 descriptions in order; the open section's
 //            panel headings (Brand assets: Identity, Logo, Color, Pictures); Configuration the last panel and the §14
 //            Configuration line after it; on the phone the tabs a strip of 48px tabs scrolling in its own box and the
@@ -116,7 +116,10 @@ const parts = {
           const t = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
           const title = q('#view .st-title');
           const ts = title ? getComputedStyle(title) : {};
-          const tabs = Array.from(document.querySelectorAll('#view .st-tabs [data-action="studio-tab"]')).map((b) => ({ key: b.getAttribute('data-section'), name: t(b.querySelector('strong')), sub: t(b.querySelector('span')), current: b.getAttribute('aria-current'), h: b.getBoundingClientRect().height, subShown: !!(b.querySelector('span') && b.querySelector('span').getClientRects().length) }));
+          const tabs = Array.from(document.querySelectorAll('#view .st-tabs [data-action="studio-tab"]')).map((b) => {
+            const d = document.getElementById(b.getAttribute('aria-describedby') || '');
+            return { key: b.getAttribute('data-section'), name: t(b), sub: t(d), current: b.getAttribute('aria-current'), h: b.getBoundingClientRect().height, subShown: !!(d && d.getClientRects().length) };
+          });
           const strip = q('#view .st-tabs');
           const panels = Array.from(document.querySelectorAll('#view .cs-main > .st-body .cs-panel-head h2, #view .st-body .cs-panel-head h2')).map(t);
           const lastPanel = Array.from(document.querySelectorAll('#view .st-body > .cs-panel, #view .st-body > .st-section > .cs-panel')).pop();
@@ -137,6 +140,7 @@ const parts = {
             previewOptions: sel ? Array.from(sel.options).map((o) => t(o)) : [],
             investors: window.CVPortal.state.ws.investors.map((i) => i.title || ''),
             tabs,
+            studioTabs: document.querySelectorAll('#view [data-action="studio-tab"]').length,
             strip: strip ? { ox: getComputedStyle(strip).overflowX, sw: strip.scrollWidth, cw: strip.clientWidth } : null,
             panels,
             lastPanel: lastPanel ? t(lastPanel.querySelector('h2')) : '',
@@ -153,12 +157,13 @@ const parts = {
         check(`${size}: the draft bar reads §14's sentence (0 changes)`, copy.has(got.bar, 'draftBar') && got.bar === bar(0), got.bar);
         check(`${size}: Publish changes and Discard changes`, got.publish === copy.studioPublish && got.discard === 'Discard changes', [got.publish, got.discard]);
         const wantOpts = got.investors.filter(Boolean).concat(['a new investor, before sign-in']);
-        check(`${size}: Preview as lists each investor of the firm and a new investor, before sign-in`, got.previewLabel === 'Preview as' && JSON.stringify(got.previewOptions) === JSON.stringify(wantOpts), [got.previewLabel, got.previewOptions.slice(0, 4), got.previewOptions.length, wantOpts.length]);
+        check(`${size}: Preview as an investor lists each investor of the firm and a new investor, before sign-in`, got.previewLabel === copy.previewAsInvestor && JSON.stringify(got.previewOptions) === JSON.stringify(wantOpts), [got.previewLabel, got.previewOptions.slice(0, 4), got.previewOptions.length, wantOpts.length]);
         check(
           `${size}: four section tabs in order with their §14 descriptions`,
           got.tabs.length === 4 && TABS.every(([k, n, d], i) => got.tabs[i].key === k && got.tabs[i].name === n && got.tabs[i].sub === d) && got.tabs[0].current === 'true',
           got.tabs.map((x) => `${x.key}|${x.name}|${x.sub}|${x.current}`)
         );
+        check(`${size}: the four tabs are the page's only studio-tab controls`, got.studioTabs === 4, got.studioTabs);
         check(`${size}: Brand assets shows Identity, Logo, Color and Pictures`, ['Identity', 'Logo', 'Color', 'Pictures'].every((p) => got.panels.indexOf(p) >= 0), got.panels);
         check(`${size}: Configuration is the last panel and the §14 Configuration line follows it`, got.lastPanel === 'Configuration' && got.footAfter && got.foot === copy.configuration, [got.lastPanel, got.footAfter, got.foot]);
         if (size === 'phone') {
@@ -384,7 +389,7 @@ const parts = {
           Array.from(document.querySelectorAll('#view .st-section > .cs-panel')).map((p) => {
             const h = (p.querySelector('h2') || { textContent: '' }).textContent.trim();
             const box = p.querySelector('.st-shows');
-            return { h, has: !!box, title: box ? (box.querySelector('.st-shows-h') || { textContent: '' }).textContent.trim() : '', list: box ? Array.from(box.querySelectorAll('li')).map((l) => l.textContent.trim()) : [], link: box ? (box.querySelector('[data-action="studio-tab"][data-section="preview"]') || { textContent: '' }).textContent.trim() : '' };
+            return { h, has: !!box, title: box ? (box.querySelector('.st-shows-h') || { textContent: '' }).textContent.trim() : '', list: box ? Array.from(box.querySelectorAll('li')).map((l) => l.textContent.trim()) : [], link: box ? (box.querySelector('[data-studio-go="preview"]') || { textContent: '' }).textContent.trim() : '' };
           })
         );
         const bad = boxes.filter((b) => !b.has || b.title !== copy.showsOn || !b.list.length || b.link !== copy.seeAcross);
@@ -396,7 +401,7 @@ const parts = {
           check('Color shows on §8\'s seven surfaces', !!color && JSON.stringify(color.list) === JSON.stringify(COLOR_ON), color && color.list);
         }
       }
-      await T.press(fr, '#view .st-section .st-shows [data-action="studio-tab"][data-section="preview"]');
+      await T.press(fr, '#view .st-section .st-shows [data-studio-go="preview"]');
       await fr.waitForTimeout(250);
       const st = await fr.evaluate(() => ({ section: window.CVPortal.state.studioSection, current: (document.querySelector('#view .st-tabs [aria-current="true"]') || { textContent: '' }).textContent.replace(/\s+/g, ' ').trim(), route: window.CVPortal.state.route }));
       check('See it across the portal opens the Preview section', st.section === 'preview' && st.current.indexOf('Preview') === 0 && st.route === 'console-brand', st);
