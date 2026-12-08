@@ -310,3 +310,10 @@ body.edition-diy.lay-quarterly .pt .ip-foot a:hover { color: var(--lay-accent); 
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-quarterly .pt *, body.edition-diy.lay-quarterly .pt *::before, body.edition-diy.lay-quarterly .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- 19-48: the fixed areas' variants (variants19.css draws them) ---------- */
+/* Latest updates in a half-width column: two columns of stories */
+body.edition-diy.lay-quarterly .ip .ip-home .ip-vcol [data-part="updates"] .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 45rem) {
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-vcol [data-part="updates"] .list { grid-template-columns: minmax(0, 1fr); }
+}

@@ -2055,6 +2055,63 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
       <div class="email-foot">${h(t.legalName)} · ${h(t.domain)} · You receive this because you are an investor of record.</div>
     </article>`;
   }
+  /* Plan 19-47 (19-22 BR-18, O29): the notice's optional picture, self-serve and configure only (post-picture). It shows
+     with the post on the investor's Updates page and Home; its description is the notice's own (a notice goes at once,
+     while the library's descriptions wait for the Studio's publish). */
+  const canNoticePic = () => !!(E.diy && NS.pictures && NS.pictures.img && NS.app.can('configure'));
+  function noticePicField(n) {
+    if (!canNoticePic()) return '';
+    const img = n.picture ? NS.pictures.img(n.picture, { sizes: '240px' }) : '';
+    const set = !!img;
+    return `<div class="cs-field cs-wide pa-pic nt-pic"><span class="pa-pic-label">Picture <em>Optional</em></span>
+      <div class="pa-pic-row">${set ? `<div class="pa-thumb">${img}</div>` : ''}
+        <div class="pa-pic-main">${set ? '' : '<p class="pa-pic-state">Not set</p>'}
+          <div class="cs-row"><button class="cs-btn" type="button" data-action="post-picture" data-op="choose">Choose from your pictures</button>${set ? '<button class="cs-btn" type="button" data-action="post-picture" data-op="remove">Remove</button>' : ''}</div>${
+            NS.studio && NS.studio.choosePicture ? '' : '<input type="file" id="nt-pic-file" class="sr-only" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" data-change="post-picture-file" aria-label="Picture">'
+          }<span class="cs-error" id="nt-pic-err" role="alert"${n.picErr ? '' : ' hidden'}>${h(n.picErr || '')}</span>
+          <span class="cs-hint">Shown with this notice on the investor's Updates page and Home.</span>
+        </div>
+      </div>
+      ${set ? `<label class="cs-field cs-wide" for="nt-pic-alt"><span>Picture description</span><input id="nt-pic-alt" type="text" maxlength="150" data-bind="notice:pictureAlt" value="${h(n.pictureAlt || '')}"><span class="cs-hint">Read aloud by screen readers. Leave empty when the picture only decorates.</span></label>` : ''}
+    </div>`;
+  }
+  NS.actions['post-picture'] = async (el) => {
+    if (!canNoticePic()) return;
+    const n = noticeDraft();
+    const op = el.getAttribute('data-op') || 'choose';
+    n.confirm = false;
+    if (op === 'remove') {
+      n.picture = '';
+      n.pictureAlt = '';
+      NS.app.render();
+      return;
+    }
+    if (!(NS.studio && NS.studio.choosePicture)) {
+      const f = document.getElementById('nt-pic-file');
+      if (f) f.click();
+      return;
+    }
+    const id = await NS.studio.choosePicture({ slot: 'update' });
+    // '' when the chooser is closed without a choice: the notice keeps what it had
+    if (!id) return;
+    if (id !== n.picture) n.pictureAlt = ((NS.pictures.get(id) || {}).alt || '').slice(0, 150);
+    n.picture = id;
+    n.picErr = '';
+    if (S().route === 'console-notices') NS.app.render();
+  };
+  NS.changes['post-picture-file'] = async (el) => {
+    if (!canNoticePic() || !el.files || !el.files[0]) return;
+    const n = noticeDraft();
+    try {
+      const rec = await NS.pictures.accept(el.files[0], 'update');
+      n.picture = rec.id;
+      n.pictureAlt = '';
+      n.picErr = '';
+    } catch (e) {
+      n.picErr = e && e.message ? e.message : '';
+    }
+    NS.app.render();
+  };
   NS.views['console-notices'] = {
     mode: 'console',
     render() {
@@ -2090,7 +2147,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
                 ${n.investors.length ? '' : `<label class="cs-check cs-wide" for="nt-pending"><input id="nt-pending" type="checkbox" data-bind="notice:includePending"${n.includePending ? ' checked' : ''}><span>Include investors who have not activated their accounts<span class="cs-hint">Their email links to account activation instead of sign-in.</span></span></label>`}
                 <label class="cs-field cs-wide" for="nt-subject"><span>Subject</span><input id="nt-subject" type="text" data-bind="notice:subject" value="${h(n.subject)}" maxlength="140"></label>
                 <label class="cs-field cs-wide" for="nt-body"><span>Message</span><textarea id="nt-body" rows="9" data-bind="notice:body" maxlength="4000">${h(n.body)}</textarea><span class="cs-hint">Personalized for each investor: ${NS.MERGE_FIELDS.map((f) => `<code>{${f}}</code>`).join(' ')}</span>${E.diy && NS.emails ? `<span class="cs-error" id="nt-refusal" role="alert">${h(n.refusal || '')}</span>` : ''}</label>${E.diy && NS.emails && n.kind === 'custom' ? `
-                <label class="cs-check cs-wide" for="nt-news"><input id="nt-news" type="checkbox" data-bind="notice:offeringNews"${n.offeringNews ? ' checked' : ''}><span>News about a new offering</span></label>` : ''}
+                <label class="cs-check cs-wide" for="nt-news"><input id="nt-news" type="checkbox" data-bind="notice:offeringNews"${n.offeringNews ? ' checked' : ''}><span>News about a new offering</span></label>` : ''}${noticePicField(n)}
               </div>
               <div class="cs-row">
                 <button class="cs-btn cs-btn-primary" type="button" data-action="notice-send"${list.length ? '' : ' disabled'}>${n.confirm ? `Confirm: send to ${list.length} investor${list.length === 1 ? '' : 's'}` : `Send to ${list.length} investor${list.length === 1 ? '' : 's'}`}</button>
@@ -2107,6 +2164,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     },
     after() {
       readNoticePrefs();
+      if (canNoticePic() && NS.pictures.hydrate) NS.pictures.hydrate(document.getElementById('view'));
     }
   };
   NS.binders.notice = (path, v) => {
@@ -2129,6 +2187,7 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
         if (o) n.audience = o.id;
       }
     }
+    if (path === 'pictureAlt') return;
     if (path === 'subject' || path === 'body' || path === 'docName') {
       // Keep the cursor in the field: refresh only the preview.
       const list = noticeRecipients(n);
@@ -2167,6 +2226,8 @@ NAV.splice(NAV.findIndex((n) => n[0] === 'console-esign') + 1, 0, ['console-data
     const nid = 'n-' + Date.now().toString(36);
     audit('Notice sent', `“${short(n.subject)}” to ${list.length} investor${list.length === 1 ? '' : 's'}`, n.investors.length || n.audience === 'all' ? '' : n.audience, nid);
     w.notices.push({ id: nid, date: today(), kind: n.kind, audience: n.investors.length ? 'all' : n.audience, investors: n.investors.slice(), includePending: n.includePending, quarter: n.quarter, docName: n.docName, subject: n.subject, body: n.body, recipients: list.map((i) => i.id), sentBy: canConfigure() ? 'staff' : 'sponsor', sentByName: NS.app.actor() });
+    // plan 19-47: the picture and its description only when one is set, so a notice without one is as before
+    if (n.picture && canNoticePic()) Object.assign(w.notices[w.notices.length - 1], { picture: n.picture, pictureAlt: String(n.pictureAlt || '').slice(0, 150) });
     NS.app.save(true);
     S().ui.notice = null;
     NS.app.render();

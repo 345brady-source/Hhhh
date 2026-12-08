@@ -24,7 +24,7 @@
  * Model m = NS.layout.model(v, inv): empty, hello, title, account, asOf, cover { id, html }, total { label, value, multiple,
  * sentence } | null, figures [{ key, label, value, note }], ladder, atCostNote, notices, investments [{ n, id, name, type,
  * href, invested, distributions, value, atCost, exit { text, html }, update { title, date, href } | null, pic { id, html } |
- * null, share }], allocation { label, items [{ name, value, share }] }, posts [{ date, topic, title, href, about, pic }],
+ * null, share }], allocation { label, items [{ name, value, share }] }, posts [{ date, topic, title, href, about, pic, own }],
  * updates, offerings, firm { name, about, metrics [{ v, l }], contact, html }, docs, docList [{ id, title, date, cat,
  * offering }], activity [{ date, iso, kind, text, action }], newSubscriber { resume, requests, open, emptyLine, hooks } | null.
  */
@@ -206,7 +206,9 @@
     };
     m.posts = posts.map((y) => {
       const about = y.link || (y.off && y.off !== 'all' ? y.off : '');
-      return { date: y.date ? date(y.date) : '', iso: esc(y.date || ''), topic: esc(y.topic), title: esc(y.title), href: '#updates', about: esc(about), pic: about ? picFor(about) : '' };
+      // plan 19-47: the post's own picture (portal.js's figure, its img only) comes before its investment's photo
+      const own = y.pic && k.postPic ? (/<img [^>]*>/.exec(k.postPic(y, 'up-pic', { sizes: '(max-width: 900px) 100vw, 640px' })) || [''])[0] : '';
+      return { date: y.date ? date(y.date) : '', iso: esc(y.date || ''), topic: esc(y.topic), title: esc(y.title), href: '#updates', about: esc(about), pic: own || (about ? picFor(about) : ''), own: !!own };
     });
     m.updates = k.updates(inv, v);
     m.docs = k.recentDocs(v);
@@ -268,6 +270,8 @@
       return part('figures', 'portfolio', `<dl class="kpis">${m.figures.map((f) => `<div><dt><span class="key${KPI_KEY[f.key] ? ' key-' + KPI_KEY[f.key] : ''}"></span>${f.label}</dt><dd class="ip-num">${f.value}</dd><span class="kpi-note">${f.note}</span></div>`).join('')}</dl>`);
     },
     ladder(m) {
+      // 19-48: the Portfolio area's 'without-ladder' variant draws no ladder (every figure stays)
+      if (m.variants && m.variants.portfolio === 'without-ladder') return '';
       return part('ladder', 'portfolio', m.ladder);
     },
     investment(m, i, o) {
@@ -452,6 +456,147 @@
     return host.innerHTML;
   }
 
+  /* ---------- the fixed areas' variants (plan 19-48; 19-16 BR-11; pageSchema FIXED_VARIANTS) ---------- */
+  /**
+   * { area: variant } chosen in pageKey's stored document (the draft in the preview and editor, else the published one):
+   * only a value FIXED_VARIANTS lists for that area. An area with none, 'stacked' or 'with-ladder' draws as its layout
+   * draws it today.
+   */
+  function variantsOf(pageKey, c) {
+    const out = {};
+    const PS = NS.pageSchema;
+    if (!PS || !PS.FIXED_VARIANTS) return out;
+    const doc = storedDoc(pageKey, c || (NS.blocks && NS.blocks.ctx ? NS.blocks.ctx(T()) : { t: T() }));
+    const list = PS.FIXED_VARIANTS[String(pageKey).split(':')[0]] || {};
+    if (!doc) return out;
+    doc.blocks.forEach((b) => {
+      if (isObj(b) && b.type === 'fixed' && typeof b.variant === 'string' && Array.isArray(list[b.area]) && list[b.area].indexOf(b.variant) >= 0) out[b.area] = b.variant;
+    });
+    return out;
+  }
+  /** The investments in the chosen variant: today's Investments heading and link, then each investment with its photo. */
+  function investmentsAs(m, v) {
+    const head = outer(frag(m._table || '').querySelector('.sec-head')) || '<div class="sec-head"><h2>Investments</h2><a class="sec-link" href="#investments">All investments</a></div>';
+    // its own classes (ip-vit-*), so no layout's own investment styling reaches it: each layout's look comes through its tokens
+    const fig = (dt, dd, num) => `<div><dt>${dt}</dt><dd${num ? ' class="ip-num"' : ''}>${dd}</dd></div>`;
+    const item = (i) =>
+      `<article class="ip-vit${i.pic ? '' : ' ip-nopic'}" data-part="investment" data-area="investments">${i.pic ? `<figure class="ip-vit-pic" data-slot="investment">${i.pic.html.replace(' loading="lazy"', '')}</figure>` : ''}<h3 class="ip-vit-name"><a href="${i.href}">${i.name}</a></h3>${i.type ? `<p class="ip-vit-type">${i.type}</p>` : ''}<dl class="ip-vit-figs">${fig('Invested', i.invested, true)}${fig('Distributions', i.distributions, true)}${fig('Value', `${i.value}${i.atCost ? ' <span class="sub">At cost</span>' : ''}`, true)}${fig('Time to exit', i.exit.html)}</dl></article>`;
+    const items = m.investments.map((i) => `<li>${item(i)}</li>`).join('');
+    return `<section class="ip-vinv ip-vinv--${esc(v)}" data-part="investments" data-area="investments" data-variant="${esc(v)}">${head}<ol class="ip-vinv-list">${items}</ol></section>`;
+  }
+  /** Home's chosen variants applied to the layout's drawing (before the sponsor's blocks are slotted). */
+  function homeVariants(html, m) {
+    const v = m.variants || {};
+    const acct = v['account-notices'] === 'beside';
+    const inv = v.investments;
+    const beside = ['latest-updates', 'recent-documents'].filter((a) => v[a] === 'beside');
+    if (!acct && !inv && !beside.length) return html;
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    const root = host.querySelector('.ip-home') || host;
+    const outermost = (a) => Array.from(root.querySelectorAll(`[data-area="${a}"]`)).filter((e) => !e.closest('.ip-block') && !(e.parentElement && e.parentElement.closest(`[data-area="${a}"]`)));
+    const topOf = (el) => {
+      while (el.parentElement && el.parentElement !== root) el = el.parentElement;
+      return el;
+    };
+    const emptied = [];
+    const lift = (el) => {
+      if (el.parentElement && el.parentElement !== root) emptied.push(el.parentElement);
+      return el;
+    };
+    const el = (tag, cls, attrs) => {
+      const e = document.createElement(tag);
+      e.className = cls;
+      Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+      return e;
+    };
+    // Investments: rows, plates or cards in place of the layout's own investments section
+    if (inv && m.investments.length) {
+      const els = outermost('investments');
+      const sec = frag(investmentsAs(m, inv)).firstElementChild;
+      if (els.length) {
+        lift(els[0]).replaceWith(sec);
+        els.slice(1).forEach((e) => lift(e).remove());
+      }
+    }
+    // Account and notices beside the cover: one row, the cover then the account (phones: the cover above the account)
+    if (acct && m.cover && m.cover.html) {
+      const parts = outermost('account-notices');
+      const drawn = root.querySelector('[data-part="cover"]');
+      const cover = drawn || frag(P.cover(m)).firstElementChild;
+      const first = drawn && parts.length ? (drawn.compareDocumentPosition(parts[0]) & 4 ? drawn : parts[0]) : drawn || parts[0];
+      if (cover && first) {
+        const row = el('div', 'ip-vacct ip-vacct--beside', { 'data-variant': 'beside', 'data-area': 'account-notices' });
+        const pic = el('div', 'ip-vacct-pic');
+        const col = el('div', 'ip-vacct-acct', { 'data-area': 'account-notices' });
+        const top = topOf(first);
+        root.insertBefore(row, top);
+        if (drawn) lift(drawn);
+        pic.appendChild(cover);
+        parts.forEach((p) => col.appendChild(lift(p)));
+        row.appendChild(pic);
+        row.appendChild(col);
+      }
+    }
+    // Latest updates and Recent documents beside: in a two-column row with the other of the two when it is also beside,
+    // else with the drawn area next to it (Latest updates: the one after it; Recent documents: the one before it)
+    if (beside.length) {
+      const order = ['latest-updates', 'latest-offerings', 'company-overview', 'recent-documents'];
+      const has = (a) => outermost(a).length > 0;
+      let pairs;
+      if (beside.length === 2) pairs = [['latest-updates', 'recent-documents']];
+      else {
+        const a = beside[0];
+        const i = order.indexOf(a);
+        const near = a === 'latest-updates' ? order.slice(i + 1).find(has) : order.slice(0, i).reverse().find(has);
+        pairs = [a === 'latest-updates' ? [a, near] : [near, a]];
+      }
+      pairs.forEach((pair) => {
+        const cols = pair.filter(Boolean).filter(has);
+        if (!cols.length) return;
+        const all = cols.map(outermost);
+        const firstEl = all.flat().sort((x, y) => (x.compareDocumentPosition(y) & 4 ? -1 : 1))[0];
+        const top = topOf(firstEl);
+        const row = el('div', `ip-vrow ip-vrow--beside${cols.length < 2 ? ' ip-vrow--one' : ''}`, { 'data-variant': 'beside' });
+        root.insertBefore(row, top === firstEl ? firstEl : top.nextSibling);
+        all.forEach((els) => {
+          const col = el('div', 'ip-vcol');
+          els.forEach((e) => col.appendChild(lift(e)));
+          row.appendChild(col);
+        });
+      });
+    }
+    // a container the layout drew that the move left with nothing in it is not drawn
+    emptied.forEach((c) => {
+      let e = c;
+      while (e && e !== root && root.contains(e) && !e.children.length && !e.textContent.trim()) {
+        const up = e.parentElement;
+        e.remove();
+        e = up;
+      }
+    });
+    return host.innerHTML;
+  }
+  /**
+   * One investment's chosen heading variant: the section carries data-variant; with 'gallery-below' an offering gallery
+   * drawn in the heading ([data-part="gallery"]) is moved right after the Your investment section (above: it stays).
+   */
+  function investmentVariants(html, v) {
+    if (!v.heading) return html;
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    const head = host.querySelector('section.ip-sec[data-area="heading"]');
+    if (!head) return html;
+    head.setAttribute('data-variant', v.heading);
+    const gal = head.querySelector('[data-part="gallery"]');
+    const figs = host.querySelector('section.ip-sec[data-area="your-investment"]');
+    if (v.heading === 'gallery-below' && gal && figs) {
+      figs.parentNode.insertBefore(gal, figs.nextSibling);
+      gal.classList.add('ip-gal-below');
+    }
+    return host.innerHTML;
+  }
+
   /* ---------- every other investor-frame page (plan 19-44, ruling B4) ---------- */
   /**
    * sections [{ area, html, group }] in the page's order -> HTML: each section with html drawn as
@@ -476,6 +621,7 @@
       } else html += sec(drawn[i]);
     }
     const ctx = NS.blocks && NS.blocks.ctx ? NS.blocks.ctx(T()) : null;
+    if (String(pageKey).split(':')[0] === 'investment') html = investmentVariants(html, variantsOf(pageKey, ctx));
     return blockSlots(html, pageKey, ctx);
   }
 
@@ -492,12 +638,15 @@
       banner = P.cover(m);
       html = wrap(P.defaultHome(m));
     }
+    html = homeVariants(html, m);
     const ctx = NS.blocks && NS.blocks.ctx ? NS.blocks.ctx(T()) : null;
     html = blockSlots(html, 'home', ctx, { skipHero: !!(m.cover && m.cover.html) });
     return { banner, html };
   }
   function modelFor(v, inv) {
     const m = model(v, inv);
+    // 19-48: the fixed areas' variants the sponsor chose for Home (none: the layout's own drawing)
+    Object.defineProperty(m, 'variants', { value: variantsOf('home'), enumerable: false });
     // the table part reads today's investments table, portal.js's own markup
     const k = K();
     Object.defineProperty(m, '_table', { value: m.empty ? '' : k.investments(v, k.totals(v)), enumerable: false });
@@ -507,6 +656,9 @@
   /* ---------- after drawing ---------- */
   function drop(slot) {
     const kind = slot.getAttribute('data-slot');
+    // 19-48: the account beside a cover that could not be drawn is drawn stacked
+    const row = slot.closest('.ip-vacct--beside');
+    if (row) row.classList.replace('ip-vacct--beside', 'ip-vacct--nopic');
     if (kind === 'home-cover') {
       const home = document.querySelector('.ip-home');
       if (home) home.classList.add('ip-nocover');
@@ -515,7 +667,12 @@
       if (main && !main.querySelector('[data-slot="home-cover"]')) main.classList.remove('pt-main-banner');
       return;
     }
-    const holder = slot.closest('.ip-inv, .ip-post, tr');
+    // plan 19-47: a post's own picture that is missing or fails is taken away; the post draws as one without a picture
+    if (kind === 'update') {
+      slot.remove();
+      return;
+    }
+    const holder = slot.closest('.ip-inv, .ip-vit, .ip-post, tr');
     if (holder) holder.classList.add('ip-nopic');
     slot.remove();
   }
@@ -541,5 +698,5 @@
     );
   }
 
-  NS.layout = Object.assign(NS.layout || {}, { register, impl, current, model: modelFor, parts: P, renderHome, renderPage, after, blockSlots });
+  NS.layout = Object.assign(NS.layout || {}, { register, impl, current, model: modelFor, parts: P, renderHome, renderPage, after, blockSlots, variantsOf });
 })(window.CVPortal);

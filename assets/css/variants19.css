@@ -1,0 +1,79 @@
+/*
+ * The fixed areas' layout variants on the investor Home (plan 19-48; 19-16 BR-11; pageSchema FIXED_VARIANTS), self-serve
+ * only. layouts.js draws them (homeVariants); this sheet arranges them on every layout through the layout's own L6 tokens
+ * (--lay-surface, --lay-line, --lay-panel-radius, --lay-shadow, --lay-ink, --lay-muted), so each layout draws each variant
+ * in its own surfaces, rules, corners and type. A layout's sheet may refine them. 'stacked' and 'with-ladder' are the
+ * layout's own drawing and have no rule here.
+ *   .ip-vacct--beside   Account and notices beside the Home cover (phones: the cover above the account)
+ *   .ip-vrow--beside    Latest updates / Recent documents side by side with their neighbour
+ *   .ip-vinv--rows | --plates | --cards   Investments
+ */
+
+/* ---------- Account and notices beside the cover ---------- */
+body.edition-diy .ip .ip-home .ip-vacct { display: grid; gap: var(--space-8); align-items: center; margin: 0 0 var(--space-8); }
+body.edition-diy .ip .ip-home .ip-vacct--beside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body.edition-diy .ip .ip-home .ip-vacct--nopic { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy .ip .ip-home .ip-vacct--nopic .ip-vacct-pic:empty { display: none; }
+body.edition-diy .ip .ip-home .ip-vacct-pic > [data-part="cover"] { position: relative; inset: auto; width: 100%; height: auto; min-height: 0; max-height: none; margin: 0; padding: 0; overflow: clip; border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); }
+body.edition-diy .ip .ip-home .ip-vacct-pic > [data-part="cover"] img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+body.edition-diy .ip .ip-home .ip-vacct-acct { display: grid; gap: var(--space-5); align-content: center; min-width: 0; }
+body.edition-diy .ip .ip-home .ip-vacct-acct > [data-part] { margin: 0; }
+
+/* ---------- Latest updates and Recent documents side by side ---------- */
+body.edition-diy .ip .ip-home .ip-vrow--beside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; margin: var(--space-8) 0; }
+body.edition-diy .ip .ip-home .ip-vrow--one { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy .ip .ip-home .ip-vcol { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
+body.edition-diy .ip .ip-home .ip-vcol > [data-part], body.edition-diy .ip .ip-home .ip-vcol > .sec { margin: 0; }
+
+/* ---------- Investments: rows, plates, cards (own classes ip-vit-*; the layout's look through its tokens) ---------- */
+body.edition-diy .ip .ip-home .ip-vinv { margin: var(--space-8) 0; container: ip-vinv / inline-size; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vinv-list { list-style: none; margin: 0; padding: 0; display: grid; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vinv-list > li { margin: 0; padding: 0; min-width: 0; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit { display: grid; column-gap: var(--space-6); row-gap: var(--space-2); align-items: start; margin: 0; min-width: 0; color: var(--lay-ink); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-pic { grid-area: pic; margin: 0; overflow: clip; border-radius: var(--lay-panel-radius); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-name { grid-area: name; margin: 0; font: 600 var(--type-m)/1.3 var(--font-display); color: var(--lay-ink); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-name a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration-color: var(--lay-line); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-type { grid-area: type; margin: 0; font-size: var(--type-s); color: var(--lay-muted); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs { grid-area: figs; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; padding: 0; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs > div { min-width: 0; margin: 0; padding: 0; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs dt { margin: 0; font: 400 var(--type-xs)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs dd { margin: var(--space-1) 0 0; font: 500 var(--type-s)/1.4 var(--font-body); color: var(--lay-ink); }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs dd.ip-num { font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs .sub { display: block; font-size: var(--type-xs); color: var(--lay-muted); }
+
+/* rows: one ruled line per investment, a small photo at the start */
+body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vinv-list > li { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vinv-list > li:first-child { border-top: 1px solid var(--lay-line); }
+body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vit { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: "pic name figs" "pic type figs"; padding: var(--space-4) 0; align-items: center; }
+body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vit.ip-nopic { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: "name figs" "type figs"; }
+
+/* plates: one framed plate per investment, the photo beside its figures */
+body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vinv-list { gap: var(--space-5); }
+body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vit { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: "pic name" "pic type" "pic figs"; grid-template-rows: auto auto 1fr; padding: var(--space-6); background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); }
+body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vit-pic img { aspect-ratio: 4 / 3; }
+body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vit-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; padding-top: var(--space-4); border-top: 1px solid var(--lay-line); }
+body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vit.ip-nopic { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "type" "figs"; }
+
+/* cards: a grid of cards, the photo on top */
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vinv-list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-5); }
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vinv-list > li { display: flex; }
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vit { flex: 1; grid-template-columns: minmax(0, 1fr); grid-template-areas: "pic" "name" "type" "figs"; grid-template-rows: auto auto auto 1fr; padding: 0 0 var(--space-5); background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); overflow: clip; }
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vit > :not(.ip-vit-pic) { margin-inline: var(--space-5); }
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vit-pic { border-radius: 0; }
+body.edition-diy .ip .ip-home .ip-vinv--cards .ip-vit-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; padding-top: var(--space-3); border-top: 1px solid var(--lay-line); }
+
+/* ---------- phones: one column; the cover above the account ---------- */
+@media (max-width: 45rem) {
+  body.edition-diy .ip .ip-home .ip-vacct--beside, body.edition-diy .ip .ip-home .ip-vrow--beside { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+}
+/* ---------- Investments in a narrow place (a phone, or a layout's side column): by the list's own width ---------- */
+@container ip-vinv (max-width: 40rem) {
+  body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vit { grid-template-columns: 5rem minmax(0, 1fr); grid-template-areas: "pic name" "pic type" "figs figs"; }
+  body.edition-diy .ip .ip-home .ip-vinv--rows .ip-vit.ip-nopic { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "type" "figs"; }
+  body.edition-diy .ip .ip-home .ip-vinv--plates .ip-vit { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pic" "name" "type" "figs"; grid-template-rows: auto; padding: var(--space-4); }
+  body.edition-diy .ip .ip-home .ip-vinv .ip-vit-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- one investment: the gallery below the figures ---------- */
+body.edition-diy .ip .ip-gal-below { margin: var(--space-8) 0; }
