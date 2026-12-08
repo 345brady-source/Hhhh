@@ -48,6 +48,20 @@ files: [assets/css/layout-cinematic.css, assets/js/layout-cinematic.js, .plannin
    - The L6 lint rejects `:is(a, b)` lists, because it splits selectors on commas. They are written out as plain selectors.
 7. **The RED run was repeated from a clean worktree** at 4ff8b4fa, because my first RED run overlapped my edits.
 
+## Round 3, negative case for the no-photo chapter measure (orchestrator, 13:19 UTC)
+
+The measure now also counts padding past 4rem a side as a void. Without that, the 200px-padding case below would have passed. Runs used GATE_FRESH=1 and `--only nophoto`:
+```
+this tree:                                 LAYOUT CINEMATIC: PASS (parts run: 1)   voids 0, 0, 0px at 1280 and 390
+scratch copy, no-photo chapter min-height 60vh:  LAYOUT CINEMATIC: FAIL (parts run: 1) - nophoto
+  FAIL nophoto none 1280: every chapter its dark panel, as high as its content (heights 480, 480, 480; void beyond content 132, 132, 132px)
+  FAIL nophoto none 390: ... (heights 417, 434, 417; void beyond content 0, 0, 0px)   (fails on min-height 398.4px, not 0/auto)
+scratch copy, no-photo chapter padding-bottom 200px:  LAYOUT CINEMATIC: FAIL (parts run: 1) - nophoto
+  FAIL nophoto none 1280: ... (heights 516, 516, 516; void beyond content 136, 136, 136px)
+  FAIL nophoto none 390: ... (heights 593, 610, 593; void beyond content 136, 136, 136px)
+```
+The 'broken' photos runs fail the same way as 'none'. SAME SCREENS for layout plans compares against PRE19 (P18_BASE_COMMIT=bd6a7ed0, P19_BASE_COMMIT=bd6a7ed0); the round 3 re-run with GATE_FRESH=1 against PRE19 gave `SAME SCREENS: PASS (parts run: 2)`. LAYOUTS19 has no keyboard part: its keyboard and ring assertions run inside `screens`.
+
 ## Round 3 (orchestrator, 12:55 UTC): Ashwell Ridge Home scrolled sideways on phones; final tree a3f757e5, from origin/wip/19-integ-w10 289d985e
 
 Failures first:
