@@ -21,7 +21,7 @@
 /* ---------- (a) the layout's own scheme ---------- */
 body.edition-diy.lay-split:not(.mode-console) {
   --lay-key: split;
-  --lay-bg: #FAF8F4; --lay-surface: #FFFDF9; --lay-surface-2: #F2EEE6;
+  --lay-bg: #FAF8F4; --lay-surface: #FFFDF9; --lay-surface-2: #F6F3EC;
   --lay-ink: #172554; --lay-ink-2: #334155; --lay-muted: #5B6472;
   --lay-line: #DED8CC; --lay-rule: #9C9384;
   --lay-dark: #172554; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
@@ -37,7 +37,7 @@ body.edition-diy.lay-split:not(.mode-console) {
 /* ---------- (b) the dark variant ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-split:not(.mode-console) {
   --lay-key: split;
-  --lay-bg: #172554; --lay-surface: #1D2D63; --lay-surface-2: #22346E;
+  --lay-bg: #172554; --lay-surface: #132049; --lay-surface-2: #101C42;
   --lay-ink: #FAF8F4; --lay-ink-2: #DDE2EC; --lay-muted: #AEB8CC;
   --lay-line: #34457E; --lay-rule: #7D8AAE;
   --lay-dark: #0E1838; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
@@ -46,7 +46,7 @@ body.edition-diy.lay-split:not(.mode-console) {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-split:not(.mode-console) {
     --lay-key: split;
-    --lay-bg: #172554; --lay-surface: #1D2D63; --lay-surface-2: #22346E;
+    --lay-bg: #172554; --lay-surface: #132049; --lay-surface-2: #101C42;
     --lay-ink: #FAF8F4; --lay-ink-2: #DDE2EC; --lay-muted: #AEB8CC;
     --lay-line: #34457E; --lay-rule: #7D8AAE;
     --lay-dark: #0E1838; --lay-on-dark: #FAF8F4; --lay-on-dark-2: #C9D0DE;
@@ -257,6 +257,13 @@ body.edition-diy.lay-split .pt-auth .ob-form .ob-actions { border-top-color: var
 body.edition-diy.lay-split .pt-auth .ob-steps .ob-num { font-family: var(--font-display); }
 body.edition-diy.lay-split .pt-auth .ob-steps [aria-current] .ob-num { border-color: var(--lay-accent); }
 body.edition-diy.lay-split .pt-auth a:not(.btn):not(.btn-primary):not(.btn-secondary) { text-decoration-color: var(--lay-accent); }
+
+/* ---------- figures: tabular lining numerals wherever a rule above set their face (the font shorthand resets them) ---------- */
+body.edition-diy.lay-split .ip .ip-main .ip-num.ip-num.ip-num, body.edition-diy.lay-split .ip .ip-main td.num.num.num { font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 56.25rem) {
+  /* an investment's name is its link: a 44px target on phones */
+  body.edition-diy.lay-split .ip .ip-home .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
