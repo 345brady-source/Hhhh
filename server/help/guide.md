@@ -48,7 +48,7 @@ anchor: Each investment is configured separately: how exit is defined, how often
 anchor: Set up from documents
 anchor: Add offering
 
-Each offering's type, closing date, amount raised, investors, distributions, exit and status (Raising, Active or Exited); its name opens its page.
+Each offering's type, closing date, amount raised, investors, distributions, exit and status (Raising, Active or Exited); its name opens it.
 
 To add one, choose "Add offering", then fill in "Offering details" and the other sections on its page.
 
@@ -146,7 +146,7 @@ anchor: Recipients
 anchor: Review and send
 anchor: Save as template
 
-One envelope's document, signers and status.
+An envelope's document, signers and status.
 - "Recipients": each signer's order, role, status and when they viewed and signed.
 - "Details": status, file, signing order and dates sent and completed.
 - "Document": Show pages previews each signer's fields and what is filled.
@@ -267,7 +267,7 @@ menu: Operate, then Documents
 anchor: Publish documents
 anchor: Match investor IDs in file names
 
-Publish quarterly reports, capital account statements, tax documents and notices to investors' portals.
+Publish quarterly reports, capital account statements, tax documents and notices to investors.
 
 Under "Publish documents":
 1. Under "Files", choose the files: PDF preferred, up to 25 MB each.
@@ -313,7 +313,7 @@ menu: Operate, then Accounting
 anchor: Add entry
 anchor: Enter value
 
-The fund's manual inputs: entries the bank does not show, investment values, opening balances and month closing.
+The fund's manual inputs: entries the bank does not show, investment values, opening balances, month closing.
 
 1. Choose the "Fund".
 2. "Add entry": a date, a memo and lines; it saves only when debits equal credits.
@@ -328,7 +328,7 @@ menu: Report, then Reports
 anchor: Distribution reports for any period and investor contact lists.
 anchor: Download CSV
 
-Distribution reports for any period and investor contact lists, downloaded as CSV files.
+Distribution reports for any period and investor contact lists, as CSV files.
 
 1. "Distributions", "Contacts" or "Investor reports" at the top.
 2. For distributions, the "Period" (such as "This quarter", "Year to date" or "Custom dates"), "Offering" and "View" ("By investor", "By payment" or "By offering"); "Include scheduled payments" adds payments not yet made.
@@ -344,7 +344,7 @@ anchor: Download audit package
 anchor: Audit readiness
 anchor: Download year-end package
 
-Audit-ready records per fund: financial statements, capital accounts, investor register, capital activity, schedule of investments, fees, performance and a change log.
+Audit-ready records per fund: financial statements, capital accounts, investor register, capital activity, schedule of investments, fees, performance, change log.
 
 1. Choose the "Fund" and "Period".
 2. "Audit readiness": each check says Pass or lists exceptions, such as an investor with no tax form on file.
@@ -377,12 +377,12 @@ menu: Report, then AML program
 anchor: AML program
 anchor: Sanctions records are kept for ten years.
 
-The firm's AML program on record, to show a bank, fund administrator, auditor or investor who asks. Eight sections:
+The firm's AML program on record, for a bank, fund administrator, auditor or investor who asks:
 - "Policy": "Statement", "Scope", "Adopted on" and "Approved by".
 - "Responsible person": "Name", "Title" and "Designated on".
 - "Risk assessment": "Investor types, countries and offerings".
-- "Procedures in force": the connections running each check and the approval rules, from the Integrations page and changed there.
-- "Screening log": every screening and possible-match review from the change log, newest first: date, investor, what happened and who.
+- "Procedures in force": the connections running each check and the approval rules, set on the Integrations page.
+- "Screening log": every screening and possible-match review from the change log, newest first (date, investor, what happened, who).
 - "Escalation": "Who is told of a possible match and what is reported".
 - "Training and independent review": "Training" and "Independent reviews" entries.
 - "Retention": "Sanctions records are kept for ten years."
@@ -417,11 +417,11 @@ menu: Settings, then Portal and brand
 anchor: How your portal looks to investors, and what onboarding asks of them.
 anchor: Support and disclosures
 
-Admin only. "Portal and brand" is your "Brand Studio": how every investor-facing page looks, and what onboarding asks. Changes stay a draft investors never see; the top bar counts the "changes not yet published". "Preview as an investor" picks whose portal the previews show; "Discard changes" drops the draft; "Publish changes" makes it live (blocks needing attention stop it). Four sections, "Brand assets", "Theme", "Pages", "Preview"; panels end with "Shows on" (where it appears) and "See it across the portal".
-- "Brand assets": "Identity" ("Firm name", "Short name", "Logo tagline", "Legal entity", "Portal name", "Custom domain"). "Logo": "Upload image" (PNG, SVG, JPG or WebP under 400 KB), "Mark only", "Logo for dark backgrounds", "Browser tab icon", "Monogram letters", "Place the logo on a white tile", or a mark ("No logo file yet? Use a mark"). "Color": "Primary", "Accent", "Suggest colors from my logo"; the "Accessibility check" gives each contrast; "Investor portal preview" shows the result. "Pictures": "Upload image" adds photos (JPG, PNG, WebP or HEIC, up to 20 MB; resized, camera and location details removed), placed from "Pages". "Investment photos": "Upload photo" per investment, shown on the investor home page.
-- "Theme": "Layout", one of "Private Office", "Cinematic", "Bento", "Quarterly", "Split Screen", "Monolith", "Atrium", "Gallery", "Night Desk", "Timeline". What the layout decides shows its name and "sets this.": always the header's shape ("Header"); "Header color" shows only with a header band. "Type and layout": "Typeface" ("The layout's own type" or a pair), "Appearance". "Header and navigation": "Navigation on phones". "Footer and links": "Footer layout", up to four "Footer links" ("Label", "Address", "Add link"). "Buttons, corners and density": "Buttons", "Corners", "Density".
-- "Pages": the page list ("Arrange this page" opens the page creator for "Investor home page", "Offering pages", "Sign-in and invitations"). "Every investor page": each menu item's "Label", "Shown", "Move up", "Move down". "Custom pages": "Page name", "Add a page". "Sign-in and invitations": "Sign-in picture" ("Choose from your pictures"). "Investor home page": "About your firm", up to three headline figures. "Investor onboarding": "Ask for accreditation", "Require consent to electronic delivery", "Direct deposit" ("Required" or "Optional (check allowed)"). "E-sign signer view": which "Theme" or "Brand assets" setting sets each part. "Emails": "Email header picture", "Email accent". "Support and disclosures": the support "Team name", "Email", "Phone" and "Hours" investors see, "Sign-in heading", "Sign-in text", "Footer disclosure", and the "Postal address" in your emails' footer.
-- "Preview": "See it across the portal", every investor page and email in the unpublished theme; "Open" shows one.
+Admin only. "Portal and brand" is your "Brand Studio": how every investor page looks, and what onboarding asks. Changes stay a draft investors never see ("changes not yet published"). "Preview as an investor" picks whose portal the previews show; "Discard changes" drops the draft; "Publish changes" makes it live (blocks needing attention stop it). Four sections, "Brand assets", "Theme", "Pages", "Preview"; panels end with "Shows on" (where it appears) and "See it across the portal".
+- "Brand assets": "Identity" ("Firm name", "Short name", "Logo tagline", "Legal entity", "Portal name", "Custom domain"). "Logo": a monogram or other mark, or "Upload image" (PNG, SVG, JPG or WebP under 400 KB), with versions for dark backgrounds and the browser tab. "Color": "Primary", "Accent"; "Investor portal preview" shows the result. "Pictures": "Upload image" adds photos (JPG, PNG, WebP or HEIC, up to 20 MB), placed from "Pages". "Investment photos": one photo per investment.
+- "Theme": "Layout", one of "Private Office", "Cinematic", "Bento", "Quarterly", "Split Screen", "Monolith", "Atrium", "Gallery", "Night Desk", "Timeline"; what it decides shows its name and "sets this." in place of the control (always the header's shape, "Header"). "Type and layout": "Typeface", "Appearance". "Header and navigation"; "Footer and links"; "Buttons, corners and density" ("Corners").
+- "Pages": the page list ("Arrange this page" opens the page creator), "Every investor page" (the menu), "Custom pages", "Sign-in and invitations", "Investor home page" ("About your firm", up to three headline figures), "Investor onboarding" ("Ask for accreditation", "Require consent to electronic delivery", "Direct deposit": "Required" or "Optional (check allowed)"), "E-sign signer view", "Emails", "Offering pages", and "Support and disclosures": the support "Team name", "Email", "Phone" and "Hours" investors see, "Sign-in heading", "Sign-in text", "Footer disclosure", and the "Postal address" in your emails' footer.
+- "Preview": "See it across the portal", each investor page and email in the draft.
 - "Configuration": "Copy JSON" copies the configuration for backup.
 
 ## console-page
@@ -432,14 +432,14 @@ menu: Portal and brand, Pages, then Arrange this page
 anchor: Add a block
 anchor: Required on this page
 
-Admin only. Builds an investor page from blocks. "Brand Studio" goes back; "Page" picks the page ("Add a page" adds one); "Desktop" and "Phone" set the canvas width.
-- "Add a block": drag a block onto the page, or choose it to add it after the selected one. Groups: "Pictures" ("Hero", "Picture gallery", "Single picture with caption", "Picture and text", "Property map picture", "Logo strip"), "Text" ("Text section", "Quote from the sponsor", "Key facts strip"), "People" ("Team grid with photos"), "Layout" ("Divider", "Spacer"), "Actions" ("Call to action"). Up to 30 blocks a page.
-- "Required on this page": the page's own areas (on Home, "Account and notices" to "Recent documents"); they move and restyle but cannot be removed or changed.
-- A selected block's toolbar: "Move up", "Move down", "Duplicate", "Delete block" (no Duplicate or Delete on a required area); or drag its handle. Keyboard: Tab to a block, Enter selects it; Space lifts it, the Arrow keys move it, Space drops it, Escape cancels and leaves it in place.
-- "Undo" and "Redo" (Ctrl+Z, Shift+Ctrl+Z) keep 50 steps; Undo brings back a deleted block.
-- Block settings: "Layout" (its variants); pictures ("Choose from your pictures", "Focal point and description"); text; "Background" ("None", "Color", "Picture", "Tint"); "Spacing"; "Width"; "Alignment"; "Show on" ("Phones", "Desktops"); "Text on this background", the contrast (4.5:1 needed).
-- Changes save as a draft by themselves; "Save draft" saves now. "Preview as an investor" shows the page as an investor sees it ("Back to the page creator" returns). "Publish" publishes the whole draft, as "Publish changes" does. "Revert to published" drops this page's draft after asking.
-- On a phone: a bottom bar with "Add block", "Preview", "Publish"; a chosen block's settings open as a sheet from the bottom, "Move up", "Move down", "Duplicate" and "Delete block" on top.
+Admin only. Builds an investor page from blocks. "Page" picks the page; "Desktop" and "Phone" set the canvas width.
+- "Add a block": drag a block onto the page, or choose it to add it after the selected one. Groups: "Pictures", "Text", "People", "Layout", "Actions". Up to 30 blocks a page.
+- "Required on this page": the page's own areas; they move and restyle but cannot be removed or changed.
+- A selected block's toolbar: "Move up", "Move down", "Duplicate", "Delete block"; or drag its handle. Keyboard: Tab to a block, Enter selects it; Space lifts it, the Arrow keys move it, Space drops it, Escape cancels.
+- "Undo" and "Redo" (Ctrl+Z, Shift+Ctrl+Z) keep 50 steps.
+- Block settings: "Layout"; pictures ("Choose from your pictures", "Focal point and description"); "Background"; "Spacing"; "Width"; "Alignment"; "Show on"; "Text on this background", the contrast (4.5:1 needed).
+- Changes save as a draft by themselves; "Save draft" saves now. "Preview as an investor" shows the page as an investor sees it. "Publish" publishes the whole draft. "Revert to published" drops this page's draft after asking.
+- On a phone: a bottom bar with "Add block", "Preview", "Publish"; a chosen block's settings open as a sheet with the toolbar on top.
 
 ## console-emails
 audience: sponsor
@@ -528,7 +528,7 @@ A firm's sign-up page.
 3. Choose a "Brand color" and, if wanted, upload a logo (PNG, JPG or SVG); both can change later.
 4. "Create my portal". No card is needed to start.
 
-"Explore a sample portal" opens a sample firm's portal. Investors only ever see the firm's own brand.
+"Explore a sample portal" opens a sample firm's portal. Investors only see the firm's own brand.
 
 ## overview
 audience: investor
@@ -555,7 +555,7 @@ menu: Investments
 anchor: Current investments
 anchor: Completed investments
 
-Every investment in the account; three totals at the top: invested, distributions received to date and this year.
+Every investment in the account; totals: invested, distributions received to date and this year.
 - "Current investments": each one's amount invested, distributions received, date invested and time to redemption or exit; its name opens it.
 - "Completed investments": investments that have ended.
 - "Your requests": requests in progress and their status.
@@ -574,7 +574,7 @@ One investment: amount invested, distributions received, how often it pays and t
 - "Your capital account": the value at the latest valuation, unaudited; the quarterly capital account statement is in Documents.
 - "Capital calls": each call's notice date, due date, amount and status.
 - "Key terms" and "Latest update" from the firm.
-- "Liquidity", on funds that offer it: choose "Request a redemption" or "Add to this investment", enter the amount, type your full name to sign, then "Sign and submit request". The firm then reviews it; its status is under "Your requests".
+- "Liquidity", where offered: choose "Request a redemption" or "Add to this investment", enter the amount, type your full name to sign, then "Sign and submit request". The firm then reviews it; its status is under "Your requests".
 - "Distributions from this investment" and "Documents" for this investment.
 
 ## distributions
@@ -686,7 +686,7 @@ title: Sign a document
 anchor: Decline to sign
 anchor: Finish
 
-A document the firm sent to sign.
+A document the firm sent you to sign.
 1. Open it from the notice on Home, or from "Waiting for your signature" on the Documents page.
 2. "Start": it goes to each field that needs you, a signature, initials, a date or a blank.
 3. "Finish" when the fields are done.
@@ -709,7 +709,7 @@ title: Investor sign-up
 anchor: Investor sign-up
 anchor: Create my account
 
-Opened by an offering's sign-up link; it shows the offering and its key terms.
+Opened by an offering's sign-up link: the offering and its key terms.
 1. Enter "First name", "Last name" and "Email".
 2. Choose "Investing as": an individual, a joint account, a trust, a company or an IRA.
 3. Tick the box to agree to receive account notices and documents electronically.
@@ -725,7 +725,7 @@ anchor: Your progress is saved. You can come back with your invitation link at a
 anchor: This invitation has expired
 anchor: This invitation was cancelled
 
-The account setup opens from the invitation email's link, one step at a time; the top lists the steps and which is open (such as Step 3 of 10). The steps depend on the invitation: an investor already on file is asked only for what is new, and a tax form request holds only the tax step. "Back" returns a step. Progress is saved; the invitation link reopens the setup where it stopped.
+The account setup opens from the invitation email's link, one step at a time; the top lists the steps and which is open (such as Step 3 of 10). The steps depend on the invitation: an investor on file is asked only what is new; a tax form request holds only the tax step. "Back" returns a step. Progress is saved; the invitation link reopens the setup where it stopped.
 
 When the link does not open the setup, the page says why:
 - "This invitation link does not work here" or "We could not find this invitation": reopen the link from the invitation email, or contact the firm.
