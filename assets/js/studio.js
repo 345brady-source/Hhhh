@@ -462,7 +462,7 @@
             ${items ? `<ol class="st-gal">${items}</ol>` : ''}${modes}</div></li>`;
         })
         .join('');
-      return `<p class="cs-hint">One photo for each investment, shown with it on your investors' home page.</p>${rows ? `<ul class="st-photos">${rows}</ul>` : ''}`;
+      return `<p class="cs-hint">Up to 12 photos for each investment. The first one shows with the investment on your investors' home page, in their lists of investments and offerings, and at the top of its invitation page; all of them show as a gallery on the investment's own page and its subscribe page.</p>${rows ? `<ul class="st-photos">${rows}</ul>` : ''}`;
     }
   });
 
