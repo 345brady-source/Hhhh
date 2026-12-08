@@ -1,0 +1,92 @@
+{
+ "fields": 18,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    355.5,
+    42.5,
+    364.5
+   ],
+   "label": "DWAC DELIVERY",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    523.6,
+    42.5,
+    532.5
+   ],
+   "label": "PHYSICAL DELIVERY OF CERTIFICATES",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    302.1,
+    99.2,
+    317.1,
+    114.7
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 16,
+   "fillCandidates": 1,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 20,
+   "fillCandidates": 16,
+   "fillWithField": 16,
+   "strayOverText": 2,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 7
+  }
+ },
+ "fillCandidates": 17,
+ "fillWithField": 16,
+ "signatureCaptions": 3,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 2,
+  "markedOnly": 7,
+  "overlapsOnly": 0,
+  "add": 1,
+  "addSignature": 0,
+  "total": 10
+ }
+}

@@ -1,0 +1,364 @@
+{
+ "id": "b023",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-b/b023/doc.pdf",
+ "root": "/home/user/Hhhh",
+ "when": "2026-12-08T05:26:29.524Z",
+ "row": {
+  "id": "b023",
+  "pages": 7,
+  "textPages": 7,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 1,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 0,
+  "marked": 0,
+  "allMarked": 0,
+  "fillCandidates": 2,
+  "fillWithField": 0,
+  "coverage": 0,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 2,
+  "overlaps": 0,
+  "noSignature": 1,
+  "signatureFields": 0,
+  "consoleErrors": 0,
+  "sponsorWork": 3,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 0,
+   "overlapsOnly": 0,
+   "add": 2,
+   "addSignature": 1,
+   "total": 3,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {},
+  "summary": "7 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields",
+  "totalSeconds": 2,
+  "meta": {
+   "form": "N-2",
+   "made": "printed-portrait",
+   "content": "text"
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 371,
+  "readingMs": 1023,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "7 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "7 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "92 fields need your review before investors can sign.12 fields need your review before investors can sign.",
+   "92 fields need your review before investors can sign.",
+   "12 fields need your review before investors can sign.",
+   "92 fields need your review before investors can sign.12 fields need your review before investors can sign.No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "12 fields need your review before investors can sign.No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "7 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "12 fields need your review before investors can sign.No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "12 fields need your review before investors can sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 7,
+   "scanned": [],
+   "failed": [],
+   "places": 0,
+   "left": [],
+   "boxes": 0,
+   "blanks": 0,
+   "signatures": 0,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxe9b3fsy47c7",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxe9b3fs3pw7k",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxe9b3fsv9x6i",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 0,
+  "editorPages": 7,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 537,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 555,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 512,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "text",
+   "words": 604,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 724,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 602,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "words": 65,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 2,
+  "fill": 2,
+  "byKind": {
+   "underscore": 2
+  },
+  "signatureCaptions": [
+   {
+    "page": 7,
+    "word": "By:",
+    "box": [
+     245.1,
+     209.3,
+     262.7,
+     219
+    ]
+   },
+   {
+    "page": 7,
+    "word": "By:",
+    "box": [
+     245.1,
+     355.5,
+     262.7,
+     365.3
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "7": [
+    {
+     "page": 7,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      268.6,
+      213.9,
+      503.4,
+      229.4
+     ],
+     "why": "run of hyphens typed as a blank"
+    },
+    {
+     "page": 7,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      268.6,
+      360.1,
+      503.4,
+      375.6
+     ],
+     "why": "run of hyphens typed as a blank"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 1,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 2,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 2,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [],
+ "pictures": []
+}

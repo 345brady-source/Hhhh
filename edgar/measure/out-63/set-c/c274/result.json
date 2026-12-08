@@ -1,0 +1,630 @@
+{
+ "id": "c274",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c274/doc.pdf",
+ "root": "/home/user/base33",
+ "when": "2026-12-08T05:13:32.201Z",
+ "row": {
+  "id": "c274",
+  "pages": 3,
+  "textPages": 3,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 0.9,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 10,
+  "marked": 4,
+  "allMarked": 40,
+  "fillCandidates": 18,
+  "fillWithField": 10,
+  "coverage": 55.6,
+  "strayOverText": 5,
+  "strayNoPlace": 0,
+  "placeNoField": 8,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 1,
+  "consoleErrors": 0,
+  "sponsorWork": 17,
+  "work": {
+   "removeOrMove": 5,
+   "markedOnly": 4,
+   "overlapsOnly": 0,
+   "add": 8,
+   "addSignature": 0,
+   "total": 17,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 10
+  },
+  "summary": "3 pages read. 5 tick boxes, 4 blanks and 1 signature line got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for you",
+  "totalSeconds": 2,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 264,
+  "readingMs": 925,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "3 pages read. 5 tick boxes, 4 blanks and 1 signature line got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "3 pages read. 5 tick boxes, 4 blanks and 1 signature line got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "17 fields need your review before investors can sign.",
+   "17 fields need your review before investors can sign.Confirm or move the 4 fields marked for review.",
+   "Confirm or move the 4 fields marked for review.",
+   "3 pages read. 5 tick boxes, 4 blanks and 1 signature line got a field, each on a place the agreement prints. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 4 fields marked for review.",
+   "17 fields need your review before investors can sign.Confirm or move the 4 fields marked for review.",
+   "17 fields need your review before investors can sign.",
+   "Confirm or move the 4 fields marked for review."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 3,
+   "scanned": [],
+   "failed": [],
+   "places": 10,
+   "left": [],
+   "boxes": 5,
+   "blanks": 4,
+   "signatures": 1,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": true,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxe8ufn2af67b",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxe8ufn22q1gi",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxe8ufn28a8w5",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 4,
+  "editorPages": 3,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 422,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 532,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 524,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 21,
+  "fill": 18,
+  "byKind": {
+   "underscore": 3,
+   "glyphbox": 13,
+   "rule (not counted)": 3,
+   "rule": 2
+  },
+  "signatureCaptions": [
+   {
+    "page": 1,
+    "word": "by",
+    "box": [
+     506.6,
+     196.9,
+     516.6,
+     206.9
+    ]
+   }
+  ],
+  "cached": false,
+  "ms": 567
+ },
+ "checks": {
+  "strayOverText": {
+   "1": [
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.7,
+      355.6,
+      72.7,
+      362.1
+     ],
+     "label": "He is a natural person whose individual net worth, or joint",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.7,
+      403.6,
+      72.7,
+      410.1
+     ],
+     "label": "He is a natural person who had individual income in excess o",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.7,
+      463.6,
+      72.7,
+      470.1
+     ],
+     "label": "It is an organization described in section 501 (c)(3) of the",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.7,
+      511.6,
+      72.7,
+      518.1
+     ],
+     "label": "It is a trust, with total assets in excess of $5,000,000, no",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ],
+   "2": [
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      65.7,
+      341.4,
+      72.7,
+      347.9
+     ],
+     "label": "He is a director, executive officer or general partner of th",
+     "words": [
+      "o"
+     ],
+     "ink": 0
+    }
+   ]
+  },
+  "strayNoPlace": {},
+  "placeNoField": {
+   "2": [
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      74.7,
+      74.2,
+      84.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      110.7,
+      74.2,
+      120.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      134.7,
+      74.2,
+      144.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      158.7,
+      74.2,
+      168.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      194.7,
+      74.2,
+      204.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      230.7,
+      74.2,
+      240.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      266.7,
+      74.2,
+      276.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    },
+    {
+     "page": 2,
+     "kind": "glyphbox",
+     "src": "vector",
+     "box": [
+      64.2,
+      362.7,
+      74.2,
+      372.7
+     ],
+     "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 5,
+    "candidates": 6,
+    "fillCandidates": 5,
+    "fillWithField": 5,
+    "strayOverText": 4,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 1
+   },
+   "2": {
+    "kind": "text",
+    "fields": 1,
+    "candidates": 10,
+    "fillCandidates": 9,
+    "fillWithField": 1,
+    "strayOverText": 1,
+    "strayNoPlace": 0,
+    "placeNoField": 8,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 4,
+    "candidates": 5,
+    "fillCandidates": 4,
+    "fillWithField": 4,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 3
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxe8ufo948w6q",
+   "page": 1,
+   "kind": "text",
+   "x0": 448.3,
+   "top": 168,
+   "x1": 505.3,
+   "bottom": 183.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "and agrees to purchase"
+  },
+  {
+   "id": "fd-mxe8ufo9y66bh",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 65.7,
+   "top": 355.6,
+   "x1": 72.7,
+   "bottom": 362.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "He is a natural person whose individual net worth, or joint"
+  },
+  {
+   "id": "fd-mxe8ufo92i7ju",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 65.7,
+   "top": 403.6,
+   "x1": 72.7,
+   "bottom": 410.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "He is a natural person who had individual income in excess o"
+  },
+  {
+   "id": "fd-mxe8ufo9min7m",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 65.7,
+   "top": 463.6,
+   "x1": 72.7,
+   "bottom": 470.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "It is an organization described in section 501 (c)(3) of the"
+  },
+  {
+   "id": "fd-mxe8ufo9mzik0",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 65.7,
+   "top": 511.6,
+   "x1": 72.7,
+   "bottom": 518.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "It is a trust, with total assets in excess of $5,000,000, no"
+  },
+  {
+   "id": "fd-mxe8ufo9i5ngn",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 65.7,
+   "top": 341.4,
+   "x1": 72.7,
+   "bottom": 347.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "He is a director, executive officer or general partner of th"
+  },
+  {
+   "id": "fd-mxe8ufo9t1xyu",
+   "page": 3,
+   "kind": "text",
+   "x0": 65.7,
+   "top": 124.3,
+   "x1": 326.6,
+   "bottom": 135.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "4. Registration of Shares. The Purchaser acknowledges that t"
+  },
+  {
+   "id": "fd-mxe8ufo9ardhh",
+   "page": 3,
+   "kind": "signature",
+   "x0": 398.6,
+   "top": 424.3,
+   "x1": 434.6,
+   "bottom": 447.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This line looks meant for a second signer, a witness or a notary. It is optional for the investor: check who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "signature",
+   "label": "IN WITNESS WHEREOF, the parties have executed this Agreement"
+  },
+  {
+   "id": "fd-mxe8ufo9b8uoh",
+   "page": 3,
+   "kind": "text",
+   "x0": 65.7,
+   "top": 484.3,
+   "x1": 235,
+   "bottom": 497.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Jeremy Roberts, President"
+  },
+  {
+   "id": "fd-mxe8ufo98nmgt",
+   "page": 3,
+   "kind": "text",
+   "x0": 65.7,
+   "top": 531,
+   "x1": 235,
+   "bottom": 546.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Purchaser Name and Address"
+  }
+ ],
+ "pictures": []
+}

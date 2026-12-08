@@ -596,6 +596,7 @@ def main():
     ap.add_argument('--audit', action='store_true', help='held-out A or B: print every document (the audit plan only; logged)')
     ap.add_argument('--caller', default='')
     ap.add_argument('--selftest-labels', action='store_true', help='D-24 self-test on a made-up place (no documents)')
+    ap.add_argument('--d28', action='store_true', help='D-28: print only "typed held-out A at least 90%%: n of m" (builder-safe; no ids, no rows)')
     ap.add_argument('--no-split', action='store_true', help='score without the page-break convention (to compare with the research baseline)')
     a = ap.parse_args()
 
@@ -640,7 +641,36 @@ def main():
     runs = [x if os.path.isabs(x) else os.path.join(HERE, x) for x in a.runs.split(',') if x]
     _, _, heldA, heldB = heldout_ids()
     allheld = heldA | heldB
-    show_rows = not builder
+    show_rows = not builder and not a.d28
+    if a.d28:
+        # D-28 (plan 01.4-32's definition, restored by plan 01.4-33): per document, right = sheet places with a field on the
+        # place with the right kind and the right person; score = right / (sheet places + strays); a document passes at
+        # score >= 0.90; typed = documents whose meta.json does not mark them picture-only (pictures-printed, scanned).
+        # One line, no ids, no rows. Every held-out file read is sealed again as in the table run.
+        npass = nall = 0
+        for i in ids:
+            if made_of(i) in ('pictures-printed', 'scanned'):
+                continue
+            res = result_of(i, runs)
+            tp = sheet_path(i)
+            if not res or not os.path.exists(tp):
+                continue
+            try:
+                fields = jload(res)['fields']
+                truth = jload(tp)
+            finally:
+                if i in allheld:
+                    seal(res)
+                    seal(tp)
+            s = score_doc(fields, truth, split=not a.no_split)
+            bad = set(x['id'] for x in s['kindDiff']) | set(x['id'] for x in s['ownerDiff'])
+            right = s['found'] - len(bad)
+            denom = s['places'] + len(s['strays'])
+            nall += 1
+            if denom and right / denom >= 0.90:
+                npass += 1
+        print('typed held-out A at least 90%%: %d of %d' % (npass, nall))
+        sys.exit(0)
     if show_rows:
         print('| doc | ' + head(COLS) + ' | exact-ready |')
     else:

@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxea4g4ea7vhq",
+   "page": 1,
+   "kind": "text",
+   "x0": 290.5,
+   "top": 490.4,
+   "x1": 501.4,
+   "bottom": 506.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxea4g4eltfsi",
+   "page": 1,
+   "kind": "text",
+   "x0": 290.5,
+   "top": 554.3,
+   "x1": 501.4,
+   "bottom": 570.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  }
+ ]
+}

@@ -1,0 +1,516 @@
+{
+ "fields": 107,
+ "strayOverText": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    253.6,
+    67.0,
+    260.1
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    265.6,
+    67.0,
+    272.1
+   ],
+   "label": "Joint Tenants with Right of Survivorship (Both signatures mu",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    277.6,
+    67.0,
+    284.1
+   ],
+   "label": "Corporation, Limited Liability Company or Partnership (Corpo",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    301.6,
+    67.0,
+    308.1
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    358.6,
+    67.0,
+    365.1
+   ],
+   "label": "Other: Provide detailed information in the space immediately",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    451.6,
+    67.0,
+    458.1
+   ],
+   "label": "Check box if you are a non-resident alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    463.6,
+    67.0,
+    470.1
+   ],
+   "label": "Check box if you are a U.S. citizen residing outside of the",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    60.0,
+    475.6,
+    67.0,
+    482.1
+   ],
+   "label": "Check this box if you are subject to backup withholding",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.0,
+    163.6,
+    71.0,
+    170.1
+   ],
+   "label": "I (We) have annual income from whatever source of at least $",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.5,
+    194.3,
+    71.5,
+    200.8
+   ],
+   "label": "I (We) have a net worth of at least $100,000, exclusive of h",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.0,
+    213.1,
+    71.0,
+    219.6
+   ],
+   "label": "I (We) have a net worth of $150,000, exclusive of home, home",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.0,
+    382.6,
+    71.0,
+    389.1
+   ],
+   "label": "I (we) qualify as an Agricultural Producer based on the abov",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    34.1,
+    556.1,
+    197.6,
+    568.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    246.4,
+    556.1,
+    365.6,
+    568.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    413.6,
+    556.1,
+    577.9,
+    568.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    91.4,
+    180.7,
+    106.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    207.7,
+    91.4,
+    458.2,
+    106.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    486.0,
+    91.4,
+    578.2,
+    106.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    220.5,
+    83.1,
+    396.7,
+    98.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    402.0,
+    83.1,
+    578.2,
+    98.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    220.5,
+    96.6,
+    396.7,
+    112.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    402.0,
+    96.6,
+    578.2,
+    112.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    62.5,
+    229.1,
+    74.5,
+    241.1
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    62.0,
+    259.8,
+    74.0,
+    271.8
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.0,
+    398.7,
+    73.0,
+    408.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 17,
+   "fillCandidates": 11,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 24,
+   "fillCandidates": 19,
+   "fillWithField": 16,
+   "strayOverText": 8,
+   "strayNoPlace": 0,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "5": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 24,
+   "fillCandidates": 20,
+   "fillWithField": 13,
+   "strayOverText": 4,
+   "strayNoPlace": 0,
+   "placeNoField": 7,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 18,
+   "fillCandidates": 18,
+   "fillWithField": 18,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 7,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 16,
+   "candidates": 17,
+   "fillCandidates": 16,
+   "fillWithField": 16,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "10": {
+   "kind": "text",
+   "fields": 16,
+   "candidates": 15,
+   "fillCandidates": 15,
+   "fillWithField": 15,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 12,
+   "fillCandidates": 12,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 7
+  }
+ },
+ "fillCandidates": 117,
+ "fillWithField": 104,
+ "signatureCaptions": 18,
+ "signatureFields": 10,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 12,
+  "markedOnly": 26,
+  "overlapsOnly": 0,
+  "add": 13,
+  "addSignature": 0,
+  "total": 51
+ }
+}

@@ -1,0 +1,576 @@
+{
+ "fields": 149,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    174.5,
+    400.4,
+    285.2,
+    415.9
+   ],
+   "label": "Tax ID Number as they are to be registered on"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    397.2,
+    400.4,
+    475.7,
+    415.9
+   ],
+   "label": "Taxpayer ID"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    479.0,
+    400.4,
+    579.2,
+    415.9
+   ],
+   "label": "Name of Investor/Trustee"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    397.2,
+    433.4,
+    475.7,
+    448.9
+   ],
+   "label": "Email"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    479.0,
+    433.4,
+    579.2,
+    448.9
+   ],
+   "label": "Name of Co-Investor/Trustee (if applicable"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    397.2,
+    466.4,
+    475.7,
+    481.9
+   ],
+   "label": "ZIP code"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    479.0,
+    466.4,
+    579.2,
+    481.9
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    170.7,
+    677.0,
+    258.2,
+    687.5
+   ],
+   "label": "Investor name"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    395.0,
+    677.0,
+    440.5,
+    687.5
+   ],
+   "label": "Taxpayer ID"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    443.7,
+    677.0,
+    579.2,
+    687.5
+   ],
+   "label": "Custodian/Brokerage Acct. Number"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    443.7,
+    698.8,
+    579.2,
+    709.2
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 1,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    443.7,
+    720.6,
+    579.2,
+    731.0
+   ],
+   "label": "ZIP code"
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    272.7,
+    671.2,
+    346.7,
+    686.7
+   ],
+   "label": "Address"
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    497.0,
+    671.2,
+    579.2,
+    686.7
+   ],
+   "label": "ZIP code"
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    160.2,
+    677.0,
+    205.7,
+    686.7
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    303.5,
+    109.4,
+    327.2,
+    124.9
+   ],
+   "label": "Name of Participating Broker-Dealer or Financial Institution"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    329.7,
+    109.4,
+    373.7,
+    124.9
+   ],
+   "label": "Name of Participating Broker-Dealer or Financial Institution"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    376.2,
+    109.4,
+    433.0,
+    124.9
+   ],
+   "label": "Name of Participating Broker-Dealer or Financial Institution"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    459.5,
+    109.4,
+    579.2,
+    124.9
+   ],
+   "label": "Advisor Number/Team ID"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "someone else",
+   "box": [
+    107.7,
+    115.4,
+    301.0,
+    124.9
+   ],
+   "label": "Name of Financial Advisor / Investor Representative"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    459.5,
+    136.2,
+    579.2,
+    146.6
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    329.7,
+    523.5,
+    373.7,
+    539.0
+   ],
+   "label": "Inc."
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    376.2,
+    523.5,
+    433.0,
+    539.0
+   ],
+   "label": "Inc."
+  },
+  {
+   "page": 6,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    107.7,
+    528.5,
+    301.0,
+    539.0
+   ],
+   "label": "Signature of Financial Advisor/Investor Representative"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    303.5,
+    528.5,
+    327.2,
+    539.0
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 6,
+   "kind": "date",
+   "owner": "investor",
+   "box": [
+    459.5,
+    528.5,
+    579.2,
+    539.0
+   ],
+   "label": "Date"
+  },
+  {
+   "page": 6,
+   "kind": "date",
+   "owner": "investor",
+   "box": [
+    459.5,
+    550.3,
+    579.2,
+    560.7
+   ],
+   "label": "Date signed"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    26.1,
+    96.8,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    96.8,
+    26.1,
+    579.7,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    458.2,
+    446.9,
+    507.0,
+    462.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    528.7,
+    446.9,
+    578.2,
+    462.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    458.2,
+    482.1,
+    507.0,
+    497.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    528.7,
+    482.1,
+    578.2,
+    497.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    458.2,
+    552.6,
+    507.0,
+    568.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    528.7,
+    552.6,
+    578.2,
+    568.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    26.1,
+    98.8,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 4,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    98.8,
+    26.1,
+    579.7,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 6,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    26.1,
+    74.3,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 6,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    74.3,
+    26.1,
+    579.7,
+    41.6
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 36,
+   "candidates": 26,
+   "fillCandidates": 14,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 12,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 20
+  },
+  "2": {
+   "kind": "text",
+   "fields": 55,
+   "candidates": 45,
+   "fillCandidates": 39,
+   "fillWithField": 37,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 15
+  },
+  "3": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 2,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "4": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 20,
+   "fillCandidates": 16,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 8,
+   "overlaps": 0,
+   "marked": 10
+  },
+  "5": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 4,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 9
+  },
+  "6": {
+   "kind": "text",
+   "fields": 30,
+   "candidates": 12,
+   "fillCandidates": 2,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 12,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "7": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  }
+ },
+ "fillCandidates": 76,
+ "fillWithField": 64,
+ "signatureCaptions": 19,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 27,
+  "markedOnly": 48,
+  "overlapsOnly": 0,
+  "add": 12,
+  "addSignature": 0,
+  "total": 87
+ }
+}

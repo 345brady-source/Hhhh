@@ -1,0 +1,649 @@
+{
+ "fields": 27,
+ "strayOverText": [
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    692.5,
+    45.5,
+    698.1
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    692.5,
+    204.5,
+    698.1
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    342.5,
+    692.5,
+    348.5,
+    698.1
+   ],
+   "label": "Custodian: As Custodian",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    700.8,
+    45.5,
+    706.3
+   ],
+   "label": "Joint Tenants With Right of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    700.8,
+    204.5,
+    706.3
+   ],
+   "label": "Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    709.0,
+    45.5,
+    714.6
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    709.0,
+    204.5,
+    714.6
+   ],
+   "label": "A Married Person Separate Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    717.3,
+    45.5,
+    722.8
+   ],
+   "label": "Transfer on Death*",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    717.3,
+    204.5,
+    722.8
+   ],
+   "label": "IRA** Type",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    725.5,
+    45.5,
+    731.1
+   ],
+   "label": "Trust Type",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    725.5,
+    204.5,
+    731.1
+   ],
+   "label": "Keogh**",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    742.0,
+    204.5,
+    747.6
+   ],
+   "label": "Qualified Pension Plan**",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    750.3,
+    204.5,
+    755.8
+   ],
+   "label": "Qualified Profit Sharing Plan**",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    342.5,
+    750.3,
+    348.5,
+    755.8
+   ],
+   "label": "Other",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    39.5,
+    758.5,
+    45.5,
+    764.1
+   ],
+   "label": "Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    758.5,
+    204.5,
+    764.1
+   ],
+   "label": "Charitable Remainder Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    30.1,
+    204.5,
+    35.7
+   ],
+   "label": "Non Profit Organization",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    42.5,
+    315.2,
+    48.5,
+    320.8
+   ],
+   "label": "Mr",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    63.8,
+    315.2,
+    69.8,
+    320.8
+   ],
+   "label": "Mrs",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    88.7,
+    315.2,
+    94.7,
+    320.8
+   ],
+   "label": "Ms",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.9,
+    315.2,
+    116.9,
+    320.8
+   ],
+   "label": "Mr. & Mrs",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    157.3,
+    315.2,
+    163.3,
+    320.8
+   ],
+   "label": "Other",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    102.5,
+    509.5,
+    108.5,
+    515.1
+   ],
+   "label": "Resident Alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    165.8,
+    509.5,
+    171.8,
+    515.1
+   ],
+   "label": "Non-Resident Alien *Mother's maiden name requested",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    198.5,
+    30.1,
+    204.5,
+    35.7
+   ],
+   "label": "Non Profit Organization"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    63.8,
+    315.2,
+    69.8,
+    320.8
+   ],
+   "label": "Mrs"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    88.7,
+    315.2,
+    94.7,
+    320.8
+   ],
+   "label": "Ms"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    110.9,
+    315.2,
+    116.9,
+    320.8
+   ],
+   "label": "Mr. & Mrs"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    157.3,
+    315.2,
+    163.3,
+    320.8
+   ],
+   "label": "Other"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    102.5,
+    509.5,
+    108.5,
+    515.1
+   ],
+   "label": "Resident Alien"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    165.8,
+    509.5,
+    171.8,
+    515.1
+   ],
+   "label": "Non-Resident Alien *Mother's maiden name requested"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    38.5,
+    28.2,
+    46.5,
+    36.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    39.3,
+    491.7,
+    47.2,
+    499.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    39.3,
+    507.5,
+    47.2,
+    515.5
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    193.0,
+    620.7,
+    201.0,
+    628.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    193.0,
+    645.5,
+    201.0,
+    653.5
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    193.0,
+    662.0,
+    201.0,
+    670.0
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 4,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 4,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 16,
+   "candidates": 18,
+   "fillCandidates": 16,
+   "fillWithField": 16,
+   "strayOverText": 16,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 13,
+   "fillCandidates": 10,
+   "fillWithField": 4,
+   "strayOverText": 8,
+   "strayNoPlace": 7,
+   "placeNoField": 6,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 26,
+ "fillWithField": 20,
+ "signatureCaptions": 0,
+ "signatureFields": 0,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 24,
+  "markedOnly": 1,
+  "overlapsOnly": 0,
+  "add": 6,
+  "addSignature": 0,
+  "total": 31
+ }
+}

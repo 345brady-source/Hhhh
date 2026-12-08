@@ -1,0 +1,263 @@
+{
+ "fields": 35,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    211.5,
+    330.2,
+    226.5,
+    345.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    104.3,
+    200.4,
+    119.3,
+    215.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    122.6,
+    200.4,
+    187.6,
+    215.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    282.0,
+    200.4,
+    297.0,
+    215.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    300.3,
+    200.4,
+    380.3,
+    215.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    104.3,
+    248.4,
+    119.3,
+    263.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    122.6,
+    248.4,
+    187.6,
+    263.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    282.0,
+    248.4,
+    297.0,
+    263.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    300.3,
+    248.4,
+    380.3,
+    263.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    89.3,
+    296.4,
+    109.3,
+    311.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    112.6,
+    296.4,
+    137.6,
+    311.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    140.9,
+    296.4,
+    165.9,
+    311.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    89.3,
+    332.4,
+    109.3,
+    347.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    112.6,
+    332.4,
+    137.6,
+    347.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    140.9,
+    332.4,
+    165.9,
+    347.9
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 11,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 15,
+   "candidates": 16,
+   "fillCandidates": 16,
+   "fillWithField": 15,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 7
+  },
+  "4": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 29,
+   "fillCandidates": 26,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 14,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "5": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 7,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 50,
+ "fillWithField": 35,
+ "signatureCaptions": 6,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 12,
+  "overlapsOnly": 0,
+  "add": 15,
+  "addSignature": 0,
+  "total": 27
+ }
+}

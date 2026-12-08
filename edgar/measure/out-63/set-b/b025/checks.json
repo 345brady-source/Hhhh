@@ -1,0 +1,732 @@
+{
+ "fields": 110,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    223.8,
+    39.7,
+    230.3
+   ],
+   "label": "New Subscriber(s)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    223.8,
+    213.6,
+    230.3
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Core USD Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    235.8,
+    39.7,
+    242.3
+   ],
+   "label": "Existing Owner(s)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    235.8,
+    213.6,
+    242.3
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Core CDN Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    247.9,
+    213.6,
+    254.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Agriculture USD Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    259.9,
+    213.6,
+    266.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Agriculture CDN Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    271.9,
+    213.6,
+    278.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Metals USD Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    283.9,
+    213.6,
+    290.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Metals CDN Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    295.9,
+    213.6,
+    302.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Energy USD Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    307.9,
+    213.6,
+    314.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Energy CDN Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    319.9,
+    213.6,
+    326.4
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Accelerated Core USD Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    206.6,
+    332.0,
+    213.6,
+    338.5
+   ],
+   "label": "Brookshire\u2122 Raw Materials (U.S.) Accelerated Core CDN Fund",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    612.3,
+    416.1,
+    619.2,
+    422.6
+   ],
+   "label": "UGMA/UTMA (Minor)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    416.1,
+    39.7,
+    422.6
+   ],
+   "label": "Individual Ownership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    184.9,
+    416.1,
+    191.9,
+    422.6
+   ],
+   "label": "Tenants in Common/Entirety",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    489.1,
+    416.1,
+    496.1,
+    422.6
+   ],
+   "label": "Estate1,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    612.3,
+    428.1,
+    619.2,
+    434.6
+   ],
+   "label": "Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    428.1,
+    39.7,
+    434.6
+   ],
+   "label": "Partnership1,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    184.9,
+    428.1,
+    191.9,
+    434.6
+   ],
+   "label": "Joint Tenants with Right of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    489.1,
+    428.1,
+    496.1,
+    434.6
+   ],
+   "label": "Trust1,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    612.3,
+    452.1,
+    619.2,
+    458.6
+   ],
+   "label": "Other (specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    452.1,
+    39.7,
+    458.6
+   ],
+   "label": "IRA/SEP/Roth",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    184.9,
+    452.1,
+    191.9,
+    458.6
+   ],
+   "label": "Defined Contribution Plans1,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    489.1,
+    452.1,
+    496.1,
+    458.6
+   ],
+   "label": "Non-ERISA,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    184.9,
+    464.1,
+    191.9,
+    470.6
+   ],
+   "label": "Defined Benefit Plans1,2",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    61.7,
+    31.6,
+    68.7,
+    38.1
+   ],
+   "label": "Check here if the Subscriber(s) is (are) a Benefit Plan Inve",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    61.7,
+    43.6,
+    68.7,
+    50.1
+   ],
+   "label": "Check here if the Subscriber(s) is (are) not a Benefit Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    473.9,
+    164.2,
+    489.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    60.2,
+    247.9,
+    70.2,
+    257.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    33.7,
+    335.4,
+    48.7,
+    350.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    515.1,
+    164.2,
+    530.6
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 42,
+   "candidates": 45,
+   "fillCandidates": 43,
+   "fillWithField": 42,
+   "strayOverText": 25,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 14
+  },
+  "3": {
+   "kind": "text",
+   "fields": 19,
+   "candidates": 9,
+   "fillCandidates": 5,
+   "fillWithField": 4,
+   "strayOverText": 2,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "4": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 12,
+   "fillCandidates": 12,
+   "fillWithField": 11,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "5": {
+   "kind": "text",
+   "fields": 7,
+   "candidates": 7,
+   "fillCandidates": 7,
+   "fillWithField": 7,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 7
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 6,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 8,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "15": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "16": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 8,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "17": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 4,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "18": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 11,
+   "fillCandidates": 11,
+   "fillWithField": 11,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 10
+  },
+  "19": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 8,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  }
+ },
+ "fillCandidates": 99,
+ "fillWithField": 95,
+ "signatureCaptions": 18,
+ "signatureFields": 6,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 27,
+  "markedOnly": 53,
+  "overlapsOnly": 0,
+  "add": 4,
+  "addSignature": 0,
+  "total": 84
+ }
+}

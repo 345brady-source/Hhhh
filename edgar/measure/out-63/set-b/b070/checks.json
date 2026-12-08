@@ -1,0 +1,520 @@
+{
+ "fields": 66,
+ "strayOverText": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    707.4,
+    50.6,
+    713.9
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    731.4,
+    50.6,
+    737.9
+   ],
+   "label": "IRA Type",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    755.4,
+    50.6,
+    761.9
+   ],
+   "label": "Joint Tenants with Right of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    43.6,
+    50.6,
+    50.0
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    67.6,
+    50.6,
+    74.0
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    91.6,
+    50.6,
+    98.0
+   ],
+   "label": "UGMA State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    115.6,
+    50.6,
+    122.1
+   ],
+   "label": "UTMA State of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    139.6,
+    50.6,
+    146.1
+   ],
+   "label": "Other Qualified Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    163.6,
+    50.6,
+    170.1
+   ],
+   "label": "MPPP o Profit Sharing o Keogh",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    43.6,
+    187.6,
+    50.6,
+    194.1
+   ],
+   "label": "TRUST/TRUST TYPE",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    45.7,
+    309.1,
+    52.7,
+    315.6
+   ],
+   "label": "I prefer to participate in the Dividend Reinvestment Plan",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    45.7,
+    333.1,
+    52.7,
+    339.6
+   ],
+   "label": "I prefer dividends be paid to me at my address listed under",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.9,
+    124.6,
+    54.9,
+    131.0
+   ],
+   "label": "Through a participating Broker-Dealer \u2013 indicate the correct",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.1,
+    596.7,
+    52.1,
+    606.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 1,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.1,
+    620.7,
+    52.1,
+    630.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    42.1,
+    244.9,
+    52.1,
+    254.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    69.0,
+    180.6,
+    308.2,
+    196.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    363.0,
+    312.6,
+    578.2,
+    328.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    46.4,
+    97.9,
+    56.4,
+    107.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    45.9,
+    229.9,
+    55.9,
+    239.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 14,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    209.2,
+    174.2,
+    249.2,
+    189.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 14,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    252.5,
+    174.2,
+    292.5,
+    189.7
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 7,
+   "candidates": 9,
+   "fillCandidates": 9,
+   "fillWithField": 7,
+   "strayOverText": 3,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "2": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 12,
+   "fillCandidates": 12,
+   "fillWithField": 11,
+   "strayOverText": 7,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 17,
+   "fillCandidates": 15,
+   "fillWithField": 13,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "4": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 8,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 16,
+   "fillCandidates": 15,
+   "fillWithField": 15,
+   "strayOverText": 2,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 4,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "7": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 11,
+   "fillCandidates": 10,
+   "fillWithField": 8,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "empty",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 4,
+   "fillCandidates": 3,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "15": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 76,
+ "fillWithField": 67,
+ "signatureCaptions": 20,
+ "signatureFields": 5,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 13,
+  "markedOnly": 14,
+  "overlapsOnly": 0,
+  "add": 9,
+  "addSignature": 0,
+  "total": 36
+ }
+}

@@ -1,0 +1,206 @@
+04:39:51 serving /home/user/base33 on http://localhost:8971; 110 documents; results in /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-63/set-a
+04:39:55 a001: 4 p (4 text, 0 picture), offer none, 1.4 s, opened, 15 fields (0% marked); places 15/15; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:39:57 a002: 4 p (4 text, 0 picture), offer none, 1 s, opened, 2 fields (50% marked); places 2/2; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:39:59 a003: 8 p (8 text, 0 picture), offer none, 1.4 s, opened, 16 fields (62.5% marked); places 15/24; strays over text 0, off any place 0; places without field 9; overlaps 0; noSignature 0; console errors 0
+04:40:01 a004: 2 p (2 text, 0 picture), offer none, 0.9 s, opened, 10 fields (90% marked); places 10/17; strays over text 0, off any place 0; places without field 7; overlaps 0; noSignature 0; console errors 0
+04:40:03 a005: 3 p (3 text, 0 picture), offer none, 1 s, opened, 4 fields (0% marked); places 4/4; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:40:15 a006: 14 p (0 text, 14 picture), offer none, 11.2 s, opened, 14 fields (100% marked); places 22/150; strays over text 0, off any place 0; places without field 128; overlaps 0; noSignature 0; console errors 0
+04:40:18 a007: 7 p (7 text, 0 picture), offer none, 1.2 s, opened, 44 fields (18.2% marked); places 38/42; strays over text 16, off any place 2; places without field 4; overlaps 0; noSignature 0; console errors 0
+04:40:32 held-out document 1: read; result sealed
+04:40:46 held-out document 2: read; result sealed
+04:40:48 a010: 1 p (1 text, 0 picture), offer none, 0.9 s, opened, 21 fields (19% marked); places 27/31; strays over text 0, off any place 0; places without field 4; overlaps 0; noSignature 0; console errors 0
+04:40:50 a011: 4 p (3 text, 0 picture), offer none, 1.1 s, opened, 36 fields (27.8% marked); places 36/36; strays over text 0, off any place 1; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:40:53 a012: 15 p (15 text, 0 picture), offer none, 1.6 s, opened, 41 fields (46.3% marked); places 25/46; strays over text 0, off any place 8; places without field 21; overlaps 1; noSignature 0; console errors 0
+04:41:00 held-out document 3: read; result sealed
+04:41:02 a014: 12 p (12 text, 0 picture), offer none, 1.3 s, opened, 39 fields (43.6% marked); places 33/42; strays over text 6, off any place 6; places without field 9; overlaps 0; noSignature 0; console errors 0
+04:41:04 a015: 9 p (9 text, 0 picture), offer none, 1.5 s, opened, 41 fields (17.1% marked); places 41/50; strays over text 0, off any place 0; places without field 9; overlaps 0; noSignature 0; console errors 0
+04:41:06 held-out document 4: read; result sealed
+04:41:09 a017: 7 p (7 text, 0 picture), offer none, 1.2 s, opened, 34 fields (17.6% marked); places 34/34; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:41:12 a018: 17 p (17 text, 0 picture), offer none, 1.7 s, opened, 33 fields (97% marked); places 31/33; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:41:14 a019: 16 p (16 text, 0 picture), offer none, 1.5 s, opened, 10 fields (80% marked); places 10/10; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 1; console errors 0
+04:41:19 a020: 20 p (20 text, 0 picture), offer none, 2.3 s, opened, 22 fields (36.4% marked); places 21/22; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:41:23 a021: 22 p (22 text, 0 picture), offer none, 2.2 s, opened, 28 fields (28.6% marked); places 28/29; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:41:25 a022: 7 p (7 text, 0 picture), offer none, 1.2 s, opened, 83 fields (47% marked); places 82/84; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:41:27 a023: 6 p (6 text, 0 picture), offer none, 1.2 s, opened, 26 fields (23.1% marked); places 26/28; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 1; console errors 0
+04:41:30 held-out document 5: read; result sealed
+04:41:33 held-out document 6: read; result sealed
+04:41:35 a026: 11 p (11 text, 0 picture), offer none, 1.4 s, opened, 34 fields (79.4% marked); places 17/19; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:41:38 a027: 7 p (7 text, 0 picture), offer none, 1.4 s, opened, 33 fields (33.3% marked); places 32/34; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:41:41 a028: 25 p (25 text, 0 picture), offer none, 2.1 s, opened, 174 fields (17.8% marked); places 171/178; strays over text 0, off any place 0; places without field 7; overlaps 0; noSignature 0; console errors 0
+04:41:43 held-out document 7: read; result sealed
+04:41:46 a030: 9 p (9 text, 0 picture), offer none, 1.6 s, opened, 2 fields (50% marked); places 1/9; strays over text 0, off any place 1; places without field 8; overlaps 0; noSignature 1; console errors 0
+04:41:52 a031: 38 p (38 text, 0 picture), offer none, 3.1 s, opened, 236 fields (29.7% marked); places 236/257; strays over text 0, off any place 0; places without field 21; overlaps 0; noSignature 0; console errors 0
+04:41:56 a032: 31 p (31 text, 0 picture), offer none, 2.7 s, opened, 155 fields (11.6% marked); places 154/156; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:41:59 a033: 8 p (8 text, 0 picture), offer none, 1.4 s, opened, 48 fields (20.8% marked); places 47/47; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:03 a034: 37 p (37 text, 0 picture), offer none, 2.3 s, opened, 71 fields (36.6% marked); places 71/155; strays over text 0, off any place 0; places without field 84; overlaps 0; noSignature 0; console errors 0
+04:42:05 a035: 22 p (22 text, 0 picture), offer none, 1.7 s, opened, 10 fields (80% marked); places 10/12; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:42:07 a036: 4 p (4 text, 0 picture), offer none, 1 s, opened, 3 fields (100% marked); places 3/5; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 1; console errors 0
+04:42:10 a037: 11 p (11 text, 0 picture), offer none, 1.2 s, opened, 9 fields (44.4% marked); places 9/9; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:12 a038: 11 p (11 text, 0 picture), offer none, 1.3 s, opened, 27 fields (37% marked); places 25/26; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:42:14 a039: 11 p (11 text, 0 picture), offer none, 1.2 s, opened, 56 fields (32.1% marked); places 48/50; strays over text 0, off any place 7; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:42:16 a040: 12 p (12 text, 0 picture), offer none, 1.3 s, opened, 7 fields (28.6% marked); places 7/7; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:20 a041: 35 p (35 text, 0 picture), offer none, 2.1 s, opened, 44 fields (79.5% marked); places 41/68; strays over text 0, off any place 0; places without field 27; overlaps 0; noSignature 0; console errors 0
+04:42:23 a042: 20 p (20 text, 0 picture), offer none, 1.8 s, opened, 31 fields (48.4% marked); places 30/31; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:42:26 a043: 40 p (40 text, 0 picture), offer none, 2.4 s, opened, 19 fields (31.6% marked); places 18/18; strays over text 0, off any place 1; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:29 a044: 14 p (14 text, 0 picture), offer none, 1.4 s, opened, 18 fields (27.8% marked); places 21/21; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:31 a045: 14 p (14 text, 0 picture), offer none, 1.5 s, opened, 15 fields (53.3% marked); places 13/20; strays over text 0, off any place 2; places without field 7; overlaps 0; noSignature 1; console errors 0
+04:42:44 a046: 97 p (95 text, 2 picture), offer none, 5.2 s, opened, 61 fields (73.8% marked); places 57/89; strays over text 0, off any place 0; places without field 32; overlaps 0; noSignature 0; console errors 0
+04:42:47 a047: 12 p (12 text, 0 picture), offer none, 1.6 s, opened, 22 fields (27.3% marked); places 17/40; strays over text 1, off any place 0; places without field 23; overlaps 0; noSignature 0; console errors 0
+04:42:49 a048: 5 p (5 text, 0 picture), offer none, 1 s, opened, 7 fields (71.4% marked); places 7/7; strays over text 1, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:42:53 a049: 27 p (27 text, 0 picture), offer none, 2.6 s, opened, 68 fields (30.9% marked); places 64/88; strays over text 0, off any place 0; places without field 24; overlaps 0; noSignature 0; console errors 0
+04:42:57 a050: 22 p (22 text, 0 picture), offer none, 2.2 s, opened, 30 fields (43.3% marked); places 30/30; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:43:03 a051: 20 p (20 text, 0 picture), offer none, 2.6 s, opened, 44 fields (9.1% marked); places 41/41; strays over text 1, off any place 2; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:43:06 a052: 16 p (16 text, 0 picture), offer none, 1.8 s, opened, 22 fields (31.8% marked); places 23/23; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:43:12 a053: 29 p (29 text, 0 picture), offer none, 3 s, opened, 66 fields (57.6% marked); places 62/75; strays over text 7, off any place 2; places without field 13; overlaps 0; noSignature 0; console errors 0
+04:43:15 held-out document 8: read; result sealed
+04:43:18 held-out document 9: read; result sealed
+04:43:28 held-out document 10: read; result sealed
+04:43:49 held-out document 11: read; result sealed
+04:43:52 a058: 32 p (32 text, 0 picture), offer none, 2.3 s, opened, 85 fields (24.7% marked); places 85/87; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:44:11 a059: 46 p (16 text, 30 picture), offer none, 17.1 s, opened, 16 fields (100% marked); places 14/76; strays over text 3, off any place 3; places without field 62; overlaps 0; noSignature null; console errors 2
+04:44:23 held-out document 12: read; result sealed
+04:44:27 a061: 21 p (21 text, 0 picture), offer none, 2.2 s, opened, 88 fields (17% marked); places 85/85; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:44:32 a062: 28 p (28 text, 0 picture), offer none, 2.6 s, opened, 50 fields (8% marked); places 50/50; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:44:34 a063: 4 p (4 text, 0 picture), offer none, 1.1 s, opened, 9 fields (0% marked); places 9/9; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:44:39 held-out document 13: read; result sealed
+04:44:44 a065: 23 p (23 text, 0 picture), offer none, 2.7 s, opened, 19 fields (5.3% marked); places 19/19; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:04 held-out document 14: read; result sealed
+04:45:09 a067: 35 p (35 text, 0 picture), offer none, 2.6 s, opened, 80 fields (40% marked); places 81/93; strays over text 0, off any place 0; places without field 12; overlaps 0; noSignature 0; console errors 0
+04:45:11 a068: 9 p (9 text, 0 picture), offer none, 1.3 s, opened, 42 fields (16.7% marked); places 37/41; strays over text 0, off any place 0; places without field 4; overlaps 0; noSignature 0; console errors 0
+04:45:14 a069: 14 p (14 text, 0 picture), offer none, 1.8 s, opened, 18 fields (72.2% marked); places 18/19; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:45:16 a070: 2 p (2 text, 0 picture), offer none, 0.8 s, opened, 11 fields (9.1% marked); places 12/15; strays over text 0, off any place 0; places without field 3; overlaps 0; noSignature 1; console errors 0
+04:45:18 a071: 3 p (3 text, 0 picture), offer none, 0.9 s, opened, 52 fields (26.9% marked); places 50/51; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:45:19 a072: 1 p (1 text, 0 picture), offer none, 0.8 s, opened, 21 fields (38.1% marked); places 17/17; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:22 a073: 1 p (1 text, 0 picture), offer none, 0.9 s, opened, 19 fields (15.8% marked); places 17/17; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:24 a074: 2 p (2 text, 0 picture), offer none, 0.9 s, opened, 23 fields (39.1% marked); places 23/23; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:26 a075: 7 p (7 text, 0 picture), offer none, 1.1 s, opened, 29 fields (34.5% marked); places 28/34; strays over text 0, off any place 0; places without field 6; overlaps 0; noSignature 0; console errors 0
+04:45:28 a076: 3 p (3 text, 0 picture), offer none, 0.9 s, opened, 18 fields (61.1% marked); places 19/21; strays over text 0, off any place 0; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:45:30 a077: 13 p (13 text, 0 picture), offer none, 1.3 s, opened, 14 fields (85.7% marked); places 14/14; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 1; console errors 0
+04:45:32 held-out document 15: read; result sealed
+04:45:34 a079: 2 p (2 text, 0 picture), offer none, 0.8 s, opened, 17 fields (29.4% marked); places 18/18; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:36 held-out document 16: read; result sealed
+04:45:39 a081: 6 p (6 text, 0 picture), offer none, 1.1 s, opened, 61 fields (23% marked); places 61/61; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:45:41 a082: 9 p (5 text, 0 picture), offer none, 1 s, opened, 31 fields (58.1% marked); places 19/21; strays over text 0, off any place 12; places without field 2; overlaps 0; noSignature 0; console errors 0
+04:45:44 held-out document 17: read; result sealed
+04:45:47 held-out document 18: read; result sealed
+04:45:49 a085: 12 p (12 text, 0 picture), offer none, 1.5 s, opened, 107 fields (59.8% marked); places 104/117; strays over text 12, off any place 0; places without field 13; overlaps 0; noSignature 0; console errors 0
+04:45:52 a086: 13 p (13 text, 0 picture), offer none, 1.4 s, opened, 101 fields (47.5% marked); places 97/108; strays over text 0, off any place 0; places without field 11; overlaps 0; noSignature 0; console errors 0
+04:45:54 a087: 15 p (15 text, 0 picture), offer none, 1.5 s, opened, 79 fields (49.4% marked); places 81/94; strays over text 2, off any place 0; places without field 13; overlaps 0; noSignature 0; console errors 0
+04:45:56 a088: 3 p (3 text, 0 picture), offer none, 0.9 s, opened, 20 fields (35% marked); places 19/26; strays over text 0, off any place 0; places without field 7; overlaps 0; noSignature 0; console errors 0
+04:45:59 a089: 4 p (3 text, 0 picture), offer none, 1.1 s, opened, 35 fields (37.1% marked); places 30/30; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:01 a090: 3 p (3 text, 0 picture), offer none, 1 s, opened, 18 fields (38.9% marked); places 17/20; strays over text 0, off any place 0; places without field 3; overlaps 0; noSignature 0; console errors 0
+04:46:03 a091: 7 p (7 text, 0 picture), offer none, 1.1 s, opened, 13 fields (30.8% marked); places 13/13; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:05 a092: 3 p (3 text, 0 picture), offer none, 1 s, opened, 23 fields (39.1% marked); places 22/25; strays over text 0, off any place 0; places without field 3; overlaps 0; noSignature 0; console errors 0
+04:46:07 a093: 2 p (2 text, 0 picture), offer none, 1 s, opened, 18 fields (38.9% marked); places 16/17; strays over text 2, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:46:09 a094: 2 p (2 text, 0 picture), offer none, 0.9 s, opened, 22 fields (27.3% marked); places 21/21; strays over text 0, off any place 1; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:11 held-out document 19: read; result sealed
+04:46:13 a096: 2 p (2 text, 0 picture), offer none, 0.9 s, opened, 46 fields (37% marked); places 44/45; strays over text 0, off any place 0; places without field 1; overlaps 0; noSignature 0; console errors 0
+04:46:16 a097: 3 p (3 text, 0 picture), offer none, 1.3 s, opened, 10 fields (70% marked); places 10/14; strays over text 0, off any place 0; places without field 4; overlaps 0; noSignature 0; console errors 0
+04:46:18 a098: 2 p (2 text, 0 picture), offer none, 1 s, opened, 21 fields (42.9% marked); places 21/21; strays over text 6, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:20 a099: 5 p (5 text, 0 picture), offer none, 1.1 s, opened, 35 fields (34.3% marked); places 35/50; strays over text 0, off any place 0; places without field 15; overlaps 0; noSignature 0; console errors 0
+04:46:22 held-out document 20: read; result sealed
+04:46:24 a101: 2 p (2 text, 0 picture), offer none, 1 s, opened, 24 fields (29.2% marked); places 23/23; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:27 a102: 21 p (21 text, 0 picture), offer none, 2.1 s, opened, 126 fields (53.2% marked); places 126/140; strays over text 0, off any place 0; places without field 14; overlaps 0; noSignature 0; console errors 0
+04:46:29 a103: 13 p (13 text, 0 picture), offer none, 1.5 s, opened, 13 fields (61.5% marked); places 13/16; strays over text 0, off any place 0; places without field 3; overlaps 0; noSignature 0; console errors 0
+04:46:31 a104: 3 p (3 text, 0 picture), offer none, 0.9 s, opened, 11 fields (36.4% marked); places 11/11; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:34 a105: 3 p (3 text, 0 picture), offer none, 1.1 s, opened, 1 fields (100% marked); places 1/5; strays over text 0, off any place 0; places without field 4; overlaps 0; noSignature 0; console errors 0
+04:46:36 a106: 4 p (4 text, 0 picture), offer none, 1.1 s, opened, 28 fields (14.3% marked); places 30/30; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+04:46:38 a107: 8 p (8 text, 0 picture), offer none, 1.2 s, opened, 48 fields (25% marked); places 48/56; strays over text 0, off any place 0; places without field 8; overlaps 0; noSignature 0; console errors 0
+04:46:41 a108: 16 p (16 text, 0 picture), offer none, 1.7 s, opened, 27 fields (25.9% marked); places 27/30; strays over text 0, off any place 0; places without field 3; overlaps 0; noSignature 0; console errors 0
+04:46:45 a109: 34 p (34 text, 0 picture), offer none, 2.6 s, opened, 79 fields (26.6% marked); places 75/95; strays over text 0, off any place 0; places without field 20; overlaps 0; noSignature 0; console errors 0
+04:46:47 a110: 3 p (3 text, 0 picture), offer none, 0.9 s, opened, 24 fields (33.3% marked); places 26/26; strays over text 0, off any place 0; places without field 0; overlaps 0; noSignature 0; console errors 0
+
+| document | ready to send | fail | sponsor work | pages | picture p. | offer | s | opened | fields | marked % | places with a field % | place, no field | stray: no place | stray: over text | overlaps | no signature | console errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| a001 | yes |  | 0 | 4 | 0 | none | 1.4 | yes | 15 | 0 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a002 | **NO** |  | 1 | 4 | 0 | none | 1 | yes | 2 | 50 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a003 | **NO** |  | 19 | 8 | 0 | none | 1.4 | yes | 16 | 62.5 | 62.5 | 9 | 0 | 0 | 0 | 0 | 0 |
+| a004 | **NO** |  | 16 | 2 | 0 | none | 0.9 | yes | 10 | 90 | 58.8 | 7 | 0 | 0 | 0 | 0 | 0 |
+| a005 | yes |  | 0 | 3 | 0 | none | 1 | yes | 4 | 0 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a006 | **NO** |  | 142 | 14 | 14 | none | 11.2 | yes | 14 | 100 | 14.7 | 128 | 0 | 0 | 0 | 0 | 0 |
+| a007 | **NO** |  | 28 | 7 | 0 | none | 1.2 | yes | 44 | 18.2 | 90.5 | 4 | 2 | 16 | 0 | 0 | 0 |
+| a010 | **NO** |  | 8 | 1 | 0 | none | 0.9 | yes | 21 | 19 | 87.1 | 4 | 0 | 0 | 0 | 0 | 0 |
+| a011 | **NO** |  | 10 | 4 | 0 | none | 1.1 | yes | 36 | 27.8 | 100 | 0 | 1 | 0 | 0 | 0 | 0 |
+| a012 | **NO** |  | 46 | 15 | 0 | none | 1.6 | yes | 41 | 46.3 | 54.3 | 21 | 8 | 0 | 1 | 0 | 0 |
+| a014 | **NO** |  | 32 | 12 | 0 | none | 1.3 | yes | 39 | 43.6 | 78.6 | 9 | 6 | 6 | 0 | 0 | 0 |
+| a015 | **NO** |  | 16 | 9 | 0 | none | 1.5 | yes | 41 | 17.1 | 82 | 9 | 0 | 0 | 0 | 0 | 0 |
+| a017 | **NO** |  | 6 | 7 | 0 | none | 1.2 | yes | 34 | 17.6 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a018 | **NO** |  | 34 | 17 | 0 | none | 1.7 | yes | 33 | 97 | 93.9 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a019 | **NO** |  | 9 | 16 | 0 | none | 1.5 | yes | 10 | 80 | 100 | 0 | 0 | 0 | 0 | 1 | 0 |
+| a020 | **NO** |  | 9 | 20 | 0 | none | 2.3 | yes | 22 | 36.4 | 95.5 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a021 | **NO** |  | 9 | 22 | 0 | none | 2.2 | yes | 28 | 28.6 | 96.6 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a022 | **NO** |  | 41 | 7 | 0 | none | 1.2 | yes | 83 | 47 | 97.6 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a023 | **NO** |  | 9 | 6 | 0 | none | 1.2 | yes | 26 | 23.1 | 92.9 | 2 | 0 | 0 | 0 | 1 | 0 |
+| a026 | **NO** |  | 29 | 11 | 0 | none | 1.4 | yes | 34 | 79.4 | 89.5 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a027 | **NO** |  | 13 | 7 | 0 | none | 1.4 | yes | 33 | 33.3 | 94.1 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a028 | **NO** |  | 38 | 25 | 0 | none | 2.1 | yes | 174 | 17.8 | 96.1 | 7 | 0 | 0 | 0 | 0 | 0 |
+| a030 | **NO** |  | 10 | 9 | 0 | none | 1.6 | yes | 2 | 50 | 11.1 | 8 | 1 | 0 | 0 | 1 | 0 |
+| a031 | **NO** |  | 91 | 38 | 0 | none | 3.1 | yes | 236 | 29.7 | 91.8 | 21 | 0 | 0 | 0 | 0 | 0 |
+| a032 | **NO** |  | 20 | 31 | 0 | none | 2.7 | yes | 155 | 11.6 | 98.7 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a033 | **NO** |  | 10 | 8 | 0 | none | 1.4 | yes | 48 | 20.8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a034 | **NO** |  | 110 | 37 | 0 | none | 2.3 | yes | 71 | 36.6 | 45.8 | 84 | 0 | 0 | 0 | 0 | 0 |
+| a035 | **NO** |  | 10 | 22 | 0 | none | 1.7 | yes | 10 | 80 | 83.3 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a036 | **NO** |  | 6 | 4 | 0 | none | 1 | yes | 3 | 100 | 60 | 2 | 0 | 0 | 0 | 1 | 0 |
+| a037 | **NO** |  | 4 | 11 | 0 | none | 1.2 | yes | 9 | 44.4 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a038 | **NO** |  | 11 | 11 | 0 | none | 1.3 | yes | 27 | 37 | 96.2 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a039 | **NO** |  | 27 | 11 | 0 | none | 1.2 | yes | 56 | 32.1 | 96 | 2 | 7 | 0 | 0 | 0 | 0 |
+| a040 | **NO** |  | 2 | 12 | 0 | none | 1.3 | yes | 7 | 28.6 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a041 | **NO** |  | 62 | 35 | 0 | none | 2.1 | yes | 44 | 79.5 | 60.3 | 27 | 0 | 0 | 0 | 0 | 0 |
+| a042 | **NO** |  | 16 | 20 | 0 | none | 1.8 | yes | 31 | 48.4 | 96.8 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a043 | **NO** |  | 7 | 40 | 0 | none | 2.4 | yes | 19 | 31.6 | 100 | 0 | 1 | 0 | 0 | 0 | 0 |
+| a044 | **NO** |  | 5 | 14 | 0 | none | 1.4 | yes | 18 | 27.8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a045 | **NO** |  | 18 | 14 | 0 | none | 1.5 | yes | 15 | 53.3 | 65 | 7 | 2 | 0 | 0 | 1 | 0 |
+| a046 | **NO** |  | 77 | 97 | 2 | none | 5.2 | yes | 61 | 73.8 | 64 | 32 | 0 | 0 | 0 | 0 | 0 |
+| a047 | **NO** |  | 29 | 12 | 0 | none | 1.6 | yes | 22 | 27.3 | 42.5 | 23 | 0 | 1 | 0 | 0 | 0 |
+| a048 | **NO** |  | 5 | 5 | 0 | none | 1 | yes | 7 | 71.4 | 100 | 0 | 0 | 1 | 0 | 0 | 0 |
+| a049 | **NO** |  | 45 | 27 | 0 | none | 2.6 | yes | 68 | 30.9 | 72.7 | 24 | 0 | 0 | 0 | 0 | 0 |
+| a050 | **NO** |  | 13 | 22 | 0 | none | 2.2 | yes | 30 | 43.3 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a051 | **NO** |  | 6 | 20 | 0 | none | 2.6 | yes | 44 | 9.1 | 100 | 0 | 2 | 1 | 0 | 0 | 0 |
+| a052 | **NO** |  | 7 | 16 | 0 | none | 1.8 | yes | 22 | 31.8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a053 | **NO** |  | 58 | 29 | 0 | none | 3 | yes | 66 | 57.6 | 82.7 | 13 | 2 | 7 | 0 | 0 | 0 |
+| a058 | **NO** |  | 23 | 32 | 0 | none | 2.3 | yes | 85 | 24.7 | 97.7 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a059 | **NO** |  | 78 | 46 | 30 | none | 17.1 | yes | 16 | 100 | 18.4 | 62 | 3 | 3 | 0 | unknown | 2 |
+| a061 | **NO** |  | 15 | 21 | 0 | none | 2.2 | yes | 88 | 17 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a062 | **NO** |  | 4 | 28 | 0 | none | 2.6 | yes | 50 | 8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a063 | yes |  | 0 | 4 | 0 | none | 1.1 | yes | 9 | 0 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a065 | **NO** |  | 1 | 23 | 0 | none | 2.7 | yes | 19 | 5.3 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a067 | **NO** |  | 44 | 35 | 0 | none | 2.6 | yes | 80 | 40 | 87.1 | 12 | 0 | 0 | 0 | 0 | 0 |
+| a068 | **NO** |  | 11 | 9 | 0 | none | 1.3 | yes | 42 | 16.7 | 90.2 | 4 | 0 | 0 | 0 | 0 | 0 |
+| a069 | **NO** |  | 14 | 14 | 0 | none | 1.8 | yes | 18 | 72.2 | 94.7 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a070 | **NO** |  | 5 | 2 | 0 | none | 0.8 | yes | 11 | 9.1 | 80 | 3 | 0 | 0 | 0 | 1 | 0 |
+| a071 | **NO** |  | 15 | 3 | 0 | none | 0.9 | yes | 52 | 26.9 | 98 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a072 | **NO** |  | 8 | 1 | 0 | none | 0.8 | yes | 21 | 38.1 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a073 | **NO** |  | 3 | 1 | 0 | none | 0.9 | yes | 19 | 15.8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a074 | **NO** |  | 9 | 2 | 0 | none | 0.9 | yes | 23 | 39.1 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a075 | **NO** |  | 16 | 7 | 0 | none | 1.1 | yes | 29 | 34.5 | 82.4 | 6 | 0 | 0 | 0 | 0 | 0 |
+| a076 | **NO** |  | 13 | 3 | 0 | none | 0.9 | yes | 18 | 61.1 | 90.5 | 2 | 0 | 0 | 0 | 0 | 0 |
+| a077 | **NO** |  | 13 | 13 | 0 | none | 1.3 | yes | 14 | 85.7 | 100 | 0 | 0 | 0 | 0 | 1 | 0 |
+| a079 | **NO** |  | 5 | 2 | 0 | none | 0.8 | yes | 17 | 29.4 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a081 | **NO** |  | 14 | 6 | 0 | none | 1.1 | yes | 61 | 23 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a082 | **NO** |  | 27 | 9 | 0 | none | 1 | yes | 31 | 58.1 | 90.5 | 2 | 12 | 0 | 0 | 0 | 0 |
+| a085 | **NO** |  | 89 | 12 | 0 | none | 1.5 | yes | 107 | 59.8 | 88.9 | 13 | 0 | 12 | 0 | 0 | 0 |
+| a086 | **NO** |  | 59 | 13 | 0 | none | 1.4 | yes | 101 | 47.5 | 89.8 | 11 | 0 | 0 | 0 | 0 | 0 |
+| a087 | **NO** |  | 54 | 15 | 0 | none | 1.5 | yes | 79 | 49.4 | 86.2 | 13 | 0 | 2 | 0 | 0 | 0 |
+| a088 | **NO** |  | 14 | 3 | 0 | none | 0.9 | yes | 20 | 35 | 73.1 | 7 | 0 | 0 | 0 | 0 | 0 |
+| a089 | **NO** |  | 13 | 4 | 0 | none | 1.1 | yes | 35 | 37.1 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a090 | **NO** |  | 10 | 3 | 0 | none | 1 | yes | 18 | 38.9 | 85 | 3 | 0 | 0 | 0 | 0 | 0 |
+| a091 | **NO** |  | 4 | 7 | 0 | none | 1.1 | yes | 13 | 30.8 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a092 | **NO** |  | 12 | 3 | 0 | none | 1 | yes | 23 | 39.1 | 88 | 3 | 0 | 0 | 0 | 0 | 0 |
+| a093 | **NO** |  | 10 | 2 | 0 | none | 1 | yes | 18 | 38.9 | 94.1 | 1 | 0 | 2 | 0 | 0 | 0 |
+| a094 | **NO** |  | 7 | 2 | 0 | none | 0.9 | yes | 22 | 27.3 | 100 | 0 | 1 | 0 | 0 | 0 | 0 |
+| a096 | **NO** |  | 18 | 2 | 0 | none | 0.9 | yes | 46 | 37 | 97.8 | 1 | 0 | 0 | 0 | 0 | 0 |
+| a097 | **NO** |  | 11 | 3 | 0 | none | 1.3 | yes | 10 | 70 | 71.4 | 4 | 0 | 0 | 0 | 0 | 0 |
+| a098 | **NO** |  | 15 | 2 | 0 | none | 1 | yes | 21 | 42.9 | 100 | 0 | 0 | 6 | 0 | 0 | 0 |
+| a099 | **NO** |  | 27 | 5 | 0 | none | 1.1 | yes | 35 | 34.3 | 70 | 15 | 0 | 0 | 0 | 0 | 0 |
+| a101 | **NO** |  | 7 | 2 | 0 | none | 1 | yes | 24 | 29.2 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a102 | **NO** |  | 81 | 21 | 0 | none | 2.1 | yes | 126 | 53.2 | 90 | 14 | 0 | 0 | 0 | 0 | 0 |
+| a103 | **NO** |  | 11 | 13 | 0 | none | 1.5 | yes | 13 | 61.5 | 81.3 | 3 | 0 | 0 | 0 | 0 | 0 |
+| a104 | **NO** |  | 4 | 3 | 0 | none | 0.9 | yes | 11 | 36.4 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a105 | **NO** |  | 5 | 3 | 0 | none | 1.1 | yes | 1 | 100 | 20 | 4 | 0 | 0 | 0 | 0 | 0 |
+| a106 | **NO** |  | 4 | 4 | 0 | none | 1.1 | yes | 28 | 14.3 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a107 | **NO** |  | 20 | 8 | 0 | none | 1.2 | yes | 48 | 25 | 85.7 | 8 | 0 | 0 | 0 | 0 | 0 |
+| a108 | **NO** |  | 10 | 16 | 0 | none | 1.7 | yes | 27 | 25.9 | 90 | 3 | 0 | 0 | 0 | 0 | 0 |
+| a109 | **NO** |  | 41 | 34 | 0 | none | 2.6 | yes | 79 | 26.6 | 78.9 | 20 | 0 | 0 | 0 | 0 | 0 |
+| a110 | **NO** |  | 8 | 3 | 0 | none | 0.9 | yes | 24 | 33.3 | 100 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **total** | 3/90 | 0 failed | 2016 | 1210 | 46 | 0 shown | 415.8 | 90/90 | 3463 | 36.2 | 83.2 | 677 | 48 | 57 | 1 | 7 (1 unknown) | 2 |
+04:46:47 summary: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/out-63/set-a/summary.md

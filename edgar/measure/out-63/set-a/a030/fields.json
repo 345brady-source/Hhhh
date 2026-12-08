@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxe7pl75mpatk",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 39.5,
+   "top": 38.7,
+   "x1": 59,
+   "bottom": 47.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A short blank read as a place for a tick. Replace it with an initials or a text field if that is what is meant.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Number of Shares: l"
+  },
+  {
+   "id": "fd-mxe7pl75vzi0e",
+   "page": 2,
+   "kind": "text",
+   "x0": 312.4,
+   "top": 112.4,
+   "x1": 577.1,
+   "bottom": 130.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Aggregate Subscription Price: $l"
+  }
+ ]
+}

@@ -1,0 +1,769 @@
+{
+ "fields": 98,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    74.6,
+    549.7,
+    79.5,
+    554.3
+   ],
+   "label": "Additional investment in this offering ?",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    121.8,
+    54.2,
+    127.8
+   ],
+   "label": "Individual Ownership - One signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    121.8,
+    303.3,
+    127.8
+   ],
+   "label": "Traditional IRA - Owner and custodian signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    135.0,
+    54.2,
+    140.9
+   ],
+   "label": "Joint Tenants with Right of Survivorship -",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    135.0,
+    303.3,
+    140.9
+   ],
+   "label": "Roth IRA - Owner and custodian signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    148.1,
+    303.3,
+    154.1
+   ],
+   "label": "KEOGH Plan - Owner and custodian signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    161.3,
+    54.2,
+    167.2
+   ],
+   "label": "Community Property - All parties must sign",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    161.3,
+    303.3,
+    167.2
+   ],
+   "label": "Simplified Employee Pension/Trust (SEP)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    174.5,
+    54.2,
+    180.4
+   ],
+   "label": "Tenants in Common - All parties must sign",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    174.5,
+    303.3,
+    180.4
+   ],
+   "label": "Pension or Profit Sharing Plan - Owner and custodian",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    187.6,
+    54.2,
+    193.6
+   ],
+   "label": "Corporate Ownership - Authorized signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    296.9,
+    200.8,
+    303.3,
+    206.8
+   ],
+   "label": "Other (Specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    214.0,
+    54.2,
+    219.9
+   ],
+   "label": "Partnership Ownership - Authorized signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    240.3,
+    54.2,
+    246.2
+   ],
+   "label": "Uniform Gift to Minors Act - Owner and custodian",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    279.8,
+    54.2,
+    285.8
+   ],
+   "label": "Estate - Personal representative signature required",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    345.7,
+    54.2,
+    351.6
+   ],
+   "label": "Qualified Pension Plan (Non-custodian) *",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    411.5,
+    54.2,
+    417.4
+   ],
+   "label": "Trust",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 4,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    47.8,
+    464.1,
+    54.2,
+    470.1
+   ],
+   "label": "Other (Specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    163.2,
+    36.9,
+    167.8
+   ],
+   "label": "I elect to participate in the distribution reinvestment plan",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    215.9,
+    36.9,
+    220.5
+   ],
+   "label": "I prefer distributions to be deposited directly into a check",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.5,
+    614.2,
+    69.4,
+    618.8
+   ],
+   "label": "Monthly (on last business day of each month)",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    267.0,
+    614.2,
+    272.0,
+    618.8
+   ],
+   "label": "Quarterly (on last business day of each calendar quarter)",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    661.6,
+    36.9,
+    666.2
+   ],
+   "label": "Through direct debits from my checking account. Not availabl",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    685.3,
+    36.9,
+    689.9
+   ],
+   "label": "Please enclose a voided check",
+   "words": [
+    "r"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    74.6,
+    549.7,
+    79.5,
+    554.3
+   ],
+   "label": "Additional investment in this offering ?"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    163.2,
+    36.9,
+    167.8
+   ],
+   "label": "I elect to participate in the distribution reinvestment plan"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    215.9,
+    36.9,
+    220.5
+   ],
+   "label": "I prefer distributions to be deposited directly into a check"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    64.5,
+    614.2,
+    69.4,
+    618.8
+   ],
+   "label": "Monthly (on last business day of each month)"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    267.0,
+    614.2,
+    272.0,
+    618.8
+   ],
+   "label": "Quarterly (on last business day of each calendar quarter)"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    661.6,
+    36.9,
+    666.2
+   ],
+   "label": "Through direct debits from my checking account. Not availabl"
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.0,
+    685.3,
+    36.9,
+    689.9
+   ],
+   "label": "Please enclose a voided check"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 4,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    213.1,
+    102.3,
+    389.1,
+    117.8
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 4,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    487.6,
+    102.3,
+    577.7,
+    117.8
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 6,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 1,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 36,
+   "candidates": 40,
+   "fillCandidates": 37,
+   "fillWithField": 35,
+   "strayOverText": 17,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "5": {
+   "kind": "text",
+   "fields": 7,
+   "candidates": 8,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "6": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 9,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 6,
+   "strayNoPlace": 6,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 13,
+   "fillCandidates": 12,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 5,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "10": {
+   "kind": "text",
+   "fields": 21,
+   "candidates": 26,
+   "fillCandidates": 20,
+   "fillWithField": 20,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "15": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "16": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "17": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "18": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "19": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "20": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "21": {
+   "kind": "empty",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 88,
+ "fillWithField": 86,
+ "signatureCaptions": 27,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 24,
+  "markedOnly": 21,
+  "overlapsOnly": 0,
+  "add": 2,
+  "addSignature": 0,
+  "total": 47
+ }
+}

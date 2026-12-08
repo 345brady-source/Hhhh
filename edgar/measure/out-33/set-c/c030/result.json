@@ -1,0 +1,1558 @@
+{
+ "id": "c030",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c030/doc.pdf",
+ "root": "/home/user/Hhhh",
+ "when": "2026-12-08T05:37:34.699Z",
+ "row": {
+  "id": "c030",
+  "pages": 25,
+  "textPages": 1,
+  "picturePages": 16,
+  "emptyPages": 8,
+  "offer": "none",
+  "seconds": 9.3,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 24,
+  "marked": 24,
+  "allMarked": 100,
+  "fillCandidates": 35,
+  "fillWithField": 23,
+  "coverage": 65.7,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 12,
+  "overlaps": 0,
+  "noSignature": null,
+  "signatureFields": 2,
+  "consoleErrors": 0,
+  "sponsorWork": 36,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 24,
+   "overlapsOnly": 0,
+   "add": 12,
+   "addSignature": 0,
+   "total": 36,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 24
+  },
+  "summary": "25 pages read. 14 tick boxes, 8 blanks and 2 signature lines got a field, each on a place the agreement prints. Pages 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21, 23 and 24 had no text, so the portal read them from the picture of each page. Check the fields on those pages. 9 boxes that already hold print or writing got no field. The investor’s signature line was found on page 23. No signature",
+  "totalSeconds": 10.7,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 8702,
+  "readingMs": 9332,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "25 pages read. 14 tick boxes, 8 blanks and 2 signature lines got a field, each on a place the agreement prints. Pages 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21, 23 and 24 had no text, so the portal read them from the picture of each page. Check the fields on those pages. 9 boxes that already hold print or writing got no field. The investor’s signature line was found on page 23. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "25 pages read. 14 tick boxes, 8 blanks and 2 signature lines got a field, each on a place the agreement prints. Pages 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21, 23 and 24 had no text, so the portal read them from the picture of each page. Check the fields on those pages. 9 boxes that already hold print or writing got no field. The investor’s signature line was found on page 23. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "11 fields need your review before investors can sign.",
+   "24 fields need your review before investors can sign.",
+   "Confirm or move the 24 fields marked for review.",
+   "25 pages read. 14 tick boxes, 8 blanks and 2 signature lines got a field, each on a place the agreement prints. Pages 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21, 23 and 24 had no text, so the portal read them from the picture of each page. Check the fields on those pages. 9 boxes that already hold print or writing got no field. The investor’s signature line was found on page 23. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 24 fields marked for review.",
+   "24 fields need your review before investors can sign.",
+   "24 fields need your review before investors can sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 25,
+   "scanned": [],
+   "failed": [],
+   "places": 24,
+   "left": [],
+   "boxes": 14,
+   "blanks": 8,
+   "signatures": 2,
+   "initials": 0,
+   "investorPages": [
+    23
+   ],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    11,
+    12,
+    14,
+    15,
+    17,
+    18,
+    20,
+    21,
+    23,
+    24
+   ],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 9,
+   "wordless": {},
+   "modelPlaces": 26,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxe9p67rt14nu",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxe9p67rosrsq",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxe9p67r816fl",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 7,
+  "editorPages": 25,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 12,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.007,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.028,
+     "box": [
+      36,
+      0,
+      550.5,
+      138
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.117,
+     "box": [
+      33.7,
+      27.7,
+      548.2,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.003,
+     "box": [
+      33.7,
+      0,
+      548.2,
+      119.2
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.099,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.043,
+     "box": [
+      36,
+      0,
+      550.5,
+      130.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 10,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 11,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.12,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 12,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.049,
+     "box": [
+      36,
+      0,
+      550.5,
+      138
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 13,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 14,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.097,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 15,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.005,
+     "box": [
+      36,
+      0,
+      550.5,
+      129
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 16,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 17,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.148,
+     "box": [
+      33.7,
+      27.7,
+      548.2,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 18,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.043,
+     "box": [
+      33.7,
+      0,
+      548.2,
+      128.2
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 19,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 20,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.083,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 21,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.002,
+     "box": [
+      36,
+      0,
+      550.5,
+      138
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 22,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 23,
+   "kind": "picture",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.032,
+     "box": [
+      36,
+      27.7,
+      550.5,
+      612
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 24,
+   "kind": "mixed",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.002,
+     "box": [
+      36,
+      0,
+      550.5,
+      138
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 25,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 68,
+  "fill": 35,
+  "byKind": {
+   "tick": 5,
+   "rule (not counted)": 18,
+   "rule": 30,
+   "box (not counted)": 15
+  },
+  "signatureCaptions": [],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "2": [
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      308.9,
+      115.2,
+      316.8,
+      121.7
+     ],
+     "why": "enclosed light rectangle"
+    }
+   ],
+   "8": [
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      176.4,
+      524.9,
+      184.3,
+      532.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      226.1,
+      524.9,
+      234,
+      532.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      280.1,
+      524.9,
+      287.3,
+      532.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 8,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      128.9,
+      547.2,
+      136.8,
+      554.4
+     ],
+     "why": "enclosed light rectangle"
+    }
+   ],
+   "9": [
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      318.2,
+      14.4,
+      342,
+      29.9
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "12": [
+    {
+     "page": 12,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      131,
+      18.8,
+      162.7,
+      34.3
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "23": [
+    {
+     "page": 23,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      95.8,
+      374.8,
+      166.3,
+      390.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 23,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      100.8,
+      309.3,
+      253.4,
+      324.8
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 23,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      123.1,
+      438.9,
+      318.2,
+      454.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 23,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      126,
+      417.6,
+      336.2,
+      433.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 23,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      230.4,
+      395.7,
+      308.9,
+      411.2
+     ],
+     "why": "dark stroke"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": null,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "picture",
+    "fields": 3,
+    "candidates": 5,
+    "fillCandidates": 2,
+    "fillWithField": 2,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 3
+   },
+   "6": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "picture",
+    "fields": 9,
+    "candidates": 20,
+    "fillCandidates": 13,
+    "fillWithField": 9,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 4,
+    "overlaps": 0,
+    "marked": 9
+   },
+   "9": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "10": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "11": {
+    "kind": "picture",
+    "fields": 3,
+    "candidates": 4,
+    "fillCandidates": 3,
+    "fillWithField": 3,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 3
+   },
+   "12": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 1,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "13": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "14": {
+    "kind": "picture",
+    "fields": 1,
+    "candidates": 4,
+    "fillCandidates": 1,
+    "fillWithField": 1,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 1
+   },
+   "15": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "16": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "17": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "18": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "19": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "20": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "21": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "22": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "23": {
+    "kind": "picture",
+    "fields": 8,
+    "candidates": 18,
+    "fillCandidates": 13,
+    "fillWithField": 8,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 5,
+    "overlaps": 0,
+    "marked": 8
+   },
+   "24": {
+    "kind": "mixed",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "25": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxe9pcg4k5k4o",
+   "page": 5,
+   "kind": "text",
+   "x0": 355.2,
+   "top": 384.4,
+   "x1": 418,
+   "bottom": 399.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Bank"
+  },
+  {
+   "id": "fd-mxe9pcg4uvvtt",
+   "page": 5,
+   "kind": "text",
+   "x0": 398,
+   "top": 410.6,
+   "x1": 469.7,
+   "bottom": 420.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "other",
+   "label": "Account number"
+  },
+  {
+   "id": "fd-mxe9pcg5ppnaw",
+   "page": 5,
+   "kind": "text",
+   "x0": 396.5,
+   "top": 422.9,
+   "x1": 463.7,
+   "bottom": 431.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "other",
+   "label": "Routing number"
+  },
+  {
+   "id": "fd-mxe9pcg58y14i",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 100.2,
+   "top": 499.3,
+   "x1": 130.2,
+   "bottom": 514.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "INDIVIDUAL INVESTOR"
+  },
+  {
+   "id": "fd-mxe9pcg5p7hca",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 248.7,
+   "top": 499.3,
+   "x1": 279.2,
+   "bottom": 514.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "CUSTODIAN ENTITY"
+  },
+  {
+   "id": "fd-mxe9pcg5fpz5x",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 380.7,
+   "top": 499.3,
+   "x1": 411.2,
+   "bottom": 514.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "TENANTS-IN-"
+  },
+  {
+   "id": "fd-mxe9pcg5pxn5y",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 100.2,
+   "top": 520.3,
+   "x1": 130.2,
+   "bottom": 535.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "COMMUNITY PROPERTY"
+  },
+  {
+   "id": "fd-mxe9pcg5718xh",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 248.7,
+   "top": 520.3,
+   "x1": 279.2,
+   "bottom": 535.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "CORPORATION"
+  },
+  {
+   "id": "fd-mxe9pcg5bbogl",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 380.7,
+   "top": 520.3,
+   "x1": 411.2,
+   "bottom": 535.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "JOINT TENAN"
+  },
+  {
+   "id": "fd-mxe9pcg5il2zr",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 100.2,
+   "top": 542,
+   "x1": 130.2,
+   "bottom": 557.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "LLC"
+  },
+  {
+   "id": "fd-mxe9pcg5lwty2",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 248.7,
+   "top": 542,
+   "x1": 279.2,
+   "bottom": 557.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "PARTNERSHIP"
+  },
+  {
+   "id": "fd-mxe9pcg5lqryx",
+   "page": 8,
+   "kind": "checkbox",
+   "x0": 380.7,
+   "top": 542,
+   "x1": 411.2,
+   "bottom": 557.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "TRUST"
+  },
+  {
+   "id": "fd-mxe9pcg5zqmef",
+   "page": 11,
+   "kind": "checkbox",
+   "x0": 131,
+   "top": 407.6,
+   "x1": 163.7,
+   "bottom": 423.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "The In"
+  },
+  {
+   "id": "fd-mxe9pcg5q9sdn",
+   "page": 11,
+   "kind": "checkbox",
+   "x0": 131,
+   "top": 470.7,
+   "x1": 163.7,
+   "bottom": 486.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "The Inv"
+  },
+  {
+   "id": "fd-mxe9pcg5yvfbh",
+   "page": 11,
+   "kind": "checkbox",
+   "x0": 131,
+   "top": 523.3,
+   "x1": 163.7,
+   "bottom": 538.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "The Inv"
+  },
+  {
+   "id": "fd-mxe9pcg54hug9",
+   "page": 14,
+   "kind": "checkbox",
+   "x0": 131,
+   "top": 117.8,
+   "x1": 163.7,
+   "bottom": 133.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A short blank read as a place for a tick. Replace it with an initials or a text field if that is what is meant.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "The Inv"
+  },
+  {
+   "id": "fd-mxe9pcg57s71t",
+   "page": 23,
+   "kind": "text",
+   "x0": 277.2,
+   "top": 117,
+   "x1": 432.9,
+   "bottom": 132.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxe9pcg5lf2q9",
+   "page": 23,
+   "kind": "signature",
+   "x0": 277.2,
+   "top": 143.3,
+   "x1": 432.9,
+   "bottom": 164.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxe9pcg5kehm0",
+   "page": 23,
+   "kind": "text",
+   "x0": 277.2,
+   "top": 180.8,
+   "x1": 432.9,
+   "bottom": 196.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Title (af the Investor 1s not a natural persc"
+  },
+  {
+   "id": "fd-mxe9pcg5pace2",
+   "page": 23,
+   "kind": "text",
+   "x0": 286.2,
+   "top": 245.4,
+   "x1": 437.4,
+   "bottom": 260.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "medium",
+   "fine": "investorName",
+   "label": "Investor name"
+  },
+  {
+   "id": "fd-mxe9pcg53a57i",
+   "page": 23,
+   "kind": "signature",
+   "x0": 286.2,
+   "top": 271.7,
+   "x1": 441.9,
+   "bottom": 293.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether this label belongs to the line above it or the line below it.",
+   "confidence": "low",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxe9pcg5cvut2",
+   "page": 23,
+   "kind": "text",
+   "x0": 286.2,
+   "top": 304.8,
+   "x1": 441.9,
+   "bottom": 315,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page is a picture, so the portal found this place on the picture and read the words by it from the picture. Check that the field sits on its printed place and is what the agreement asks for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Title (af the Investor 15 not a natural persc"
+  },
+  {
+   "id": "fd-mxe9pcg5ddcj9",
+   "page": 23,
+   "kind": "checkbox",
+   "x0": 381.5,
+   "top": 364.8,
+   "x1": 402.2,
+   "bottom": 380.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "of the Company the"
+  },
+  {
+   "id": "fd-mxe9pcg52lt46",
+   "page": 23,
+   "kind": "text",
+   "x0": 366.5,
+   "top": 396.4,
+   "x1": 396.9,
+   "bottom": 411.9,
+   "owner": "investor",
+   "signer": "for Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "1s accepted"
+  }
+ ],
+ "pictures": []
+}

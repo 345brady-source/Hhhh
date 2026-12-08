@@ -1,0 +1,5197 @@
+{
+ "set": "gold",
+ "mode": "train",
+ "exactPy": "a38bf5c640306e9542b949aab45835a9ac167896777223b06fefc69546d2dbd3",
+ "when": "2026-12-08T05:56:03",
+ "totals": {
+  "places": 4292,
+  "fields": 3251,
+  "found": 2942,
+  "missed": 1350,
+  "strays": 309,
+  "kindDiff": 28,
+  "ownerDiff": 11,
+  "labelDiff": 958,
+  "marked": 1144,
+  "fixes": 2654,
+  "requiredDiff": 30,
+  "rightFirstTime": 1946,
+  "labelled": 3742,
+  "labelledFound": 2498,
+  "splitPairs": 3,
+  "exactReady": 0,
+  "scored": 51,
+  "foundPct": 68.546,
+  "kindRightPct": 99.048,
+  "ownerRightPct": 99.626,
+  "labelRightPct": 61.649,
+  "markedPct": 35.189,
+  "strayPct": 9.505,
+  "requiredDiffPct": 1.02,
+  "rightFirstTimePct": 45.34,
+  "exactReadyPct": 0.0,
+  "sheetsSha": "d6f7d2928ce6fce22a8da0e0f4f14ac58a19d4f23568a4cd585f3f71d9982f88",
+  "notRun": 0
+ },
+ "docs": [
+  {
+   "places": 18,
+   "fields": 15,
+   "found": 15,
+   "labelled": 9,
+   "labelledFound": 7,
+   "marked": 0,
+   "fixes": 3,
+   "rightFirstTime": 15,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 2,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "a001",
+   "run": "out-33/set-a",
+   "sheetSha": "b9ab5db0403671b6207581e236598e8dcbca368cc21207b0cf6e6eab5b5a3cb5"
+  },
+  {
+   "places": 12,
+   "fields": 10,
+   "found": 9,
+   "labelled": 12,
+   "labelledFound": 9,
+   "marked": 6,
+   "fixes": 9,
+   "rightFirstTime": 4,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 7,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p02-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p02-005",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p02-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a004",
+   "run": "out-33/set-a",
+   "sheetSha": "94d4600865b63f3b829dcd8d400bd0a5731706a2f33367f85369ece4fc8bfeda"
+  },
+  {
+   "places": 25,
+   "fields": 14,
+   "found": 14,
+   "labelled": 22,
+   "labelledFound": 12,
+   "marked": 14,
+   "fixes": 25,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 11,
+   "strays": 0,
+   "kindDiff": 1,
+   "ownerDiff": 2,
+   "labelDiff": 3,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p11-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-002",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p11-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-002",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-004",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-009",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p12-010",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-014",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p12-019",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p12-020",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a006",
+   "run": "out-33/set-a",
+   "sheetSha": "d7ce216e9bc72e2663571e17df2fba8cbb2afcf7a77edd441b8a8801d79d0dd3"
+  },
+  {
+   "places": 81,
+   "fields": 37,
+   "found": 35,
+   "labelled": 81,
+   "labelledFound": 35,
+   "marked": 6,
+   "fixes": 53,
+   "rightFirstTime": 30,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 46,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 20,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p01-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p04-014",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p07-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-005",
+     "reason": "The heading for this block stands above another signature line: check "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a007",
+   "run": "out-33/set-a",
+   "sheetSha": "7b333721de00657f5dbc1197945b1054be89d519c433222c72acf4d88edc137c"
+  },
+  {
+   "places": 37,
+   "fields": 36,
+   "found": 33,
+   "labelled": 37,
+   "labelledFound": 33,
+   "marked": 8,
+   "fixes": 12,
+   "rightFirstTime": 28,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 4,
+   "strays": 3,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 17,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p01-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-015",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-007",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a011",
+   "run": "out-33/set-a",
+   "sheetSha": "2f76ca98afad94d4a508edbeefac3d0a7d7cfc33f1cabc732a2703f5e2f35503"
+  },
+  {
+   "places": 26,
+   "fields": 27,
+   "found": 24,
+   "labelled": 24,
+   "labelledFound": 22,
+   "marked": 10,
+   "fixes": 13,
+   "rightFirstTime": 16,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 2,
+   "strays": 3,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 12,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p04-010",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p04-011",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p04-012",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p11-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a038",
+   "run": "out-33/set-a",
+   "sheetSha": "44a7cf2d7a8c971523d3a396ee6716f5cc836a7ca013ac9b69af3aadadee1929"
+  },
+  {
+   "places": 19,
+   "fields": 53,
+   "found": 16,
+   "labelled": 18,
+   "labelledFound": 15,
+   "marked": 38,
+   "fixes": 52,
+   "rightFirstTime": 4,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 37,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 4,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p35-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p35-002",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p36-005",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p36-007",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p36-009",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p36-010",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p77-002",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p77-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p77-005",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p77-006",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p77-007",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p77-008",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a046",
+   "run": "out-33/set-a",
+   "sheetSha": "90cf33e313c42ff63b4fa2dc8bd968a5e091049e51845a4d06bdab5bf1af3e46"
+  },
+  {
+   "places": 82,
+   "fields": 67,
+   "found": 58,
+   "labelled": 80,
+   "labelledFound": 58,
+   "marked": 20,
+   "fixes": 47,
+   "rightFirstTime": 44,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 24,
+   "strays": 9,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 17,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p02-001",
+     "reason": "A short blank read as a place for a tick. Replace it with an initials "
+    },
+    {
+     "id": "p02-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-012",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p02-013",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p13-005",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p13-006",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p14-001",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p14-002",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p14-003",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p14-004",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p14-005",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p14-006",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p16-007",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p16-008",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a049",
+   "run": "out-33/set-a",
+   "sheetSha": "4732e3aa89a6558fda53964dbb64993e3ce4f92ac0648dd34cb53be59f43e7fa"
+  },
+  {
+   "places": 0,
+   "fields": 27,
+   "found": 0,
+   "labelled": 0,
+   "labelledFound": 0,
+   "marked": 12,
+   "fixes": 27,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 0,
+   "strays": 27,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "a050",
+   "run": "out-33/set-a",
+   "sheetSha": "bbdfb4622ab6cd6f9fc269de851587f6720b1c1b42908fc3732e3e823b127aa0"
+  },
+  {
+   "places": 47,
+   "fields": 44,
+   "found": 44,
+   "labelled": 43,
+   "labelledFound": 42,
+   "marked": 4,
+   "fixes": 7,
+   "rightFirstTime": 40,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 10,
+   "requiredDiff": 4,
+   "markedWrong": [
+    {
+     "id": "p18-001",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p18-002",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p18-011",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p18-012",
+     "reason": "This blank has no label; it was read as a second address line."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a051",
+   "run": "out-33/set-a",
+   "sheetSha": "516ad2f85e8d32a8d1518e61a26f555109ee94638088e333d8083c106d2f7e62"
+  },
+  {
+   "places": 86,
+   "fields": 82,
+   "found": 82,
+   "labelled": 78,
+   "labelledFound": 74,
+   "marked": 14,
+   "fixes": 19,
+   "rightFirstTime": 67,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 4,
+   "strays": 0,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 17,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p25-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p25-006",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p25-008",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p25-009",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p25-010",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p25-011",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p25-012",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p25-013",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p25-014",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p25-017",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p25-020",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p25-021",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p25-022",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p30-022",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a058",
+   "run": "out-33/set-a",
+   "sheetSha": "4759cbfe243b0735a9d46d2c57ecdb0ce0d9b7270aab01d2305a8edf4a253239"
+  },
+  {
+   "places": 63,
+   "fields": 61,
+   "found": 60,
+   "labelled": 62,
+   "labelledFound": 59,
+   "marked": 14,
+   "fixes": 17,
+   "rightFirstTime": 47,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 16,
+   "requiredDiff": 3,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p01-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-003",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p04-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p04-008",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p04-009",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p04-011",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p04-012",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p04-013",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p05-013",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p05-017",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p06-009",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p06-010",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a081",
+   "run": "out-33/set-a",
+   "sheetSha": "cd050a429f67db79cbb2cfee325cd69dba48011e50b9408203f903f25ebfb517"
+  },
+  {
+   "places": 20,
+   "fields": 20,
+   "found": 20,
+   "labelled": 19,
+   "labelledFound": 19,
+   "marked": 7,
+   "fixes": 7,
+   "rightFirstTime": 13,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 0,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 3,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p03-002",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p03-003",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-006",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p03-015",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-016",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p03-018",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-019",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a088",
+   "run": "out-33/set-a",
+   "sheetSha": "c3a2f4c162058df6b4937155b350befea0c9344d8c1287b84f2f796c82e0b4d3"
+  },
+  {
+   "places": 24,
+   "fields": 21,
+   "found": 19,
+   "labelled": 23,
+   "labelledFound": 18,
+   "marked": 8,
+   "fixes": 13,
+   "rightFirstTime": 13,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 5,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 5,
+   "requiredDiff": 3,
+   "markedWrong": [
+    {
+     "id": "p02-004",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p02-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-015",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-017",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p02-018",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-019",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a098",
+   "run": "out-33/set-a",
+   "sheetSha": "886d18712d9928a1588a86266402a0889ee1c319086ceb97f211927278b1c8cb"
+  },
+  {
+   "places": 36,
+   "fields": 31,
+   "found": 27,
+   "labelled": 30,
+   "labelledFound": 21,
+   "marked": 6,
+   "fixes": 17,
+   "rightFirstTime": 22,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 9,
+   "strays": 4,
+   "kindDiff": 1,
+   "ownerDiff": 1,
+   "labelDiff": 9,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p03-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p03-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p03-007",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p03-013",
+     "reason": "Two labels could belong to this line."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a099",
+   "run": "out-33/set-a",
+   "sheetSha": "e4457de87c8dc9972200d35ce7c9eeb4f9bca32e05a42f0d79c855ea2047fe99"
+  },
+  {
+   "places": 13,
+   "fields": 13,
+   "found": 11,
+   "labelled": 12,
+   "labelledFound": 10,
+   "marked": 7,
+   "fixes": 10,
+   "rightFirstTime": 5,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 2,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 2,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p11-001",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p11-002",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p11-003",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p11-004",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p11-005",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p11-007",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a103",
+   "run": "out-33/set-a",
+   "sheetSha": "066d6a15e3870e383c5fe6d57c97f6edb17ca1a3018109a10353158cd99df32d"
+  },
+  {
+   "places": 34,
+   "fields": 28,
+   "found": 27,
+   "labelled": 34,
+   "labelledFound": 27,
+   "marked": 3,
+   "fixes": 10,
+   "rightFirstTime": 25,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 7,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 9,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p04-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p04-002",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a106",
+   "run": "out-33/set-a",
+   "sheetSha": "613a083257f74659501f05b9b537a5997ba4977487780a3893d6fcc81c7a29ad"
+  },
+  {
+   "places": 113,
+   "fields": 79,
+   "found": 77,
+   "labelled": 85,
+   "labelledFound": 54,
+   "marked": 18,
+   "fixes": 56,
+   "rightFirstTime": 59,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 36,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 14,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p03-002",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-005",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p19-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p19-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p19-003",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p26-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p26-002",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p26-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p26-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p31-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p31-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p34-004",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p34-003",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p34-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p34-006",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p34-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p34-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p34-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "a109",
+   "run": "out-33/set-a",
+   "sheetSha": "4b5799d7d64ef2a75bf4e0089b83a470d14233443ba1c3b2663ca31b14eb4ef5"
+  },
+  {
+   "places": 237,
+   "fields": 227,
+   "found": 211,
+   "labelled": 212,
+   "labelledFound": 204,
+   "marked": 27,
+   "fixes": 63,
+   "rightFirstTime": 190,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 26,
+   "strays": 16,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 43,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p03-019",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-045",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-019",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-035",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-037",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-038",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-042",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-044",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-045",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p05-046",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-051",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-052",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-053",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-005",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p06-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-013",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-015",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b005",
+   "run": "out-33/set-b",
+   "sheetSha": "9b159aea760be4c0e45167c3a7b4a16ebbc0ee3f713fcce4052dcf10a9df5e17"
+  },
+  {
+   "places": 92,
+   "fields": 90,
+   "found": 90,
+   "labelled": 84,
+   "labelledFound": 82,
+   "marked": 35,
+   "fixes": 37,
+   "rightFirstTime": 55,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 2,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 30,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p03-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-003",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-005",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-010",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p03-012",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p03-015",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-016",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p03-019",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-022",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-025",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-028",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p03-033",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-035",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-038",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-043",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-046",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-048",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p05-005",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p05-006",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p05-009",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p05-010",
+     "reason": "A short blank read as a place for a tick. Replace it with an initials "
+    },
+    {
+     "id": "p05-011",
+     "reason": "A short blank read as a place for a tick. Replace it with an initials "
+    },
+    {
+     "id": "p05-012",
+     "reason": "A short blank read as a place for a tick. Replace it with an initials "
+    },
+    {
+     "id": "p05-013",
+     "reason": "A short blank read as a place for a tick. Replace it with an initials "
+    },
+    {
+     "id": "p07-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-003",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-006",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p08-009",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p08-012",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b016",
+   "run": "out-33/set-b",
+   "sheetSha": "f94a210c46b422ed8b362c4ecb0bc1aa880ac7b7c718e14cd1404bd37a399ab0"
+  },
+  {
+   "places": 82,
+   "fields": 79,
+   "found": 75,
+   "labelled": 82,
+   "labelledFound": 75,
+   "marked": 15,
+   "fixes": 29,
+   "rightFirstTime": 57,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 7,
+   "strays": 4,
+   "kindDiff": 6,
+   "ownerDiff": 0,
+   "labelDiff": 49,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p13-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p13-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-014",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p13-015",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p15-003",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p15-007",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p15-008",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p16-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b020",
+   "run": "out-33/set-b",
+   "sheetSha": "629276b30cd05956dadc7541ae3314c896f3e906b41c45398d655baefbf49b91"
+  },
+  {
+   "places": 27,
+   "fields": 21,
+   "found": 19,
+   "labelled": 26,
+   "labelledFound": 18,
+   "marked": 12,
+   "fixes": 21,
+   "rightFirstTime": 8,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 8,
+   "strays": 2,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 9,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p03-003",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-004",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-005",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p04-006",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p04-007",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p04-008",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p04-009",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p04-010",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p04-011",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b022",
+   "run": "out-33/set-b",
+   "sheetSha": "7224bf24db2a7eca00355bc1003a0db468c25325ae19ab692461882bfe506902"
+  },
+  {
+   "places": 64,
+   "fields": 65,
+   "found": 62,
+   "labelled": 64,
+   "labelledFound": 62,
+   "marked": 20,
+   "fixes": 24,
+   "rightFirstTime": 43,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 2,
+   "strays": 3,
+   "kindDiff": 0,
+   "ownerDiff": 1,
+   "labelDiff": 12,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p02-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p02-003",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p04-001",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p04-003",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p04-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p04-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p08-002",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-004",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-007",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p08-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-009",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p08-010",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p08-011",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p10-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-002",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p10-003",
+     "reason": "This place carries words of acceptance and also names another party. C"
+    },
+    {
+     "id": "p10-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b029",
+   "run": "out-33/set-b",
+   "sheetSha": "0b4c059da418748d63ee07dc8b02ddde2ca56c2746756ee75716dbb60e456be4"
+  },
+  {
+   "places": 327,
+   "fields": 320,
+   "found": 316,
+   "labelled": 327,
+   "labelledFound": 316,
+   "marked": 320,
+   "fixes": 331,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 11,
+   "strays": 4,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 126,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p01-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-020",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-021",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-022",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-023",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-005",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p05-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-020",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-021",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-022",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-023",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-024",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-025",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-026",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-020",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-021",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-022",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-024",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-025",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-026",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-027",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-028",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-029",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-030",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-031",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-032",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-033",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-034",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-035",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-036",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-037",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-038",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-039",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-040",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-041",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-042",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-020",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-021",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-022",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-023",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-024",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-025",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-026",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-027",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-028",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-029",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-031",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-032",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-033",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-034",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-035",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-036",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-037",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-038",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-039",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-040",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-041",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-042",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-020",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-021",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-022",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-023",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-024",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-025",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-026",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-027",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-028",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-029",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-030",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-031",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-032",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-033",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-034",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-035",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-036",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-037",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-038",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-039",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-040",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-041",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-042",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-043",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p13-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-007",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p15-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-011",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p15-012",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p15-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p15-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p17-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p19-001",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p19-003",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p19-006",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p21-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p21-014",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p21-015",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p23-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p25-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p27-011",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p27-012",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p29-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p29-011",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p29-012",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p31-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p31-013",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p31-014",
+     "reason": "The portal could not read the words by this box. The other boxes of it"
+    },
+    {
+     "id": "p33-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p33-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p33-013",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p33-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p33-015",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p37-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p37-019",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b042",
+   "run": "out-33/set-b",
+   "sheetSha": "201e069e0bcff3d550c7daeec46bb970d2f6502f11d11a9913038bddd29e476c"
+  },
+  {
+   "places": 112,
+   "fields": 110,
+   "found": 108,
+   "labelled": 80,
+   "labelledFound": 76,
+   "marked": 17,
+   "fixes": 25,
+   "rightFirstTime": 89,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 4,
+   "strays": 2,
+   "kindDiff": 2,
+   "ownerDiff": 0,
+   "labelDiff": 35,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p20-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p21-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p21-008",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p21-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p21-018",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p22-001",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p22-002",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p22-003",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p22-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p23-009",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p23-010",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p24-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p24-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p30-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p30-004",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p30-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p30-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b046",
+   "run": "out-33/set-b",
+   "sheetSha": "59df59040bf8bbf6c08f1b6615da2c1ed31f030fa55f75222d5282e95a3651f9"
+  },
+  {
+   "places": 4,
+   "fields": 2,
+   "found": 1,
+   "labelled": 4,
+   "labelledFound": 1,
+   "marked": 2,
+   "fixes": 5,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 3,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p05-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b051",
+   "run": "out-33/set-b",
+   "sheetSha": "15a8cf6f6aa36b0bd884fe618d7fd22bba417c21089c9e7bd33cebc6564b57b4"
+  },
+  {
+   "places": 47,
+   "fields": 2,
+   "found": 2,
+   "labelled": 47,
+   "labelledFound": 2,
+   "marked": 2,
+   "fixes": 47,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 45,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p01-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b056",
+   "run": "out-33/set-b",
+   "sheetSha": "d74590457ff517ce31f47fd68c31c6754813c171c7d6e6813b73be30ddc2ace0"
+  },
+  {
+   "places": 134,
+   "fields": 201,
+   "found": 129,
+   "labelled": 105,
+   "labelledFound": 102,
+   "marked": 66,
+   "fixes": 122,
+   "rightFirstTime": 84,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 5,
+   "strays": 72,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 48,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p02-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-007",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p02-008",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p02-015",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-025",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-027",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-031",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-033",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-035",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-045",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-055",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-061",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-062",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-081",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-083",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-004",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p04-014",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p04-024",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-031",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-035",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-012",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-006",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p06-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-012",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-013",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-014",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b063",
+   "run": "out-33/set-b",
+   "sheetSha": "75ace6fb07e080d16936fe40b5e0c84fb671e353ed6c22352372085a9cbe56d9"
+  },
+  {
+   "places": 109,
+   "fields": 61,
+   "found": 38,
+   "labelled": 109,
+   "labelledFound": 38,
+   "marked": 26,
+   "fixes": 115,
+   "rightFirstTime": 17,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 71,
+   "strays": 23,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 19,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p06-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-004",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-007",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p08-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-004",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p09-006",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p09-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-009",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p09-010",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p10-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-006",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p10-007",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p10-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b065",
+   "run": "out-33/set-b",
+   "sheetSha": "dc8cc84aa2066f9b4fb7a1d73aef67f5d29af98c38ce277abba145bb645a70a3"
+  },
+  {
+   "places": 93,
+   "fields": 87,
+   "found": 86,
+   "labelled": 91,
+   "labelledFound": 84,
+   "marked": 17,
+   "fixes": 25,
+   "rightFirstTime": 69,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 7,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 20,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p05-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-004",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p06-005",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p06-017",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p06-020",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p07-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-002",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p07-019",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p09-002",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p09-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b066",
+   "run": "out-33/set-b",
+   "sheetSha": "1ae73e375c93270aa16a2a8c2e04e2e2b0cfddacc89aff1b7a9fa870b24a623b"
+  },
+  {
+   "places": 171,
+   "fields": 57,
+   "found": 48,
+   "labelled": 162,
+   "labelledFound": 45,
+   "marked": 9,
+   "fixes": 139,
+   "rightFirstTime": 41,
+   "splitPairs": 1,
+   "exactReady": false,
+   "missed": 123,
+   "strays": 9,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 24,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p10-019",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p10-023",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p10-028",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p10-030",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p14-018",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p14-021",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p14-023",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b082",
+   "run": "out-33/set-b",
+   "sheetSha": "02e24b22078505c597dba39e87f3d557a6d0fba48cdb842f587a9e5f9a38be51"
+  },
+  {
+   "places": 44,
+   "fields": 36,
+   "found": 34,
+   "labelled": 44,
+   "labelledFound": 34,
+   "marked": 4,
+   "fixes": 16,
+   "rightFirstTime": 30,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 10,
+   "strays": 2,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 11,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p06-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-018",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p06-021",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [
+    {
+     "id": "p06-004"
+    },
+    {
+     "id": "p06-006"
+    },
+    {
+     "id": "p06-007"
+    }
+   ],
+   "id": "b090",
+   "run": "out-33/set-b",
+   "sheetSha": "973766a2636cef5d0a761e499ef1164f2c1aa97c2d2e621db1f85a0ca4d66880"
+  },
+  {
+   "places": 212,
+   "fields": 189,
+   "found": 168,
+   "labelled": 212,
+   "labelledFound": 168,
+   "marked": 43,
+   "fixes": 94,
+   "rightFirstTime": 139,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 44,
+   "strays": 21,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 42,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-034",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p02-062",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-064",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-068",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-070",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-071",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-034",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p02-075",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-077",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-078",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-080",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-081",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-082",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p04-037",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-039",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-043",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-045",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-049",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-051",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-060",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-066",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p04-072",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p04-074",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p06-009",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p12-001",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p12-002",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p12-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b093",
+   "run": "out-33/set-b",
+   "sheetSha": "e401c8486e1513126966c80da44fad7b59dbec5a1406db9f6ccd7b00598843e3"
+  },
+  {
+   "places": 150,
+   "fields": 141,
+   "found": 141,
+   "labelled": 148,
+   "labelledFound": 139,
+   "marked": 32,
+   "fixes": 41,
+   "rightFirstTime": 109,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 9,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 43,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p01-010",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p01-014",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p01-017",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p01-020",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p01-022",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p01-026",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p01-029",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-024",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p02-026",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p02-027",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p03-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-012",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-013",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-014",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-016",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-017",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-024",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-005",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p05-006",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p05-009",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p05-017",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p05-023",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p05-024",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "b104",
+   "run": "out-33/set-b",
+   "sheetSha": "11febfaae379b20503ff6a8898697bffbe4fe1f7821ca51730b5827d1722bfba"
+  },
+  {
+   "places": 189,
+   "fields": 0,
+   "found": 0,
+   "labelled": 189,
+   "labelledFound": 0,
+   "marked": 0,
+   "fixes": 189,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 189,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "b108",
+   "run": "out-33/set-b",
+   "sheetSha": "dbb6b17c7cd02054c0dafccc030f81faaf828f5779ab0e76bc29afe2c213d05a"
+  },
+  {
+   "places": 166,
+   "fields": 0,
+   "found": 0,
+   "labelled": 166,
+   "labelledFound": 0,
+   "marked": 0,
+   "fixes": 166,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 166,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "b110",
+   "run": "out-33/set-b",
+   "sheetSha": "a08537f8e8beed19410c8891b6aba0918c852f1454f718198eb4b8a62871ea22"
+  },
+  {
+   "places": 26,
+   "fields": 22,
+   "found": 22,
+   "labelled": 18,
+   "labelledFound": 14,
+   "marked": 22,
+   "fixes": 26,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 4,
+   "strays": 0,
+   "kindDiff": 4,
+   "ownerDiff": 2,
+   "labelDiff": 5,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p11-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-005",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p11-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p11-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-012",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p12-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-016",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p12-017",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c011",
+   "run": "out-33/set-c",
+   "sheetSha": "c2c897f761196521fc42d8f4b3c79c698fb42bddb0ea62b6b77eaa22bf00a366"
+  },
+  {
+   "places": 7,
+   "fields": 0,
+   "found": 0,
+   "labelled": 0,
+   "labelledFound": 0,
+   "marked": 0,
+   "fixes": 7,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 7,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "c018",
+   "run": "out-33/set-c",
+   "sheetSha": "8c1c7c8cd591bfc45ee4dcc843a57b7d7684ce228a3c4f0406019792140a0785"
+  },
+  {
+   "places": 129,
+   "fields": 66,
+   "found": 50,
+   "labelled": 124,
+   "labelledFound": 47,
+   "marked": 66,
+   "fixes": 145,
+   "rightFirstTime": 0,
+   "splitPairs": 2,
+   "exactReady": false,
+   "missed": 79,
+   "strays": 16,
+   "kindDiff": 8,
+   "ownerDiff": 0,
+   "labelDiff": 13,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p06-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-018",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-008",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p06-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-006",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p08-008",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p08-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p10-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p10-002",
+     "reason": "The portal found this box on the picture but could not read the words "
+    },
+    {
+     "id": "p10-023",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p12-002",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p12-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p12-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p12-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p14-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p18-005",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p18-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-006",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p18-007",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p18-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p18-010",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p18-011",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p20-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p20-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p20-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p20-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-009",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p22-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p22-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p23-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c025",
+   "run": "out-33/set-c",
+   "sheetSha": "e11d66c28f67ca4638c0713d78169e5ca17a164723cc19ec2c4b4d4b66c49361"
+  },
+  {
+   "places": 8,
+   "fields": 7,
+   "found": 7,
+   "labelled": 0,
+   "labelledFound": 0,
+   "marked": 7,
+   "fixes": 8,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 1,
+   "strays": 0,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p03-003",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p03-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p03-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p04-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p04-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p04-003",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p04-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c032",
+   "run": "out-33/set-c",
+   "sheetSha": "3ba9aa3a4fc9c12c0bdb025b7dbf67ac50d3cb4cc4a89551e57d472dd635e8be"
+  },
+  {
+   "places": 96,
+   "fields": 42,
+   "found": 41,
+   "labelled": 55,
+   "labelledFound": 17,
+   "marked": 42,
+   "fixes": 97,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 55,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 10,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p05-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p05-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p06-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-001",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p07-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-003",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-004",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-007",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-008",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-009",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-010",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-011",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-014",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-015",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-016",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p08-017",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-005",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-006",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p09-012",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p09-013",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c038",
+   "run": "out-33/set-c",
+   "sheetSha": "ed1101af3753aba8e9b877a51004a66cbb1a88160a4b3ec381458eae2849e518"
+  },
+  {
+   "places": 21,
+   "fields": 17,
+   "found": 7,
+   "labelled": 10,
+   "labelledFound": 0,
+   "marked": 17,
+   "fixes": 31,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 14,
+   "strays": 10,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p66-002",
+     "reason": "This page is a picture, so the portal found this place on the picture "
+    },
+    {
+     "id": "p66-003",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p88-004",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p88-005",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p94-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p95-001",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p95-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c040",
+   "run": "out-33/set-c",
+   "sheetSha": "165eddacd36609dcbfdb2d1d29f0b2baa362294842e223af9f662a55f8f2a58e"
+  },
+  {
+   "places": 105,
+   "fields": 98,
+   "found": 98,
+   "labelled": 57,
+   "labelledFound": 56,
+   "marked": 7,
+   "fixes": 15,
+   "rightFirstTime": 90,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 7,
+   "strays": 0,
+   "kindDiff": 1,
+   "ownerDiff": 0,
+   "labelDiff": 13,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p02-001",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p02-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-014",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-018",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p04-020",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p10-017",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p10-021",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    }
+   ],
+   "unmarkedWrong": [
+    {
+     "id": "p02-003"
+    }
+   ],
+   "id": "c058",
+   "run": "out-33/set-c",
+   "sheetSha": "50fd3b1b4576ea8450b0bf3cd0c442a13a6521a9df55ad062394b13bd86e4218"
+  },
+  {
+   "places": 14,
+   "fields": 5,
+   "found": 5,
+   "labelled": 14,
+   "labelledFound": 5,
+   "marked": 3,
+   "fixes": 12,
+   "rightFirstTime": 2,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 9,
+   "strays": 0,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 5,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-003",
+     "reason": "Two labels could belong to this line."
+    },
+    {
+     "id": "p01-005",
+     "reason": "The heading for this block stands above another signature line: check "
+    },
+    {
+     "id": "p01-004",
+     "reason": "The heading for this block stands above another signature line: check "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c062",
+   "run": "out-33/set-c",
+   "sheetSha": "813d0128c9b35757393b0278201d53ac3095eba832391c8c3da1f86458325196"
+  },
+  {
+   "places": 163,
+   "fields": 126,
+   "found": 124,
+   "labelled": 132,
+   "labelledFound": 95,
+   "marked": 24,
+   "fixes": 65,
+   "rightFirstTime": 100,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 39,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 44,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-013",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-014",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-030",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-033",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-004",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p02-016",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-020",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-003",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-004",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-012",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-018",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-020",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-022",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-024",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-025",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-035",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-037",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-038",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-004",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-015",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c089",
+   "run": "out-33/set-c",
+   "sheetSha": "acb0e0735f1ae8521c1fb6e19053c0b406313c99c50e5b1fa8192672db62b38d"
+  },
+  {
+   "places": 92,
+   "fields": 70,
+   "found": 66,
+   "labelled": 75,
+   "labelledFound": 52,
+   "marked": 5,
+   "fixes": 33,
+   "rightFirstTime": 63,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 26,
+   "strays": 4,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 19,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p05-004",
+     "reason": "The heading for this block stands above another signature line: check "
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c093",
+   "run": "out-33/set-c",
+   "sheetSha": "72ed9560146ad904b7614c2f9f28e8fbc9bed92750517ea0cfc78fc8c9ca04fe"
+  },
+  {
+   "places": 171,
+   "fields": 124,
+   "found": 117,
+   "labelled": 103,
+   "labelledFound": 52,
+   "marked": 34,
+   "fixes": 89,
+   "rightFirstTime": 89,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 54,
+   "strays": 7,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 45,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p02-004",
+     "reason": "This place may be for someone else to complete (a custodian, an advise"
+    },
+    {
+     "id": "p03-012",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-013",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-014",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-016",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-017",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-021",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p03-022",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-023",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-030",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-032",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-034",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-035",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p03-037",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p07-003",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-005",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-007",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-009",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-011",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-013",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-015",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-017",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-019",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-021",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-028",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-029",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-030",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p07-032",
+     "reason": "This box has no words beside it: check what it is for."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c096",
+   "run": "out-33/set-c",
+   "sheetSha": "504d83479cc9abd90dee564ffd70dde858153cf8261c494633e0661a8eac5e20"
+  },
+  {
+   "places": 198,
+   "fields": 118,
+   "found": 110,
+   "labelled": 122,
+   "labelledFound": 50,
+   "marked": 39,
+   "fixes": 131,
+   "rightFirstTime": 75,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 88,
+   "strays": 8,
+   "kindDiff": 0,
+   "ownerDiff": 2,
+   "labelDiff": 40,
+   "requiredDiff": 0,
+   "markedWrong": [
+    {
+     "id": "p01-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-013",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p01-015",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p01-022",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p01-023",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p02-012",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p03-019",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p03-021",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-022",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-023",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-024",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-028",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-029",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-030",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-034",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-035",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p03-036",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-005",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-007",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p04-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-001",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-008",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-009",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-010",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-012",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-013",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-014",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p05-021",
+     "reason": "This box has no words beside it: check what it is for."
+    },
+    {
+     "id": "p05-026",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-005",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    }
+   ],
+   "unmarkedWrong": [
+    {
+     "id": "p01-029"
+    },
+    {
+     "id": "p01-033"
+    }
+   ],
+   "id": "c172",
+   "run": "out-33/set-c",
+   "sheetSha": "7e72265b34314a62d2e82ef5770b3f857681ab1d2a9ae145abe33be9a2bbacff"
+  },
+  {
+   "places": 105,
+   "fields": 69,
+   "found": 67,
+   "labelled": 87,
+   "labelledFound": 57,
+   "marked": 12,
+   "fixes": 51,
+   "rightFirstTime": 56,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 38,
+   "strays": 2,
+   "kindDiff": 0,
+   "ownerDiff": 2,
+   "labelDiff": 20,
+   "requiredDiff": 1,
+   "markedWrong": [
+    {
+     "id": "p11-002",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p11-003",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-004",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p12-018",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p13-008",
+     "reason": "This line looks meant for a second signer, a witness or a notary. It i"
+    },
+    {
+     "id": "p13-012",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p17-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p17-005",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p17-007",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p17-011",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c181",
+   "run": "out-33/set-c",
+   "sheetSha": "bf3fb7de8cef9e63a5f711f902d35aefd29f10905e9c9ddc10dbc2e132eea253"
+  },
+  {
+   "places": 142,
+   "fields": 132,
+   "found": 128,
+   "labelled": 106,
+   "labelledFound": 92,
+   "marked": 24,
+   "fixes": 38,
+   "rightFirstTime": 108,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 14,
+   "strays": 4,
+   "kindDiff": 0,
+   "ownerDiff": 0,
+   "labelDiff": 66,
+   "requiredDiff": 2,
+   "markedWrong": [
+    {
+     "id": "p02-005",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p02-006",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p06-007",
+     "reason": "This blank has no label; it was read as a second address line."
+    },
+    {
+     "id": "p07-002",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p07-011",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p11-002",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p11-004",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p11-006",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p11-008",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p11-009",
+     "reason": "The words before this blank may not be its label: check what goes here"
+    },
+    {
+     "id": "p11-010",
+     "reason": "A blank inside a sentence: check what goes here and who fills it in."
+    },
+    {
+     "id": "p12-011",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p12-012",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    },
+    {
+     "id": "p12-013",
+     "reason": "This label sits above its line, which can also belong to the line befo"
+    },
+    {
+     "id": "p12-015",
+     "reason": "The agreement prints a line here, but the portal could not tell what i"
+    },
+    {
+     "id": "p13-001",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p13-003",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p13-005",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p13-007",
+     "reason": "Could not tell whether this label belongs to the line above it or the "
+    },
+    {
+     "id": "p13-009",
+     "reason": "Could not tell whether the investor or your firm fills this in."
+    }
+   ],
+   "unmarkedWrong": [],
+   "id": "c243",
+   "run": "out-33/set-c",
+   "sheetSha": "70749ca74f1b1c61446a2c55b4d444246336ccf75074ff2119633ae1673453bf"
+  },
+  {
+   "places": 19,
+   "fields": 2,
+   "found": 1,
+   "labelled": 18,
+   "labelledFound": 0,
+   "marked": 0,
+   "fixes": 20,
+   "rightFirstTime": 0,
+   "splitPairs": 0,
+   "exactReady": false,
+   "missed": 18,
+   "strays": 1,
+   "kindDiff": 0,
+   "ownerDiff": 1,
+   "labelDiff": 0,
+   "requiredDiff": 0,
+   "markedWrong": [],
+   "unmarkedWrong": [],
+   "id": "c268",
+   "run": "out-33/set-c",
+   "sheetSha": "6108a3eef4cfe25f6926f6ed4cd45ee5d429db448da2cdae57c0130d7ae96338"
+  }
+ ]
+}

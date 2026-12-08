@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxeaugvgzq5br",
+   "page": 1,
+   "kind": "text",
+   "x0": 226.4,
+   "top": 123.7,
+   "x1": 263.7,
+   "bottom": 139.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "I hereby agree to purchase"
+  },
+  {
+   "id": "fd-mxeaugvgotxso",
+   "page": 1,
+   "kind": "text",
+   "x0": 57.2,
+   "top": 185,
+   "x1": 104.2,
+   "bottom": 195.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "of"
+  }
+ ]
+}

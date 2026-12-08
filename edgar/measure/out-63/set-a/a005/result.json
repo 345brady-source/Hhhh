@@ -1,0 +1,343 @@
+{
+ "id": "a005",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-a/a005/doc.pdf",
+ "root": "/home/user/base33",
+ "when": "2026-12-08T04:40:03.535Z",
+ "row": {
+  "id": "a005",
+  "pages": 3,
+  "textPages": 3,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 1,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 4,
+  "marked": 0,
+  "allMarked": 0,
+  "fillCandidates": 4,
+  "fillWithField": 4,
+  "coverage": 100,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 0,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 2,
+  "consoleErrors": 0,
+  "sponsorWork": 0,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 0,
+   "overlapsOnly": 0,
+   "add": 0,
+   "addSignature": 0,
+   "total": 0,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": true,
+  "owners": {
+   "investor": 1,
+   "firm": 3
+  },
+  "summary": "3 pages read. 0 tick boxes, 2 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 3. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; t",
+  "totalSeconds": 2.1,
+  "meta": {
+   "form": "1-A/A",
+   "made": "printed-landscape",
+   "content": "real text"
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 270,
+  "readingMs": 1004,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "3 pages read. 0 tick boxes, 2 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 3. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "3 pages read. 0 tick boxes, 2 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 3. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "10 fields need your review before investors can sign.9 fields need your review before investors can sign.",
+   "10 fields need your review before investors can sign.",
+   "9 fields need your review before investors can sign.",
+   "10 fields need your review before investors can sign.9 fields need your review before investors can sign.4 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "4 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "Ready to save.",
+   "9 fields need your review before investors can sign.4 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "3 pages read. 0 tick boxes, 2 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 3. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Ready to save.",
+   "9 fields need your review before investors can sign.4 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "9 fields need your review before investors can sign.",
+   "4 fields were placed, each on a place the agreement prints. Check them, then save."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 3,
+   "scanned": [],
+   "failed": [],
+   "places": 4,
+   "left": [],
+   "boxes": 0,
+   "blanks": 2,
+   "signatures": 2,
+   "initials": 0,
+   "investorPages": [
+    2
+   ],
+   "firmPages": [
+    3
+   ],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxe7ndp74ltqv",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxe7ndp7lwvqy",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxe7ndp7xr6sf",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 0,
+  "editorPages": 3,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 465,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 470,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 89,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 23,
+  "fill": 4,
+  "byKind": {
+   "rule (not counted)": 19,
+   "rule": 4
+  },
+  "signatureCaptions": [
+   {
+    "page": 2,
+    "word": "Signature",
+    "box": [
+     448.3,
+     501.4,
+     486.6,
+     511.4
+    ]
+   },
+   {
+    "page": 3,
+    "word": "By:",
+    "box": [
+     33.7,
+     440.7,
+     48.2,
+     450.7
+    ]
+   }
+  ],
+  "cached": false,
+  "ms": 539
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {},
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 5,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 1,
+    "candidates": 11,
+    "fillCandidates": 1,
+    "fillWithField": 1,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 3,
+    "candidates": 7,
+    "fillCandidates": 3,
+    "fillWithField": 3,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxe7ndqoib6hu",
+   "page": 2,
+   "kind": "signature",
+   "x0": 395,
+   "top": 464.6,
+   "x1": 759.2,
+   "bottom": 502,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxe7ndqoq4eee",
+   "page": 3,
+   "kind": "signature",
+   "x0": 76.2,
+   "top": 416.5,
+   "x1": 397,
+   "bottom": 453.9,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxe7ndqooijf0",
+   "page": 3,
+   "kind": "name",
+   "x0": 76.2,
+   "top": 456,
+   "x1": 397,
+   "bottom": 466,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Name"
+  },
+  {
+   "id": "fd-mxe7ndqoxipxq",
+   "page": 3,
+   "kind": "text",
+   "x0": 76.2,
+   "top": 468,
+   "x1": 397,
+   "bottom": 478,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Title"
+  }
+ ],
+ "pictures": []
+}

@@ -1,0 +1,117 @@
+{
+ "fields": 5,
+ "strayOverText": [
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    262.7,
+    691.3,
+    504.3,
+    711.8
+   ],
+   "label": "Signature",
+   "words": [
+    "By:........................................."
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    250.9,
+    310.2,
+    504.3,
+    330.8
+   ],
+   "label": "Signature",
+   "words": [
+    "X..........................................."
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    262.7,
+    691.3,
+    504.3,
+    711.8
+   ],
+   "label": "Signature"
+  },
+  {
+   "page": 2,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    250.9,
+    310.2,
+    504.3,
+    330.8
+   ],
+   "label": "Signature"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    98.3,
+    212.4,
+    438.8,
+    227.9
+   ],
+   "why": "run of hyphens typed as a blank"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 4,
+   "fillCandidates": 4,
+   "fillWithField": 3,
+   "strayOverText": 1,
+   "strayNoPlace": 1,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "2": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 1,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 4,
+ "fillWithField": 3,
+ "signatureCaptions": 6,
+ "signatureFields": 5,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 2,
+  "markedOnly": 2,
+  "overlapsOnly": 0,
+  "add": 1,
+  "addSignature": 0,
+  "total": 5
+ }
+}

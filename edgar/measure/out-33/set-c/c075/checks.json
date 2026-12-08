@@ -1,0 +1,733 @@
+{
+ "fields": 34,
+ "strayOverText": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    311.5,
+    326.4,
+    317.5,
+    332.0
+   ],
+   "label": "IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    336.1,
+    326.4,
+    342.1,
+    332.0
+   ],
+   "label": "ROTH/IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    386.5,
+    326.4,
+    392.5,
+    332.0
+   ],
+   "label": "SEP/IRA",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    428.1,
+    326.4,
+    434.1,
+    332.0
+   ],
+   "label": "SIMPLE",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    470.7,
+    326.4,
+    476.7,
+    332.0
+   ],
+   "label": "OTHER",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    173.7,
+    343.7,
+    179.7,
+    349.3
+   ],
+   "label": "Non-permanent resident o",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    42.5,
+    375.9,
+    48.5,
+    381.5
+   ],
+   "label": "US Driver\u2019s License",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    118.0,
+    375.9,
+    124.0,
+    381.5
+   ],
+   "label": "INS Permanent resident alien card",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    237.7,
+    375.9,
+    243.7,
+    381.5
+   ],
+   "label": "Passport with U.S. Visa",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    323.2,
+    375.9,
+    329.2,
+    381.5
+   ],
+   "label": "Employment Authorization Document",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    42.5,
+    391.7,
+    48.5,
+    397.3
+   ],
+   "label": "Passport without U.S. Visa",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    42.5,
+    407.4,
+    48.5,
+    413.0
+   ],
+   "label": "Foreign national identity documents",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    311.5,
+    326.4,
+    317.5,
+    332.0
+   ],
+   "label": "IRA"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    336.1,
+    326.4,
+    342.1,
+    332.0
+   ],
+   "label": "ROTH/IRA"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    386.5,
+    326.4,
+    392.5,
+    332.0
+   ],
+   "label": "SEP/IRA"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    428.1,
+    326.4,
+    434.1,
+    332.0
+   ],
+   "label": "SIMPLE"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    470.7,
+    326.4,
+    476.7,
+    332.0
+   ],
+   "label": "OTHER"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    173.7,
+    343.7,
+    179.7,
+    349.3
+   ],
+   "label": "Non-permanent resident o"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    118.0,
+    375.9,
+    124.0,
+    381.5
+   ],
+   "label": "INS Permanent resident alien card"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    237.7,
+    375.9,
+    243.7,
+    381.5
+   ],
+   "label": "Passport with U.S. Visa"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    323.2,
+    375.9,
+    329.2,
+    381.5
+   ],
+   "label": "Employment Authorization Document"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 5,
+   "kind": "dateparts",
+   "src": "vector",
+   "box": [
+    145.0,
+    593.0,
+    213.3,
+    608.5
+   ],
+   "why": "a date printed in 3 parts"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    56.0,
+    231.4,
+    66.0,
+    241.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    56.0,
+    273.4,
+    66.0,
+    283.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "dateparts",
+   "src": "vector",
+   "box": [
+    145.0,
+    147.5,
+    213.3,
+    163.0
+   ],
+   "why": "a date printed in 3 parts"
+  },
+  {
+   "page": 7,
+   "kind": "dateparts",
+   "src": "vector",
+   "box": [
+    481.7,
+    242.4,
+    567.2,
+    257.9
+   ],
+   "why": "a date printed in 3 parts"
+  },
+  {
+   "page": 27,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    165.0,
+    365.9,
+    396.0,
+    381.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 27,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    405.0,
+    365.9,
+    496.5,
+    381.4
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 18,
+   "fillCandidates": 15,
+   "fillWithField": 12,
+   "strayOverText": 5,
+   "strayNoPlace": 5,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 12,
+   "fillCandidates": 9,
+   "fillWithField": 7,
+   "strayOverText": 7,
+   "strayNoPlace": 4,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 5,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "15": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "16": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 5,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "17": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "18": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "19": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "20": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 10,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "21": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "22": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 5,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "23": {
+   "kind": "empty",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "24": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "25": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "26": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "27": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 5,
+   "fillCandidates": 3,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 1
+  }
+ },
+ "fillCandidates": 32,
+ "fillWithField": 25,
+ "signatureCaptions": 3,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 12,
+  "markedOnly": 4,
+  "overlapsOnly": 0,
+  "add": 7,
+  "addSignature": 0,
+  "total": 23
+ }
+}

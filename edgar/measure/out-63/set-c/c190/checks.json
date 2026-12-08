@@ -1,0 +1,227 @@
+{
+ "fields": 16,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    498.7,
+    252.6,
+    764.2,
+    268.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    498.7,
+    268.4,
+    764.2,
+    283.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    498.7,
+    346.4,
+    764.2,
+    361.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    498.7,
+    377.1,
+    764.2,
+    392.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    579.7,
+    470.1,
+    764.2,
+    485.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    528.7,
+    543.6,
+    764.2,
+    559.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    300.0,
+    424.4,
+    537.2,
+    439.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 1,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    537.2,
+    424.4,
+    694.9,
+    439.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 1,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    694.9,
+    424.4,
+    764.2,
+    439.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    417.7,
+    90.6,
+    764.2,
+    106.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    417.7,
+    110.1,
+    764.2,
+    125.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    381.7,
+    67.0,
+    764.2,
+    82.5
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    381.7,
+    191.5,
+    764.2,
+    207.0
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 9,
+   "candidates": 29,
+   "fillCandidates": 18,
+   "fillWithField": 9,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 9,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "2": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 5,
+   "fillCandidates": 3,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 4,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 9,
+   "fillCandidates": 8,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 2
+  }
+ },
+ "fillCandidates": 29,
+ "fillWithField": 16,
+ "signatureCaptions": 4,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 5,
+  "overlapsOnly": 0,
+  "add": 13,
+  "addSignature": 0,
+  "total": 18
+ }
+}

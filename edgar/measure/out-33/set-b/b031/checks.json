@@ -1,0 +1,251 @@
+{
+ "fields": 94,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.4,
+    391.9,
+    40.4,
+    401.9
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 5,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    719.9,
+    241.6,
+    735.4
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 5,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    241.6,
+    719.9,
+    488.3,
+    735.4
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 5,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    488.3,
+    719.9,
+    578.2,
+    735.4
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 6,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    25.4,
+    255.3,
+    40.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 6,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    255.3,
+    25.4,
+    578.2,
+    40.9
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 7,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    33.7,
+    704.9,
+    271.4,
+    720.4
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  },
+  {
+   "page": 7,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    271.4,
+    704.9,
+    578.2,
+    720.4
+   ],
+   "why": "one of 2 places on one line (captions under the line)"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 27,
+   "candidates": 37,
+   "fillCandidates": 25,
+   "fillWithField": 21,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 7
+  },
+  "6": {
+   "kind": "text",
+   "fields": 10,
+   "candidates": 16,
+   "fillCandidates": 9,
+   "fillWithField": 7,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 25,
+   "candidates": 34,
+   "fillCandidates": 16,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 15,
+   "fillCandidates": 10,
+   "fillWithField": 10,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "9": {
+   "kind": "text",
+   "fields": 13,
+   "candidates": 17,
+   "fillCandidates": 13,
+   "fillWithField": 13,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 2,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 11,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  }
+ },
+ "fillCandidates": 78,
+ "fillWithField": 70,
+ "signatureCaptions": 2,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 10,
+  "overlapsOnly": 0,
+  "add": 8,
+  "addSignature": 0,
+  "total": 18
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxea3vj99jqka",
+   "page": 2,
+   "kind": "text",
+   "x0": 118.7,
+   "top": 50.6,
+   "x1": 245.7,
+   "bottom": 63.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "entered into as of"
+  }
+ ]
+}

@@ -1,0 +1,571 @@
+{
+ "id": "c161",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c161/doc.pdf",
+ "root": "/home/user/Hhhh",
+ "when": "2026-12-08T05:47:07.548Z",
+ "row": {
+  "id": "c161",
+  "pages": 8,
+  "textPages": 8,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 1.1,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 9,
+  "marked": 3,
+  "allMarked": 33.3,
+  "fillCandidates": 10,
+  "fillWithField": 9,
+  "coverage": 90,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 1,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 2,
+  "consoleErrors": 0,
+  "sponsorWork": 4,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 3,
+   "overlapsOnly": 0,
+   "add": 1,
+   "addSignature": 0,
+   "total": 4,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 9
+  },
+  "summary": "8 pages read. 0 tick boxes, 7 blanks and 2 signature lines got a field, each on a place the agreement prints. Not every printed place got a field: check page 8 and add what is missing by hand. The investor’s signature line was found on page 8. No signature line for your firm was found, so your firm does not sign this agreement and 1 blank that reads as your firm’s on page 8 got no field. Add a sig",
+  "totalSeconds": 2.1,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 411,
+  "readingMs": 1074,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "8 pages read. 0 tick boxes, 7 blanks and 2 signature lines got a field, each on a place the agreement prints. Not every printed place got a field: check page 8 and add what is missing by hand. The investor’s signature line was found on page 8. No signature line for your firm was found, so your firm does not sign this agreement and 1 blank that reads as your firm’s on page 8 got no field. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "8 pages read. 0 tick boxes, 7 blanks and 2 signature lines got a field, each on a place the agreement prints. Not every printed place got a field: check page 8 and add what is missing by hand. The investor’s signature line was found on page 8. No signature line for your firm was found, so your firm does not sign this agreement and 1 blank that reads as your firm’s on page 8 got no field. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.3 fields need your review before investors can sign.",
+   "3 fields need your review before investors can sign.",
+   "Confirm or move the 3 fields marked for review.",
+   "8 pages read. 0 tick boxes, 7 blanks and 2 signature lines got a field, each on a place the agreement prints. Not every printed place got a field: check page 8 and add what is missing by hand. The investor’s signature line was found on page 8. No signature line for your firm was found, so your firm does not sign this agreement and 1 blank that reads as your firm’s on page 8 got no field. Add a signature field for your firm if it should. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 3 fields marked for review.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.3 fields need your review before investors can sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "3 fields need your review before investors can sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 8,
+   "scanned": [],
+   "failed": [],
+   "places": 10,
+   "left": [
+    8
+   ],
+   "boxes": 0,
+   "blanks": 7,
+   "signatures": 2,
+   "initials": 0,
+   "investorPages": [
+    8
+   ],
+   "firmPages": [],
+   "firmLeft": 1,
+   "firmLeftPages": [
+    8
+   ],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxea1mo58lrwl",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxea1mo5qa3qv",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxea1mo53ips0",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 3,
+  "editorPages": 8,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 471,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 462,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 427,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "text",
+   "words": 431,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 497,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 491,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "words": 378,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "text",
+   "words": 60,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 29,
+  "fill": 10,
+  "byKind": {
+   "rule (not counted)": 19,
+   "underscore": 10
+  },
+  "signatureCaptions": [
+   {
+    "page": 8,
+    "word": "By:",
+    "box": [
+     71.2,
+     177.3,
+     88.6,
+     189.3
+    ]
+   },
+   {
+    "page": 8,
+    "word": "Signature",
+    "box": [
+     156.5,
+     192.1,
+     198.6,
+     203
+    ]
+   },
+   {
+    "page": 8,
+    "word": "By:",
+    "box": [
+     72,
+     441.3,
+     89.3,
+     453.3
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "8": [
+    {
+     "page": 8,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      84.1,
+      395.2,
+      144.1,
+      410.7
+     ],
+     "why": "run of underscores"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 4,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 9,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "text",
+    "fields": 9,
+    "candidates": 10,
+    "fillCandidates": 10,
+    "fillWithField": 9,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 1,
+    "overlaps": 0,
+    "marked": 3
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxea1mqbzqbdo",
+   "page": 8,
+   "kind": "text",
+   "x0": 70.2,
+   "top": 100.9,
+   "x1": 168.2,
+   "bottom": 117.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Month"
+  },
+  {
+   "id": "fd-mxea1mqbvrigz",
+   "page": 8,
+   "kind": "text",
+   "x0": 172.2,
+   "top": 100.9,
+   "x1": 203.2,
+   "bottom": 117.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Day"
+  },
+  {
+   "id": "fd-mxea1mqb02993",
+   "page": 8,
+   "kind": "text",
+   "x0": 211.2,
+   "top": 100.9,
+   "x1": 291.2,
+   "bottom": 117.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxea1mqbpwla8",
+   "page": 8,
+   "kind": "signature",
+   "x0": 105.6,
+   "top": 161,
+   "x1": 281.5,
+   "bottom": 190.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxea1mqbuw9do",
+   "page": 8,
+   "kind": "name",
+   "x0": 105.2,
+   "top": 217.8,
+   "x1": 275.1,
+   "bottom": 233.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Name"
+  },
+  {
+   "id": "fd-mxea1mqb7iqso",
+   "page": 8,
+   "kind": "text",
+   "x0": 286.8,
+   "top": 261.3,
+   "x1": 419.7,
+   "bottom": 277.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "address",
+   "label": "State or Territory, and Country of Domicile"
+  },
+  {
+   "id": "fd-mxea1mqblhsu6",
+   "page": 8,
+   "kind": "text",
+   "x0": 255.4,
+   "top": 305.3,
+   "x1": 502.3,
+   "bottom": 321.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Commitment amount"
+  },
+  {
+   "id": "fd-mxea1mqb2vyfg",
+   "page": 8,
+   "kind": "signature",
+   "x0": 100.3,
+   "top": 411.6,
+   "x1": 264.3,
+   "bottom": 454.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The heading for this block stands above another signature line: check whether the investor or your firm signs here.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxea1mqbwt1zv",
+   "page": 8,
+   "kind": "date",
+   "x0": 100,
+   "top": 468,
+   "x1": 263.9,
+   "bottom": 484.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The heading for this block stands above another signature line: check whether the investor or your firm signs here.",
+   "confidence": "medium",
+   "fine": "date",
+   "label": "Date signed"
+  }
+ ],
+ "pictures": []
+}

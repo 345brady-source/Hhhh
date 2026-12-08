@@ -1,0 +1,372 @@
+{
+ "fields": 48,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    274.5,
+    93.4,
+    285.7
+   ],
+   "label": "Initial Purchase"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    285.7,
+    93.4,
+    297.0
+   ],
+   "label": "Additional Purchase"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    297.0,
+    93.4,
+    308.2
+   ],
+   "label": "U.S. Citizen"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    387.0,
+    93.4,
+    398.3
+   ],
+   "label": "Individual"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    398.2,
+    93.4,
+    409.5
+   ],
+   "label": "Community Property"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    409.5,
+    93.4,
+    420.8
+   ],
+   "label": "Joint Tenants"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    420.8,
+    93.4,
+    432.0
+   ],
+   "label": "Tenants In Common"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    432.0,
+    93.4,
+    443.3
+   ],
+   "label": "Roth IRA"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    443.3,
+    93.4,
+    454.5
+   ],
+   "label": "Trust"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    454.5,
+    93.4,
+    465.8
+   ],
+   "label": "Pension Plan"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    465.8,
+    93.4,
+    477.0
+   ],
+   "label": "IRA"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    477.0,
+    93.4,
+    488.3
+   ],
+   "label": "LLC"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    488.3,
+    93.4,
+    499.5
+   ],
+   "label": "Keogh (HR 10)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    499.5,
+    93.4,
+    510.8
+   ],
+   "label": "Profit Sharing Plan"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    510.8,
+    93.4,
+    522.0
+   ],
+   "label": "Partnership"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    690.8,
+    93.4,
+    702.1
+   ],
+   "label": "Please mail me the reports described in Article 8"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    713.3,
+    93.4,
+    724.6
+   ],
+   "label": "Do not mail reports to me. I prefer to access"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    287.2,
+    93.4,
+    298.5
+   ],
+   "label": "I have received a copy of the Prospectus"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    298.5,
+    93.4,
+    309.7
+   ],
+   "label": "I meet the applicable suitability standards"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    377.3,
+    93.4,
+    388.5
+   ],
+   "label": "I am purchasing the Units"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    433.5,
+    93.4,
+    444.8
+   ],
+   "label": "I am aware that there may be no public market"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    467.3,
+    93.4,
+    478.5
+   ],
+   "label": "I am purchasing the Units with the expectation of"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    79.7,
+    512.3,
+    93.4,
+    523.5
+   ],
+   "label": "I understand that in the event there is no public"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    33.7,
+    531.3,
+    250.9,
+    546.8
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 23,
+   "candidates": 6,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 17,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "2": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 7,
+   "fillCandidates": 7,
+   "fillWithField": 7,
+   "strayOverText": 0,
+   "strayNoPlace": 6,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "3": {
+   "kind": "text",
+   "fields": 10,
+   "candidates": 11,
+   "fillCandidates": 11,
+   "fillWithField": 10,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 25,
+ "fillWithField": 24,
+ "signatureCaptions": 5,
+ "signatureFields": 4,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 23,
+  "markedOnly": 11,
+  "overlapsOnly": 0,
+  "add": 1,
+  "addSignature": 0,
+  "total": 35
+ }
+}

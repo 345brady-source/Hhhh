@@ -1,0 +1,1101 @@
+{
+ "fields": 140,
+ "strayOverText": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.5,
+    173.8,
+    61.6,
+    182.2
+   ],
+   "label": "Initial Investment ($5,000 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.5,
+    183.4,
+    61.6,
+    191.8
+   ],
+   "label": "Additional Investment ($500 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    184.6,
+    253.8,
+    193.0
+   ],
+   "label": "Initial Investment ($5,000 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    194.2,
+    253.8,
+    202.7
+   ],
+   "label": "Additional Investment ($500 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    233.8,
+    253.8,
+    242.2
+   ],
+   "label": "Initial Investment ($5,000 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    243.4,
+    253.8,
+    251.8
+   ],
+   "label": "Additional Investment ($500 minimum)",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    253.0,
+    253.8,
+    261.5
+   ],
+   "label": "Net of Commission Purchase",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    347.9,
+    57.6,
+    356.3
+   ],
+   "label": "a corporation, partnership, association, joint-stock company",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    357.5,
+    57.6,
+    365.9
+   ],
+   "label": "an employees\u2019 trust, pension, profit-sharing, or other emplo",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    367.0,
+    57.6,
+    375.5
+   ],
+   "label": "all commingled trust funds maintained by a single bank",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    386.3,
+    57.6,
+    394.7
+   ],
+   "label": "Investor wishes to combine his/her order with another subscr",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    449.6,
+    57.6,
+    458.0
+   ],
+   "label": "Individual*",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    449.6,
+    230.6,
+    458.0
+   ],
+   "label": "Joint Tenants with Rights of Survivorship",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    449.6,
+    403.6,
+    458.0
+   ],
+   "label": "UGMA: State of",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    469.8,
+    57.6,
+    478.2
+   ],
+   "label": "Community Property",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    469.8,
+    230.6,
+    478.2
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    469.8,
+    403.6,
+    478.2
+   ],
+   "label": "UTMA: State of",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    490.0,
+    57.6,
+    498.4
+   ],
+   "label": "Qualified Pension/Profit Sharing Plan",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    490.0,
+    230.6,
+    498.4
+   ],
+   "label": "Individual Retirement Account",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    490.0,
+    403.6,
+    498.4
+   ],
+   "label": "Trust",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    510.1,
+    57.6,
+    518.5
+   ],
+   "label": "Corporation (include Corporate",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    510.1,
+    230.6,
+    518.5
+   ],
+   "label": "Partnership/LLC/LP (include Partnership",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    510.1,
+    403.6,
+    518.5
+   ],
+   "label": "Other (specify and include title and",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    255.0,
+    336.9,
+    264.1,
+    345.3
+   ],
+   "label": "C Corp",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    307.0,
+    336.9,
+    316.1,
+    345.3
+   ],
+   "label": "S Corp",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    53.0,
+    416.5,
+    62.1,
+    425.0
+   ],
+   "label": "I choose to participate in",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    255.0,
+    416.5,
+    264.1,
+    425.0
+   ],
+   "label": "I choose to have",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    158.5,
+    416.5,
+    167.6,
+    425.0
+   ],
+   "label": "I choose to have",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    351.4,
+    416.5,
+    360.5,
+    425.0
+   ],
+   "label": "I choose to have dividends mailed to me at the following",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    619.9,
+    90.1,
+    627.9
+   ],
+   "label": "Custodial Accounts",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    309.3,
+    619.9,
+    317.9,
+    627.9
+   ],
+   "label": "By Mail",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    673.5,
+    90.1,
+    681.5
+   ],
+   "label": "By Wire Transfer",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.5,
+    173.8,
+    61.6,
+    182.2
+   ],
+   "label": "Initial Investment ($5,000 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    52.5,
+    183.4,
+    61.6,
+    191.8
+   ],
+   "label": "Additional Investment ($500 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    184.6,
+    253.8,
+    193.0
+   ],
+   "label": "Initial Investment ($5,000 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    194.2,
+    253.8,
+    202.7
+   ],
+   "label": "Additional Investment ($500 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    233.8,
+    253.8,
+    242.2
+   ],
+   "label": "Initial Investment ($5,000 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    243.4,
+    253.8,
+    251.8
+   ],
+   "label": "Additional Investment ($500 minimum)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    244.7,
+    253.0,
+    253.8,
+    261.5
+   ],
+   "label": "Net of Commission Purchase"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    347.9,
+    57.6,
+    356.3
+   ],
+   "label": "a corporation, partnership, association, joint-stock company"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    357.5,
+    57.6,
+    365.9
+   ],
+   "label": "an employees\u2019 trust, pension, profit-sharing, or other emplo"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    367.0,
+    57.6,
+    375.5
+   ],
+   "label": "all commingled trust funds maintained by a single bank"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    386.3,
+    57.6,
+    394.7
+   ],
+   "label": "Investor wishes to combine his/her order with another subscr"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    449.6,
+    57.6,
+    458.0
+   ],
+   "label": "Individual*"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    449.6,
+    230.6,
+    458.0
+   ],
+   "label": "Joint Tenants with Rights of Survivorship"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    449.6,
+    403.6,
+    458.0
+   ],
+   "label": "UGMA: State of"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    469.8,
+    57.6,
+    478.2
+   ],
+   "label": "Community Property"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    469.8,
+    230.6,
+    478.2
+   ],
+   "label": "Tenants in Common"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    469.8,
+    403.6,
+    478.2
+   ],
+   "label": "UTMA: State of"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    490.0,
+    57.6,
+    498.4
+   ],
+   "label": "Qualified Pension/Profit Sharing Plan"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    490.0,
+    230.6,
+    498.4
+   ],
+   "label": "Individual Retirement Account"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    490.0,
+    403.6,
+    498.4
+   ],
+   "label": "Trust"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    48.5,
+    510.1,
+    57.6,
+    518.5
+   ],
+   "label": "Corporation (include Corporate"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    221.5,
+    510.1,
+    230.6,
+    518.5
+   ],
+   "label": "Partnership/LLC/LP (include Partnership"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.5,
+    510.1,
+    403.6,
+    518.5
+   ],
+   "label": "Other (specify and include title and"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    255.0,
+    336.9,
+    264.1,
+    345.3
+   ],
+   "label": "C Corp"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    307.0,
+    336.9,
+    316.1,
+    345.3
+   ],
+   "label": "S Corp"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    53.0,
+    416.5,
+    62.1,
+    425.0
+   ],
+   "label": "I choose to participate in"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    255.0,
+    416.5,
+    264.1,
+    425.0
+   ],
+   "label": "I choose to have"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    158.5,
+    416.5,
+    167.6,
+    425.0
+   ],
+   "label": "I choose to have"
+  },
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    351.4,
+    416.5,
+    360.5,
+    425.0
+   ],
+   "label": "I choose to have dividends mailed to me at the following"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    619.9,
+    90.1,
+    627.9
+   ],
+   "label": "Custodial Accounts"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    309.3,
+    619.9,
+    317.9,
+    627.9
+   ],
+   "label": "By Mail"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    673.5,
+    90.1,
+    681.5
+   ],
+   "label": "By Wire Transfer"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    285.5,
+    591.1,
+    401.5,
+    606.6
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    285.5,
+    686.8,
+    401.5,
+    702.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.0,
+    102.0,
+    485.0,
+    117.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.0,
+    293.4,
+    485.0,
+    308.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    221.0,
+    349.8,
+    557.0,
+    365.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    67.5,
+    97.2,
+    283.5,
+    110.7
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.5,
+    97.2,
+    544.5,
+    110.7
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    67.5,
+    125.5,
+    283.5,
+    139.5
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.5,
+    125.5,
+    544.5,
+    139.5
+   ],
+   "why": "ruled cell"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 51,
+   "candidates": 34,
+   "fillCandidates": 29,
+   "fillWithField": 27,
+   "strayOverText": 23,
+   "strayNoPlace": 23,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "2": {
+   "kind": "text",
+   "fields": 36,
+   "candidates": 35,
+   "fillCandidates": 33,
+   "fillWithField": 30,
+   "strayOverText": 6,
+   "strayNoPlace": 6,
+   "placeNoField": 3,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "3": {
+   "kind": "text",
+   "fields": 24,
+   "candidates": 28,
+   "fillCandidates": 24,
+   "fillWithField": 24,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 18
+  },
+  "4": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 10,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "5": {
+   "kind": "text",
+   "fields": 23,
+   "candidates": 26,
+   "fillCandidates": 24,
+   "fillWithField": 20,
+   "strayOverText": 3,
+   "strayNoPlace": 3,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 116,
+ "fillWithField": 107,
+ "signatureCaptions": 12,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 32,
+  "markedOnly": 38,
+  "overlapsOnly": 0,
+  "add": 9,
+  "addSignature": 0,
+  "total": 79
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "fields": 14,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    493.4,
+    39.7,
+    499.9
+   ],
+   "label": "Individual Investor (with optional beneficiary)"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    395.0,
+    493.4,
+    401.9,
+    499.9
+   ],
+   "label": "Custodian"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    508.4,
+    39.7,
+    514.9
+   ],
+   "label": "Joint Tenants with Right of Survivorship"
+  },
+  {
+   "page": 1,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    395.0,
+    508.4,
+    401.9,
+    514.9
+   ],
+   "label": "Other IRA, SEP, 401(k), 403(b), Keogh, trust, corporation, p"
+  }
+ ],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "picture",
+   "fields": 4,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 4,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "mixed",
+   "fields": 10,
+   "candidates": 11,
+   "fillCandidates": 10,
+   "fillWithField": 10,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "mixed",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "picture",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 10,
+ "fillWithField": 10,
+ "signatureCaptions": 0,
+ "signatureFields": 0,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 4,
+  "markedOnly": 0,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 4
+ }
+}

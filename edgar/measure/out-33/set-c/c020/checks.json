@@ -1,0 +1,591 @@
+{
+ "fields": 97,
+ "strayOverText": [
+  {
+   "page": 14,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    166.5,
+    268.1,
+    183.2,
+    274.1
+   ],
+   "label": "Box",
+   "words": [],
+   "ink": 0.063
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 4,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    175.8,
+    455.3,
+    199.2,
+    470.2
+   ],
+   "label": "Custocial Ownership"
+  },
+  {
+   "page": 4,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    275.0,
+    541.6,
+    394.7,
+    550.0
+   ],
+   "label": "ation (To |De completed by custodian."
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    312.5,
+    226.3,
+    335.5,
+    238.7
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    412.0,
+    312.5,
+    584.4,
+    327.4
+   ],
+   "label": "BOXalowed"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    595.2,
+    312.5,
+    627.2,
+    327.5
+   ],
+   "label": "romabove - PO. BOXalowed"
+  },
+  {
+   "page": 7,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    164.7,
+    134.3,
+    361.7,
+    150.5
+   ],
+   "label": "Signature of Individual/Trustee/Beneficial Owner"
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    368.7,
+    135.0,
+    540.2,
+    150.5
+   ],
+   "label": "Signature of Joint Owner/Co-Trustee"
+  },
+  {
+   "page": 7,
+   "kind": "date",
+   "owner": "investor",
+   "box": [
+    544.9,
+    135.0,
+    627.9,
+    150.5
+   ],
+   "label": "Date signed"
+  },
+  {
+   "page": 8,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    167.2,
+    565.5,
+    174.0,
+    572.2
+   ],
+   "label": "| am a natural person, and the aggregate purchase price"
+  },
+  {
+   "page": 14,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    166.5,
+    268.1,
+    183.2,
+    274.1
+   ],
+   "label": "Box"
+  },
+  {
+   "page": 14,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    167.2,
+    332.7,
+    174.0,
+    339.4
+   ],
+   "label": "an organization described in Section 501(c)(3) of the Intern"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    420.5,
+    67.7,
+    428.4,
+    77.8
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 2,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    479.5,
+    67.7,
+    487.4,
+    77.8
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 2,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    362.2,
+    82.1,
+    370.1,
+    92.2
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 2,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    526.3,
+    82.1,
+    534.2,
+    92.2
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "pixel",
+   "box": [
+    404.6,
+    181.5,
+    445.0,
+    197.0
+   ],
+   "why": "dark stroke"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "pixel",
+   "box": [
+    547.9,
+    170.3,
+    586.1,
+    185.8
+   ],
+   "why": "dark stroke"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    437.0,
+    61.2,
+    446.4,
+    70.6
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    211.7,
+    97.2,
+    219.6,
+    106.6
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    172.1,
+    167.8,
+    180.0,
+    175.7
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "box",
+   "src": "pixel",
+   "box": [
+    360.7,
+    366.5,
+    395.3,
+    378.7
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    392.4,
+    178.6,
+    400.3
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    428.4,
+    178.6,
+    436.3
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    481.0,
+    178.6,
+    488.2
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    492.5,
+    178.6,
+    500.4
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    504.7,
+    178.6,
+    512.6
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 4,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    170.6,
+    528.5,
+    178.6,
+    536.4
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 6,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    166.3,
+    427.0,
+    174.2,
+    434.9
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 6,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    166.3,
+    488.9,
+    174.2,
+    496.8
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 12,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    166.3,
+    505.4,
+    175.7,
+    517.0
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 14,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    166.3,
+    240.5,
+    174.2,
+    248.4
+   ],
+   "why": "enclosed light rectangle"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "picture",
+   "fields": 6,
+   "candidates": 14,
+   "fillCandidates": 10,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 6,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "3": {
+   "kind": "mixed",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "picture",
+   "fields": 14,
+   "candidates": 33,
+   "fillCandidates": 19,
+   "fillWithField": 9,
+   "strayOverText": 0,
+   "strayNoPlace": 2,
+   "placeNoField": 10,
+   "overlaps": 0,
+   "marked": 14
+  },
+  "5": {
+   "kind": "mixed",
+   "fields": 8,
+   "candidates": 9,
+   "fillCandidates": 8,
+   "fillWithField": 8,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 8
+  },
+  "6": {
+   "kind": "picture",
+   "fields": 30,
+   "candidates": 36,
+   "fillCandidates": 26,
+   "fillWithField": 24,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 30
+  },
+  "7": {
+   "kind": "mixed",
+   "fields": 5,
+   "candidates": 3,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "8": {
+   "kind": "picture",
+   "fields": 2,
+   "candidates": 4,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "9": {
+   "kind": "mixed",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "picture",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "mixed",
+   "fields": 5,
+   "candidates": 6,
+   "fillCandidates": 5,
+   "fillWithField": 5,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "12": {
+   "kind": "picture",
+   "fields": 20,
+   "candidates": 30,
+   "fillCandidates": 17,
+   "fillWithField": 16,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 20
+  },
+  "13": {
+   "kind": "mixed",
+   "fields": 5,
+   "candidates": 8,
+   "fillCandidates": 5,
+   "fillWithField": 5,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "14": {
+   "kind": "picture",
+   "fields": 2,
+   "candidates": 5,
+   "fillCandidates": 1,
+   "fillWithField": 0,
+   "strayOverText": 1,
+   "strayNoPlace": 2,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "15": {
+   "kind": "mixed",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 94,
+ "fillWithField": 74,
+ "signatureCaptions": 0,
+ "signatureFields": 5,
+ "noSignature": null,
+ "sponsorWork": {
+  "removeOrMove": 11,
+  "markedOnly": 86,
+  "overlapsOnly": 0,
+  "add": 20,
+  "addSignature": 0,
+  "total": 117
+ }
+}

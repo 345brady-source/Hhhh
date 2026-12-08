@@ -1,0 +1,24 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxeanzkbadd36",
+   "page": 1,
+   "kind": "text",
+   "x0": 260.6,
+   "top": 478.3,
+   "x1": 301.6,
+   "bottom": 489.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Statement deemed effective on"
+  }
+ ]
+}

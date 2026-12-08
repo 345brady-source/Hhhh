@@ -1,0 +1,83 @@
+{
+ "fields": 25,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 3,
+   "kind": "signature",
+   "owner": "investor",
+   "box": [
+    394.7,
+    69.3,
+    418.7,
+    113.3
+   ],
+   "label": "IN WITNESS WHEREOF, I have executed this Agreement as of the"
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    394.6,
+    290.6,
+    418.6,
+    334.7
+   ],
+   "label": "IN WITNESS WHEREOF, I have executed this Agreement as of the"
+  }
+ ],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 6,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 19,
+   "candidates": 17,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 2,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 9
+  }
+ },
+ "fillCandidates": 23,
+ "fillWithField": 23,
+ "signatureCaptions": 4,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 2,
+  "markedOnly": 12,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 14
+ }
+}

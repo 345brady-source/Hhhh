@@ -1,0 +1,371 @@
+{
+ "fields": 122,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 3,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    293.7,
+    175.2,
+    312.2,
+    184.9
+   ],
+   "label": "Text"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    32.7,
+    14.1,
+    208.7,
+    29.6
+   ],
+   "label": "Phone"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    212.7,
+    14.1,
+    399.2,
+    29.6
+   ],
+   "label": "Evening Telephone Number"
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    403.2,
+    14.1,
+    579.2,
+    29.6
+   ],
+   "label": "Email"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    212.7,
+    149.1,
+    399.2,
+    164.6
+   ],
+   "label": "Custodian\u2019s Tax ID Number"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    174.5,
+    388.4,
+    268.7,
+    403.9
+   ],
+   "label": "Joint Account Owner/Minor"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    272.0,
+    388.4,
+    427.0,
+    403.9
+   ],
+   "label": "Last Name"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    430.2,
+    388.4,
+    579.2,
+    403.9
+   ],
+   "label": "Taxpayer ID"
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    212.7,
+    602.2,
+    399.2,
+    617.7
+   ],
+   "label": "Trust"
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    32.7,
+    14.1,
+    208.7,
+    29.6
+   ],
+   "label": "City"
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    212.7,
+    14.1,
+    399.2,
+    29.6
+   ],
+   "label": "State"
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    403.2,
+    14.1,
+    579.2,
+    29.6
+   ],
+   "label": "ZIP code"
+  },
+  {
+   "page": 11,
+   "kind": "text",
+   "owner": "investor",
+   "box": [
+    206.7,
+    178.2,
+    388.7,
+    187.9
+   ],
+   "label": "Text"
+  }
+ ],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 21,
+   "candidates": 25,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "4": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 26,
+   "fillCandidates": 10,
+   "fillWithField": 10,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "6": {
+   "kind": "text",
+   "fields": 30,
+   "candidates": 27,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 5,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 22
+  },
+  "7": {
+   "kind": "text",
+   "fields": 5,
+   "candidates": 2,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 3,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "8": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 26,
+   "fillCandidates": 14,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 2,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 26,
+   "fillCandidates": 13,
+   "fillWithField": 13,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "11": {
+   "kind": "text",
+   "fields": 9,
+   "candidates": 17,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 10,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 9,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "15": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 9,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "16": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 3,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 67,
+ "fillWithField": 67,
+ "signatureCaptions": 31,
+ "signatureFields": 1,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 13,
+  "markedOnly": 32,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 45
+ }
+}

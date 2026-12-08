@@ -1,0 +1,168 @@
+{
+ "fields": 241,
+ "strayOverText": [],
+ "strayNoPlace": [
+  {
+   "page": 2,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    137.2,
+    310.7,
+    145.3,
+    318.8
+   ],
+   "label": "Co-investor: Resdent Alan"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "pixel",
+   "box": [
+    63.9,
+    294.4,
+    505.1,
+    309.9
+   ],
+   "why": "dark stroke"
+  },
+  {
+   "page": 5,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    93.5,
+    76.0,
+    104.9,
+    88.8
+   ],
+   "why": "enclosed light rectangle"
+  },
+  {
+   "page": 5,
+   "kind": "tick",
+   "src": "pixel",
+   "box": [
+    136.5,
+    76.0,
+    148.0,
+    89.4
+   ],
+   "why": "enclosed light rectangle"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "picture",
+   "fields": 61,
+   "candidates": 65,
+   "fillCandidates": 60,
+   "fillWithField": 60,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 61
+  },
+  "2": {
+   "kind": "picture",
+   "fields": 76,
+   "candidates": 81,
+   "fillCandidates": 72,
+   "fillWithField": 72,
+   "strayOverText": 0,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 76
+  },
+  "3": {
+   "kind": "picture",
+   "fields": 19,
+   "candidates": 24,
+   "fillCandidates": 19,
+   "fillWithField": 19,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 19
+  },
+  "4": {
+   "kind": "picture",
+   "fields": 14,
+   "candidates": 21,
+   "fillCandidates": 15,
+   "fillWithField": 14,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 14
+  },
+  "5": {
+   "kind": "picture",
+   "fields": 19,
+   "candidates": 26,
+   "fillCandidates": 21,
+   "fillWithField": 19,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 19
+  },
+  "6": {
+   "kind": "picture",
+   "fields": 4,
+   "candidates": 9,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "7": {
+   "kind": "picture",
+   "fields": 32,
+   "candidates": 35,
+   "fillCandidates": 32,
+   "fillWithField": 32,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 32
+  },
+  "8": {
+   "kind": "picture",
+   "fields": 16,
+   "candidates": 19,
+   "fillCandidates": 16,
+   "fillWithField": 16,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 16
+  }
+ },
+ "fillCandidates": 239,
+ "fillWithField": 236,
+ "signatureCaptions": 0,
+ "signatureFields": 5,
+ "noSignature": null,
+ "sponsorWork": {
+  "removeOrMove": 1,
+  "markedOnly": 240,
+  "overlapsOnly": 0,
+  "add": 3,
+  "addSignature": 0,
+  "total": 244
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxe9eoo1zvtkv",
+   "page": 1,
+   "kind": "text",
+   "x0": 343.8,
+   "top": 382.5,
+   "x1": 416.3,
+   "bottom": 398.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "to issue and sell"
+  },
+  {
+   "id": "fd-mxe9eoo1gpx8y",
+   "page": 5,
+   "kind": "signature",
+   "x0": 267.5,
+   "top": 456.5,
+   "x1": 498.5,
+   "bottom": 488.3,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  }
+ ]
+}

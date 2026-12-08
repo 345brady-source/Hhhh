@@ -1,0 +1,24 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxeauzxhepj94",
+   "page": 1,
+   "kind": "text",
+   "x0": 161.9,
+   "top": 146.2,
+   "x1": 375.2,
+   "bottom": 162,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "Text"
+  }
+ ]
+}

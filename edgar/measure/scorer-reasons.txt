@@ -38,3 +38,4 @@ Scorer reasons: every change to exact.py's scoring, with exact.py's sha256 after
   - requiredDiff is counted only on the sponsor's places (no investor field is ever mandatory).
   - Unchanged: matching, kinds, marks (an unclear place must still be marked), strays, labels (D-24), fixes definition.
   - Not run on in-page output and exact-best.json not touched: D-33 (no in-page measurement). --selftest-labels: PASS.
+2026-12-08 | exact.py | a38bf5c64030 | Plan 01.4-33: --d28 restored as plan 01.4-32 defined it (that scratch copy was lost with its container): one line 'typed held-out A at least 90%: n of m'; right = found places with right kind and person; score = right / (places + strays); pass >= 0.90; typed = meta pdf_made not pictures-printed or scanned. Nothing else changed.

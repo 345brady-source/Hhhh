@@ -1,0 +1,297 @@
+{
+ "id": "c295",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c295/doc.pdf",
+ "root": "/home/user/base33",
+ "when": "2026-12-08T05:14:12.496Z",
+ "row": {
+  "id": "c295",
+  "pages": 2,
+  "textPages": 2,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 0.9,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 3,
+  "marked": 0,
+  "allMarked": 0,
+  "fillCandidates": 3,
+  "fillWithField": 3,
+  "coverage": 100,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 0,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 2,
+  "consoleErrors": 0,
+  "sponsorWork": 0,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 0,
+   "overlapsOnly": 0,
+   "add": 0,
+   "addSignature": 0,
+   "total": 0,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": true,
+  "owners": {
+   "investor": 2,
+   "firm": 1
+  },
+  "summary": "2 pages read. 1 tick box, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the",
+  "totalSeconds": 1.9,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 235,
+  "readingMs": 878,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "2 pages read. 1 tick box, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "2 pages read. 1 tick box, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "Ready to save.",
+   "3 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "2 pages read. 1 tick box, 0 blanks and 2 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 2. Your firm’s signature line was found on page 2. Check the fields, move or resize as needed, and add any others. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Ready to save.",
+   "3 fields were placed, each on a place the agreement prints. Check them, then save.",
+   "3 fields were placed, each on a place the agreement prints. Check them, then save."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 2,
+   "scanned": [],
+   "failed": [],
+   "places": 3,
+   "left": [],
+   "boxes": 1,
+   "blanks": 0,
+   "signatures": 2,
+   "initials": 0,
+   "investorPages": [
+    2
+   ],
+   "firmPages": [
+    2
+   ],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxe8vaqpprm1k",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxe8vaqpdgvbl",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxe8vaqpvfiye",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 0,
+  "editorPages": 2,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 294,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 36,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 9,
+  "fill": 3,
+  "byKind": {
+   "tick": 1,
+   "rule (not counted)": 6,
+   "rule": 2
+  },
+  "signatureCaptions": [
+   {
+    "page": 2,
+    "word": "By:",
+    "box": [
+     33.7,
+     142.9,
+     48.2,
+     152.9
+    ]
+   },
+   {
+    "page": 2,
+    "word": "By:",
+    "box": [
+     361.2,
+     142.9,
+     375.7,
+     152.9
+    ]
+   }
+  ],
+  "cached": false,
+  "ms": 330
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {},
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 1,
+    "candidates": 6,
+    "fillCandidates": 1,
+    "fillWithField": 1,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 2,
+    "candidates": 3,
+    "fillCandidates": 2,
+    "fillWithField": 2,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxe8vardqt4j2",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 438.3,
+   "top": 94.2,
+   "x1": 452,
+   "bottom": 105.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": ", 2023 by and between CENAQ"
+  },
+  {
+   "id": "fd-mxe8vardw8nb6",
+   "page": 2,
+   "kind": "signature",
+   "x0": 387.5,
+   "top": 112.5,
+   "x1": 579.2,
+   "bottom": 155.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxe8vardsfzh6",
+   "page": 2,
+   "kind": "signature",
+   "x0": 62,
+   "top": 130.3,
+   "x1": 253.7,
+   "bottom": 156,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  }
+ ],
+ "pictures": []
+}

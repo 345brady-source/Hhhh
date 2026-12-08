@@ -1,0 +1,533 @@
+{
+ "fields": 95,
+ "strayOverText": [
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    317.3,
+    39.7,
+    323.8
+   ],
+   "label": "Initial investment",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    152.1,
+    317.3,
+    159.1,
+    323.8
+   ],
+   "label": "Additional investment (minimum $100)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    344.4,
+    39.7,
+    350.8
+   ],
+   "label": "Check this box to elect the Deferred Commission Option, as d",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    398.4,
+    39.7,
+    404.9
+   ],
+   "label": "Check this box if you are purchasing shares from a registere",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    465.9,
+    39.7,
+    472.4
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    209.8,
+    465.9,
+    216.8,
+    472.4
+   ],
+   "label": "Keogh",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    503.4,
+    39.7,
+    509.9
+   ],
+   "label": "Joint Tenant with Right of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    379.0,
+    503.4,
+    386.0,
+    509.9
+   ],
+   "label": "Limited Liability Company",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    543.9,
+    39.7,
+    550.4
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    379.0,
+    543.9,
+    386.0,
+    550.4
+   ],
+   "label": "Partnership",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    584.4,
+    39.7,
+    590.9
+   ],
+   "label": "Community Property",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    209.8,
+    584.4,
+    216.8,
+    590.9
+   ],
+   "label": "Corporation",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    651.9,
+    39.7,
+    658.4
+   ],
+   "label": "IRA(1), (2)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    209.8,
+    651.9,
+    216.8,
+    658.4
+   ],
+   "label": "Other",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    436.6,
+    39.7,
+    443.1
+   ],
+   "label": "Check this box to participate in the Distribution Reinvestme",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 6,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    498.1,
+    39.7,
+    504.6
+   ],
+   "label": "Check this box and complete Distribution Authorization Form",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    285.8,
+    225.8,
+    292.8,
+    232.3
+   ],
+   "label": "Check this box to agree to a regular commission structure",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    239.3,
+    39.7,
+    245.8
+   ],
+   "label": "Check this box to agree to an advisor fee only account",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    285.8,
+    239.3,
+    292.8,
+    245.8
+   ],
+   "label": "Check this box to agree to a Deferred Commission Option",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 3,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    152.1,
+    317.3,
+    159.1,
+    323.8
+   ],
+   "label": "Additional investment (minimum $100)"
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    32.7,
+    239.3,
+    39.7,
+    245.8
+   ],
+   "label": "Check this box to agree to an advisor fee only account"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    679.4,
+    171.7,
+    694.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    377.5,
+    463.2,
+    387.5,
+    473.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    208.3,
+    500.7,
+    218.3,
+    510.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    208.3,
+    541.2,
+    218.3,
+    551.2
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    377.5,
+    581.7,
+    387.5,
+    591.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    399.0,
+    269.9,
+    578.2,
+    285.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    399.0,
+    516.6,
+    578.2,
+    532.1
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 18,
+   "fillCandidates": 18,
+   "fillWithField": 13,
+   "strayOverText": 14,
+   "strayNoPlace": 1,
+   "placeNoField": 5,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 30,
+   "candidates": 33,
+   "fillCandidates": 29,
+   "fillWithField": 27,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 19
+  },
+  "5": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 7,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 17,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 2,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "7": {
+   "kind": "text",
+   "fields": 24,
+   "candidates": 25,
+   "fillCandidates": 23,
+   "fillWithField": 23,
+   "strayOverText": 3,
+   "strayNoPlace": 1,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "8": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 4,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 97,
+ "fillWithField": 90,
+ "signatureCaptions": 31,
+ "signatureFields": 5,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 19,
+  "markedOnly": 25,
+  "overlapsOnly": 0,
+  "add": 7,
+  "addSignature": 0,
+  "total": 51
+ }
+}
