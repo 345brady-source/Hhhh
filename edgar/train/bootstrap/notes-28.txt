@@ -1,0 +1,32 @@
+c109: k050,k051 confirm kind blank->initials ('initial the line' True/False); i004 address line box overlaps its caption in the print, kept unsnapped; i007 By: line kept as signature
+c068: p16 signature table: each column prints two stacked rules (cell borders); upper rule answered no (second field on one place), lower rule kept with kind signature/date; heading underlines and table-header rules answered no/drop; initials lines rekinded blank->initials
+c068: k060 p16 bottom-row rule of the broker-dealer table, caption not on this page: kept as blank, doubt about its kind
+c046 (plain-text filing): section-number underscores before headings and hyphen frames dropped; p3 '________ - custodian signature' runs read as the wrapped 'UGMA/UTMA-STATE of ____' blanks of the right column, kept as blanks (doubt: split by line wrap)
+c046: phone '(_____)______' printed in two segments: area-code piece answered no, number piece kept (one datum = one place; box covers only the number part, doubt)
+c046: tax-number and SSN printed as segments ____-____-____: one piece kept per datum, others answered no (doubt: box covers one segment)
+c046: p4 broker/dealer rows: the underscore run under each X line read as the wrapped 'Print or Type Name' column (kept, doubt); 'Office Use Only' rows kept as third-party places per the office-use convention
+c046: p7 CHECKING ___ SAVINGS ___ and ___ YES ___ NO: blank lines used as choice marks, rekinded tickbox (doubt: choice with no printed box)
+c077: 'A. ____ Reinvest' select-one lines rekinded tickbox; p23 TOD registration form (Appendix D, optional at subscription) treated as part of the package: Mr/Mrs/Ms marks kept; its name/SSN/phone lines were found by neither reader and are absent (doubt)
+c077: only 22 places: the p5 ownership marks (bar glyphs) and most p5-p7 application blanks were found by neither reader and are absent (recall doubt)
+c100: name rows print one rule with First/Middle/Last captions: the auto place covers the whole rule, reader pieces First/Last dropped as second fields on one place
+c100: p2 TOD beneficiary table: captions print at the top of each row, writing room below; i022/i023 sat above row 1's captions (no room) and were re-answered drop; first-name cells of rows 1-3 found by neither reader (absent)
+c100: p3 bank table cells (captions on top): 'State' caption box dropped, writing cells kept; i040 spans the mailing-address/city cells as one box (doubt); i041 uncaptioned rule beside the page footer dropped (doubt)
+c100: address rows drawn as one rule split in two auto places (residence, alternate mailing): right piece answered no
+c100: i024/i027/i030/i033 first answered drop, re-answered keep after the row layout was clear (they are the Primary ___% blanks)
+c084: p12 uncaptioned cell under 'Telephone' (i021) kept as a blank (doubt: no caption); p24 '/s/' signature of the registration statement dropped (already signed)
+c084: p24 registration-statement signature page (signed /s/ and by attorney *): every line dropped / answered no
+c084: p5 k073 uncaptioned rule under the entity Tax ID row answered no (doubt: separator vs a second Tax ID line)
+c084: p11 signature table: two side-by-side columns, right column taken as the joint investor (co-investor); left column date cell found by neither reader (absent)
+c047 (plain-text filing): bracketed issuer blanks [____] dropped; hyphen table rules dropped; the bank-account row prints hyphen runs over its captions (Bank Name / Address / ABA / Account): kept as blanks (doubt: hyphen row as writing line)
+c047: p4 'Office Use Only' code rows kept as third-party places (office-use convention)
+c047: note-term table: the hyphen row under each '$ ... Term' row is the amount writing line: kept (i003 re-answered keep for consistency); Annually/At Maturity choices have no printed mark and are absent
+c047: '______ Please deposit / same / different / send a check' select-one lines rekinded tickbox (choice with no printed box)
+c061: dotted-leader print-name/title lines mostly found by neither reader (absent); p2 Financial Advisor / Branch Manager lines third-party
+c118 (modern form, captions under full-width rules): the measure does not count rules across the page without a caption at their start, so many rows are reader-only; a reader piece over a row the measure split into auto places was dropped and the auto places confirmed (doubt: auto split point, e.g. p9 First/Last Name split at x=174)
+c118: p10 top row (SSN | Date of Birth) read by the reader as 4 pieces between the header rule and the first rule: column starts i006, i008 kept, i007, i009 dropped as second fields (doubt: box width and writing room)
+c118: convention confirmed on page views: caption printed under the rule, writing room above; reader pieces to the right on a one-caption row dropped as second fields (left piece kept; doubt: box covers part of the rule)
+c118: p15 'ABA Numbers/Bank Account Number' and 'Account Number' captions have no printed rule (absent); p19 date boxes [275-585] cover the date column with extra width (doubt)
+c118: p21/p25 second advisor row is a rule from x=219 with no printed caption: left piece kept as third-party signature (doubt: no caption), right piece dropped
+c118: p21 bottom rule and p22 'Signature of Financial Advisor' rule read as one signature place split by the page break: both kept (doubt: split by page break)
+c118: running 'Investor Name' line in every page header confirmed as an investor place on each page (doubt: repeated header field)
+c118: p12 row with three captions (Investor Account Number | BD/RIA Name | Firm CRD) is covered by two auto places split at x=289 (doubt: three fields as two boxes)

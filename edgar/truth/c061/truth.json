@@ -1,0 +1,163 @@
+{
+ "file": "set-c/c061/doc.pdf",
+ "id": "c061",
+ "pages": 2,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [
+   1
+  ],
+  "firm_pages": [],
+  "co_investor": true,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "1": {
+   "total": 4,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 1,
+   "signature": 3,
+   "date": 0
+  },
+  "2": {
+   "total": 1,
+   "tickbox": 0,
+   "initials": 0,
+   "blank": 0,
+   "signature": 1,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 5,
+  "tickbox": 0,
+  "initials": 0,
+  "blank": 1,
+  "signature": 4,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "co-investor": 1,
+  "investor-entity": 2,
+  "investor-individual": 1,
+  "third-party": 1
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor-individual",
+   "label": "X",
+   "printed_label": "X",
+   "must": false,
+   "x0": 45.5,
+   "y0": 631.0,
+   "x1": 233.3,
+   "y1": 646.5,
+   "printed_as": "item i002 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-001"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "investor-entity",
+   "label": "X",
+   "printed_label": "X",
+   "must": false,
+   "x0": 250.9,
+   "y0": 664.8,
+   "x1": 503.3,
+   "y1": 680.3,
+   "printed_as": "item i003 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-002"
+  },
+  {
+   "page": 1,
+   "kind": "blank",
+   "owner": "investor-entity",
+   "label": "Print Full Name of Person Signing for Entity",
+   "printed_label": "Print Full Name of Person Signing for Entity",
+   "must": false,
+   "x0": 262.7,
+   "y0": 691.3,
+   "x1": 504.3,
+   "y1": 711.8,
+   "printed_as": "item i004 (reader-only), kept on review",
+   "origin": "reader-only",
+   "what": "name",
+   "id": "p01-003"
+  },
+  {
+   "page": 1,
+   "kind": "signature",
+   "owner": "co-investor",
+   "label": "X",
+   "printed_label": "X",
+   "must": false,
+   "x0": 45.5,
+   "y0": 698.5,
+   "x1": 233.3,
+   "y1": 714.0,
+   "printed_as": "item i005 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p01-004"
+  },
+  {
+   "page": 2,
+   "kind": "signature",
+   "owner": "third-party",
+   "label": "X",
+   "printed_label": "X",
+   "must": false,
+   "x0": 250.9,
+   "y0": 310.2,
+   "x1": 504.3,
+   "y1": 330.8,
+   "printed_as": "item i006 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p02-001"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T07:04:45Z",
+ "bootstrap": {
+  "labels": "labels/c061.json",
+  "run": "out-as01-b82f/c061/result.json",
+  "auto": 0,
+  "confirmed_no": 0,
+  "items": 6,
+  "kept": 5,
+  "blocks": 4,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 2089
+ }
+}

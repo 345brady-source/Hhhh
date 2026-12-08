@@ -1,7 +1,7 @@
 {
  "id": "c061",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:07Z",
+ "made": "2026-12-08T06:59:52Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -20,7 +20,7 @@
   "1": "text",
   "2": "text"
  },
- "run": "out-18/set-c/c061/result.json",
+ "run": "out-as01-b82f/c061/result.json",
  "candidates": "d1625799314fbbef-f01586d5.json",
  "counts": {
   "fields": 5,
@@ -72,7 +72,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -104,7 +104,7 @@
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },
@@ -132,17 +132,17 @@
     711.8
    ],
    "field": {
-    "kind": "signature",
+    "kind": "text",
     "owner": "investor",
     "forType": "entity",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
-    "label": "Signature"
+    "label": "Text"
    },
    "caption": "Print Full Name of Person Signing for Entity",
    "proposed": {
-    "kind": "signature",
+    "kind": "blank",
     "owner": "investor-entity",
     "what": "name"
    },
@@ -163,7 +163,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature"
    },
@@ -195,7 +195,7 @@
     "owner": "investor",
     "forType": "person",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Signature"
    },

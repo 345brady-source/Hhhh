@@ -1,7 +1,7 @@
 {
  "id": "c077",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:07Z",
+ "made": "2026-12-08T06:47:15Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -135,7 +135,7 @@
   "24": "text",
   "25": "text"
  },
- "run": "out-18/set-c/c077/result.json",
+ "run": "out-as01-b82f/c077/result.json",
  "candidates": "b84a9a3f7ea444a4-f01586d5.json",
  "counts": {
   "fields": 20,
@@ -233,7 +233,7 @@
    "owner": "investor",
    "label": "For this type of account",
    "printed_label": "1.An individual\u2019s account",
-   "must": true,
+   "must": false,
    "x0": 40.1,
    "y0": 161.4,
    "x1": 326.0,
@@ -245,7 +245,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "For this type of account"
    },
@@ -260,7 +260,7 @@
    "owner": "investor",
    "label": "Give the SSN of",
    "printed_label": "The individual",
-   "must": true,
+   "must": false,
    "x0": 328.2,
    "y0": 161.4,
    "x1": 567.5,
@@ -272,7 +272,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Give the SSN of"
    },
@@ -284,7 +284,7 @@
   {
    "page": 15,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "For this type of account",
    "printed_label": "6.Sole proprietorship or single-owner LLC",
    "must": false,
@@ -296,9 +296,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "For this type of account"
@@ -311,7 +311,7 @@
   {
    "page": 15,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Give the EIN of",
    "printed_label": "The",
    "must": false,
@@ -323,9 +323,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Give the EIN of"
@@ -410,7 +410,7 @@
    "type": "reader-only",
    "page": 5,
    "box": [
-    303.6,
+    303.7,
     437.1,
     309.5,
     442.5
@@ -599,7 +599,7 @@
    "type": "reader-only",
    "page": 7,
    "box": [
-    231.9,
+    231.8,
     352.5,
     237.7,
     357.9
@@ -906,7 +906,7 @@
    "type": "person",
    "page": 5,
    "box": [
-    303.6,
+    303.7,
     437.1,
     333.5,
     442.5
@@ -993,7 +993,7 @@
    ],
    "block": "B08",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": ""
   },
@@ -1078,7 +1078,7 @@
    "page": 5,
    "block": "B03",
    "box": [
-    303.6,
+    303.7,
     437.1,
     333.5,
     442.5
