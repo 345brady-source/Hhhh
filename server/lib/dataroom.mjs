@@ -644,7 +644,7 @@ export function createDataRoom({ env = {}, store, vault, now = () => Date.now(),
       download: st.room.download,
       interest: currentInterest(st, p.id),
       expiresAt: p.expiresAt,
-      privacy: `Your views of these documents are recorded for ${firm.name || 'the firm'}.`
+      privacy: `Your views of these documents are recorded for ${firm.name || 'the firm'}${/\.$/.test(String(firm.name || '').trim()) ? '' : '.'}`
     };
   }
   /** The prospect's current indication ({ at, kind, cents, cls, note }), or null when none or withdrawn. */

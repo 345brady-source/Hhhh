@@ -122,3 +122,7 @@
 .dr-ind-now { margin: 0; font-weight: 600; }
 .dr-q-thread { margin-top: 4px; }
 .dr-dlg-foot { display: flex; justify-content: flex-end; padding: 12px 16px; }
+/* The room's document viewer head: the title wants at least 14rem, so on a phone the zoom, Download and Close controls go
+   to the row under it and a word such as "Memorandum" stays whole (a word wider than the screen still breaks). */
+.dr-dlg .dlg-head { flex-wrap: wrap; }
+.dr-dlg .dlg-head > :first-child { flex: 1 1 14rem; }
