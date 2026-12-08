@@ -38,6 +38,7 @@ body.edition-diy.lay-split:not(.mode-console) {
   --ls-lockup: 1.75rem; --ls-lockup-phone: 1.5rem; --ls-tab: 0.8125rem;
   --ls-title: 3.25rem; --ls-title-phone: 2.5rem; --ls-total: 5.5rem; --ls-total-phone: 3.75rem;
   --ls-fig: 2.25rem; --ls-fig-phone: 1.75rem; --ls-h2: 2rem; --ls-h2-phone: 1.625rem; --ls-h3: 1.375rem;
+  --ls-thumb: 7.5rem; --ls-thumb-phone: 6rem;
   --ls-inv: 1.625rem; --ls-inv-phone: 1.375rem; --ls-inv-fig: 1.375rem; --ls-inv-fig-phone: 1.125rem; --ls-firm-fig: 1.75rem; --ls-firm-fig-phone: 1.375rem;
 }
 
@@ -173,6 +174,14 @@ body.edition-diy.lay-split .ip .ip-home .ip-inv-figs dd .sub { display: block; f
 body.edition-diy.lay-split .ip .ip-home .ip-inv-figs > div:last-child { grid-column: 1 / -1; }
 body.edition-diy.lay-split .ip .ip-home .ip-inv-figs > div:last-child dd { font: 400 var(--ls-xs)/1.4 var(--font-body); color: var(--lay-ink-2); }
 body.edition-diy.lay-split .ip .ip-home .ip-inv-figs .hold { display: grid; grid-template-columns: minmax(0, 12rem) auto; align-items: center; gap: var(--space-3); }
+/* each investment's photo (19-51): the sponsor's picture, 3:2 with square edges, beside the name and kind; the figures under both */
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) { display: grid; grid-template-columns: var(--ls-thumb) minmax(0, 1fr); column-gap: var(--space-5); }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > .ip-inv-pic { grid-column: 1; grid-row: 1 / span 2; align-self: start; margin: 0; aspect-ratio: 3 / 2; overflow: clip; background: var(--lay-surface-2); }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > :not(.ip-inv-pic) { grid-column: 2; }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > .ip-inv-name { align-self: end; }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > .ip-inv-type { align-self: start; }
+body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) > .ip-inv-figs { grid-column: 1 / -1; }
 
 /* the firm: its figures in the display face, the contact as an address */
 body.edition-diy.lay-split .ip .ip-main .ov-text { font-size: var(--ls-body); color: var(--lay-ink-2); }
@@ -221,6 +230,7 @@ body.edition-diy.lay-split .ip .ip-main .ov-contact strong { color: var(--lay-in
   body.edition-diy.lay-split .ip .ip-main .sec-head h2 { font-size: var(--ls-h2-phone); }
   body.edition-diy.lay-split .ip .ip-main .sec { padding-block: var(--ls-sec-phone); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-name { font-size: var(--ls-inv-phone); }
+  body.edition-diy.lay-split .ip .ip-home .ip-inv:not(.ip-nopic) { grid-template-columns: var(--ls-thumb-phone) minmax(0, 1fr); column-gap: var(--space-4); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-figs { gap: var(--space-2); }
   body.edition-diy.lay-split .ip .ip-home .ip-inv-figs dd { font-size: var(--ls-inv-fig-phone); }
   body.edition-diy.lay-split .ip .ip-main .ov-metrics dd { font-size: var(--ls-firm-fig-phone); }
