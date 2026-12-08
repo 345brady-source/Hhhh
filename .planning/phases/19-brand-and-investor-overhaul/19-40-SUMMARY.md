@@ -188,3 +188,43 @@ Only Home was drawn as a mockup; every other screen is first seen by the owner i
 - 98ff955c fix(19-40): colour literals in one :root palette
 - 472da5a5 docs(19-40): SUMMARY, palette verified
 - (this commit) fix(19-40): text-wrap: balance on the display heads; SUMMARY
+
+## Round 3 (from origin/wip/19-integ-w10 289d985e: 19-31 merged, A/B retired, LAYOUTS19 keyboard holds FRAME19's ring)
+
+Failures first: none on the final tree b257b1de. Notes:
+- The orchestrator's "--only keyboard" is not a LAYOUTS19 part (parts: own, screens, photos, facts, honours, contrast); the
+  keyboard and ring assertions run inside `screens` (frame screens at 1280 light). RED and verify use `screens`.
+- SAME SCREENS failed on the start tree w10 too (same 3 lines: base "$701,312"): on w10 the base Home is the built Private
+  Office layout, which draws the total twice and keys each investment's value under its allocation bar. Fixed in Night Desk's
+  own files (below), not in the check.
+
+RED (w10, `--only screens --screens home`):
+```
+LAYOUTS19: FAIL (parts run: 1) - screens
+FAIL screens nightdesk home 1280 light: header keyboard order and Help (keyboard: Ask me anything's ring is not the 2px solid ring in the header's focus colour offset 2px at once ({"visible":true,"style":"solid","width":"2px","offset":"2px","color":"rgb(0, 108, 149)","focus":"rgb(111, 163, 192)","transition":"none"}))
+```
+Changes:
+- b4d9c36e: `--ip-h-focus: var(--nd-link)` in the (a) block and both (b) blocks; header controls (`.ip .ip-head :focus-visible`,
+  `.pt-auth .pt-head :focus-visible`) ring in var(--ip-h-focus); the page's rings stay --nd-link (the same colour). Brand color and
+  Graphite headers keep investor19's own --ip-h-focus (the primary's light step on the band). Ring vs its mast, measured:
+  dark White 7.62:1, Brand 5.82:1, Graphite 7.34:1; light White 5.87:1, Brand 5.82:1, Graphite 6.17:1 (floor 3:1).
+- 6c6284a9: the total drawn as m.total's label and its value at 56px (as Office), today's sentence P.total under it
+  (replaces the line-break trick of Deviation 3).
+- 6759f1f9: the ring's key under it: each investment's colour swatch, name and current value (as Office keys its allocation bar).
+- b257b1de: phone ledgers keep their thead in the page, visually hidden (each figure still shows its column name above it).
+Verify (final tree b257b1de, base 289d985e, each run fresh):
+```
+LAYOUTS19: PASS (parts run: 5)        (own, photos, facts, honours, contrast)
+LAYOUTS19: PASS (parts run: 1)        (screens: every L9 screen, 3 widths, light and dark; keyboard ring and Space on all 10 frame screens)
+SAME SCREENS: PASS (parts run: 2)     (P19_LAYOUT=nightdesk, investor-desktop, investor-phone)
+LAYOUT NIGHT DESK: PASS (parts run: 1)  (--only home: the top panel changed)
+```
+FRAME19 floors unchanged: ink 18.41 / 18.41 / 16.30; muted 13.59 / 13.59 / 9.45; --brand-text 6.58 / 6.58 / 5.36.
+WARN 74 swatches left as they are.
+
+Round 3 outcome (orchestrator ruling): only b4d9c36e (the ring fix) is taken. 6c6284a9, 6759f1f9 and b257b1de are reverted
+(they answered SAME SCREENS against the integration tree 289d985e; the ruling compares against PRE19 bd6a7ed0, with GATE_FRESH=1,
+where Night Desk passes: SAME SCREENS: PASS (parts run: 2)). Owner rule: no additions beyond the approved mockup and the plan.
+Suggestion for the owner's check: a key under the ring (each investment's colour swatch, name and current value). Today the
+ring's segments are tied to the investments by colour alone (the ledger's colour squares); a text key would make it readable
+without colour. If wanted, it comes back as its own change.
