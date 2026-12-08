@@ -453,13 +453,8 @@ function dataUrlPicture(u) {
   return type ? { bytes, type } : null;
 }
 /** Picture response headers (19-UI-SPEC 10.2): inline, nosniff, nothing runs, cached by its content id. */
-function sendPicture(req, res, bytes, type, etag, cache) {
-  const head = { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': cache, ETag: `"${etag}"` };
-  if (req && String(req.headers['if-none-match'] || '') === head.ETag) {
-    res.writeHead(304, head);
-    return res.end();
-  }
-  res.writeHead(200, Object.assign(head, { 'Content-Length': bytes.length }));
+function sendPicture(res, bytes, type, etag, cache) {
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': bytes.length, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': cache, ETag: `"${etag}"` });
   return res.end(bytes);
 }
 
@@ -656,13 +651,13 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const type = pictureType(bytes);
     return type ? { bytes, type } : null;
   }
-  function servePicture(req, res, id, fid, cache = PIC_CACHE) {
+  function servePicture(res, id, fid, cache = PIC_CACHE) {
     const p = pictureBytes(id, fid);
-    return p ? sendPicture(req, res, p.bytes, p.type, fid, cache) : send(res, 404, { error: GUARD_SAY.notFound });
+    return p ? sendPicture(res, p.bytes, p.type, fid, cache) : send(res, 404, { error: GUARD_SAY.notFound });
   }
 
   /** A pic- PUT's rules (plan 19-04, BR-07): 'configure', JPEG or PNG, no camera data, its own content id, the limits. */
-  function pictureRefusal(id, fid, bytes, all) {
+  function pictureRefusal(fid, bytes, all) {
     if (bytes.length > PIC_MAX) return [413, { error: SAY.picture, code: 'big' }];
     const type = pictureType(bytes);
     if (!type) return [400, { error: SAY.picture, code: 'type' }];
@@ -702,7 +697,7 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
       const bytes = Buffer.from(b.base64, 'base64');
       if (bytes.length > FILE_MAX) return send(res, 413, { error: SAY.big });
       if (pic) {
-        const no = pictureRefusal(id, fid, bytes, all);
+        const no = pictureRefusal(fid, bytes, all);
         if (no) return send(res, no[0], no[1]);
         name = fid; // never the upload's file name (BR-25)
         type = pictureType(bytes);
@@ -746,7 +741,7 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const m = path.match(FILE_PATH);
     if (m) return files(req, res, id, m[1], auth);
     const pm = path.match(PICTURE_PATH);
-    if (pm && req.method === 'GET') return servePicture(req, res, id, pm[1]); // 'view' by its ROUTES line
+    if (pm && req.method === 'GET') return servePicture(res, id, pm[1]); // 'view' by its ROUTES line
     return send(res, 404, { error: GUARD_SAY.notFound });
   }
 
@@ -796,12 +791,12 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
   }
 
   /** A picture the firm's tenant lists (as id or small rendition), to an investor of that firm only (plan 19-04). */
-  function investorPicture(req, res, s, fid) {
+  function investorPicture(res, s, fid) {
     const cur = get(s.workspace);
     const t = cur && isObject(cur.ws.tenant) ? cur.ws.tenant : {};
     const listed = Array.isArray(t.pictures) && t.pictures.some((p) => isObject(p) && (p.id === fid || (p.small && p.small === fid)));
     if (!listed) return send(res, 404, { error: GUARD_SAY.notFound });
-    return servePicture(req, res, s.workspace, fid);
+    return servePicture(res, s.workspace, fid);
   }
 
   /** The entry index.mjs's investor line calls with g = guards.guardInvestor(req, path). */
@@ -818,7 +813,7 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const m = path.match(FILE_PATH);
     if (m) return investorFile(res, s, m[1]);
     const pm = path.match(PICTURE_PATH);
-    if (pm && req.method === 'GET') return investorPicture(req, res, s, pm[1]);
+    if (pm && req.method === 'GET') return investorPicture(res, s, pm[1]);
     return send(res, 404, { error: GUARD_SAY.notFound });
   }
 
@@ -895,9 +890,9 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     if (pid === 'hero') {
       const p = dataUrlPicture(home.hero);
       if (!p) return send(res, 404, { error: GUARD_SAY.notFound });
-      return sendPicture(req, res, p.bytes, p.type, `hero-${sha(p.bytes).slice(0, 16)}`, PIC_PUBLIC);
+      return sendPicture(res, p.bytes, p.type, `hero-${sha(p.bytes).slice(0, 16)}`, PIC_PUBLIC);
     }
-    return servePicture(req, res, wid, pid, PIC_PUBLIC);
+    return servePicture(res, wid, pid, PIC_PUBLIC);
   }
 
   return { handle, get, put, investor, brand, brandPicture, pictureBytes };
