@@ -603,7 +603,8 @@ function reporter(prefix) {
  * the moment the part ends, to OUT/.parts/<check>-<checkout hash>/<part>.json (temporary name, then renamed), stamped
  * with the key it ran under: the checkout's folder, HEAD, the hash of "git status --porcelain" + "git diff HEAD" + the
  * untracked files (.planning/checks/gate-key.sh, shared with the gates), the check file's own hash and its command line
- * (without the part selection, which does not change what a part does; parts are independent, as --only requires).
+ * (without the part selection, which does not change what a part does; parts are independent, as --only requires), and
+ * the environment inputs it reads (P<n>_*, P19_LAYOUT among them; output folders excluded; see ENV_IN in partKeyBase).
  * A rerun into the same OUT prints "KEPT <part> (from <time>)" and the part's stored lines instead of running a part
  * that passed under exactly the same key; it still counts in "(<unit> run: N)". A failed part, or any difference in the
  * key, runs again. GATE_FRESH=1 runs every part. Nothing is kept for a tree without a key (a base tree made by git
@@ -646,12 +647,19 @@ function partKeyBase(flag) {
     }
     cmd.push(argv[k]);
   }
+  // orchestrator (offerings-steps report, Dec 8): the inputs a check reads from the environment are part of the key, so a
+  // part that passed under one layout or base tree (P19_LAYOUT, P18_BASE, P18_BASE_COMMIT, ...) is never replayed as a PASS
+  // under another. Output folders (P6_OUT, P6_SHOTS, P16_GATE_OUT) are left out: OUT already names this record's folder.
+  const ENV_IN = /^(P\d+_[A-Z0-9_]+|PHONE_LAYOUT_[A-Z0-9_]+|LOOK\d+_[A-Z0-9_]+|SCREEN_[A-Z0-9_]+|SCANSET_[A-Z0-9_]+|SIGN_PORT|EXAMPLE_PDF|PRINTED_PDF|WRAPPER|VENDOR_DIR|PLACE_VENDOR|SERVER_READ_DUMP)$/;
+  const ENV_OUT = /^(P6_OUT|P6_SHOTS|P16_GATE_OUT)$/;
+  const env = {};
+  Object.keys(process.env).filter((n) => ENV_IN.test(n) && !ENV_OUT.test(n)).sort().forEach((n) => (env[n] = process.env[n]));
   const dir = path.join(OUT, '.parts', `${path.basename(file, '.js').replace(/[^A-Za-z0-9._-]+/g, '_')}-${sha(ROOT).slice(0, 10)}`);
   return {
     tree,
     treeKey,
     dir,
-    key: (part) => JSON.stringify({ tree, file, fileHash, cmd, part }),
+    key: (part) => JSON.stringify({ tree, file, fileHash, cmd, env, part }),
     fileOf: (part) => path.join(dir, `${String(part).replace(/[^A-Za-z0-9._-]+/g, '_')}-${sha(part).slice(0, 8)}.json`)
   };
 }
