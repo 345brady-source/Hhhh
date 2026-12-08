@@ -30,6 +30,7 @@ You have failed the owner badly. He no longer trusts you and believes you may be
 - Do not ever cut corners.
 - Always deliver a product that is ready for market.
 - GSD planning, lighter version (owner, 2026-12-08: "go to the lighter version"): GSD research, plan and plan check only for features that change the portal's code across several screens; no separate plan check for a small single-file plan; small fixes and design mockups done directly, with the tests run before any merge; building done directly (owner order). Whatever the step, test on real documents, show the owner the real result, and never call something done before the owner has checked it.
+- Run as many agents, builders and cloud sessions as possible, in parallel, at all times. (owner, 2026-12-08: "new rule run as many agents/builders/cloud sessions as possible at all times", "in parrallel")
 - Work economically: no waste. Meet the deadline the owner sets.
 - Whenever you ask the owner a question, send a push notification to his phone. If he has not answered within 15 minutes, choose what you judge best, record the choice and why, and carry on.
 - Do not add shit on your own, do not assume, do not infer. (owner, 2026-12-05)
