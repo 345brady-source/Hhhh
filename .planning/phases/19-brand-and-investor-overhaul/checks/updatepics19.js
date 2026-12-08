@@ -51,37 +51,7 @@ async function go(fr, h, wait) {
   await fr.waitForTimeout(wait || 700);
 }
 
-/** Puts a picture (uploaded, or a listed record with no file when broken) on a new notice to the open investor. */
-async function seedNotice(fr, broken) {
-  const b64 = fs.readFileSync(PHOTO).toString('base64');
-  return ev(
-    fr,
-    async ({ b64, broken, alt, subject }) => {
-      const NS = window.CVPortal;
-      const w = NS.state.ws;
-      const t = w.tenant;
-      const inv = w.investors.find((i) => i.title === 'Davis Family Trust');
-      let id;
-      if (broken) {
-        id = 'pic-' + 'b40c0f00' + 'deadbeef';
-        t.pictures = Array.isArray(t.pictures) ? t.pictures : [];
-        if (!t.pictures.some((x) => x.id === id)) t.pictures.push({ id, small: '', w: 1600, h: 1067, bytes: 1000, smallBytes: 0, type: 'image/jpeg', kind: 'photo', alt: '', decorative: false, focal: { x: 50, y: 50 }, added: '2026-12-01' });
-      } else {
-        const bin = atob(b64);
-        const u8 = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-        const rec = await NS.pictures.accept(new File([u8], 'stairwell.jpg', { type: 'image/jpeg' }), 'update');
-        id = rec.id;
-      }
-      w.notices = w.notices || [];
-      w.notices.push({ id: 'n-p1947', date: '2026-12-07', kind: 'custom', audience: 'all', investors: [inv.id], includePending: true, quarter: '', docName: '', subject, body: 'The four stairwells were finished this week, ahead of the schedule we shared in October.', recipients: [inv.id], sentBy: 'sponsor', sentByName: 'Admin', picture: id, pictureAlt: alt });
-      NS.app.save(true);
-      NS.app.render();
-      return id;
-    },
-    { b64, broken: !!broken, alt: ALT, subject: SUBJECT }
-  );
-}
+const seedNotice = (fr, broken) => Z.seedUpdatePicture(fr, { broken, alt: ALT, subject: SUBJECT });
 /** Every img of main showing picture id: { n, loaded, alt, w, h, slot, inPost } after images settle. */
 const picsOf = (fr, id) =>
   ev(
@@ -185,7 +155,6 @@ const parts = {
         const w = size === 'desktop' ? 1280 : 390;
         const { A, fr } = await Z.open(S, { layout: k, screen: 'updates', size, photos: 'mock' });
         try {
-          await Y.X.L && null;
           const id = await seedNotice(fr, false);
           await go(fr, 'overview', 300);
           await go(fr, 'updates', 900);
