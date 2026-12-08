@@ -415,7 +415,7 @@
     return me ? roleOf(me) : 'admin';
   }
   function hint() {
-    if (!served()) return 'Simulated in this demo: a live portal emails them a link to set a password and turn on two-step sign-in.';
+    if (!served()) return 'A live portal emails them a link to set a password and turn on two-step sign-in (simulated in this demo).';
     if (tsv.sent === true) return 'They get an email to set a password and turn on two-step sign-in.';
     if (tsv.sent === false) return 'You get a link to send them yourself. It works for 7 days.';
     return '';

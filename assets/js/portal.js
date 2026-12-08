@@ -1700,6 +1700,8 @@
   // sample investor signs in with any password, and the page says so. Nothing is ever prefilled in the password.
   const SERVED = () => !!(NS.session && NS.session.on);
   const DEMO_SIGNIN = 'Demo: sample investors sign in with any password here; a live portal checks it on its server.';
+  // An investor who chose a password on this device: the sign-in and code screens say where it is checked (plan 15-11).
+  const DEMO_DEVICE = 'Demo: sign-in and two-step codes are checked on this device only.';
   const SI = { tenant: '', brand: null, brandFor: '', loading: false, code: '', busy: false, leaving: false };
   /** The firm this sign-in page is for: the page's ?tenant=, else the workspace last shown. */
   function siTenant() {
@@ -1825,7 +1827,7 @@
       const served = SERVED();
       const inv = !served && W() ? viewer() : null;
       const pending = !served && W() ? W().investors.find((x) => x.onboarding.status !== 'complete') : null;
-      const demo = !served && !(inv && inv.demoAuth && inv.demoAuth.hash) ? `<p class="meta si-demo">${DEMO_SIGNIN}</p>` : '';
+      const demo = served ? '' : `<p class="meta si-demo">${inv && inv.demoAuth && inv.demoAuth.hash ? DEMO_DEVICE : DEMO_SIGNIN}</p>`;
       const sup = t ? t.support || {} : {};
       // Plan 19-12: the firm's look (body classes, header colour, picture place and form surface).
       if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
@@ -1840,6 +1842,7 @@
           <form class="auth-form" data-form="si-code" novalidate>
             <h1>Two-step sign-in</h1>
             <p class="lede">Enter the 6-digit code from your authenticator app.</p>
+            <p class="meta si-demo">${DEMO_DEVICE}</p>
             <label class="field" for="si-code"><span>6-digit code</span><input id="si-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
             <p class="field-error" id="si-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" type="submit">Sign in</button>
