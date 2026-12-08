@@ -43,6 +43,8 @@ const T = X.T;
 
 const DAY = '2026-11-27';
 const SELFTEST_COMMIT = process.env.P18_SELFTEST_COMMIT || 'd36521bc4a0a9bf259dc67324c8802985d78bd5c';
+// plan 19-02's stand-ins are built from its own start commit (the P19 rules read the phase 19 markup injected into today's Home)
+const SELFTEST_COMMIT_19 = process.env.P19_SELFTEST_COMMIT || 'a47c2ba34e6ba5cb818e589281041cfaf483ec65';
 const made = [];
 process.on('exit', () => made.forEach((t) => X.removeTree(t)));
 let p4 = null;
@@ -99,10 +101,77 @@ async function rec(W, key, o) {
     // a page still drawing (reports' preview, a reading in progress) is read once it has settled
     await W.fr.waitForFunction(() => !document.querySelector('#view .rb-wait, #view [aria-busy="true"]'), null, { timeout: 15000 }).catch(() => {});
     const r = await X.record(W.fr, Object.assign({ key, size: W.size }, o || {}));
+    if (!r.dialog && !r.meta.console && r.meta.edition === 'diy' && S18.P19_PAGES.indexOf(r.meta.page) >= 0) r.p19 = await readP19(W);
     W.records[key] = r;
   } catch (e) {
     W.errors[key] = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 200);
   }
+}
+/**
+ * Plan 19-02: what the P19 rules (screens18.js) read on a self-serve investor screen, kept beside the record as r.p19 (the
+ * comparison of lines, actions, heads and charts is unchanged). Each top-level [data-area] and [data-block] section of #view
+ * (19-05 markup contract) is read as its own record (lib18.readScreen with that section as root, normalized the same way);
+ * then tenant.theme.phoneNav, the last link of the nav holding the investor's tabs (stripEnd), the published custom pages,
+ * on a screen with blocks the sponsor-entered strings (every string of the tenant JSON, and the names, picture captions,
+ * terms and summaries of ws.offerings), and on #sign-in the alt of every visible picture outside the frame.
+ */
+async function readP19(W) {
+  const info = await ev(W, () => {
+    const NS = window.CVPortal || {};
+    const ws = (NS.state && NS.state.ws) || {};
+    const t = ws.tenant || {};
+    const view = document.getElementById('view');
+    const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    const secs = view ? Array.from(view.querySelectorAll('[data-area], [data-block]')).filter((el) => !el.parentElement.closest('[data-area], [data-block]')) : [];
+    const parts = secs.map((el, i) => {
+      el.setAttribute('data-p19rec', String(i));
+      return el.hasAttribute('data-block') ? { kind: 'block', type: el.getAttribute('data-block'), id: el.getAttribute('data-id') || '', at: i } : { kind: 'area', area: el.getAttribute('data-area'), at: i };
+    });
+    const tabs = view ? Array.from(view.querySelectorAll('nav a[href="#overview"]')).map((a) => a.closest('nav'))[0] : null;
+    const last = tabs ? Array.from(tabs.querySelectorAll('a, button')).pop() : null;
+    const strings = [];
+    const leaves = (x, d) => {
+      if (x === null || x === undefined || d > 14) return;
+      if (typeof x === 'string') {
+        if (!/^data:/.test(x)) strings.push(x);
+      } else if (Array.isArray(x)) x.forEach((y) => leaves(y, d + 1));
+      else if (typeof x === 'object') Object.keys(x).forEach((k) => leaves(x[k], d + 1));
+    };
+    if (parts.some((p) => p.kind === 'block')) {
+      leaves(t, 0);
+      (ws.offerings || []).forEach((o) => {
+        leaves(o.name, 0);
+        (o.pictures || []).forEach((p) => leaves(p && p.caption, 0));
+        leaves(o.terms, 0);
+        leaves(o.summary, 0);
+      });
+    }
+    const out = { parts, phoneNav: (t.theme && t.theme.phoneNav) || '', stripEnd: last ? sq(last.textContent) : '', custom: ((t.pages && t.pages.custom) || []).map((c) => ({ slug: c.slug, name: c.name })), strings };
+    if (/^#sign-in/.test(location.hash) && view) {
+      const shown = (el) => {
+        for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          if (s.display === 'none' || s.visibility === 'hidden') return false;
+        }
+        return el.getClientRects().length > 0;
+      };
+      out.signinImgs = Array.from(view.querySelectorAll('img')).filter((im) => !im.closest('header, footer, nav') && shown(im)).map((im) => (im.hasAttribute('alt') ? im.getAttribute('alt') : '(no alt)'));
+      const pid = (t.signin && t.signin.picture) || '';
+      const pic = (t.pictures || []).find((p) => p.id === pid);
+      out.signinAlt = pic && !pic.decorative ? pic.alt || '' : '';
+    }
+    return out;
+  });
+  for (const p of info.parts) {
+    const raw = await W.fr.evaluate(X.readScreen, { root: `[data-p19rec="${p.at}"]` });
+    const n = S18.normalize(raw);
+    Object.assign(p, { lines: n.content.lines, actions: n.content.actions, heads: n.heads, charts: n.charts });
+  }
+  await ev(W, () => document.querySelectorAll('[data-p19rec]').forEach((el) => el.removeAttribute('data-p19rec')));
+  info.areas = info.parts.filter((p) => p.kind === 'area');
+  info.blocks = info.parts.filter((p) => p.kind === 'block');
+  delete info.parts;
+  return info;
 }
 const miss = (W, key, why) => (W.errors[key] = why);
 const ev = (W, fn, arg) => W.fr.evaluate(fn, arg === undefined ? null : arg);
@@ -149,6 +218,7 @@ const vendorNotes = {};
 /** Compare the records of the two sides; resolves to the list of { key, res, line }. */
 function judge(check, part, got, o) {
   o = o || {};
+  S18.joinStudio(got.base.records, got.plan.records);
   const keys = Object.keys(got.base.records).concat(Object.keys(got.plan.records).filter((k) => !got.base.records[k]));
   const errKeys = Object.keys(got.base.errors).concat(Object.keys(got.plan.errors)).filter((k, i, a) => a.indexOf(k) === i);
   const out = [];
@@ -302,9 +372,23 @@ async function consolePages(W, role) {
   if (!pages.length) miss(W, `${role} console menu`, 'the console menu lists no page');
   for (const h of pages) {
     await route(W, h);
-    await rec(W, `${role} ${h}`);
+    if (h === 'console-brand' && W.page === 'diy.html') await studioRec(W, `${role} ${h}`);
+    else await rec(W, `${role} ${h}`);
   }
   return pages;
+}
+/**
+ * Plan 19-02 (P19-STUDIO): Portal and brand on diy.html. When the page shows the Brand Studio's four section tabs (19-11,
+ * 19-UI-SPEC §8: [data-action="studio-tab"] named Brand assets, Theme, Pages, Preview), each section is opened by its tab
+ * and recorded as `<key> › <section>`; judge() joins them into one record for P19-STUDIO. Otherwise recorded as today.
+ */
+async function studioRec(W, key) {
+  const tabs = await ev(W, (names) => Array.from(document.querySelectorAll('#view [data-action="studio-tab"]')).map((b) => b.textContent.replace(/\s+/g, ' ').trim()).map((t) => names.find((n) => t === n || t.indexOf(n + ' ') === 0) || ''), S18.STUDIO_SECTIONS);
+  if (tabs.length !== 4 || S18.STUDIO_SECTIONS.some((n) => tabs.indexOf(n) < 0)) return rec(W, key);
+  for (const n of S18.STUDIO_SECTIONS) {
+    await press(W, W.fr.locator('#view [data-action="studio-tab"]').nth(tabs.indexOf(n)));
+    await rec(W, `${key} › ${n}`);
+  }
 }
 const CONSOLE = {
   page: 'diy.html',
@@ -1247,18 +1331,63 @@ const STANDINS = [
   { name: 'c2', kind: 'control', rule: 'C2', edits: [E1('assets/js/portal.js', 'data-action="help-open" aria-haspopup="dialog">Help</button>', 'data-action="help-open" aria-haspopup="dialog">Ask me anything</button>')], part: 'investor-desktop', size: 'desktop', walks: [at('investor', 'overview')] },
   { name: 'c6-q4', kind: 'control', rule: 'C6', edits: [E1('assets/js/brand.js', '  const FONTS = {\n', "  const FONTS = {\n    brygada: { label: 'Brygada & Ysabeau', note: 'Classic, institutional', display: \"'Brygada 1918', Georgia, serif\", body: \"'Ysabeau Office', system-ui, sans-serif\", href: '' },\n"), E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'funnel',", "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',")], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console-brand')] }
 ];
+/*
+ * Plan 19-02's stand-ins (P19 rules, 19-05's markup contract injected into today's Home, which draws the same words):
+ * HOME_19 wraps each fixed area of the overview's render output in <section class="ip-area" data-area="<area>">, in the
+ * order given, and puts the sponsor blocks given before the Portfolio area as <section class="ip-block" ...>. Each runs
+ * only Home (one screen) on the size its rule needs; built from SELFTEST_COMMIT_19.
+ */
+const HOME_TODAY =
+  "            ${offerHTML(inv)}${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}\n            ${portfolioHTML(v, x)}\n            ${investmentsHTML(v, x)}\n            ${updatesHTML(inv, v)}\n          </div>\n          <aside class=\"hm-side\">\n            ${openOfferingsHTML(inv, 'Latest offerings')}\n            ${overviewHTML()}\n            ${recentDocsHTML(v)}\n          </aside>";
+const AREA_HTML = {
+  'account-notices': "${offerHTML(inv)}${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}",
+  portfolio: '${portfolioHTML(v, x)}',
+  investments: '${investmentsHTML(v, x)}',
+  'latest-updates': '${updatesHTML(inv, v)}',
+  'latest-offerings': "${openOfferingsHTML(inv, 'Latest offerings')}",
+  'company-overview': '${overviewHTML()}',
+  'recent-documents': '${recentDocsHTML(v)}'
+};
+const area19 = (a) => `<section class="ip-area" data-area="${a}">${AREA_HTML[a]}</section>`;
+const block19 = (type, id, inner) => `<section class="ip-block" data-block="${type}" data-id="${id}">${inner}</section>`;
+const HOME_19 = (o) => {
+  o = o || {};
+  const main = o.main || ['account-notices', 'portfolio', 'investments', 'latest-updates'];
+  const side = o.side || ['latest-offerings', 'company-overview', 'recent-documents'];
+  const blocks = (o.blocks || []).join('');
+  return E1('assets/js/portal.js', HOME_TODAY, `            ${main.map((a) => (a === 'portfolio' ? blocks : '') + area19(a)).join('\n            ')}\n          </div>\n          <aside class="hm-side">\n            ${side.map(area19).join('\n            ')}\n          </aside>`);
+};
+const MENU_BUTTON = '\n          <button class="pt-menu" type="button" data-action="nav-toggle" aria-controls="pt-nav" aria-expanded="${S().navOpen}">${icon(\'menu\')}<span>Menu</span></button>';
+const PHONE_NAV = (v) => E1('assets/js/portal.js', "    const banner = (opts && opts.banner) || '';\n", `    t.theme = Object.assign({}, t.theme, { phoneNav: '${v}' });\n    const banner = (opts && opts.banner) || '';\n`);
+// an offering picture's caption stored in ws.offerings (19-05 data contract: offering.pictures [{ id, caption }]) while Home draws
+const CAPTION = "${h((W().offerings[0].pictures = [{ id: 'pic-0123456789abcdef', caption: 'North elevation at dusk' }])[0].caption)}";
+const HOME = at('investor', 'overview');
+const ST19 = (name, kind, edits, o) => Object.assign({ name, kind, edits, part: 'investor-desktop', size: 'desktop', walks: [HOME], commit: SELFTEST_COMMIT_19 }, o || {});
+const STANDINS_19 = [
+  ST19('fault-area-figure', 'fault', [HOME_19(), E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
+  ST19('fault-area-removed', 'fault', [HOME_19({ side: ['latest-offerings', 'company-overview'] })]),
+  ST19('fault-block-invented', 'fault', [HOME_19({ blocks: [block19('text', 'b-text', '<p>Award-winning sponsor</p>')] })]),
+  ST19('fault-block-vendor', 'fault', [HOME_19({ blocks: [block19('text', 'b-text', '<p>Signed with DocuSign</p>')] })]),
+  ST19('fault-copy', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">See all 9 photos</button>`)] })]),
+  ST19('fault-menu-tabs', 'fault', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('tabs')], { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-managed', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', '<button type="button" class="link-btn">View all 9 photos</button>')] })], { walks: [at('investor', 'overview', 'index.html')] }),
+  ST19('pass-reorder', 'control', [HOME_19({ main: ['account-notices', 'latest-updates', 'portfolio', 'investments'], side: ['company-overview', 'recent-documents', 'latest-offerings'] })], { rule: 'P19-AREA' }),
+  ST19('pass-block', 'control', [HOME_19({ blocks: [block19('text', 'b-about', '<h2>Team</h2><p>${h(t.home.about)}</p>'), block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">View all 9 photos</button><p>1 of 9</p>`)] })], { rule: 'P19-BLOCK' }),
+  ST19('pass-oq4', 'control', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('strip')], { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' })
+];
 const stCache = {};
-async function selftestTree() {
-  if (!stCache.tree) {
-    const t = X.archiveTree(SELFTEST_COMMIT, 'p18-selftest-');
+async function selftestTree(commit) {
+  commit = commit || SELFTEST_COMMIT;
+  if (!stCache[commit]) {
+    const t = X.archiveTree(commit, 'p18-selftest-');
     made.push(t);
     const srv = await X.serveDir(t.dir);
-    stCache.tree = { name: 'selftest tree', dir: t.dir, origin: srv.origin, srv };
+    stCache[commit] = { name: 'selftest tree', dir: t.dir, origin: srv.origin, srv };
   }
-  return stCache.tree;
+  return stCache[commit];
 }
 async function standIn(st) {
-  const src = await selftestTree();
+  const src = await selftestTree(st.commit);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `p18-standin-${st.name}-`));
   const t = { dir, made: true };
   made.push(t);
@@ -1280,10 +1409,10 @@ async function standIn(st) {
   };
 }
 async function selftest({ check, S }) {
-  const src = await selftestTree();
-  for (const st of STANDINS) {
+  for (const st of STANDINS.concat(STANDINS_19)) {
     let si = null;
     try {
+      const src = await selftestTree(st.commit);
       si = await standIn(st);
       const walks = st.dialogs ? [dialogsWalk('diy', st.dialogs)] : st.walks;
       const res = await sameWalk(check, S, st.part, st.size, walks, { base: src, plan: si.tree, quiet: true, noVendorCheck: true });
