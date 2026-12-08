@@ -611,6 +611,7 @@
   /** The entry's place in the frame's page: { top, left, width, height } in frame pixels, or null when it is not drawn. */
   function placeOf(d, b, i) {
     const view = d.getElementById('view') || d.body;
+    if (!view) return null;
     let els = [];
     if (b.type === 'fixed') {
       els = Array.from(view.querySelectorAll(`[data-area="${b.area}"]`)).filter((e) => !e.closest('.ip-block') && !(e.parentElement && e.parentElement.closest(`[data-area="${b.area}"]`)));
@@ -651,7 +652,7 @@
     if (f.style.width !== fw + 'px') f.style.width = fw + 'px';
     f.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
     const w = win();
-    const d = w && w.document;
+    const d = w && w.document && w.document.body ? w.document : null;
     let fh = parseFloat(f.style.height) || 900;
     if (d && d.documentElement) {
       // measured at a fixed height first: a page drawn in viewport units grows with its frame, and a page that got shorter

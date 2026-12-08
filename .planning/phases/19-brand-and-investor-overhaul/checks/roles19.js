@@ -48,7 +48,8 @@ const standIns = (fr) =>
     const NS = window.CVPortal;
     // always the stand-in: this part tests app.js's routing, not 19-13's page (the real view sends an unknown slug such as 'about' Home)
     NS.views['custom-page'] = { title: 'Page', render: (p) => `<main id="main"><p id="r19-custom">custom ${String(p)}</p></main>` };
-    if (!NS.views['console-page']) NS.views['console-page'] = { mode: 'console', title: 'Pages', render: (p) => `<main id="main"><p id="r19-console-page">console-page ${String(p)}</p></main>` };
+    // 19-17: always the stand-in here too (the real page creator is checked by EDITOR19, Staff refused included)
+    NS.views['console-page'] = { mode: 'console', title: 'Pages', render: (p) => `<main id="main"><p id="r19-console-page">console-page ${String(p)}</p></main>` };
   });
 
 async function routeTo(fr, hash) {
