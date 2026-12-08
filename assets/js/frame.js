@@ -9,7 +9,14 @@
  * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes look-a|look-b, hdr-rail|hdr-band|hdr-top|hdr-centered,
  * pnav-tabs|pnav-strip|pnav-menu, dens-compact|dens-standard|dens-generous, btn-filled|btn-outlined, foot-columns|foot-single.
  * Plan 19-29 (19-26 L6): applyBody also adds `lay lay-<key>` (NS.brand.layoutOf(t).layout) in the self-serve edition, on every
- * page that calls it (the investor frame, sign-in, the flows); look-* and hdr-* stay until 19-43.
+ * page that calls it (the investor frame, sign-in, the flows).
+ * Plan 19-43 (19-26 L6): look-* and hdr-* are no longer added (still cleared); the layout sets the header's shape. applyBody adds
+ * `lay-hc-<nav>` (lookOf(t).nav: the Header color) where LAYOUTS[layout].mastSurface is true, so investor19.css sets
+ * --lay-mast-bg from it. The shell root is `ip pt` (no ip-hc-*). The lockup is the dark variant where the layout's mast is dark
+ * (LAYOUTS mast 'dark', unless the Header color White fills that mast) or the page is dark. The flows that call neither
+ * applyBody nor the frame (join, coinvestor, the data room, the tax link) get the classes from a load and a hashchange
+ * listener here, run after the route's own render. The header's order in the document: lockup, Menu (phones only), the
+ * tabs, Ask me anything, the investor; the grid places them as before.
  */
 /*
  * The self-serve investor frame (plan 19-09; 19-UI-SPEC §2, §4, §5, §7 Frame row, §13.1, §15). portal.js's shell() and
@@ -46,7 +53,10 @@
   const GLYPH = { overview: 'building', investments: 'trend', distributions: 'bank', documents: 'file' };
   const BODY = ['look-a', 'look-b', 'hdr-rail', 'hdr-band', 'hdr-top', 'hdr-centered', 'pnav-tabs', 'pnav-strip', 'pnav-menu', 'dens-compact', 'dens-standard', 'dens-generous', 'btn-filled', 'btn-outlined', 'foot-columns', 'foot-single'];
   // plan 19-29 (19-26 L6): 'lay' and 'lay-<key>' of the tenant's layout (NS.brand.layoutOf), beside today's classes
-  const layClasses = () => ['lay'].concat(NS.brand && NS.brand.LAYOUTS ? Object.keys(NS.brand.LAYOUTS).map((k) => 'lay-' + k) : []);
+  // plan 19-43: and 'lay-hc-<nav>' (the Header color) where the layout draws a header surface (LAYOUTS mastSurface)
+  const layClasses = () => ['lay', 'lay-hc-light', 'lay-hc-brand', 'lay-hc-graphite'].concat(NS.brand && NS.brand.LAYOUTS ? Object.keys(NS.brand.LAYOUTS).map((k) => 'lay-' + k) : []);
+  /** The tenant's layout entry of NS.brand.LAYOUTS ({ mastSurface, mast, ... }), or null. */
+  const layoutOfT = (t) => (NS.brand && NS.brand.layoutOf && NS.brand.LAYOUTS ? NS.brand.LAYOUTS[NS.brand.layoutOf(t).layout] || null : null);
 
   const lookOf = (t) => NS.brand.lookOf(t || {});
 
@@ -57,9 +67,23 @@
     BODY.concat(layClasses()).forEach((c) => cl.remove(c));
     if (!diy() || !t || !NS.brand || !NS.brand.lookOf) return;
     const k = lookOf(t);
-    ['look-' + k.direction, 'hdr-' + k.header, 'pnav-' + k.phoneNav, 'dens-' + k.density, 'btn-' + k.buttons, 'foot-' + k.footer.layout].forEach((c) => cl.add(c));
-    // look-* and hdr-* stay until 19-43 replaces them and styles the header in one plan
+    ['pnav-' + k.phoneNav, 'dens-' + k.density, 'btn-' + k.buttons, 'foot-' + k.footer.layout].forEach((c) => cl.add(c));
     if (NS.brand.layoutOf) ['lay', 'lay-' + NS.brand.layoutOf(t).layout].forEach((c) => cl.add(c));
+    const L = layoutOfT(t);
+    if (L && L.mastSurface) cl.add('lay-hc-' + k.nav);
+  }
+
+  // plan 19-43: the flows that call neither applyBody nor the frame (join, coinvestor, the data room, the tax link) take the
+  // body classes after the route's own render (app.js renders in its own hashchange and DOMContentLoaded handlers); console
+  // pages are left as the console draws them.
+  const afterRoute = () =>
+    setTimeout(() => {
+      if (!diy() || !document.body || document.body.classList.contains('mode-console')) return;
+      applyBody(T());
+    }, 0);
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('load', afterRoute);
+    window.addEventListener('hashchange', afterRoute);
   }
 
   /** The published custom pages of tenant t, in the stored order: [{ route: 'p-<slug>', label }]. */
@@ -141,21 +165,26 @@
     const banner = (opts && opts.banner) || '';
     const open = !!S.navOpen;
     const items = navItems(t);
-    const onBand = k.nav !== 'light';
-    const dark = onBand || darkPage(t);
+    // the dark lockup where the layout's mast is dark (L4 Logo: the dark variant on dark grounds); a White Header color fills
+    // a header surface with the light ground, so there the light lockup stays
+    const L = layoutOfT(t);
+    const darkMast = !!L && L.mast === 'dark' && !(L.mastSurface && k.nav === 'light');
+    const dark = darkMast || darkPage(t);
     const name = `${esc(t.name)} ${esc(t.portalName)}`;
     const logo = `<a class="ip-logo" href="#overview" aria-label="${name}"><span class="ip-lock-full">${NS.brand.lockup(t, { dark })}</span><span class="ip-lock-compact">${NS.brand.lockup(t, { dark, compact: true })}</span></a>`;
     const who = `<div class="ip-who">${inv ? `<span class="ip-who-id"><span class="ip-who-name">${esc(me)}</span>${inv.title && inv.title !== me ? `<span class="ip-who-acct">${esc(inv.title)}</span>` : ''}</span>` : ''}<a class="ip-out" href="#sign-in">Sign out</a></div>`;
     const nav = `<div class="ip-tabs"><nav class="pt-nav ip-nav" id="pt-nav" aria-label="${esc(t.portalName)}">${items.map((x) => tab(x, active)).join('')}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav></div>`;
     // .pt kept on the root: BRAND MARKS and FOUNDATION LOOK find the investor page by it.
     // The rail is not a top header, so it does not carry pt-head (esign.js keeps its signing bar under a sticky .pt-head).
-    const head = `<header class="ip-head${k.header === 'rail' ? '' : ' pt-head'}"><div class="ip-bar" aria-hidden="true"></div>${logo}${ask()}${k.phoneNav === 'menu' ? menuButton(open, 'ip-menu') : ''}${nav}${who}</header>`;
+    // plan 19-43: the keyboard order of the layouts' header (lockup, the tabs, Ask me anything, the investor); the phone Menu
+    // sits before the tabs it opens. Every layout header is a top header (pt-head: esign.js keeps its signing bar under it).
+    const head = `<header class="ip-head pt-head"><div class="ip-bar" aria-hidden="true"></div>${logo}${k.phoneNav === 'menu' ? menuButton(open, 'ip-menu') : ''}${nav}${ask()}${who}</header>`;
     let bar = '';
     if (k.phoneNav === 'tabs') {
       const four = items.slice(0, 4);
       bar = `<nav class="ip-tabbar" aria-label="${esc(t.portalName)}">${four.map((x) => `<a href="#${esc(x.route)}"${active === x.route ? ' aria-current="page"' : ''}>${icon(GLYPH[x.route] || 'file')}<span>${esc(x.label)}</span></a>`).join('')}${menuButton(open, 'ip-tabbar-menu')}</nav>`;
     }
-    return `<div class="ip pt ip-hc-${k.nav}${open ? ' nav-open' : ''}${dark ? ' ip-lock-dark' : ''}">
+    return `<div class="ip pt${open ? ' nav-open' : ''}${dark ? ' ip-lock-dark' : ''}">
       ${head}
       <div class="ip-body">
         <main class="ip-main pt-main${banner ? ' pt-main-banner' : ''}" id="main" tabindex="-1">${banner}<div class="pt-wrap ip-wrap">${inner}</div></main>
