@@ -22,24 +22,27 @@ body.edition-diy.lay-quarterly:not(.mode-console) {
   --lay-key: quarterly;
   --lay-bg: var(--qy-l-bg); --lay-surface: var(--qy-l-surface); --lay-surface-2: var(--qy-l-surface-2); --lay-ink: var(--qy-l-ink); --lay-ink-2: var(--qy-l-ink-2); --lay-muted: var(--qy-l-muted); --lay-line: var(--qy-l-line); --lay-rule: var(--qy-l-rule); --lay-dark: var(--qy-l-dark); --lay-on-dark: var(--qy-l-on-dark); --lay-on-dark-2: var(--qy-l-on-dark-2); --lay-mast-bg: var(--qy-l-mast-bg);
   --lay-panel-radius: 0; --lay-shadow: none;
+  /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent);
 }
 /* ---------- (b) the dark variant: the navy ground, cream ink ---------- */
 :root[data-theme="dark"] body.edition-diy.lay-quarterly:not(.mode-console) {
   --lay-key: quarterly;
   --lay-bg: var(--qy-d-bg); --lay-surface: var(--qy-d-surface); --lay-surface-2: var(--qy-d-surface-2); --lay-ink: var(--qy-d-ink); --lay-ink-2: var(--qy-d-ink-2); --lay-muted: var(--qy-d-muted); --lay-line: var(--qy-d-line); --lay-rule: var(--qy-d-rule); --lay-dark: var(--qy-d-dark); --lay-on-dark: var(--qy-d-on-dark); --lay-on-dark-2: var(--qy-d-on-dark-2); --lay-mast-bg: var(--qy-d-mast-bg);
   --lay-panel-radius: 0; --lay-shadow: none;
+  /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent-on-dark);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.edition-diy.lay-quarterly:not(.mode-console) {
     --lay-key: quarterly;
     --lay-bg: var(--qy-d-bg); --lay-surface: var(--qy-d-surface); --lay-surface-2: var(--qy-d-surface-2); --lay-ink: var(--qy-d-ink); --lay-ink-2: var(--qy-d-ink-2); --lay-muted: var(--qy-d-muted); --lay-line: var(--qy-d-line); --lay-rule: var(--qy-d-rule); --lay-dark: var(--qy-d-dark); --lay-on-dark: var(--qy-d-on-dark); --lay-on-dark-2: var(--qy-d-on-dark-2); --lay-mast-bg: var(--qy-d-mast-bg);
     --lay-panel-radius: 0; --lay-shadow: none;
+    /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent-on-dark);
   }
 }
 
 /* ---------- Shared: focus, links, figures ---------- */
 body.edition-diy.lay-quarterly .pt :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
-body.edition-diy.lay-quarterly .ip .ip-head :focus-visible { outline-color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-head :focus-visible { outline-color: var(--ip-h-focus); }
 body.edition-diy.lay-quarterly .pt main a { text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 body.edition-diy.lay-quarterly .pt main a:hover { color: var(--lay-accent); }
 /* links and link buttons in the ink with the accent underline (the mockup's citation gold), in both appearances */
@@ -202,7 +205,7 @@ body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-text::first-l
 body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); border-color: var(--lay-line); }
 body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-metrics dd { font: var(--display-weight) 1.75rem/1.1 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
 body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-contact strong { font-weight: 700; }
-body.edition-diy.lay-quarterly .ip .ip-home [data-part="docs"] .list > * { padding-block: var(--space-4); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="docs"] .list > * { padding-block: var(--ip-row-pad); }
 
 /* ---------- Home: Latest updates, three columns of stories ---------- */
 body.edition-diy.lay-quarterly .ip .ip-home .qy-stories { grid-template-columns: minmax(0, 1fr); }
