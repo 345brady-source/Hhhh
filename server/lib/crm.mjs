@@ -2,11 +2,16 @@
 // Provider-neutral: the CRM's own API is named only by its adapter (server/crm/). People only (PD-2): every route needs a
 // person signed in, and each is keyed by the session's workspace, never by anything in the request.
 //
-//   createCrm({ env, store, vault, workspaces, signin, audit, now, fetch, base, ca, invitations, offeringOff }) → {
+//   createCrm({ env, store, vault, workspaces, signin, audit, now, fetch, base, ca, invitations, offeringOff, touchMs,
+//     timeoutMs }) → {
 //     handle(req, res, url, auth)   the routes below (after lib/roles.mjs's guard, which checked the route's line)
 //     view(workspace)               what the console sees; never the key
-//     run(workspace)                → { sent, failed, skipped }: the sync, run by hand (plan 17-02; below)
-//     stop()                        the module's timers (none yet; 17-03 adds them)
+//     run(workspace)                → { sent, failed, waiting, removed, skipped, retryInMs }: one run of the sync (below)
+//     touch(workspace, delay)       a run touchMs later (default 5000; delay 0: now); repeats before it fires are one run;
+//                                   nothing when the workspace has no key (plan 17-03, PD-18)
+//     hourly()                      every connected workspace touched; log entries older than CRM_LOG_DAYS deleted (the
+//                                   hourly timer's work, unref'd)
+//     stop()                        the module's timers
 //   }
 //   invitations(workspace) → the server's [{ investorId, offeringId, status }] (lib/invitations.mjs forCrm);
 //   offeringOff(workspace, email) → true once that address turned offering emails off (lib/messages.mjs prefs).
@@ -24,7 +29,14 @@
 //                              cancelled } } } (409 until connected)
 //   PUT    /v1/crm/settings    { pipelineId, stages, on } → the view; only against the account's own pipelines;
 //                              'CRM settings changed' on the change log. Nothing is sent to the CRM by this plan.
-//   any other /v1/crm path     404 (the sync, forget, log, leads and export lines are answered by later plans)
+//   POST   /v1/crm/sync        {} → 202 { queued: true } and a run now; { relink: <record key> } clears that record's
+//                              removed mark and CRM id first (400 for a key this workspace has no link for); 409 until
+//                              connected; 'CRM sync started' or 'CRM record linked again' on the change log (plan 17-03)
+//   POST   /v1/crm/forget      → the view; 409 while a key is stored; else this workspace's links, log entries and
+//                              connection record deleted; 'CRM records forgotten' on the change log (plan 17-03)
+//   GET    /v1/crm/log         ?before=<iso> → { entries } newest first, at most 200, each with its person opened
+//                              ('personal'; plan 17-03)
+//   any other /v1/crm path     404 (the leads and export lines are answered by later plans)
 //
 // Store: 'crm' { id: <workspace>, provider, account: { id, domain }, status: 'ok' | 'needs_attention' | 'not_connected',
 //   detail, key: <sealed> | null, settings: { pipelineId, stages, on }, at, by } (PD-6: no workspace field).
@@ -37,14 +49,27 @@
 //            found → link it and PATCH only the fields empty on it; not found → create; 409 → link the existing contact
 //   deal     (after its contacts) upsert by portal_ref with the fields that changed (all on the first write), then
 //            associate it with each linked contact of the record not yet associated
-// A write accepted → the link's snapshot of accepted fields updated; a write refused → that record counted failed,
-// nothing updated, the run goes on (17-03 adds retries, the stop and the log). Nothing read from the CRM is written into
-// the workspace or the mail preferences.
+// A write accepted → the link's snapshot of accepted fields updated; nothing read from the CRM is written into the
+// workspace or the mail preferences. Plan 17-03 (CRM-06, CRM-10, CRM-11; PD-17..PD-19):
+//   - a linked deal is changed by its id (a deal deleted in the CRM answers 404); its dealstage only when the portal
+//     stage changed since the last accepted one, and never to an earlier stage but to 'cancelled'
+//   - a deal whose record left the workspace moves once to the Cancelled mapping (when mapped); nothing is ever deleted
+//   - a failure, by adapter.errorOf: retry (network, timeout, 429, 500-504) ends the run, the next one at the larger of
+//     Retry-After and the backoff step (30 s, 2 min, 10 min, then 1 h; reset by a run with no such failure); stop (401,
+//     403 missing scope) → status 'needs_attention' with the sentence, no more runs until a new key, the key kept; gone
+//     (404) → the link marked removed, not made again until POST /v1/crm/sync { relink }; 409 on a linked contact's
+//     change → logged failed, nothing changed, not sent again until the portal's value changes; other → that record
+//     failed, the run goes on
+//   - every write attempt leaves one 'crmlog' entry: { id: 'cl_' + 16 hex, at, workspace, key, investorId, offeringId,
+//     kind, action: create | update | link | stage | cancel, fields: [names only], status: sent | failed | waiting |
+//     removed, httpStatus, category, sentence, person: sealed { name, email } with `crmlog:<id>` }; kept CRM_LOG_DAYS
+//     (an integer 1..3650, else 365); never the CRM's own text
 // Store: 'crmlinks' { id: 'crl_' + 24 hex of sha256('<workspace>:<key>'), workspace, key ('c:<investorId>[:co]' or
 //   'd:<investorId>:<offeringId>', no personal data, PD-11), kind, account (the CRM account id: a link of another account
 //   is ignored), remoteId, removed: false, sent: the last accepted fields sealed with `crmlinks:<id>:sent`, assoc: [the
-//   contact ids a deal is associated with], at }.
-import { createHash } from 'node:crypto';
+//   contact ids a deal is associated with], refused: the sealed fields a 409 refused (`crmlinks:<id>:refused`) or null,
+//   at }; a deal's snapshot also holds `stage`, the portal stage of its last accepted dealstage.
+import { createHash, randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readRaw, parseJson, send } from './http.mjs';
 import { ADAPTERS, adapterOf, transportFor } from '../crm/index.mjs';
@@ -58,6 +83,8 @@ export const SAY = Object.freeze({
   unreachable: 'Your CRM could not be reached. Try again in a few minutes.',
   rejected: 'Your CRM did not accept this access key.',
   first: 'Connect your CRM first.',
+  disconnectFirst: 'Disconnect your CRM first.',
+  chooseRecord: 'Choose a record from the sync log.',
   choose: 'Choose a pipeline and stages from your CRM.',
   notFound: 'Not found'
 });
@@ -90,7 +117,7 @@ export function suggest(pipeline) {
   };
 }
 
-export function createCrm({ env = {}, store, vault, workspaces = null, signin, audit = null, now = () => Date.now(), fetch, base, ca, invitations = () => [], offeringOff = () => false } = {}) {
+export function createCrm({ env = {}, store, vault, workspaces = null, signin, audit = null, now = () => Date.now(), fetch, base, ca, invitations = () => [], offeringOff = () => false, touchMs = 5000, timeoutMs = 15000 } = {}) {
   if (!store || !vault || !signin) throw new Error('createCrm needs a store, a vault and the sign-in');
   const transport = transportFor({ env, base, ca, fetch });
   const iso = () => new Date(now()).toISOString();
@@ -103,6 +130,21 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
   const adapterFor = (rec) => adapterOf((rec && rec.provider) || DEFAULT_ADAPTER) || ADAPTERS[DEFAULT_ADAPTER];
   /** The adapter's call context with the key opened from its seal; the key goes no further than the adapter call. */
   const ctxOf = (workspace, rec, key) => ({ key: key !== undefined ? key : vault.open(rec.key, `crm:${workspace}:key`), fetch: transport, base: base || adapterFor(rec).BASE });
+
+  /** The links of this workspace and its current account: contacts and deals linked, removed; records whose latest log entry failed. */
+  function countsOf(workspace, rec) {
+    const account = String((rec && isObject(rec.account) && rec.account.id) || '');
+    const links = store.list('crmlinks').filter((l) => l.workspace === workspace && l.account === account);
+    const latest = new Map();
+    for (const e of store.list('crmlog')) if (e.workspace === workspace && (!latest.has(e.key) || latest.get(e.key).at <= e.at)) latest.set(e.key, e);
+    return {
+      contacts: links.filter((l) => l.kind === 'contact' && l.remoteId && !l.removed).length,
+      deals: links.filter((l) => l.kind === 'deal' && l.remoteId && !l.removed).length,
+      removed: links.filter((l) => l.removed).length,
+      failed: Array.from(latest.values()).filter((e) => e.status === 'failed').length
+    };
+  }
+  const lastRunOf = (workspace) => store.list('crmlog').reduce((m, e) => (e.workspace === workspace && String(e.at) > m ? String(e.at) : m), '');
 
   /** What the console sees: a new object built field by field, never the key. */
   function view(workspace) {
@@ -118,8 +160,8 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       status: rec && connected(rec) ? rec.status || 'ok' : 'not_connected',
       detail: rec && connected(rec) ? String(rec.detail || '') : '',
       settings: { pipelineId: String(s.pipelineId || ''), stages: Object.fromEntries(STAGES.map((k) => [k, String(stages[k] || '')])), on: s.on === true },
-      counts: { contacts: 0, deals: 0, removed: 0, failed: 0 },
-      lastRunAt: '',
+      counts: countsOf(workspace, rec),
+      lastRunAt: lastRunOf(workspace),
       live: env.CRM_LIVE === '1'
     };
   }
@@ -160,6 +202,7 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       at: iso(),
       by: auth.person.id
     });
+    forgetTimers(workspace); // a new key: the backoff starts again
     log(auth, workspace, 'CRM connected', `account ${found.account.id}`);
     return send(res, 200, view(workspace));
   }
@@ -179,6 +222,7 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       store.put('crm', { id: workspace, key: null, status: 'not_connected', detail: '', settings: Object.assign({}, s, { on: false }), at: iso(), by: auth.person.id });
       log(auth, workspace, 'CRM disconnected');
     }
+    forgetTimers(workspace);
     return send(res, 200, view(workspace));
   }
 
@@ -227,40 +271,104 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     if (path === '/v1/crm/connection' && m === 'DELETE') return disconnect(req, res, workspace, auth);
     if (path === '/v1/crm/pipelines' && m === 'GET') return pipelines(req, res, workspace);
     if (path === '/v1/crm/settings' && m === 'PUT') return settings(req, res, workspace, auth);
+    if (path === '/v1/crm/sync' && m === 'POST') return syncNow(req, res, workspace, auth);
+    if (path === '/v1/crm/forget' && m === 'POST') return forget(req, res, workspace, auth);
+    if (path === '/v1/crm/log' && m === 'GET') return logOf(req, res, url, workspace);
     return send(res, 404, { error: SAY.notFound });
   }
 
-  /* ---------- The sync (plan 17-02) ---------- */
+  /** POST /v1/crm/sync {} or { relink: <record key> }: a run now; relink clears that record's removed mark and CRM id first. */
+  async function syncNow(req, res, workspace, auth) {
+    if (!connected(recordOf(workspace))) throw fail(409, SAY.first);
+    const b = await bodyOf(req);
+    if (b.relink !== undefined) {
+      const key = typeof b.relink === 'string' ? b.relink : '';
+      const link = key ? store.get('crmlinks', linkId(workspace, key)) : null;
+      if (!link || link.workspace !== workspace || link.key !== key) throw fail(400, SAY.chooseRecord);
+      store.put('crmlinks', { id: link.id, removed: false, remoteId: '', assoc: [], refused: null, at: iso() });
+      log(auth, workspace, 'CRM record linked again', key);
+    } else log(auth, workspace, 'CRM sync started');
+    touch(workspace, 0);
+    return send(res, 202, { queued: true });
+  }
+
+  /** POST /v1/crm/forget: after a disconnect, every link, log entry and the connection record of this workspace deleted. */
+  function forget(req, res, workspace, auth) {
+    if (connected(recordOf(workspace))) throw fail(409, SAY.disconnectFirst);
+    const links = store.list('crmlinks').filter((l) => l.workspace === workspace);
+    const entries = store.list('crmlog').filter((e) => e.workspace === workspace);
+    for (const l of links) store.remove('crmlinks', l.id);
+    for (const e of entries) store.remove('crmlog', e.id);
+    if (recordOf(workspace)) store.remove('crm', workspace);
+    forgetTimers(workspace);
+    log(auth, workspace, 'CRM records forgotten', `${links.length} links, ${entries.length} log entries`);
+    return send(res, 200, view(workspace));
+  }
+
+  /** GET /v1/crm/log?before=<iso>: at most 200 entries, newest first, each with its person opened ('personal' only). */
+  function logOf(req, res, url, workspace) {
+    const before = Date.parse(url.searchParams.get('before') || '');
+    const opened = (e) => {
+      try {
+        const p = vault.open(e.person, `crmlog:${e.id}`);
+        return { name: String((p && p.name) || ''), email: String((p && p.email) || '') };
+      } catch {
+        return { name: '', email: '' };
+      }
+    };
+    const entries = store
+      .list('crmlog')
+      .filter((e) => e.workspace === workspace && (Number.isNaN(before) || Date.parse(e.at) < before))
+      .reverse()
+      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+      .slice(0, 200)
+      .map((e) => ({ id: e.id, at: e.at, key: e.key, investorId: e.investorId, offeringId: e.offeringId, kind: e.kind, action: e.action, fields: Array.isArray(e.fields) ? e.fields.slice() : [], status: e.status, httpStatus: Number.isInteger(e.httpStatus) ? e.httpStatus : 0, category: e.category || '', sentence: e.sentence || '', person: opened(e) }));
+    return send(res, 200, { entries });
+  }
+
+  /* ---------- The sync (plan 17-02; the runs on their own, retries, the stop and the log: plan 17-03) ---------- */
   const linkId = (workspace, key) => `crl_${sha256hex(`${workspace}:${key}`).slice(0, 24)}`;
   const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '';
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /** The fields of `fields` (allow-listed, given) whose value differs from the last accepted one; all of them when none. */
   function changedOf(kind, fields, last) {
     const out = {};
     for (const k of crmMap.FIELDS[kind]) if (fields[k] !== undefined && (!last || last[k] !== fields[k])) out[k] = fields[k];
     return out;
   }
+  /** A failure that is not the CRM's answer (no status): that record failed, never retried as an outage. */
+  const NOT_SENT = Object.freeze({ retry: false, stop: false, gone: false, exists: false, waitMs: 0, sentence: 'Your CRM refused this record.', status: 0, category: '' });
 
-  async function contactOf(adapter, ctx, r, link, last, keep, remote) {
+  // r: the record; link, last: its link and last accepted fields; keep(remoteId, sent, assoc) stores the link; remote: the
+  // run's contact ids by record key; step: what is being written now ({ action, fields }), for the log; ok(): logs it sent.
+  async function contactOf(adapter, ctx, r, link, last, keep, remote, step, ok) {
     const f = r.fields;
     if (link) {
       remote.set(r.key, link.remoteId);
       const changed = changedOf('contact', f, last);
       if (!Object.keys(changed).length) return false;
+      // An address another contact holds was refused (research 3.2 item 3): not sent again until the portal's value changes.
+      if (link.refused && same(vault.open(link.refused, `crmlinks:${link.id}:refused`), changed)) return false;
+      Object.assign(step, { action: 'update', fields: Object.keys(changed) });
       await adapter.updateContact(ctx, link.remoteId, changed);
       keep(link.remoteId, Object.assign({}, last, changed), link.assoc);
+      ok();
       return true;
     }
+    Object.assign(step, { action: 'create', fields: Object.keys(changedOf('contact', f, null)) });
     let found = await adapter.findContact(ctx, f.email);
     if (!found) {
       try {
         const made = await adapter.createContact(ctx, changedOf('contact', f, null));
         keep(made.id, changedOf('contact', f, null), []);
         remote.set(r.key, made.id);
+        ok();
         return true;
       } catch (e) {
-        const x = adapter.errorOf(e);
+        const x = e && e.status ? adapter.errorOf(e) : NOT_SENT;
         if (typeof x.exists !== 'string') throw e;
         // It appeared meanwhile: read it again for its fields; if the read still misses it, link it and fill nothing.
+        Object.assign(step, { action: 'link', fields: [] });
         const again = await adapter.findContact(ctx, f.email);
         found = again && again.id === x.exists ? again : { id: x.exists, properties: null };
       }
@@ -272,25 +380,51 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       for (const [k, v] of Object.entries(changedOf('contact', f, null))) if (isEmpty(found.properties[k]) && !isEmpty(v)) fill[k] = v;
       if (f.portal_offering_emails_off === 'true' && found.properties.portal_offering_emails_off !== 'true') fill.portal_offering_emails_off = 'true';
     }
+    Object.assign(step, { action: 'link', fields: Object.keys(fill) });
     if (Object.keys(fill).length) await adapter.updateContact(ctx, found.id, fill);
     keep(found.id, changedOf('contact', f, null), []);
     remote.set(r.key, found.id);
+    ok();
     return true;
   }
 
-  async function dealOf(adapter, ctx, r, link, last, keep, remote) {
+  /** The stage write (CRM-06): only when the portal stage changed since the last accepted one, never backwards but to 'cancelled'. */
+  function stageWrite(r, last) {
+    const to = r.fields.dealstage;
+    if (!r.stage || !to) return null; // an unmapped stage moves nothing
+    const had = last && typeof last.stage === 'string' ? last.stage : '';
+    if (r.stage === had) return null;
+    if (had && r.stage !== 'cancelled' && STAGES.indexOf(r.stage) < STAGES.indexOf(had)) return null;
+    return { dealstage: to, stage: r.stage };
+  }
+
+  async function dealOf(adapter, ctx, r, link, last, keep, remote, step, ok) {
     const f = r.fields;
     let remoteId = link ? link.remoteId : '';
-    let sent = link ? last || {} : {};
+    let sent = link ? Object.assign({}, last || {}) : {};
     let assoc = link && Array.isArray(link.assoc) ? link.assoc.slice() : [];
     let wrote = false;
     const changed = changedOf('deal', f, link ? last : null);
-    if (!link || Object.keys(changed).length) {
+    delete changed.dealstage;
+    const st = stageWrite(r, link ? last : null);
+    if (st) changed.dealstage = st.dealstage;
+    if (!link) {
+      // The first write: an upsert by the portal reference (one deal per reference, also after a lost reply).
+      Object.assign(step, { action: 'create', fields: Object.keys(changed) });
       const d = await adapter.upsertDeal(ctx, f.portal_ref, changed);
-      if (d.id !== remoteId) assoc = [];
       remoteId = d.id;
-      sent = Object.assign({}, sent, changed);
+      assoc = [];
+      sent = Object.assign(changed, st ? { stage: st.stage } : {});
       keep(remoteId, sent, assoc);
+      ok();
+      wrote = true;
+    } else if (Object.keys(changed).length) {
+      // A linked deal is changed by its id: one deleted in the CRM answers 404 and is not made again (CRM-10).
+      Object.assign(step, { action: st ? 'stage' : 'update', fields: Object.keys(changed) });
+      await adapter.updateDeal(ctx, remoteId, changed);
+      sent = Object.assign(sent, changed, st ? { stage: st.stage } : {});
+      keep(remoteId, sent, assoc);
+      ok();
       wrote = true;
     }
     const want = [];
@@ -299,6 +433,7 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
       if (c && !assoc.includes(c) && !want.includes(c)) want.push(c);
     }
     if (want.length) {
+      Object.assign(step, { action: 'link', fields: [] });
       await adapter.associate(ctx, remoteId, want);
       assoc = assoc.concat(want);
       keep(remoteId, sent, assoc);
@@ -307,32 +442,188 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     return wrote;
   }
 
+  /* --- the sync log (CRM-11): one entry per write attempt; field names only; the person part sealed under crmlog:<id> --- */
+  function logWrite(workspace, item, step, status, x, httpStatus) {
+    const id = `cl_${randomBytes(8).toString('hex')}`;
+    store.put('crmlog', {
+      id,
+      at: iso(),
+      workspace,
+      key: item.key,
+      investorId: item.investorId,
+      offeringId: item.offeringId,
+      kind: item.kind,
+      action: step.action || (item.kind === 'deal' ? 'update' : 'create'),
+      fields: (step.fields || []).filter((n) => /^[a-z0-9_]{1,100}$/.test(n)),
+      status,
+      httpStatus: Number.isInteger(httpStatus) ? httpStatus : 0,
+      category: x ? x.category || '' : '',
+      sentence: x ? x.sentence || '' : '',
+      person: vault.seal(item.person, `crmlog:${id}`)
+    });
+  }
+  const LOG_DAYS = (() => {
+    const n = Number(env.CRM_LOG_DAYS);
+    return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : 365;
+  })();
+
+  /* --- timers (PD-17, PD-18): one pending run per workspace, a backoff per workspace, the hourly touch --- */
+  const BACKOFF = [30e3, 120e3, 600e3, 3600e3];
+  const pending = new Map(); // workspace → the timer of its next run
+  const backoff = new Map(); // workspace → { step, until }
+  let stopped = false;
+  function schedule(workspace, ms) {
+    if (stopped) return;
+    clearTimeout(pending.get(workspace));
+    const t = setTimeout(() => {
+      if (pending.get(workspace) === t) pending.delete(workspace);
+      run(workspace).catch(() => {});
+    }, Math.max(0, ms));
+    if (t.unref) t.unref();
+    pending.set(workspace, t);
+  }
+  /** A run of this workspace touchMs from now (delay 0: now); repeats before it fires are one run; a backoff wait is kept. */
+  function touch(workspace, delay = touchMs) {
+    if (stopped || !connected(recordOf(workspace))) return false;
+    const b = backoff.get(workspace);
+    const wait = Math.max(delay, b ? b.until - now() : 0);
+    if (pending.has(workspace) && delay > 0) return true;
+    schedule(workspace, wait);
+    return true;
+  }
+  /** The hourly work: a touch of every connected workspace and the log entries older than CRM_LOG_DAYS deleted. */
+  function hourly() {
+    for (const rec of store.list('crm')) if (connected(rec)) touch(rec.id);
+    const cut = now() - LOG_DAYS * 864e5;
+    for (const e of store.list('crmlog')) if (!(Date.parse(e.at) >= cut)) store.remove('crmlog', e.id);
+  }
+  const timer = setInterval(hourly, 3600e3);
+  if (timer.unref) timer.unref();
+  function forgetTimers(workspace) {
+    clearTimeout(pending.get(workspace));
+    pending.delete(workspace);
+    backoff.delete(workspace);
+  }
+
   async function reconcile(workspace) {
+    const out = { sent: 0, failed: 0, waiting: 0, removed: 0, skipped: 0, retryInMs: 0 };
     const rec = recordOf(workspace);
     const s = rec && isObject(rec.settings) ? rec.settings : null;
-    if (!connected(rec) || !s || s.on !== true) return { sent: 0, failed: 0, skipped: 'off' };
+    if (!connected(rec) || !s || s.on !== true) return Object.assign(out, { skipped: 'off' });
+    if (rec.status === 'needs_attention') return Object.assign(out, { skipped: 'attention' }); // nothing until a new key
     const adapter = adapterFor(rec);
     const ctx = ctxOf(workspace, rec);
+    const plain = ctx.fetch;
+    ctx.timeoutMs = timeoutMs;
+    ctx.fetch = async (u, init) => {
+      const res = await plain(u, init);
+      ctx.lastStatus = res.status; // the HTTP status of the last answer, for the log
+      return res;
+    };
     const account = String((isObject(rec.account) && rec.account.id) || '');
     const stored = workspaces ? workspaces.get(workspace) : null;
     const ws = stored && isObject(stored.ws) ? stored.ws : {};
     const desired = crmMap.records(ws, invitations(workspace) || [], s, (e) => offeringOff(workspace, e), (i, o) => crmMap.refOf(workspace, i, o, sha256hex));
-    const out = { sent: 0, failed: 0, skipped: 0 };
+    const contactsByKey = new Map(desired.filter((r) => r.kind === 'contact').map((r) => [r.key, r]));
+    const personOf = (r) => {
+      const c = r.kind === 'contact' ? r : contactsByKey.get(r.contacts[0]);
+      const f = c ? c.fields : {};
+      return { name: [f.firstname, f.lastname].filter(Boolean).join(' '), email: f.email || '' };
+    };
     const remote = new Map(); // contact record key → the CRM's contact id, for this run's associations
+    let ended = null; // { retry: x } or { stop: x }
+
+    /** One record's writes and what a failure means: true when the run must end. */
+    async function attempt(item, link, write) {
+      const step = { action: '', fields: [] };
+      const ok = () => logWrite(workspace, item, step, 'sent', null, ctx.lastStatus);
+      try {
+        const wrote = await write(step, ok);
+        out[wrote ? 'sent' : 'skipped'] += 1;
+        return false;
+      } catch (e) {
+        const x = e && e.status ? adapter.errorOf(e) : NOT_SENT;
+        if (x.retry) {
+          logWrite(workspace, item, step, 'waiting', x, x.status);
+          out.waiting += 1;
+          ended = { retry: x };
+          return true;
+        }
+        if (x.stop) {
+          logWrite(workspace, item, step, 'failed', x, x.status);
+          out.failed += 1;
+          ended = { stop: x };
+          return true;
+        }
+        if (x.gone && link && step.action !== 'link') {
+          store.put('crmlinks', { id: link.id, removed: true, at: iso() });
+          logWrite(workspace, item, step, 'removed', x, x.status);
+          out.removed += 1;
+          return false;
+        }
+        if (x.exists && link && item.kind === 'contact' && step.action === 'update') {
+          // research 3.2 item 3: never a merge or a re-link; the link and its snapshot stay; not sent again unchanged.
+          store.put('crmlinks', { id: link.id, refused: vault.seal(item.changed(), `crmlinks:${link.id}:refused`) });
+          logWrite(workspace, item, step, 'failed', x, x.status);
+          out.failed += 1;
+          return false;
+        }
+        logWrite(workspace, item, step, 'failed', x, x.status);
+        out.failed += 1;
+        return false;
+      }
+    }
+
     for (const r of desired) {
       const id = linkId(workspace, r.key);
       const had = store.get('crmlinks', id);
-      const link = had && had.account === account && had.remoteId ? had : null; // another account's link starts fresh
+      const mine = had && had.account === account; // another account's link starts fresh
+      if (mine && had.removed) {
+        out.skipped += 1; // removed in the CRM: not made again until the sponsor links it again
+        continue;
+      }
+      const link = mine && had.remoteId ? had : null;
       const last = link ? vault.open(link.sent, `crmlinks:${id}:sent`) : null;
       const keep = (remoteId, sent, assoc) =>
-        store.put('crmlinks', { id, workspace, key: r.key, kind: r.kind, account, remoteId, removed: false, sent: vault.seal(sent, `crmlinks:${id}:sent`), assoc: assoc || [], at: iso() });
-      try {
-        const wrote = r.kind === 'contact' ? await contactOf(adapter, ctx, r, link, last, keep, remote) : await dealOf(adapter, ctx, r, link, last, keep, remote);
-        out[wrote ? 'sent' : 'skipped'] += 1;
-      } catch {
-        out.failed += 1; // 17-03 adds the retry, the stop and the sync log
+        store.put('crmlinks', { id, workspace, key: r.key, kind: r.kind, account, remoteId, removed: false, sent: vault.seal(sent, `crmlinks:${id}:sent`), assoc: assoc || [], refused: null, at: iso() });
+      const item = { key: r.key, kind: r.kind, investorId: r.kind === 'deal' ? r.investorId : (r.investorIds || [])[0] || '', offeringId: r.kind === 'deal' ? r.offeringId : '', person: personOf(r), changed: () => changedOf('contact', r.fields, last) };
+      const write = (step, ok) => (r.kind === 'contact' ? contactOf(adapter, ctx, r, link, last, keep, remote, step, ok) : dealOf(adapter, ctx, r, link, last, keep, remote, step, ok));
+      if (await attempt(item, link, write)) break;
+    }
+
+    // PD-19: a deal whose investor or offering left the workspace moves to the Cancelled mapping once; nothing is deleted.
+    if (!ended) {
+      const keys = new Set(desired.map((r) => r.key));
+      const to = isObject(s.stages) ? String(s.stages.cancelled || '') : '';
+      for (const l of store.list('crmlinks')) {
+        if (!to || l.workspace !== workspace || l.kind !== 'deal' || l.account !== account || l.removed || !l.remoteId || keys.has(l.key)) continue;
+        const last = vault.open(l.sent, `crmlinks:${l.id}:sent`) || {};
+        if (last.stage === 'cancelled') continue;
+        const m = /^d:([^:]*):(.*)$/.exec(l.key) || [];
+        const item = { key: l.key, kind: 'deal', investorId: m[1] || '', offeringId: m[2] || '', person: { name: '', email: '' } };
+        const write = async (step, ok) => {
+          Object.assign(step, { action: 'cancel', fields: ['dealstage'] });
+          await adapter.updateDeal(ctx, l.remoteId, { dealstage: to });
+          store.put('crmlinks', { id: l.id, sent: vault.seal(Object.assign({}, last, { dealstage: to, stage: 'cancelled' }), `crmlinks:${l.id}:sent`), at: iso() });
+          ok();
+          return true;
+        };
+        if (await attempt(item, l, write)) break;
       }
     }
+
+    if (ended && ended.stop) {
+      // CRM-11: a revoked key or a missing scope stops the runs with one sentence; the key is kept.
+      store.put('crm', { id: workspace, status: 'needs_attention', detail: ended.stop.sentence });
+      forgetTimers(workspace);
+    } else if (ended && ended.retry) {
+      // PD-17: the run ends here; the next one at the larger of Retry-After and the workspace's backoff step.
+      const b = backoff.get(workspace) || { step: 0 };
+      const wait = Math.max(ended.retry.waitMs || 0, BACKOFF[Math.min(b.step, BACKOFF.length - 1)]);
+      backoff.set(workspace, { step: b.step + 1, until: now() + wait });
+      out.retryInMs = wait;
+      schedule(workspace, wait);
+    } else backoff.delete(workspace);
     return out;
   }
 
@@ -350,5 +641,12 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     return mine;
   }
 
-  return { handle, view, run, stop: () => {} };
+  function stop() {
+    stopped = true;
+    clearInterval(timer);
+    for (const t of pending.values()) clearTimeout(t);
+    pending.clear();
+  }
+
+  return { handle, view, run, touch, hourly, stop };
 }

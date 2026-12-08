@@ -30,7 +30,9 @@
  *   PUT  /v1/crm/connection       { key }: checked against the CRM, sealed, stored; DELETE deletes the key at once
  *   GET  /v1/crm/pipelines        the account's deal pipelines and a suggested stage map
  *   PUT  /v1/crm/settings         { pipelineId, stages, on }
- *   createServer({ crm: { base, ca, fetch } }) points the adapter at a local stand-in: for tests only.
+ *   POST /v1/crm/sync, POST /v1/crm/forget, GET /v1/crm/log (plan 17-03); a saved workspace and a server invitation's
+ *                                 change touch the sync (lib/crm.mjs touch)
+ *   createServer({ crm: { base, ca, fetch, touchMs, timeoutMs } }) points the adapter at a local stand-in: for tests only.
  *
  * Investor invitations (lib/invitations.mjs; see README.md):
  *   POST /v1/invitations          the console invites an investor; this server emails the link
@@ -230,7 +232,8 @@ export function createServer(opts = {}) {
   // Help shares that cap too, and has its own daily cap (lib/help.mjs).
   const help = opts.help || createHelp({ env, fetch: opts.fetch, budget: intake.budget || undefined, now });
 
-  const invites = createInvitations({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, mailCtx: opts.mailCtx, firmRecord: (ws) => storedTenant(ws) });
+  let touchCrm = () => {}; // the CRM's touch (plan 17-03, PD-18): set once lib/crm.mjs exists, below
+  const invites = createInvitations({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, mailCtx: opts.mailCtx, firmRecord: (ws) => storedTenant(ws), onChange: (w) => touchCrm(w) });
   // The mail adapter MAIL_PROVIDER names (server/mailers/): delivery events are its to verify. Its own, larger rate limit:
   // the provider sends one event per message from a few addresses.
   const mailAdapter = mailAdapterOf(env);
@@ -255,7 +258,7 @@ export function createServer(opts = {}) {
   const signin = createAuth({ env, store, vault: invites.vault, now, clientOf: (req) => clientOf(req, env), invites, accounts, audit: changeLog }); // people, passwords and the session cookie (plan 15-01)
   const guards = createGuards({ signin, store, now }); // the route table's checks (lib/roles.mjs, plan 15-05)
   const team = createTeam({ store, signin, audit: auditLog, now, env }); // the firm's people, roles and invitations (plan 15-05)
-  const workspaces = createWorkspaces({ env, store, vault: invites.vault, now, audit: auditLog, signin }); // the firm's workspace, sealed, by role (plan 15-06)
+  const workspaces = createWorkspaces({ env, store, vault: invites.vault, now, audit: auditLog, signin, onSaved: (id) => touchCrm(id) }); // the firm's workspace, sealed, by role (plan 15-06)
   invites.mailer.usePictures(workspaces); // the investor email's header picture from the firm's own stored pictures (plan 19-10)
   const closing = createClosing({ store, vault: invites.vault, workspaces, signin, audit: auditLog, now, env }); // export, close and reopen the portal (plan 15-20)
   /** The firm record the workspace keeps on this server (lib/workspace.mjs, server mode), or null (C-06, plan 13-04). */
@@ -274,7 +277,8 @@ export function createServer(opts = {}) {
   const taxdocs = createTaxDocs({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, vault: invites.vault, mailer: invites.mailer }); // tax documents to the investor's own device (plan 10-12)
   // The firm's CRM connection (lib/crm.mjs, plan 17-01). opts.crm { base, ca, fetch } is for tests only (the local
   // stand-in, 17-RESEARCH 4.1): a deployment always calls the adapter's own constant host, and no setting can change it.
-  const crm = createCrm({ env, store, vault: invites.vault, workspaces, signin, audit: auditLog, now, fetch: opts.crm && opts.crm.fetch, base: opts.crm && opts.crm.base, ca: opts.crm && opts.crm.ca, invitations: (w) => invites.forCrm(w), offeringOff: (w, e) => messages.prefs.offeringOff(w, e) });
+  const crm = createCrm({ env, store, vault: invites.vault, workspaces, signin, audit: auditLog, now, fetch: opts.crm && opts.crm.fetch, base: opts.crm && opts.crm.base, ca: opts.crm && opts.crm.ca, invitations: (w) => invites.forCrm(w), offeringOff: (w, e) => messages.prefs.offeringOff(w, e), touchMs: opts.crm && opts.crm.touchMs, timeoutMs: opts.crm && opts.crm.timeoutMs });
+  touchCrm = (w) => crm.touch(w);
   /*
    * Portal messages (plan 14-08; MS-06, MS-07). The module is told who calls by the mount below (a phase 15 session); its
    * notices go out through phase 13's renderer (assets/js/emails.js), mailer and sent log. notify() gets ids, the recipient

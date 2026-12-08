@@ -245,10 +245,9 @@ test('deal: two offerings make two deals with their own references, both associa
       await server.crm.run(owner.ws);
       const w = writes(hub, from);
       assert.equal(w.length, 1, w.map((q) => `${q.method} ${q.path}`).join('; '));
-      assert.equal(w[0].path, '/crm/objects/2026-03/deals/batch/upsert');
-      assert.equal(w[0].body.inputs.length, 1);
-      assert.deepEqual([w[0].body.inputs[0].idProperty, w[0].body.inputs[0].id], ['portal_ref', one.properties.portal_ref]);
-      assert.deepEqual(w[0].body.inputs[0].properties, { amount: '30000.00', dealstage: 'closedwon' }, 'the stage and the new amount only');
+      // Plan 17-03: a linked deal is changed by its CRM id (a deal deleted in the CRM answers 404 and is not made again).
+      assert.deepEqual([w[0].method, w[0].path], ['PATCH', `/crm/objects/2026-03/deals/${one.id}`]);
+      assert.deepEqual(w[0].body.properties, { amount: '30000.00', dealstage: 'closedwon' }, 'the stage and the new amount only');
       assert.equal(hub.deals.get(one.id).properties.dealstage, 'closedwon');
       assert.equal(hub.deals.size, 2);
     });
@@ -361,6 +360,7 @@ test('start: with syncing off, a save, a server invitation change and POST /v1/c
       assert.deepEqual(objects(hub, from), [], 'nothing reaches contacts or deals before Start syncing');
       const on = await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: owner.map, on: true } });
       assert.equal(on.status, 200, on.text);
+      ws.invitations[0].cents = 2600000; // a save that changes the workspace (an unchanged one is not stored again)
       await save(base, owner, v1, ws);
       await waitFor(() => hub.contacts.size === 1 && hub.deals.size === 1, 'the contact and the deal');
     });
@@ -396,6 +396,7 @@ test('triggers: a save makes the deal within 2 s with no direct run; three quick
       ws.investors.push(CAL());
       ws.invitations.push(sent('ivt_c2', 'HRC-1002', 'HRF-1', 1000000));
       await save(base, owner, v, ws);
+      await sleep(400); // the save's run (syncing off) has passed
       await call(base, 'PUT', '/v1/crm/settings', { cookie: owner.cookie, body: { pipelineId: 'default', stages: owner.map, on: true } });
       await sleep(400);
       assert.equal(byEmail(hub, 'cal@investor.example').length, 0, 'not sent before the hourly touch');

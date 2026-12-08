@@ -467,7 +467,7 @@ const blobBase = (id) => (/^[\w-]{1,64}$/.test(id) ? id : `h${sha(id).slice(0, 4
 export const versionKey = (id, n) => `wsv-${blobBase(id)}-${n}`;
 export const fileKey = (id, fid) => `wsf-${blobBase(id)}-${sha(String(fid)).slice(0, 40)}`;
 
-export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(), audit = null, signin } = {}) {
+export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(), audit = null, signin, onSaved = () => {} } = {}) {
   if (!store || !vault || !signin) throw new Error('createWorkspaces needs a store, a vault and the sign-in');
   const BRAND_MAX = Math.max(1, Math.min(10000, Math.floor(Number(env.AUTH_SIGNIN_PER_15MIN)) || 20)); // as sign-in
 
@@ -497,6 +497,11 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const drop = versions.splice(0, Math.max(0, versions.length - KEEP));
     store.put('workspaces', { id, version: next, versions, savedAt: iso(now()) });
     for (const n of drop) store.removeBlob(versionKey(id, n));
+    try {
+      onSaved(id); // the CRM's touch (plan 17-03, PD-18): a failure never changes the save's answer
+    } catch {
+      /* nothing */
+    }
     return next;
   }
 

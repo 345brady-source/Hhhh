@@ -38,7 +38,7 @@ export const ASSUMED = Object.freeze({
   contactsList: Object.freeze({ method: 'GET', path: (v) => `/crm/objects/${v}/contacts?limit=1`, scope: 'crm.objects.contacts.read', shape: 'results' }),
   // [ASSUMED] a change of contact id; 404 for an unknown id. With id 0 and no properties it is the write probe (PD-5).
   contactPatch: Object.freeze({ method: 'PATCH', path: (v, cid) => `/crm/objects/${v}/contacts/${cid}`, scope: 'crm.objects.contacts.write', shape: 'id, properties' }),
-  // [ASSUMED] the same for deals.
+  // [ASSUMED] the same for deals; from plan 17-03 on also the change of a linked deal (a deleted deal answers 404).
   dealPatch: Object.freeze({ method: 'PATCH', path: (v, did) => `/crm/objects/${v}/deals/${did}`, scope: 'crm.objects.deals.write', shape: 'id, properties' }),
   // The deal pipelines and their stages; readable with the deals read scope (also the read probe for deals).
   pipelines: Object.freeze({ method: 'GET', path: (v) => `/crm/pipelines/${v}/deals`, scope: 'crm.objects.deals.read', shape: 'results[].id, label, displayOrder, stages[].id, label, displayOrder, metadata.isClosed, metadata.probability' }),
@@ -208,6 +208,11 @@ export async function upsertDeal(ctx, ref, fields) {
   const data = obj(await call(ctx, ASSUMED.dealUpsert, [], { inputs: [{ idProperty: PROPS.ref, id: ref, properties: fields }] }));
   const id = idOf(obj(Array.isArray(data.results) ? data.results[0] : null).id);
   if (!id) throw bad();
+  return { id };
+}
+/** A change of a linked deal's fields; 404 when the deal is gone (errorOf(e).gone): a deleted deal is never re-made (plan 17-03, CRM-10). */
+export async function updateDeal(ctx, id, fields) {
+  await call(ctx, ASSUMED.dealPatch, [id], { properties: fields });
   return { id };
 }
 /** The deal associated with each contact, by the default association. */

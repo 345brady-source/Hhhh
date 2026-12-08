@@ -713,7 +713,16 @@ export function summarize(sub, snap, checks) {
  *   stop()
  * }
  */
-export function createInvitations({ env, store, publicUrl, returnTo, limited, now = () => Date.now(), mailTls, mailCtx, firmRecord = () => null }) {
+export function createInvitations({ env, store, publicUrl, returnTo, limited, now = () => Date.now(), mailTls, mailCtx, firmRecord = () => null, onChange = () => {} }) {
+  /** After a status or step change of an invitation: the CRM's touch (plan 17-03, PD-18); a failure changes nothing here. */
+  const changed = (rec) => {
+    try {
+      if (rec && rec.workspace) onChange(rec.workspace);
+    } catch {
+      /* nothing */
+    }
+    return rec;
+  };
   const vault = openVault(env);
   // Each workspace's own sender and the sealed sent log (plan 13-03): the mailer sends as the sponsor and logs every message.
   const senders = createSenders({ store, vault, env, now, ctx: mailCtx || {} });
@@ -938,7 +947,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     const out = { expired: 0, reminders: 0, submissions: 0, invitations: 0, outbox: 0 };
     for (let rec of store.list('invitations')) {
       if (!ENDED.includes(rec.status) && expired(rec, nowMs)) {
-        rec = store.put('invitations', { id: rec.id, status: 'expired' });
+        rec = changed(store.put('invitations', { id: rec.id, status: 'expired' }));
         endPackage(rec);
         rec = addEvent(rec, 'invite_expired');
         out.expired++;
@@ -1153,7 +1162,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     if (rec.status === 'cancelled') throw fail(410, `This invitation was cancelled. Contact ${firmName(rec)} if you think this is a mistake.`);
     if (expired(rec)) {
-      if (!ENDED.includes(rec.status)) endPackage(addEvent(store.put('invitations', { id: rec.id, status: 'expired' }), 'invite_expired'));
+      if (!ENDED.includes(rec.status)) endPackage(addEvent(changed(store.put('invitations', { id: rec.id, status: 'expired' })), 'invite_expired'));
       throw fail(410, `This link has expired. Ask ${firmName(rec)} to send you a new one.`);
     }
     return store.get('invitations', rec.id);
@@ -1207,7 +1216,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
 
     if (req.method === 'GET' && path === '/v1/invite') {
       if (!rec.openedAt) {
-        rec = store.put('invitations', { id: rec.id, openedAt: iso(), status: rec.status === 'sent' ? 'opened' : rec.status });
+        rec = changed(store.put('invitations', { id: rec.id, openedAt: iso(), status: rec.status === 'sent' ? 'opened' : rec.status }));
         rec = addEvent(rec, 'invite_opened');
         store.event({ type: 'invite_opened', id: rec.id });
       }
@@ -1231,7 +1240,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
       if (!Number.isFinite(stepCount) || !Number.isFinite(stepIndex) || stepIndex > stepCount) throw fail(400, 'stepIndex and stepCount must be whole numbers, stepIndex at most stepCount');
       const patch = { id: rec.id, stepKey, stepLabel: clip(body.stepLabel, 80), stepIndex, stepCount, status: 'in_progress', progressAt: iso() };
       if (!rec.openedAt) patch.openedAt = patch.progressAt;
-      rec = store.put('invitations', patch);
+      rec = changed(store.put('invitations', patch));
       const last = (rec.events || [])[rec.events.length - 1];
       if (!last || last.kind !== 'invite_progress' || last.stepKey !== stepKey) rec = addEvent(rec, 'invite_progress', { stepKey, stepLabel: patch.stepLabel, stepIndex, stepCount });
       return send(res, 200, { ok: true, status: rec.status });
@@ -1271,6 +1280,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
         submissionBlobs: blobs,
         hasSubmission: true
       });
+      changed(rec);
       endPackage(rec);
       rec = addEvent(rec, 'onboarding_completed');
       store.event(Object.assign({ type: 'invite_completed', id: rec.id, files: blobs.length }, dropped ? { filesDropped: dropped } : {}));
@@ -1499,7 +1509,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     rec.blobs = blobs;
     rec.snapshot = seal(rec, 'snapshot', snap);
     if (paid) rec.package = paid;
-    store.put('invitations', rec);
+    changed(store.put('invitations', rec));
     // N2: the package is tied to the stored invitation before its email; when it cannot be, the invitation and its files go.
     if (paid) {
       try {
@@ -1586,7 +1596,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
       const token = newToken();
       const expiresAt = iso(now() + INVITE_DAYS * DAY);
       snap.invitation.expiresAt = expiresAt;
-      let cur = store.put('invitations', { id: rec.id, tokenHash: hashToken(token).toString('hex'), expiresAt, sentAt: iso(), status: rec.stepKey ? 'in_progress' : rec.openedAt ? 'opened' : 'sent', snapshot: seal(rec, 'snapshot', snap) });
+      let cur = changed(store.put('invitations', { id: rec.id, tokenHash: hashToken(token).toString('hex'), expiresAt, sentAt: iso(), status: rec.stepKey ? 'in_progress' : rec.openedAt ? 'opened' : 'sent', snapshot: seal(rec, 'snapshot', snap) }));
       cur = addEvent(cur, 'invite_resent');
       store.event({ type: 'invitation_resent', id: rec.id });
       let out = { link: link(snap.portalUrl, token), emailStatus: 'not_sent', emailError: '' };
@@ -1596,7 +1606,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     if (action === 'cancel' && req.method === 'POST') {
       if (rec.status === 'completed') throw fail(409, 'This onboarding is already complete');
-      const cur = store.put('invitations', { id: rec.id, status: 'cancelled', cancelledAt: rec.cancelledAt || iso() });
+      const cur = changed(store.put('invitations', { id: rec.id, status: 'cancelled', cancelledAt: rec.cancelledAt || iso() }));
       endPackage(cur);
       addEvent(cur, 'invite_cancelled');
       store.event({ type: 'invitation_cancelled', id: rec.id });
