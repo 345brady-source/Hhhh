@@ -226,8 +226,13 @@ const mastOf = (fr, frame) =>
       const head = document.querySelector('.ip-head');
       const ask = document.querySelector('.ip .help-entry');
       const rail = shown(bar) && R(bar).width >= 200 && R(bar).height >= innerHeight - 1 ? { w: R(bar).width, left: R(bar).left, position: getComputedStyle(bar).position } : null;
+      // measured with the page at its top (a sticky header reads where it stands, not where it is stuck), then put back
+      const y = scrollY;
+      window.scrollTo(0, 0);
       const top = ask && shown(ask) ? Math.round(R(ask).top) : -1;
-      return { rail, headTop: head ? Math.round(R(head).top + scrollY) : -1, askTop: top, width: innerWidth };
+      const headTop = head ? Math.round(R(head).top) : -1;
+      window.scrollTo(0, y);
+      return { rail, headTop, askTop: top, width: innerWidth };
     }
     const heads = Array.from(document.querySelectorAll('.pt-auth .pt-head, .pt-auth .ip-fl-head, .ip-si > .pt-head, .es-doc-sign .pt-head, .pt-head')).filter(shown);
     const h = heads[0] || null;
