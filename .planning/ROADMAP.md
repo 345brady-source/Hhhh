@@ -566,7 +566,7 @@ Plans:
 **Goal:** The sponsor's branding on the portal becomes encompassing and thorough (every custom option the research finds worth offering), and the investor side is overhauled to look nothing like it does now: a very professional, modern yet regal look with many more of the sponsor's own pictures. Owner's request of 2026-12-07, recorded verbatim in 19-CONTEXT.md.
 **Requirements**: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06, BR-07, BR-08, BR-09, BR-10, BR-11, BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18, BR-19, BR-20, BR-21, BR-22, BR-23, BR-24, BR-25, BR-26, BR-27, BR-28, BR-29, BR-30 (19-UI-SPEC.md section 18)
 **Depends on:** phase 18 (the regal look), its order to be settled with the owner
-**Plans:** 25 plans in 8 waves (plan check in revision: pass 1 committed bd6a7ed0, pass 2 revised)
+**Plans:** 24 plans in 8 waves (19-06 dropped by the orchestrator: not asked for by the owner; plan check in revision, pass 3)
 
 Plans:
 - [ ] 19-01-PLAN.md — proof tools: lib19, SLOPLINT19, MANAGED SAME 19, SHOTS19 (W1)
@@ -574,7 +574,6 @@ Plans:
 - [ ] 19-03-PLAN.md — brand engine: directions, tokens, Q15, logo variants, Bona Nova, default B (W1)
 - [ ] 19-04-PLAN.md — server picture store and serving, brand endpoint fields (W1)
 - [ ] 19-05-PLAN.md — routes, permissions, page links, module contracts (W1)
-- [ ] 19-06-PLAN.md — investor CSS sloplint debt lowered (W2)
 - [ ] 19-07-PLAN.md — page model and server validation (W2)
 - [ ] 19-08-PLAN.md — picture pipeline (W2)
 - [ ] 19-09-PLAN.md — investor frame in both directions (W2)
