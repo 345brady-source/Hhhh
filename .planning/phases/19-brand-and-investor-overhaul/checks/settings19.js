@@ -18,7 +18,7 @@
 //             {}).ratio floored to one decimal, run on the investor page in the canvas (the layout's own tokens: under
 //             Quarterly the paper ground is not the console's); a Picture background with a light
 //             picture reads Pass and the guard lays its tint (scrim) under the text; a forced failing role shows §14's
-//             contrast error (role alert) and Publish shows "1 blocks need attention before you can publish."
+//             contrast error (role alert) and Publish shows "1 block needs attention before you can publish."
 //   pictures  Hero: Choose from your pictures opens the library and fills the block (the canvas draws that picture);
 //             Focal point and description opens the picture's editor; a fresh Single picture block shows §14's stand-in
 //             on the canvas; Picture gallery: each picture has a caption field (maxlength 120), at 12 pictures Choose is
@@ -306,7 +306,7 @@ const parts = {
           await press(fr, '#pc-publish');
           await fr.waitForTimeout(300);
           const stx = await fr.evaluate(() => document.getElementById('pc-status').textContent.replace(/\s+/g, ' ').trim());
-          check('Publish is blocked: "1 blocks need attention before you can publish."', stx === '1 blocks need attention before you can publish.' && copy.has(stx, 'errPublishBlocked'), stx);
+          check('Publish is blocked: "1 block needs attention before you can publish."', stx === '1 block needs attention before you can publish.' && copy.has(stx, 'errPublishBlocked'), stx);
         }
         await T.quiet(check, A, fr);
       } finally {

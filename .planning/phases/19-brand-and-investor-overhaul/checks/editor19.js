@@ -633,7 +633,7 @@ const parts = {
       await fr.waitForTimeout(250);
       const id = (await st(fr)).selected;
       const s1 = await status(fr);
-      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === `Draft saved. ${await fr.evaluate(() => window.CVPortal.studio.draft.count())} changes not published.`, s1);
+      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === await fr.evaluate(() => { const n = window.CVPortal.studio.draft.count(); return `Draft saved. ${n} ${n === 1 ? 'change' : 'changes'} not published.`; }), s1);
       await T.press(fr, '#pc-save');
       await fr.waitForTimeout(200);
       check('Save draft: the status reads Draft saved', copy.has(await status(fr), 'draftSaved'), await status(fr));
@@ -708,7 +708,7 @@ const parts = {
       await T.press(fr, '#pc-publish');
       await fr.waitForTimeout(300);
       const bl = await status(fr);
-      check('Publish blocked: "1 blocks need attention before you can publish."', bl === '1 blocks need attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
+      check('Publish blocked: "1 block needs attention before you can publish."', bl === '1 block needs attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();

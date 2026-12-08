@@ -13,7 +13,7 @@
 //            panel headings (Brand assets: Identity, Logo, Color, Pictures); Configuration the last panel and the §14
 //            Configuration line after it; on the phone the tabs a strip of 48px tabs scrolling in its own box and the
 //            document 390px wide; LOOK18_DOM=<folder> saves diy-brand-studio-<390|1280>.html; as Staff the route is refused
-//   draft    Theme › Header color Brand color: the draft holds theme.nav 'brand', the bar reads "1 changes not yet
+//   draft    Theme › Header color Brand color: the draft holds theme.nav 'brand', the bar reads "1 change not yet
 //            published. ..."; a second tab as the sample investor reads the published value (lookOf(its tenant).nav, and the
 //            investor's part of the workspace (investor-view.js project, as the server sends it) holds no draft); Publish changes: tenant.theme.nav
 //            'brand' in both tabs, lookOf(...).nav 'brand', the draft cleared; White again, Discard changes: the dialog's §14
@@ -71,7 +71,7 @@ const TABS = [
 const PAGES8 = ['Investor home page', 'Offering pages', 'Every investor page', 'Custom pages', 'Sign-in and invitations', 'Investor onboarding', 'E-sign signer view', 'Emails', 'Support and disclosures'];
 const LOGO_ON = ['Sign-in', 'Every page header', 'Emails', 'Invitations and activation', 'E-sign signer view', 'Data room', 'Browser tab'];
 const COLOR_ON = ['Buttons', 'Links', 'Current page in the navigation', 'Charts', 'Email accent', 'E-sign signer view', 'Focus rings'];
-const bar = (n) => `${n} changes not yet published. Investors see the published portal until you publish.`;
+const bar = (n) => `${n} ${n === 1 ? 'change' : 'changes'} not yet published. Investors see the published portal until you publish.`;
 const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
 /* ---------- opening the studio ---------- */
@@ -141,7 +141,7 @@ async function draftPart({ check, S }) {
     const d1 = await draftOf(fr);
     check("Header color Brand color: the draft holds theme.nav 'brand' and nothing else", !!d1 && d1.fields && d1.fields['theme.nav'] === 'brand' && Object.keys(d1.fields).length === 1, d1);
     check("the tenant's published value is unchanged", (await tenantAt(fr, 'theme.nav')) !== 'brand' && (await fr.evaluate(() => window.CVPortal.brand.lookOf(window.CVPortal.state.ws.tenant).nav)) === before, before);
-    check('the bar reads "1 changes not yet published. ..."', (await barText(fr)) === bar(1), await barText(fr));
+    check('the bar reads "1 change not yet published. ..."', (await barText(fr)) === bar(1), await barText(fr));
     // a second tab, as the sample investor
     const inv = await A.context.newPage();
     await inv.goto(`${S.origin}/__frame-host.html`);
@@ -176,7 +176,7 @@ async function draftPart({ check, S }) {
     await T.press(fr, '#view [data-action="studio-discard"]');
     await fr.waitForSelector('#dlg[open]');
     const dlg = await fr.evaluate(() => ({ text: document.getElementById('dlg').innerText.replace(/\s+/g, ' ').trim(), buttons: Array.from(document.querySelectorAll('#dlg button')).map((b) => b.textContent.replace(/\s+/g, ' ').trim()) }));
-    check('the dialog reads "Discard 1 changes? Your published portal stays as it is." with Discard changes and Keep editing', dlg.text.indexOf('Discard 1 changes? Your published portal stays as it is.') >= 0 && dlg.buttons.indexOf('Discard changes') >= 0 && dlg.buttons.indexOf('Keep editing') >= 0, dlg);
+    check('the dialog reads "Discard 1 change? Your published portal stays as it is." with Discard changes and Keep editing', dlg.text.indexOf('Discard 1 change? Your published portal stays as it is.') >= 0 && dlg.buttons.indexOf('Discard changes') >= 0 && dlg.buttons.indexOf('Keep editing') >= 0, dlg);
     await T.press(fr, '#dlg [data-action="close-dialog"]:has-text("Keep editing")');
     await fr.waitForTimeout(200);
     const kept = await draftOf(fr);
@@ -680,7 +680,7 @@ const parts = {
       await stage({ validate: 'fail', guard: 'absent' });
       await publish(fr);
       const a = await result();
-      check('validate fails the draft home page: Publish blocked with "1 blocks need attention before you can publish."', a.err === '1 blocks need attention before you can publish.' && copy.has(a.err, 'errPublishBlocked') && !a.published && a.draft && a.g.validated.indexOf('home') >= 0, a);
+      check('validate fails the draft home page: Publish blocked with "1 block needs attention before you can publish."', a.err === '1 block needs attention before you can publish.' && copy.has(a.err, 'errPublishBlocked') && !a.published && a.draft && a.g.validated.indexOf('home') >= 0, a);
       await stage({ validate: 'ok', guard: 'absent' });
       await publish(fr);
       const b = await result();
@@ -689,7 +689,7 @@ const parts = {
       await stage({ validate: 'ok', guard: 'fail' });
       await publish(fr);
       const c = await result();
-      check('a stand-in guard fails one block: Publish blocked with n = 1', c.err === '1 blocks need attention before you can publish.' && !c.published && c.draft && c.g.guarded.length >= 2 && c.g.guarded.every((x) => x.hasT), c);
+      check('a stand-in guard fails one block: Publish blocked with n = 1', c.err === '1 block needs attention before you can publish.' && !c.published && c.draft && c.g.guarded.length >= 2 && c.g.guarded.every((x) => x.hasT), c);
       await stage({ validate: 'ok', guard: 'ok' });
       await publish(fr);
       const d = await result();
@@ -759,7 +759,7 @@ const parts = {
         e.console = consE;
         check(
           'the real guard, Quarterly in the draft, its plate planted at #767676 on investor pages: the console passes the plate block, the investor page fails it, Publish blocked with n = 1',
-          consE['b-plate'] >= 4.5 && e.pub['b-plate'] < 4.5 && e.pub['b-paper'] >= 4.5 && e.err === '1 blocks need attention before you can publish.' && !e.published && e.draft && e.frames === frames0,
+          consE['b-plate'] >= 4.5 && e.pub['b-plate'] < 4.5 && e.pub['b-paper'] >= 4.5 && e.err === '1 block needs attention before you can publish.' && !e.published && e.draft && e.frames === frames0,
           e
         );
         const consF = await layoutCase({ primary: '#5B6CFF', roles: ROLES6 });

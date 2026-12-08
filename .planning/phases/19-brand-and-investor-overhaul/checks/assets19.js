@@ -28,7 +28,7 @@
 //             and "{n} of 150"; the alt and Decorative picture go to the draft; the 44px focal handle set by a click to
 //             25%/75%, then by arrows (Right +1, Shift+Down +10), its live text §14's, the three crops (Desktop, 21:9;
 //             Phone, 4:3; Brand preview, 3:2) following it; soft.jpg shows Lower resolution (1300, 1600); Place it in Pages;
-//             removing a picture used by a draft hero asks §14's "used in 1 places" dialog (Keep picture keeps it, Remove
+//             removing a picture used by a draft hero asks §14's "used in 1 place" dialog (Keep picture keeps it, Remove
 //             picture removes it and the draft page no longer names it); an unused picture is removed at once
 //   chooser   NS.studio.choosePicture({ slot: 'picture' }) opens "Choose from your pictures" as a dialog; a picture uploaded
 //             inside it appears and choosing it resolves its id; closed without a choice it resolves ''; focalEditor(id)
@@ -523,7 +523,7 @@ const parts = {
       await T.press(fr, '#view [data-action="pic-remove"]');
       await fr.waitForSelector('#dlg[open]', { timeout: 3000 }).catch(() => {});
       const dlg = await fr.evaluate(() => ({ open: !!document.getElementById('dlg').open, text: document.getElementById('dlg').innerText.replace(/\s+/g, ' ').trim(), buttons: Array.from(document.querySelectorAll('#dlg button')).map((b) => b.textContent.trim()) }));
-      check("removing a picture used in a draft hero asks §14's question with 1 place", dlg.open && /This picture is used in 1 places\. Removing it removes it from those places when you publish\./.test(dlg.text) && dlg.buttons.indexOf('Remove picture') >= 0 && dlg.buttons.indexOf('Keep picture') >= 0, dlg);
+      check("removing a picture used in a draft hero asks §14's question with 1 place", dlg.open && /This picture is used in 1 place\. Removing it removes it from those places when you publish\./.test(dlg.text) && dlg.buttons.indexOf('Remove picture') >= 0 && dlg.buttons.indexOf('Keep picture') >= 0, dlg);
       await T.press(fr, '#dlg button:has-text("Keep picture")');
       await fr.waitForTimeout(250);
       check('Keep picture keeps it', await fr.evaluate((id) => !document.getElementById('dlg').open && (window.CVPortal.state.ws.tenant.pictures || []).some((p) => p.id === id), ids[1]));
@@ -680,7 +680,7 @@ const parts = {
       check("the picture's alt, decorative and focal point are in the draft", pic.alt === 'Front of the building' && pic.decorative === true && pic.focal && pic.focal.y === 49, pic);
       check('the live tenant is unchanged', (await snap()) === before);
       const bar = await fr.evaluate(() => document.querySelector('#view .st-draft-text').textContent.replace(/\s+/g, ' ').trim());
-      check('the bar counts the changes', bar === `${keys.length} changes not yet published. Investors see the published portal until you publish.`, bar);
+      check('the bar counts the changes', bar === `${keys.length} ${keys.length === 1 ? 'change' : 'changes'} not yet published. Investors see the published portal until you publish.`, bar);
       await T.press(fr, '#view [data-action="studio-discard"]');
       await fr.waitForSelector('#dlg[open]');
       await T.press(fr, '#dlg [data-action="studio-discard-yes"]');
