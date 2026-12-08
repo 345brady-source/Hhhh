@@ -1,7 +1,7 @@
 ---
 phase: 19-brand-and-investor-overhaul
 plan: 34
-status: built; Task 1 and Task 2 verifies PASS; Task 3 verify FAILS (inherited floors on 15 screens, identical to the start tree; one LAYOUTS19 honours line that reads the greeting, not a tile; SLOPLINT19 not runnable here); owner check pending
+status: built; Task 1 and Task 2 verifies PASS; Task 3 verify FAILS only on the inherited floors (15 screens, identical to the start tree) and SLOPLINT19 not runnable here; LAYOUTS19 own needs 498b480e (orchestrator); owner check pending
 start: origin/wip/19-integ-w4 4ff8b4fa
 branch: wip/19-34
 files: [assets/css/layout-bento.css, assets/js/layout-bento.js, .planning/phases/19-brand-and-investor-overhaul/checks/layout-bento.js]
@@ -59,6 +59,30 @@ Nothing here is ready until the owner has checked it himself. **Owner check pend
 - SAME SCREENS (P19_LAYOUT=bento, investor-desktop,investor-phone, base 4ff8b4fa) on the tree with the pressed state:
   without 7b7211b6 `SAME SCREENS: PASS (parts run: 2)`; with 7b7211b6 cherry-picked into a scratch worktree (not committed)
   `SAME SCREENS: PASS (parts run: 2)`. Bento greets with the account title (m.title), not m.hello.
+
+## Orchestrator rulings of 10:41 UTC, applied; Task 3 re-run (final)
+
+- **Palette (ruling 1a):** every colour literal now sits once in one `:root` rule (`--bento-l-*`, `--bento-d-*`); the
+  token blocks hold var() only (16447996). LAYOUTS19 own with 498b480e cherry-picked into a scratch worktree (not committed):
+  `LAYOUTS19: PASS (parts run: 1)`. Without 498b480e (this branch alone) own fails on the `:root` rule, as expected.
+- **Corners probe (ruling 2), its own commit 1932141e, layouts19.js:** old: the first of `main .ip-home > section, main
+  .ip-home section` (Bento's greeting, 0px vs 0px); new: the first of those, direct children first, with a background or a
+  border, and FAIL when none. Negative case: every Home section held at 24px under both settings is caught. Run:
+  `PASS honours bento corners: a surfaced tile's radius changes and is never 0 (section[data-part=total]: 4px vs 24px)`,
+  `PASS honours bento corners (negative case): ... (24px vs 24px: fails, as it must)`, `LAYOUTS19: PASS (parts run: 1)`.
+  1932141e and 498b480e merge cleanly together (auto-merged in the scratch worktree).
+- **Task 3 re-run on 1932141e** (LAYOUTS19 in a scratch worktree with 498b480e; $O/r3/):
+```
+LAYOUT BENTO: FAIL (parts run: 3) - pages     44 floors lines only = the start tree's 44 (comm -3 empty, input width 326/324 normalised)
+LAYOUTS19: FAIL (parts run: 6) - screens      44 floors lines only = the start tree's 44 (comm -3 empty); own, photos, facts, honours, contrast PASS
+SAME SCREENS: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)   the orchestrator runs it on assets/css/layout-bento.css
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+  The owner screenshots in $O/shots19/ were retaken on this tree.
 
 ## Verify lines (verbatim)
 
@@ -177,4 +201,7 @@ Folder: /tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scrat
 - f9129d25 feat(19-34): Bento across every investor page, sign-in and the flows; the total as today's sentence; Density on tiles; mast in two rows under 1280
 - a5453724 fix(19-34): tabular figures on the total and the Home figures; LAYOUT BENTO reads a custom page's first heading as its title
 - a83f1305 docs(19-34): SUMMARY
-- (this commit) fix(19-34): pressed state; SUMMARY on the orchestrator note
+- c919e70a fix(19-34): pressed state; SUMMARY on the orchestrator note
+- 16447996 refactor(19-34): the :root palette
+- 1932141e fix(checks): LAYOUTS19 honours corners probe (separate, for its own merge)
+- (this commit) docs(19-34): SUMMARY, rulings applied, Task 3 re-run
