@@ -1,8 +1,8 @@
 // gate: node
-// last "CRM MAP: PASS (cases run: 5)"
+// last "CRM MAP: PASS (cases run: 6)"
 // The one pure function that turns the workspace into the records the CRM may hold (plan 17-02; CRM-04, CRM-05, CRM-07;
 // 17-RESEARCH 3.1-3.4; D-05, PD-9..PD-12). No server, no browser, no CRM: assets/js/crm-map.js on plain data only.
-//   node crm-map.js [--case allow,stages,coinvestors,ref,amounts]
+//   node crm-map.js [--case allow,stages,coinvestors,ref,amounts,export]
 // Cases:
 //   allow        two planted investors (every never-sent field of research 3.4 filled, lib17.planted) with a sent
 //                invitation, a funded request and an envelope, the first with a co-investor with an email: first 3 contact
@@ -17,6 +17,11 @@
 //   ref          PD-11: refOf is 24 hex, stable, different per workspace, investor and offering; portal_ref equals it;
 //                dealname '<shortName> · <title>'; an unmapped stage leaves dealstage out; PD-12 amounts.
 //   amounts      no amount above 0, an empty phone, a one-word name and an investor without a valid email.
+//   export       plan 17-04 (D-04, CRM-18, PD-28, PD-32, PD-33): COLUMNS exact; rows() for two planted investors (one
+//                with a co-investor, one with emailPrefs.offering false) first gives exactly 3 rows, each planted email
+//                the Email cell of one row; the main and co-investor rows on the same offering, 'yes' for the opted-out
+//                one, the stage words; csv() neutralises '=1+2' and quotes 'A, B'; no planted value in the csv text;
+//                it ends '\r\n'.
 // assets/js/crm-map.js is required inside each case, so a missing or broken module is a FAIL line of that case.
 const path = require('path');
 const crypto = require('crypto');
@@ -228,6 +233,51 @@ const parts = {
     check("portal_offering_emails_off is 'true' from the workspace's choice and from offeringOff", offRecs.length === 2 && offRecs.every((r) => r.fields.portal_offering_emails_off === 'true'), offRecs.map((r) => r.fields.portal_offering_emails_off));
     const phone = map.records({ offerings: OFFERINGS(), investors: [plain('INV-5', 'Eve Example', 'eve@investor.example', { phone: ' (212) 555-0105 ' })] }, [], SETTINGS, off, refFor(map));
     check('a phone is sent trimmed', phone.length === 1 && phone[0].fields.phone === '(212) 555-0105', phone[0] && phone[0].fields);
+  },
+  export({ check }) {
+    const map = M();
+    const lib = L();
+    const COLUMNS = ['First name', 'Last name', 'Email', 'Phone', 'Offering', 'Commitment amount', 'Stage', 'Offering emails off'];
+    check('COLUMNS is exactly the eight columns', Array.isArray(map.COLUMNS) && JSON.stringify(map.COLUMNS) === JSON.stringify(COLUMNS), map.COLUMNS);
+    const a = lib.planted('INV-21', 'Ana Example');
+    const b = lib.planted('INV-22', 'Ben Sample');
+    a.investor.coInvestor = { first: 'Cy', last: 'Example', name: 'Cy Example', email: 'cy.example@investor.example', added: '2026-11-01T00:00:00.000Z' };
+    a.investor.onboarding = { status: 'invited', offeringId: 'F-C' };
+    b.investor.onboarding = { status: 'invited', offeringId: 'F-B' };
+    a.investor.positions = [];
+    b.investor.positions = [];
+    b.investor.emailPrefs = { offering: false };
+    const ws = {
+      offerings: OFFERINGS(),
+      investors: [b.investor, a.investor],
+      invitations: [
+        { id: 'ivt_a', investorId: 'INV-21', offeringId: 'F-C', status: 'in_progress', cents: 2500000 },
+        { id: 'ivt_b', investorId: 'INV-22', offeringId: 'F-B', status: 'sent', cents: 5000000 }
+      ]
+    };
+    const before = clone(ws);
+    const rows = map.rows(ws, [], off);
+    check('rows() gives exactly 3 rows of 8 strings', Array.isArray(rows) && rows.length === 3 && rows.every((r) => Array.isArray(r) && r.length === 8 && r.every((c) => typeof c === 'string')), rows && rows.length);
+    const emails = rows.map((r) => r[2]).sort();
+    check("each planted investor's email and the co-investor's is the Email cell of one row", JSON.stringify(emails) === JSON.stringify([a.investor.email, b.investor.email, 'cy.example@investor.example'].sort()), emails);
+    const byEmail = (e) => rows.find((r) => r[2] === e) || [];
+    const ana = byEmail(a.investor.email);
+    const cy = byEmail('cy.example@investor.example');
+    const ben = byEmail(b.investor.email);
+    check("the main investor and the co-investor have rows on the same offering 'Fund C' with the same amount and stage", ana[4] === 'Fund C' && cy[4] === 'Fund C' && ana[5] === '25000.00' && cy[5] === '25000.00' && ana[6] === 'Started' && cy[6] === 'Started', [ana.slice(4), cy.slice(4)]);
+    check("names split: 'Ana' 'Example', 'Cy' 'Example'; the main row has the phone, the co-investor's none", ana[0] === 'Ana' && ana[1] === 'Example' && cy[0] === 'Cy' && cy[1] === 'Example' && ana[3] === a.investor.phone.trim() && cy[3] === '', [ana.slice(0, 4), cy.slice(0, 4)]);
+    check("the opted-out investor reads 'yes', the others 'no'", ben[7] === 'yes' && ana[7] === 'no' && cy[7] === 'no', [ana[7], cy[7], ben[7]]);
+    check("the stage word is the portal's own: 'Invited' on Fund B", ben[4] === 'Fund B' && ben[6] === 'Invited' && ben[5] === '50000.00', ben.slice(4));
+    check('rows are ordered by last name, first name, offering', JSON.stringify(rows.map((r) => r[2])) === JSON.stringify([a.investor.email, 'cy.example@investor.example', b.investor.email]), rows.map((r) => r[2]));
+    const noDeal = map.rows({ offerings: OFFERINGS(), investors: [plain('INV-30', 'Dee Example', 'dee@investor.example')] }, [], (e) => e === 'dee@investor.example');
+    check("a contact with no deal is one row with the three deal cells '' and the offeringOff choice 'yes'", noDeal.length === 1 && JSON.stringify(noDeal[0]) === JSON.stringify(['Dee', 'Example', 'dee@investor.example', '', '', '', '', 'yes']), noDeal);
+    const text = map.csv(rows);
+    check("csv() starts with the header line and ends with '\\r\\n'", typeof text === 'string' && text.startsWith(COLUMNS.join(',') + '\r\n') && text.endsWith('\r\n') && text.split('\r\n').length === 5, typeof text === 'string' ? text.split('\r\n').length : typeof text);
+    const leaked = a.secrets.concat(b.secrets).filter((s) => text.includes(s));
+    check(`the csv text holds none of the ${a.secrets.length + b.secrets.length} planted values`, leaked.length === 0, `${leaked.length} found`);
+    const cells = map.csv([['=1+2', 'A, B', 'say "hi"', '+1', '-1', '@x', '\tx', 'plain']]).split('\r\n')[1];
+    check(`csv() neutralises and quotes cells: ${JSON.stringify(cells)}`, cells === `'=1+2,"A, B","say ""hi""",'+1,'-1,'@x,'\tx,plain`, cells);
+    check('rows() and csv() did not change the workspace', JSON.stringify(ws) === JSON.stringify(before));
   }
 };
 
