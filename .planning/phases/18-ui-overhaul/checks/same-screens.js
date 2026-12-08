@@ -179,6 +179,13 @@ async function readP19(W) {
     const lay = Array.from(document.body.classList).find((c) => /^lay-[a-z0-9]+$/.test(c));
     if (parts.some((p) => p.kind === 'block') || lay) {
       leaves(t, 0);
+      // orchestrator (19-33 report, Dec 8): the investors' own names (account data, like the sponsor's strings), so a
+      // layout may greet the investor by name (layouts.js m.hello: inv.contact or the co-investor's name)
+      (ws.investors || []).forEach((i) => {
+        if (!i) return;
+        leaves(i.contact, 0);
+        leaves(i.coInvestor && i.coInvestor.name, 0);
+      });
       (ws.offerings || []).forEach((o) => {
         leaves(o.name, 0);
         (o.pictures || []).forEach((p) => leaves(p && p.caption, 0));
