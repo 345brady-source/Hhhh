@@ -274,7 +274,7 @@ export function createServer(opts = {}) {
   const taxdocs = createTaxDocs({ env, store, publicUrl, returnTo: (u) => returnTo(u), limited, now, mailTls: opts.mailTls, vault: invites.vault, mailer: invites.mailer }); // tax documents to the investor's own device (plan 10-12)
   // The firm's CRM connection (lib/crm.mjs, plan 17-01). opts.crm { base, ca, fetch } is for tests only (the local
   // stand-in, 17-RESEARCH 4.1): a deployment always calls the adapter's own constant host, and no setting can change it.
-  const crm = createCrm({ env, store, vault: invites.vault, workspaces, signin, audit: auditLog, now, fetch: opts.crm && opts.crm.fetch, base: opts.crm && opts.crm.base, ca: opts.crm && opts.crm.ca });
+  const crm = createCrm({ env, store, vault: invites.vault, workspaces, signin, audit: auditLog, now, fetch: opts.crm && opts.crm.fetch, base: opts.crm && opts.crm.base, ca: opts.crm && opts.crm.ca, invitations: (w) => invites.forCrm(w), offeringOff: (w, e) => messages.prefs.offeringOff(w, e) });
   /*
    * Portal messages (plan 14-08; MS-06, MS-07). The module is told who calls by the mount below (a phase 15 session); its
    * notices go out through phase 13's renderer (assets/js/emails.js), mailer and sent log. notify() gets ids, the recipient
@@ -1368,6 +1368,7 @@ export function createServer(opts = {}) {
   server.closing = closing;
   server.crm = crm;
   server.invitations = invites;
+  server.messages = messages; // the unsubscribe links and preferences, for the CRM tests (plan 17-02, PD-13)
   server.taxdocs = taxdocs;
   server.on('close', () => invites.stop());
   server.on('close', () => taxdocs.stop());

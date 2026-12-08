@@ -1619,6 +1619,14 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     firmRecord, // the firm's stored brand, for lib/auth.mjs's messages (plan 15-14)
     vault,
     usePackages,
+    // The CRM sync's view of this workspace's invitations (plan 17-02): the pair and the status as listView reads it
+    // ('expired' included), oldest first; nothing sealed is opened and nothing else is returned.
+    forCrm: (workspace) =>
+      store
+        .list('invitations')
+        .filter((r) => r.workspace === workspace)
+        .sort((a, b) => (a.sentAt < b.sentAt ? -1 : a.sentAt > b.sentAt ? 1 : 0))
+        .map((r) => ({ investorId: r.investorId, offeringId: r.offeringId || '', status: !ENDED.includes(r.status) && expired(r) ? 'expired' : r.status })),
     stop: () => clearInterval(timer)
   };
 }

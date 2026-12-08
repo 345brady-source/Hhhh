@@ -2,11 +2,14 @@
 // Provider-neutral: the CRM's own API is named only by its adapter (server/crm/). People only (PD-2): every route needs a
 // person signed in, and each is keyed by the session's workspace, never by anything in the request.
 //
-//   createCrm({ env, store, vault, workspaces, signin, audit, now, fetch, base, ca }) → {
+//   createCrm({ env, store, vault, workspaces, signin, audit, now, fetch, base, ca, invitations, offeringOff }) → {
 //     handle(req, res, url, auth)   the routes below (after lib/roles.mjs's guard, which checked the route's line)
 //     view(workspace)               what the console sees; never the key
+//     run(workspace)                → { sent, failed, skipped }: the sync, run by hand (plan 17-02; below)
 //     stop()                        the module's timers (none yet; 17-03 adds them)
 //   }
+//   invitations(workspace) → the server's [{ investorId, offeringId, status }] (lib/invitations.mjs forCrm);
+//   offeringOff(workspace, email) → true once that address turned offering emails off (lib/messages.mjs prefs).
 //   fetch, base and ca come from createServer's opts.crm, for tests only (the stand-in); a deployment always calls the
 //   adapter's own constant host.
 //
@@ -25,6 +28,24 @@
 //
 // Store: 'crm' { id: <workspace>, provider, account: { id, domain }, status: 'ok' | 'needs_attention' | 'not_connected',
 //   detail, key: <sealed> | null, settings: { pipelineId, stages, on }, at, by } (PD-6: no workspace field).
+//
+// The sync (plan 17-02; CRM-04, CRM-05, CRM-07, CRM-08, CRM-09; 17-RESEARCH 3.1-3.6): run(workspace) sends nothing unless
+// the firm's record has a key and settings.on is true ({ skipped: 'off' }). Otherwise it reads the stored workspace
+// (workspaces.get; never written), makes the records the CRM may hold with assets/js/crm-map.js records() (the
+// allow-list), and for each, one CRM request at a time and one run at a time per workspace:
+//   contact  linked → PATCH only the fields whose value differs from the last accepted one; not linked → read by email:
+//            found → link it and PATCH only the fields empty on it; not found → create; 409 → link the existing contact
+//   deal     (after its contacts) upsert by portal_ref with the fields that changed (all on the first write), then
+//            associate it with each linked contact of the record not yet associated
+// A write accepted → the link's snapshot of accepted fields updated; a write refused → that record counted failed,
+// nothing updated, the run goes on (17-03 adds retries, the stop and the log). Nothing read from the CRM is written into
+// the workspace or the mail preferences.
+// Store: 'crmlinks' { id: 'crl_' + 24 hex of sha256('<workspace>:<key>'), workspace, key ('c:<investorId>[:co]' or
+//   'd:<investorId>:<offeringId>', no personal data, PD-11), kind, account (the CRM account id: a link of another account
+//   is ignored), remoteId, removed: false, sent: the last accepted fields sealed with `crmlinks:<id>:sent`, assoc: [the
+//   contact ids a deal is associated with], at }.
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { readRaw, parseJson, send } from './http.mjs';
 import { ADAPTERS, adapterOf, transportFor } from '../crm/index.mjs';
 
@@ -43,6 +64,8 @@ export const SAY = Object.freeze({
 /** The portal's onboarding stages a sponsor maps to the CRM's deal stages (17-RESEARCH 3.3). */
 export const STAGES = Object.freeze(['invited', 'started', 'signed', 'accredited', 'funded', 'cancelled']);
 const KEY = /^[\x21-\x7e]{20,512}$/;
+const crmMap = createRequire(import.meta.url)('../../assets/js/crm-map.js');
+const sha256hex = (x) => createHash('sha256').update(x).digest('hex');
 const DEFAULT_ADAPTER = 'hubspot';
 
 const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -67,7 +90,7 @@ export function suggest(pipeline) {
   };
 }
 
-export function createCrm({ env = {}, store, vault, workspaces = null, signin, audit = null, now = () => Date.now(), fetch, base, ca } = {}) {
+export function createCrm({ env = {}, store, vault, workspaces = null, signin, audit = null, now = () => Date.now(), fetch, base, ca, invitations = () => [], offeringOff = () => false } = {}) {
   if (!store || !vault || !signin) throw new Error('createCrm needs a store, a vault and the sign-in');
   const transport = transportFor({ env, base, ca, fetch });
   const iso = () => new Date(now()).toISOString();
@@ -207,5 +230,125 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     return send(res, 404, { error: SAY.notFound });
   }
 
-  return { handle, view, stop: () => {} };
+  /* ---------- The sync (plan 17-02) ---------- */
+  const linkId = (workspace, key) => `crl_${sha256hex(`${workspace}:${key}`).slice(0, 24)}`;
+  const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '';
+  /** The fields of `fields` (allow-listed, given) whose value differs from the last accepted one; all of them when none. */
+  function changedOf(kind, fields, last) {
+    const out = {};
+    for (const k of crmMap.FIELDS[kind]) if (fields[k] !== undefined && (!last || last[k] !== fields[k])) out[k] = fields[k];
+    return out;
+  }
+
+  async function contactOf(adapter, ctx, r, link, last, keep, remote) {
+    const f = r.fields;
+    if (link) {
+      remote.set(r.key, link.remoteId);
+      const changed = changedOf('contact', f, last);
+      if (!Object.keys(changed).length) return false;
+      await adapter.updateContact(ctx, link.remoteId, changed);
+      keep(link.remoteId, Object.assign({}, last, changed), link.assoc);
+      return true;
+    }
+    let found = await adapter.findContact(ctx, f.email);
+    if (!found) {
+      try {
+        const made = await adapter.createContact(ctx, changedOf('contact', f, null));
+        keep(made.id, changedOf('contact', f, null), []);
+        remote.set(r.key, made.id);
+        return true;
+      } catch (e) {
+        const x = adapter.errorOf(e);
+        if (typeof x.exists !== 'string') throw e;
+        // It appeared meanwhile: read it again for its fields; if the read still misses it, link it and fill nothing.
+        const again = await adapter.findContact(ctx, f.email);
+        found = again && again.id === x.exists ? again : { id: x.exists, properties: null };
+      }
+    }
+    // A contact the CRM already had: only its empty fields are filled (a phone is never sent empty: records() leaves an
+    // empty phone out). The portal's offering-email choice is written when it is on and the contact does not show it.
+    const fill = {};
+    if (found.properties) {
+      for (const [k, v] of Object.entries(changedOf('contact', f, null))) if (isEmpty(found.properties[k]) && !isEmpty(v)) fill[k] = v;
+      if (f.portal_offering_emails_off === 'true' && found.properties.portal_offering_emails_off !== 'true') fill.portal_offering_emails_off = 'true';
+    }
+    if (Object.keys(fill).length) await adapter.updateContact(ctx, found.id, fill);
+    keep(found.id, changedOf('contact', f, null), []);
+    remote.set(r.key, found.id);
+    return true;
+  }
+
+  async function dealOf(adapter, ctx, r, link, last, keep, remote) {
+    const f = r.fields;
+    let remoteId = link ? link.remoteId : '';
+    let sent = link ? last || {} : {};
+    let assoc = link && Array.isArray(link.assoc) ? link.assoc.slice() : [];
+    let wrote = false;
+    const changed = changedOf('deal', f, link ? last : null);
+    if (!link || Object.keys(changed).length) {
+      const d = await adapter.upsertDeal(ctx, f.portal_ref, changed);
+      if (d.id !== remoteId) assoc = [];
+      remoteId = d.id;
+      sent = Object.assign({}, sent, changed);
+      keep(remoteId, sent, assoc);
+      wrote = true;
+    }
+    const want = [];
+    for (const k of r.contacts) {
+      const c = remote.get(k);
+      if (c && !assoc.includes(c) && !want.includes(c)) want.push(c);
+    }
+    if (want.length) {
+      await adapter.associate(ctx, remoteId, want);
+      assoc = assoc.concat(want);
+      keep(remoteId, sent, assoc);
+      wrote = true;
+    }
+    return wrote;
+  }
+
+  async function reconcile(workspace) {
+    const rec = recordOf(workspace);
+    const s = rec && isObject(rec.settings) ? rec.settings : null;
+    if (!connected(rec) || !s || s.on !== true) return { sent: 0, failed: 0, skipped: 'off' };
+    const adapter = adapterFor(rec);
+    const ctx = ctxOf(workspace, rec);
+    const account = String((isObject(rec.account) && rec.account.id) || '');
+    const stored = workspaces ? workspaces.get(workspace) : null;
+    const ws = stored && isObject(stored.ws) ? stored.ws : {};
+    const desired = crmMap.records(ws, invitations(workspace) || [], s, (e) => offeringOff(workspace, e), (i, o) => crmMap.refOf(workspace, i, o, sha256hex));
+    const out = { sent: 0, failed: 0, skipped: 0 };
+    const remote = new Map(); // contact record key → the CRM's contact id, for this run's associations
+    for (const r of desired) {
+      const id = linkId(workspace, r.key);
+      const had = store.get('crmlinks', id);
+      const link = had && had.account === account && had.remoteId ? had : null; // another account's link starts fresh
+      const last = link ? vault.open(link.sent, `crmlinks:${id}:sent`) : null;
+      const keep = (remoteId, sent, assoc) =>
+        store.put('crmlinks', { id, workspace, key: r.key, kind: r.kind, account, remoteId, removed: false, sent: vault.seal(sent, `crmlinks:${id}:sent`), assoc: assoc || [], at: iso() });
+      try {
+        const wrote = r.kind === 'contact' ? await contactOf(adapter, ctx, r, link, last, keep, remote) : await dealOf(adapter, ctx, r, link, last, keep, remote);
+        out[wrote ? 'sent' : 'skipped'] += 1;
+      } catch {
+        out.failed += 1; // 17-03 adds the retry, the stop and the sync log
+      }
+    }
+    return out;
+  }
+
+  const chains = new Map(); // workspace → the tail of its runs: one run at a time per workspace
+  function run(workspace) {
+    const mine = (chains.get(workspace) || Promise.resolve()).then(() => reconcile(workspace));
+    const tail = mine.then(
+      () => {},
+      () => {}
+    );
+    chains.set(workspace, tail);
+    tail.then(() => {
+      if (chains.get(workspace) === tail) chains.delete(workspace);
+    });
+    return mine;
+  }
+
+  return { handle, view, run, stop: () => {} };
 }

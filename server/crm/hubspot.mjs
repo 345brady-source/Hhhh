@@ -12,7 +12,11 @@
 // The key is used only in the Authorization header of a call to BASE (or to the stand-in a test passes in ctx.base); it
 // is never logged, returned or put in an error. The service's own error text is never read: errorOf() maps the HTTP
 // status, the category code and Retry-After to a fixed sentence.
+import { createRequire } from 'node:module';
 import { requestJson } from '../lib/request.mjs';
+
+/** The allow-list (assets/js/crm-map.js FIELDS): the contact properties read back, and the only ones ever written. */
+const { FIELDS } = createRequire(import.meta.url)('../../assets/js/crm-map.js');
 
 export const id = 'hubspot';
 export const label = 'HubSpot';
@@ -163,6 +167,53 @@ export async function pipelines(ctx) {
         .sort((a, b) => a.order - b.order)
     }))
     .filter((p) => p.id);
+}
+
+/** An id as the CRM sent it, kept as a digits string (Pitfall 10), or '' when it is not one. */
+const idOf = (x) => (typeof x === 'string' || typeof x === 'number' ? (ACCOUNT_ID.test(String(x)) ? String(x) : '') : '');
+const bad = () => Object.assign(new Error('The CRM sent a record it should not have.'), { status: 502, providerStatus: 200, data: null });
+/** Only the allow-listed properties of a reply, as strings. */
+function propsOf(p) {
+  const out = {};
+  for (const k of FIELDS.contact) if (typeof obj(p)[k] === 'string') out[k] = obj(p)[k];
+  return out;
+}
+
+/** The contact with this address (the CRM matches it in any case), its allow-listed properties; null when there is none. */
+export async function findContact(ctx, email) {
+  let data;
+  try {
+    data = obj(await call(ctx, ASSUMED.contactByEmail, [email, FIELDS.contact.join(',')]));
+  } catch (e) {
+    if (e && e.providerStatus === 404) return null;
+    throw e;
+  }
+  const id = idOf(data.id);
+  if (!id) throw bad();
+  return { id, properties: propsOf(data.properties) };
+}
+/** A new contact; a taken address answers 409 (errorOf(e).exists is the existing id). */
+export async function createContact(ctx, fields) {
+  const id = idOf(obj(await call(ctx, ASSUMED.contactCreate, [], { properties: fields })).id);
+  if (!id) throw bad();
+  return { id };
+}
+/** A change of the contact's fields; 404 when the contact is gone (errorOf(e).gone). */
+export async function updateContact(ctx, id, fields) {
+  await call(ctx, ASSUMED.contactPatch, [id], { properties: fields });
+  return { id };
+}
+/** The deal with this portal reference, made or changed (upsert by the unique property portal_ref). */
+export async function upsertDeal(ctx, ref, fields) {
+  const data = obj(await call(ctx, ASSUMED.dealUpsert, [], { inputs: [{ idProperty: PROPS.ref, id: ref, properties: fields }] }));
+  const id = idOf(obj(Array.isArray(data.results) ? data.results[0] : null).id);
+  if (!id) throw bad();
+  return { id };
+}
+/** The deal associated with each contact, by the default association. */
+export async function associate(ctx, dealId, contactIds) {
+  await call(ctx, ASSUMED.associate, [], { inputs: contactIds.map((c) => ({ from: { id: dealId }, to: { id: c } })) });
+  return true;
 }
 
 const WHAT = Object.freeze({
