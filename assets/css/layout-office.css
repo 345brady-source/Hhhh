@@ -329,3 +329,10 @@ body.edition-diy.lay-office .pt-auth .pt-head a:active { color: var(--ipo-rail-f
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-office .ip *, body.edition-diy.lay-office .pt-auth * { transition: none; }
 }
+
+/* ---------- Team grid (plan 19-46): 4:5 portraits, a hairline over each person, the names in the display face ---------- */
+body.edition-diy.lay-office .ip .ipb-team .ipb-person { padding-top: var(--space-4); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-office .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+body.edition-diy.lay-office .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 600; color: var(--lay-ink); }
+body.edition-diy.lay-office .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-office .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }

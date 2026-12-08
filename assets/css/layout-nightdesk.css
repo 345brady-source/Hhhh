@@ -364,3 +364,11 @@ body.edition-diy.lay-nightdesk .pt-auth .tbl .num { text-align: right; font-vari
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-nightdesk .ip *, body.edition-diy.lay-nightdesk .pt-auth * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Team grid (plan 19-46): 4:5 portraits on the desk's panels, a line of the sponsor's colour over each ---------- */
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person { justify-items: start; padding: var(--space-5); background: var(--lay-surface); border-top: 2px solid var(--nd-seg-1); border-radius: var(--lay-panel-radius); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-3); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: max(2px, calc(var(--lay-panel-radius) / 2)); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 600; color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }

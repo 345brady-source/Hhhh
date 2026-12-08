@@ -310,3 +310,15 @@ body.edition-diy.lay-quarterly .pt .ip-foot a:hover { color: var(--lay-accent); 
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-quarterly .pt *, body.edition-diy.lay-quarterly .pt *::before, body.edition-diy.lay-quarterly .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Team grid (plan 19-46): column rules between the people, framed portraits, the role in small capitals ---------- */
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic { padding: var(--space-1); border: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font-variant-caps: all-small-caps; letter-spacing: 0.06em; color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: 0; }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person { padding-inline: var(--space-5); border-left: 1px solid var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-2 > .ipb-person:nth-child(2n + 1), body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-3 > .ipb-person:nth-child(3n + 1), body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-4 > .ipb-person:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+}

@@ -279,3 +279,11 @@ body.edition-diy.lay-cinematic .ip .ip-home .ip-inv a:active, body.edition-diy.l
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-cinematic .ip *, body.edition-diy.lay-cinematic .pt-auth * { transition-duration: 0.01ms; animation-duration: 0.01ms; scroll-behavior: auto; }
 }
+
+/* ---------- Team grid (plan 19-46): large portraits, the names in the serif, the role in spaced capitals ---------- */
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-h { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-h2); color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-person-pic { margin-bottom: var(--space-4); }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--cin-firm-fig); line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-role { font-size: var(--type-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--lay-muted); }
+body.edition-diy.lay-cinematic .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }

@@ -349,3 +349,11 @@ body.edition-diy.lay-bento .pt-auth .fl-page > .ip-block, body.edition-diy.lay-b
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-bento .ip *, body.edition-diy.lay-bento .pt-auth * { transition: none !important; }
 }
+
+/* ---------- Team grid (plan 19-46): each person a small tile of its own, the portrait rounded inside it ---------- */
+body.edition-diy.lay-bento .ip .ipb-team .ipb-team-grid { gap: var(--space-4); }
+body.edition-diy.lay-bento .ip .ipb-team .ipb-person { padding: var(--space-3); background: var(--lay-bg); border-radius: max(4px, calc(var(--lay-panel-radius) - var(--space-2))); }
+body.edition-diy.lay-bento .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: max(4px, calc(var(--lay-panel-radius) - var(--space-4))); }
+body.edition-diy.lay-bento .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--lay-ink); }
+body.edition-diy.lay-bento .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-bento .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }
