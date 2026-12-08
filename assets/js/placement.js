@@ -773,7 +773,7 @@
           for (let k = 0; k < run.length - 1 && ok; k++) {
             const mid = els.slice(run[k].i + 1, run[k + 1].i);
             if (mid.some((e) => e.t !== 'seg') || run[k + 1].slot.x0 - run[k].slot.x1 > 120) ok = false;
-            between.push(mid.map((e) => e.seg.s).join(' '));
+            else between.push(mid.map((e) => e.seg.s).join(' '));
           }
           if (!ok) continue;
           const pre = els.slice(0, run[0].i).filter((e) => e.t === 'seg').map((e) => e.seg.s).join(' ');
