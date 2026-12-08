@@ -27,7 +27,11 @@
 //   facts     Home holds every figure value of NS.layout.model, every investment name and every action (each investment's
 //             link, each recent document's open-doc control) once or more; with a published Home document holding a Text block
 //             after 'portfolio' and a Quote block after 'investments', each block is drawn once, as a direct child between
-//             sections, right after the last section whose data-area is the area it follows (one assertion per layout)
+//             sections, right after the last section whose data-area is the area it follows (one assertion per layout);
+//             19-44 (ruling B4): on Investments, one investment, Distributions, Documents, Updates, Messages and Account a
+//             published document with a Text block after the page's first area draws it once, right after the last section
+//             of that area, between sections; with the document removed the block is gone and the page's text is the text
+//             with no document; an 'investment:<id>' document shows on that investment and not on the second one
 //   honours   the layout's LAYOUTS honours list (L4): type (tenant.font 'franklin' -> the body face Public Sans), color
 //             (#7A2E3A / #B38B59 change --lay-accent and the current tab marker or a link underline takes it), buttons
 //             (Outlined draws outlined), density (compact vs generous changes .ip-num row padding), phoneNav (tabs, strip and
@@ -262,6 +266,45 @@ const blockPlaces = (fr) =>
     };
     return { text: one('b-p19-text', 'portfolio'), quote: one('b-p19-quote', 'investments') };
   });
+
+/* ---------- facts on every other investor-frame page (plan 19-44, ruling B4) ---------- */
+const PAGE_KEYS = ['investments', 'investment', 'distributions', 'documents', 'updates', 'messages', 'account'];
+const PAGE_TEXT = 'Our quarterly letter is out.';
+/** A published document for pageKey: every fixed area in order, a Text block right after the first. */
+const PAGE_DOC = (pageKey, areas) => {
+  const blocks = [];
+  areas.forEach((a, i) => {
+    blocks.push({ id: `f-${a}`, type: 'fixed', area: a });
+    if (i === 0) blocks.push({ id: 'b-p19-page', type: 'text', variant: 'one-column', heading: '', text: PAGE_TEXT });
+  });
+  return { version: 1, page: pageKey, blocks };
+};
+const publish = (fr, key, doc) =>
+  setTenant(fr, (t, a) => {
+    t.pages = Object.assign({}, t.pages);
+    t.pages.published = Object.assign({}, t.pages.published);
+    if (a.doc) t.pages.published[a.key] = a.doc;
+    else delete t.pages.published[a.key];
+  }, { key, doc: doc || null });
+const mainText = (fr) => ev(fr, () => ((document.querySelector('main') || {}).innerText || '').replace(/\s+/g, ' ').trim());
+/** Where the page's Text block is: count, and whether it sits right after the last section of `area` among sections. */
+const pagePlace = (fr, area) =>
+  ev(fr, (area) => {
+    const main = document.querySelector('main');
+    if (!main) return { error: 'no main' };
+    const els = Array.from(main.querySelectorAll('[data-id="b-p19-page"]')).filter((x) => x.classList.contains('ip-block'));
+    if (els.length !== 1) return { count: els.length, ok: false, prev: '(none)', next: '(none)' };
+    const b = els[0];
+    const secs = Array.from(main.querySelectorAll(`section[data-area="${area}"]`)).filter((s) => !s.closest('.ip-block'));
+    let last = secs[secs.length - 1] || null;
+    while (last && last.parentElement && main.contains(last.parentElement) && last.parentElement.getAttribute('data-area') === area) last = last.parentElement;
+    const prev = b.previousElementSibling;
+    const next = b.nextElementSibling;
+    const isSec = (e) => !!e && e.tagName === 'SECTION' && e.hasAttribute('data-area');
+    const laterAreas = next ? isSec(next) || next.classList.contains('ip-block') : true;
+    const desc = (e) => (e ? `${e.tagName.toLowerCase()}[data-area=${e.getAttribute('data-area')}]` : '(none)');
+    return { count: 1, ok: !!last && prev === last && isSec(prev) && laterAreas, prev: desc(prev), next: desc(next) };
+  }, area);
 
 /* ---------- colours ---------- */
 const varsOf = (fr, names) =>
@@ -617,6 +660,45 @@ const parts = {
         check(`${k}: no script error`, A.errors.length === 0, errs(A));
       } finally {
         await close(A);
+      }
+      // 19-44 (ruling B4): every other investor-frame page takes the sponsor's blocks between its sections
+      const { A: A2, fr: f2 } = await Z.open(S, { layout: k, screen: 'investments', size: 'desktop' });
+      try {
+        const ids = await ev(f2, () => Array.from(document.querySelectorAll('main a[href^="#investment-"]')).map((a) => a.getAttribute('href').slice(12)).filter((v, i, all) => all.indexOf(v) === i));
+        check(`${k}: the sample has two investments to open (${ids.length})`, ids.length >= 2, ids);
+        const PAGES = await ev(f2, () => window.CVPortal.pageSchema.PAGES);
+        for (const pg of PAGE_KEYS) {
+          const hash = pg === 'investment' ? `investment-${ids[0]}` : pg;
+          const areas = (PAGES[pg] && PAGES[pg].areas) || [];
+          await go(f2, 'overview', 300);
+          await go(f2, hash, 900);
+          const before = await mainText(f2);
+          await publish(f2, pg, PAGE_DOC(pg, areas));
+          await go(f2, 'overview', 300);
+          await go(f2, hash, 900);
+          const p = await pagePlace(f2, areas[0]);
+          check(`${k} ${pg}: the published Text block drawn once, right after the last '${areas[0]}' section, between sections (${p.error || `${p.count}/${p.prev}/${p.next}`})`, !p.error && p.ok, p);
+          await publish(f2, pg, null);
+          await go(f2, 'overview', 300);
+          await go(f2, hash, 900);
+          const gone = await pagePlace(f2, areas[0]);
+          const afterText = await mainText(f2);
+          check(`${k} ${pg}: with the document removed the block is gone and the page's text equals the page with no document`, gone.count === 0 && afterText === before && before.length > 0, { count: gone.count, same: afterText === before });
+        }
+        // one investment's own document: its block on that investment only
+        const key = `investment:${ids[0]}`;
+        const areas = PAGES.investment.areas;
+        await publish(f2, key, PAGE_DOC(key, areas));
+        await go(f2, 'overview', 300);
+        await go(f2, `investment-${ids[0]}`, 900);
+        const one = await pagePlace(f2, areas[0]);
+        await go(f2, `investment-${ids[1] || 'none'}`, 900);
+        const two = await pagePlace(f2, areas[0]);
+        check(`${k} ${key}: its block on that investment's page (${one.count}/${one.prev}) and not on the second investment's (${two.count})`, one.ok && two.count === 0, { one, two });
+        await publish(f2, key, null);
+        check(`${k}: no script error on the other pages`, A2.errors.length === 0, errs(A2));
+      } finally {
+        await close(A2);
       }
     }
   },
