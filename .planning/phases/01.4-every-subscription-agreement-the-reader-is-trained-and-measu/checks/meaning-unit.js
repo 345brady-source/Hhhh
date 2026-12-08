@@ -242,6 +242,155 @@ const ml = M.predict(mtree([0, 0, 0]), xm);
 const mr = M.predict(mtree([1, 0, 0]), xm);
 line(ml && mr && Math.abs(ml[1] - 1 / (1 + Math.exp(1))) < 1e-12 && Math.abs(mr[1] - 1 / (1 + Math.exp(-1))) < 1e-12, 'predict: a missing value follows the missing-left flag', ml && mr ? `${ml[1]}, ${mr[1]}` : 'null');
 
+/* ---------- decide (plan 01.4-33): kind and person from the models, the rules as guard, blocks as the unit ---------- */
+// A made-up model of FEATURES_V whose answers are read from one feature slot each, so every case below is exact:
+// kind from dec:kind:*, owner from the block's mean firm decision (bagg:dec:role:firm), keep always "place".
+const FN = M.FEATURE_NAMES;
+const slot = (n) => FN.indexOf(n);
+const leaf = (cls, v) => ({ f: [-1], t: [0], l: [-1], r: [-1], v: [v], c: cls });
+const split = (f, t, lo, hi, cls) => ({ f: [f, -1, -1], t: [t, 0, 0], l: [1, -1, -1], r: [2, -1, -1], v: [0, lo, hi], c: cls });
+function fakeModel(opt) {
+  opt = opt || {};
+  const KC = ['blank', 'date', 'initials', 'signature', 'tickbox'];
+  const kindTrees = [];
+  KC.forEach((k, c) => {
+    const n = { blank: ['dec:kind:name', 'dec:kind:text', 'dec:kind:other', 'dec:kind:investorName'], date: ['dec:kind:date'], initials: ['dec:kind:initials'], signature: ['dec:kind:signature'], tickbox: ['dec:kind:checkbox'] }[k];
+    n.forEach((nm) => kindTrees.push(split(slot(nm), 0.5, 0, opt.kindLow ? 0.5 : 9, c)));
+  });
+  const ident = { x: [0, 1], y: [0, 1] };
+  const owner = opt.owner || [split(slot(opt.ownerSlot || 'bagg:dec:role:firm'), 0.5, -6, 6)];
+  return {
+    v: M.FEATURES_V,
+    models: {
+      kind: { v: M.FEATURES_V, classes: KC, base: [0, 0, 0, 0, 0], trees: kindTrees },
+      what: { v: M.FEATURES_V, classes: ['address', 'amount', 'date', 'email', 'name', 'percentage', 'phone', 'tax number', 'text', 'title'], base: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0], trees: [] },
+      owner: { v: M.FEATURES_V, classes: ['investor', 'sponsor'], base: [0], trees: owner },
+      keep: { v: M.FEATURES_V, classes: ['none', 'place'], base: [opt.keepLow ? -6 : 6], trees: [] }
+    },
+    iso: { kind: KC.map(() => ident), what: Array.from({ length: 10 }, () => ident), owner: [ident, ident], keep: [ident, ident] },
+    marks: { kind: { threshold: 0.7 }, owner: { threshold: 0.78 }, keep: { threshold: 0.63 } }
+  };
+}
+line(typeof M.decide === 'function' && typeof M.blockPerson === 'function', 'exports decide and blockPerson', `${typeof M.decide}, ${typeof M.blockPerson}`);
+// Before decide exists each case fails on its own line instead of stopping the run.
+const D = typeof M.decide === 'function' ? M.decide : (pp, r) => Object.assign({}, r, { fields: r.fields.map(() => ({})) });
+const boxesOf = (r) => r.fields.map((p) => [p.page, p.x, p.y, p.w, p.h].join(':'));
+// decide: a joint block's places go to the investor (D-30); "Accepted by" inside the issuer block is the sponsor's.
+function jointPage() {
+  return {
+    page: 1, w: 612, h: 792,
+    items: [
+      it('The undersigned agrees to the terms of this Subscription Agreement and the documents named in it.', 72, 80),
+      it('JOINT SUBSCRIBERS', 72, 130, 11),
+      it('Signature:', 72, 160),
+      it('Name:', 72, 185),
+      it('Signature of Joint Subscriber:', 72, 220),
+      it('ISSUER', 72, 300, 11),
+      it('Accepted by:', 72, 330),
+      it('Title:', 72, 355)
+    ],
+    rules: [
+      { x0: 130, x1: 330, y: 161, made: 'rule' },
+      { x0: 110, x1: 310, y: 186, made: 'rule' },
+      { x0: 230, x1: 430, y: 221, made: 'rule' },
+      { x0: 140, x1: 340, y: 331, made: 'rule' },
+      { x0: 110, x1: 310, y: 356, made: 'rule' }
+    ],
+    boxes: [], forms: []
+  };
+}
+function jointRes() {
+  return {
+    fields: [
+      prop({ kind: 'signature', type: 'signature', x: 130, y: 147, w: 200, h: 14, conf: 'high' }),
+      prop({ kind: 'name', type: 'name', x: 110, y: 172, w: 200, h: 14, label: 'Name' }),
+      // The reader's own decision put the joint signer elsewhere: decide gives it its block's person.
+      prop({ kind: 'signature', type: 'signature', x: 230, y: 207, w: 200, h: 14, role: 'firm', second: true, other: 'Joint subscriber', co: true, conf: 'low', why: 'unsure' }),
+      prop({ kind: 'signature', type: 'signature', role: 'firm', x: 140, y: 317, w: 200, h: 14, label: '', conf: 'high' }),
+      prop({ kind: 'title', type: 'text', role: 'firm', x: 110, y: 342, w: 200, h: 14, label: 'Title', required: false })
+    ],
+    pages: 1, places: 5, signatures: 3, blanks: 2, boxes: 0, initials: 0, investorPages: [1], firmPages: [1]
+  };
+}
+{
+  const r = jointRes();
+  const n0 = r.fields.length;
+  const b0 = JSON.stringify(boxesOf(r));
+  const ownerOnRole = [split(slot('bagg:dec:role:firm'), 0.5, -6, 6)];
+  const out = D([jointPage()], r, fakeModel({ owner: ownerOnRole }));
+  const roles = out.fields.map((p) => p.role).join(',');
+  line(roles === 'investor,investor,investor,firm,firm', 'decide: a joint block is the investor’s, the issuer’s acceptance the sponsor’s', roles);
+  const j = out.fields[2];
+  line(!j.second && !j.other && !j.co && j.required === false, 'decide: no co-investor, second signer or other party (D-30)', JSON.stringify({ second: j.second, other: j.other, co: j.co, required: j.required }));
+  line(out.fields.length === n0 && JSON.stringify(boxesOf(out)) === b0, 'decide: never adds a proposal or changes a box', `${out.fields.length} of ${n0}`);
+  line(out.fields.every((p) => p.meaning && typeof p.meaning.pKind === 'number' && typeof p.meaning.pOwner === 'number' && typeof p.meaning.pKeep === 'number' && (p.meaning.by === 'model' || p.meaning.by === 'rule')), 'decide: every proposal carries its meaning record', JSON.stringify(out.fields[0].meaning));
+  line(out.fields[1].label === 'Name' && out.fields[4].label === 'Title', 'decide: the reader’s label stays (D-24)', out.fields.map((p) => p.label).join('|'));
+  line(out.investorPages.indexOf(1) >= 0 && out.firmPages.indexOf(1) >= 0 && out.signatures === 3, 'decide: counts follow the decided fields', `${out.signatures} signatures`);
+}
+// custodian: a custodian or broker-dealer block's places go to the investor (D-30).
+{
+  const pg = {
+    page: 1, w: 612, h: 792,
+    items: [it('CUSTODIAN ACKNOWLEDGEMENT', 72, 130, 11), it('Custodian signature:', 72, 160), it('Name of broker-dealer:', 72, 185)],
+    rules: [{ x0: 190, x1: 390, y: 161, made: 'rule' }, { x0: 200, x1: 400, y: 186, made: 'rule' }],
+    boxes: [], forms: []
+  };
+  const r = { fields: [prop({ kind: 'signature', type: 'signature', x: 190, y: 147, w: 200, h: 14, second: true, other: 'Custodian', conf: 'low' }), prop({ kind: 'other', x: 200, y: 172, w: 200, h: 14, label: 'Name of broker-dealer', second: true, other: 'Broker-dealer' })], investorPages: [], firmPages: [] };
+  const out = D([pg], r, fakeModel());
+  line(out.fields.every((p) => p.role === 'investor' && !p.other && !p.second), 'custodian: a custodian’s and a broker-dealer’s places are the investor’s', out.fields.map((p) => `${p.role}/${p.other || '-'}`).join(','));
+}
+// boundary: a place standing on the line between an individual block and an entity block takes the individual block's person.
+{
+  const pg = {
+    page: 1, w: 612, h: 792,
+    items: [it('If an individual:', 72, 100), it('Signature', 72, 125), it('If an entity:', 72, 170), it('By:', 72, 195)],
+    rules: [{ x0: 130, x1: 330, y: 126, made: 'rule' }, { x0: 100, x1: 300, y: 196, made: 'rule' }],
+    boxes: [], forms: []
+  };
+  const bl = M.blocks([pg]);
+  const top = bl.find((b) => b.heading === 'If an entity:').y0;
+  // The individual block's places are the investor's, the entity block's the sponsor's (made up, to tell them apart).
+  const r = {
+    fields: [
+      prop({ kind: 'signature', type: 'signature', x: 130, y: 112, w: 200, h: 14 }),
+      prop({ kind: 'other', x: 400, y: top - 14, w: 100, h: 14, label: 'Text' }),
+      prop({ kind: 'signature', type: 'signature', role: 'firm', x: 100, y: 182, w: 200, h: 14 })
+    ],
+    investorPages: [1], firmPages: [1]
+  };
+  const out = D([pg], r, fakeModel());
+  line(out.fields[1].role === 'investor' && out.fields[2].role === 'firm', 'boundary: a place on the line between two blocks takes the person of the block whose heading precedes it', out.fields.map((p) => p.role).join(','));
+}
+// noCaption: a rule with no caption gets the standard word of its kind and is not marked for that reason.
+{
+  const pg = { page: 1, w: 612, h: 792, items: [it('Terms of the offering are set out in the memorandum.', 72, 80)], rules: [{ x0: 200, x1: 400, y: 401, made: 'rule' }], boxes: [], forms: [] };
+  const r = { fields: [prop({ kind: 'other', type: 'text', x: 200, y: 387, w: 200, h: 14, label: '', conf: 'high' }), prop({ kind: 'signature', type: 'signature', x: 200, y: 500, w: 200, h: 14, label: '', conf: 'high' })], investorPages: [1], firmPages: [] };
+  const out = D([pg], r, fakeModel());
+  line(out.fields[0].label === 'Text' && out.fields[1].label === 'Signature' && out.fields.every((p) => p.conf === 'high'), 'noCaption: the kind’s standard word, unmarked', out.fields.map((p) => `${p.label}/${p.conf}`).join(','));
+  // A document with no block heading: every place in one block decided by its own words.
+  line(out.fields.every((p) => p.meaning && p.meaning.block === 0), 'noCaption: no heading in the document, one block', out.fields.map((p) => p.meaning && p.meaning.block).join(','));
+}
+// A sure rule for the sponsor stands when the model is below its threshold.
+{
+  const r = jointRes();
+  const unsure = [split(slot('geo:x'), 2, -0.2, -0.2)]; // the owner model at 0.45 sponsor everywhere: below 0.78
+  const out = D([jointPage()], r, fakeModel({ owner: unsure, kindLow: true }));
+  line(out.fields[3].role === 'firm' && (out.fields[3].meaning || {}).by === 'rule' && out.fields[3].type === 'signature', 'decide: a sure sponsor rule stands where the model is unsure', `${out.fields[3].role} by ${(out.fields[3].meaning || {}).by}`);
+}
+// The keep model drops an uncertain proposal only; a certain printed shape (underscores with room over them) stays.
+{
+  const pg = { page: 1, w: 612, h: 792, items: [it('Signature:', 72, 160), it('Name:', 72, 185)], rules: [{ x0: 130, x1: 330, y: 161, made: 'underscores', clear: 12 }, { x0: 110, x1: 310, y: 186, made: 'rule', clear: 12 }], boxes: [], forms: [] };
+  const r = { fields: [prop({ kind: 'signature', type: 'signature', x: 130, y: 147, w: 200, h: 14 }), prop({ kind: 'name', type: 'name', x: 110, y: 172, w: 200, h: 14, label: 'Name' })], investorPages: [1], firmPages: [] };
+  const out = D([pg], r, fakeModel({ keepLow: true }));
+  line(out.fields.length === 1 && out.fields[0].type === 'signature', 'decide: keep drops only a proposal that is not a certain printed shape', out.fields.map((p) => p.type).join(','));
+}
+// No model (the file did not load): the rules' decisions stand, nothing dropped.
+{
+  const r = jointRes();
+  const out = D([jointPage()], r, null);
+  line(out.fields.length === 5 && out.fields[3].role === 'firm' && out.fields.every((p) => p.meaning && p.meaning.by === 'rule'), 'decide: with no model the rules stand', out.fields.map((p) => p.role).join(','));
+}
+
 /* ---------- parity with scikit-learn (plan 01.4-31): only with --parity <file> ---------- */
 const pi = process.argv.indexOf('--parity');
 if (pi >= 0) {
