@@ -33,8 +33,7 @@
     const portfolioHead = (m._src && m._src.portfolioHead) || '';
     const lead = spread(
       'qy-lead',
-      // the total as the lead figure (m.total.value, as today's other layouts draw it), its sentence (P.total) as the caption
-      `<div class="qy-lead-main">${P.heading(m)}<div class="qy-lead-total">${m.total ? `<p class="qy-total">${m.total.value}</p>` : ''}${P.total(m)}${P.ladder(m)}</div></div>` +
+      `<div class="qy-lead-main">${P.heading(m)}<div class="qy-lead-total">${P.total(m)}${P.ladder(m)}</div></div>` +
         `${P.cover(m)}` +
         `<div class="qy-column">${portfolioHead ? `<div class="qy-col-head">${portfolioHead}</div>` : ''}${P.figures(m)}${P.notices(m)}${P.offerings(m)}</div>`
     );
