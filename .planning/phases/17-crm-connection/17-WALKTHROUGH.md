@@ -1,30 +1,23 @@
 # Phase 17 walkthrough (plan 17-07): what was seen, failures first
 
-Tree walked: wip/17-07 from origin/wip/17-on-w12 at ffd9e9f8 (phase 19 integration tree + phase 17 17-01..17-06 +
-fix-staff-invite + fix-gate19b), walked again after merging origin/wip/17-on-w12 80da480e (fix-gate19a ab307b4a) at
-d7ddc589, with the same result. Server tests on the merged tree: 755 pass, 0 fail. Everything ran on the CRM stand-in and the SMTP stand-in only: no real CRM account, no
-key, no paid call, never-issued fixture values. Nothing here is ready, working or done until the owner has checked it
-(Task 3 below).
+Tree walked: wip/17-07 at 1b138ca8. That is origin/wip/17-on-w12 c3cf55df: the phase 19 integration tree, phase 17
+(17-01..17-06), fix-staff-invite, fix-gate19b, fix-gate19a rounds 1-4, and the second Staff save fix. It was first walked
+on ffd9e9f8 and d7ddc589, where it failed (finding 1). Server tests on the final tree: 756 pass, 0 fail.
 
-Check: `.planning/phases/17-crm-connection/checks/walk17.js`. Last line of the full run:
-`WALK17: FAIL (parts run: 4) - flow, white-label, phone` (128 PASS lines, 3 FAIL lines, all three the same finding 1; the same on both trees).
-The preview part passed.
+Check: `.planning/phases/17-crm-connection/checks/walk17.js`. Last line of the full run on 1b138ca8:
+`WALK17: PASS (parts run: 4)` (113 PASS lines, 0 FAIL). `CRM LEADS: PASS (parts run: 6)` on the same tree; its roles part
+now prints `NOTE roles: Staff's console save of the new investor reached the server`.
 
 ## Failures and findings (first)
 
-1. **FAIL: Staff's console save of a new invited investor still does not reach the server** (flow, white-label and phone
-   parts: the same line). Staff picks the lead with "Choose from your CRM", sends, and the investor IS emailed
-   ("Invitation emailed to Lena Lead."), but the console also shows "Only an Admin or the Owner can change this." and the
-   server's workspace has no investor. Staff's Investors list then reads "No investors yet". With no investor in the
-   workspace, the CRM gets no deal for that invitation. The investor has the email; the firm has no record of them.
-   Cause, measured on the server's refusal (403 `{"error":"Only an Admin or the Owner can change this.","code":"section"}`):
-   Staff's console sends `esignTemplates: []` and `team: [...]`, which the stored workspace does not have. The server
-   counts that as a change to a 'configure' section and refuses the whole save. The wip/fix-staff-invite fix (the
-   payment default) is in this tree. This is a second cause it did not cover. CRM LEADS' roles part on this tree still prints
-   `NOTE roles: Staff's console save of the new investor did not reach the server (toasts: [])`. Not fixed here: the plan
-   edits no product file. The owning plan (15, workspace rules or the console's save) fixes it through the orchestrator.
-   So the rest of the path could still be proven, the walk then has the Owner send the same invitation and carries on.
-   Every later step below ran after that fallback, so the investor got two invitation emails in the walk.
+1. **Fixed after the walk found it: Staff's console save of a new invited investor was refused.** It FAILED in the flow,
+   white-label and phone parts on ffd9e9f8 and on d7ddc589 (128 PASS, 3 FAIL), with the server refusal 403
+   `{"error":"Only an Admin or the Owner can change this.","code":"section"}`. The investor was emailed, but the firm had
+   no record of them and the CRM got no deal. Cause: the console's e-sign code wrote `esignTemplates: []` while only
+   reading, and the server counted an absent list sent back empty as a 'configure' change. The Staff fix session fixed it
+   on wip/fix-staff-invite-2 (c3cf55df: the server treats an absent list sent back empty as no change). On 1b138ca8 every
+   Staff step passes: Staff picks the lead, sends, and the investor is saved on the server (Invitations "1 in progress",
+   the investor list "All (1)").
 2. Observation, not a failed check: the investor's "Stop invitations to new offerings" does not start a CRM run by
    itself. The opt-out did not reach the CRM within 8 s on its own. It reached the CRM after the Owner pressed "Sync now".
    Without that press it would go at the next save of the workspace or the hourly run. This should be decided by the
@@ -40,39 +33,38 @@ The preview part passed.
 6. Not run here (standing ruling): WebKit is not installed on this machine, so the CSP PAGES WebKit parts are NOT RUN. The
    owner's iPhone check covers Safari.
 
-## Every screen walked (screenshots on branch wip/17-07-shots, JPEG)
+## Every screen walked (screenshots on branch wip/17-07-shots, JPEG, from 1b138ca8)
 
-flow (1280x800) and phone (390x844, every press a tap). The phone part has the same 21 screens plus approve-again, with
-no horizontal overflow on any of them and a way out on screen:
-- flow-01: Integrations, CRM panel, not connected: the "Access key" field.
-- flow-02: Connected: "Connected to HubSpot account 990001 (crm-standin.example)." The suggested map is preselected:
-  Invited Appointment Scheduled, Started Qualified To Buy, Signed Presentation Scheduled, Accredited Contract Sent,
-  Funded Closed Won, Cancelled Closed Lost. The key is nowhere in the page.
-- flow-03: "Start syncing" pressed: Save, Stop syncing, Sync now, Disconnect.
-- flow-04: Staff (Team Person), invite dialog: "Choose from your CRM" lists the lead Lena Lead. Picking it fills Lena / Lead /
+flow (1280x800) and phone (390x844, every press a tap). There are 19 screens in each. The phone part had no horizontal
+overflow on any screen and a way out on screen:
+- 01: Integrations, CRM panel, not connected: the "Access key" field.
+- 02: Connected: "Connected to HubSpot account 990001 (crm-standin.example)." The suggested map is preselected: Invited
+  Appointment Scheduled, Started Qualified To Buy, Signed Presentation Scheduled, Accredited Contract Sent, Funded Closed
+  Won, Cancelled Closed Lost. The key is nowhere in the page.
+- 03: "Start syncing" pressed: Save, Stop syncing, Sync now, Disconnect.
+- 04: Staff (Team Person), invite dialog: "Choose from your CRM" lists the lead Lena Lead. Picking it fills Lena / Lead /
   lena.lead@investor.example.
-- flow-05: Staff after Send: "Invitation emailed to Lena Lead." plus the refusal toast. The list reads "No investors yet"
-  (finding 1).
-- flow-06, 07: the Owner sends the same invitation from the lead picker. The investor is saved on the server. The server
-  invitation holds the lead's CRM id.
-- flow-08: the investor opens the emailed link: "Step 1 of 9: Welcome", the e-sign consent.
-- flow-09: "Step 2 of 9: Create your login".
-- flow-10: the next onboarding step after the login. In the CRM: one contact for the address (the lead's own, linked, not
-  duplicated) and one deal, "Open Fund · Lena Lead", at Qualified To Buy (Started), associated with that contact.
-- flow-11..13: Investors, "Account", "Add co-investor": Cora Coinvest, cora.coinvest@coinvestor.example. In the CRM: a
-  second contact, associated with the same deal (D-05).
-- flow-14, 15: the stop link from the caught invitation: "Stop invitations to new offerings", then "Done. Invitations to new
+- 05: Staff after Send: Invitations "1 in progress" (Lena Lead, Open Fund, Sent, Emailed) and the investor list "All (1)".
+  Saved on the server; the server invitation holds the lead's CRM id.
+- 06: the investor opens the emailed link: "Step 1 of 9: Welcome", the e-sign consent.
+- 07: "Step 2 of 9: Create your login".
+- 08: the next onboarding step after the login. In the CRM: one contact for the address (the lead's own, linked, not
+  duplicated) and one deal, "Open Fund · Lena Lead", at Qualified To Buy (Started), associated with that contact. It got
+  there 3.9 s after the login.
+- 09..11: the Owner opens Investors, "Account", "Add co-investor": Cora Coinvest, cora.coinvest@coinvestor.example. In the
+  CRM: a second contact, associated with the same deal (D-05).
+- 12, 13: the stop link from the caught invitation: "Stop invitations to new offerings", then "Done. Invitations to new
   offerings will no longer be emailed to you." In the CRM: the contact's "Offering emails turned off in the portal" is
   true (after Sync now, finding 2).
-- flow-16..18: Requests: the investor's subscription ($250,000). Approve asks to be pressed again ("not fully verified ...
-  Click Approve again"), then "Record funding", then "Subscription funded". In the CRM: the deal is at Closed Won,
-  amount 250000.00.
-- flow-19: the sync log has 8 entries, all "Sent": Contact Linked, Deal Created, Contact Updated (phone), Deal Stage changed,
+- 14..16: Requests: the investor's subscription ($250,000). Approve asks to be pressed again ("not fully verified ... Click
+  Approve again"), then "Record funding", then "Subscription funded". In the CRM: the deal is at Closed Won, amount
+  250000.00.
+- 17: the sync log has 8 entries, all "Sent": Contact Linked, Deal Created, Contact Updated (phone), Deal Stage changed,
   Contact Created (Cora Coinvest), Contact Updated (portal_offering_emails_off), Deal Updated (amount), Deal Stage changed.
   "Download CRM file" gives crm-contacts-<date>.csv with Lena Lead ("yes" in "Offering emails off") and Cora Coinvest.
-- flow-20: after "Disconnect" (confirmed): the Access key field and "Forget this CRM's records".
-- flow-21: after Forget (confirmed): GET /v1/crm counts are 0 contacts, 0 deals, 0 removed, 0 failed. No link and no log
-  entry of the firm is left on the server.
+- 18: after "Disconnect" (confirmed): the Access key field and "Forget this CRM's records".
+- 19: after Forget (confirmed): GET /v1/crm counts are 0 contacts, 0 deals, 0 removed, 0 failed. No link and no log entry of
+  the firm is left on the server.
 
 white-label: the same path up to the funded deal, then:
 - the stand-in held the investor's contact, the co-investor's contact and a deal before the absence test ran. No request
