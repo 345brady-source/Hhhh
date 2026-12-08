@@ -238,3 +238,9 @@ LAYOUT PRIVATE OFFICE: PASS (parts run: 3)
 SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=office, investor-desktop, investor-phone)
 ```
 Round 3 commits: 0c5a69c3 (fixes), and this SUMMARY.
+
+Orchestrator ruling (13:14 UTC): SAME SCREENS compares against PRE19. Re-run on 0c5a69c3 with P18_BASE_COMMIT=P19_BASE_COMMIT=bd6a7ed0, GATE_FRESH=1:
+```
+SAME SCREENS: PASS (parts run: 2)                 (P19_LAYOUT=office, investor-desktop, investor-phone, against PRE19 bd6a7ed0)
+```
+(The round-3 line above was measured against 289d985e; every round-3 run used GATE_FRESH=1.)
