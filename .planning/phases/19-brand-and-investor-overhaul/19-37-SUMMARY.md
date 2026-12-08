@@ -161,6 +161,36 @@ home-nophoto-<none|broken>-<desktop|phone>.png.
   `SAME SCREENS: PASS (parts run: 2)`. Monolith does not draw m.hello.
 - Commit: 050a6397 fix(19-37): pressed state on links and buttons (the mockup's opacity 0.8)
 
+## Ruling (a) applied (orchestrator, 2026-12-08): the palette at :root; re-run on 731d9b3c
+
+Failures first:
+- **Task 3 verify still fails on the same two lines**, inherited floors only:
+  `LAYOUT MONOLITH: FAIL (parts run: 3) - pages` (44 floors lines) and `LAYOUTS19: FAIL (parts run: 6) - screens` (44 floors
+  lines); `comm` against the start tree: empty both ways (sign-in input widths normalised as above).
+  **With wip/19-floors (8cbc3190) merged in a scratch copy (not committed)**: `LAYOUTS19: PASS (parts run: 1)`
+  (--only screens) and `LAYOUT MONOLITH: PASS (parts run: 1)` (--only pages): all 44 go.
+- **LAYOUTS19 own on this branch alone fails until 498b480e is merged** (its cssLint must admit the :root palette rule).
+  Run with 498b480e cherry-picked in a scratch copy (not committed): own passes; the full run above used that copy.
+- SLOPLINT19: NOT RUN here (sloplint.mjs missing). The orchestrator's two WARN lines were not named to me; not confirmed.
+
+What changed (731d9b3c): every colour literal in one `:root` rule (`--monolith-l-*` light, `--monolith-d-*` dark); the (a)
+and (b) blocks set the --lay-* tokens by var() only (same values, so contrast unchanged); `overflow: hidden` -> `clip` on
+the home-cover slot and the visually hidden value label; the hex in a comment removed. :active was added in 050a6397.
+
+Verify lines (731d9b3c; LAYOUT MONOLITH and LAYOUTS19 in the scratch copy with 498b480e):
+```
+LAYOUT MONOLITH: FAIL (parts run: 3) - pages        (inherited floors; PASS with wip/19-floors)
+LAYOUTS19: FAIL (parts run: 6) - screens            (inherited floors; PASS with wip/19-floors)
+SAME SCREENS: PASS (parts run: 2)
+MANAGED SAME 19: PASS (parts run: 4)
+SLOPLINT19: NOT RUN (sloplint.mjs missing)
+SHOTS19: PASS (screens: 21)
+SHOTS19: PASS (screens: 2)
+SHOTS19: PASS (screens: 3)
+```
+Owner pictures re-taken on 731d9b3c in the same shots19 folder.
+Commit: 731d9b3c fix(19-37): the palette in one :root rule (--monolith-l-*, --monolith-d-*), token blocks by var(); overflow clip
+
 ## Commits
 
 - caff2004 test(19-37): LAYOUT MONOLITH (home, pages, nophoto)
