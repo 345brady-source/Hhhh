@@ -1472,6 +1472,64 @@
       const alt = new RegExp(`\\b(choose|select|check|complete)\\b.{0,40}(\\b${esc}\\b.{0,30}\\bor\\b|\\bor\\b.{0,30}(^|[^-\\w])${esc}\\b)`);
       return L.lines.some((ln) => ln.y < from && alt.test(tidy(ln.text).toLowerCase()));
     };
+    /*
+     * 2d. A fill-in table (plan 01.4-19, D-01, D-03: class 11): a table of empty ruled cells under a caption row, which
+     * the words just above it ask the investor to complete ("List below ...", "Complete the table"). Each empty cell of a
+     * column that has a caption is a text field named by that caption, when another empty cell stands in its column or
+     * its row. The guard: a table with any row of figures or words under its captions is an ordinary table (a
+     * schedule), and so is one the words above call information only: none of its cells is a place.
+     */
+    const FILL_ASK = /\b(list|complete|fill in|fill out|provide|enter|write|insert|identify|indicate|give)\b/;
+    const FILL_NOT = /\bfor (your )?information( only)?\b|\binformational\b|\bfor reference\b|\bschedule\b/;
+    function fillCells() {
+      const empty = L.slots.filter((s) => s.cell && !s.made && !s.skip);
+      if (empty.length < 2) return;
+      const topOf = (s) => s.y - s.clear - 1;
+      const sameCol = (a, b) => Math.abs(a.x0 - b.x0) <= 3 && Math.abs(a.x1 - b.x1) <= 3;
+      const sameRow = (a, b) => Math.abs(a.y - b.y) <= 1.5;
+      // The tables: empty cells joined through shared rows and columns.
+      const seen = new Set();
+      const tables = [];
+      empty.forEach((s) => {
+        if (seen.has(s)) return;
+        const t = [s];
+        seen.add(s);
+        for (let i = 0; i < t.length; i++) empty.forEach((o) => !seen.has(o) && (sameCol(o, t[i]) || (sameRow(o, t[i]) && Math.abs(o.x0 - t[i].x1) <= 8) || (sameRow(o, t[i]) && Math.abs(t[i].x0 - o.x1) <= 8)) && (seen.add(o), t.push(o)));
+        tables.push(t);
+      });
+      tables.forEach((t) => {
+        const x0 = Math.min.apply(null, t.map((s) => s.x0));
+        const x1 = Math.max.apply(null, t.map((s) => s.x1));
+        const top = Math.min.apply(null, t.map(topOf));
+        const bottom = Math.max.apply(null, t.map((s) => s.y));
+        // The caption row: words directly over the table's top, inside its width, within about two lines.
+        const head = L.segs.filter((g) => !g.used && g.y <= top + 1 && top - g.y <= 30 && (g.x0 + g.x1) / 2 > x0 && (g.x0 + g.x1) / 2 < x1);
+        if (!head.length) return;
+        const headTop = Math.min.apply(null, head.map((g) => g.y - g.h));
+        // A row of the table under the captions holds words or figures: an ordinary table.
+        if (L.segs.some((g) => g.y > top + 2 && g.y < bottom + 1 && overlap(g.x0, g.x1, x0, x1) > 0)) return;
+        // The words just above the caption row ask for the table to be completed (and do not call it information only).
+        const above = L.lines.filter((ln) => ln.y < headTop - 1 && headTop - ln.y <= 60 && ln.text).slice(-3).map((ln) => ln.text.toLowerCase()).join(' ');
+        if (!FILL_ASK.test(above) || FILL_NOT.test(above)) return;
+        const capOf = (s) => {
+          const segs = head.filter((g) => (g.x0 + g.x1) / 2 >= s.x0 - 2 && (g.x0 + g.x1) / 2 <= s.x1 + 2).sort((a, b) => a.y - b.y || a.x0 - b.x0);
+          const whole = tidy(segs.map((g) => g.s).join(' ')).replace(/[:\uFF1A]\s*$/, '');
+          return segs.length && labelLike(whole) ? { segs, whole } : null;
+        };
+        const used = new Set();
+        t.forEach((s) => {
+          const col = t.filter((o) => sameCol(o, s));
+          const top0 = col.reduce((a, b) => (topOf(b) < topOf(a) ? b : a));
+          const cap = capOf(top0);
+          if (!cap || (col.length < 2 && t.filter((o) => sameRow(o, s)).length < 2)) return;
+          const info = classify(cap.whole);
+          const kind = info && ['date', 'signature', 'initials'].indexOf(info.kind) >= 0 ? info.kind : 'other';
+          propose(kind, s, info && kind !== 'other' ? info : null, { seg: cap.segs[0], label: cap.whole, required: false });
+          cap.segs.forEach((g) => used.add(g));
+        });
+        used.forEach((g) => (g.used = 'label'));
+      });
+    }
     function cellCaptions() {
       // (An empty cell beside words that are no label of it, rowSkip, is still named by a caption printed over it.)
       const cells = L.slots.filter((s) => s.cell && !s.made && !s.skip).sort((a, b) => a.y - b.y || a.x0 - b.x0);
@@ -1617,6 +1675,7 @@
       sl.skip = true;
     });
     cellCaptions();
+    fillCells();
     L.slots.forEach((s) => s.rowSkip && !s.made && (s.skip = true));
     const lonely = L.slots.filter((s) => !s.made && !s.skip).sort((a, b) => a.y - b.y || a.x0 - b.x0);
     // Stacks of such blanks in one column are read together: either every label is a caption, or every label is above.
