@@ -114,6 +114,30 @@ body.edition-diy :is(.ipg-arrow, .ipg-thumb, .ipg-slides, .ipg-strip, .ipg-all s
 body.edition-diy .ipg-thumb:active img { opacity: 0.7; }
 body.edition-diy .ipg-arrow:not(:disabled):active { background: var(--ip-paper-3); color: var(--fg); }
 
+/* ---------- plan 19-45: the offering gallery on one investment, the viewer, the covers ---------- */
+/* one or two pictures: the mosaic is one row */
+body.edition-diy .ipg-mosaic.ipg-n1 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); aspect-ratio: 16 / 9; }
+body.edition-diy .ipg-mosaic.ipg-n2 { grid-template-rows: minmax(0, 1fr); aspect-ratio: 3 / 1; }
+body.edition-diy .ipg-mosaic:is(.ipg-n1, .ipg-n2) > :first-child { grid-row: auto; }
+body.edition-diy .ip-sec > .ipg-offering, body.edition-diy .ip-sec .pt-title + .ipg-offering { margin-block: var(--space-6); }
+body.edition-diy .ipg-offering .ipg-all .btn { min-height: 44px; }
+/* the viewer: a modal dialog, one picture at a time shown whole */
+body.edition-diy .ipg-viewer { inline-size: min(100vw - 2 * var(--space-4), 1200px); max-inline-size: none; max-block-size: calc(100dvh - 2 * var(--space-4)); padding: var(--space-4); border: 1px solid var(--lay-line, var(--ip-rule)); border-radius: var(--lay-panel-radius, var(--r-md)); background: var(--lay-surface, var(--ip-paper)); color: var(--lay-ink, var(--fg)); --ipb-ink-2: var(--lay-muted, var(--fg-2)); }
+body.edition-diy .ipg-viewer::backdrop { background: var(--scrim); }
+body.edition-diy .ipg-viewer .ipb-cap { color: var(--lay-muted, var(--fg-2)); }
+body.edition-diy .ipg-vhead { display: flex; justify-content: flex-end; margin-bottom: var(--space-2); }
+body.edition-diy .ipg-viewer .ipg-close { display: inline-grid; }
+body.edition-diy .ipg-viewer .ipg-stage { touch-action: pan-y; user-select: none; }
+body.edition-diy .ipg-viewer .ipg-slide img { aspect-ratio: auto; max-block-size: calc(100dvh - 18rem); inline-size: 100%; object-fit: contain; }
+body.edition-diy .ipg-viewer .ipg-thumbs { grid-auto-columns: 72px; }
+body.edition-diy .ipg-viewer :is(.ipg-arrow, .ipg-thumb, .ipg-slides):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+body.edition-diy .ipg-offering--slideshow .ipg-stage { touch-action: pan-y; user-select: none; }
+/* an open offering's cover, 3:2; a holding's cover on Investments, 56px square */
+body.edition-diy .offer-pic { flex: 0 0 160px; margin: 0; }
+body.edition-diy .offer-pic img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--lay-panel-radius, var(--r-sm)); }
+body.edition-diy .inv-pic { display: block; inline-size: 56px; block-size: 56px; margin-bottom: var(--space-2); }
+body.edition-diy .inv-pic img { display: block; inline-size: 56px; block-size: 56px; object-fit: cover; border-radius: var(--lay-panel-radius, var(--r-sm)); }
+
 /* ---------- Single picture, Picture and text, Property map ---------- */
 body.edition-diy .ipb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
 body.edition-diy .ipb-picture-text--picture-right .ipb-split-pic { order: 2; }
@@ -197,6 +221,10 @@ body.edition-diy .ipb-cta-btn { min-height: 44px; }
   body.edition-diy .ipg-slide img { aspect-ratio: 4 / 3; }
   body.edition-diy .ipg-bar { grid-template-columns: minmax(0, 1fr); }
   body.edition-diy .ipg-arrow { display: none; }
+  body.edition-diy .ipg-viewer { inline-size: calc(100vw - 2 * var(--space-2)); padding: var(--space-3); }
+  body.edition-diy .ipg-viewer .ipg-close { display: inline-grid; }
+  body.edition-diy .ipg-viewer .ipg-slide img { max-block-size: calc(100dvh - 16rem); }
+  body.edition-diy .offer-pic { flex-basis: 100%; }
   body.edition-diy .ipg-thumbs { grid-auto-columns: 72px; }
   /* the offering's grid gallery becomes a swipe strip */
   body.edition-diy .ipg-offering--grid > :is(.ipg-mosaic, .ipg-foot) { display: none; }

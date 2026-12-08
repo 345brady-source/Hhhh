@@ -245,11 +245,27 @@
     if (!OPS() || (!diy && !(inv.accreditation && inv.accreditation.basis)) || inv.onboarding.status !== 'complete') return [];
     return w.offerings.filter((o) => o.status === 'Raising' && !inv.positions.some((p) => p.offeringId === o.id) && !myRequests(inv, o.id).some((r) => r.status === 'pending' || r.status === 'approved'));
   }
+  /** Plan 19-45: an open offering row's cover (self-serve edition): the offering's first described picture, 3:2; else ''. */
+  function offerCover(o) {
+    if (!(NS.EDITION && NS.EDITION.diy) || !NS.pictures || !NS.pictures.img || !Array.isArray(o.pictures)) return '';
+    const p = o.pictures[0];
+    const id = typeof p === 'string' ? p : p && typeof p.id === 'string' ? p.id : '';
+    const r = id && NS.pictures.get ? NS.pictures.get(id) : null;
+    if (!r || r.decorative || !String(r.alt || '').trim()) return '';
+    const html = NS.pictures.img(id, { sizes: '(max-width: 640px) 100vw, 240px' });
+    return html ? `<figure class="offer-pic" data-slot="offering">${html}</figure>` : '';
+  }
+  /** Plan 19-45: a holding's cover on Investments (self-serve edition), 56px square beside its name; '' without one. */
+  function holdingCover(o) {
+    const c = offerCover(o);
+    if (!c) return '';
+    return c.replace('<figure class="offer-pic" data-slot="offering">', '<span class="ip-pic inv-pic" data-slot="investment">').replace(/<\/figure>$/, '</span>').replace(/ alt="[^"]*"/, ' alt=""').replace(/ sizes="[^"]*"/, ' sizes="56px"');
+  }
   function openOfferingsHTML(inv, label) {
     const list = openOfferings(inv);
     if (!list.length) return '';
     return `<section class="sec">${sec(label || 'Open for investment')}<div class="offers">${list
-      .map((o) => `<div class="offer"><div class="offer-main"><strong>${h(o.name)}</strong><span class="sub">${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}</span><span class="sub">Minimum ${usd(o.minimum)} · first close targeted ${date(o.closeDate)}</span></div>${NS.EDITION && NS.EDITION.diy && NS.inviteFlow ? `<button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">Review and subscribe</button>` : `<a class="btn btn-primary" href="#subscribe-${h(o.id)}">Review and subscribe</a>`}</div>`)
+      .map((o) => `<div class="offer">${offerCover(o)}<div class="offer-main"><strong>${h(o.name)}</strong><span class="sub">${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}</span><span class="sub">Minimum ${usd(o.minimum)} · first close targeted ${date(o.closeDate)}</span></div>${NS.EDITION && NS.EDITION.diy && NS.inviteFlow ? `<button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">Review and subscribe</button>` : `<a class="btn btn-primary" href="#subscribe-${h(o.id)}">Review and subscribe</a>`}</div>`)
       .join('')}</div></section>`;
   }
   function capitalHTML(inv, o) {
@@ -414,25 +430,36 @@
     });
     return a.status === 'verified' && !I.selfCertified(a) && !own ? banner(`<span>${h(T().shortName)} will send you a link to verify again.</span>`) : '';
   }
+  /** Plan 19-45 (self-serve edition): the pictures a page draws get their files; a holding cover that fails is removed. */
+  function picsAfter() {
+    if (!(NS.EDITION && NS.EDITION.diy) || typeof document === 'undefined') return;
+    const main = document.querySelector('main');
+    if (!main || !main.querySelector('img[data-pic]')) return;
+    if (NS.layout && NS.layout.after) NS.layout.after(main);
+    else if (NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(main);
+  }
   NS.views.subscribe = {
     mode: 'portal',
+    after: picsAfter,
     render(id) {
       const inv = viewer();
       const o = W().offerings.find((x) => x.id === id);
       if (!inv || !o || o.status !== 'Raising') return shell(`${title('Not available')}<p class="empty">This offering is not accepting subscriptions. <a href="#investments">Return to your investments</a>.</p>`, 'investments');
       // DIY: an investor still setting up their account subscribes at the end of their invitation flow.
       const setup = NS.inviteFlow ? NS.inviteFlow.openFor(W(), inv) : null;
+      // Plan 19-45: the self-serve subscribe page shows the offering's gallery under its title
+      const gal = NS.EDITION && NS.EDITION.diy && NS.blocks && NS.blocks.offeringGallery ? NS.blocks.offeringGallery(o, NS.blocks.ctx(T())) : '';
       // An invitation to subscribe to another offering does not hold up this one.
-      if (setup && !(setup.existing && setup.offeringId !== o.id)) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}<div class="done-box"><p class="lede">${setup.existing ? `${h(T().shortName)} invited you to subscribe. Your invitation takes you through the documents and the subscription agreement.` : 'Finish setting up your account first. Your subscription is the last step, and your progress so far is saved.'}</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">${setup.existing ? 'Continue your subscription' : 'Continue account setup'}</a></div>`, 'investments');
+      if (setup && !(setup.existing && setup.offeringId !== o.id)) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}<div class="done-box"><p class="lede">${setup.existing ? `${h(T().shortName)} invited you to subscribe. Your invitation takes you through the documents and the subscription agreement.` : 'Finish setting up your account first. Your subscription is the last step, and your progress so far is saved.'}</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">${setup.existing ? 'Continue your subscription' : 'Continue account setup'}</a></div>`, 'investments');
       // Self-serve edition: the investor signs the offering's own subscription agreement, never a typed form in its place.
       const agr = NS.EDITION && NS.EDITION.diy && NS.esign && NS.esign.templateReady ? NS.esign.templateReady(W(), o.id) : null;
-      if (agr === false) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">The subscription agreement for ${h(o.name)} is not available to sign online yet. Contact ${h(T().support.team)}${T().support.email ? ` at ${h(T().support.email)}` : ''}.</p></div>`, 'investments');
+      if (agr === false) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">The subscription agreement for ${h(o.name)} is not available to sign online yet. Contact ${h(T().support.team)}${T().support.email ? ` at ${h(T().support.email)}` : ''}.</p></div>`, 'investments');
       // Self-serve edition, no invitation for this offering (a typed or bookmarked address): never the typed form with its
       // accredited statement (C-05, D-30). The button starts the same guided subscription as Investments (sub-start); a
       // render never creates records.
       if (NS.EDITION && NS.EDITION.diy && NS.inviteFlow) {
         const onFile = inv.onboarding.status === 'complete';
-        return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">${onFile ? 'Your subscription takes you through the documents and the subscription agreement.' : 'Finish setting up your account first. Your subscription is the last step.'}</p><button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">${onFile ? 'Continue your subscription' : 'Continue account setup'}</button></div>`, 'investments');
+        return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">${onFile ? 'Your subscription takes you through the documents and the subscription agreement.' : 'Finish setting up your account first. Your subscription is the last step.'}</p><button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">${onFile ? 'Continue your subscription' : 'Continue account setup'}</button></div>`, 'investments');
       }
       const f = subForm(o);
       const cfg = NS.audit ? NS.audit.settings(o) : null;
@@ -569,7 +596,7 @@
         const n = NS.nextDistribution(W(), p.offering);
         if (n && n.moved) moved = true;
         return `<tr>
-          <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h((p.offering.distribution || {}).frequency || '')}</span></th>
+          <th scope="row">${holdingCover(p.offering)}<a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h((p.offering.distribution || {}).frequency || '')}</span></th>
           <td class="nowrap" data-label="Last distribution">${last ? date(last.date) : '—'}</td>
           <td class="num" data-label="Amount">${last ? usdc(last.cents) : '—'}</td>
           <td data-label="Next distribution">${n ? `<span class="strong">${date(n.date)}</span><span class="sub">${n.scheduled ? 'Scheduled payment' : h(n.schedule)}</span>` : '<span class="sub">No set schedule</span>'}</td>
@@ -847,6 +874,7 @@
   /* ---------- Investments ---------- */
   NS.views.investments = {
     mode: 'portal',
+    after: picsAfter,
     render() {
       const v = vm();
       if (!v || !v.positions.length) return noAccount();
@@ -946,6 +974,7 @@
   /* ---------- Investment detail ---------- */
   NS.views.investment = {
     mode: 'portal',
+    after: picsAfter,
     render(id) {
       const v = vm();
       const p = v && v.positions.find((x) => x.offering.id === id);
@@ -971,9 +1000,13 @@
       const next = NS.nextDistribution(W(), o);
       // Plan 19-44: today's pieces in today's order, each in its pageSchema area (a piece with no area of its own joins the
       // area before it: the term or time-to-exit section joins your-investment, calls and liquidity join capital-account)
+      // Plan 19-45: the offering's gallery (self-serve edition) in the offering's mode, above or below the figures by the
+      // heading area's variant
+      const gal = paged() && NS.blocks && NS.blocks.offeringGallery ? NS.blocks.offeringGallery(o, NS.blocks.ctx(t)) : '';
+      const galBelow = !!gal && NS.blocks.galleryPlace(o.id, NS.blocks.ctx(t)) === 'below';
       const parts = [
         { area: 'heading', html: `<a class="back" href="#investments">${icon('back')}Investments</a>
-        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}` },
+        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}${gal && !galBelow ? gal : ''}` },
         { area: 'your-investment', html: `<dl class="figs">
           ${fig('Your investment', money(p.invested, o), `Funded ${date(p.date)}`)}
           ${fig('Distributions received', moneyc(p.received, o), `${pays.filter((q) => q.status === 'paid').length} payments`)}
@@ -981,7 +1014,7 @@
           ${fig(h(x.label), h(x.value), h(x.state === 'exited' ? '' : NS.holdYear(o)))}
         </dl>
 
-        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}` },
+        ${x.progress == null && !(e.note || x.remaining) ? '' : `<section class="sec">${sec(x.state === 'exited' ? 'Holding period' : x.state === 'open' ? 'Term' : 'Time to exit')}${timeline}</section>`}${galBelow ? gal : ''}` },
         { area: 'capital-account', html: `${capitalHTML(v.investor, o)}
         ${callsHTML(v.investor, o)}
         ${liquidityHTML(v.investor, o, p)}` },

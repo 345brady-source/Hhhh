@@ -59,6 +59,7 @@
     next: 'Next picture',
     pic: (i) => `Picture ${i}`,
     swipe: 'Pictures, swipe for more',
+    close: 'Close',
     team: 'Team'
   };
   const NEED = 4.5;
@@ -443,12 +444,24 @@
   /** A second drawing of a picture (the full grid behind 'View all', the phone strip) always waits until it is near. */
   const lazy = (html) => (/ loading="lazy"/.test(html) ? html : html.replace(/^<img /, '<img loading="lazy" '));
   const figure = (p) => `<figure class="ipg-fig">${p.html}${filled(p.cap) ? `<figcaption class="ipb-cap">${plain(p.cap)}</figcaption>` : ''}</figure>`;
-  /** The mosaic: the first picture large beside the next two, 'View all {n} photos' opening the full grid. */
-  function mosaic(list) {
+  /**
+   * The mosaic: the first picture large beside the next two (one picture alone fills the row); with more than three,
+   * 'View all {n} photos' unfolds the full grid (the Picture gallery block) or, for an offering's gallery (gid given, plan
+   * 19-45), opens the viewer: a modal dialog holding the same slideshow, one picture at a time shown whole, with Close; its
+   * slideshow is 'v-' + gid.
+   */
+  function mosaic(list, gid, name, c) {
     const top = list.slice(0, 3).map((p) => `<figure class="ipg-fig">${p.html}</figure>`).join('');
     const cap = filled(list[0].cap) ? `<p class="ipb-cap ipg-cover-cap">${plain(list[0].cap)}</p>` : '';
-    const all = list.length > 3 ? `<details class="ipg-all"><summary class="btn">${SAY.all(list.length)}</summary><div class="ipg-grid ipg-cols-3">${list.map((p) => figure({ html: lazy(p.html), cap: p.cap })).join('')}</div></details>` : '';
-    return `<div class="ipg-grid ipg-mosaic">${top}</div>${cap || all ? `<div class="ipg-foot">${cap}${all}</div>` : ''}`;
+    let all = '';
+    // the sponsor's Picture gallery block (no gid) keeps its unfolding full grid
+    if (list.length > 3 && !gid) all = `<details class="ipg-all"><summary class="btn">${SAY.all(list.length)}</summary><div class="ipg-grid ipg-cols-3">${list.map((p) => figure({ html: lazy(p.html), cap: p.cap })).join('')}</div></details>`;
+    else if (list.length > 3) {
+      const vid = 'v-' + gid;
+      const label = filled(name) ? ` aria-label="${esc(name.slice(0, 120))}"` : '';
+      all = `<div class="ipg-all"><button class="btn" type="button" data-action="gallery-view" data-gallery="${esc(vid)}" aria-haspopup="dialog">${SAY.all(list.length)}</button><dialog class="ipg-viewer" data-viewer="${esc(vid)}"${label}><div class="ipg-vhead"><button class="ipg-arrow ipg-close" type="button" data-action="gallery-close" aria-label="${SAY.close}">${icon('close')}</button></div>${slideshow(vid, list.map((p) => ({ id: p.id, html: lazy(p.html), cap: p.cap })), name, c)}</dialog></div>`;
+    }
+    return `<div class="ipg-grid ipg-mosaic ipg-n${Math.min(list.length, 3)}">${top}</div>${cap || all ? `<div class="ipg-foot">${cap}${all}</div>` : ''}`;
   }
   const STATE = {}; // gallery id -> the picture shown (index), for this page's life
   function slideshow(gid, list, name, c) {
@@ -507,15 +520,65 @@
       if (r) show(r, Number(el.getAttribute('data-i')) || 0);
     };
   }
+  if (NS.actions) {
+    // plan 19-45: the viewer behind 'View all {n} photos'; focus goes to its slideshow and comes back to the button on close
+    NS.actions['gallery-view'] = (el) => {
+      const d = el.parentNode && el.parentNode.querySelector('dialog.ipg-viewer');
+      if (!d || typeof d.showModal !== 'function') return;
+      d.showModal();
+      const r = d.querySelector('.ipg-slides');
+      if (r) {
+        show(r, 0);
+        r.focus();
+      }
+      d.addEventListener('close', () => el.focus(), { once: true });
+    };
+    NS.actions['gallery-close'] = (el) => {
+      const d = el.closest('dialog');
+      if (d) d.close();
+    };
+  }
   if (typeof document !== 'undefined') {
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      // the open viewer keeps Tab inside it: past its last control to its first, and back
+      if (e.key === 'Tab') {
+        const d = document.querySelector('dialog.ipg-viewer[open]');
+        if (!d) return;
+        const f = Array.from(d.querySelectorAll('button:not([disabled]), [tabindex="0"]')).filter((x) => x.getClientRects().length);
+        if (!f.length) return;
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey ? i <= 0 : i === f.length - 1 || i < 0) {
+          e.preventDefault();
+          f[e.shiftKey ? f.length - 1 : 0].focus();
+        }
+        return;
+      }
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
       const a = document.activeElement;
-      const r = rootOf(a);
+      // in the viewer, wherever focus is inside it (its Close button included)
+      const dlg = a && a.closest ? a.closest('dialog.ipg-viewer') : null;
+      const r = rootOf(a) || (dlg ? dlg.querySelector('.ipg-slides') : null);
       if (!r || (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) return;
       e.preventDefault();
-      show(r, atOf(r) + (e.key === 'ArrowRight' ? 1 : -1));
+      const n = Number(r.getAttribute('data-n')) || 1;
+      show(r, e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : atOf(r) + (e.key === 'ArrowRight' ? 1 : -1));
     });
+    // plan 19-45: a sideways swipe on a slideshow's picture (pointer or touch, 40px or more, more across than down) moves it
+    let swipe = null;
+    document.addEventListener('pointerdown', (e) => {
+      const st = e.target && e.target.closest ? e.target.closest('.ipg-stage') : null;
+      swipe = st && rootOf(st) ? { r: rootOf(st), x: e.clientX, y: e.clientY } : null;
+    });
+    document.addEventListener('pointerup', (e) => {
+      const s0 = swipe;
+      swipe = null;
+      if (!s0) return;
+      const dx = e.clientX - s0.x;
+      const dy = e.clientY - s0.y;
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+      show(s0.r, atOf(s0.r) + (dx < 0 ? 1 : -1));
+    });
+    document.addEventListener('pointercancel', () => (swipe = null));
   }
 
   /** An offering's pictures ([{ id, caption }] or ids) in its mode: grid (mosaic, phone strip) or slideshow. */
@@ -527,8 +590,13 @@
     const mode = o.gallery === 'grid' || o.gallery === 'slideshow' ? o.gallery : look.gallery === 'slideshow' ? 'slideshow' : 'grid';
     const list = [];
     let eager = c.eager !== false;
+    // plan 19-45 (19-UI-SPEC §10 slot table): an offering's picture needs its description; one without it is not drawn
+    const said = (id) => {
+      const r = NS.pictures.get ? NS.pictures.get(id) : null;
+      return !!r && !r.decorative && filled(r.alt);
+    };
     raw.forEach((p) => {
-      const html = typeof p.id === 'string' && p.id ? NS.pictures.img(p.id, { eager }) : '';
+      const html = typeof p.id === 'string' && p.id && said(p.id) ? NS.pictures.img(p.id, { eager }) : '';
       if (!html) return;
       eager = false;
       list.push({ id: p.id, html, cap: p.cap });
@@ -537,7 +605,17 @@
     const name = filled(o.name) ? ` aria-label="${esc(o.name)}"` : '';
     if (mode === 'slideshow') return `<section class="ipg-offering ipg-offering--slideshow"${name}>${slideshow('o-' + idOf(o.id), list, o.name, c)}</section>`;
     const strip = `<div class="ipg-strip" role="region" tabindex="0" aria-label="${SAY.swipe}">${list.map((p) => `<figure class="ipg-fig">${NS.pictures.img(p.id, { sizes: '86vw' })}</figure>`).join('')}</div>`;
-    return `<section class="ipg-offering ipg-offering--grid"${name}>${mosaic(list)}${strip}</section>`;
+    return `<section class="ipg-offering ipg-offering--grid"${name}>${mosaic(list, 'o-' + idOf(o.id), o.name, c)}${strip}</section>`;
+  }
+  /**
+   * Plan 19-45: where one investment's page draws its offering's gallery: the fixed heading area's variant in the page's
+   * document ('investment:<id>', else 'investment'; the draft in preview and the page creator): 'below' for gallery-below,
+   * else 'above' (no variant = gallery-above).
+   */
+  function galleryPlace(offeringId, ctx) {
+    const d = docOf('investment:' + String(offeringId == null ? '' : offeringId), ctx);
+    const h = d && Array.isArray(d.blocks) ? d.blocks.find((b) => isObj(b) && b.type === 'fixed' && b.area === 'heading') : null;
+    return h && h.variant === 'gallery-below' ? 'below' : 'above';
   }
 
   /* ---------- custom pages (#p-<slug>) ---------- */
@@ -576,5 +654,5 @@
     }
   };
 
-  Object.assign(NS.blocks, { render, compose, doc: docOf, ctx: ctxOf, guard, offeringGallery });
+  Object.assign(NS.blocks, { render, compose, doc: docOf, ctx: ctxOf, guard, offeringGallery, galleryPlace });
 })(window.CVPortal);

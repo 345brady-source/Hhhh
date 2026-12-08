@@ -721,5 +721,15 @@
       });
     });
   }
-  Object.assign(NS.studio, { choosePicture, focalEditor });
+  /**
+   * Plan 19-45: the picture editor's description field on its own, for Brand assets › Investment photos (one field, one
+   * change handler: 'pic-alt' writes the description into the draft's pictures). pre: a unique id prefix; o.invalid marks it.
+   */
+  function altField(id, pre, o) {
+    o = o || {};
+    const r = pics().find((p) => p && p.id === id) || {};
+    const alt = String(r.alt || '').slice(0, 150);
+    return `<div class="cs-field cs-wide as-alt"><label for="${pre}-alt">${SAY.describe}</label><textarea id="${pre}-alt" rows="2" maxlength="150" data-input="pic-alt" data-id="${h(id)}" aria-describedby="${pre}-alt-hint ${pre}-alt-count${o.invalid ? ` ${pre}-alt-err` : ''}"${o.invalid ? ' aria-invalid="true"' : ''}>${h(alt)}</textarea><span class="cs-hint" id="${pre}-alt-hint">${SAY.describeHint}</span><span class="as-count cs-num" id="${pre}-alt-count">${SAY.count(alt.length)}</span></div>`;
+  }
+  Object.assign(NS.studio, { choosePicture, focalEditor, altField });
 })(window.CVPortal);

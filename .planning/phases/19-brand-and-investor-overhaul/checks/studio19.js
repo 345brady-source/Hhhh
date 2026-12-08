@@ -343,7 +343,8 @@ async function photosPart({ check, S }) {
           return { first: (v.pictures || [])[0] || '', inLib: lib.indexOf((v.pictures || [])[0]) >= 0, thumb: img ? img.getAttribute('data-pic') : '', btn: row ? row.textContent.replace(/\s+/g, ' ') : '' };
         }, o.id);
         check('the wide picture through the row: the draft offering\'s pictures[0] is the new picture, with a thumbnail', !!d1.first && d1.inLib && d1.thumb === d1.first && before.indexOf(d1.first) < 0, d1);
-        check('the row now reads Replace photo', d1.btn.indexOf(copy.replacePhoto) >= 0, d1.btn);
+        // 19-45: the control adds another photo to the investment's gallery, so it keeps reading Upload photo
+        check('the row still reads Upload photo (19-45: it adds to the gallery)', d1.btn.indexOf(copy.uploadPhoto || 'Upload photo') >= 0 && d1.btn.indexOf(copy.replacePhoto) < 0, d1.btn);
         const live1 = await fr.evaluate((id) => JSON.parse(JSON.stringify(((window.CVPortal.state.ws.offerings || []).find((x) => x.id === id) || {}).pictures || [])), o.id);
         check('nothing live before Publish', JSON.stringify(live1) === JSON.stringify(before), live1);
         await T.press(fr, `#st-assets-investment-photos [data-action="offering-photo-remove"][data-id="${o.id}"]`);
@@ -352,6 +353,9 @@ async function photosPart({ check, S }) {
         check('Remove takes it out of the draft', d2 !== d1.first, d2);
         await upload(P.wide);
         const id1 = await fr.evaluate((id) => ((window.CVPortal.studio.draft.get('offerings.' + id) || {}).pictures || [])[0] || '', o.id);
+        // 19-45: an investment's photo needs its description before Publish
+        await fr.fill(`#st-assets-investment-photos [data-row="${o.id}"] textarea[data-input="pic-alt"][data-id="${id1}"]`, 'A test building').catch(() => {});
+        await fr.waitForTimeout(200);
         await publish(fr);
         const live2 = await fr.evaluate((id) => JSON.parse(JSON.stringify(((window.CVPortal.state.ws.offerings || []).find((x) => x.id === id) || {}).pictures || [])), o.id);
         check("Publish: the offering's pictures[0] is that picture", !!id1 && live2[0] === id1, [id1, live2]);

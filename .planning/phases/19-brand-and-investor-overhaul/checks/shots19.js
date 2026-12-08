@@ -15,7 +15,7 @@
 // Plan 19-29 (19-26 L9): the layouts and three more sign-in screens.
 //   --layouts k1,k2   (lib19.LAYOUT_KEYS) in place of --directions: each layout is stored as tenant.theme.layout (lib19.look)
 //                     and every screen opens Kestrel Bay as Davis Family Trust (the L9 sample), clock 2026-12-07
-//   --photos mock|none  with --layouts: before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
+//   --photos mock|none|gallery  with --layouts (gallery, 19-45: six described photos on every offering): before the screen opens, layoutlib19.seedPhotos places the layout's mockup photos
 //                     (mock) or none; files of --photos none carry -nophoto
 //   --appearance light|dark  with --layouts (default light): dark stores tenant.appearance 'dark'; files carry -dark
 //   files with --layouts: <name>-<layout>[-nophoto][-dark]-phone.png / -desktop.png (+ -full); index.txt names the layout,
@@ -465,7 +465,7 @@ async function main() {
   const unknown = screens.filter((s) => NAMES.indexOf(s) < 0);
   const badDir = layouts.length ? [] : directions.filter((d) => ['a', 'b'].indexOf(d) < 0);
   const badLay = layouts.filter((k) => Y.LAYOUT_KEYS.indexOf(k) < 0);
-  const badOpt = (photos && (!layouts.length || ['mock', 'none'].indexOf(photos) < 0)) || ['light', 'dark'].indexOf(appearance) < 0 || (appearance !== 'light' && !layouts.length);
+  const badOpt = (photos && (!layouts.length || ['mock', 'none', 'gallery'].indexOf(photos) < 0)) || ['light', 'dark'].indexOf(appearance) < 0 || (appearance !== 'light' && !layouts.length);
   if (!screens.length || unknown.length || badDir.length || (!layouts.length && !directions.length) || badLay.length || badOpt) {
     console.log(`FAIL ${!screens.length ? 'no screen named' : ''}${unknown.length ? `unknown screens: ${unknown.join(', ')} (known: ${NAMES.join(', ')})` : ''}${badDir.length || (!layouts.length && !directions.length) ? ` directions must be a and/or b, not ${directions.join(',')}` : ''}${badLay.length ? ` unknown layouts: ${badLay.join(', ')} (known: ${Y.LAYOUT_KEYS.join(', ')})` : ''}${badOpt ? ' --photos mock|none and --appearance light|dark go with --layouts' : ''}`);
     console.log('SHOTS19: FAIL (screens: 0) - arguments');
@@ -494,7 +494,7 @@ async function main() {
         if (!here) break;
         for (const size of ['phone', 'desktop']) {
           if (!here) break;
-          const file = v.layout ? `${name}-${v.layout}${photos === 'none' ? '-nophoto' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
+          const file = v.layout ? `${name}-${v.layout}${photos === 'none' ? '-nophoto' : photos === 'gallery' ? '-gallery' : ''}${appearance === 'dark' ? '-dark' : ''}-${size}` : `${name}-${v.dir}-${size}`;
           const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
           try {
             if (v.layout) await Y.look(A.context, { layout: v.layout, firm: 'kestrel-bay', tenant: appearance === 'dark' ? { appearance: 'dark' } : null });
@@ -520,7 +520,7 @@ async function main() {
             if (errs.length) console.log(`FAIL ${file}: script errors: ${JSON.stringify(errs.slice(0, 2)).slice(0, 400)}`);
             if (!nv.ok || outside.length || errs.length) ok = false;
             else console.log(`PASS ${file}.png`);
-            const which = v.layout ? `layout ${v.layout}, appearance ${appearance}, ${photos === 'mock' ? "photos placed from the layout's mockup" : photos === 'none' ? 'no photos' : 'photos as the sample has them'}` : `direction ${v.dir.toUpperCase()}`;
+            const which = v.layout ? `layout ${v.layout}, appearance ${appearance}, ${photos === 'mock' ? "photos placed from the layout's mockup" : photos === 'none' ? 'no photos' : photos === 'gallery' ? 'six described photos on every offering (19-45)' : 'photos as the sample has them'}` : `direction ${v.dir.toUpperCase()}`;
             index.push(`${file}.png  ${which}, ${size === 'phone' ? 'iPhone 13 (390x844)' : 'desktop (1280x800)'}: ${what} (the visible part; ${file}-full.png is the whole page)`);
           } catch (e) {
             if (e instanceof NotHere) {
