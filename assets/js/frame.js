@@ -8,6 +8,8 @@
  * Markup contract:
  * Investor frame root: `<div class="ip">` inside body.edition-diy with body classes look-a|look-b, hdr-rail|hdr-band|hdr-top|hdr-centered,
  * pnav-tabs|pnav-strip|pnav-menu, dens-compact|dens-standard|dens-generous, btn-filled|btn-outlined, foot-columns|foot-single.
+ * Plan 19-29 (19-26 L6): applyBody also adds `lay lay-<key>` (NS.brand.layoutOf(t).layout) in the self-serve edition, on every
+ * page that calls it (the investor frame, sign-in, the flows); look-* and hdr-* stay until 19-43.
  */
 /*
  * The self-serve investor frame (plan 19-09; 19-UI-SPEC §2, §4, §5, §7 Frame row, §13.1, §15). portal.js's shell() and
@@ -43,6 +45,8 @@
   // The bottom tab bar's glyphs (the portal's own icon set).
   const GLYPH = { overview: 'building', investments: 'trend', distributions: 'bank', documents: 'file' };
   const BODY = ['look-a', 'look-b', 'hdr-rail', 'hdr-band', 'hdr-top', 'hdr-centered', 'pnav-tabs', 'pnav-strip', 'pnav-menu', 'dens-compact', 'dens-standard', 'dens-generous', 'btn-filled', 'btn-outlined', 'foot-columns', 'foot-single'];
+  // plan 19-29 (19-26 L6): 'lay' and 'lay-<key>' of the tenant's layout (NS.brand.layoutOf), beside today's classes
+  const layClasses = () => ['lay'].concat(NS.brand && NS.brand.LAYOUTS ? Object.keys(NS.brand.LAYOUTS).map((k) => 'lay-' + k) : []);
 
   const lookOf = (t) => NS.brand.lookOf(t || {});
 
@@ -50,10 +54,12 @@
   function applyBody(t) {
     if (typeof document === 'undefined' || !document.body) return;
     const cl = document.body.classList;
-    BODY.forEach((c) => cl.remove(c));
+    BODY.concat(layClasses()).forEach((c) => cl.remove(c));
     if (!diy() || !t || !NS.brand || !NS.brand.lookOf) return;
     const k = lookOf(t);
     ['look-' + k.direction, 'hdr-' + k.header, 'pnav-' + k.phoneNav, 'dens-' + k.density, 'btn-' + k.buttons, 'foot-' + k.footer.layout].forEach((c) => cl.add(c));
+    // look-* and hdr-* stay until 19-43 replaces them and styles the header in one plan
+    if (NS.brand.layoutOf) ['lay', 'lay-' + NS.brand.layoutOf(t).layout].forEach((c) => cl.add(c));
   }
 
   /** The published custom pages of tenant t, in the stored order: [{ route: 'p-<slug>', label }]. */

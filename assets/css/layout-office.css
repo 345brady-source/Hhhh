@@ -1,0 +1,15 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom, from UI UX Pro Max: style "Data-Dense Dashboard" with "Minimalism & Swiss Style", colour "Banking/Traditional Finance", type "Financial Trust" (IBM Plex Sans) · signature: a private-office application: a navy sidebar holding the firm and its investor-relations line, the account's value split by investment in one bar · copy: verbatim from the portal
+ * critique: an application, not a page: a fixed navy rail, a white working surface, every figure aligned, one bar that shows where the money sits.
+ * waive 3: none */
+/*
+ * Private Office (office): the investor layout drawn from mockup h.html (plan 19-29 slot; built by its own layout plan).
+ * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
+ *   (a) body.edition-diy.lay-office:not(.mode-console) { --lay-key: office; --lay-bg ...; }
+ *   (b) the dark variant, written twice with the same declarations: under :root[data-theme="dark"] body.edition-diy.lay-office:not(.mode-console)
+ *       and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]) body.edition-diy.lay-office:not(.mode-console).
+ * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
+ * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
+ * Every other selector begins body.edition-diy.lay-office (optionally after the same :root data-theme prefix) and targets a
+ * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
+ * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ */

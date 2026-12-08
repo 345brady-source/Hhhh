@@ -1,0 +1,15 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom, from UI UX Pro Max: style "Bento Box Grid" (varied tiles, 24px radius, soft shadow, #F5F5F7 ground), type "Classic Elegant" Inter for interface with Playfair Display for the figures · signature: the account laid out as tiles of different sizes, the total and the sponsor's photograph the two largest · copy: verbatim from the portal
+ * critique: a calm board of tiles on soft grey, each holding one thing, the biggest tiles for what matters most.
+ * waive 3: none */
+/*
+ * Bento (bento): the investor layout drawn from mockup j.html (plan 19-29 slot; built by its own layout plan).
+ * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
+ *   (a) body.edition-diy.lay-bento:not(.mode-console) { --lay-key: bento; --lay-bg ...; }
+ *   (b) the dark variant, written twice with the same declarations: under :root[data-theme="dark"] body.edition-diy.lay-bento:not(.mode-console)
+ *       and inside @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]) body.edition-diy.lay-bento:not(.mode-console).
+ * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
+ * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
+ * Every other selector begins body.edition-diy.lay-bento (optionally after the same :root data-theme prefix) and targets a
+ * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
+ * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ */
