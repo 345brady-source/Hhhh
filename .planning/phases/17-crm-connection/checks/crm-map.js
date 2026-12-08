@@ -10,7 +10,8 @@
 //                an empty result); then every record's field names are in FIELDS[kind], the JSON of the records holds none
 //                of the planted values, and the workspace is unchanged.
 //   stages       one investor per row of research 3.3: stageOf gives the expected word; a server invitation overrides
-//                the console's.
+//                the console's; the firm's accreditation rule is read from ws.integrations.rules ('all' keeps a 506(b)
+//                signer at signed, 'none' makes a 506(c) signer accredited; 17-03, the 17-02 bug).
 //   coinvestors  D-05, PD-9, PD-10: a co-investor with an email is its own contact on the main investor's deal; a joint
 //                holder without an email is not sent; one address on two investor records is one contact.
 //   ref          PD-11: refOf is 24 hex, stable, different per workspace, investor and offering; portal_ref equals it;
@@ -123,6 +124,15 @@ const parts = {
     check("a server invitation 'in_progress' overrides a console 'sent'", map.stageOf(ws, s1, 'F-C', server) === 'started', map.stageOf(ws, s1, 'F-C', server));
     const s10 = ws.investors.find((x) => x.id === 'S10');
     check("a server invitation 'expired' with nothing signed is cancelled", map.stageOf(ws, s10, 'F-C', [{ investorId: 'S10', offeringId: 'F-C', status: 'expired' }]) === 'cancelled');
+    // The firm's "Require verified accreditation" rule, where the console keeps it (assets/js/integrations.js
+    // ensure(ws).rules = ws.integrations.rules; the server refuses a top-level 'rules' key).
+    const withRule = (rule) => Object.assign({}, ws, { integrations: { rules: { accreditationFor: rule } } });
+    const s7 = ws.investors.find((x) => x.id === 'S7');
+    const s4 = ws.investors.find((x) => x.id === 'S4');
+    const all = map.stageOf(withRule('all'), s7, 'F-B', []);
+    check("rule 'all' (ws.integrations.rules): signed on a 506(b) offering without verification stays 'signed'", all === 'signed', all);
+    const none = map.stageOf(withRule('none'), s4, 'F-C', []);
+    check("rule 'none' (ws.integrations.rules): signed on a 506(c) offering is 'accredited'", none === 'accredited', none);
   },
 
   coinvestors({ check }) {
