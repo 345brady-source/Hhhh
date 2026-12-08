@@ -2,14 +2,305 @@
  * critique: a desk at night: one dial, one ledger, a rail of papers on the right; quiet colour, every number lined up.
  * waive 3: none */
 /*
- * Night Desk (nightdesk): the investor layout drawn from mockup p.html (plan 19-29 slot; built by its own layout plan).
- * L6 contract (19-26-PLAN.md Layout rules): this file holds the token blocks and nothing else with colour or font-size literals:
- *   (a) body.edition-diy.lay-nightdesk:not(.mode-console) { --lay-key: nightdesk; --lay-bg ...; }
- *   (b) the light variant, written twice with the same declarations: under :root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console)
- *       and inside @media (prefers-color-scheme: light) under :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console).
- * Tokens set in both blocks: --lay-key, --lay-bg, --lay-surface, --lay-surface-2, --lay-ink, --lay-ink-2, --lay-muted, --lay-line, --lay-rule,
- * --lay-dark, --lay-on-dark, --lay-on-dark-2, --lay-panel-radius, --lay-shadow, --lay-mast-bg.
- * Every other selector begins body.edition-diy.lay-nightdesk (optionally after the same :root data-theme prefix) and targets a
- * descendant of .ip or .pt-auth; no @import, no @font-face, no url(), no colour literal outside the token blocks.
- * Empty until the layout plan builds it: nothing here applies, so the page draws as today.
+ * Night Desk (nightdesk): the investor layout drawn from mockup p.html (plan 19-40; slot from plan 19-29).
+ * L6 contract (19-26-PLAN.md Layout rules): the token blocks hold every colour literal:
+ *   (a) body.edition-diy.lay-nightdesk:not(.mode-console): the layout's own scheme, dark (MOCK/p.css :root);
+ *   (b) the light variant, written twice with the same declarations: under :root[data-theme="light"] and inside
+ *       @media (prefers-color-scheme: light) under :root:not([data-theme="dark"]); its ground is LAYOUTS.nightdesk.alt.ground
+ *       (#F1F5F9), the ground brand.js measures the light accents against.
+ * The (a) and (b) tokens are !important (--lay-mast-bg aside): investor19.css's default dark block
+ * (:root:not([data-theme="light"]) body.edition-diy.lay in a dark device, :root[data-theme="dark"] body.edition-diy.lay)
+ * outranks the plain (a) selector, so without it a dark device or Appearance Dark would draw today's dark B tokens. The (b)
+ * blocks outrank (a) by their :root prefix, so light still wins in light. --lay-mast-bg is left to the Header color rule.
+ * Recorded difference from the mockup (orchestrator ruling N3): the mockup's muted #94A3B8 measures 7.87:1 on #020617 and
+ * 7.25:1 on the panel, under FRAME19's 8.3:1; muted is #CBD5E1 (13.59:1 and 12.52:1), equal to the second ink, so muted text
+ * is set apart by size and weight only.
+ * The ring's colours: --nd-seg-1 the sponsor's colour (--lay-accent-on-dark, L5), --nd-seg-2 the second colour
+ * (--lay-accent-2-on-dark), --nd-seg-3..6 the layout's own; --nd-gap the panel's ground (the gap between segments); the
+ * ledger's row keys use the same colours in the same order (layout-nightdesk.js cycles six).
+ * Every other rule begins body.edition-diy.lay-nightdesk and aims inside .ip or .pt-auth; tokens and lengths only.
  */
+body.edition-diy.lay-nightdesk:not(.mode-console) {
+  --lay-key: nightdesk;
+  --lay-bg: #020617 !important; --lay-surface: #0E1223 !important; --lay-surface-2: #1E293B !important;
+  --lay-ink: #F1F5F9 !important; --lay-ink-2: #CBD5E1 !important; --lay-muted: #CBD5E1 !important;
+  --lay-line: #334155 !important; --lay-rule: #475569 !important;
+  --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
+  --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #0E1223;
+  --nd-seg-1: var(--lay-accent-on-dark) !important; --nd-seg-2: var(--lay-accent-2-on-dark) !important; --nd-seg-3: #EAB308 !important;
+  --nd-seg-4: #A78BFA !important; --nd-seg-5: #F472B6 !important; --nd-seg-6: #2DD4BF !important;
+  --nd-gap: var(--lay-surface) !important; --nd-track: #1E293B !important; --nd-link: var(--lay-accent-on-dark) !important;
+  --nd-hover: #131A2E !important; --nd-gain: var(--lay-accent-on-dark) !important;
+}
+:root[data-theme="light"] body.edition-diy.lay-nightdesk:not(.mode-console) {
+  --lay-key: nightdesk;
+  --lay-bg: #F1F5F9 !important; --lay-surface: #FFFFFF !important; --lay-surface-2: #E2E8F0 !important;
+  --lay-ink: #0F172A !important; --lay-ink-2: #1E293B !important; --lay-muted: #334155 !important;
+  --lay-line: #CBD5E1 !important; --lay-rule: #94A3B8 !important;
+  --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
+  --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #020617;
+  --nd-seg-1: var(--lay-accent) !important; --nd-seg-2: var(--lay-accent-2) !important; --nd-seg-3: #A16207 !important;
+  --nd-seg-4: #6D28D9 !important; --nd-seg-5: #BE185D !important; --nd-seg-6: #0F766E !important;
+  --nd-gap: var(--lay-surface) !important; --nd-track: #E2E8F0 !important; --nd-link: var(--lay-accent) !important;
+  --nd-hover: #F8FAFC !important; --nd-gain: var(--lay-accent) !important;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) body.edition-diy.lay-nightdesk:not(.mode-console) {
+    --lay-key: nightdesk;
+    --lay-bg: #F1F5F9 !important; --lay-surface: #FFFFFF !important; --lay-surface-2: #E2E8F0 !important;
+    --lay-ink: #0F172A !important; --lay-ink-2: #1E293B !important; --lay-muted: #334155 !important;
+    --lay-line: #CBD5E1 !important; --lay-rule: #94A3B8 !important;
+    --lay-dark: #020617 !important; --lay-on-dark: #F1F5F9 !important; --lay-on-dark-2: #CBD5E1 !important;
+    --lay-panel-radius: 0px !important; --lay-shadow: none !important; --lay-mast-bg: #020617;
+    --nd-seg-1: var(--lay-accent) !important; --nd-seg-2: var(--lay-accent-2) !important; --nd-seg-3: #A16207 !important;
+    --nd-seg-4: #6D28D9 !important; --nd-seg-5: #BE185D !important; --nd-seg-6: #0F766E !important;
+    --nd-gap: var(--lay-surface) !important; --nd-track: #E2E8F0 !important; --nd-link: var(--lay-accent) !important;
+    --nd-hover: #F8FAFC !important; --nd-gain: var(--lay-accent) !important;
+  }
+}
+
+/* ---------- the frame: type, links, focus ---------- */
+body.edition-diy.lay-nightdesk .ip { font-size: 0.9375rem; }
+body.edition-diy.lay-nightdesk .ip :focus-visible, body.edition-diy.lay-nightdesk .pt-auth :focus-visible { outline: 2px solid var(--nd-link); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { color: var(--lay-ink); text-decoration-color: var(--lay-rule); text-underline-offset: 0.2em; }
+body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--nd-link); text-decoration-color: var(--nd-link); }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec-link { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-rule); }
+
+/* ---------- the mast: one bar on the panel's ground, the tabs marked by the accent ---------- */
+body.edition-diy.lay-nightdesk .ip .ip-head { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-logo .wm-name { font-weight: 600; font-size: 1.25rem; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-nightdesk .ip .ip-nav { gap: var(--space-6); }
+  body.edition-diy.lay-nightdesk .ip .ip-nav a { min-height: 48px; border-bottom: 2px solid transparent; font-weight: 400; }
+  body.edition-diy.lay-nightdesk .ip .ip-nav a:hover { color: var(--ip-h-fg); border-bottom-color: var(--ip-h-edge); }
+  body.edition-diy.lay-nightdesk .ip .ip-nav a[aria-current="page"] { font-weight: 500; border-bottom-color: var(--ip-h-marker); }
+}
+@media (min-width: 80rem) {
+  /* one bar at 1280 and wider: lockup, the tabs, Ask me anything, the investor */
+  body.edition-diy.lay-nightdesk .ip .ip-head { top: 0; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: 70px; grid-template-areas: "logo tabs ask who"; gap: 0 var(--space-6); padding-inline: var(--space-8); }
+  body.edition-diy.lay-nightdesk .ip .ip-nav { overflow-x: auto; scrollbar-width: none; gap: var(--space-5); }
+  body.edition-diy.lay-nightdesk .ip .ip-nav a { min-height: 70px; }
+  body.edition-diy.lay-nightdesk .ip .help-entry { width: 10.5rem; }
+  body.edition-diy.lay-nightdesk .ip .ip-who-acct { display: none; }
+}
+
+/* ---------- Home: a main column and a 22rem rail (MOCK/p.css) ---------- */
+body.edition-diy.lay-nightdesk .ip .ip-main .ip-wrap:has(> .ip-home) { max-width: 90rem; padding-top: 0; padding-bottom: var(--space-12); }
+body.edition-diy.lay-nightdesk .ip .nd-desk { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-8); align-items: start; }
+body.edition-diy.lay-nightdesk .ip .nd-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-main > *, body.edition-diy.lay-nightdesk .ip .nd-rail > * { margin: 0; }
+/* every panel: the panel's ground, a 1px slate line, square corners (the layout's own shape) */
+body.edition-diy.lay-nightdesk .ip .ip-home :is(.nd-top),
+body.edition-diy.lay-nightdesk .ip .ip-home :is(.nd-rail) { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .ip .ip-home .sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .sec-head { border-bottom: 0; padding-bottom: 0; margin-bottom: var(--space-3); min-height: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .sec-head h2 { font: 600 1.125rem/1.3 var(--font-display); letter-spacing: 0; }
+
+/* the top panel: the ring beside the account and the total */
+body.edition-diy.lay-nightdesk .ip .nd-top { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: var(--space-8); }
+body.edition-diy.lay-nightdesk .ip .nd-top-noring, body.edition-diy.lay-nightdesk .ip .nd-top-new { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-nightdesk .ip .nd-ring { position: relative; width: 15rem; aspect-ratio: 1; border-radius: 50%; }
+body.edition-diy.lay-nightdesk .ip .nd-ring-in { position: absolute; inset: 22px; border-radius: 50%; background: var(--lay-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); text-align: center; }
+body.edition-diy.lay-nightdesk .ip .nd-ring-in span { font-size: 0.8125rem; color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .nd-ring-in strong { font: 600 1.625rem/1 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct { min-width: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head { display: block; margin: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { gap: var(--space-1); }
+body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head h1 { font: 600 2rem/1.2 var(--font-display); letter-spacing: 0; color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head p { font-size: 0.9375rem; color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head .hm-asof { margin-top: var(--space-1); font-size: 0.8125rem; font-style: normal; }
+/* the total: today's sentence, its first figure set at 56px on a line of its own, the multiple on the next line */
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot { margin: var(--space-6) 0 0; font: 400 0.9375rem/1.5 var(--font-body); color: var(--lay-ink-2); }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong { font-weight: 600; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font: 600 3.5rem/1.05 var(--font-display); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong::before { content: "\A"; white-space: pre; }
+body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:nth-of-type(2) { color: var(--nd-gain); }
+
+/* the four figures: one bordered row of four */
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--lay-line); border-radius: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div { padding-inline: var(--space-5); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div + div { border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis dt { order: 0; margin: 0; font: 400 0.8125rem/1.3 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis dd { order: 0; font: 600 1.5rem/1.3 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis .kpi-note { font-size: 0.8125rem; color: var(--lay-muted); }
+
+/* today's ladder, quiet on the page under the figures */
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .pf-bars { display: grid; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .lad-lab { color: var(--lay-muted); font-size: 0.8125rem; }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .lad-lab b { color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .lad-track { height: 10px; border-color: var(--lay-line); background: var(--lay-surface); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-fill), body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-sw-1) { background: var(--nd-seg-1); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-dist), body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-sw-2) { background: var(--nd-seg-2); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-val), body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] :is(.lad-sw-3) { background: repeating-linear-gradient(135deg, var(--nd-seg-1) 0 2px, transparent 2px 6px); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .lad-sw { border-color: var(--lay-rule); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="ladder"] .lad-mark { border-left-color: var(--lay-ink); }
+
+/* ---------- ledgers: every investor table (Home's investments, and every other page) ---------- */
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl-scroll { border: 1px solid var(--lay-line); background: var(--lay-bg); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl { font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl :is(th), body.edition-diy.lay-nightdesk .ip .ip-main .tbl :is(td) { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl thead th { font: 500 0.8125rem/1.3 var(--font-body); color: var(--lay-muted); background: var(--lay-surface); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody tr:hover > * { background: var(--nd-hover); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody th { font: 500 0.9375rem/1.35 var(--font-body); }
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.ip-num), body.edition-diy.lay-nightdesk .ip .ip-main :is(td.num) { font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody th .sub { font: 400 0.8125rem/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl .num { text-align: right; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tfoot :is(th), body.edition-diy.lay-nightdesk .ip .ip-main .tbl tfoot :is(td) { border-top: 1px solid var(--lay-rule); border-bottom: 0; background: var(--lay-surface); }
+body.edition-diy.lay-nightdesk .ip .ip-main .hold-bar { background: var(--lay-surface-2); }
+body.edition-diy.lay-nightdesk .ip .ip-main .hold-fill { background: var(--nd-seg-1); }
+/* Home's ledger: each row keyed by its segment's colour (the ring's order) */
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody th[scope="row"] { position: relative; padding-left: 44px; }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody th[scope="row"]::before { content: ""; position: absolute; left: var(--space-5); top: 22px; width: 12px; height: 12px; background: var(--nd-seg-1); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody tr:nth-child(6n + 2) th[scope="row"]::before { background: var(--nd-seg-2); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody tr:nth-child(6n + 3) th[scope="row"]::before { background: var(--nd-seg-3); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody tr:nth-child(6n + 4) th[scope="row"]::before { background: var(--nd-seg-4); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody tr:nth-child(6n + 5) th[scope="row"]::before { background: var(--nd-seg-5); }
+body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody tr:nth-child(6n + 6) th[scope="row"]::before { background: var(--nd-seg-6); }
+
+/* Latest updates and the offerings in the main column: a panel each */
+body.edition-diy.lay-nightdesk .ip .nd-main > :is([data-part="updates"]) .list,
+body.edition-diy.lay-nightdesk .ip .nd-main > :is([data-part="offerings"]) .list { border: 1px solid var(--lay-line); background: var(--lay-surface); }
+body.edition-diy.lay-nightdesk .ip .ip-home .list > :is(a), body.edition-diy.lay-nightdesk .ip .ip-home .list > :is(li) { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-home .list > :is(a):last-child, body.edition-diy.lay-nightdesk .ip .ip-home .list > :is(li):last-child { border-bottom: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .list-meta { color: var(--lay-muted); font-size: 0.8125rem; }
+
+/* ---------- the rail: notices, the cover photo, Recent documents, the firm ---------- */
+body.edition-diy.lay-nightdesk .ip .nd-rail { display: grid; min-width: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > * { padding: var(--space-6); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > *:last-child { border-bottom: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > [data-part="notices"] { padding: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail .notices { margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-6); font-size: 0.9375rem; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice + .notice { border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice-text strong { font: 400 0.9375rem/1.6 var(--font-body); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice-date { font: 400 0.8125rem/1.3 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice-actions .link-btn { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-rule); text-underline-offset: 0.2em; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .notice-actions .link-btn:hover { color: var(--nd-link); }
+body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > .hm-banner { height: auto; margin: 0; padding: 0; background: none; aspect-ratio: 16 / 10; overflow: hidden; }
+body.edition-diy.lay-nightdesk .ip .nd-rail > .hm-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .list > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding: var(--space-4) 0; border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .list > li:first-child { padding-top: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .list > li:last-child { border-bottom: 0; padding-bottom: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .list-title { font-weight: 500; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .ov-text { color: var(--lay-ink-2); font-size: 0.875rem; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .ov-metrics { border-color: var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .ov-metrics dd { font: 600 1.25rem/1.2 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .ip .nd-rail .ov-metrics dt, body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact { color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact strong { color: var(--lay-ink); }
+
+/* 1200 and under: the rail below the main column, in two columns */
+@media (max-width: 75rem) {
+  body.edition-diy.lay-nightdesk .ip .nd-desk { grid-template-columns: minmax(0, 1fr); }
+  body.edition-diy.lay-nightdesk .ip .nd-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > * { border-bottom: 0; }
+}
+/* phones: one column; the top panel centred, the figures 2x2, the ledger in two-line rows, the rail one column */
+@media (max-width: 47.9375rem) {
+  body.edition-diy.lay-nightdesk .ip .ip-main .ip-wrap:has(> .ip-home) { padding-bottom: var(--space-8); }
+  body.edition-diy.lay-nightdesk .ip .nd-desk, body.edition-diy.lay-nightdesk .ip .nd-main { gap: var(--space-6); }
+  body.edition-diy.lay-nightdesk .ip .nd-top { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: var(--space-6) var(--space-4); gap: var(--space-6); text-align: center; }
+  body.edition-diy.lay-nightdesk .ip .nd-ring { width: 13rem; }
+  body.edition-diy.lay-nightdesk .ip .nd-acct .hm-head > div { align-items: center; }
+  body.edition-diy.lay-nightdesk .ip .nd-acct .pf-foot strong:first-of-type { font-size: 2.75rem; }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div { padding: var(--space-4); }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div:nth-child(3) { border-left: 0; }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis > div:nth-child(n + 3) { border-top: 1px solid var(--lay-line); }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="figures"] .kpis dd { font-size: 1.25rem; }
+  body.edition-diy.lay-nightdesk .ip .nd-rail { grid-template-columns: minmax(0, 1fr); }
+  body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > * { border-bottom: 1px solid var(--lay-line); }
+  body.edition-diy.lay-nightdesk .ip .ip-home .nd-rail > *:last-child { border-bottom: 0; }
+}
+/* phones: every ledger in two-line rows: the row's name, then its figures side by side, each under its column's name */
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-scroll:has(.tbl-stack) { border: 1px solid var(--lay-line); }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--lay-line); }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr:first-child { padding-top: var(--space-4); }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(th[scope="row"]), body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(.td-lead) { flex: 1 1 100%; }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td[data-label] { flex: 1 1 5.5rem; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td[data-label]::before { font: 400 0.75rem/1.3 var(--font-body); color: var(--lay-muted); }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td[data-label]::after { content: none; }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td[data-label] > * { justify-self: auto; }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td.col-hold { flex-basis: 100%; align-items: flex-start; text-align: left; }
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack td.col-hold .hold { width: 100%; text-align: left; }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody th[scope="row"] { padding-left: 28px !important; }
+  body.edition-diy.lay-nightdesk .ip .ip-home [data-part="table"] tbody th[scope="row"]::before { left: 0; top: 6px; }
+}
+
+/* ---------- every other investor page: dark, panels on the panel's ground, 1px slate lines, square panels ---------- */
+/* Corners (L4): the sponsor's corner setting reaches the controls only; the layout's panels keep their square shape */
+body.edition-diy.lay-nightdesk .ip, body.edition-diy.lay-nightdesk .pt-auth { --radius-panel: 0px; }
+body.edition-diy.lay-nightdesk .ip .ip-main .pt-title h1 { font: 600 2.5rem/1.15 var(--font-display); letter-spacing: -0.01em; color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .ip .ip-main .pt-title p { font-style: normal; color: var(--lay-muted); font-size: 0.9375rem; }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec .sec { background: none; border: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec-head { border-bottom-color: var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec-head h2 { font: 600 1.125rem/1.3 var(--font-display); letter-spacing: 0; }
+body.edition-diy.lay-nightdesk .ip .ip-main .notices { background: var(--lay-surface); border: 1px solid var(--lay-line); border-left: 2px solid var(--nd-link); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .ip .ip-main .notice-text strong { font: 500 0.9375rem/1.5 var(--font-body); }
+body.edition-diy.lay-nightdesk .ip .ip-main .notice-date { font-family: var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ip-main .notice-actions .link-btn { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-rule); }
+body.edition-diy.lay-nightdesk .ip .ip-main .notice-actions .link-btn:hover { color: var(--nd-link); }
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.kpis), body.edition-diy.lay-nightdesk .ip .ip-main :is(.figs) { border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl .sub { font-style: normal; font-family: var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ip-main .list > :is(a), body.edition-diy.lay-nightdesk .ip .ip-main .list > :is(li) { border-color: var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-main .list-meta { color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ip-main :is(input), body.edition-diy.lay-nightdesk .ip .ip-main :is(select), body.edition-diy.lay-nightdesk .ip .ip-main :is(textarea) { background: var(--lay-bg); border-color: var(--lay-rule); color: var(--lay-ink); }
+/* Messages, the subscription flow and the signing page: their panels on the panel's ground */
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.msg-list),
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.msg-thread),
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.inbox),
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.sub-card),
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.es-sign-head),
+body.edition-diy.lay-nightdesk .ip .ip-main :is(.cols > .ip-sec > .sec) { border-radius: 0; }
+/* the footer: the page's ground under a slate line */
+body.edition-diy.lay-nightdesk .ip .ip-foot { border-top: 1px solid var(--lay-line); background: var(--lay-bg); }
+body.edition-diy.lay-nightdesk .ip .ip-foot :is(span), body.edition-diy.lay-nightdesk .ip .ip-foot :is(p) { color: var(--lay-muted); }
+
+/* ---------- density (L4): the ledgers' rows follow Compact / Standard / Generous through the frame's row padding ---------- */
+body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody th, body.edition-diy.lay-nightdesk .ip .ip-main .tbl tbody td { padding-block: calc(var(--ip-row-pad, var(--space-3)) + var(--space-1)); }
+
+/* ---------- phone navigation (tabs, strip, menu) on the dark mast ---------- */
+body.edition-diy.lay-nightdesk .ip .ip-tabbar { background: var(--lay-surface); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .ip .ip-tabbar a { color: var(--lay-ink-2); }
+body.edition-diy.lay-nightdesk .ip .ip-tabbar a[aria-current="page"] { color: var(--lay-ink); box-shadow: inset 0 2px 0 var(--nd-link); }
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-nightdesk .ip .ip-main .pt-title h1 { font-size: 2rem; }
+  body.edition-diy.lay-nightdesk .ip .ip-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--ip-h-marker); }
+}
+
+/* ---------- sign-in: the picture 16:10 in a panel beside the form's panel; on a phone the picture above ---------- */
+body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-card { background: var(--lay-surface); color: var(--lay-ink); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--space-8); }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-form { background: none; padding: 0; border-radius: 0; color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-art { aspect-ratio: 16 / 10; border: 1px solid var(--lay-line); border-radius: 0; background: var(--lay-surface); }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-help { border-top-color: var(--lay-line); color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-help h2 { color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si :is(h1), body.edition-diy.lay-nightdesk .pt-auth.ip-si :is(h2) { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+body.edition-diy.lay-nightdesk .pt-auth :is(input:not([type="checkbox"]):not([type="radio"])), body.edition-diy.lay-nightdesk .pt-auth :is(select), body.edition-diy.lay-nightdesk .pt-auth :is(textarea) { background: var(--lay-bg); border-color: var(--lay-rule); color: var(--lay-ink); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth.has-art { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-8); align-items: start; padding-block: var(--space-12); }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth:not(.has-art) { max-width: 30rem; margin-inline: auto; padding-block: var(--space-12); }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth.has-art { gap: var(--space-4); }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si .auth-card { padding: var(--space-6) var(--space-4); }
+}
+
+/* ---------- the flows (invite, coinvestor, activation, join, esign, data room, tax link): head, panels, step list ---------- */
+body.edition-diy.lay-nightdesk .pt-auth .pt-head { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .pt-auth :is(.ob-form), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-form), body.edition-diy.lay-nightdesk .pt-auth :is(.auth-card), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-msg), body.edition-diy.lay-nightdesk .pt-auth :is(.dr-rv-wrap > .sec) { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .pt-auth .ivf-msg { padding: var(--space-8); margin-block: var(--space-8); }
+body.edition-diy.lay-nightdesk .pt-auth :is(.ob-form) h1, body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-form) h1, body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-msg) h1 { font: 600 2rem/1.2 var(--font-display); letter-spacing: 0; }
+body.edition-diy.lay-nightdesk .pt-auth .ob-form .ob-actions { border-top-color: var(--lay-line); }
+body.edition-diy.lay-nightdesk .pt-auth .ob-steps .ob-num { border-radius: 0; background: var(--lay-surface); border-color: var(--lay-rule); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-nightdesk .pt-auth .ob-steps li.current .ob-num { border-color: var(--nd-link); }
+body.edition-diy.lay-nightdesk .pt-auth .ob-steps li { color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .pt-auth .ob-steps li:is(.current), body.edition-diy.lay-nightdesk .pt-auth .ob-steps li:is(.done) { color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .pt-auth .ob-step-of { border-bottom-color: var(--lay-line); }
+body.edition-diy.lay-nightdesk .pt-auth .tbl :is(th), body.edition-diy.lay-nightdesk .pt-auth .tbl :is(td) { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .pt-auth .tbl .num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy.lay-nightdesk .ip *, body.edition-diy.lay-nightdesk .pt-auth * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
