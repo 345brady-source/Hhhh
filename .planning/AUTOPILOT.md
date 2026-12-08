@@ -304,3 +304,5 @@ Nothing is running. Every piece of work is committed and pushed:
   - SLOPLINT19 PASS 36, server 715/0, editor 104/104.
   - signing-step 73/75: SIGN-05 390/320, the doc page has a 39px side inset. It's 75/75 at PRE19, so a phase 19 regression; bisecting.
   - Floors builder now fixing the flow headers' Ask icon (light on light at phone).
+- 11:45Z SLOPLINT19 vs L6 conflict (all builders): ruling (a). layouts19.js cssLint admits one :root palette of --<p>-l-*/--<p>-d-* literals (498b480e on wip/19-l6root, merged into w5), with negative cases tested. 19-41's and 19-33's palette CSS give sloplint 0 FAIL.
+  - 19-34 honours corners: the check read the greeting, not a tile. The builder fixes the probe to the first surfaced section, with a negative case, on a separate commit.
