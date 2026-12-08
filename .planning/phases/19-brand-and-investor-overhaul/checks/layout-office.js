@@ -151,6 +151,14 @@ const phoneHome = (fr) =>
     const wide = Array.from(document.querySelectorAll('body *'))
       .filter((el) => shown(el) && !el.closest('#demo, dialog:not([open])'))
       .filter((el) => R(el).right > innerWidth + 1 || R(el).left < -1)
+      // inside a box that scrolls sideways on its own and itself fits (the phone tab strip): not wider than the page
+      .filter((el) => {
+        for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+          const ox = getComputedStyle(e).overflowX;
+          if ((ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') && R(e).right <= innerWidth + 1 && R(e).left >= -1) return false;
+        }
+        return true;
+      })
       .filter((el) => getComputedStyle(el).position !== 'fixed' || R(el).width > 0)
       .slice(0, 5)
       .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).join('.')} ${Math.round(R(el).left)}..${Math.round(R(el).right)}`);
