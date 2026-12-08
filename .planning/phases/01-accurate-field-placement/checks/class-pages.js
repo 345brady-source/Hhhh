@@ -729,6 +729,72 @@ ${at(72, 296, 10, '<b>ACCOUNT TYPE (choose Account Type A or Account Type B):</b
 ${sectionRule(314)}${at(72, 322, 10, 'Account Type B - for accounts held through a trust')}
 ${capCell(72, 360, 300, 14, 'Trust registration number (required)', 7.5, capText('Trust registration number'))}`)
   },
+  /* ---------- blocks as the unit of person (Phase 01.4 plan 33: the meaning layer, D-30, ANY-02) ---------- */
+  // A joint subscribers' block: the first subscriber's and the joint subscriber's signature and printed name, and one
+  // date. Every place is the investor's (D-30): nothing is kept apart for a second signer.
+  blockJoint: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}
+<p class="hd"><b>JOINT SUBSCRIBERS</b></p>
+<p>Signature of first subscriber: ${blank(inv('signature', { other: false }), U30)}</p>
+<p>Print name: ${blank(inv('name', { other: false }), U28)}</p>
+<p>Signature of joint subscriber: ${blank(inv('signature', { other: false }), U30)}</p>
+<p>Print name of joint subscriber: ${blank(inv('name', { other: false }), U28)}</p>
+<p>Date: ${blank(inv('date', { other: false }), U28)}</p>`)
+  },
+  // An individual's block and, under it, a block for entities only: the entity's places are the investor's, for
+  // entities only; the individual's for persons only.
+  blockEntityOnly: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}
+<p class="hd"><b>IF THE SUBSCRIBER IS AN INDIVIDUAL:</b></p>
+<p>Signature: ${blank(inv('signature', { forType: 'person', other: false }), U30)}</p>
+<p>Date: ${blank(inv('date', { forType: 'person', other: false }), U28)}</p>
+<p class="hd"><b>IF THE SUBSCRIBER IS AN ENTITY:</b></p>
+<p>By: ${blank(inv('signature', { forType: 'entity', other: false }), U30)}</p>
+<p>Name: ${blank(inv('name', { forType: 'entity', other: false }), U28)}</p>
+<p>Title: ${blank(inv('text', { forType: 'entity', label: 'Title', other: false }), U28)}</p>
+<p>Date: ${blank(inv('date', { forType: 'entity', other: false }), U28)}</p>`)
+  },
+  // The investor's block, then a block the custodian completes: its places are the investor's (D-30), optional.
+  blockCustodian: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}${investorBlock({ other: false })}
+<p class="hd"><b>TO BE COMPLETED BY THE CUSTODIAN</b></p>
+<p>Name of custodian: ${blank(inv('text', { other: false }), U(36))}</p>
+<p>Authorized signature of custodian: ${blank(inv('signature', { other: false }), U30)}</p>
+<p>Date: ${blank(inv('date', { other: false }), U28)}</p>`)
+  },
+  // The investor's block, then the fund's acceptance: "By", name, title and date under the acceptance heading are the
+  // sponsor's, the signature required.
+  blockAcceptance: {
+    read: { investorPages: [1], firmPages: [1] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}${investorBlock({ other: false })}
+<p class="hd"><b>ACCEPTED AND AGREED:</b></p><p>GREYSTONE MEADOW INCOME FUND I, LP</p>
+<p>By: ${blank(firmSig(), U30)}</p>
+<p>Name: ${blank(firm('name'), U28)}</p>
+<p>Title: ${blank(firm('text', { label: 'Title', required: false }), U28)}</p>
+<p>Date: ${blank(firm('date'), U28)}</p>`)
+  },
+  // The investor's last place stands right on the line above the fund's acceptance heading, with no space between
+  // them: it is the investor's (the heading that precedes it is the investor's); the place under the heading is the
+  // sponsor's.
+  blockBoundary: {
+    read: { investorPages: [1], firmPages: [1] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}
+<p><b>SUBSCRIBER:</b></p><p>Signature: ${blank(inv('signature', { other: false }), U30)}</p>
+<p style="margin-bottom:0">Date: ${blank(inv('date', { other: false }), U28)}</p>
+<p style="margin-top:0"><b>ACCEPTED BY THE FUND:</b></p>
+<p>By: ${blank(firmSig(), U30)}</p>`)
+  },
+  // A page of terms with no heading, and a drawn line with no caption over, under or beside it: one text field whose
+  // label is the standard word of its kind, not marked for that reason.
+  noCaption: {
+    html: pg(`<p>The Subscriber agrees that the units are bought for its own account and not with a view to their sale. The
+Subscriber will hold the units until the Fund lets it transfer them, and knows that this may take many years.</p>
+<p>The Subscriber has read the memorandum and has had the chance to ask the Fund any question about it.</p>
+<p class="gap">${rule(inv('text', { label: 'Text', review: false, other: false }), '3in')}</p>`)
+  },
   signaturePageMention: {
     read: { investorPages: [] },
     summary: [/No signature line for the investor was found/, /The agreement refers to a signature page that this PDF does not contain/],

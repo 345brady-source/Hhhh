@@ -528,7 +528,215 @@
     return b > a ? ys[i - 1] + ((p - a) / (b - a)) * (ys[i] - ys[i - 1]) : ys[i];
   }
 
-  const API = { blocks, features, predict, calibrate, norm, fnv1a, bucket, FEATURES_V, FEATURE_NAMES, lastRows: null };
+  /* ---------- decide (plan 01.4-33): kind, fine kind and person from the models, the rules as the guard ---------- */
+  // The model's kind classes as the portal's field types; a blank keeps a name line a name line.
+  const TYPE_OF = { date: 'date', initials: 'initials', signature: 'signature', tickbox: 'checkbox' };
+  const BLANK_TYPES = ['text', 'name'];
+  // The word family of the reader's kinds a caption can name for certain.
+  const CAPTION_FAMILY = { date: 'date', initials: 'initials', signature: 'signature' };
+  // The fine kind of a blank (the what model) as the reader's kinds: the first is the one given when the reader's kind
+  // is of another family; a kind of the same family stays as the reader gave it.
+  const WHAT_KINDS = { address: ['address', 'address2', 'city', 'state', 'zip', 'cityStateZip'], amount: ['amount'], date: ['other'], email: ['email'], name: ['investorName'], percentage: ['other'], phone: ['phone'], 'tax number': ['taxId'], text: ['other'], title: ['title', 'nameTitle'] };
+  // The onboarding answer each kind is filled from (placement.js KINDS), where its label is plain (the 01.3 rule).
+  const PREFILL_OF = { investorName: 'investorName', amount: 'amount', address: 'address', city: 'city', state: 'state', zip: 'zip', cityStateZip: 'cityStateZip', email: 'email', phone: 'phone' };
+  // The standard word of each kind: the label of a place that prints no caption (exact.py STANDARD; text and tick box as placement.js).
+  const STANDARD_WORD = { signature: 'Signature', initials: 'Initials', date: 'Date signed', name: 'Name', title: 'Title', nameTitle: 'Name and title', investorName: 'Investor name', amount: 'Commitment amount', address: 'Address', address2: 'Address line 2', city: 'City', state: 'State', zip: 'ZIP code', cityStateZip: 'City, state and ZIP', email: 'Email', phone: 'Phone', taxId: 'Taxpayer ID', checkbox: 'Tick box', other: 'Text', text: 'Text', percentage: 'Text' };
+  // A place-level signal that a place is the sponsor's though its block is the investor's: its own caption accepts,
+  // countersigns or reserves the place for the firm's use.
+  const FIRM_SIGNAL = /\b(accepted|acceptance|accept|agreed and accepted|countersign(ed|ature)?|counter signature|for (the )?(company|issuer|fund|partnership|general partner|manager)('?s)? use|office use|for office|internal use)\b/;
+  /** The calibrated probability of each class of a model for one row (null when the model is absent or of another version). */
+  function probs(model, name, x) {
+    const m = model && model.models && model.models[name];
+    const raw = m ? predict(m, x) : null;
+    if (!raw) return null;
+    const iso = (model.iso && model.iso[name]) || [];
+    const cal = raw.map((p, c) => calibrate(iso[c], p));
+    let best = 0;
+    cal.forEach((p, c) => p > cal[best] && (best = c));
+    return { classes: m.classes, cal, best, cls: m.classes[best], p: cal[best] };
+  }
+  const FAMS = families();
+  const threshold = (model, name) => {
+    const mk = model && model.marks && (model.marks[name] || (name === 'what' ? model.marks.kind : null));
+    return mk && isFinite(mk.threshold) ? mk.threshold : Infinity;
+  };
+  /**
+   * The person of a block from the owner model over its places: the mean of the calibrated probabilities of each
+   * person, signature places counted twice. rows: [{ type, inv, spo }]. Returns { person: 'investor' | 'sponsor', p }.
+   */
+  function blockPerson(block, rows) {
+    let wi = 0;
+    let ws = 0;
+    let n = 0;
+    (rows || []).forEach((r) => {
+      if (!r || !isFinite(r.inv) || !isFinite(r.spo)) return;
+      const w = r.type === 'signature' ? 2 : 1;
+      wi += w * r.inv;
+      ws += w * r.spo;
+      n += w;
+    });
+    if (!n) return { person: '', p: 0 };
+    return ws > wi ? { person: 'sponsor', p: ws / n } : { person: 'investor', p: wi / n };
+  }
+  /**
+   * decide(pages, res, model): every proposal of res.fields (placement.read) gets its kind, fine kind and person from
+   * the meaning models together with the rules (D-19, D-20, D-24, D-30). Returns res with the decided fields and the
+   * counts made again from them; never adds a proposal and never changes a box or a label the reader gave (a place
+   * with no printed caption and no label gets its kind's standard word). model is self.FORMREAD_MEANING; with none (or
+   * of another version) the rules' decisions stand.
+   *   - keep: a proposal is dropped only when the keep model decides it is no place (its calibrated probability of no
+   *     place at or above its threshold) and the place is not a certain printed shape (NS.placement.certain);
+   *   - kind: the model's kind where its calibrated probability is at or above its threshold, else the reader's; a date,
+   *     initials or signature place whose own caption names that kind keeps it (the caption guard); the
+   *     fine kind of a blank likewise (the what model, with the kind's threshold), and the onboarding answer it is
+   *     filled from only where the reader's label is that kind's plain word (NS.placement.isPlainLabel);
+   *   - person, per block: the owner model over the block's places (blockPerson) decides the block where its
+   *     probability is at or above its threshold, else each place keeps the reader's person; a place of the block
+   *     takes the other person only where its own probability for that person is at or above the threshold and its
+   *     own caption agrees (accepted, countersigned, for the firm's use). A place exactly on the boundary between two
+   *     blocks is the block's whose heading precedes it; a document with no block heading is one block;
+   *   - the person sets role ('investor' or 'firm') and forType only: no co-investor, second signer or other party
+   *     (D-30); an investor field is never required.
+   * Each proposal carries meaning: { pKind, pOwner, pKeep, by: 'model' | 'rule', block }. Marks are not changed here.
+   */
+  function decide(pages, res, model) {
+    if (!res || !Array.isArray(res.fields)) return res;
+    const ok = !!(model && model.v === FEATURES_V && model.models);
+    const P = NS && NS.placement ? NS.placement : null;
+    const byPage = {};
+    (pages || []).forEach((pg) => pg && (byPage[pg.page] = pg));
+    let rows = [];
+    try {
+      rows = features(pages, res);
+    } catch (e) {
+      rows = [];
+    }
+    const rowOf = {};
+    rows.forEach((r) => (rowOf[r.pid] = r));
+    // Blocks for person: the same blocks as the features; a place belongs to the last block on its page whose top is
+    // above its bottom edge (strictly: a place on the boundary is the preceding block's); none with a heading: one block.
+    const all = blocks(pages);
+    const oneBlock = !all.some((b) => b.heading);
+    const blockIdOf = (p, pid) => {
+      if (oneBlock) return 0;
+      const yb = p.y + (isFinite(p.h) ? p.h : 0);
+      let got = -1;
+      all.forEach((b, i) => b.page === p.page && (got < 0 || b.y0 < yb) && (got = i));
+      return got >= 0 ? got + 1 : `own${pid}`;
+    };
+    const plan = res.fields.map((p, pid) => {
+      const r = rowOf[pid];
+      const x = r ? r.x : null;
+      const kind = ok && x ? probs(model, 'kind', x) : null;
+      const what = ok && x ? probs(model, 'what', x) : null;
+      const owner = ok && x ? probs(model, 'owner', x) : null;
+      const keep = ok && x ? probs(model, 'keep', x) : null;
+      const inv = owner ? owner.cal[owner.classes.indexOf('investor')] : NaN;
+      const spo = owner ? owner.cal[owner.classes.indexOf('sponsor')] : NaN;
+      const pPlace = keep ? keep.cal[keep.classes.indexOf('place')] : NaN;
+      const pNone = keep ? keep.cal[keep.classes.indexOf('none')] : NaN;
+      const cap = x ? ['cap:n', 'over:n', 'under:n', 'after:n'].reduce((n, k) => n + x[AT[k]], 0) : 1;
+      return { p, pid, x, kind, what, owner, inv, spo, pPlace, pNone, cap, block: blockIdOf(p, pid) };
+    });
+    // Keep: only through the keep model, and never a certain printed place.
+    const kept = plan.filter((o) => !(isFinite(o.pNone) && o.pNone >= threshold(model, 'keep') && !(P && typeof P.certain === 'function' ? P.certain(o.p, byPage[o.p.page]) : true)));
+    // Kind and fine kind.
+    kept.forEach((o) => {
+      const p = o.p;
+      o.byModel = false;
+      // The caption guard: a place whose own caption (on its line before it, printed under it, or the label the reader
+      // took from it) names the reader's kind of signing place keeps that kind (the kind model gives a captioned date
+      // line about 0.15 date).
+      const fam = CAPTION_FAMILY[p.type];
+      const named = !!fam && ((o.x && o.x[AT[`cap:fam:${fam}`]] + o.x[AT[`under:fam:${fam}`]] > 0) || count(wordsOf(p.label || ''), FAMS[fam], false, null) > 0);
+      o.was = { type: p.type, role: p.role };
+      // A page read from its picture keeps the reader's kind: the models were trained without such pages (plan 31, D-28).
+      const pictured = !!(byPage[p.page] && byPage[p.page].pictured);
+      if (!named && !pictured && o.kind && o.kind.p >= threshold(model, 'kind')) {
+        const t = TYPE_OF[o.kind.cls];
+        if (t && p.type !== t) {
+          p.type = t;
+          p.kind = t;
+          delete p.prefill;
+        } else if (!t && BLANK_TYPES.indexOf(p.type) < 0) {
+          p.type = 'text';
+          p.kind = 'other';
+          delete p.prefill;
+        }
+        o.byModel = true;
+      }
+      if (!pictured && p.type === 'text' && o.what && o.what.p >= threshold(model, 'what')) {
+        const kinds = WHAT_KINDS[o.what.cls] || ['other'];
+        if (kinds.indexOf(p.kind) < 0) {
+          p.kind = kinds[0];
+          delete p.prefill;
+          o.whatChanged = true;
+        }
+        o.byModel = true;
+      }
+    });
+    // Person, per block.
+    const groups = {};
+    kept.forEach((o) => (groups[o.block] = groups[o.block] || []).push(o));
+    const thrO = threshold(model, 'owner');
+    Object.keys(groups).forEach((k) => {
+      const g = groups[k];
+      const bp = blockPerson(k, g.map((o) => ({ type: o.p.type, inv: o.inv, spo: o.spo })));
+      g.forEach((o) => {
+        const p = o.p;
+        let person = p.role === 'firm' ? 'sponsor' : 'investor';
+        if (bp.person && bp.p >= thrO) {
+          person = bp.person;
+          o.byModel = true;
+          const other = person === 'sponsor' ? 'investor' : 'sponsor';
+          const own = other === 'sponsor' ? o.spo : o.inv;
+          const said = norm(`${p.label || ''}`);
+          const capFirm = o.x ? o.x[AT['cap:fam:accepted']] > 0 : false;
+          if (other === 'sponsor' && own >= thrO && (capFirm || FIRM_SIGNAL.test(said))) person = 'sponsor';
+        }
+        const was = p.role;
+        p.role = person === 'sponsor' ? 'firm' : 'investor';
+        if (p.role === 'investor') p.required = false;
+        else {
+          if (was !== 'firm') p.required = p.type === 'signature';
+          delete p.prefill;
+          delete p.forType;
+        }
+      });
+    });
+    // D-30: two people only; the fine kind's onboarding answer only where the label is plain; the standard word where
+    // nothing is printed; the meaning record.
+    kept.forEach((o) => {
+      const p = o.p;
+      delete p.second;
+      delete p.other;
+      delete p.co;
+      if (o.whatChanged && p.role === 'investor' && p.type === 'text' && !p.prefill && PREFILL_OF[p.kind] && P && typeof P.isPlainLabel === 'function' && P.isPlainLabel(p.kind, p.label || '', 'investor')) p.prefill = PREFILL_OF[p.kind];
+      if (!String(p.label || '').trim() && !o.cap) p.label = STANDARD_WORD[p.kind] || STANDARD_WORD[p.type] || '';
+      const pOwner = p.role === 'firm' ? o.spo : o.inv;
+      p.meaning = { pKind: o.kind ? o.kind.p : NaN, pOwner, pKeep: o.pPlace, by: o.byModel ? 'model' : 'rule', block: o.block };
+    });
+    const fields = kept.map((o) => o.p);
+    const out = Object.assign({}, res, { fields, boxes: 0, signatures: 0, blanks: 0, initials: 0, investorPages: (res.investorPages || []).slice(), firmPages: (res.firmPages || []).slice() });
+    kept.forEach((o) => {
+      const p = o.p;
+      if (p.type === 'checkbox') out.boxes++;
+      else if (p.type === 'signature' || p.type === 'initials') out.signatures++;
+      else out.blanks++;
+      if (p.type === 'initials') out.initials++;
+      // The pages with a signature line of each person stay as the reader read them (a letter's closing line and a
+      // place for somebody else are not counted there); a signature line whose kind or person decide changed is added.
+      const changed = o.was && (o.was.type !== p.type || o.was.role !== p.role);
+      const list = p.role === 'firm' ? out.firmPages : out.investorPages;
+      if (changed && p.type === 'signature' && list.indexOf(p.page) < 0) list.push(p.page);
+    });
+    out.firmPages.sort((a, b) => a - b);
+    out.investorPages.sort((a, b) => a - b);
+    out.meaning = { model: ok, dropped: res.fields.length - fields.length };
+    return out;
+  }
+
+  const API = { decide, blockPerson, blocks, features, predict, calibrate, norm, fnv1a, bucket, FEATURES_V, FEATURE_NAMES, lastRows: null };
   if (NS) NS.meaning = API;
   if (typeof module !== 'undefined' && module && module.exports) module.exports = API;
 })(typeof window !== 'undefined' && window.CVPortal ? window.CVPortal : typeof globalThis !== 'undefined' && globalThis.CVPortal ? globalThis.CVPortal : null);
