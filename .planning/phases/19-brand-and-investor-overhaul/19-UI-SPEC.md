@@ -590,6 +590,8 @@ US English as the app. Sponsor-facing unless marked "investor".
 | Footer link errors (19-11) | Use an address that starts with https://.; Up to 4 links.; Enter a label of up to 32 characters. |
 | Pages list (19-11) | Arrange this page |
 | Investor (new) | View all {n} photos; {i} of {n} (slideshow); Previous picture; Next picture; Picture {i}; Pictures, swipe for more; About {short name} (link to a published custom page); Team (default block heading) |
+| Layouts (studio) | Layout; Private Office / A navy side rail, every figure aligned; Cinematic / Your photo fills the screen; each investment is its own chapter; Bento / Tiles of different sizes on soft grey; Quarterly / The front page of a private quarterly; Split Screen / Your photo holds the left half while the account scrolls; Monolith / One very large total, the investments in large type; Atrium / Centred and symmetrical, photos in arches; Gallery / Investments as large photos to swipe through; Night Desk / Dark, with a value ring and a ledger; Timeline / A summary beside the account's activity by date; {Layout} sets this.; The layout's own type; {display} over {body}; Investment photos; One photo for each investment, shown with it on your investors' home page.; Upload photo; Replace photo; Photo for {name} |
+| Layouts (investor) | Current value by investment: {list}; In this account; Investments, scroll sideways; Read the update |
 
 Never on investor screens: invented testimonials, metrics, team names or logos. Every sponsor-entered field shows
 nothing until the sponsor fills it.
