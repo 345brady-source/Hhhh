@@ -218,7 +218,7 @@ count() {
 
 # ---------- 3 and 4. other phases' checks and phase 15's checks ----------
 check_env() { # the environment every check runs with
-  echo env -u P10_ROOT P15_BASE="$G/base-tree" P13_BASE="$G/base-tree" P11_ROOT="$G/base-tree" P10_BASE="$G/base-tree" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots"
+  echo env -u P10_ROOT P15_BASE="$G/base-tree" P14_BASE="$G/base-tree" P13_BASE="$G/base-tree" P11_ROOT="$G/base-tree" P10_BASE="$G/base-tree" P6_OUT="$G/checks-out" P6_SHOTS="$G/shots"
 }
 run_checks() { # folder, prefix of the output files; sets RAN (checks run) and SEEN (files not marked none)
   GN=$(npm root -g 2>/dev/null)

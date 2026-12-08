@@ -318,7 +318,7 @@ several settings (research 1.5, Pitfall 8); every row marked "all surfaces" incl
 | O28 | **Team** (gap 27) | Pages › any page (Team grid block); people kept in tenant.team[] (name ≤60, title ≤60, photo, bio ≤300) | tenant.team | investment pages, Home, custom pages | empty (block hidden) | up to 24 people |
 | O29 | **Update picture** | the sponsor's update form (console Updates) | post.picture | Updates, Home latest updates, investment latest update | none | one per post |
 | O30 | **Email header picture** and accent (gap 14, owner Q12) | Pages › Emails | tenant.email.header (picture id), accent on | every investor email | none; accent off | 3:1 picture, 1,200x400 or more; layout unchanged; one more inline part (server) |
-| O31 | **Logo in every email** (gap 13) | automatic | a PNG copy of a WebP or SVG logo made at upload | emails | | today WebP/SVG logos become text (emails.js:164-171) |
+| O31 | ~~**Logo in every email** (gap 13)~~ REMOVED (coordinator, 2026-12-08, plan check pass 2: the owner asked only for the email header picture and accent, Q12) | not built | no PNG copy is made; tenant.logo.png is never written | emails | | as today: WebP/SVG logos become the firm's name as text (emails.js:164-171) |
 | O32 | **Page layouts** (gaps 21, 25, 28, 33) | Pages › each page (section 11) | tenant.pages | each buildable page | the template's | section 11.7 |
 | O33 | **Custom pages** (gap 30) | Pages › Custom pages | tenant.pages.custom[] | investor navigation and `#p-<slug>` | none | up to 8 |
 | O34 | **Drafts, Preview as, Publish, Discard** (gap 32) | the draft bar and the page creator | tenant.draft (never sent to investors) | the studio | | publish blocked while any guard fails |
@@ -692,7 +692,7 @@ the built phase 19 CSS must add none.
 | BR-17 | Every investor surface customisable per section 12 (a) and (b) |
 | BR-18 | Offering cover and gallery with display modes; team; update picture (O27-O29) |
 | BR-19 | Served sign-in and server-opened invitations honour every brand setting (type, corners, header, appearance, tagline, disclosure, sign-in picture) |
-| BR-20 | Emails: header picture and accent, layout unchanged; logo always shown (PNG copy) |
+| BR-20 | Emails: header picture and accent, layout unchanged; the logo exactly as today (O31's PNG copy removed 2026-12-08: not asked for by the owner) |
 | BR-21 | Brand Studio arranged in four sections with the title line, "Shows on" per setting, Configuration kept |
 | BR-22 | "See it across the portal" preview of every investor-facing surface |
 | BR-23 | Hero hint corrected (Q16) |
