@@ -22,7 +22,9 @@
 //                              lastRunAt, live } (live: CRM_LIVE=1 on this server, PD-7)
 //   PUT    /v1/crm/connection  { key } → the view; checked in this order: DATA_KEY, the body, the key's format, a sign-in
 //                              in the last 10 minutes, the CRM's account and scopes, the two properties; the key stored
-//                              only sealed (crm:<workspace>:key); 'CRM connected' (the account id only) on the change log
+//                              only sealed (crm:<workspace>:key); 'CRM connected' (the account id only) on the change log;
+//                              status back to 'ok', the backoff reset; after the reply the firm's Owner gets the
+//                              crmConnected security notice (plan 17-03, C-04)
 //   DELETE /v1/crm/connection  → the view; the key deleted at once, syncing off, the account and settings kept;
 //                              'CRM disconnected' on the change log
 //   GET    /v1/crm/pipelines   { pipelines, suggested: { <pipelineId>: { invited, started, signed, accredited, funded,
@@ -204,7 +206,12 @@ export function createCrm({ env = {}, store, vault, workspaces = null, signin, a
     });
     forgetTimers(workspace); // a new key: the backoff starts again
     log(auth, workspace, 'CRM connected', `account ${found.account.id}`);
-    return send(res, 200, view(workspace));
+    send(res, 200, view(workspace));
+    // C-04 (PD-16): the firm's Owner is told, after the reply; the notice names no CRM, account id or key. A notice not
+    // sent is logged by notify itself.
+    const owners = signin.firmAdmins(workspace).filter((p) => p.role === 'owner');
+    if (owners.length) Promise.resolve(signin.notify(owners, 'crmConnected', {})).catch(() => {});
+    return undefined;
   }
   /** A failed connect as the console reads it: never the CRM's own text. */
   function refusalOf(adapter, e) {

@@ -673,11 +673,12 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     locked: 'your account is locked for 15 minutes',
     confirmEmail: 'confirm your email address',
     bankChanged: 'your bank account was changed',
-    bankChangedFirm: "an investor's bank account was changed, confirm it before paying"
+    bankChangedFirm: "an investor's bank account was changed, confirm it before paying",
+    crmConnected: 'a CRM account was connected to your console' // plan 17-03 (C-04): to the firm's Owner
   };
   const SECURITY_VARIANTS = Object.keys(SECURITY_SUBJECTS);
   /** The notices only the firm's own console people receive. */
-  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm'];
+  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm', 'crmConnected'];
   const DEVICE_WORDS = { Computer: 'computer', Phone: 'phone', Tablet: 'tablet' };
   const TWO_STEP_CHANGE = { on: 'was turned on', off: 'was turned off', reset: 'was reset by your firm; you set it up again at your next sign-in' };
   /** "November 10, 2026 at 12:00 UTC", or '' for a time that is not one. */
@@ -720,6 +721,10 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     } else if (variant === 'bankChanged') {
       paras = [`The bank account for your payments from ${firm.name} was changed${on}.${four ? ` The new account ends in ${four}.` : ''}`, `No payment goes to it until ${firm.name} has confirmed the change.`];
       after = ['If you did not make this change, contact us at once and reset your password from the sign-in page.'];
+    } else if (variant === 'crmConnected') {
+      // Plan 17-03 (C-04, PD-16): names no CRM, no account id and no key (white label).
+      paras = [`A CRM account was connected to the ${where}${on}.`, 'Once syncing is started, investors’ names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages are copied to it.'];
+      after = ['If you did not expect this, disconnect it on the Integrations page.'];
     } else {
       const who = oneLine(d.investor && (d.investor.contact || d.investor.title || d.investor.name)) || 'An investor';
       paras = [`${who}’s bank account for payments was changed${on}.${four ? ` The new account ends in ${four}.` : ''}`, 'No payment goes to it until someone who can release payments confirms the change in the console. Confirm it with the investor first, by a phone number you already hold, never one given in an email.'];
@@ -967,7 +972,8 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     locked: ['team', {}],
     confirmEmail: ['team', { link: SAMPLE_CONFIRM, expiresAt: '2026-11-17T12:00:00.000Z' }],
     bankChanged: ['investor', { last4: '4321' }],
-    bankChangedFirm: ['team', { last4: '4321', investor: { name: 'Anita Shah' } }]
+    bankChangedFirm: ['team', { last4: '4321', investor: { name: 'Anita Shah' } }],
+    crmConnected: ['team', {}]
   };
   function securitySample(variant) {
     const [audience, extra] = SECURITY_SAMPLE[variant];
