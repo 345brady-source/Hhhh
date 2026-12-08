@@ -6,7 +6,8 @@
  * formats no figure (every figure comes from m).
  *
  * Home (MOCK/p.html): a main column and a right rail (.nd-desk). The main column: the top panel (.nd-top) with the value ring
- * beside the account (P.heading) and the total (P.total, its first figure set large by the stylesheet); the four figures
+ * beside the account (P.heading) and the total (P.total, its first figure set large by the stylesheet); today's Portfolio
+ * heading with its View investments link (m._src.portfolioHead, kept so every action of today's Home stays); the four figures
  * (P.figures); today's ladder (P.ladder: every figure of today's Home stays on it); the ledger (P.table with { pic: true }: an
  * investment's own photo, 56px, where the sponsor stored one, ip-nopic on the rows without; each row keyed by
  * its segment's colour in the stylesheet); Latest updates (P.updates) and open offerings (P.offerings). The rail: the
@@ -70,6 +71,7 @@
     return `<div class="nd-desk">
         <div class="nd-main">
           <div class="nd-top${r ? '' : ' nd-top-noring'}">${r}<div class="nd-acct">${P.heading(m)}${P.total(m)}</div></div>
+          ${m._src && m._src.portfolioHead ? `<div class="nd-portfolio-head">${m._src.portfolioHead}</div>` : ''}
           ${P.figures(m)}
           ${P.ladder(m)}
           ${P.table(m, { pic: true })}

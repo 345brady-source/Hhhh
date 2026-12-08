@@ -62,9 +62,9 @@ body.edition-diy.lay-nightdesk:not(.mode-console) {
 /* ---------- the frame: type, links, focus ---------- */
 body.edition-diy.lay-nightdesk .ip { font-size: 0.9375rem; }
 body.edition-diy.lay-nightdesk .ip :focus-visible, body.edition-diy.lay-nightdesk .pt-auth :focus-visible { outline: 2px solid var(--nd-link); outline-offset: 2px; transition: none; }
-body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { color: var(--lay-ink); text-decoration-color: var(--lay-rule); text-underline-offset: 0.2em; }
+body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); text-underline-offset: 0.2em; }
 body.edition-diy.lay-nightdesk .ip .ip-main a:not(.btn):not(.btn-primary):not(.btn-secondary):hover { color: var(--nd-link); text-decoration-color: var(--nd-link); }
-body.edition-diy.lay-nightdesk .ip .ip-main .sec-link { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-rule); }
+body.edition-diy.lay-nightdesk .ip .ip-main .sec-link { color: var(--lay-ink); text-decoration: underline; text-decoration-color: var(--lay-accent); }
 
 /* ---------- the mast: one bar on the panel's ground, the tabs marked by the accent ---------- */
 body.edition-diy.lay-nightdesk .ip .ip-head { border-bottom: 1px solid var(--lay-line); }
@@ -81,7 +81,8 @@ body.edition-diy.lay-nightdesk .ip .ip-logo .wm-name { font-weight: 600; font-si
   body.edition-diy.lay-nightdesk .ip .ip-nav { overflow-x: auto; scrollbar-width: none; gap: var(--space-5); }
   body.edition-diy.lay-nightdesk .ip .ip-nav a { min-height: 70px; }
   body.edition-diy.lay-nightdesk .ip .help-entry { width: 10.5rem; }
-  body.edition-diy.lay-nightdesk .ip .ip-who-acct { display: none; }
+  body.edition-diy.lay-nightdesk .ip .ip-who { gap: var(--space-4); }
+  body.edition-diy.lay-nightdesk .ip .ip-who-acct { font-size: 0.75rem; }
 }
 
 /* ---------- Home: a main column and a 22rem rail (MOCK/p.css) ---------- */
@@ -95,9 +96,10 @@ body.edition-diy.lay-nightdesk .ip .ip-home :is(.nd-rail) { background: var(--la
 body.edition-diy.lay-nightdesk .ip .ip-home .sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
 body.edition-diy.lay-nightdesk .ip .ip-home .sec-head { border-bottom: 0; padding-bottom: 0; margin-bottom: var(--space-3); min-height: 0; }
 body.edition-diy.lay-nightdesk .ip .ip-home .sec-head h2 { font: 600 1.125rem/1.3 var(--font-display); letter-spacing: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-main > .nd-portfolio-head { margin-bottom: calc(-1 * var(--space-5)); }
 
 /* the top panel: the ring beside the account and the total */
-body.edition-diy.lay-nightdesk .ip .nd-top { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: var(--space-8); }
+body.edition-diy.lay-nightdesk .ip .nd-top { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: calc(var(--ip-plate-pad) + var(--space-2)); }
 body.edition-diy.lay-nightdesk .ip .nd-top-noring, body.edition-diy.lay-nightdesk .ip .nd-top-new { grid-template-columns: minmax(0, 1fr); }
 body.edition-diy.lay-nightdesk .ip .nd-ring { position: relative; width: 15rem; aspect-ratio: 1; border-radius: 50%; }
 body.edition-diy.lay-nightdesk .ip .nd-ring-in { position: absolute; inset: 22px; border-radius: 50%; background: var(--lay-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); text-align: center; }
@@ -288,6 +290,8 @@ body.edition-diy.lay-nightdesk .pt-auth :is(input:not([type="checkbox"]):not([ty
 
 /* ---------- the flows (invite, coinvestor, activation, join, esign, data room, tax link): head, panels, step list ---------- */
 body.edition-diy.lay-nightdesk .pt-auth .pt-head { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-nightdesk .pt-auth .pt-head .help-entry { color: var(--ip-h-muted); background: transparent; }
+body.edition-diy.lay-nightdesk .pt-auth .pt-head .help-entry:hover { color: var(--ip-h-fg); }
 body.edition-diy.lay-nightdesk .pt-auth :is(.ob-form), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-form), body.edition-diy.lay-nightdesk .pt-auth :is(.auth-card), body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-msg), body.edition-diy.lay-nightdesk .pt-auth :is(.dr-rv-wrap > .sec) { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
 body.edition-diy.lay-nightdesk .pt-auth .ivf-msg { padding: var(--space-8); margin-block: var(--space-8); }
 body.edition-diy.lay-nightdesk .pt-auth :is(.ob-form) h1, body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-form) h1, body.edition-diy.lay-nightdesk .pt-auth :is(.ivf-msg) h1 { font: 600 2rem/1.2 var(--font-display); letter-spacing: 0; }
