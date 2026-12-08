@@ -188,6 +188,72 @@
     round: { sm: 8, md: 12, lg: 12, card: 22, inner: 12, pill: '999px', label: 'Round', panel: 22, control: '999px' }
   };
 
+  /** The self-serve edition (edition.js loads first); the managed edition's output never depends on anything below it. */
+  const DIY = () => !!(NS.EDITION && NS.EDITION.diy);
+  // Phase 19 (19-UI-SPEC §3, OQ-5): the eighth pair, self-serve only, from assets/fonts (bona-nova.css, hanken-grotesk.css).
+  if (DIY()) {
+    FONTS.bonanova = {
+      label: 'Bona Nova & Hanken',
+      note: 'Engraved, private bank',
+      display: "'Bona Nova', Georgia, serif",
+      body: "'Hanken Grotesk', system-ui, sans-serif",
+      css: ['bona-nova', 'hanken-grotesk'],
+      weight: 400,
+      tracking: '0'
+    };
+  }
+
+  /* ---------- Phase 19: the two directions and the theme a tenant resolves to ---------- */
+  /*
+   * 19-UI-SPEC §2 and §11.6: A "The Prospectus" and B "The Private Bank". The standard is one stored value, tenants.js
+   * NS.DEFAULT_DIRECTION (OQ-1, 19-CONTEXT.md); tenant.theme.direction picks the other. Every theme value a tenant has
+   * not stored (or stored as something not on the list) comes from its direction.
+   */
+  const DIRECTIONS = {
+    a: { label: 'Prospectus', template: 'prospectus', font: 'brygada', header: 'rail', nav: 'light', phoneNav: 'tabs', gallery: 'grid' },
+    b: { label: 'Private bank', template: 'private-bank', font: 'bonanova', header: 'band', nav: 'graphite', phoneNav: 'strip', gallery: 'slideshow' }
+  };
+  // 19-UI-SPEC §13.1 (Theme controls) and §11.6 (templates): the values each theme setting may hold.
+  const THEME = {
+    template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
+    header: ['rail', 'band', 'top', 'centered'],
+    nav: ['light', 'brand', 'graphite'],
+    phoneNav: ['tabs', 'strip', 'menu'],
+    density: ['compact', 'standard', 'generous'],
+    buttons: ['filled', 'outlined'],
+    gallery: ['grid', 'slideshow'],
+    footer: ['columns', 'single']
+  };
+  const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+  /**
+   * The look a tenant resolves to: { direction, template, font, header, nav, phoneNav, density, buttons, footer, gallery }.
+   * Stored values: tenant.theme.<key>; the template also from tenant.pages.template, the pair from tenant.font. The header
+   * colour (nav): tenant.theme.nav, else the console's existing Header color when it is not the stored default 'light'
+   * (tenant.nav 'brand'), else the direction's.
+   */
+  function lookOf(t) {
+    t = t || {};
+    const th = t.theme && typeof t.theme === 'object' ? t.theme : {};
+    const pages = t.pages && typeof t.pages === 'object' ? t.pages : {};
+    const on = (k, v) => THEME[k].indexOf(v) >= 0;
+    const direction = has(DIRECTIONS, th.direction) ? th.direction : has(DIRECTIONS, NS.DEFAULT_DIRECTION) ? NS.DEFAULT_DIRECTION : 'b';
+    const D = DIRECTIONS[direction];
+    const pick = (k) => (on(k, th[k]) ? th[k] : D[k]);
+    const ft = th.footer && typeof th.footer === 'object' ? th.footer : {};
+    return {
+      direction,
+      template: on('template', th.template) ? th.template : on('template', pages.template) ? pages.template : D.template,
+      font: has(FONTS, t.font) ? t.font : D.font,
+      header: pick('header'),
+      nav: on('nav', th.nav) ? th.nav : t.nav === 'brand' || t.nav === 'graphite' ? t.nav : D.nav,
+      phoneNav: pick('phoneNav'),
+      density: on('density', th.density) ? th.density : 'standard',
+      buttons: on('buttons', th.buttons) ? th.buttons : 'filled',
+      footer: { layout: on('footer', ft.layout) ? ft.layout : 'columns', links: Array.isArray(ft.links) ? ft.links.slice() : [] },
+      gallery: pick('gallery')
+    };
+  }
+
   /* ---------- Token derivation ---------- */
   /*
    * The portal is set in the Refract theme: sunlit white paper, deep pool-blue ink, clear surfaces whose shadows carry
@@ -207,7 +273,8 @@
   const STANDARD = { primary: rf('accent'), accent: rf('shade2') };
   const same = (x, y) => String(x).toUpperCase() === String(y).toUpperCase();
 
-  function derive(t) {
+  function derive(t, opts) {
+    const diy = !!(opts && opts.diy);
     const P = normHex(t.colors && t.colors.primary) || STANDARD.primary;
     const A = normHex(t.colors && t.colors.accent) || STANDARD.accent;
     const ownP = !same(P, STANDARD.primary);
@@ -248,6 +315,16 @@
     // contrasts more. The same values in dark mode.
     const tame = p.c > 0.15 || p.l > 0.6;
     L['brand-fill'] = tame ? oklch(Math.min(0.52, p.l), Math.min(p.c, 0.13), p.h) : P;
+    // Q15 (19-UI-SPEC §5.4, §21 OQ-8), self-serve only: the fill darkens (same hue and chroma, OKLCH L down in 0.005
+    // steps) until white ink reaches 4.5:1, so every primary gets a button white text can be read on.
+    if (diy) {
+      const fc = tame ? Math.min(p.c, 0.13) : p.c;
+      let fl = tame ? Math.min(0.52, p.l) : p.l;
+      while (contrast('#FFFFFF', L['brand-fill']) < 4.5 && fl > 0) {
+        fl -= 0.005;
+        L['brand-fill'] = oklch(fl, fc, p.h);
+      }
+    }
     L['brand-fill-ink'] = onColor(L['brand-fill']);
 
     // The shade: the firm's second color, or the theme's water tones.
@@ -417,7 +494,151 @@
       { key: 'chart', label: 'Chart colors apart', delta: deltaE(L['seg-1'], L['seg-2']), target: 15 }
     ];
 
+    if (diy) bandTokens(t, p, A, L, D);
     return { light: L, dark: D, paper, report, primary: P, accent: A };
+  }
+
+  /*
+   * Phase 19 band and tint tokens (19-UI-SPEC §5.3, §5.4), self-serve only. The band is B's header and hero ground:
+   * Graphite oklch(23% 0.01 60) (dark: 13%), or with Brand color the primary deepened to L 0.25, C up to 0.07 (both
+   * appearances, as the brand header's dark step). With the White header the band tokens are graphite, for blocks set
+   * on the band. On the band: on-band text (at least 10:1), on-band-2, and the primary's light step (brand-on-band,
+   * at least 4.5:1; #7A2E3A gives 5.9:1 on graphite). --band-rule is the accent (the 1px rule closing the band).
+   */
+  function bandTokens(t, p, A, L, D) {
+    const nav = lookOf(t).nav;
+    const brand = nav === 'brand';
+    const c = Math.min(p.c, 0.07);
+    const set = (o, band, two, photo, rule) => {
+      o['band'] = band;
+      o['band-2'] = two;
+      o['band-rule'] = rule;
+      o['on-band'] = ensureContrast(oklch(0.96, 0.006, 80), band, 10);
+      o['on-band-2'] = ensureContrast(oklch(0.83, 0.01, 80), band, 4.5);
+      o['band-photo'] = photo;
+      o['brand-on-band'] = ensureContrast(oklch(0.69, c, p.h), band, 4.5);
+    };
+    if (brand) set(L, oklch(0.25, c, p.h), oklch(0.3, c, p.h), oklch(0.34, c, p.h), A);
+    else set(L, oklch(0.23, 0.01, 60), oklch(0.3, 0.01, 60), oklch(0.34, 0.01, 60), A);
+    if (brand) set(D, oklch(0.25, c, p.h), oklch(0.3, c, p.h), oklch(0.34, c, p.h), D.accent);
+    else set(D, oklch(0.13, 0.008, 60), oklch(0.2, 0.008, 60), oklch(0.24, 0.008, 60), D.accent);
+    // the primary's quiet tint (selection, tinted panels): light oklch(92% 0.03 h), dark oklch(32% 0.04 h)
+    L['brand-tint'] = oklch(0.92, Math.min(p.c, 0.03), p.h);
+    D['brand-tint'] = oklch(0.32, Math.min(p.c, 0.04), p.h);
+  }
+
+  /* ---------- Phase 19 guard helpers ---------- */
+
+  /**
+   * Text over a picture (19-UI-SPEC §5.4): the least opacity (two decimals, rounded up) of the band colour under the
+   * text at which the text keeps 4.5:1 over a pure white and a pure black pixel; null when even an opaque band fails.
+   * The band is laid over the pixel in linear light, which asks for more opacity than a browser's own blending (in
+   * encoded sRGB) needs, so the guard holds whichever way a device blends; it gives the spec's 0.86 for on-band text.
+   */
+  function scrim(textHex, bandHex) {
+    const lt = luminance(textHex);
+    const lb = luminance(bandHex);
+    const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    for (let i = 0; i <= 100; i++) {
+      const a = i / 100;
+      if ([1, 0].every((px) => ratio(lt, a * lb + (1 - a) * px) >= 4.5)) return a;
+    }
+    return null;
+  }
+  /** The theme text colour that reads at 4.5:1 on a role's background in a token set (derive's light or dark), or null. */
+  const ROLE_BG = { paper: 'page', plate: 'surface', rail: 'surface-2', tint: 'brand-tint', band: 'band', brand: 'brand-fill' };
+  const ROLE_TEXT = { band: ['on-band', 'on-band-2'], brand: ['brand-fill-ink'] };
+  function textOn(role, tokens) {
+    const bg = tokens && has(ROLE_BG, role) ? normHex(tokens[ROLE_BG[role]]) : null;
+    if (!bg) return null;
+    const list = ROLE_TEXT[role] || ['fg', 'fg-2'];
+    for (const k of list) {
+      const c = normHex(tokens[k]);
+      if (c && contrast(c, bg) >= 4.5) return c;
+    }
+    return null;
+  }
+  /** A logo's opaque pixels (alpha >= 128, RGBA) against the band: the contrast of their mean relative luminance. */
+  function logoContrast(px, bandHex) {
+    let sum = 0;
+    let n = 0;
+    for (let i = 0; i + 3 < (px ? px.length : 0); i += 4) {
+      if (px[i + 3] < 128) continue;
+      sum += 0.2126 * toLin(px[i] / 255) + 0.7152 * toLin(px[i + 1] / 255) + 0.0722 * toLin(px[i + 2] / 255);
+      n++;
+    }
+    if (!n) return null;
+    const a = sum / n;
+    const b = luminance(bandHex);
+    return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+  }
+  /** A seeded generator (mulberry32): suggestFromImage gives the same answer for the same pixels. */
+  function seeded(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let r = Math.imul(a ^ (a >>> 15), 1 | a);
+      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /** derive's guard for a pair (self-serve): every Brand Studio report row at its target, white 4.5:1 on the fill. */
+  function pairPasses(primary, accent) {
+    const d = derive({ colors: { primary, accent } }, { diy: true });
+    return d.report.every((r) => (r.ratio != null ? r.ratio >= r.target : r.delta >= r.target)) && contrast('#FFFFFF', d.light['brand-fill']) >= 4.5;
+  }
+  /**
+   * Colours from a picture (RGBA pixels): k-means (k = 5, seed 19) in OKLab on the chromatic pixels (alpha >= 128,
+   * OKLCH C >= 0.04). primary: the largest cluster with C >= 0.04, darkened until white text reads on it; accent: the
+   * remaining cluster most different from it that passes the guard with it. { primary, accent }, or null when no pair
+   * passes (never a failing pair).
+   */
+  function suggestFromImage(px) {
+    const n = px ? Math.floor(px.length / 4) : 0;
+    const step = Math.max(1, Math.floor(n / 6000));
+    const pts = [];
+    for (let i = 0; i < n; i += step) {
+      const j = i * 4;
+      if (px[j + 3] < 128) continue;
+      const lab = rgbToOklab([px[j] / 255, px[j + 1] / 255, px[j + 2] / 255]);
+      if (Math.hypot(lab[1], lab[2]) >= 0.04) pts.push(lab);
+    }
+    if (pts.length < 2) return null;
+    const rnd = seeded(19);
+    const k = Math.min(5, pts.length);
+    let cents = [];
+    for (let i = 0; i < k; i++) cents.push(pts[Math.floor(rnd() * pts.length)].slice());
+    let sizes = [];
+    for (let it = 0; it < 30; it++) {
+      const sum = cents.map(() => [0, 0, 0]);
+      sizes = cents.map(() => 0);
+      for (const q of pts) {
+        let best = 0;
+        let bd = Infinity;
+        cents.forEach((c, ci) => {
+          const d = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2;
+          if (d < bd) {
+            bd = d;
+            best = ci;
+          }
+        });
+        sizes[best]++;
+        sum[best][0] += q[0];
+        sum[best][1] += q[1];
+        sum[best][2] += q[2];
+      }
+      cents = cents.map((c, ci) => (sizes[ci] ? sum[ci].map((v) => v / sizes[ci]) : c));
+    }
+    const clusters = cents
+      .map((c, ci) => ({ hex: rgbToHex(oklabToRgb(c)), size: sizes[ci], c: Math.hypot(c[1], c[2]) }))
+      .filter((x) => x.size > 0)
+      .sort((a, b) => b.size - a.size);
+    const first = clusters.find((x) => x.c >= 0.04);
+    if (!first) return null;
+    const primary = contrast('#FFFFFF', first.hex) >= 4.7 ? first.hex : ensureContrast(first.hex, '#FFFFFF', 4.7);
+    const rest = clusters.filter((x) => x !== first).sort((a, b) => deltaE(b.hex, primary) - deltaE(a.hex, primary));
+    for (const x of rest) if (pairPasses(primary, x.hex)) return { primary, accent: x.hex };
+    return null;
   }
 
   /* ---------- Logo marks ---------- */
@@ -526,6 +747,12 @@
   function lockup(t, opts) {
     opts = opts || {};
     const logo = t.logo || {};
+    // Self-serve (19-UI-SPEC BR-05): the dark logo on dark headers, the mark where the full logo does not fit.
+    if (DIY()) {
+      const dark = opts.dark ? safeImage(logo.darkImage) : '';
+      const mark = !dark && opts.compact ? safeImage(logo.markImage) : '';
+      if (dark || mark) return `<span class="lockup lockup-image ${dark ? 'lockup-dark' : 'lockup-mark'}"><img class="logo-img" src="${dark || mark}" alt="${esc(t.name)}"></span>`;
+    }
     const img = logo.type === 'image' ? safeImage(logo.image) : '';
     if (img) {
       return `<span class="lockup lockup-image${logo.plate ? ' has-plate' : ''}"><img class="logo-img" src="${img}" alt="${esc(t.name)}"></span>`;
@@ -573,7 +800,10 @@
     const logo = t.logo || {};
     let href;
     const img = logo.type === 'image' ? safeImage(logo.image) : '';
-    if (img) href = img;
+    // Self-serve: the sponsor's own square icon (a PNG) when uploaded.
+    const icon = DIY() && /^data:image\/png;/.test(safeImage(logo.icon)) ? safeImage(logo.icon) : '';
+    if (icon) href = icon;
+    else if (img) href = img;
     else {
       const c = { p: tk.primary, a: tk.accent, ink: onColor(tk.primary) };
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${markBody(logo.type, logo.letters, c, 'Arial, sans-serif')}</svg>`;
@@ -589,7 +819,8 @@
   }
 
   function apply(t) {
-    const tk = derive(t);
+    // Phase 19 tokens (Q15 fill, band, tint) only in the self-serve edition.
+    const tk = derive(t, { diy: DIY() });
     const f = FONTS[t.font] || FONTS.brygada;
     const r = RADII[t.radius] || RADII.soft;
     let el = document.getElementById('cv-brand-tokens');
@@ -615,6 +846,7 @@
 
   NS.brand = {
     normHex, contrast, ensureContrast, mix, onColor, deltaE, toOklch, oklch,
-    FONTS, RADII, MARKS, OLD, markKey, STANDARD, derive, apply, markSVG, markBody, lockup, safeImage, esc
+    FONTS, RADII, MARKS, OLD, markKey, STANDARD, derive, apply, markSVG, markBody, lockup, safeImage, esc,
+    DIRECTIONS, lookOf, scrim, textOn, logoContrast, suggestFromImage
   };
 })(window);

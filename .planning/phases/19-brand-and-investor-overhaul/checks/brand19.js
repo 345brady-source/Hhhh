@@ -23,7 +23,7 @@
 //               --band-rule is the accent; Brand color band = the primary at L 0.25, C <= 0.07, on-band >= 10:1 and
 //               brand-on-band >= 4.5:1 for 2,000 primaries; apply() writes the tokens on diy.html and not on index.html
 //   scrim       scrim(on-band, graphite) 0.86 and scrim(on-band-2, graphite) 0.95 (+/- 0.01), each the least opacity that
-//               keeps 4.5:1 over a white and a black pixel; textOn(role, tokens) returns a passing theme text colour or null
+//               keeps 4.5:1 over a white and a black pixel (the band laid over the pixel in linear light); textOn(role, tokens) returns a passing theme text colour or null
 //   logo        logoContrast: near-black pixels on graphite below 3, white above 10; lockup(t, { dark }) draws
 //               logo.darkImage, lockup(t, { compact }) logo.markImage; without them both equal the start commit's
 //               output; setFavicon uses logo.icon on diy.html, and index.html (managed) does not
@@ -317,13 +317,11 @@ const cases = {
     console.log(`MEASURE scrim on graphite: on-band ${s1}, on-band-2 ${s2}`);
     check(`scrim(on-band, graphite) ${s1} is 0.86 +/- 0.01`, Math.abs(s1 - 0.86) <= 0.0101, s1);
     check(`scrim(on-band-2, graphite) ${s2} is 0.95 +/- 0.01`, Math.abs(s2 - 0.95) <= 0.0101, s2);
-    // the definition, measured here independently: composite in sRGB over a white and a black pixel
-    const over = (bg, a, px) => {
-      const c = [1, 3, 5].map((k) => parseInt(bg.slice(k, k + 2), 16));
-      const q = [1, 3, 5].map((k) => parseInt(px.slice(k, k + 2), 16));
-      return '#' + c.map((v, i) => Math.round(v * a + q[i] * (1 - a)).toString(16).padStart(2, '0')).join('').toUpperCase();
-    };
-    const holds = (txt, a) => ['#FFFFFF', '#000000'].every((px) => B.contrast(txt, over(band, a, px)) >= 4.5);
+    // the definition, measured here independently: the band laid over a white and a black pixel in linear light
+    // (relative luminance a * band + (1 - a) * pixel), the text's WCAG ratio against each
+    const lum = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    const holds = (txt, a) => [1, 0].every((px) => ratio(lum(txt), a * lum(band) + (1 - a) * px) >= 4.5);
     check('at the returned opacity the text keeps 4.5:1 over white and black; 0.01 less does not', holds(tk['on-band'], s1) && !holds(tk['on-band'], s1 - 0.01) && holds(tk['on-band-2'], s2) && !holds(tk['on-band-2'], s2 - 0.01), [s1, s2]);
     check('opacity has two decimals', Math.round(s1 * 100) === s1 * 100 && Math.round(s2 * 100) === s2 * 100, [s1, s2]);
     const roles = ['paper', 'plate', 'rail', 'tint', 'band', 'brand'];
