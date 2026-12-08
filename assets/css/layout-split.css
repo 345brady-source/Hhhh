@@ -284,7 +284,7 @@ body.edition-diy.lay-split .ip .ip-main .ip-num.ip-num.ip-num, body.edition-diy.
   body.edition-diy.lay-split .ip *, body.edition-diy.lay-split .pt-auth * { transition: none; }
 }
 
-/* ---------- Team grid (plan 19-46): the names in the display serif, the role in spaced capitals of the sans ---------- */
+/* ---------- Team grid (plan 19-46): the names in the display serif, the role in the body face ---------- */
 body.edition-diy.lay-split .ip .ipb-team .ipb-h { font: 600 var(--ls-h2)/1.1 var(--font-display); color: var(--lay-ink); }
 body.edition-diy.lay-split .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
 body.edition-diy.lay-split .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 600; font-size: var(--ls-h3); line-height: 1.15; color: var(--lay-ink); }

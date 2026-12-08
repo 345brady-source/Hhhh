@@ -275,3 +275,9 @@ body.edition-diy.lay-monolith .ip .ipb-team .ipb-person-pic img { aspect-ratio: 
 body.edition-diy.lay-monolith .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 800; font-size: var(--lay-m-acct); line-height: 1.1; letter-spacing: -0.01em; color: var(--lay-ink); }
 body.edition-diy.lay-monolith .ip .ipb-team .ipb-role { font-size: var(--lay-m-small); color: var(--lay-muted); }
 body.edition-diy.lay-monolith .ip .ipb-team .ipb-bio { font-size: var(--lay-m-body); color: var(--lay-ink-2); }
+/* ---------- 19-48: the fixed areas' variants (variants19.css draws them) ---------- */
+/* in a half-width column the firm stacks and its heading and facts step down to the account's size */
+body.edition-diy.lay-monolith .ip .ip-main .ip-home .ip-vcol [data-part="firm"] { grid-template-columns: minmax(0, 1fr); padding: 0; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] > .sec-head, body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] > :not(.sec-head) { grid-column: 1; grid-row: auto; }
+body.edition-diy.lay-monolith .ip .ip-main .ip-home .ip-vcol [data-part="firm"] > .sec-head h2 { font-size: var(--lay-m-acct); letter-spacing: -0.02em; }
+body.edition-diy.lay-monolith .ip .ip-home .ip-vcol [data-part="firm"] .ov-metrics dd { font-size: var(--lay-m-fact-phone); }

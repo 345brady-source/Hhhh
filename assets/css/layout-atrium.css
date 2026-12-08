@@ -287,7 +287,7 @@ body.edition-diy.lay-atrium .pt .ip-foot-disc { margin-inline: auto; }
   body.edition-diy.lay-atrium .pt *, body.edition-diy.lay-atrium .pt *::before, body.edition-diy.lay-atrium .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
-/* ---------- Team grid (plan 19-46): centred and symmetrical, the role in spaced capitals, centred names ---------- */
+/* ---------- Team grid (plan 19-46): centred and symmetrical, the role in the body face, centred names ---------- */
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-h { text-align: center; font: 500 var(--at-h2)/1.2 var(--font-display); color: var(--lay-ink); }
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-person { justify-items: center; text-align: center; }
 body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-4); }

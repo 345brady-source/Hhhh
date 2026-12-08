@@ -59,9 +59,11 @@
       // as P.posts: a story about an investment without its photo carries ip-nopic; a photo that fails to load is removed
       // by NS.layout.after, which marks its .ip-post the same way
       if (!x.pic) return { cls: `ip-post${x.about ? ' ip-nopic' : ''}`, pic: '' };
-      return { cls: 'ip-post', pic: `<figure class="ip-post-pic" data-slot="investment">${eager(x.pic)}</figure>` };
+      // plan 19-47: a post's own picture keeps its slot 'update' (an investment's photo stays 'investment')
+      return { cls: 'ip-post', pic: `<figure class="ip-post-pic" data-slot="${x.own ? 'update' : 'investment'}">${eager(x.pic)}</figure>` };
     };
-    const ups = P.updates(m).replace(/<a href="#updates"><span class="list-title">([^<]*)<\/span>/g, (all, title) => {
+    // plan 19-47: the list's own picture figures are taken out first; the story frame draws the post's picture instead
+    const ups = P.updates(m).replace(/<figure class="up-pic" data-slot="update">[\s\S]*?<\/figure>/g, '').replace(/<a href="#updates"><span class="list-title">([^<]*)<\/span>/g, (all, title) => {
       const s = picFor(title);
       return `<a class="${s.cls}" href="#updates">${s.pic}<span class="list-title">${title}</span>`;
     });
