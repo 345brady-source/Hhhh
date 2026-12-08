@@ -1,0 +1,559 @@
+{
+ "file": "set-c/c077/doc.pdf",
+ "id": "c077",
+ "pages": 25,
+ "page_size_pt": [
+  612.0,
+  792.0
+ ],
+ "page_sizes": {
+  "1": [
+   612.0,
+   792.0
+  ],
+  "2": [
+   612.0,
+   792.0
+  ],
+  "3": [
+   612.0,
+   792.0
+  ],
+  "4": [
+   612.0,
+   792.0
+  ],
+  "5": [
+   612.0,
+   792.0
+  ],
+  "6": [
+   612.0,
+   792.0
+  ],
+  "7": [
+   612.0,
+   792.0
+  ],
+  "8": [
+   612.0,
+   792.0
+  ],
+  "9": [
+   612.0,
+   792.0
+  ],
+  "10": [
+   612.0,
+   792.0
+  ],
+  "11": [
+   612.0,
+   792.0
+  ],
+  "12": [
+   612.0,
+   792.0
+  ],
+  "13": [
+   612.0,
+   792.0
+  ],
+  "14": [
+   612.0,
+   792.0
+  ],
+  "15": [
+   612.0,
+   792.0
+  ],
+  "16": [
+   612.0,
+   792.0
+  ],
+  "17": [
+   612.0,
+   792.0
+  ],
+  "18": [
+   612.0,
+   792.0
+  ],
+  "19": [
+   612.0,
+   792.0
+  ],
+  "20": [
+   612.0,
+   792.0
+  ],
+  "21": [
+   612.0,
+   792.0
+  ],
+  "22": [
+   612.0,
+   792.0
+  ],
+  "23": [
+   612.0,
+   792.0
+  ],
+  "24": [
+   612.0,
+   792.0
+  ],
+  "25": [
+   612.0,
+   792.0
+  ]
+ },
+ "page_kinds": {
+  "1": "text",
+  "2": "text",
+  "3": "text",
+  "4": "text",
+  "5": "text",
+  "6": "text",
+  "7": "text",
+  "8": "text",
+  "9": "text",
+  "10": "text",
+  "11": "text",
+  "12": "text",
+  "13": "text",
+  "14": "text",
+  "15": "text",
+  "16": "text",
+  "17": "text",
+  "18": "text",
+  "19": "text",
+  "20": "text",
+  "21": "text",
+  "22": "empty",
+  "23": "text",
+  "24": "text",
+  "25": "text"
+ },
+ "coordinates": "PDF points, origin top-left, y grows downward (boxes from the measure's candidates or the reader's fields, as reviewed).",
+ "signing": {
+  "investor_pages": [],
+  "firm_pages": [],
+  "co_investor": true,
+  "third_parties": [],
+  "kind": "from the reviewed signature blocks"
+ },
+ "counts_per_page": {
+  "5": {
+   "total": 7,
+   "tickbox": 7,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "7": {
+   "total": 11,
+   "tickbox": 11,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  },
+  "23": {
+   "total": 4,
+   "tickbox": 4,
+   "initials": 0,
+   "blank": 0,
+   "signature": 0,
+   "date": 0
+  }
+ },
+ "counts_total": {
+  "total": 22,
+  "tickbox": 22,
+  "initials": 0,
+  "blank": 0,
+  "signature": 0,
+  "date": 0
+ },
+ "counts_by_owner": {
+  "co-investor": 2,
+  "investor": 20
+ },
+ "sure_per_page": {
+  "1": "bootstrap, reviewed disagreements",
+  "2": "bootstrap, reviewed disagreements",
+  "3": "bootstrap, reviewed disagreements",
+  "4": "bootstrap, reviewed disagreements",
+  "5": "bootstrap, reviewed disagreements",
+  "6": "bootstrap, reviewed disagreements",
+  "7": "bootstrap, reviewed disagreements",
+  "8": "bootstrap, reviewed disagreements",
+  "9": "bootstrap, reviewed disagreements",
+  "10": "bootstrap, reviewed disagreements",
+  "11": "bootstrap, reviewed disagreements",
+  "12": "bootstrap, reviewed disagreements",
+  "13": "bootstrap, reviewed disagreements",
+  "14": "bootstrap, reviewed disagreements",
+  "15": "bootstrap, reviewed disagreements",
+  "16": "bootstrap, reviewed disagreements",
+  "17": "bootstrap, reviewed disagreements",
+  "18": "bootstrap, reviewed disagreements",
+  "19": "bootstrap, reviewed disagreements",
+  "20": "bootstrap, reviewed disagreements",
+  "21": "bootstrap, reviewed disagreements",
+  "22": "bootstrap, reviewed disagreements",
+  "23": "bootstrap, reviewed disagreements",
+  "24": "bootstrap, reviewed disagreements",
+  "25": "bootstrap, reviewed disagreements"
+ },
+ "not_fields": {},
+ "places": [
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "IMMEDIATE",
+   "printed_label": "IMMEDIATE",
+   "must": false,
+   "x0": 55.2,
+   "y0": 344.7,
+   "x1": 64.9,
+   "y1": 354.4,
+   "printed_as": "item i001 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p05-001"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "FORM",
+   "printed_label": "FORM",
+   "must": false,
+   "x0": 55.2,
+   "y0": 385.5,
+   "x1": 64.9,
+   "y1": 395.2,
+   "printed_as": "item i002 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p05-002"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "be registered as joint tenants with rights of",
+   "printed_label": "be registered as joint tenants with rights of",
+   "must": false,
+   "x0": 303.7,
+   "y0": 437.1,
+   "x1": 309.5,
+   "y1": 442.5,
+   "printed_as": "item i004 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p05-003"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "as joint tenants with rights of o IRA",
+   "printed_label": "as joint tenants with rights of o IRA",
+   "must": false,
+   "x0": 327.6,
+   "y0": 437.1,
+   "x1": 333.5,
+   "y1": 442.5,
+   "printed_as": "item i005 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p05-004"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tenants with rights of o IRA o ROTH/IRA",
+   "printed_label": "tenants with rights of o IRA o ROTH/IRA",
+   "must": false,
+   "x0": 376.6,
+   "y0": 437.1,
+   "x1": 382.5,
+   "y1": 442.5,
+   "printed_as": "item i006 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p05-005"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "rights of o IRA o ROTH/IRA o SEP/IRA",
+   "printed_label": "rights of o IRA o ROTH/IRA o SEP/IRA",
+   "must": false,
+   "x0": 417.0,
+   "y0": 437.1,
+   "x1": 422.9,
+   "y1": 442.5,
+   "printed_as": "item i007 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p05-006"
+  },
+  {
+   "page": 5,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "o IRA o ROTH/IRA o SEP/IRA o SIMPLE",
+   "printed_label": "o IRA o ROTH/IRA o SEP/IRA o SIMPLE",
+   "must": false,
+   "x0": 456.5,
+   "y0": 437.1,
+   "x1": 462.4,
+   "y1": 442.5,
+   "printed_as": "item i008 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p05-007"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Immigration Status: Permanent resident",
+   "printed_label": "Immigration Status: Permanent resident",
+   "must": false,
+   "x0": 169.6,
+   "y0": 321.1,
+   "x1": 175.5,
+   "y1": 326.6,
+   "printed_as": "item i009 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p07-001"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "US Driver\u2019s License",
+   "printed_label": "o",
+   "must": false,
+   "x0": 41.1,
+   "y0": 350.6,
+   "x1": 48.9,
+   "y1": 358.4,
+   "printed_as": "measure candidate: glyphbox",
+   "origin": "auto",
+   "id": "p07-002"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "o US Driver\u2019s License",
+   "printed_label": "o US Driver\u2019s License",
+   "must": false,
+   "x0": 115.5,
+   "y0": 352.5,
+   "x1": 121.4,
+   "y1": 357.9,
+   "printed_as": "item i010 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p07-003"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Driver\u2019s License o INS Permanent resident alien card",
+   "printed_label": "Driver\u2019s License o INS Permanent resident alien card",
+   "must": false,
+   "x0": 231.8,
+   "y0": 352.5,
+   "x1": 237.7,
+   "y1": 357.9,
+   "printed_as": "item i011 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p07-004"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "resident alien card o Passport with U.S. Visa",
+   "printed_label": "resident alien card o Passport with U.S. Visa",
+   "must": false,
+   "x0": 315.0,
+   "y0": 352.5,
+   "x1": 320.9,
+   "y1": 357.9,
+   "printed_as": "item i012 (reader-only), kept on review",
+   "origin": "reader-only",
+   "id": "p07-005"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Passport without U.S. Visa",
+   "printed_label": "o",
+   "must": false,
+   "x0": 41.1,
+   "y0": 365.9,
+   "x1": 48.9,
+   "y1": 373.7,
+   "printed_as": "measure candidate: glyphbox",
+   "origin": "auto",
+   "id": "p07-006"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "Foreign national identity documents",
+   "printed_label": "Number",
+   "must": false,
+   "x0": 41.1,
+   "y0": 381.2,
+   "x1": 48.9,
+   "y1": 389.0,
+   "printed_as": "measure candidate: glyphbox",
+   "origin": "auto",
+   "id": "p07-007"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "A",
+   "printed_label": "A",
+   "must": false,
+   "x0": 55.5,
+   "y0": 517.6,
+   "x1": 74.9,
+   "y1": 533.1,
+   "printed_as": "item i013 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-008"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "B",
+   "printed_label": "B",
+   "must": false,
+   "x0": 55.5,
+   "y0": 535.1,
+   "x1": 74.9,
+   "y1": 550.6,
+   "printed_as": "item i014 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-009"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "C",
+   "printed_label": "C",
+   "must": false,
+   "x0": 55.5,
+   "y0": 552.6,
+   "x1": 74.9,
+   "y1": 568.1,
+   "printed_as": "item i015 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-010"
+  },
+  {
+   "page": 7,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "D",
+   "printed_label": "D",
+   "must": false,
+   "x0": 55.5,
+   "y0": 570.1,
+   "x1": 74.9,
+   "y1": 585.6,
+   "printed_as": "item i016 (kind-clash), kept on review",
+   "origin": "kind-clash",
+   "id": "p07-011"
+  },
+  {
+   "page": 23,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 178.2,
+   "y0": 424.2,
+   "x1": 187.9,
+   "y1": 433.9,
+   "printed_as": "item i017 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p23-001"
+  },
+  {
+   "page": 23,
+   "kind": "tickbox",
+   "owner": "investor",
+   "label": "o",
+   "printed_label": "o",
+   "must": false,
+   "x0": 210.3,
+   "y0": 424.2,
+   "x1": 220.0,
+   "y1": 433.9,
+   "printed_as": "item i018 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p23-002"
+  },
+  {
+   "page": 23,
+   "kind": "tickbox",
+   "owner": "co-investor",
+   "label": "tickbox",
+   "printed_label": "",
+   "must": false,
+   "x0": 178.2,
+   "y0": 459.2,
+   "x1": 187.9,
+   "y1": 468.9,
+   "printed_as": "item i019 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p23-003"
+  },
+  {
+   "page": 23,
+   "kind": "tickbox",
+   "owner": "co-investor",
+   "label": "o",
+   "printed_label": "o",
+   "must": false,
+   "x0": 210.3,
+   "y0": 459.2,
+   "x1": 220.0,
+   "y1": 468.9,
+   "printed_as": "item i020 (measure-only), kept on review",
+   "origin": "measure-only",
+   "id": "p23-004"
+  }
+ ],
+ "may_fill": [],
+ "source": "bootstrap",
+ "done": "2026-12-08T06:54:53Z",
+ "bootstrap": {
+  "labels": "labels/c077.json",
+  "run": "out-as01-b82f/c077/result.json",
+  "auto": 7,
+  "confirmed_no": 4,
+  "items": 20,
+  "kept": 19,
+  "blocks": 10,
+  "dropped_by_block": 0,
+  "dropped_overlap": [],
+  "tokens": 8840
+ }
+}

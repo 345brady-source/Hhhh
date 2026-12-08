@@ -1,0 +1,235 @@
+[
+ {
+  "id": "c109",
+  "places": 59,
+  "keep": 7,
+  "drop": 0,
+  "kind": 1,
+  "owner": 0,
+  "snap": 0,
+  "conf_yes": 50,
+  "conf_no": 0,
+  "conf_kind": 2,
+  "blocks": 26,
+  "blocks_none": 0,
+  "tokens": 16612,
+  "by_kind": {
+   "signature": 4,
+   "blank": 20,
+   "tickbox": 33,
+   "initials": 2
+  },
+  "by_owner": {
+   "firm": 2,
+   "investor": 49,
+   "investor-entity": 8
+  }
+ },
+ {
+  "id": "c068",
+  "places": 100,
+  "keep": 38,
+  "drop": 4,
+  "kind": 17,
+  "owner": 3,
+  "snap": 0,
+  "conf_yes": 48,
+  "conf_no": 10,
+  "conf_kind": 14,
+  "blocks": 61,
+  "blocks_none": 2,
+  "tokens": 33167,
+  "by_kind": {
+   "tickbox": 23,
+   "blank": 49,
+   "initials": 22,
+   "signature": 5,
+   "date": 1
+  },
+  "by_owner": {
+   "investor": 68,
+   "co-investor": 16,
+   "third-party": 16
+  }
+ },
+ {
+  "id": "c046",
+  "places": 113,
+  "keep": 8,
+  "drop": 7,
+  "kind": 8,
+  "owner": 2,
+  "snap": 0,
+  "conf_yes": 98,
+  "conf_no": 17,
+  "conf_kind": 7,
+  "blocks": 35,
+  "blocks_none": 7,
+  "tokens": 36605,
+  "by_kind": {
+   "blank": 55,
+   "tickbox": 43,
+   "signature": 8,
+   "date": 7
+  },
+  "by_owner": {
+   "investor": 75,
+   "co-investor": 9,
+   "third-party": 29
+  }
+ },
+ {
+  "id": "c077",
+  "places": 22,
+  "keep": 19,
+  "drop": 1,
+  "kind": 4,
+  "owner": 0,
+  "snap": 0,
+  "conf_yes": 3,
+  "conf_no": 4,
+  "conf_kind": 0,
+  "blocks": 10,
+  "blocks_none": 2,
+  "tokens": 8840,
+  "by_kind": {
+   "tickbox": 22
+  },
+  "by_owner": {
+   "investor": 20,
+   "co-investor": 2
+  }
+ },
+ {
+  "id": "c100",
+  "places": 144,
+  "keep": 25,
+  "drop": 26,
+  "kind": 1,
+  "owner": 2,
+  "snap": 3,
+  "conf_yes": 117,
+  "conf_no": 7,
+  "conf_kind": 5,
+  "blocks": 30,
+  "blocks_none": 7,
+  "tokens": 46705,
+  "by_kind": {
+   "tickbox": 62,
+   "blank": 76,
+   "signature": 4,
+   "date": 2
+  },
+  "by_owner": {
+   "investor": 114,
+   "third-party": 21,
+   "co-investor": 9
+  }
+ },
+ {
+  "id": "c084",
+  "places": 130,
+  "keep": 19,
+  "drop": 14,
+  "kind": 14,
+  "owner": 0,
+  "snap": 1,
+  "conf_yes": 96,
+  "conf_no": 3,
+  "conf_kind": 15,
+  "blocks": 67,
+  "blocks_none": 7,
+  "tokens": 42148,
+  "by_kind": {
+   "blank": 66,
+   "tickbox": 37,
+   "signature": 5,
+   "initials": 21,
+   "date": 1
+  },
+  "by_owner": {
+   "investor": 101,
+   "co-investor": 20,
+   "third-party": 9
+  }
+ },
+ {
+  "id": "c047",
+  "places": 51,
+  "keep": 19,
+  "drop": 3,
+  "kind": 0,
+  "owner": 14,
+  "snap": 0,
+  "conf_yes": 28,
+  "conf_no": 7,
+  "conf_kind": 4,
+  "blocks": 20,
+  "blocks_none": 4,
+  "tokens": 16805,
+  "by_kind": {
+   "blank": 43,
+   "tickbox": 4,
+   "signature": 2,
+   "date": 2
+  },
+  "by_owner": {
+   "investor": 35,
+   "co-investor": 2,
+   "third-party": 14
+  }
+ },
+ {
+  "id": "c061",
+  "places": 5,
+  "keep": 5,
+  "drop": 1,
+  "kind": 3,
+  "owner": 1,
+  "snap": 0,
+  "conf_yes": 0,
+  "conf_no": 0,
+  "conf_kind": 0,
+  "blocks": 4,
+  "blocks_none": 1,
+  "tokens": 2089,
+  "by_kind": {
+   "signature": 4,
+   "blank": 1
+  },
+  "by_owner": {
+   "investor-individual": 1,
+   "investor-entity": 2,
+   "co-investor": 1,
+   "third-party": 1
+  }
+ },
+ {
+  "id": "c118",
+  "places": 170,
+  "keep": 26,
+  "drop": 25,
+  "kind": 12,
+  "owner": 12,
+  "snap": 0,
+  "conf_yes": 144,
+  "conf_no": 0,
+  "conf_kind": 0,
+  "blocks": 106,
+  "blocks_none": 1,
+  "tokens": 59034,
+  "by_kind": {
+   "blank": 100,
+   "tickbox": 57,
+   "signature": 8,
+   "date": 5
+  },
+  "by_owner": {
+   "investor": 106,
+   "investor-entity": 17,
+   "co-investor": 18,
+   "third-party": 28,
+   "investor-individual": 1
+  }
+ }
+]
