@@ -455,7 +455,9 @@
       const data = DW('party');
       const threads = I.threadsFor(data, { kind: 'investor', id: inv.id });
       const actions = '<div class="msg-actions"><button class="btn" type="button" data-action="msg-new">New message</button></div>';
-      return PK().shell(`${PK().title('Messages')}${actions}${bodyHTML(data, st, 'party', threads)}`, 'messages');
+      const body = `${PK().title('Messages')}${actions}${bodyHTML(data, st, 'party', threads)}`;
+      // Plan 19-44 (ruling B4): the sponsor's Messages blocks between the page's sections, self-serve edition only
+      return PK().shell(NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderPage ? NS.layout.renderPage('messages', [{ area: 'content', html: body }]) : body, 'messages');
     },
     after() {
       if (opened !== 'messages') {
