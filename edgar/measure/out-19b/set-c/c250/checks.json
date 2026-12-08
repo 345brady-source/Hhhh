@@ -1,0 +1,64 @@
+{
+ "fields": 14,
+ "strayOverText": [
+  {
+   "page": 1,
+   "kind": "date",
+   "owner": "investor",
+   "box": [
+    130.7,
+    309.2,
+    312.0,
+    325.4
+   ],
+   "label": "Date",
+   "words": [
+    "day",
+    "of"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 14,
+   "candidates": 15,
+   "fillCandidates": 14,
+   "fillWithField": 14,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 14,
+ "fillWithField": 14,
+ "signatureCaptions": 2,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 1,
+  "markedOnly": 5,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 6
+ }
+}

@@ -1,0 +1,227 @@
+{
+ "fields": 17,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 6,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    27.7,
+    633.1,
+    291.8,
+    648.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    129.2,
+    35.2,
+    139.1
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    272.8,
+    35.2,
+    282.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    296.7,
+    35.2,
+    306.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    332.6,
+    35.2,
+    342.6
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    404.4,
+    35.2,
+    414.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    452.3,
+    35.2,
+    462.3
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    500.2,
+    35.2,
+    510.1
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 8,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    25.3,
+    536.1,
+    35.2,
+    546.0
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 4,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 15,
+   "candidates": 23,
+   "fillCandidates": 14,
+   "fillWithField": 13,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 9
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 9,
+   "fillCandidates": 8,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 8,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 24,
+ "fillWithField": 15,
+ "signatureCaptions": 6,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 11,
+  "overlapsOnly": 0,
+  "add": 9,
+  "addSignature": 0,
+  "total": 20
+ }
+}

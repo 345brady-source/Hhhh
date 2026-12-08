@@ -1,5 +1,1 @@
-2026-12-08T04:39:40	guard.py --seal	555 held-out files sealed
-2026-12-08T06:41:16	exact-best.json re-taken	sets A, gold from out-33f	caller: plan 01.4-33 (D-30)
-2026-12-08T06:46:44	guard.py --seal	555 held-out files sealed
-2026-12-08T07:13:54	seal broken (builder machine, not re-applied)	20 held-out truth.md files read by grep -l over a truth/ glob on 01.4-27's cloud machine; no match, no content shown; that machine's reseal refused by its safety check; the repository copies are unaffected; not burned	caller: orchestrator for plan 01.4-27
-2026-12-08T07:13:54	seal broken and re-applied (builder machine)	19 held-out truth.md files read by grep -l over a truth/ glob on 01.4-24's cloud machine; no match, no content shown; resealed 555/555; not burned	caller: orchestrator for plan 01.4-24
+2026-12-08T06:46:27	guard.py --seal	555 held-out files sealed

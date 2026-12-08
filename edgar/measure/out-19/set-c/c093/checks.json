@@ -1,0 +1,797 @@
+{
+ "fields": 10,
+ "strayOverText": [
+  {
+   "page": 5,
+   "kind": "date",
+   "owner": "investor",
+   "box": [
+    115.4,
+    558.0,
+    229.1,
+    573.9
+   ],
+   "label": "Date",
+   "words": [
+    "day",
+    "of"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    295.1,
+    94.1,
+    316.9,
+    106.9
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    239.1,
+    572.2,
+    254.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    252.6,
+    572.2,
+    268.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    266.1,
+    572.2,
+    281.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    279.6,
+    572.2,
+    295.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    293.1,
+    572.2,
+    308.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    306.6,
+    572.2,
+    322.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    320.1,
+    572.2,
+    335.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    333.6,
+    578.2,
+    349.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    443.9,
+    578.2,
+    459.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    461.1,
+    578.2,
+    476.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    527.9,
+    578.2,
+    543.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    611.1,
+    578.2,
+    626.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    644.9,
+    578.2,
+    660.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    108.4,
+    46.6,
+    118.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    120.4,
+    46.6,
+    130.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    144.4,
+    46.6,
+    154.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    156.4,
+    46.6,
+    166.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    168.4,
+    46.6,
+    178.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    192.4,
+    46.6,
+    202.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    216.4,
+    46.6,
+    226.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    240.4,
+    46.6,
+    250.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    264.4,
+    46.6,
+    274.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    300.4,
+    46.6,
+    310.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    36.6,
+    324.4,
+    46.6,
+    334.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    319.3,
+    108.4,
+    329.3,
+    118.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    319.3,
+    132.4,
+    329.3,
+    142.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    319.3,
+    156.4,
+    329.3,
+    166.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    319.3,
+    180.4,
+    329.3,
+    190.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    319.3,
+    192.4,
+    329.3,
+    202.4
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    234.2,
+    164.4,
+    264.2,
+    179.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    253.7,
+    188.4,
+    278.7,
+    203.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    391.5,
+    188.4,
+    551.5,
+    203.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    148.8,
+    320.4,
+    283.8,
+    335.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    152.8,
+    92.9,
+    321.6,
+    108.4
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    414.5,
+    92.9,
+    577.2,
+    108.4
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    329.0,
+    477.6,
+    419.3,
+    493.1
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    476.8,
+    477.6,
+    577.2,
+    493.1
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    296.1,
+    544.4,
+    419.3,
+    559.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    476.8,
+    544.4,
+    577.2,
+    559.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    296.1,
+    628.4,
+    419.3,
+    643.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    528.7,
+    628.4,
+    577.2,
+    643.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    444.0,
+    661.4,
+    462.0,
+    676.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    504.3,
+    661.4,
+    577.2,
+    676.9
+   ],
+   "why": "one of 2 places on one line (captions on the line)"
+  },
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    69.7,
+    246.9,
+    84.7,
+    262.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    69.7,
+    282.9,
+    84.7,
+    298.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    69.7,
+    318.9,
+    84.7,
+    334.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 3,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    486.9,
+    120.7,
+    502.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    66.9,
+    120.7,
+    82.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    126.9,
+    120.7,
+    142.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    150.9,
+    120.7,
+    166.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    198.9,
+    120.7,
+    214.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    234.9,
+    120.7,
+    250.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    294.9,
+    120.7,
+    310.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    330.9,
+    120.7,
+    346.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    378.9,
+    120.7,
+    394.4
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 4,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    105.7,
+    426.9,
+    120.7,
+    442.4
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 5,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 64,
+   "fillCandidates": 44,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 44,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 7,
+   "fillCandidates": 6,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 10,
+   "fillCandidates": 9,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 9,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 4,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "6": {
+   "kind": "text",
+   "fields": 2,
+   "candidates": 3,
+   "fillCandidates": 2,
+   "fillWithField": 2,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 67,
+ "fillWithField": 10,
+ "signatureCaptions": 20,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 1,
+  "markedOnly": 3,
+  "overlapsOnly": 0,
+  "add": 57,
+  "addSignature": 0,
+  "total": 61
+ }
+}

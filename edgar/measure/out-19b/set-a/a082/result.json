@@ -1,0 +1,1221 @@
+{
+ "id": "a082",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-a/a082/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19b",
+ "when": "2026-12-08T08:29:25.824Z",
+ "row": {
+  "id": "a082",
+  "pages": 9,
+  "textPages": 5,
+  "picturePages": 0,
+  "emptyPages": 4,
+  "offer": "none",
+  "seconds": 1.1,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 29,
+  "marked": 14,
+  "allMarked": 48.3,
+  "fillCandidates": 21,
+  "fillWithField": 19,
+  "coverage": 90.5,
+  "strayOverText": 2,
+  "strayNoPlace": 12,
+  "placeNoField": 2,
+  "overlaps": 0,
+  "noSignature": 0,
+  "signatureFields": 3,
+  "consoleErrors": 0,
+  "sponsorWork": 25,
+  "work": {
+   "removeOrMove": 14,
+   "markedOnly": 9,
+   "overlapsOnly": 0,
+   "add": 2,
+   "addSignature": 0,
+   "total": 25,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 25,
+   "firm": 4
+  },
+  "summary": "9 pages read. 12 tick boxes, 14 blanks and 3 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 9. Your firm’s signature line was found on page 9. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in f",
+  "totalSeconds": 2.2,
+  "meta": {
+   "form": "SB-2/A",
+   "made": "printed-landscape",
+   "content": "real text (some pages blank or nearly blank)"
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 421,
+  "readingMs": 1102,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "9 pages read. 12 tick boxes, 14 blanks and 3 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 9. Your firm’s signature line was found on page 9. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "9 pages read. 12 tick boxes, 14 blanks and 3 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 9. Your firm’s signature line was found on page 9. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "14 fields need your review before investors can sign.",
+   "14 fields need your review before investors can sign.14 fields need your review before investors can sign.",
+   "Confirm or move the 14 fields marked for review.",
+   "9 pages read. 12 tick boxes, 14 blanks and 3 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 9. Your firm’s signature line was found on page 9. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "Confirm or move the 14 fields marked for review.",
+   "14 fields need your review before investors can sign.14 fields need your review before investors can sign.",
+   "14 fields need your review before investors can sign.",
+   "14 fields need your review before investors can sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 9,
+   "scanned": [],
+   "failed": [],
+   "places": 29,
+   "left": [],
+   "boxes": 12,
+   "blanks": 14,
+   "signatures": 3,
+   "initials": 0,
+   "investorPages": [
+    9
+   ],
+   "firmPages": [
+    9
+   ],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxefucpvo5pak",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxefucpv4e18b",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxefucpvw369k",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 14,
+  "editorPages": 9,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 99,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 29,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 300,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "empty",
+   "words": 0,
+   "size": [
+    792,
+    612
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "text",
+   "words": 57,
+   "size": [
+    792,
+    612
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 23,
+  "fill": 21,
+  "byKind": {
+   "rule": 18,
+   "rule (not counted)": 2,
+   "underscore": 3
+  },
+  "signatureCaptions": [
+   {
+    "page": 9,
+    "word": "Signatures:",
+    "box": [
+     33.7,
+     40.8,
+     92.2,
+     52.8
+    ]
+   },
+   {
+    "page": 9,
+    "word": "Signature",
+    "box": [
+     40.9,
+     160.8,
+     90.7,
+     172.8
+    ]
+   },
+   {
+    "page": 9,
+    "word": "signature)",
+    "box": [
+     214.3,
+     160.8,
+     266.1,
+     172.8
+    ]
+   },
+   {
+    "page": 9,
+    "word": "Signature",
+    "box": [
+     330.4,
+     160.8,
+     380.2,
+     172.8
+    ]
+   },
+   {
+    "page": 9,
+    "word": "signature)",
+    "box": [
+     503.8,
+     160.8,
+     555.5,
+     172.8
+    ]
+   },
+   {
+    "page": 9,
+    "word": "By",
+    "box": [
+     40.9,
+     352.8,
+     54.9,
+     364.8
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {
+   "9": [
+    {
+     "page": 9,
+     "kind": "date",
+     "owner": "investor",
+     "box": [
+      104.7,
+      63.7,
+      303.4,
+      79.2
+     ],
+     "label": "Date",
+     "words": [
+      "day",
+      "of"
+     ],
+     "ink": 0
+    },
+    {
+     "page": 9,
+     "kind": "date",
+     "owner": "firm",
+     "box": [
+      194.8,
+      299.5,
+      512.5,
+      315
+     ],
+     "label": "Date",
+     "words": [
+      "day",
+      "of"
+     ],
+     "ink": 0
+    }
+   ]
+  },
+  "strayNoPlace": {
+   "1": [
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      75.3,
+      461.6,
+      100.3,
+      475
+     ],
+     "label": "Checkbox"
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      168.1,
+      469.1,
+      193.1,
+      482.5
+     ],
+     "label": "Joint Tenants with rights of Survivorship"
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      75.3,
+      503.6,
+      100.3,
+      517.1
+     ],
+     "label": "Checkbox"
+    },
+    {
+     "page": 1,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      165.1,
+      510.4,
+      190.1,
+      523.8
+     ],
+     "label": "Custodian"
+    }
+   ],
+   "2": [
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      75.3,
+      28.3,
+      100.3,
+      41.7
+     ],
+     "label": "Checkbox"
+    },
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      168.1,
+      35,
+      193.1,
+      48.4
+     ],
+     "label": "Uniform Gifts to Minors Act of the State"
+    },
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      75.3,
+      83.8,
+      100.3,
+      97.2
+     ],
+     "label": "Checkbox"
+    },
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      168.1,
+      83.8,
+      193.1,
+      97.2
+     ],
+     "label": "Checkbox"
+    },
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      174.1,
+      125.2,
+      199.1,
+      138.6
+     ],
+     "label": "Other"
+    },
+    {
+     "page": 2,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      75.3,
+      132.6,
+      100.3,
+      146.1
+     ],
+     "label": "Trust"
+    }
+   ],
+   "5": [
+    {
+     "page": 5,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      391.7,
+      381.2,
+      416.7,
+      394.6
+     ],
+     "label": "Yes"
+    },
+    {
+     "page": 5,
+     "kind": "checkbox",
+     "owner": "investor",
+     "box": [
+      452.6,
+      381.2,
+      477.6,
+      394.6
+     ],
+     "label": "No"
+    }
+   ]
+  },
+  "placeNoField": {
+   "9": [
+    {
+     "page": 9,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      323.4,
+      65.1,
+      335.4,
+      80.6
+     ],
+     "why": "run of underscores"
+    },
+    {
+     "page": 9,
+     "kind": "underscore",
+     "src": "vector",
+     "box": [
+      536.5,
+      300.6,
+      548.5,
+      316.1
+     ],
+     "why": "run of underscores"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 0,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 9,
+    "candidates": 5,
+    "fillCandidates": 5,
+    "fillWithField": 5,
+    "strayOverText": 0,
+    "strayNoPlace": 4,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 4
+   },
+   "2": {
+    "kind": "text",
+    "fields": 9,
+    "candidates": 4,
+    "fillCandidates": 3,
+    "fillWithField": 3,
+    "strayOverText": 0,
+    "strayNoPlace": 6,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 6
+   },
+   "3": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 3,
+    "candidates": 1,
+    "fillCandidates": 1,
+    "fillWithField": 1,
+    "strayOverText": 0,
+    "strayNoPlace": 2,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 1
+   },
+   "6": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "empty",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "9": {
+    "kind": "text",
+    "fields": 8,
+    "candidates": 12,
+    "fillCandidates": 12,
+    "fillWithField": 10,
+    "strayOverText": 2,
+    "strayNoPlace": 0,
+    "placeNoField": 2,
+    "overlaps": 0,
+    "marked": 3
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxefucsgdilgo",
+   "page": 1,
+   "kind": "text",
+   "x0": 213.3,
+   "top": 141.8,
+   "x1": 259.3,
+   "bottom": 157.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The agreement prints a line here, but the portal could not tell what it is for. It is optional: say what goes here and who fills it in, or remove it.",
+   "confidence": "low",
+   "fine": "amount",
+   "label": "1. INVESTMENT"
+  },
+  {
+   "id": "fd-mxefucsgdls2d",
+   "page": 1,
+   "kind": "text",
+   "x0": 355.8,
+   "top": 181.6,
+   "x1": 490.8,
+   "bottom": 197.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "amount",
+   "label": "Commitment amount"
+  },
+  {
+   "id": "fd-mxefucsgz83mn",
+   "page": 1,
+   "kind": "text",
+   "x0": 147.7,
+   "top": 407.2,
+   "x1": 247.7,
+   "bottom": 423.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "phone",
+   "label": "Business Phone"
+  },
+  {
+   "id": "fd-mxefucsggfy57",
+   "page": 1,
+   "kind": "text",
+   "x0": 355.4,
+   "top": 407.2,
+   "x1": 447.4,
+   "bottom": 423.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "phone",
+   "label": "Home Phone"
+  },
+  {
+   "id": "fd-mxefucsgk656h",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 75.3,
+   "top": 461.6,
+   "x1": 100.3,
+   "bottom": 475,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This box has no words beside it: check what it is for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Checkbox"
+  },
+  {
+   "id": "fd-mxefucsgjrfbj",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 168.1,
+   "top": 469.1,
+   "x1": 193.1,
+   "bottom": 482.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Joint Tenants with rights of Survivorship"
+  },
+  {
+   "id": "fd-mxefucsgm0eww",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 75.3,
+   "top": 503.6,
+   "x1": 100.3,
+   "bottom": 517.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "person",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This box has no words beside it: check what it is for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Checkbox"
+  },
+  {
+   "id": "fd-mxefucsg7ry30",
+   "page": 1,
+   "kind": "checkbox",
+   "x0": 165.1,
+   "top": 510.4,
+   "x1": 190.1,
+   "bottom": 523.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Custodian"
+  },
+  {
+   "id": "fd-mxefucsgjd6r5",
+   "page": 1,
+   "kind": "text",
+   "x0": 171.5,
+   "top": 524.4,
+   "x1": 497.4,
+   "bottom": 537.3,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "for"
+  },
+  {
+   "id": "fd-mxefucsg5p411",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 75.3,
+   "top": 28.3,
+   "x1": 100.3,
+   "bottom": 41.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This box has no words beside it: check what it is for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Checkbox"
+  },
+  {
+   "id": "fd-mxefucsgxcbqn",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 168.1,
+   "top": 35,
+   "x1": 193.1,
+   "bottom": 48.4,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Uniform Gifts to Minors Act of the State"
+  },
+  {
+   "id": "fd-mxefucsgt9env",
+   "page": 2,
+   "kind": "text",
+   "x0": 166.1,
+   "top": 49,
+   "x1": 345.1,
+   "bottom": 61.9,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "other",
+   "label": "of"
+  },
+  {
+   "id": "fd-mxefucsggbx9u",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 75.3,
+   "top": 83.8,
+   "x1": 100.3,
+   "bottom": 97.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This box has no words beside it: check what it is for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Checkbox"
+  },
+  {
+   "id": "fd-mxefucsgyotnp",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 168.1,
+   "top": 83.8,
+   "x1": 193.1,
+   "bottom": 97.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This box has no words beside it: check what it is for.",
+   "confidence": "medium",
+   "fine": "checkbox",
+   "label": "Checkbox"
+  },
+  {
+   "id": "fd-mxefucsgt4xzy",
+   "page": 2,
+   "kind": "text",
+   "x0": 220.1,
+   "top": 95.2,
+   "x1": 555.1,
+   "bottom": 110.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The words before this blank may not be its label: check what goes here.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Corporation"
+  },
+  {
+   "id": "fd-mxefucsg597k5",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 174.1,
+   "top": 125.2,
+   "x1": 199.1,
+   "bottom": 138.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Other"
+  },
+  {
+   "id": "fd-mxefucsgrff27",
+   "page": 2,
+   "kind": "checkbox",
+   "x0": 75.3,
+   "top": 132.6,
+   "x1": 100.3,
+   "bottom": 146.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Trust"
+  },
+  {
+   "id": "fd-mxefucsgaxmj0",
+   "page": 2,
+   "kind": "text",
+   "x0": 201.5,
+   "top": 139.2,
+   "x1": 515.4,
+   "bottom": 152.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "explain"
+  },
+  {
+   "id": "fd-mxefucsgn0fj5",
+   "page": 5,
+   "kind": "checkbox",
+   "x0": 391.7,
+   "top": 381.2,
+   "x1": 416.7,
+   "bottom": 394.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "Yes"
+  },
+  {
+   "id": "fd-mxefucsgkm3zp",
+   "page": 5,
+   "kind": "checkbox",
+   "x0": 452.6,
+   "top": 381.2,
+   "x1": 477.6,
+   "bottom": 394.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "checkbox",
+   "label": "No"
+  },
+  {
+   "id": "fd-mxefucsgyk1aa",
+   "page": 5,
+   "kind": "text",
+   "x0": 32.7,
+   "top": 499.6,
+   "x1": 141.7,
+   "bottom": 512.7,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "amount",
+   "label": "reject the subscription by"
+  },
+  {
+   "id": "fd-mxefucsgnvwhl",
+   "page": 9,
+   "kind": "date",
+   "x0": 104.7,
+   "top": 63.7,
+   "x1": 303.4,
+   "bottom": 79.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "date",
+   "label": "Date"
+  },
+  {
+   "id": "fd-mxefucsgh0ms1",
+   "page": 9,
+   "kind": "text",
+   "x0": 350.4,
+   "top": 63.7,
+   "x1": 565.4,
+   "bottom": 79.2,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "text",
+   "label": "200__ at"
+  },
+  {
+   "id": "fd-mxefucsg10v84",
+   "page": 9,
+   "kind": "text",
+   "x0": 38.7,
+   "top": 81.2,
+   "x1": 169.7,
+   "bottom": 92.7,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "A blank inside a sentence: check what goes here and who fills it in.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Text"
+  },
+  {
+   "id": "fd-mxefucsgtudf2",
+   "page": 9,
+   "kind": "signature",
+   "x0": 339.1,
+   "top": 115.2,
+   "x1": 604,
+   "bottom": 158.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxefucsgz4v7g",
+   "page": 9,
+   "kind": "signature",
+   "x0": 49.6,
+   "top": 122.6,
+   "x1": 314.6,
+   "bottom": 158.8,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxefucsg4844o",
+   "page": 9,
+   "kind": "date",
+   "x0": 194.8,
+   "top": 299.5,
+   "x1": 512.5,
+   "bottom": 315,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "date",
+   "label": "Date"
+  },
+  {
+   "id": "fd-mxefucsg0ls8e",
+   "page": 9,
+   "kind": "signature",
+   "x0": 54.9,
+   "top": 321.8,
+   "x1": 283.9,
+   "bottom": 365.3,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxefucsg6qbf5",
+   "page": 9,
+   "kind": "text",
+   "x0": 373,
+   "top": 349.8,
+   "x1": 602,
+   "bottom": 365.3,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "title",
+   "label": "Title"
+  }
+ ],
+ "pictures": []
+}

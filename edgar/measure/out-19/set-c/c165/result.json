@@ -1,0 +1,908 @@
+{
+ "id": "c165",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-c/c165/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19",
+ "when": "2026-12-08T08:11:19.548Z",
+ "row": {
+  "id": "c165",
+  "pages": 11,
+  "textPages": 11,
+  "picturePages": 0,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 36.7,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 1,
+  "marked": 1,
+  "allMarked": 100,
+  "fillCandidates": 34,
+  "fillWithField": 0,
+  "coverage": 0,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 34,
+  "overlaps": 0,
+  "noSignature": 1,
+  "signatureFields": 0,
+  "consoleErrors": 1,
+  "sponsorWork": 36,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 1,
+   "overlapsOnly": 0,
+   "add": 34,
+   "addSignature": 1,
+   "total": 36,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {
+   "investor": 1
+  },
+  "summary": "10 pages read. 0 tick boxes, 1 blank and 0 signature lines got a field, each on a place the agreement prints. Pages 1 to 8, 10 and 11 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The portal could not read page 9: nothing was placed there. No signature line for the investor was found: add a signature field for the investor where they sign befo",
+  "totalSeconds": 37.7,
+  "meta": {
+   "form": "",
+   "made": "",
+   "content": ""
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 35987,
+  "readingMs": 36672,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "10 pages read. 0 tick boxes, 1 blank and 0 signature lines got a field, each on a place the agreement prints. Pages 1 to 8, 10 and 11 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The portal could not read page 9: nothing was placed there. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "10 pages read. 0 tick boxes, 1 blank and 0 signature lines got a field, each on a place the agreement prints. Pages 1 to 8, 10 and 11 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The portal could not read page 9: nothing was placed there. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "9 fields need your review before investors can sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "10 pages read. 0 tick boxes, 1 blank and 0 signature lines got a field, each on a place the agreement prints. Pages 1 to 8, 10 and 11 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The portal could not read page 9: nothing was placed there. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. This document was read from page pictures, which is common when a document is printed to PDF. For better accuracy, upload a PDF with selectable text. Fields marked Review must be confirmed or moved to the right place before saving: on a page read from its picture, check every field and choose “I have checked this page”; a field the portal could not name, or whose owner it is unsure of, is confirmed by itself. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 10,
+   "scanned": [],
+   "failed": [
+    9
+   ],
+   "places": 1,
+   "left": [],
+   "boxes": 0,
+   "blanks": 1,
+   "signatures": 0,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11
+   ],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": true,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxef6daqk7vnr",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxef6daqf186f",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxef6daqtt70d",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 1,
+  "editorPages": 11,
+  "consoleErrors": [
+   "console: Placing fields on page 9 failed: Cannot read properties of undefined (reading 's')"
+  ],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "text",
+   "words": 580,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "text",
+   "words": 217,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "text",
+   "words": 550,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "text",
+   "words": 685,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "text",
+   "words": 936,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "text",
+   "words": 762,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "text",
+   "words": 590,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "text",
+   "words": 371,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "text",
+   "words": 297,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 10,
+   "kind": "text",
+   "words": 819,
+   "size": [
+    612,
+    792
+   ]
+  },
+  {
+   "page": 11,
+   "kind": "text",
+   "words": 428,
+   "size": [
+    612,
+    792
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 53,
+  "fill": 34,
+  "byKind": {
+   "rule (not counted)": 19,
+   "rule": 14,
+   "tick": 17,
+   "captionsplit": 3
+  },
+  "signatureCaptions": [
+   {
+    "page": 9,
+    "word": "by",
+    "box": [
+     219.9,
+     119.1,
+     231,
+     130
+    ]
+   },
+   {
+    "page": 9,
+    "word": "signatory",
+    "box": [
+     320.7,
+     157.1,
+     361.6,
+     168
+    ]
+   },
+   {
+    "page": 9,
+    "word": "Signature",
+    "box": [
+     41.3,
+     352.4,
+     83,
+     363.3
+    ]
+   },
+   {
+    "page": 9,
+    "word": "Signature",
+    "box": [
+     41.3,
+     390.3,
+     83,
+     401.2
+    ]
+   },
+   {
+    "page": 9,
+    "word": "Signatory",
+    "box": [
+     95.1,
+     428.3,
+     137.7,
+     439.2
+    ]
+   },
+   {
+    "page": 9,
+    "word": "by",
+    "box": [
+     91.9,
+     643.5,
+     103.1,
+     654.4
+    ]
+   }
+  ],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "9": [
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      349.2,
+      89.5,
+      395.6,
+      105
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      473,
+      90.2,
+      566.9,
+      105.7
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      297.1,
+      115.7,
+      468.1,
+      131.2
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      140.1,
+      292.9,
+      155.6
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      504.8,
+      204,
+      543.7,
+      219.5
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      237.8,
+      292.9,
+      253.3
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      354.1,
+      242.1,
+      541.7,
+      257.6
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      335.5,
+      292.9,
+      351
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      373.7,
+      292.9,
+      389.2
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      411.6,
+      292.9,
+      427.1
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      449.5,
+      292.9,
+      465
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      40.8,
+      500.1,
+      292.9,
+      515.6
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      111.1,
+      588.7,
+      292.9,
+      604.2
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "rule",
+     "src": "vector",
+     "box": [
+      110.4,
+      613.9,
+      292.9,
+      629.4
+     ],
+     "why": "drawn rule"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      42.2,
+      206.7,
+      48,
+      214.6
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      42.2,
+      219.4,
+      48,
+      227.3
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      42.2,
+      304.4,
+      48,
+      312.3
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      42.2,
+      317.1,
+      48,
+      325
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      185.2,
+      315.6,
+      192.7
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      197.9,
+      315.6,
+      205.4
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      210.1,
+      315.6,
+      218
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      222.8,
+      315.6,
+      230.7
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      235.5,
+      315.6,
+      243.4
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      248.2,
+      315.6,
+      256.1
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      286.1,
+      315.6,
+      294.1
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      298.6,
+      315.6,
+      306.5
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      311.3,
+      315.6,
+      319.2
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      324.1,
+      315.6,
+      332
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      387.2,
+      315.6,
+      395.1
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      309.9,
+      450.5,
+      315.6,
+      458.5
+     ],
+     "why": "box glyph"
+    },
+    {
+     "page": 9,
+     "kind": "tick",
+     "src": "vector",
+     "box": [
+      90.1,
+      592.4,
+      108.4,
+      603.3
+     ],
+     "why": "typed tick box \"( )\""
+    },
+    {
+     "page": 9,
+     "kind": "captionsplit",
+     "src": "vector",
+     "box": [
+      40.8,
+      538.1,
+      104.6,
+      553.6
+     ],
+     "why": "one of 3 places on one line (captions under the line)"
+    },
+    {
+     "page": 9,
+     "kind": "captionsplit",
+     "src": "vector",
+     "box": [
+      104.6,
+      538.1,
+      213.8,
+      553.6
+     ],
+     "why": "one of 3 places on one line (captions under the line)"
+    },
+    {
+     "page": 9,
+     "kind": "captionsplit",
+     "src": "vector",
+     "box": [
+      213.8,
+      538.1,
+      292.9,
+      553.6
+     ],
+     "why": "one of 3 places on one line (captions under the line)"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": 1,
+  "perPage": {
+   "1": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 4,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 4,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 0,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 3,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "9": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 35,
+    "fillCandidates": 34,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 34,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "10": {
+    "kind": "text",
+    "fields": 1,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 1
+   },
+   "11": {
+    "kind": "text",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [
+  {
+   "id": "fd-mxef72lzimgbg",
+   "page": 10,
+   "kind": "text",
+   "x0": 34.5,
+   "top": 629,
+   "x1": 180.6,
+   "bottom": 644.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page has no text, so the portal read it from its picture, and the words by this place were hard to read. Check what this field is for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "1 For purposes of calculating a natural persor"
+  }
+ ],
+ "pictures": []
+}

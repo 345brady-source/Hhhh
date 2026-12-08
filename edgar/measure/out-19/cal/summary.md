@@ -1,0 +1,28 @@
+# Measure: b19 (2026-12-08T08:21:28.320Z)
+
+Root `/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19`, documents from `/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/measure/calibration.json`, limit 600 s a document, 308.6 s in all; reading time a document: median 8.3 s, 95th percentile 172.5 s; a picture page: median 3.9 s.
+
+| document | ready to send | fail | sponsor work | pages | picture p. | offer | s | opened | fields | marked % | places with a field % | place, no field | stray: no place | stray: over text | overlaps | no signature | console errors |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| owner-form | **NO** |  | 244 | 8 | 8 | none | 43.3 | yes | 241 | 100 | 98.7 | 3 | 1 | 0 | 0 | unknown | 0 |
+| PPM_Blackcommerce_LLC_SEC_EDGAR | **NO** |  | 155 | 112 | 14 | none | 10.3 | yes | 55 | 41.8 | 18.8 | 125 | 14 | 0 | 0 | 0 | 0 |
+| PPM_RockStep_Hometown_America_Fund_I | yes |  | 0 | 69 | 0 | none | 5.2 | yes | 0 | 0 | unknown | 0 | 0 | 0 | 0 | 0 | 0 |
+| PPM_Worcester_Fund_LLC | **NO** |  | 1 | 85 | 0 | none | 6.3 | yes | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Subscription_Hedge_Fund_Template | **NO** |  | 21 | 18 | 0 | none | 1.8 | yes | 64 | 23.4 | 92.8 | 5 | 1 | 0 | 0 | 0 | 0 |
+| Subscription_ILPA_Model_Subscription_Agreement | **NO** |  | 22 | 25 | 0 | none | 2.2 | yes | 58 | 32.8 | 95.1 | 3 | 0 | 0 | 0 | 0 | 0 |
+| Subscription_PA_SERS_Insight_Venture_Partners_VIII_Closing_Binder_Redacted | **NO** |  | 401 | 72 | 72 | none | 172.5 | yes | 290 | 100 | 69.7 | 111 | 7 | 1 | 0 | 0 | 200 |
+| Subscription_PA_SERS_Lubert_Adler_Real_Estate_Fund_VII_Redacted | **NO** |  | 88 | 43 | 3 | none | 17.7 | yes | 160 | 27.5 | 78.2 | 44 | 0 | 0 | 0 | 0 | 4 |
+| **total** | 1/8 | 0 failed | 932 | 432 | 97 | 0 shown | 308.6 | 8/8 | 868 | 72.8 | 73.3 | 292 | 23 | 1 | 0 | 0 (1 unknown) | 204 |
+
+Held-out documents: 1 read, results sealed (no pictures, no rows here); offers 0, zero fields 0, unreadable 0, timed out 0, broken 0, no signature 0, console errors 0.
+
+## What the portal said
+
+- **owner-form**: 8 pages read. 61 tick boxes, 111 blanks, 4 signature lines and 65 places for initials got a field, each on a place the agreement prints. Pages 1 to 8 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The investor’s signature line was found on page 5. No signature line for your firm was found, so your firm does not sign this agreement. Add a signat
+- **PPM_Blackcommerce_LLC_SEC_EDGAR**: 112 pages read. 14 tick boxes, 35 blanks and 6 signature lines got a field, each on a place the agreement prints. Page 51 had no text, so the portal read it from the picture of the page. Check the fields on that page. The investor’s signature line was found on pages 101, 103, 110 and 111. Your firm’s signature line was found on page 109. This document was read from page pictures, which is common w
+- **PPM_RockStep_Hometown_America_Fund_I**: 69 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Field
+- **PPM_Worcester_Fund_LLC**: 85 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. The agreement refers to a signature page that this PDF does not contain: add the investor’s signature field by hand, or upload the complete document. No signature line for your firm was found, so
+- **Subscription_Hedge_Fund_Template**: 18 pages read. 0 tick boxes, 55 blanks and 9 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on pages 5, 9, 10, 15 and 18. Your firm’s signature line was found on page 5. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields se
+- **Subscription_ILPA_Model_Subscription_Agreement**: 25 pages read. 11 tick boxes, 41 blanks and 6 signature lines got a field, each on a place the agreement prints. The investor’s signature line was found on page 11. Your firm’s signature line was found on pages 12 and 13. Fields marked Review are listed on the left: confirm each one or move it to the right place before saving. Fields for “Investor” are completed by each investor. Fields set to be 
+- **Subscription_PA_SERS_Insight_Venture_Partners_VIII_Closing_Binder_Redacted**: 72 pages read. 49 tick boxes, 231 blanks and 10 signature lines got a field, each on a place the agreement prints. Pages 1 to 72 had no text, so the portal read them from the picture of each page. Check the fields on those pages. 33 boxes that already hold print or writing got no field. The investor’s signature line was found on pages 38, 60, 63 and 65. Your firm’s signature line was found on page
+- **Subscription_PA_SERS_Lubert_Adler_Real_Estate_Fund_VII_Redacted**: 43 pages read. 62 tick boxes, 94 blanks and 4 signature lines got a field, each on a place the agreement prints. Pages 21, 41 and 43 had no text, so the portal read them from the picture of each page. Check the fields on those pages. The investor’s signature line was found on pages 20, 41 and 43. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature 

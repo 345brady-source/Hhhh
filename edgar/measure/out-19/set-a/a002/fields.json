@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxedx0a7c7xvg",
+   "page": 4,
+   "kind": "signature",
+   "x0": 92.9,
+   "top": 131.2,
+   "x1": 283.3,
+   "bottom": 175.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "Could not tell whether the investor or your firm fills this in.",
+   "confidence": "medium",
+   "fine": "signature",
+   "label": "Signature"
+  },
+  {
+   "id": "fd-mxedx0a7nlgcv",
+   "page": 4,
+   "kind": "signature",
+   "x0": 92.9,
+   "top": 247.9,
+   "x1": 283.3,
+   "bottom": 292.2,
+   "owner": "firm",
+   "signer": "Kestrel Bay (countersigns)",
+   "other": "",
+   "forType": "",
+   "required": true,
+   "shownRequired": true,
+   "review": false,
+   "reason": "",
+   "confidence": "high",
+   "fine": "signature",
+   "label": "Signature"
+  }
+ ]
+}

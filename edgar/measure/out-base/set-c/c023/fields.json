@@ -1,0 +1,44 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxecz7xna98qe",
+   "page": 29,
+   "kind": "text",
+   "x0": 205.1,
+   "top": 235.9,
+   "x1": 588.2,
+   "bottom": 455.6,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  },
+  {
+   "id": "fd-mxecz7xnerlr3",
+   "page": 62,
+   "kind": "text",
+   "x0": 204,
+   "top": 234,
+   "x1": 587.1,
+   "bottom": 454,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  }
+ ]
+}

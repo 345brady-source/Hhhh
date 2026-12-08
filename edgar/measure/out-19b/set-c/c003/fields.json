@@ -1,0 +1,24 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxeg7ylshj7p2",
+   "page": 14,
+   "kind": "text",
+   "x0": 243,
+   "top": 247.8,
+   "x1": 259.7,
+   "bottom": 253.1,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "The portal found this box on the picture but could not read the words by it, so it is named by its shape. Say what it is for, or remove it. The portal could not tell from the words on the page who completes this place. Say who it is for, or confirm it.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "Box"
+  }
+ ]
+}

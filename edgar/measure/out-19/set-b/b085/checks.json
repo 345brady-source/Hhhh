@@ -1,0 +1,993 @@
+{
+ "fields": 77,
+ "strayOverText": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    254.3,
+    72.4,
+    260.8
+   ],
+   "label": "Additional Investments. Check this box if you are purchasing",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    296.4,
+    72.4,
+    302.8
+   ],
+   "label": "Check this box if you are purchasing Shares from a registere",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    372.1,
+    72.4,
+    378.6
+   ],
+   "label": "Individual",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    390.1,
+    72.4,
+    396.6
+   ],
+   "label": "Joint Tenants with Rights of Survivorship",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    408.1,
+    72.4,
+    414.6
+   ],
+   "label": "Tenants in Common",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    456.1,
+    72.4,
+    462.6
+   ],
+   "label": "Partnership \u2014 Authorized signature required. Include copy of",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    660.2,
+    72.4,
+    666.7
+   ],
+   "label": "Other Non-Custodial Ownership Account (Specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    702.9,
+    72.4,
+    709.4
+   ],
+   "label": "Traditional IRA \u2014 Custodian signature required in Section 10",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    720.9,
+    72.4,
+    727.4
+   ],
+   "label": "Roth IRA \u2014 Custodian signature required in Section 10 below",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    738.9,
+    72.4,
+    745.4
+   ],
+   "label": "KEOGH Plan \u2014 Custodian signature required in Section 10 belo",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    83.3,
+    72.4,
+    89.8
+   ],
+   "label": "Simplified Employee Pension/Trust (SEP)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    101.3,
+    72.4,
+    107.8
+   ],
+   "label": "Pension or Profit-Sharing Plan \u2014 Custodian signature require",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 7,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    155.3,
+    72.4,
+    161.8
+   ],
+   "label": "Other (Specify)",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    69.6,
+    230.3,
+    76.6,
+    236.8
+   ],
+   "label": "U.S. Citizen",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    186.3,
+    230.3,
+    193.3,
+    236.8
+   ],
+   "label": "Resident Alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    312.9,
+    230.3,
+    319.9,
+    236.8
+   ],
+   "label": "Non-Resident Alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    69.6,
+    435.1,
+    76.6,
+    441.6
+   ],
+   "label": "U.S. Citizen",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    186.3,
+    435.1,
+    193.3,
+    441.6
+   ],
+   "label": "Resident Alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 9,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    312.9,
+    435.1,
+    319.9,
+    441.6
+   ],
+   "label": "Non-Resident Alien",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    119.3,
+    72.4,
+    125.8
+   ],
+   "label": "I prefer to participate in the Distribution Reinvestment Pla",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    69.6,
+    303.9,
+    76.6,
+    310.3
+   ],
+   "label": "Checking",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    168.0,
+    303.9,
+    175.0,
+    310.3
+   ],
+   "label": "Savings",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    349.6,
+    72.4,
+    356.1
+   ],
+   "label": "I prefer to participate in the Distribution Reinvestment Pla",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    65.4,
+    385.6,
+    72.4,
+    392.1
+   ],
+   "label": "I prefer that my distribution be sent to my Custodian",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    180.6,
+    728.4,
+    187.6,
+    734.9
+   ],
+   "label": "Shares Sold NAV",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    308.4,
+    728.4,
+    315.4,
+    734.9
+   ],
+   "label": "Purchase Volume Discount",
+   "words": [
+    "o"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    180.6,
+    728.4,
+    187.6,
+    734.9
+   ],
+   "label": "Shares Sold NAV"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    308.4,
+    728.4,
+    315.4,
+    734.9
+   ],
+   "label": "Purchase Volume Discount"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 5,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    68.2,
+    167.9,
+    305.2,
+    183.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    423.4,
+    73.9,
+    433.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    501.4,
+    73.9,
+    511.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    537.4,
+    73.9,
+    547.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 5,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    609.4,
+    73.9,
+    619.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    116.7,
+    73.9,
+    126.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    68.2,
+    546.4,
+    78.2,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    75.7,
+    546.4,
+    85.7,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    96.5,
+    546.4,
+    106.5,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    104.0,
+    546.4,
+    114.0,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    119.1,
+    546.4,
+    129.1,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    126.6,
+    546.4,
+    136.6,
+    556.4
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    68.2,
+    589.9,
+    78.2,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    75.7,
+    589.9,
+    85.7,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    96.5,
+    589.9,
+    106.5,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    104.0,
+    589.9,
+    114.0,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    117.4,
+    589.9,
+    127.4,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 7,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    124.9,
+    589.9,
+    134.9,
+    599.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 11,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    268.5,
+    271.4,
+    399.0,
+    286.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 11,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    409.5,
+    271.4,
+    540.0,
+    286.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 11,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    267.7,
+    479.9,
+    398.2,
+    495.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 11,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    409.5,
+    479.9,
+    540.0,
+    495.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 12,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    152.7,
+    73.9,
+    162.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 12,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    164.7,
+    73.9,
+    174.7
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 14,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    538.9,
+    73.9,
+    548.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  },
+  {
+   "page": 14,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    63.9,
+    574.9,
+    73.9,
+    584.9
+   ],
+   "why": "tick box printed as its fallback glyph \"o\" in a choice column"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 28,
+   "fillCandidates": 23,
+   "fillWithField": 18,
+   "strayOverText": 10,
+   "strayNoPlace": 0,
+   "placeNoField": 5,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 15,
+   "candidates": 34,
+   "fillCandidates": 18,
+   "fillWithField": 5,
+   "strayOverText": 3,
+   "strayNoPlace": 0,
+   "placeNoField": 13,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "empty",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "9": {
+   "kind": "text",
+   "fields": 21,
+   "candidates": 27,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 6,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 10
+  },
+  "10": {
+   "kind": "empty",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "11": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 20,
+   "fillCandidates": 14,
+   "fillWithField": 10,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 8,
+   "candidates": 24,
+   "fillCandidates": 5,
+   "fillWithField": 3,
+   "strayOverText": 7,
+   "strayNoPlace": 2,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "13": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "14": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 6,
+   "fillCandidates": 2,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "15": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 5,
+   "fillCandidates": 1,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "16": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 13,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 2
+  },
+  "17": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "18": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 69,
+ "fillWithField": 43,
+ "signatureCaptions": 19,
+ "signatureFields": 4,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 26,
+  "markedOnly": 14,
+  "overlapsOnly": 0,
+  "add": 26,
+  "addSignature": 0,
+  "total": 66
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "fields": [
+  {
+   "id": "fd-mxef72lzimgbg",
+   "page": 10,
+   "kind": "text",
+   "x0": 34.5,
+   "top": 629,
+   "x1": 180.6,
+   "bottom": 644.5,
+   "owner": "investor",
+   "signer": "Investor (each subscriber)",
+   "other": "",
+   "forType": "",
+   "required": false,
+   "shownRequired": false,
+   "review": true,
+   "reason": "This page has no text, so the portal read it from its picture, and the words by this place were hard to read. Check what this field is for.",
+   "confidence": "medium",
+   "fine": "text",
+   "label": "1 For purposes of calculating a natural persor"
+  }
+ ]
+}

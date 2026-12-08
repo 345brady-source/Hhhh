@@ -1,0 +1,64 @@
+{
+ "fields": 23,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "date",
+   "owner": "firm",
+   "box": [
+    294.6,
+    506.3,
+    495.8,
+    522.2
+   ],
+   "label": "Date",
+   "words": [
+    "day",
+    "of"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 17,
+   "candidates": 18,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "2": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 6,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 1
+  }
+ },
+ "fillCandidates": 23,
+ "fillWithField": 23,
+ "signatureCaptions": 2,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 1,
+  "markedOnly": 5,
+  "overlapsOnly": 0,
+  "add": 0,
+  "addSignature": 0,
+  "total": 6
+ }
+}

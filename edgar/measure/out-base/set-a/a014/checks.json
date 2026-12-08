@@ -1,0 +1,445 @@
+{
+ "fields": 39,
+ "strayOverText": [
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    172.9,
+    99.0,
+    182.3,
+    107.6
+   ],
+   "label": "Aggressive GrowthSpeculation",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    313.2,
+    116.1,
+    322.6,
+    124.7
+   ],
+   "label": "High Risk",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    144.7,
+    116.1,
+    154.0,
+    124.7
+   ],
+   "label": "Low Risk",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    229.5,
+    116.1,
+    238.9,
+    124.7
+   ],
+   "label": "Moderate Risk",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    256.7,
+    136.7,
+    266.0,
+    145.3
+   ],
+   "label": "No",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    229.5,
+    136.7,
+    238.9,
+    145.3
+   ],
+   "label": "Yes",
+   "words": [
+    "(cid:0)"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    172.9,
+    99.0,
+    182.3,
+    107.6
+   ],
+   "label": "Aggressive GrowthSpeculation"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    313.2,
+    116.1,
+    322.6,
+    124.7
+   ],
+   "label": "High Risk"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    144.7,
+    116.1,
+    154.0,
+    124.7
+   ],
+   "label": "Low Risk"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    229.5,
+    116.1,
+    238.9,
+    124.7
+   ],
+   "label": "Moderate Risk"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    256.7,
+    136.7,
+    266.0,
+    145.3
+   ],
+   "label": "No"
+  },
+  {
+   "page": 12,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    229.5,
+    136.7,
+    238.9,
+    145.3
+   ],
+   "label": "Yes"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    386.2,
+    85.4,
+    400.3,
+    100.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    117.2,
+    252.9,
+    132.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    148.4,
+    252.9,
+    163.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    211.5,
+    252.9,
+    227.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    232.1,
+    252.9,
+    247.6
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    252.8,
+    252.9,
+    268.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 8,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    238.8,
+    284.0,
+    252.9,
+    299.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 9,
+   "kind": "dateparts",
+   "src": "vector",
+   "box": [
+    273.5,
+    328.8,
+    358.6,
+    344.3
+   ],
+   "why": "a date printed in 2 parts"
+  },
+  {
+   "page": 10,
+   "kind": "dateparts",
+   "src": "vector",
+   "box": [
+    377.8,
+    430.8,
+    462.9,
+    446.3
+   ],
+   "why": "a date printed in 2 parts"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 5,
+   "fillCandidates": 2,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 1
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "5": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 11,
+   "candidates": 20,
+   "fillCandidates": 17,
+   "fillWithField": 11,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 6,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "9": {
+   "kind": "text",
+   "fields": 1,
+   "candidates": 3,
+   "fillCandidates": 2,
+   "fillWithField": 1,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 8,
+   "fillCandidates": 7,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 5
+  },
+  "11": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "12": {
+   "kind": "text",
+   "fields": 20,
+   "candidates": 14,
+   "fillCandidates": 14,
+   "fillWithField": 14,
+   "strayOverText": 6,
+   "strayNoPlace": 6,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 42,
+ "fillWithField": 33,
+ "signatureCaptions": 9,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 6,
+  "markedOnly": 9,
+  "overlapsOnly": 0,
+  "add": 9,
+  "addSignature": 0,
+  "total": 24
+ }
+}

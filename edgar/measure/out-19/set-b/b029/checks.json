@@ -1,0 +1,515 @@
+{
+ "fields": 38,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    306.8,
+    91.4,
+    336.8,
+    106.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 1,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    208.4,
+    103.4,
+    258.3,
+    118.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    145.4,
+    203.9,
+    175.4,
+    219.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    309.6,
+    289.5,
+    325.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    309.6,
+    578.2,
+    325.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    341.9,
+    289.5,
+    357.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    322.5,
+    341.9,
+    578.2,
+    357.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    373.4,
+    289.5,
+    388.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    77.6,
+    500.1,
+    107.6,
+    515.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    349.4,
+    500.1,
+    379.4,
+    515.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    542.1,
+    283.5,
+    557.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    315.7,
+    542.1,
+    578.2,
+    557.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    578.1,
+    283.5,
+    593.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    315.7,
+    578.1,
+    578.2,
+    593.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.4,
+    226.9,
+    40.4,
+    236.9
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.4,
+    244.9,
+    40.4,
+    254.9
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    40.4,
+    469.2,
+    50.4,
+    479.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    312.2,
+    469.2,
+    322.2,
+    479.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    40.4,
+    487.2,
+    50.4,
+    497.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    312.2,
+    487.2,
+    322.2,
+    497.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    40.4,
+    505.2,
+    50.4,
+    515.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    155.2,
+    505.2,
+    165.2,
+    515.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    312.2,
+    505.2,
+    322.2,
+    515.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    449.7,
+    505.2,
+    459.7,
+    515.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    155.2,
+    523.2,
+    165.2,
+    533.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    449.7,
+    523.2,
+    459.7,
+    533.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    30.4,
+    679.2,
+    40.4,
+    689.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 3,
+   "kind": "glyphbox",
+   "src": "vector",
+   "box": [
+    172.0,
+    679.2,
+    182.0,
+    689.2
+   ],
+   "why": "tick box printed as its fallback glyph \"\u00a8\""
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    504.0,
+    473.1,
+    531.5,
+    488.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 4,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    648.6,
+    88.5,
+    664.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 7,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    33.7,
+    35.9,
+    88.5,
+    51.4
+   ],
+   "why": "drawn rule"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 6,
+   "fillCandidates": 2,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 3,
+   "candidates": 4,
+   "fillCandidates": 3,
+   "fillWithField": 3,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 3
+  },
+  "3": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 28,
+   "fillCandidates": 26,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 26,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "4": {
+   "kind": "text",
+   "fields": 19,
+   "candidates": 28,
+   "fillCandidates": 21,
+   "fillWithField": 19,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 2,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "5": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "7": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 1,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "8": {
+   "kind": "text",
+   "fields": 12,
+   "candidates": 13,
+   "fillCandidates": 12,
+   "fillWithField": 12,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 9
+  },
+  "9": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 0,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "10": {
+   "kind": "text",
+   "fields": 4,
+   "candidates": 5,
+   "fillCandidates": 4,
+   "fillWithField": 4,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  }
+ },
+ "fillCandidates": 69,
+ "fillWithField": 38,
+ "signatureCaptions": 7,
+ "signatureFields": 6,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 20,
+  "overlapsOnly": 0,
+  "add": 31,
+  "addSignature": 0,
+  "total": 51
+ }
+}

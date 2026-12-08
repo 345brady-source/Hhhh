@@ -1,0 +1,203 @@
+{
+ "fields": 23,
+ "strayOverText": [],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    63.0,
+    249.7,
+    549.0,
+    273.4
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    372.7,
+    211.4,
+    549.7,
+    226.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    372.7,
+    223.4,
+    549.7,
+    238.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    372.7,
+    271.4,
+    549.7,
+    286.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    372.7,
+    283.4,
+    549.7,
+    298.9
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    433.5,
+    353.9,
+    549.7,
+    369.4
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    325.5,
+    449.1,
+    549.0,
+    464.6
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    325.5,
+    462.6,
+    549.0,
+    478.1
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    297.0,
+    502.7,
+    546.7,
+    518.2
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "rule",
+   "src": "vector",
+   "box": [
+    297.0,
+    607.0,
+    546.7,
+    622.5
+   ],
+   "why": "drawn rule"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    219.7,
+    319.4,
+    385.7,
+    334.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    385.7,
+    319.4,
+    501.3,
+    334.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  },
+  {
+   "page": 2,
+   "kind": "captionsplit",
+   "src": "vector",
+   "box": [
+    501.3,
+    319.4,
+    549.7,
+    334.9
+   ],
+   "why": "one of 3 places on one line (captions under the line)"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 6,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 23,
+   "candidates": 47,
+   "fillCandidates": 36,
+   "fillWithField": 23,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 13,
+   "overlaps": 0,
+   "marked": 4
+  }
+ },
+ "fillCandidates": 36,
+ "fillWithField": 23,
+ "signatureCaptions": 4,
+ "signatureFields": 2,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 0,
+  "markedOnly": 4,
+  "overlapsOnly": 0,
+  "add": 13,
+  "addSignature": 0,
+  "total": 17
+ }
+}

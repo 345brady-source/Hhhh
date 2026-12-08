@@ -1,0 +1,77 @@
+{
+ "fields": 45,
+ "strayOverText": [
+  {
+   "page": 2,
+   "kind": "date",
+   "owner": "firm",
+   "box": [
+    62.1,
+    625.3,
+    221.6,
+    636.1
+   ],
+   "label": "Date",
+   "words": [
+    "day",
+    "of"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [],
+ "placeNoField": [
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    157.0,
+    497.5,
+    292.0,
+    513.0
+   ],
+   "why": "run of underscores"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 18,
+   "candidates": 17,
+   "fillCandidates": 17,
+   "fillWithField": 17,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 9
+  },
+  "2": {
+   "kind": "text",
+   "fields": 27,
+   "candidates": 28,
+   "fillCandidates": 28,
+   "fillWithField": 27,
+   "strayOverText": 1,
+   "strayNoPlace": 0,
+   "placeNoField": 1,
+   "overlaps": 0,
+   "marked": 5
+  }
+ },
+ "fillCandidates": 45,
+ "fillWithField": 44,
+ "signatureCaptions": 6,
+ "signatureFields": 12,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 1,
+  "markedOnly": 14,
+  "overlapsOnly": 0,
+  "add": 1,
+  "addSignature": 0,
+  "total": 16
+ }
+}

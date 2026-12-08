@@ -1,0 +1,973 @@
+{
+ "fields": 53,
+ "strayOverText": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    619.9,
+    90.1,
+    627.9
+   ],
+   "label": "Custodial Accounts",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    309.3,
+    619.9,
+    317.9,
+    627.9
+   ],
+   "label": "By Mail",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    673.5,
+    90.1,
+    681.5
+   ],
+   "label": "By Wire Transfer",
+   "words": [
+    "(cid:133)"
+   ],
+   "ink": 0.0
+  }
+ ],
+ "strayNoPlace": [
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    619.9,
+    90.1,
+    627.9
+   ],
+   "label": "Custodial Accounts"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    309.3,
+    619.9,
+    317.9,
+    627.9
+   ],
+   "label": "By Mail"
+  },
+  {
+   "page": 5,
+   "kind": "checkbox",
+   "owner": "investor",
+   "box": [
+    81.4,
+    673.5,
+    90.1,
+    681.5
+   ],
+   "label": "By Wire Transfer"
+  }
+ ],
+ "placeNoField": [
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    138.2,
+    47.2,
+    246.7,
+    62.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    144.5,
+    158.4,
+    221.5,
+    173.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    322.3,
+    158.8,
+    412.3,
+    174.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    458.6,
+    444.0,
+    490.6,
+    459.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    457.4,
+    464.2,
+    489.4,
+    479.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    161.5,
+    551.0,
+    365.5,
+    566.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    373.5,
+    551.0,
+    553.5,
+    566.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    101.5,
+    572.5,
+    217.5,
+    588.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    293.5,
+    572.5,
+    393.5,
+    588.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    453.6,
+    572.5,
+    553.5,
+    588.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    113.5,
+    591.1,
+    277.5,
+    606.6
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    285.5,
+    591.1,
+    401.5,
+    606.6
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    409.5,
+    591.1,
+    449.5,
+    606.6
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    497.5,
+    591.2,
+    553.5,
+    606.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    125.5,
+    622.0,
+    317.5,
+    637.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.5,
+    622.0,
+    485.5,
+    637.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    489.5,
+    622.0,
+    553.5,
+    637.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    149.5,
+    650.3,
+    361.5,
+    665.8
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    369.5,
+    650.3,
+    553.5,
+    665.8
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    101.5,
+    668.2,
+    217.5,
+    683.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    293.5,
+    668.2,
+    393.5,
+    683.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    453.6,
+    668.2,
+    553.5,
+    683.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    113.5,
+    686.8,
+    277.5,
+    702.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    285.5,
+    686.8,
+    401.5,
+    702.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    409.5,
+    686.8,
+    449.5,
+    702.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    497.5,
+    686.8,
+    553.5,
+    702.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    125.5,
+    717.7,
+    317.5,
+    733.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.5,
+    717.7,
+    485.5,
+    733.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 1,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    489.5,
+    717.7,
+    553.5,
+    733.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    45.2,
+    707.0,
+    309.5,
+    725.0
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    324.9,
+    707.0,
+    551.2,
+    725.0
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    141.0,
+    82.8,
+    373.0,
+    98.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    421.0,
+    82.8,
+    557.0,
+    98.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    73.0,
+    102.0,
+    317.0,
+    117.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.0,
+    102.0,
+    485.0,
+    117.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    493.0,
+    102.0,
+    557.0,
+    117.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    69.0,
+    140.4,
+    265.0,
+    155.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    289.0,
+    140.4,
+    485.0,
+    155.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    129.0,
+    159.0,
+    373.0,
+    174.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    437.0,
+    159.0,
+    557.0,
+    174.5
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    113.0,
+    177.6,
+    373.0,
+    193.1
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    433.0,
+    177.6,
+    557.0,
+    193.1
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    141.0,
+    196.2,
+    293.0,
+    211.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    297.0,
+    196.2,
+    421.0,
+    211.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    425.0,
+    196.2,
+    477.0,
+    211.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    497.0,
+    196.2,
+    557.0,
+    211.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    141.0,
+    224.4,
+    373.0,
+    239.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    93.0,
+    269.7,
+    373.0,
+    285.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    425.0,
+    269.7,
+    557.0,
+    285.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    73.0,
+    293.4,
+    317.0,
+    308.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    325.0,
+    293.4,
+    485.0,
+    308.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    493.0,
+    293.4,
+    557.0,
+    308.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    85.0,
+    331.2,
+    193.0,
+    346.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    397.0,
+    331.2,
+    557.0,
+    346.7
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    221.0,
+    349.8,
+    557.0,
+    365.3
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    364.4,
+    434.5,
+    556.4,
+    450.0
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    364.4,
+    453.7,
+    556.4,
+    469.2
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    141.0,
+    651.3,
+    357.0,
+    666.8
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    405.0,
+    651.3,
+    549.0,
+    666.8
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    101.0,
+    665.4,
+    261.0,
+    680.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    265.0,
+    665.4,
+    457.0,
+    680.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 2,
+   "kind": "underscore",
+   "src": "vector",
+   "box": [
+    461.0,
+    665.4,
+    549.0,
+    680.9
+   ],
+   "why": "run of underscores"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    67.5,
+    97.2,
+    283.5,
+    110.7
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.5,
+    97.2,
+    544.5,
+    110.7
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    67.5,
+    125.5,
+    283.5,
+    139.5
+   ],
+   "why": "ruled cell"
+  },
+  {
+   "page": 5,
+   "kind": "cell",
+   "src": "vector",
+   "box": [
+    328.5,
+    125.5,
+    544.5,
+    139.5
+   ],
+   "why": "ruled cell"
+  }
+ ],
+ "overlaps": [],
+ "perPage": {
+  "1": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 34,
+   "fillCandidates": 29,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 29,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "2": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 35,
+   "fillCandidates": 33,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 33,
+   "overlaps": 0,
+   "marked": 0
+  },
+  "3": {
+   "kind": "text",
+   "fields": 24,
+   "candidates": 28,
+   "fillCandidates": 24,
+   "fillWithField": 24,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 11
+  },
+  "4": {
+   "kind": "text",
+   "fields": 6,
+   "candidates": 10,
+   "fillCandidates": 6,
+   "fillWithField": 6,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 4
+  },
+  "5": {
+   "kind": "text",
+   "fields": 23,
+   "candidates": 26,
+   "fillCandidates": 24,
+   "fillWithField": 20,
+   "strayOverText": 3,
+   "strayNoPlace": 3,
+   "placeNoField": 4,
+   "overlaps": 0,
+   "marked": 6
+  },
+  "6": {
+   "kind": "text",
+   "fields": 0,
+   "candidates": 1,
+   "fillCandidates": 0,
+   "fillWithField": 0,
+   "strayOverText": 0,
+   "strayNoPlace": 0,
+   "placeNoField": 0,
+   "overlaps": 0,
+   "marked": 0
+  }
+ },
+ "fillCandidates": 116,
+ "fillWithField": 50,
+ "signatureCaptions": 12,
+ "signatureFields": 3,
+ "noSignature": 0,
+ "sponsorWork": {
+  "removeOrMove": 3,
+  "markedOnly": 21,
+  "overlapsOnly": 0,
+  "add": 66,
+  "addSignature": 0,
+  "total": 90
+ }
+}

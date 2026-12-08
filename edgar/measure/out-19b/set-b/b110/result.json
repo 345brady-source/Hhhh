@@ -1,0 +1,1939 @@
+{
+ "id": "b110",
+ "pdf": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/edgar/set-b/b110/doc.pdf",
+ "root": "/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/b19b",
+ "when": "2026-12-08T08:39:33.747Z",
+ "row": {
+  "id": "b110",
+  "pages": 9,
+  "textPages": 0,
+  "picturePages": 9,
+  "emptyPages": 0,
+  "offer": "none",
+  "seconds": 3.9,
+  "opened": true,
+  "unreadable": 0,
+  "timedOut": 0,
+  "fields": 0,
+  "marked": 0,
+  "allMarked": 0,
+  "fillCandidates": 121,
+  "fillWithField": 0,
+  "coverage": 0,
+  "strayOverText": 0,
+  "strayNoPlace": 0,
+  "placeNoField": 121,
+  "overlaps": 0,
+  "noSignature": null,
+  "signatureFields": 0,
+  "consoleErrors": 0,
+  "sponsorWork": 121,
+  "work": {
+   "removeOrMove": 0,
+   "markedOnly": 0,
+   "overlapsOnly": 0,
+   "add": 121,
+   "addSignature": 0,
+   "total": 121,
+   "pressOffer": 0,
+   "unreadable": 0
+  },
+  "readyToSend": false,
+  "owners": {},
+  "summary": "9 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields",
+  "totalSeconds": 4.9,
+  "meta": {
+   "form": "POS AM",
+   "made": "printed-portrait",
+   "content": "text"
+  }
+ },
+ "portal": {
+  "opened": true,
+  "uploadMs": 3295,
+  "readingMs": 3929,
+  "timedOut": false,
+  "offer": {
+   "appeared": false,
+   "taken": false
+  },
+  "summaryBefore": "9 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "summary": "9 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here.",
+  "reread": "",
+  "said": [
+   "2 fields need your review before investors can sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "9 pages read: no line, blank or tick box to complete was found, so no field was placed. No signature line for the investor was found: add a signature field for the investor where they sign before saving. No signature line for your firm was found, so your firm does not sign this agreement. Add a signature field for your firm if it should. Fields for “Investor” are completed by each investor. Fields set to be filled in from onboarding arrive completed and locked; the investor completes the rest. Nothing is sent from here."
+  ],
+  "dialogSays": "",
+  "toasts": [
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign.",
+   "No signature line for the investor was found in this agreement. Add a signature field for the investor where they sign."
+  ],
+  "read": {
+   "ok": true,
+   "error": "",
+   "pages": 9,
+   "scanned": [],
+   "failed": [],
+   "places": 0,
+   "left": [],
+   "boxes": 0,
+   "blanks": 0,
+   "signatures": 0,
+   "initials": 0,
+   "investorPages": [],
+   "firmPages": [],
+   "firmLeft": 0,
+   "firmLeftPages": [],
+   "pictured": [],
+   "unread": {},
+   "otherPages": [],
+   "others": 0,
+   "otherSignaturePages": [],
+   "coPages": [],
+   "cos": 0,
+   "coSignaturePages": [],
+   "firmDoubtPages": [],
+   "signaturePageMentioned": false,
+   "notEmpty": 0,
+   "wordless": {},
+   "modelPlaces": 0,
+   "server": {
+    "used": false,
+    "why": "no-server",
+    "fields": 0,
+    "dropped": 0,
+    "requests": 0,
+    "ranges": [],
+    "pictures": [],
+    "images": 0,
+    "tax": []
+   }
+  },
+  "signers": [
+   {
+    "id": "sg-mxeg7cqmjp9za",
+    "role": "investor",
+    "name": "Investor (each subscriber)",
+    "investorId": "__each_investor__"
+   },
+   {
+    "id": "sg-mxeg7cqmkmzgi",
+    "role": "investor",
+    "name": "Co-investor (if any)",
+    "investorId": "__co_investor__"
+   },
+   {
+    "id": "sg-mxeg7cqm4thsk",
+    "role": "countersigner",
+    "name": "Kestrel Bay (countersigns)",
+    "investorId": ""
+   }
+  ],
+  "reviewList": 0,
+  "editorPages": 9,
+  "consoleErrors": [],
+  "aborted": [],
+  "error": ""
+ },
+ "pageKinds": [
+  {
+   "page": 1,
+   "kind": "picture",
+   "words": 233,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.185,
+     "box": [
+      66,
+      59.2,
+      546.7,
+      681.7
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 2,
+   "kind": "picture",
+   "words": 417,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.214,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 3,
+   "kind": "picture",
+   "words": 593,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.198,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 4,
+   "kind": "picture",
+   "words": 501,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.18,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 5,
+   "kind": "picture",
+   "words": 322,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.115,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 6,
+   "kind": "picture",
+   "words": 314,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.129,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 7,
+   "kind": "picture",
+   "words": 602,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.264,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 8,
+   "kind": "picture",
+   "words": 796,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.264,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  },
+  {
+   "page": 9,
+   "kind": "picture",
+   "words": 499,
+   "size": [
+    612,
+    792
+   ],
+   "regions": [
+    {
+     "paper": 255,
+     "tintShare": 0.191,
+     "box": [
+      66,
+      48,
+      546.7,
+      670.5
+     ],
+     "resolution": 100
+    }
+   ]
+  }
+ ],
+ "candidates": {
+  "total": 154,
+  "fill": 121,
+  "byKind": {
+   "tick": 87,
+   "rule": 34,
+   "tick (not counted)": 4,
+   "rule (not counted)": 28,
+   "box (not counted)": 1
+  },
+  "signatureCaptions": [],
+  "cached": true,
+  "ms": 0
+ },
+ "checks": {
+  "strayOverText": {},
+  "strayNoPlace": {},
+  "placeNoField": {
+   "1": [
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      241.9,
+      93.6,
+      251.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      254.2,
+      93.6,
+      263.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      265,
+      93.6,
+      274.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      321.8,
+      93.6,
+      331.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      226.1,
+      321.8,
+      235.4,
+      331.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      338.4,
+      321.8,
+      347.8,
+      331.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      470.9,
+      321.8,
+      480.2,
+      331.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      331.9,
+      93.6,
+      341.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      228.2,
+      334.1,
+      233.3,
+      339.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      338.4,
+      331.9,
+      347.8,
+      341.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      470.9,
+      331.9,
+      480.2,
+      341.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      343.4,
+      93.6,
+      352.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      226.1,
+      343.4,
+      235.4,
+      352.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      338.4,
+      343.4,
+      348.5,
+      352.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      353.5,
+      93.6,
+      362.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      85.7,
+      367.2,
+      91.4,
+      372.2
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      228.2,
+      367.2,
+      234,
+      372.2
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      340.6,
+      367.2,
+      346.3,
+      372.2
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      470.9,
+      365,
+      480.2,
+      374.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      85.7,
+      378,
+      91.4,
+      383.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      228.2,
+      378,
+      233.3,
+      383.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      340.6,
+      378,
+      346.3,
+      383.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      567.4,
+      93.6,
+      576.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      244.8,
+      568.1,
+      254.2,
+      578.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      581,
+      93.6,
+      590.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      315.4,
+      581,
+      324.7,
+      590.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      152,
+      528.5,
+      167.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      497.2,
+      528.5,
+      512.7
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      456.9,
+      528.5,
+      472.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      531.8,
+      528.5,
+      547.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      636.9,
+      528.5,
+      652.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      167,
+      575.7,
+      300.2,
+      591.2
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      283.7,
+      314,
+      326.9,
+      329.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      284.4,
+      325.1,
+      326.2,
+      340.6
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      285.1,
+      369,
+      326.9,
+      384.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      407.5,
+      347.8,
+      528.5,
+      363.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      468,
+      221.8,
+      528.5,
+      237.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 1,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      468,
+      247.4,
+      528.5,
+      262.9
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "2": [
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      271.4,
+      93.6,
+      280.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      282.2,
+      93.6,
+      291.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      85.7,
+      295.9,
+      91.4,
+      301
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      85,
+      356.4,
+      94.3,
+      366.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      479.5,
+      401,
+      485.3,
+      406.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      478.1,
+      411.1,
+      487.4,
+      420.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      550.1,
+      93.6,
+      559.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      342,
+      555.8,
+      351.4,
+      565.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      562.3,
+      93.6,
+      571.7
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      313.2,
+      528.5,
+      328.7
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      443.9,
+      528.5,
+      459.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      456.2,
+      528.5,
+      471.7
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      468,
+      528.5,
+      483.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      479.6,
+      528.5,
+      495.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      78.9,
+      528.5,
+      94.4
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      90,
+      529.2,
+      105.5
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      101.6,
+      529.2,
+      117.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      135.8,
+      528.5,
+      151.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      611.7,
+      528.5,
+      627.2
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85.7,
+      395.7,
+      529.2,
+      411.2
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85.7,
+      514.5,
+      529.2,
+      530
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 2,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      481,
+      266.1,
+      529.2,
+      281.6
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "3": [
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      290.2,
+      100.1,
+      306
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      126,
+      290.2,
+      142.6,
+      306
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      317.5,
+      100.1,
+      334.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      128.2,
+      319.7,
+      141.1,
+      331.9
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      385.2,
+      100.1,
+      401.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      128.2,
+      387.4,
+      141.1,
+      399.6
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      412.6,
+      100.1,
+      428.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      126,
+      412.6,
+      142.6,
+      428.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      431.3,
+      100.1,
+      447.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      126,
+      431.3,
+      142.6,
+      447.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      479.5,
+      100.1,
+      495.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      126,
+      479.5,
+      142.6,
+      496.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      508.3,
+      100.1,
+      524.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      126,
+      508.3,
+      142.6,
+      524.9
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      593.3,
+      100.1,
+      609.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 3,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      128.2,
+      595.4,
+      141.1,
+      607.7
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      162,
+      201.3,
+      528.5,
+      216.8
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      162,
+      212.8,
+      528.5,
+      228.3
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 3,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      162,
+      224,
+      528.5,
+      239.5
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "4": [
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      88.6,
+      100.1,
+      105.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      129.6,
+      90.7,
+      141.8,
+      103
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      116.6,
+      100.1,
+      132.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      116.6,
+      144,
+      132.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      145.4,
+      100.1,
+      162
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      129.6,
+      147.6,
+      141.8,
+      159.8
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      211,
+      213.8,
+      217.4,
+      220.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      312.5,
+      213.8,
+      320.4,
+      220.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      367.2,
+      100.1,
+      383.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      129.6,
+      369.4,
+      141.8,
+      381.6
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      395.3,
+      100.1,
+      411.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      395.3,
+      144,
+      411.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      460.8,
+      144,
+      477.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      461.5,
+      100.1,
+      478.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      491,
+      100.1,
+      507.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      491,
+      144,
+      507.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      509.8,
+      100.1,
+      526.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      509.8,
+      144,
+      526.3
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      556.6,
+      100.1,
+      573.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      556.6,
+      144,
+      573.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      584.6,
+      100.1,
+      600.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      584.6,
+      144,
+      600.5
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      272.6,
+      528.5,
+      288.1
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 4,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      298.5,
+      528.5,
+      314
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "5": [
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      89.3,
+      100.1,
+      105.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      129.6,
+      91.4,
+      141.8,
+      103.7
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      136.8,
+      100.1,
+      152.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      136.8,
+      144,
+      152.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      164.9,
+      100.1,
+      181.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      164.9,
+      144,
+      181.4
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      221.8,
+      100.1,
+      237.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      221.8,
+      144,
+      237.6
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      268.6,
+      100.1,
+      285.1
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      129.6,
+      270.7,
+      141.8,
+      283
+     ],
+     "why": "light rectangle on a tinted ground"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      84.2,
+      297.4,
+      100.1,
+      313.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      127.4,
+      297.4,
+      144,
+      313.2
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      288.7,
+      328.3,
+      295.2,
+      334.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "tick",
+     "src": "pixel",
+     "box": [
+      447.1,
+      328.3,
+      453.6,
+      334.8
+     ],
+     "why": "enclosed light rectangle"
+    },
+    {
+     "page": 5,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      401.4,
+      528.5,
+      416.9
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 5,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      84.2,
+      427.7,
+      528.5,
+      443.2
+     ],
+     "why": "dark stroke"
+    }
+   ],
+   "7": [
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      85,
+      140.4,
+      527.8,
+      155.9
+     ],
+     "why": "dark stroke"
+    },
+    {
+     "page": 7,
+     "kind": "rule",
+     "src": "pixel",
+     "box": [
+      175,
+      244.1,
+      208.8,
+      259.6
+     ],
+     "why": "dark stroke"
+    }
+   ]
+  },
+  "overlaps": {},
+  "noSignature": null,
+  "perPage": {
+   "1": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 47,
+    "fillCandidates": 38,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 38,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "2": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 34,
+    "fillCandidates": 22,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 22,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "3": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 20,
+    "fillCandidates": 19,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 19,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "4": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 25,
+    "fillCandidates": 24,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 24,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "5": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 17,
+    "fillCandidates": 16,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 16,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "6": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "7": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 7,
+    "fillCandidates": 2,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 2,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "8": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 1,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   },
+   "9": {
+    "kind": "picture",
+    "fields": 0,
+    "candidates": 2,
+    "fillCandidates": 0,
+    "fillWithField": 0,
+    "strayOverText": 0,
+    "strayNoPlace": 0,
+    "placeNoField": 0,
+    "overlaps": 0,
+    "marked": 0
+   }
+  }
+ },
+ "fields": [],
+ "pictures": []
+}
