@@ -532,6 +532,8 @@
   // The model's kind classes as the portal's field types; a blank keeps a name line a name line.
   const TYPE_OF = { date: 'date', initials: 'initials', signature: 'signature', tickbox: 'checkbox' };
   const BLANK_TYPES = ['text', 'name'];
+  // The word family of the reader's kinds a caption can name for certain.
+  const CAPTION_FAMILY = { date: 'date', initials: 'initials', signature: 'signature' };
   // The fine kind of a blank (the what model) as the reader's kinds: the first is the one given when the reader's kind
   // is of another family; a kind of the same family stays as the reader gave it.
   const WHAT_KINDS = { address: ['address', 'address2', 'city', 'state', 'zip', 'cityStateZip'], amount: ['amount'], date: ['other'], email: ['email'], name: ['investorName'], percentage: ['other'], phone: ['phone'], 'tax number': ['taxId'], text: ['other'], title: ['title', 'nameTitle'] };
@@ -581,9 +583,10 @@
    * counts made again from them; never adds a proposal and never changes a box or a label the reader gave (a place
    * with no printed caption and no label gets its kind's standard word). model is self.FORMREAD_MEANING; with none (or
    * of another version) the rules' decisions stand.
-   *   - keep: a proposal is dropped only when the keep model's calibrated probability of a place is below its threshold
-   *     and the place is not a certain printed shape (NS.placement.certain);
-   *   - kind: the model's kind where its calibrated probability is at or above its threshold, else the reader's; the
+   *   - keep: a proposal is dropped only when the keep model decides it is no place (its calibrated probability of no
+   *     place at or above its threshold) and the place is not a certain printed shape (NS.placement.certain);
+   *   - kind: the model's kind where its calibrated probability is at or above its threshold, else the reader's; a date,
+   *     initials or signature place whose own caption names that kind keeps it (the caption guard); the
    *     fine kind of a blank likewise (the what model, with the kind's threshold), and the onboarding answer it is
    *     filled from only where the reader's label is that kind's plain word (NS.placement.isPlainLabel);
    *   - person, per block: the owner model over the block's places (blockPerson) decides the block where its
@@ -630,16 +633,20 @@
       const inv = owner ? owner.cal[owner.classes.indexOf('investor')] : NaN;
       const spo = owner ? owner.cal[owner.classes.indexOf('sponsor')] : NaN;
       const pPlace = keep ? keep.cal[keep.classes.indexOf('place')] : NaN;
+      const pNone = keep ? keep.cal[keep.classes.indexOf('none')] : NaN;
       const cap = x ? ['cap:n', 'over:n', 'under:n', 'after:n'].reduce((n, k) => n + x[AT[k]], 0) : 1;
-      return { p, pid, x, kind, what, owner, inv, spo, pPlace, cap, block: blockIdOf(p, pid) };
+      return { p, pid, x, kind, what, owner, inv, spo, pPlace, pNone, cap, block: blockIdOf(p, pid) };
     });
     // Keep: only through the keep model, and never a certain printed place.
-    const kept = plan.filter((o) => !(isFinite(o.pPlace) && o.pPlace < threshold(model, 'keep') && !(P && typeof P.certain === 'function' ? P.certain(o.p, byPage[o.p.page]) : true)));
+    const kept = plan.filter((o) => !(isFinite(o.pNone) && o.pNone >= threshold(model, 'keep') && !(P && typeof P.certain === 'function' ? P.certain(o.p, byPage[o.p.page]) : true)));
     // Kind and fine kind.
     kept.forEach((o) => {
       const p = o.p;
       o.byModel = false;
-      if (o.kind && o.kind.p >= threshold(model, 'kind')) {
+      // The caption guard: a place whose own caption (on its line before it, or printed under it) names the reader's
+      // kind of signing place keeps that kind (the kind model gives a captioned date line about 0.15 date).
+      const named = o.x && CAPTION_FAMILY[p.type] && o.x[AT[`cap:fam:${CAPTION_FAMILY[p.type]}`]] + o.x[AT[`under:fam:${CAPTION_FAMILY[p.type]}`]] > 0;
+      if (!named && o.kind && o.kind.p >= threshold(model, 'kind')) {
         const t = TYPE_OF[o.kind.cls];
         if (t && p.type !== t) {
           p.type = t;

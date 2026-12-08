@@ -47,7 +47,9 @@
     view: besideMe('../vendor/pdfview/view.js', 'assets/vendor/pdfview/view.js'),
     viewWorker: besideMe('../vendor/pdfview/view-worker.js', 'assets/vendor/pdfview/view-worker.js'),
     write: besideMe('../vendor/pdfwrite/write.js', 'assets/vendor/pdfwrite/write.js'),
-    fonts: besideMe('../vendor/pdfwrite/fonts.js', 'assets/vendor/pdfwrite/fonts.js')
+    fonts: besideMe('../vendor/pdfwrite/fonts.js', 'assets/vendor/pdfwrite/fonts.js'),
+    // The meaning models (plan 01.4-33), loaded on the first reading: self.FORMREAD_MEANING.
+    meaning: besideMe('../vendor/formread/meaning-model.js', 'assets/vendor/formread/meaning-model.js')
   };
   const MAX_BYTES = 25 * 1024 * 1024;
   const MIN_TEXT_PT = 5;
@@ -3641,6 +3643,9 @@
           NS.meaning.lastRows = { error: String((e && e.message) || e) };
         }
       }
+      // The meaning layer (D-19, D-20, D-30): kind and person decided by the models with the rules as the guard. When
+      // the model file does not load the rules' decisions stand (one neutral line in the console, nothing shown).
+      res = await meaningDecided(layout, res);
     } catch (e) {
       // Not the PDF's fault unless the reader says so: the reason is kept and logged, and the message says only what is known.
       console.error('Reading the agreement failed:', e);
@@ -3686,6 +3691,29 @@
       if (p.type === 'initials') read.initials++;
     });
     return env.fields.length;
+  }
+  /** The proposals with kind and person decided by NS.meaning.decide; the reading as it was on any failure. */
+  let meaningSaid = false;
+  async function meaningDecided(layout, res) {
+    if (!NS.meaning || typeof NS.meaning.decide !== 'function') return res;
+    let model = null;
+    try {
+      await loadOnce(SHIPPED.meaning, () => !!self.FORMREAD_MEANING);
+      model = self.FORMREAD_MEANING || null;
+    } catch (e) {
+      model = null;
+    }
+    if (!model && !meaningSaid) {
+      meaningSaid = true;
+      console.info('The meaning model was not loaded; the reader’s own decisions stand.');
+    }
+    if (!model) return res;
+    try {
+      return NS.meaning.decide(layout, res, model) || res;
+    } catch (e) {
+      console.info('The meaning layer did not decide this reading; the reader’s own decisions stand.');
+      return res;
+    }
   }
   /**
    * D-38: when a reading gives the firm fields but no signature of its own, one firm signature field is added: at the

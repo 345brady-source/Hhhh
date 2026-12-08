@@ -252,8 +252,8 @@ const split = (f, t, lo, hi, cls) => ({ f: [f, -1, -1], t: [t, 0, 0], l: [1, -1,
 function fakeModel(opt) {
   opt = opt || {};
   const KC = ['blank', 'date', 'initials', 'signature', 'tickbox'];
-  const kindTrees = [];
-  KC.forEach((k, c) => {
+  const kindTrees = opt.allBlank ? [leaf(0, 9)] : [];
+  if (!opt.allBlank) KC.forEach((k, c) => {
     const n = { blank: ['dec:kind:name', 'dec:kind:text', 'dec:kind:other', 'dec:kind:investorName'], date: ['dec:kind:date'], initials: ['dec:kind:initials'], signature: ['dec:kind:signature'], tickbox: ['dec:kind:checkbox'] }[k];
     n.forEach((nm) => kindTrees.push(split(slot(nm), 0.5, 0, opt.kindLow ? 0.5 : 9, c)));
   });
@@ -384,6 +384,14 @@ function jointRes() {
   const r = { fields: [prop({ kind: 'signature', type: 'signature', x: 130, y: 147, w: 200, h: 14 }), prop({ kind: 'name', type: 'name', x: 110, y: 172, w: 200, h: 14, label: 'Name' })], investorPages: [1], firmPages: [] };
   const out = D([pg], r, fakeModel({ keepLow: true }));
   line(out.fields.length === 1 && out.fields[0].type === 'signature', 'decide: keep drops only a proposal that is not a certain printed shape', out.fields.map((p) => p.type).join(','));
+}
+// The caption guard: a date line captioned "Date:" stays a date though the kind model says blank; an uncaptioned date
+// place takes the model's kind.
+{
+  const pg = { page: 1, w: 612, h: 792, items: [it('Date:', 72, 210)], rules: [{ x0: 110, x1: 250, y: 211, made: 'rule' }, { x0: 300, x1: 450, y: 400, made: 'rule' }], boxes: [], forms: [] };
+  const r = { fields: [prop({ kind: 'date', type: 'date', x: 110, y: 197, w: 140, h: 14, label: '' }), prop({ kind: 'date', type: 'date', x: 300, y: 386, w: 150, h: 14, label: '' })], investorPages: [], firmPages: [] };
+  const out = D([pg], r, fakeModel({ allBlank: true }));
+  line(out.fields[0].type === 'date' && out.fields[1].type === 'text', 'decide: a place whose caption names its kind keeps it (caption guard)', out.fields.map((p) => p.type).join(','));
 }
 // No model (the file did not load): the rules' decisions stand, nothing dropped.
 {

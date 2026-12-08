@@ -1631,10 +1631,12 @@
         const closes = !words && !!lead && !executes && CLOSING_RE.test(lead.s);
         const signs = executes || closes;
         // Words that name the line plainly (a caption right under it and set where it starts, a label ending in a colon
-        // over it, a label on its own row beside it) leave no doubt; a line with no words of its own stays marked.
+        // over it, a label on its own row beside it) leave no doubt; a line with words that do not name it plainly stays marked.
         const clear = name ? /^[([].*[)\]]$/.test(name.s) || (Math.abs(name.x0 - sl.x0) <= 12 && name.h < 0.93 * sl.line0) : !!beside && Math.abs(beside.y - sl.y) <= 4 && sl.x0 - beside.x1 <= 240;
         const m = propose(signs ? 'signature' : 'other', sl, null, { seg: name, how: 'after', label: signs ? '' : words.replace(/^[([]\s*|\s*[)\]]$/g, '').replace(/\s*[:\uFF1A]\s*$/, '') || 'Text', required: executes || (!signs && clear && !OPTIONAL_RE.test(words.toLowerCase())) });
-        if (!clear || signs) Object.assign(m.p, { conf: 'low', why: WHY.unknown });
+        // ANY-02 (plan 01.4-33): a line with no words at all is not marked for that reason alone; it keeps the standard
+        // word of its kind ('Text'). A line whose words do not name it plainly, or one taken for a signature, stays marked.
+        if ((!clear && words) || signs) Object.assign(m.p, { conf: 'low', why: WHY.unknown });
         if (closes) {
           m.closing = true;
           m.p.closing = true;
