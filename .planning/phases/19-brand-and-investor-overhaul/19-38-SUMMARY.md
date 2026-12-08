@@ -132,3 +132,15 @@ alternatives - n/a; password managers - unchanged; auto-rotate - n/a; form error
   `/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-38/shots19/` (index.txt lists each).
 - Each screen at 1280/1024/390, light and dark:
   `/tmp/claude-0/-home-user-Hhhh/718a3a12-5721-5a9e-a5ca-f390e1aa2396/scratchpad/exec-19-38/g-v1/layout-atrium/`.
+
+## Addendum: the :root palette (orchestrator ruling (a), d3e725a3)
+
+Every colour literal now sits once in a `:root` rule (`--atr-l-*` light, `--atr-d-*` dark); the L6 blocks set `--lay-*` from it
+(same values, so the contrast measurements are unchanged).
+```
+LAYOUTS19: PASS (parts run: 1)            (--only own, scratch worktree with 498b480e cherry-picked, not committed)
+LAYOUTS19: FAIL (parts run: 4) - own      (own, photos, contrast, honours on this branch alone: own fails on the :root rule until 498b480e is merged; photos, contrast, honours PASS)
+LAYOUT ATRIUM: PASS (parts run: 2)        (home, nophoto)
+LAYOUT ATRIUM: FAIL (parts run: 1) - pages   (home, signin, dataroom, taxdoc x 3 widths x 2 appearances: 144 PASS; the 10 FAIL lines are the start tree's floors, comm empty)
+```
+SLOPLINT19 on assets/css/layout-atrium.css: for the orchestrator to run.
