@@ -507,3 +507,60 @@ test('staff invites a new investor: the empty default payment is allowed, any ot
     assert.deepEqual([no.status, no.body], [403, { error: REFUSALS.pay, code: 'section' }]);
   });
 });
+
+/*
+ * Fix staff-invite 2: the exact PUT /v1/workspace body the served console sent when Staff added a new invited investor
+ * (captured from crm-leads.js --part roles). The console's esign.js tpls() writes esignTemplates: [] while only reading it, so
+ * the body carries an empty esignTemplates the stored workspace lacks; the console also sends back the team the server listed.
+ */
+test('staff invites a new investor: the console body with an empty esignTemplates the workspace lacks is saved', async () => {
+  const F = JSON.parse(readFileSync(new URL('./fixtures/staff-invite-save.json', import.meta.url), 'utf8'));
+  await withServer({ env: { DATA_KEY: key(), PUBLIC_URL: ORIGIN } }, async (base, server) => {
+    const owner = await signedUp(base, server);
+    for (const b of F.owner) {
+      const r = await save(base, owner, b.version, b.ws);
+      assert.equal(r.status, 200, r.text);
+    }
+    const staff = await member(base, server, owner.ws, 'team');
+    const before = await read(base, owner);
+    assert.equal(before.version, F.staff.version);
+    assert.equal(before.ws.esignTemplates, undefined, 'the stored workspace has no esignTemplates');
+
+    // Refused, before and after the fix: Staff adding, editing or removing a real e-sign template.
+    const tpl = { id: 'tpl-x', title: 'Subscription agreement', fileName: 'Sub.pdf', docId: 'd-1', pages: 1, roles: ['Investor'], fields: [], subscription: true, offeringId: 'kb-fund-ii' };
+    for (const list of [[tpl], [Object.assign({}, tpl, { title: 'Changed' })]]) {
+      const w = clone(F.staff.ws);
+      w.esignTemplates = list;
+      const r = await save(base, staff, F.staff.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.configure, code: 'section' }], JSON.stringify(list));
+    }
+    assert.equal((await read(base, owner)).version, F.staff.version, 'nothing was saved by the refused attempts');
+
+    // The exact captured body.
+    const r = await save(base, staff, F.staff.version, F.staff.ws);
+    assert.equal(r.status, 200, r.text);
+    const after = await read(base, owner);
+    assert.ok(after.ws.investors.some((i) => i.email === 'milo@lead.example'), 'the invited investor is on file');
+    assert.ok(after.ws.invitations.length >= 1, 'the invitation is on file');
+    assert.deepEqual(after.ws.team.map((p) => p.id).sort(), [owner.id, staff.id].sort(), 'the team is the server’s own, not the one sent');
+
+    // Once a template exists (the Owner adds one), Staff still cannot add, edit, remove or empty them.
+    const o = clone(after.ws);
+    o.esignTemplates = [tpl];
+    const ok = await save(base, owner, after.version, o);
+    assert.equal(ok.status, 200, ok.text);
+    const s = await read(base, staff);
+    for (const change of [(w) => w.esignTemplates.push(Object.assign({}, tpl, { id: 'tpl-y' })), (w) => (w.esignTemplates[0].title = 'Changed'), (w) => (w.esignTemplates = []), (w) => delete w.esignTemplates]) {
+      const w = clone(s.ws);
+      change(w);
+      const x = await save(base, staff, s.version, w);
+      assert.deepEqual([x.status, x.body], [403, { error: REFUSALS.configure, code: 'section' }]);
+    }
+    // A team Staff sends is ignored, never stored (team is the server's own).
+    const t = clone(s.ws);
+    t.team = [{ id: 'per_invented', name: 'Invented', email: 'x@harborridge.example', role: 'owner', status: 'active', owner: true }];
+    const y = await save(base, staff, s.version, t);
+    assert.equal(y.status, 200, y.text);
+    assert.ok(!(await read(base, owner)).ws.team.some((p) => p.id === 'per_invented'), 'a saved team is ignored');
+  });
+});

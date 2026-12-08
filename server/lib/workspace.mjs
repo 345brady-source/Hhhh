@@ -321,8 +321,11 @@ function changesOf(stored, next) {
   const needs = [];
   for (const key of keys) {
     if (same(stored[key], next[key])) continue;
-    changed.push(key);
     const line = lineOf(key);
+    // a known list the stored workspace lacks, sent back empty: no change (the console's readers fill in [] while only reading,
+    // e.g. esign.js tpls() for esignTemplates). An unknown key, or a list with anything in it, is a change as before.
+    if (stored[key] === undefined && Array.isArray(next[key]) && next[key].length === 0 && line && line.write !== 'never') continue;
+    changed.push(key);
     if (!line || line.write === 'never') {
       needs.push({ key, permission: 'never' });
       continue;
