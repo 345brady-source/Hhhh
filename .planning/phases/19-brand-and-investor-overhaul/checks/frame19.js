@@ -1,5 +1,5 @@
 // gate: browser
-// last "FRAME19: PASS (parts run: 11)"
+// last "FRAME19: PASS (parts run: 7)"
 // Plan 19-09 (BR-02, BR-04, BR-15, BR-24, BR-25, BR-27, BR-01): the self-serve investor frame in both directions, every
 // header (rail, band, top, centered), every phone navigation (tabs, strip, menu), the footer options, the navigation
 // labels and the dark appearance, measured in the portal itself: diy.html in the sandboxed frame that refuses every
@@ -60,7 +60,44 @@
 // nothing in the header overlaps; phone-tabs also at 768; Menu open keeps one .help-entry; part footer also walks the
 // invitation pages (a new invitation, its message page, join raising and not raising, sign-in, the bank update and
 // activation branches, the co-investor message page) at 1280 and 390.
-//   NODE_PATH=$(npm root -g) node frame19.js [--only rail,band,top,centered,phone-tabs,phone-strip,phone-menu,footer,nav,dark,theme]
+//   NODE_PATH=$(npm root -g) node frame19.js [--only phone-tabs,phone-strip,phone-menu,footer,nav,dark,theme]
+// Phase 19 (19-31) re-base: looks A and B are retired; the ten layouts replace them (body lay lay-<key>; a stored direction
+// 'a' opens quarterly, 'b' office). Each removed or changed assertion, old -> new (and what covers it now):
+//   rail, band, top, centered  (A/B header shapes at 1280 and 1440: the 264px rail, the 76px band row and sticky tab row, the
+//             top bar, the centred lockup) -> parts removed; covered by each layout's own check (home and pages parts: its
+//             mast) and LAYOUTS19 'screens' (header floors, nothing overlapping)
+//   the A-italic Ask me anything (display face, italic) -> removed; covered by each layout's own check (its mast type)
+//   keyboard (rail and band at 1280: Tab through the header in screen order, the 2px ring in the header's focus colour offset
+//             2px at once, Enter / Space open Help, Escape returns focus) -> LAYOUTS19 'screens' (keyboard(): order, ring,
+//             Enter and Space open Help, Escape returns focus; the ring's 2px solid, focus colour, 2px offset and no outline
+//             transition added there by 19-31), for every layout at 1280
+//   rail and band at 1024 (nothing in the header overlaps, every tab inside the window) -> LAYOUTS19 'screens' at 1024x768
+//             (navigation reachable, nothing overlapping in the header, no overflow)
+//   phone-tabs   A (direction 'a') -> layouts office and cinematic with theme.phoneNav 'tabs' stored; body classes look-a
+//             pnav-tabs -> lay lay-<key> pnav-tabs; "the top bar 64px tall" -> "the header's top row (.ip-bar, else the
+//             header) holds the lockup and Ask me anything as a 44x44 icon" (the height is the layout's mast); the rest
+//             unchanged (also at 375 and 768)
+//   phone-strip  B -> layouts office and cinematic with theme.phoneNav 'strip' stored; look-b -> lay lay-<key>; the rest unchanged
+//   phone-menu   B and A -> layouts office and cinematic; look-<d> -> lay lay-<key>; "one bar with the lockup, Ask me anything
+//             and Menu" -> "one row (.ip-bar, else the header's first row): the three left to right, each inside the
+//             header, their vertical centres within 12px"; the rest unchanged
+//   footer       A and B -> layouts office and cinematic; look-<d> -> lay lay-<key>; the rest (and the invitation pages walk)
+//             unchanged
+//   nav          A/B at 1280 and 390 -> office and cinematic at 1280 and 390 (cinematic at 390 with phoneNav 'tabs' stored,
+//             as A's phone was: every tab reached in Menu); the assertions unchanged
+//   dark      "A under a dark device" -> office and nightdesk under a dark device (Appearance follows the device); "B with
+//             Appearance Dark" -> office and nightdesk with Appearance Dark (1280, 390); "B with Appearance Light under a
+//             dark device" -> office and nightdesk (Night Desk's light variant) with Appearance Light under a dark device.
+//             The thresholds are not changed (ink on paper >= 16:1 under a dark device, >= 15:1 under Appearance Dark; muted
+//             >= 8.3:1; --brand-text >= 4.5:1; on-band on the band >= 15:1; --brand-on-band >= 4.5:1); the grounds read are
+//             the layout's tokens --lay-bg, --lay-ink, --lay-muted (the frame's --ip-paper, --ip-ink, --ip-muted map onto
+//             them); look-<d> -> lay lay-<key>. Every other layout: LAYOUTS19 'contrast' and 'honours' (appearance)
+//   theme     A and B -> layouts office and quarterly (the two legacy maps); look-<d> -> lay lay-<key>; density: the list-row
+//             padding 8 / 12 / 16 unchanged for both; "(B) plate padding 16 / 24 / 32" removed with B's plates (covered by
+//             LAYOUTS19 'honours' density for every layout); buttons, corners, type pairs, appearance and the phone targets
+//             unchanged; the hooks "in every header variant x phone navigation" -> "in layouts office and quarterly x phone
+//             navigation" (the hdr-<header> clause removed with the header shapes; pnav-<phoneNav> and lay-<key> asserted)
+// The carried INVESTOR FRAME assertions (19-09 table) stay, each still run, except those named above.
 // Screenshots: P6_OUT/frame19.
 // The last line is "FRAME19: PASS (parts run: N)" or "FRAME19: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -76,7 +113,7 @@ const OUT = () => {
   fs.mkdirSync(d, { recursive: true });
   return d;
 };
-L.describeShots([[/^.*\.png$/, 'The self-serve investor frame (plan 19-09): the name says direction, header or phone navigation, page and width (this tree)']]);
+L.describeShots([[/^.*\.png$/, 'The self-serve investor frame (plan 19-09): the name says layout (19-31), phone navigation, page and width (this tree)']]);
 
 /* ---------- opening the portal ---------- */
 const ev = (fr, fn, a) => fr.evaluate(fn, a === undefined ? null : a);
@@ -111,7 +148,7 @@ async function sample(fr) {
 }
 const VP = { 1280: null, 1440: { width: 1440, height: 900 }, 1024: { width: 1024, height: 800 }, 768: { width: 768, height: 1024 }, 390: null, 375: { width: 375, height: 667 } };
 /**
- * The sample investor at width w (1280, 1440, 390, 375) on route (default overview), with o.direction and o.tenant stored
+ * The sample investor at width w (1280, 1440, 390, 375) on route (default overview), with o.layout (19-31), o.direction and o.tenant stored
  * before the page's scripts run; o.scheme 'dark' emulates a dark device. Resolves to { A, fr }.
  */
 async function openAt(S, w, o) {
@@ -120,7 +157,7 @@ async function openAt(S, w, o) {
   const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
   if (VP[w]) await A.page.setViewportSize(VP[w]);
   if (o.scheme) await A.page.emulateMedia({ colorScheme: o.scheme });
-  await Y.look(A.context, { direction: o.direction, tenant: o.tenant || null });
+  await Y.look(A.context, { direction: o.direction, layout: o.layout, tenant: o.tenant || null });
   const fr = await A.reload();
   await sample(fr);
   await go(fr, o.route || 'overview');
@@ -195,7 +232,6 @@ async function common(check, A, fr, label, o) {
   if (h.ask) {
     const k = h.ask;
     const phone = (await ev(fr, () => innerWidth)) < 900;
-    const topBar = /(^| )hdr-top( |$)/.test(h.body);
     const c = await colours(fr, [`computed:.help-entry|color`]);
     const g = await ev(fr, (bg) => {
       const cv = document.createElement('canvas');
@@ -208,13 +244,9 @@ async function common(check, A, fr, label, o) {
     }, k.bg);
     const r = ratio(c['computed:.help-entry|color'], g);
     check(`${label}: Ask me anything legible on its ground (${r}:1 >= 4.5)`, r >= 4.5, { colour: c, ground: g });
-    if (phone || topBar)
+    if (phone)
       check(`${label}: Ask me anything a 44x44 icon button with a 1px border, its words visually hidden, its accessible name Ask me anything (${px(k.w)}x${px(k.h)}, ${k.border}, words ${px(k.spanW)}x${px(k.spanH)})`, Math.abs(k.w - 44) <= 0.5 && Math.abs(k.h - 44) <= 0.5 && k.border === '1px solid' && k.spanW <= 1 && k.spanH <= 1 && !k.label, k);
     else check(`${label}: Ask me anything shows its words, more than 100px wide (${px(k.w)})`, k.w > 100 && k.spanW > 1 && k.border === '1px solid', k);
-    if (/(^| )look-a( |$)/.test(h.body) && !phone && !topBar) {
-      const first = (x) => String(x).split(',')[0].replace(/['"]/g, '').trim();
-      check(`${label}: A's Ask me anything in the display face, italic (${k.spanStyle} ${first(k.spanFamily)})`, k.spanStyle === 'italic' && first(k.spanFamily) === first(k.display), k);
-    }
   }
   if (o.menu !== undefined) check(`${label}: .pt-menu ${o.menu ? 'present with nav-toggle' : 'absent, no nav-toggle'} (${h.menu}, toggles ${h.toggles})`, o.menu ? h.menu === 1 && h.menuToggle === 1 : h.menu === 0 && h.toggles === 0, h);
   if (o.classes) check(`${label}: body classes ${o.classes.join(' ')}`, o.classes.every((c) => h.body.split(/\s+/).indexOf(c) >= 0), h.body);
@@ -298,61 +330,7 @@ const px = (v) => Math.round(v * 10) / 10;
 
 const ROUTES = ['overview', 'documents'];
 
-/**
- * The keyboard on the open screen (carried from INVESTOR FRAME keys): from the lockup, Tab reaches the header's controls
- * in their order on screen (rail: top to bottom; a row: left to right, then the tab row); Ask me anything shows a 2px
- * solid ring in the header's focus colour, offset 2px, with no transition on the outline; Enter and Space each open the
- * Help dialog, Escape closes it and focus returns to Ask me anything.
- */
-async function keys(check, A, fr, label, rail) {
-  await fr.focus('.ip-logo');
-  const want = await ev(fr, () => Array.from(document.querySelectorAll('header.ip-head a[href], header.ip-head button')).filter((el) => el.getBoundingClientRect().width > 1 && getComputedStyle(el).visibility !== 'hidden').map((el) => (el.matches('.help-entry') ? 'Ask me anything' : el.textContent.trim())).slice(1));
-  const seen = [];
-  for (let i = 0; i < want.length; i++) {
-    await A.page.keyboard.press('Tab');
-    await fr.waitForTimeout(60);
-    seen.push(await ev(fr, () => {
-      const a = document.activeElement;
-      const r = a.getBoundingClientRect();
-      return { what: a.matches('.help-entry') ? 'Ask me anything' : a.textContent.trim(), l: r.left, t: r.top, inHead: !!a.closest('header.ip-head') };
-    }));
-  }
-  check(`${label}: from the lockup Tab goes through the header in its order (${seen.map((x) => x.what).join(', ')})`, JSON.stringify(seen.map((x) => x.what)) === JSON.stringify(want) && seen.every((x) => x.inHead), { want, seen: seen.map((x) => x.what) });
-  const onScreen = seen.every((x, i) => i === 0 || (rail ? x.t >= seen[i - 1].t - 0.5 : x.t > seen[i - 1].t + 0.5 || x.l > seen[i - 1].l));
-  check(`${label}: in the order they are seen (${rail ? 'top to bottom' : 'left to right, row by row'})`, onScreen, seen.map((x) => [px(x.l), px(x.t)]));
-  await fr.focus('.ip-logo');
-  for (let i = 0; i < 6; i++) {
-    if (await ev(fr, () => document.activeElement.matches('.help-entry'))) break;
-    await A.page.keyboard.press('Tab');
-  }
-  const ring = await ev(fr, () => {
-    const el = document.activeElement;
-    const s = getComputedStyle(el);
-    return { on: el.matches('.help-entry'), visible: el.matches(':focus-visible'), style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset, transition: s.transitionProperty, focus: getComputedStyle(el.closest('.ip')).getPropertyValue('--ip-h-focus').trim() };
-  });
-  const rc = await colours(fr, ['computed:.help-entry|outline-color', '--ip-h-focus']);
-  check(`${label}: Ask me anything shows a 2px solid ring in the header's focus colour, offset 2px, at once (${ring.width} ${ring.style} ${rc['computed:.help-entry|outline-color']} vs ${rc['--ip-h-focus']}, ${ring.offset}; transition ${ring.transition})`, ring.on && ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.offset === '2px' && !!rc['--ip-h-focus'] && rc['computed:.help-entry|outline-color'] === rc['--ip-h-focus'] && !/outline|\ball\b/.test(ring.transition), { ring, rc });
-  for (const key of ['Enter', 'Space']) {
-    await fr.focus('.help-entry');
-    await A.page.keyboard.press(key);
-    const opened = await fr.waitForSelector('#dlg[open].dlg-help', { timeout: 5000 }).then(() => true, () => false);
-    check(`${label}: ${key} on Ask me anything opens the Help dialog`, opened, opened);
-    await A.page.keyboard.press('Escape');
-    await fr.waitForTimeout(400);
-    const back = await ev(fr, () => ({ open: !!document.querySelector('#dlg[open]'), on: !!document.activeElement && document.activeElement.matches('.help-entry') }));
-    check(`${label}: opened by ${key}, Escape closes it and focus returns to Ask me anything`, !back.open && back.on, back);
-  }
-}
-/** At 1024 (carried from INVESTOR FRAME mid): the header's lockup, Ask me anything, investor block and tabs overlap nowhere. */
-async function mid(check, fr, label) {
-  const b = await boxes(fr);
-  const items = [['lockup', b.logo], ['Ask me anything', b.ask], ['investor', b.who]].concat(b.tabs.map((x) => [x.text, x.box])).filter((x) => x[1]);
-  const over = (a, c) => a.l < c.r - 0.5 && c.l < a.r - 0.5 && a.t < c.b - 0.5 && c.t < a.b - 0.5;
-  const hits = [];
-  items.forEach((x, i) => items.slice(i + 1).forEach((y) => over(x[1], y[1]) && hits.push(`${x[0]} / ${y[0]}`)));
-  check(`${label}: nothing in the header overlaps (${hits.length ? hits.join('; ') : 'none'}), every tab inside the window, the page as wide as the window`, !hits.length && b.tabs.every((x) => x.box && x.box.r <= b.vw + 0.5 && x.box.l >= 0) && (await ev(fr, () => document.documentElement.scrollWidth)) <= b.vw, { hits });
-}
-
+// keys() and mid() (the header keyboard; nothing overlapping at 1024) moved to LAYOUTS19 'screens' (19-31)
 
 /* ---------- the invitation, sign-up, sign-in, activation and bank pages (carried from INVESTOR FRAME invitation) ---------- */
 // These pages draw their own header (.pt-head) and, where they draw one, the frame's footer: one .help-entry in the header
@@ -482,131 +460,16 @@ async function invitationPages(check, S) {
 
 /* ---------- parts ---------- */
 const parts = {
-  async rail({ check, S }) {
-    {
-      const { A, fr } = await openAt(S, 1024, { direction: 'a' });
-      try {
-        await common(check, A, fr, 'A rail overview 1024', { classes: ['look-a', 'hdr-rail'] });
-        await mid(check, fr, 'A rail overview 1024');
-        await shot(A, 'a-rail-overview-1024');
-      } finally {
-        await A.context.close();
-      }
-    }
-    for (const w of [1280, 1440]) {
-      for (const route of ROUTES) {
-        const { A, fr } = await openAt(S, w, { direction: 'a', route });
-        try {
-          const label = `A rail ${route} ${w}`;
-          await common(check, A, fr, label, { classes: ['edition-diy', 'look-a', 'hdr-rail'], menu: true });
-          const b = await boxes(fr);
-          check(`${label}: the rail 264px wide at the left edge, full height (${b.head && px(b.head.w)}px at ${b.head && px(b.head.l)})`, !!b.head && Math.abs(b.head.w - 264) <= 0.5 && Math.abs(b.head.l) <= 0.5 && b.head.h >= b.vh - 1, b.head);
-          const order = [b.logo, b.ask, b.nav, b.who];
-          check(`${label}: top to bottom the lockup, Ask me anything, the tabs, the investor block`, order.every(Boolean) && order.every((x, i) => i === 0 || x.t >= order[i - 1].b - 0.5) && order.every((x) => x.l >= b.head.l - 0.5 && x.r <= b.head.r + 0.5), order);
-          check(`${label}: the investor block at the rail's foot with Sign out (${b.who && px(b.who.b)} of ${px(b.head ? b.head.b : 0)})`, !!b.who && !!b.whoOut && b.head.b - b.who.b <= 48, { who: b.who, out: b.whoOut });
-          const cur = b.tabs.filter((x) => x.cur === 'page');
-          check(`${label}: the current tab (#${route}) carries aria-current="page", no other`, cur.length === 1 && cur[0].href === '#' + route, b.tabs.map((x) => `${x.text}:${x.cur}`));
-          check(`${label}: the content is right of the rail (main left ${b.main && px(b.main.l)}, rail right ${b.head && px(b.head.r)})`, !!b.main && !!b.head && b.main.l >= b.head.r - 0.5, { main: b.main });
-          await shot(A, `a-rail-${route}-${w}`);
-          if (w === 1280 && route === 'overview') await keys(check, A, fr, label, true);
-        } finally {
-          await A.context.close();
-        }
-      }
-    }
-  },
-  async band({ check, S }) {
-    {
-      const { A, fr } = await openAt(S, 1024, { direction: 'b' });
-      try {
-        await common(check, A, fr, 'B band overview 1024', { classes: ['look-b', 'hdr-band'] });
-        await mid(check, fr, 'B band overview 1024');
-        await shot(A, 'b-band-overview-1024');
-      } finally {
-        await A.context.close();
-      }
-    }
-    for (const w of [1280, 1440]) {
-      for (const route of ROUTES) {
-        const { A, fr } = await openAt(S, w, { direction: 'b', route });
-        try {
-          const label = `B band ${route} ${w}`;
-          await common(check, A, fr, label, { classes: ['edition-diy', 'look-b', 'hdr-band'], menu: false });
-          const b = await boxes(fr);
-          check(`${label}: the band row 76px tall (${b.bar && px(b.bar.h)})`, !!b.bar && Math.abs(b.bar.h - 76) <= 0.5, b.bar);
-          const inRow = [b.logo, b.ask, b.who].every((x) => x && b.bar && x.t >= b.bar.t - 0.5 && x.b <= b.bar.b + 0.5);
-          check(`${label}: the lockup, Ask me anything and the investor with Sign out in the band row, left to right`, inRow && !!b.whoOut && b.logo.r <= b.ask.l && b.ask.r <= b.who.l, { logo: b.logo, ask: b.ask, who: b.who });
-          check(`${label}: Ask me anything at most 280px wide (${b.ask && px(b.ask.w)})`, !!b.ask && b.ask.w <= 280.5, b.ask);
-          check(`${label}: the tab row under the band row`, !!b.tabsRow && !!b.bar && b.tabsRow.t >= b.bar.b - 0.5 && !!b.nav && b.nav.t >= b.tabsRow.t - 0.5, { tabs: b.tabsRow });
-          const cur = b.tabs.filter((x) => x.cur === 'page');
-          check(`${label}: the current tab (#${route}) carries aria-current="page", no other`, cur.length === 1 && cur[0].href === '#' + route, b.tabs.map((x) => `${x.text}:${x.cur}`));
-          const rule = await ev(fr, () => {
-            const h = document.querySelector('header.ip-head');
-            const s = h ? getComputedStyle(h) : null;
-            return s ? { w: s.borderBottomWidth, st: s.borderBottomStyle } : null;
-          });
-          const c = await colours(fr, ['--band-rule', '--band', 'computed:header.ip-head|border-bottom-color', 'computed:header.ip-head|background-color']);
-          check(`${label}: a 1px rule in --band-rule closes the band (${rule && rule.w} ${rule && rule.st} ${c['computed:header.ip-head|border-bottom-color']} vs ${c['--band-rule']})`, !!rule && rule.w === '1px' && rule.st === 'solid' && !!c['--band-rule'] && c['computed:header.ip-head|border-bottom-color'] === c['--band-rule'], { rule, c });
-          check(`${label}: the band's ground is --band (${c['computed:header.ip-head|background-color']} vs ${c['--band']})`, !!c['--band'] && c['computed:header.ip-head|background-color'] === c['--band'], c);
-          await shot(A, `b-band-${route}-${w}`);
-          await ev(fr, () => window.scrollTo(0, document.documentElement.scrollHeight));
-          await fr.waitForTimeout(300);
-          const s = await boxes(fr);
-          check(`${label}: scrolled to the end, the tab row stays at the top (top ${s.tabsRow && px(s.tabsRow.t)}) and the band row has scrolled away`, !!s.tabsRow && Math.abs(s.tabsRow.t) <= 1 && (!s.bar || s.bar.b <= 1), { tabs: s.tabsRow, bar: s.bar });
-          if (route === 'overview') await shot(A, `b-band-scrolled-${w}`);
-          if (w === 1280 && route === 'overview') {
-            await ev(fr, () => window.scrollTo(0, 0));
-            await keys(check, A, fr, label, false);
-          }
-        } finally {
-          await A.context.close();
-        }
-      }
-    }
-  },
-  async top({ check, S }) {
-    for (const direction of ['b', 'a']) {
-      const { A, fr } = await openAt(S, 1280, { direction, tenant: { theme: { header: 'top' } } });
-      try {
-        const label = `${direction.toUpperCase()} top 1280`;
-        await common(check, A, fr, label, { classes: ['look-' + direction, 'hdr-top'] });
-        const b = await boxes(fr);
-        const mid = (x) => x.t + x.h / 2;
-        check(`${label}: the lockup, the tabs and Ask me anything in one row`, !!b.logo && !!b.nav && !!b.ask && Math.abs(mid(b.logo) - mid(b.nav)) <= 12 && Math.abs(mid(b.ask) - mid(b.nav)) <= 12 && b.logo.r <= b.nav.l + 0.5, { logo: b.logo, nav: b.nav, ask: b.ask });
-        const off = b.tabs.filter((x) => !x.box || x.box.l < 0 || x.box.r > b.vw + 0.5);
-        check(`${label}: every tab inside the window (${b.tabs.length} tabs)`, b.tabs.length >= 6 && !off.length, off.map((x) => x.text));
-        await shot(A, `${direction}-top-1280`);
-      } finally {
-        await A.context.close();
-      }
-    }
-  },
-  async centered({ check, S }) {
-    for (const direction of ['b', 'a']) {
-      const { A, fr } = await openAt(S, 1280, { direction, tenant: { theme: { header: 'centered' } } });
-      try {
-        const label = `${direction.toUpperCase()} centered 1280`;
-        await common(check, A, fr, label, { classes: ['look-' + direction, 'hdr-centered'] });
-        const b = await boxes(fr);
-        const cx = (x) => x.l + x.w / 2;
-        check(`${label}: the lockup centred (${b.logo && px(cx(b.logo))} vs ${b.head && px(cx(b.head))})`, !!b.logo && !!b.head && Math.abs(cx(b.logo) - cx(b.head)) <= 2, { logo: b.logo, head: b.head });
-        check(`${label}: the tabs in a row below the lockup`, !!b.nav && !!b.logo && b.nav.t >= b.logo.b - 0.5 && b.tabs.every((x) => x.box && Math.abs(x.box.t - b.tabs[0].box.t) <= 2), { nav: b.nav });
-        const off = b.tabs.filter((x) => !x.box || x.box.l < 0 || x.box.r > b.vw + 0.5);
-        check(`${label}: every tab inside the window (${b.tabs.length} tabs)`, b.tabs.length >= 6 && !off.length, off.map((x) => x.text));
-        await shot(A, `${direction}-centered-1280`);
-      } finally {
-        await A.context.close();
-      }
-    }
-  },
   async 'phone-tabs'({ check, S }) {
-    for (const w of [390, 375, 768]) {
-      const { A, fr } = await openAt(S, w, { direction: 'a' });
+    for (const lay of ['office', 'cinematic']) for (const w of [390, 375, 768]) {
+      const { A, fr } = await openAt(S, w, { layout: lay, tenant: { theme: { phoneNav: 'tabs' } } });
       try {
-        const label = `A phone tabs ${w}`;
-        await common(check, A, fr, label, { classes: ['look-a', 'pnav-tabs'], menu: true });
+        const label = `${lay} phone tabs ${w}`;
+        await common(check, A, fr, label, { classes: ['lay', 'lay-' + lay, 'pnav-tabs'], menu: true });
         const b = await boxes(fr);
-        check(`${label}: the top bar 64px tall (${b.bar && px(b.bar.h)}) with the lockup and Ask me anything as a 44x44 icon`, !!b.bar && Math.abs(b.bar.h - 64) <= 0.5 && !!b.logo && !!b.ask && Math.abs(b.ask.w - 44) <= 0.5 && Math.abs(b.ask.h - 44) <= 0.5, { bar: b.bar, ask: b.ask });
+        const row = b.bar || b.head;
+        const inRow = (x) => !!x && !!row && x.t >= row.t - 0.5 && x.b <= row.b + 0.5;
+        check(`${label}: the header's top row (${row && px(row.h)}px, the layout's mast) holds the lockup and Ask me anything as a 44x44 icon`, !!row && inRow(b.logo) && inRow(b.ask) && Math.abs(b.ask.w - 44) <= 0.5 && Math.abs(b.ask.h - 44) <= 0.5, { row, logo: b.logo, ask: b.ask });
         const bar = await ev(fr, () => {
           const n = document.querySelector('nav.ip-tabbar');
           if (!n) return null;
@@ -622,7 +485,7 @@ const parts = {
         check(`${label}: Home is the current cell`, !!bar && bar.cells[0].cur === 'page', bar && bar.cells.map((c) => c.cur));
         check(`${label}: scroll-padding-bottom (${bar && bar.pad}) at least the bar's height (${b.tabbar && px(b.tabbar.h)})`, !!bar && !!b.tabbar && parseFloat(bar.pad) >= b.tabbar.h - 0.5, { pad: bar && bar.pad });
         check(`${label}: the tabs hidden until Menu opens them`, !b.nav, b.nav);
-        await shot(A, `a-phone-tabs-${w}`);
+        await shot(A, `${lay}-phone-tabs-${w}`);
         await fr.click('nav.ip-tabbar .pt-menu');
         await fr.waitForTimeout(500);
         const m = await boxes(fr);
@@ -633,18 +496,18 @@ const parts = {
         check(`${label}, Menu open: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);
         const mh = await hooksOf(fr);
         check(`${label}, Menu open: still one .help-entry, the page as wide as the window`, mh.help === 1 && (await ev(fr, () => document.documentElement.scrollWidth)) <= w, mh.help);
-        await shot(A, `a-phone-tabs-menu-${w}`);
+        await shot(A, `${lay}-phone-tabs-menu-${w}`);
       } finally {
         await A.context.close();
       }
     }
   },
   async 'phone-strip'({ check, S }) {
-    for (const route of ROUTES) {
-      const { A, fr } = await openAt(S, 390, { direction: 'b', route });
+    for (const lay of ['office', 'cinematic']) for (const route of ROUTES) {
+      const { A, fr } = await openAt(S, 390, { layout: lay, route, tenant: { theme: { phoneNav: 'strip' } } });
       try {
-        const label = `B phone strip ${route} 390`;
-        await common(check, A, fr, label, { classes: ['look-b', 'pnav-strip'], menu: false });
+        const label = `${lay} phone strip ${route} 390`;
+        await common(check, A, fr, label, { classes: ['lay', 'lay-' + lay, 'pnav-strip'], menu: false });
         const st = await ev(fr, () => {
           const n = document.getElementById('pt-nav');
           if (!n) return null;
@@ -666,21 +529,23 @@ const parts = {
         });
         check(`${label}: scrolled to its end, Sign out is inside the window`, seen.l >= 0 && seen.r <= 390.5, seen);
         await ev(fr, () => (document.getElementById('pt-nav').scrollLeft = 0));
-        await shot(A, `b-phone-strip-${route}-390`);
+        await shot(A, `${lay}-phone-strip-${route}-390`);
       } finally {
         await A.context.close();
       }
     }
   },
   async 'phone-menu'({ check, S }) {
-    for (const direction of ['b', 'a']) {
-      const { A, fr } = await openAt(S, 390, { direction, tenant: { theme: { phoneNav: 'menu' } } });
+    for (const direction of ['office', 'cinematic']) {
+      const { A, fr } = await openAt(S, 390, { layout: direction, tenant: { theme: { phoneNav: 'menu' } } });
       try {
-        const label = `${direction.toUpperCase()} phone menu 390`;
+        const label = `${direction} phone menu 390`;
         // Menu closed: no tab is shown, so no current tab is asked for (Menu open is measured below with it)
-        await common(check, A, fr, label, { classes: ['look-' + direction, 'pnav-menu'], menu: true, current: false });
+        await common(check, A, fr, label, { classes: ['lay', 'lay-' + direction, 'pnav-menu'], menu: true, current: false });
         const b = await boxes(fr);
-        check(`${label}: one bar with the lockup, Ask me anything and Menu, left to right`, !!b.bar && !!b.logo && !!b.ask && !!b.menuBtn && b.logo.r <= b.ask.l + 0.5 && b.ask.r <= b.menuBtn.l + 0.5 && [b.logo, b.ask, b.menuBtn].every((x) => x.t >= b.bar.t - 0.5 && x.b <= b.bar.b + 0.5), { bar: b.bar, logo: b.logo, ask: b.ask, menu: b.menuBtn });
+        const row = b.bar || b.head;
+        const mid = (x) => x.t + x.h / 2;
+        check(`${label}: one row with the lockup, Ask me anything and Menu, left to right`, !!row && !!b.logo && !!b.ask && !!b.menuBtn && b.logo.r <= b.ask.l + 0.5 && b.ask.r <= b.menuBtn.l + 0.5 && [b.logo, b.ask, b.menuBtn].every((x) => x.t >= row.t - 0.5 && x.b <= row.b + 0.5 && Math.abs(mid(x) - mid(b.ask)) <= 12), { row, logo: b.logo, ask: b.ask, menu: b.menuBtn });
         check(`${label}: no bottom tab bar; the tabs hidden until Menu opens them`, !b.tabbar && !b.nav, { tabbar: b.tabbar, nav: b.nav });
         await shot(A, `${direction}-phone-menu-390`);
         await fr.click('.pt-menu');
@@ -708,12 +573,12 @@ const parts = {
       { label: 'Tax <b>center</b>', url: 'https://ashwell.example/tax' }
     ];
     for (const layout of ['columns', 'single']) {
-      for (const direction of ['a', 'b']) {
+      for (const direction of ['office', 'cinematic']) {
         for (const w of [1280, 390]) {
-          const { A, fr } = await openAt(S, w, { direction, tenant: { theme: { footer: { layout, links } } } });
+          const { A, fr } = await openAt(S, w, { layout: direction, tenant: { theme: { footer: { layout, links } } } });
           try {
-            const label = `${direction.toUpperCase()} footer ${layout} ${w}`;
-            await common(check, A, fr, label, { classes: ['look-' + direction, 'foot-' + layout] });
+            const label = `${direction} footer ${layout} ${w}`;
+            await common(check, A, fr, label, { classes: ['lay', 'lay-' + direction, 'foot-' + layout] });
             const f = await ev(fr, () => {
               const NS = window.CVPortal;
               const t = NS.state.ws.tenant;
@@ -750,12 +615,14 @@ const parts = {
       },
       pages: { custom: [{ slug: 'about-us', name: 'About us' }], published: { 'custom:about-us': { version: 1, page: 'custom:about-us', blocks: [] } } }
     };
-    for (const [direction, w] of [['a', 1280], ['b', 1280], ['b', 390], ['a', 390]]) {
-      const { A, fr } = await openAt(S, w, { direction, tenant });
+    for (const [direction, w] of [['cinematic', 1280], ['office', 1280], ['office', 390], ['cinematic', 390]]) {
+      // cinematic at 390 with the bottom tabs stored (as A's phone was): every tab reached in Menu
+      const tabs = w === 390 && direction === 'cinematic';
+      const { A, fr } = await openAt(S, w, { layout: direction, tenant: tabs ? Object.assign({}, tenant, { theme: Object.assign({}, tenant.theme, { phoneNav: 'tabs' }) }) : tenant });
       try {
-        const label = `${direction.toUpperCase()} nav ${w}`;
-        await common(check, A, fr, label);
-        if (w === 390 && direction === 'a') {
+        const label = `${direction} nav ${w}`;
+        await common(check, A, fr, label, { classes: ['lay', 'lay-' + direction] });
+        if (tabs) {
           await fr.click('nav.ip-tabbar .pt-menu');
           await fr.waitForTimeout(500);
         }
@@ -778,7 +645,7 @@ const parts = {
         check(`${label}: a label with markup is text ('${inv.text}')`, inv.text === 'Holdings <i>x</i>' && !/<i>/.test(inv.html), inv);
         const ia = hrefs.indexOf('#account');
         check(`${label}: the published custom page About us at #p-about-us right after Account`, ia >= 0 && hrefs[ia + 1] === '#p-about-us' && text('#p-about-us') === 'About us', hrefs);
-        if (w === 390) check(`${label}: every tab reachable on the phone (${direction === 'a' ? 'in Menu' : 'in the strip'})`, n.shown.every(Boolean), n.shown);
+        if (w === 390) check(`${label}: every tab reachable on the phone (${tabs ? 'in Menu' : 'in the strip'})`, n.shown.every(Boolean), n.shown);
         check(`${label}: NS.frame.navItems(t) gives the same list`, !!n.api && JSON.stringify(n.api.map((x) => '#' + x.route)) === JSON.stringify(hrefs), n.api);
         await shot(A, `${direction}-nav-${w}`);
       } finally {
@@ -787,47 +654,51 @@ const parts = {
     }
   },
   async dark({ check, S }) {
-    {
-      const { A, fr } = await openAt(S, 1280, { direction: 'a', scheme: 'dark', tenant: { appearance: 'auto' } });
-      try {
-        const label = 'A dark device 1280';
-        await common(check, A, fr, label, { classes: ['look-a'] });
-        const c = await colours(fr, ['--ip-paper', '--ip-ink', '--ip-muted', '--brand-text', 'computed:body|background-color', 'computed:main#main|color']);
-        const th = await ev(fr, () => document.documentElement.getAttribute('data-theme'));
-        check(`${label}: the device's dark appearance applies (data-theme ${th}; ground ${c['computed:body|background-color']} = --ip-paper ${c['--ip-paper']})`, th !== 'light' && !!c['--ip-paper'] && c['computed:body|background-color'] === c['--ip-paper'] && ratio('#000000', c['--ip-paper']) < 2, c);
-        check(`${label}: ink on paper ${ratio(c['--ip-ink'], c['--ip-paper'])}:1 (>= 16)`, ratio(c['--ip-ink'], c['--ip-paper']) >= 16, c);
-        check(`${label}: muted on paper ${ratio(c['--ip-muted'], c['--ip-paper'])}:1 (>= 8.3)`, ratio(c['--ip-muted'], c['--ip-paper']) >= 8.3, c);
-        check(`${label}: the sponsor's dark step ${ratio(c['--brand-text'], c['--ip-paper'])}:1 (>= 4.5)`, ratio(c['--brand-text'], c['--ip-paper']) >= 4.5, c);
-        await shot(A, 'a-dark-1280');
-      } finally {
-        await A.context.close();
+    // 19-31: office (the default) and Night Desk (its own scheme dark) in place of directions A and B; the grounds are the
+    // layout's tokens (--lay-bg, --lay-ink, --lay-muted); the thresholds unchanged
+    for (const lay of ['office', 'nightdesk']) {
+      {
+        const { A, fr } = await openAt(S, 1280, { layout: lay, scheme: 'dark', tenant: { appearance: 'auto' } });
+        try {
+          const label = `${lay} dark device 1280`;
+          await common(check, A, fr, label, { classes: ['lay', 'lay-' + lay] });
+          const c = await colours(fr, ['--lay-bg', '--lay-ink', '--lay-muted', '--brand-text', 'computed:body|background-color', 'computed:main#main|color']);
+          const th = await ev(fr, () => document.documentElement.getAttribute('data-theme'));
+          check(`${label}: the device's dark appearance applies (data-theme ${th}; ground ${c['computed:body|background-color']} = --lay-bg ${c['--lay-bg']})`, th !== 'light' && !!c['--lay-bg'] && c['computed:body|background-color'] === c['--lay-bg'] && ratio('#000000', c['--lay-bg']) < 2, c);
+          check(`${label}: ink on paper ${ratio(c['--lay-ink'], c['--lay-bg'])}:1 (>= 16)`, ratio(c['--lay-ink'], c['--lay-bg']) >= 16, c);
+          check(`${label}: muted on paper ${ratio(c['--lay-muted'], c['--lay-bg'])}:1 (>= 8.3)`, ratio(c['--lay-muted'], c['--lay-bg']) >= 8.3, c);
+          check(`${label}: the sponsor's dark step ${ratio(c['--brand-text'], c['--lay-bg'])}:1 (>= 4.5)`, ratio(c['--brand-text'], c['--lay-bg']) >= 4.5, c);
+          await shot(A, `${lay}-dark-device-1280`);
+        } finally {
+          await A.context.close();
+        }
       }
-    }
-    for (const w of [1280, 390]) {
-      const { A, fr } = await openAt(S, w, { direction: 'b', tenant: { appearance: 'dark' } });
-      try {
-        const label = `B Appearance Dark ${w}`;
-        await common(check, A, fr, label, { classes: ['look-b'] });
-        const c = await colours(fr, ['--ip-paper', '--ip-ink', '--band', '--on-band', '--brand-on-band', '--brand-text', 'computed:body|background-color']);
-        const th = await ev(fr, () => document.documentElement.getAttribute('data-theme'));
-        check(`${label}: data-theme dark and the dark paper (${c['computed:body|background-color']})`, th === 'dark' && c['computed:body|background-color'] === c['--ip-paper'] && ratio('#000000', c['--ip-paper']) < 2, { th, c });
-        check(`${label}: on-band on the band ${ratio(c['--on-band'], c['--band'])}:1 (>= 15)`, ratio(c['--on-band'], c['--band']) >= 15, c);
-        check(`${label}: ink on paper ${ratio(c['--ip-ink'], c['--ip-paper'])}:1 (>= 15)`, ratio(c['--ip-ink'], c['--ip-paper']) >= 15, c);
-        check(`${label}: the sponsor's step on the band ${ratio(c['--brand-on-band'], c['--band'])}:1 and on paper ${ratio(c['--brand-text'], c['--ip-paper'])}:1 (>= 4.5)`, ratio(c['--brand-on-band'], c['--band']) >= 4.5 && ratio(c['--brand-text'], c['--ip-paper']) >= 4.5, c);
-        await shot(A, `b-dark-${w}`);
-      } finally {
-        await A.context.close();
+      for (const w of [1280, 390]) {
+        const { A, fr } = await openAt(S, w, { layout: lay, tenant: { appearance: 'dark' } });
+        try {
+          const label = `${lay} Appearance Dark ${w}`;
+          await common(check, A, fr, label, { classes: ['lay', 'lay-' + lay] });
+          const c = await colours(fr, ['--lay-bg', '--lay-ink', '--band', '--on-band', '--brand-on-band', '--brand-text', 'computed:body|background-color']);
+          const th = await ev(fr, () => document.documentElement.getAttribute('data-theme'));
+          check(`${label}: data-theme dark and the dark paper (${c['computed:body|background-color']})`, th === 'dark' && c['computed:body|background-color'] === c['--lay-bg'] && ratio('#000000', c['--lay-bg']) < 2, { th, c });
+          check(`${label}: on-band on the band ${ratio(c['--on-band'], c['--band'])}:1 (>= 15)`, ratio(c['--on-band'], c['--band']) >= 15, c);
+          check(`${label}: ink on paper ${ratio(c['--lay-ink'], c['--lay-bg'])}:1 (>= 15)`, ratio(c['--lay-ink'], c['--lay-bg']) >= 15, c);
+          check(`${label}: the sponsor's step on the band ${ratio(c['--brand-on-band'], c['--band'])}:1 and on paper ${ratio(c['--brand-text'], c['--lay-bg'])}:1 (>= 4.5)`, ratio(c['--brand-on-band'], c['--band']) >= 4.5 && ratio(c['--brand-text'], c['--lay-bg']) >= 4.5, c);
+          await shot(A, `${lay}-dark-${w}`);
+        } finally {
+          await A.context.close();
+        }
       }
-    }
-    {
-      const { A, fr } = await openAt(S, 1280, { direction: 'b', scheme: 'dark', tenant: { appearance: 'light' } });
-      try {
-        const label = 'B Appearance Light on a dark device 1280';
-        await common(check, A, fr, label, { classes: ['look-b'] });
-        const c = await colours(fr, ['--ip-paper', '--ip-ink', 'computed:body|background-color']);
-        check(`${label}: the light paper (${c['computed:body|background-color']}), ink on paper ${ratio(c['--ip-ink'], c['--ip-paper'])}:1 (>= 15)`, c['computed:body|background-color'] === c['--ip-paper'] && ratio('#ffffff', c['--ip-paper']) < 1.2 && ratio(c['--ip-ink'], c['--ip-paper']) >= 15, c);
-      } finally {
-        await A.context.close();
+      {
+        const { A, fr } = await openAt(S, 1280, { layout: lay, scheme: 'dark', tenant: { appearance: 'light' } });
+        try {
+          const label = `${lay} Appearance Light on a dark device 1280`;
+          await common(check, A, fr, label, { classes: ['lay', 'lay-' + lay] });
+          const c = await colours(fr, ['--lay-bg', '--lay-ink', 'computed:body|background-color']);
+          check(`${label}: the light paper (${c['computed:body|background-color']}), ink on paper ${ratio(c['--lay-ink'], c['--lay-bg'])}:1 (>= 15)`, c['computed:body|background-color'] === c['--lay-bg'] && ratio('#ffffff', c['--lay-bg']) < 1.2 && ratio(c['--lay-ink'], c['--lay-bg']) >= 15, c);
+        } finally {
+          await A.context.close();
+        }
       }
     }
   },
@@ -855,20 +726,22 @@ const parts = {
       await fr.waitForTimeout(250);
     };
     const STEP = { compact: [8, 16], standard: [12, 24], generous: [16, 32] };
-    for (const direction of ['a', 'b']) {
-      const D = direction.toUpperCase();
+    // 19-31: layouts office and quarterly (the two legacy maps) in place of directions B and A
+    for (const direction of ['quarterly', 'office']) {
+      const D = direction;
       for (const route of ROUTES) {
         // density, desktop
-        const { A, fr } = await openAt(S, 1280, { direction, route });
+        const { A, fr } = await openAt(S, 1280, { layout: direction, route });
         try {
-          await common(check, A, fr, `${D} theme ${route} 1280`, { classes: ['look-' + direction, 'dens-standard', 'btn-filled'] });
+          await common(check, A, fr, `${D} theme ${route} 1280`, { classes: ['lay', 'lay-' + direction, 'dens-standard', 'btn-filled'] });
           for (const d of ['compact', 'standard', 'generous']) {
             await set(fr, (t, d) => (t.theme = Object.assign({}, t.theme, { density: d })), d);
             await go(fr, route, 400);
             const m = await measure(fr);
             const cls = await ev(fr, () => document.body.className);
             const want = STEP[d];
-            check(`${D} ${route} density ${d}: list rows ${m.row}px (want ${want[0]})${direction === 'b' ? `, plates ${m.plate}px (want ${want[1]})` : ''}`, cls.indexOf('dens-' + d) >= 0 && m.row === want[0] && (direction === 'a' || m.plate === want[1]), m);
+            // 19-31: B's plate padding removed with B's plates (LAYOUTS19 honours density covers every layout)
+            check(`${D} ${route} density ${d}: list rows ${m.row}px (want ${want[0]})`, cls.indexOf('dens-' + d) >= 0 && m.row === want[0], m);
           }
           await set(fr, (t) => (t.theme = Object.assign({}, t.theme, { density: 'standard' })));
           // buttons
@@ -938,7 +811,7 @@ const parts = {
       }
       // density on the phone: every target 44px at every density
       for (const d of ['compact', 'generous']) {
-        const { A, fr } = await openAt(S, 390, { direction, route: 'documents', tenant: { theme: { density: d } } });
+        const { A, fr } = await openAt(S, 390, { layout: direction, route: 'documents', tenant: { theme: { density: d } } });
         try {
           await common(check, A, fr, `${D} density ${d} documents 390`, { classes: ['dens-' + d] });
         } finally {
@@ -946,15 +819,15 @@ const parts = {
         }
       }
     }
-    // the hooks in every header variant x phone navigation
-    for (const header of ['rail', 'band', 'top', 'centered']) {
+    // the hooks in layouts office and quarterly x every phone navigation (19-31: the header shapes are retired)
+    for (const header of ['office', 'quarterly']) {
       for (const phoneNav of ['tabs', 'strip', 'menu']) {
         for (const w of [1280, 390]) {
-          const { A, fr } = await openAt(S, w, { direction: header === 'rail' ? 'a' : 'b', tenant: { theme: { header, phoneNav } } });
+          const { A, fr } = await openAt(S, w, { layout: header, tenant: { theme: { phoneNav } } });
           try {
             const h = await hooksOf(fr);
             const menu = phoneNav !== 'strip';
-            check(`hooks ${header} x ${phoneNav} ${w}: #pt-nav, .pt-nav, .pt-nav-out, .pt-foot, ${menu ? 'one .pt-menu' : 'no .pt-menu'}; one .help-entry`, h.ip === 1 && h.ptNav === 1 && h.ptNavClass && h.out === 1 && h.foot === 1 && h.help === 1 && h.helpVisible === 1 && (menu ? h.menu === 1 : h.menu === 0 && h.toggles === 0) && h.body.indexOf('hdr-' + header) >= 0 && h.body.indexOf('pnav-' + phoneNav) >= 0, h);
+            check(`hooks ${header} x ${phoneNav} ${w}: #pt-nav, .pt-nav, .pt-nav-out, .pt-foot, ${menu ? 'one .pt-menu' : 'no .pt-menu'}; one .help-entry`, h.ip === 1 && h.ptNav === 1 && h.ptNavClass && h.out === 1 && h.foot === 1 && h.help === 1 && h.helpVisible === 1 && (menu ? h.menu === 1 : h.menu === 0 && h.toggles === 0) && h.body.split(/\s+/).indexOf('lay-' + header) >= 0 && h.body.split(/\s+/).indexOf('pnav-' + phoneNav) >= 0, h);
             if (w === 390) {
               const f = await Y.floors(fr, { current: phoneNav !== 'menu', focus: false, motion: false });
               check(`hooks ${header} x ${phoneNav} 390: floors (${f.length ? f.join(' | ') : 'none failed'})`, f.length === 0, f);

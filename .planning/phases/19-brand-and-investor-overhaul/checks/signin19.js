@@ -1,5 +1,5 @@
 // gate: browser
-// last "SIGNIN19: PASS (parts run: 6)"
+// last "SIGNIN19: PASS (parts run: 4)"
 // Plan 19-12 (BR-19, BR-02, BR-17, BR-24, BR-25): the investor sign-in pages in the sponsor's brand, measured in the portal:
 // diy.html in the sandboxed frame that refuses every connection (lib18.framedAt), the sample firm (lib19 FIRM) and its
 // first activated investor, clock 2026-12-07; the served parts behind the integration server (phase 15's lib15.servedPortal).
@@ -28,7 +28,25 @@
 //             the two-step set-up, an invitation link that is not valid): each in .sg-investor.ip-si with the firm's header
 //             colour (.ip-hc-graphite; the header row's background the band), its heading in the display face, and its
 //             words today's (the start commit's strings, listed below)
-//   NODE_PATH=$(npm root -g) node signin19.js [--only layout-a,layout-b,variants,phone,served,screens]
+//   NODE_PATH=$(npm root -g) node signin19.js [--only variants,phone,served,screens]
+// Phase 19 (19-31) re-base: looks A and B are retired; the ten layouts replace them (a stored direction 'a' opens quarterly,
+// 'b' office, none the default office). Each removed or changed assertion, old -> new (and what covers it now):
+//   layout-a, layout-b  (A's 4:5 picture and form on paper; B's 3:2 picture, form on a plate in a graphite column, at 1280
+//             and 1440) -> parts removed; covered by LAYOUTS19 'screens' (signin, signin-code, reset, accept at 1280, 1024
+//             and 390: floors, overflow, one main, no vendor, no outside request) and each layout's own check (its sign-in
+//             arrangement: LAYOUT QUARTERLY, LAYOUT PRIVATE OFFICE, ...). Their picture assertions (loaded, alt, the focal
+//             point as object-position), today's words, the demo line and one primary button move into 'variants' below.
+//   variants  run under layout office (stored theme.layout) instead of directions a and b: the root classes, the placement
+//             (right of / above the form) and the surface (paper: no ground; plate: the form on --ip-plate, the layout's
+//             surface) unchanged; B's "inside a graphite column" dropped with B (covered by each layout's own check); the
+//             picture's focal point, today's words, the demo line and one primary button added (moved from layout-a/b)
+//   phone     run under layout office instead of a and b; "the picture shown A 3:2 / B 4:3" -> "the picture shown at the ratio
+//             the layout's stylesheet sets (the computed aspect-ratio of .auth-art), within 1%"; the rest unchanged
+//   served    the firm still stores direction 'a': "body look-a" -> "body lay lay-quarterly (LEGACY_LAYOUT), signed out and
+//             signed in"; the rest unchanged
+//   screens   (stored direction 'b' -> office) ".sg-investor.ip-si.ip-hc-graphite" -> ".sg-investor.ip-si, and body
+//             lay-hc-graphite (office draws a header surface)"; "the header row on the band" -> "the header row in the
+//             header colour the layout resolves for Graphite (its own --ip-h-bg; office: its navy rail)"; the rest unchanged
 // Screenshots: P6_OUT/signin19.
 // The last line is "SIGNIN19: PASS (parts run: N)" or "SIGNIN19: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -118,7 +136,7 @@ async function signinAt(S, w, o) {
   const size = w >= 900 ? 'desktop' : 'phone';
   const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: DAY });
   if (VP[w]) await A.page.setViewportSize(VP[w]);
-  await Y.look(A.context, { direction: o.direction, tenant: o.tenant || null });
+  await Y.look(A.context, { direction: o.direction, layout: o.layout, tenant: o.tenant || null });
   const fr = await A.reload();
   await sample(fr);
   const P = await pics();
@@ -162,6 +180,7 @@ const layoutOf = (fr) =>
       root: root ? root.className : '',
       body: document.body.className,
       art: box(art),
+      artRatio: art ? getComputedStyle(art).aspectRatio : '',
       img: img ? { pos: getComputedStyle(img).objectPosition, alt: img.getAttribute('alt'), loaded: img.complete && img.naturalWidth > 0, src: img.getAttribute('src') || '' } : null,
       card: box(card),
       form: box(form),
@@ -220,50 +239,15 @@ async function common(check, A, fr, label, o) {
   check(`${label}: no script error`, A.errors.length === 0, A.errors.slice(0, 3));
 }
 
-/** layout-a and layout-b at one width. */
-async function layout(check, S, dir, w) {
-  const { A, fr, pic } = await signinAt(S, w, { direction: dir });
-  try {
-    check(`${dir} ${w}: the sign-in picture is accepted`, pic.ok, pic.msg);
-    const g = await layoutOf(fr);
-    await shot(A, `${dir}-signin-${w}`);
-    const want = dir === 'a' ? { ratio: 4 / 5, surface: 'si-on-paper', name: '4:5' } : { ratio: 3 / 2, surface: 'si-on-plate', name: '3:2' };
-    check(`${dir} ${w}: body look-${dir}, root .ip-si.si-left.${want.surface}`, g.body.split(/\s+/).indexOf('look-' + dir) >= 0 && ['ip-si', 'si-left', want.surface].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), { body: g.body, root: g.root });
-    const ratio = g.art ? g.art.w / g.art.h : 0;
-    check(`${dir} ${w}: the picture ${want.name} within 1% (${ratio.toFixed(3)})`, !!g.art && near(ratio, want.ratio, 0.01), g.art);
-    check(`${dir} ${w}: the picture at the left of the form column`, !!g.art && !!g.card && g.art.r <= g.card.l + 1 && g.art.l < g.card.l, { art: g.art, card: g.card });
-    check(`${dir} ${w}: the picture loaded, alt the picture's, object-position its focal point (${g.img && g.img.pos})`, !!g.img && g.img.loaded && g.img.alt === ALT && g.img.pos === `${FOCAL.x}% ${FOCAL.y}%`, g.img);
-    const words = await todayWords(fr);
-    const missing = words.filter((x) => g.text.indexOf(x) < 0);
-    check(`${dir} ${w}: every word of today's sign-in is present (${words.length})`, missing.length === 0, missing);
-    check(`${dir} ${w}: the demo line is shown`, g.text.indexOf('Demo: sample investors sign in with any password here; a live portal checks it on its server.') >= 0);
-    check(`${dir} ${w}: exactly one primary button (${g.primaries})`, g.primaries === 1, g.primaries);
-    check(`${dir} ${w}: the header row in the header colour (${g.headBg})`, !!g.headBg && g.headBg === (await rgb(fr, g.hBg)), { headBg: g.headBg, want: g.hBg });
-    if (dir === 'b') {
-      const band = await rgb(fr, g.band);
-      const plate = await rgb(fr, g.plate);
-      check(`b ${w}: the form on a plate (${g.formBg}) inside a graphite column (${g.cardBg})`, g.cardBg === band && g.formBg === plate, { cardBg: g.cardBg, band, formBg: g.formBg, plate });
-    }
-    await common(check, A, fr, `${dir} ${w}`);
-  } finally {
-    await A.context.close();
-  }
-}
-
 const SIGNIN_PAGE = (variant) => ({ pages: { published: { signin: { version: 1, page: 'signin', blocks: [{ id: 'f-form', type: 'fixed', area: 'form', variant }] } } } });
 
 const parts = {
-  'layout-a': async ({ check, S }) => {
-    for (const w of [1280, 1440]) await layout(check, S, 'a', w);
-  },
-  'layout-b': async ({ check, S }) => {
-    for (const w of [1280, 1440]) await layout(check, S, 'b', w);
-  },
   async variants({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['office']) {
       for (const variant of ['right-paper', 'above-plate']) {
-        const { A, fr } = await signinAt(S, 1280, { direction: dir, tenant: SIGNIN_PAGE(variant) });
+        const { A, fr, pic } = await signinAt(S, 1280, { layout: dir, tenant: SIGNIN_PAGE(variant) });
         try {
+          check(`${dir} ${variant}: the sign-in picture is accepted`, pic.ok, pic.msg);
           const g = await layoutOf(fr);
           await shot(A, `${dir}-signin-${variant}-1280`);
           const [place, surface] = variant.split('-');
@@ -273,8 +257,14 @@ const parts = {
           const plate = await rgb(fr, g.plate);
           const band = await rgb(fr, g.band);
           if (surface === 'paper') check(`${dir} ${variant}: the form on paper (no plate: ${g.cardBg})`, /rgba\(0, 0, 0, 0\)|transparent/.test(g.cardBg) && /rgba\(0, 0, 0, 0\)|transparent/.test(g.formBg), { cardBg: g.cardBg, formBg: g.formBg });
-          else check(`${dir} ${variant}: the form on a plate (${dir === 'a' ? g.cardBg : g.formBg})`, dir === 'a' ? g.cardBg === plate : g.formBg === plate && g.cardBg === band, { cardBg: g.cardBg, formBg: g.formBg, plate, band });
-          check(`${dir} ${variant}: the picture loaded with its alt`, !!g.img && g.img.loaded && g.img.alt === ALT, g.img);
+          else check(`${dir} ${variant}: the form on a plate (${g.formBg} / ${g.cardBg}; the plate ${plate})`, g.formBg === plate || g.cardBg === plate, { cardBg: g.cardBg, formBg: g.formBg, plate, band });
+          check(`${dir} ${variant}: the body is lay lay-${dir}`, g.body.split(/\s+/).indexOf('lay') >= 0 && g.body.split(/\s+/).indexOf('lay-' + dir) >= 0, g.body);
+          check(`${dir} ${variant}: the picture loaded, alt the picture's, object-position its focal point (${g.img && g.img.pos})`, !!g.img && g.img.loaded && g.img.alt === ALT && g.img.pos === `${FOCAL.x}% ${FOCAL.y}%`, g.img);
+          const words = await todayWords(fr);
+          const missing = words.filter((x) => g.text.indexOf(x) < 0);
+          check(`${dir} ${variant}: every word of today's sign-in is present (${words.length})`, missing.length === 0, missing);
+          check(`${dir} ${variant}: the demo line is shown`, g.text.indexOf('Demo: sample investors sign in with any password here; a live portal checks it on its server.') >= 0);
+          check(`${dir} ${variant}: exactly one primary button (${g.primaries})`, g.primaries === 1, g.primaries);
           await common(check, A, fr, `${dir} ${variant} 1280`, { focus: false, motion: false });
         } finally {
           await A.context.close();
@@ -283,15 +273,17 @@ const parts = {
     }
   },
   async phone({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['office']) {
       for (const w of [390, 375]) {
-        const { A, fr } = await signinAt(S, w, { direction: dir });
+        const { A, fr } = await signinAt(S, w, { layout: dir });
         try {
           const g = await layoutOf(fr);
           await shot(A, `${dir}-signin-${w}`);
-          const want = dir === 'a' ? [3 / 2, '3:2'] : [4 / 3, '4:3'];
+          // 19-31: the ratio the layout's stylesheet sets (A's 3:2 and B's 4:3 retired)
+          const m = /^(?:auto\s+)?([\d.]+)\s*\/\s*([\d.]+)$/.exec(String(g.artRatio).trim());
+          const want = m ? [Number(m[1]) / Number(m[2]), `${m[1]}:${m[2]}`] : [0, `(no aspect-ratio set: ${g.artRatio})`];
           const ratio = g.art ? g.art.w / g.art.h : 0;
-          check(`${dir} ${w}: the picture shown ${want[1]} within 1% (${ratio.toFixed(3)})`, !!g.art && near(ratio, want[0], 0.01), g.art);
+          check(`${dir} ${w}: the picture shown at the layout's ratio ${want[1]} within 1% (${ratio.toFixed(3)})`, !!g.art && want[0] > 0 && near(ratio, want[0], 0.01), { art: g.art, aspectRatio: g.artRatio });
           check(`${dir} ${w}: the picture above the form`, !!g.art && !!g.form && g.art.b <= g.form.t + 1, { art: g.art, form: g.form });
           check(`${dir} ${w}: the picture loaded with its alt`, !!g.img && g.img.loaded && g.img.alt === ALT, g.img);
           check(`${dir} ${w}: every input 16px or more (${g.inputs.join(', ')})`, g.inputs.length >= 2 && g.inputs.every((x) => x >= 16), g.inputs);
@@ -361,7 +353,7 @@ const parts = {
       check(`served sign-in: the sign-in picture shown, loaded, alt the picture's`, !!sIn.img && sIn.img.loaded && sIn.img.alt === ALT, sIn.img);
       check(`served sign-in: exactly one picture request, to /v1/workspace/brand/picture (${reqs.length})`, reqs.length === 1 && /^\/v1\/workspace\/brand\/picture\?workspace=/.test(reqs[0]), reqs);
       check('served sign-in: the disclosure and the legal line shown', sIn.text.indexOf('Information here is for existing investors only.') >= 0 && /©\s*\d{4}/.test(sIn.text), sIn.text.slice(-300));
-      check('served sign-in: direction A (look-a)', /(^| )look-a( |$)/.test(sIn.body), sIn.body);
+      check("served sign-in: the stored direction 'a' opens its layout: body lay lay-quarterly", /(^| )lay( |$)/.test(sIn.body) && /(^| )lay-quarterly( |$)/.test(sIn.body), sIn.body);
       const nv = X.noVendor(L.stripLinkTokens(sIn.text));
       check('served sign-in: no vendor, model or library name', nv.ok, nv.hits && nv.hits.slice(0, 3));
       const f = await Y.floors(B.page, { focus: false, motion: false });
@@ -375,6 +367,7 @@ const parts = {
       check(`served: --font-display equal signed out and signed in (${sIn.font})`, !!sIn.font && sIn.font === sHome.font, { signin: sIn.font, home: sHome.font });
       check(`served: --radius-panel equal (${sIn.radius})`, !!sIn.radius && sIn.radius === sHome.radius, { signin: sIn.radius, home: sHome.radius });
       check(`served: the header background equal (${sIn.head})`, !!sIn.head && sIn.head === sHome.head, { signin: sIn.head, home: sHome.head });
+      check('served: Home is lay lay-quarterly too', /(^| )lay( |$)/.test(sHome.body) && /(^| )lay-quarterly( |$)/.test(sHome.body), sHome.body);
       check('served: no page error', !X2.some((x) => x.errors.length), [].concat(...X2.map((x) => x.errors)).slice(0, 5));
       check('served: no request to another origin', !X2.some((x) => x.net.external.length), [].concat(...X2.map((x) => x.net.external)).slice(0, 5));
     } finally {
@@ -410,12 +403,13 @@ const parts = {
           const h1 = root ? root.querySelector('h1') : null;
           const first = (x) => String(x).split(',')[0].replace(/['"]/g, '').trim();
           const d = document.createElement('div');
-          d.style.color = getComputedStyle(document.body).getPropertyValue('--band');
+          d.style.color = head ? getComputedStyle(head).getPropertyValue('--ip-h-bg') : '';
           document.body.appendChild(d);
           const band = getComputedStyle(d).color;
           d.remove();
           return {
             root: root ? root.className : '',
+            body: document.body.className,
             head: head ? getComputedStyle(head).backgroundColor : '',
             band,
             h1: h1 ? first(getComputedStyle(h1).fontFamily) : '',
@@ -424,8 +418,8 @@ const parts = {
           };
         });
         await page.screenshot({ path: path.join(OUT(), `screen-${name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.png`) }).catch(() => {});
-        check(`${name}: .sg-investor.ip-si.ip-hc-graphite`, ['sg-investor', 'ip-si', 'ip-hc-graphite'].every((c) => g.root.split(/\s+/).indexOf(c) >= 0), g.root);
-        check(`${name}: the header row on the band (${g.head})`, !!g.head && g.head === g.band, { head: g.head, band: g.band });
+        check(`${name}: .sg-investor.ip-si; body lay lay-office lay-hc-graphite`, ['sg-investor', 'ip-si'].every((c) => g.root.split(/\s+/).indexOf(c) >= 0) && ['lay', 'lay-office', 'lay-hc-graphite'].every((c) => g.body.split(/\s+/).indexOf(c) >= 0), { root: g.root, body: g.body });
+        check(`${name}: the header row in the header colour the layout resolves (${g.head}; its --ip-h-bg ${g.band})`, !!g.head && g.head === g.band && !/rgba\(0, 0, 0, 0\)/.test(g.head), { head: g.head, want: g.band });
         if (g.h1) check(`${name}: the heading in the display face (${g.h1})`, g.h1 === g.display, { h1: g.h1, display: g.display });
         const missing = words.filter((x) => g.text.indexOf(x) < 0);
         check(`${name}: today's words (${words.length})`, missing.length === 0, missing);

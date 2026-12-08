@@ -39,7 +39,26 @@
 //             link (?server=) on a device with no session: the snapshot's firm.headerPicture and offering.cover are JPEG
 //             data URLs; the header picture is drawn above the steps from that data URL and the cover on the invitation
 //             (alt the offering's name) and on the join page; zero requests to /v1/workspace/pictures; none to another origin
-//   NODE_PATH=$(npm root -g) node flows19.js [--only head,picture,words,dir-a,dir-b,phone,floors,served]
+//   NODE_PATH=$(npm root -g) node flows19.js [--only head,picture,words,lay-quarterly,lay-office,phone,floors,served]
+// Phase 19 (19-31) re-base: looks A and B are retired; the ten layouts replace them (a stored direction 'a' opens quarterly,
+// 'b' office; picture, words and served still store direction 'b' and so run under office, unchanged). The header rows no
+// longer carry ip-hc-<colour>: the Header color is the body's lay-hc-<colour> where the layout draws a header surface.
+// Each changed assertion, old -> new:
+//   head      direction B -> layout office (stored); ".pt-head.ip-hc-<colour> on the header colour's ground (the band for
+//             Brand color and Graphite)" -> "the header row on the ground the layout resolves for the Header color (its own
+//             --ip-h-bg), body lay-hc-<colour>; Brand color: the band; Graphite: a dark ground (office: its navy rail, not
+//             B's graphite band; black-to-ground under 2:1); White: not the band"; the lockup and heading face unchanged
+//   dir-a -> lay-quarterly (A's map): the step list 240px, its labels and numbers in the display face, the current number
+//             ringed 2px in --brand-fill unchanged; "the form on paper (no ground, no border, no shadow)" -> "the form on the
+//             page ground (transparent or --lay-bg), no shadow, any edge drawn in the layout's own rule tokens (--lay-line,
+//             --lay-rule or --lay-ink)" (Quarterly rules its form, 19-35)
+//   dir-b -> lay-office (B's map): "the header row on the band in graphite" -> "the header row on the ground the layout
+//             resolves for Graphite (--ip-h-bg), body lay-hc-graphite"; the step list 240px unchanged; "the form on a plate
+//             (--ip-plate, 1px --ip-rule border, --radius-panel)" -> "on the layout's plate (--lay-surface, 1px --lay-line
+//             border, --lay-panel-radius)"
+//   phone     A and B -> quarterly and office; ".ip-hc-<nav> on the header row" -> "the header row on its --ip-h-bg; body
+//             lay-hc-graphite on office (a header surface), no lay-hc-* on quarterly (none)"; the rest unchanged
+//   floors    A and B -> quarterly and office (office with Appearance Dark); the assertions unchanged
 // Screenshots: P6_OUT/flows19.
 // The last line is "FLOWS19: PASS (parts run: N)" or "FLOWS19: FAIL (parts run: N) - <failed parts>".
 const fs = require('fs');
@@ -69,6 +88,8 @@ async function pics() {
 }
 const ev = (fr, fn, a) => fr.evaluate(fn, a === undefined ? null : a);
 const near = (a, b, d) => Math.abs(a - b) <= (d === undefined ? 0.5 : d);
+/** 'rgb(r, g, b)' -> '#rrggbb' (19-31) */
+const rgbHex = (c) => '#' + (String(c).match(/\d+(\.\d+)?/g) || []).slice(0, 3).map((v) => Math.round(Number(v)).toString(16).padStart(2, '0')).join('');
 const shot = (A, name) => A.page.screenshot({ path: path.join(OUT(), `${name}.png`) }).catch(() => {});
 
 /* ---------- opening the sample firm ---------- */
@@ -82,7 +103,7 @@ async function openAt(S, w, o) {
   const size = w >= 900 ? 'desktop' : 'phone';
   const { A } = await X.framedAt(S, size, Object.assign({ page: 'diy.html', freeze: DAY }, o.root ? { root: o.root, origin: o.origin } : {}));
   if (VP[w]) await A.page.setViewportSize(VP[w]);
-  await Y.look(A.context, { direction: o.direction, tenant: o.tenant || null });
+  await Y.look(A.context, { direction: o.direction, layout: o.layout, tenant: o.tenant || null });
   const fr = await A.reload();
   const firm = Y.FIRM;
   const open = () => ev(fr, (id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), firm);
@@ -336,16 +357,19 @@ async function eachScreen(fr, off, token, fn) {
 const parts = {
   async head({ check, S }) {
     for (const nav of ['light', 'brand', 'graphite']) {
-      const { A, fr } = await openAt(S, 1280, { direction: 'b', tenant: { theme: { nav }, logo: { darkImage: DARK_LOGO } } });
+      const { A, fr } = await openAt(S, 1280, { layout: 'office', tenant: { theme: { nav }, logo: { darkImage: DARK_LOGO } } });
       try {
         const off = await raising(fr);
         const token = await invite(fr, off);
         await eachScreen(fr, off, token, async (screen) => {
           const m = await measure(fr);
           const tk = await tokens(fr, ['--ip-h-bg', '--band'], '#view .pt-auth > .pt-head');
+          const body = await ev(fr, () => document.body.className);
           await shot(A, `head-${nav}-${screen}-1280`);
           const onBand = nav !== 'light';
-          check(`head ${nav} ${screen}: the header row .pt-head.ip-hc-${nav} on the header colour's ground${onBand ? ' (the band)' : ''} (${m.head && m.head.bg})`, !!m.head && new RegExp(`(^| )ip-hc-${nav}( |$)`).test(m.head.cls) && m.head.bg === tk['--ip-h-bg'] && (onBand ? m.head.bg === tk['--band'] : m.head.bg !== tk['--band']), { head: m.head, tk });
+          const darkGround = (c) => !!c && X.contrast('#000000', rgbHex(c)) < 2;
+          const ground = nav === 'brand' ? m.head && m.head.bg === tk['--band'] : nav === 'graphite' ? m.head && darkGround(m.head.bg) : m.head && m.head.bg !== tk['--band'];
+          check(`head ${nav} ${screen}: the header row on the ground office resolves for the Header color (${m.head && m.head.bg} = --ip-h-bg ${tk['--ip-h-bg']}; ${nav === 'brand' ? 'the band' : nav === 'graphite' ? 'a dark ground' : 'not the band'}), body lay-hc-${nav}`, !!m.head && body.split(/\s+/).indexOf('lay-hc-' + nav) >= 0 && m.head.bg === tk['--ip-h-bg'] && !!ground, { head: m.head, tk, body });
           check(`head ${nav} ${screen}: the lockup is the ${onBand ? 'dark logo' : 'ordinary lockup'}`, !!m.head && m.head.dark === onBand && (!onBand || m.head.lockImg === DARK_LOGO.slice(0, 30)), m.head);
           check(`head ${nav} ${screen}: the heading in the theme's display face (${m.h1})`, !!m.h1 && m.h1 === tk.display, { h1: m.h1, display: tk.display });
         });
@@ -471,12 +495,12 @@ const parts = {
     }
   },
 
-  async 'dir-a'({ check, S }) {
-    const { A, fr } = await openAt(S, 1280, { direction: 'a' });
+  async 'lay-quarterly'({ check, S }) {
+    const { A, fr } = await openAt(S, 1280, { layout: 'quarterly' });
     try {
       const off = await raising(fr);
       const token = await invite(fr, off);
-      const tk = async () => tokens(fr, ['--brand-fill', '--ip-paper']);
+      const tk = async () => tokens(fr, ['--brand-fill', '--lay-bg', '--lay-line', '--lay-rule', '--lay-ink']);
       await openInvite(fr, token);
       await toStep2(fr);
       for (const screen of ['invitation', 'join', 'activation']) {
@@ -484,21 +508,22 @@ const parts = {
         if (screen === 'activation') await openActivation(fr);
         const m = await measure(fr);
         const t = await tk();
-        await shot(A, `dir-a-${screen}-1280`);
+        await shot(A, `lay-quarterly-${screen}-1280`);
         if (screen !== 'join') {
-          check(`dir-a ${screen}: the step list 240px wide (the start commit's), labels and numbers in the display face, the current number ringed 2px in --brand-fill`, !!m.steps && near(m.steps.w, 240, 1) && !!m.num && m.num.font === t.display && m.label === t.display && m.num.border === '2px' && m.num.borderColor === t['--brand-fill'], { steps: m.steps, num: m.num, label: m.label, t });
+          check(`lay-quarterly ${screen}: the step list 240px wide (the start commit's), labels and numbers in the display face, the current number ringed 2px in --brand-fill`, !!m.steps && near(m.steps.w, 240, 1) && !!m.num && m.num.font === t.display && m.label === t.display && m.num.border === '2px' && m.num.borderColor === t['--brand-fill'], { steps: m.steps, num: m.num, label: m.label, t });
         }
-        const paper = !!m.form && (m.form.bg === 'rgba(0, 0, 0, 0)' || m.form.bg === t['--ip-paper']) && m.form.border === '0px' && m.form.shadow === 'none';
-        check(`dir-a ${screen}: the form on paper (no plate: ${m.form && m.form.bg}, border ${m.form && m.form.border}, shadow ${m.form && m.form.shadow})`, paper, { form: m.form, paper: t['--ip-paper'] });
+        const edge = !!m.form && (m.form.border === '0px' || [t['--lay-line'], t['--lay-rule'], t['--lay-ink']].indexOf(m.form.borderColor) >= 0);
+        const paper = !!m.form && (m.form.bg === 'rgba(0, 0, 0, 0)' || m.form.bg === t['--lay-bg']) && m.form.shadow === 'none' && edge;
+        check(`lay-quarterly ${screen}: the form on the page ground (${m.form && m.form.bg}), no shadow (${m.form && m.form.shadow}), any edge in the layout's rule tokens (${m.form && m.form.border} ${m.form && m.form.borderColor})`, paper, { form: m.form, t });
       }
-      check('dir-a: no page error', A.errors.length === 0, A.errors);
+      check('lay-quarterly: no page error', A.errors.length === 0, A.errors);
     } finally {
       await A.context.close().catch(() => {});
     }
   },
 
-  async 'dir-b'({ check, S }) {
-    const { A, fr } = await openAt(S, 1280, { direction: 'b' });
+  async 'lay-office'({ check, S }) {
+    const { A, fr } = await openAt(S, 1280, { layout: 'office' });
     try {
       const off = await raising(fr);
       const token = await invite(fr, off);
@@ -508,22 +533,31 @@ const parts = {
         if (screen === 'join') await openJoin(fr, off);
         if (screen === 'activation') await openActivation(fr);
         const m = await measure(fr);
-        const t = await tokens(fr, ['--band', '--ip-plate', '--ip-rule']);
-        await shot(A, `dir-b-${screen}-1280`);
-        check(`dir-b ${screen}: the header row on the band in graphite (${m.head && m.head.bg})`, !!m.head && /ip-hc-graphite/.test(m.head.cls) && m.head.bg === t['--band'], { head: m.head, band: t['--band'] });
-        if (screen !== 'join') check(`dir-b ${screen}: the step list 240px wide (the start commit's)`, !!m.steps && near(m.steps.w, 240, 1), m.steps);
-        check(`dir-b ${screen}: the form on a plate (the plate colour, a 1px rule border, the panel corners ${t.radius})`, !!m.form && m.form.bg === t['--ip-plate'] && m.form.border === '1px' && m.form.borderColor === t['--ip-rule'] && m.form.radius === t.radius, { form: m.form, t });
+        const t = await tokens(fr, ['--lay-surface', '--lay-line']);
+        const h = await tokens(fr, ['--ip-h-bg'], '#view .pt-auth > .pt-head');
+        const lr = await ev(fr, () => {
+          const p = document.createElement('i');
+          document.body.appendChild(p);
+          p.style.borderTopLeftRadius = 'var(--lay-panel-radius)';
+          const r = getComputedStyle(p).borderTopLeftRadius;
+          p.remove();
+          return { radius: r, body: document.body.className };
+        });
+        await shot(A, `lay-office-${screen}-1280`);
+        check(`lay-office ${screen}: the header row on the ground the layout resolves for Graphite (${m.head && m.head.bg} = --ip-h-bg ${h['--ip-h-bg']}), body lay-hc-graphite`, !!m.head && m.head.bg === h['--ip-h-bg'] && lr.body.split(/\s+/).indexOf('lay-hc-graphite') >= 0, { head: m.head, h, body: lr.body });
+        if (screen !== 'join') check(`lay-office ${screen}: the step list 240px wide (the start commit's)`, !!m.steps && near(m.steps.w, 240, 1), m.steps);
+        check(`lay-office ${screen}: the form on the layout's plate (--lay-surface, a 1px --lay-line border, --lay-panel-radius ${lr.radius})`, !!m.form && m.form.bg === t['--lay-surface'] && m.form.border === '1px' && m.form.borderColor === t['--lay-line'] && m.form.radius === lr.radius, { form: m.form, t, lr });
       }
-      check('dir-b: no page error', A.errors.length === 0, A.errors);
+      check('lay-office: no page error', A.errors.length === 0, A.errors);
     } finally {
       await A.context.close().catch(() => {});
     }
   },
 
   async phone({ check, S }) {
-    for (const dir of ['a', 'b']) {
+    for (const dir of ['quarterly', 'office']) {
       for (const w of [390, 375]) {
-        const { A, fr } = await openAt(S, w, { direction: dir });
+        const { A, fr } = await openAt(S, w, { layout: dir });
         try {
           const off = await raising(fr);
           await placePictures(fr, off.id);
@@ -536,8 +570,11 @@ const parts = {
             const m = await measure(fr);
             await shot(A, `phone-${dir}-${screen}-${w}`);
             const tag = `phone ${dir} ${w} ${screen}`;
-            const nav = dir === 'a' ? 'light' : 'graphite';
-            check(`${tag}: the header row in the header colour (.ip-hc-${nav})`, !!m.head && new RegExp(`(^| )ip-hc-${nav}( |$)`).test(m.head.cls), m.head);
+            const hb = await tokens(fr, ['--ip-h-bg'], '#view .pt-auth > .pt-head');
+            const body = await ev(fr, () => document.body.className.split(/\s+/));
+            const hc = body.filter((c) => /^lay-hc-/.test(c));
+            const wantHc = dir === 'office' ? ['lay-hc-graphite'] : [];
+            check(`${tag}: the header row in the header colour the layout resolves (${m.head && m.head.bg} = --ip-h-bg ${hb['--ip-h-bg']}; body ${hc.join(' ') || 'no lay-hc-*'})`, !!m.head && m.head.bg === hb['--ip-h-bg'] && JSON.stringify(hc) === JSON.stringify(wantHc), { head: m.head, hb, hc });
             const hero = m.blocks.find((b) => b.type === 'hero');
             check(`${tag}: the Hero banner above the form, within the screen's width (one column)`, !!hero && hero.before && !!m.anchor && hero.box.b <= m.anchor.box.t + 1 && hero.box.l >= 0 && hero.box.r <= m.w && near(hero.box.l, m.anchor.box.l, 1), { hero: hero && hero.box, anchor: m.anchor, w: m.w });
             if (screen !== 'join') check(`${tag}: the step list hidden`, !m.steps || m.steps.display === 'none', m.steps);
@@ -556,14 +593,14 @@ const parts = {
 
   async floors({ check, S }) {
     const runs = [
-      { dir: 'a', w: 1280 },
-      { dir: 'b', w: 1280 },
-      { dir: 'a', w: 390 },
-      { dir: 'b', w: 390 },
-      { dir: 'b', w: 1280, dark: true }
+      { dir: 'quarterly', w: 1280 },
+      { dir: 'office', w: 1280 },
+      { dir: 'quarterly', w: 390 },
+      { dir: 'office', w: 390 },
+      { dir: 'office', w: 1280, dark: true }
     ];
     for (const r of runs) {
-      const { A, fr } = await openAt(S, r.w, { direction: r.dir, tenant: r.dark ? { appearance: 'dark' } : null });
+      const { A, fr } = await openAt(S, r.w, { layout: r.dir, tenant: r.dark ? { appearance: 'dark' } : null });
       try {
         const off = await raising(fr);
         await placePictures(fr, off.id);

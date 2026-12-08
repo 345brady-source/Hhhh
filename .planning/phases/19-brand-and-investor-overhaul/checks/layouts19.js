@@ -18,7 +18,9 @@
 //             screen and not in the base tree's: layoutlib19.baseText); on investor-frame screens at 1280 the header keyboard
 //             order (Tab from the top: the skip link when there is one, the lockup, each tab in navigation order, Ask me
 //             anything, then the investor's menu or Sign out, each with a visible focus ring) and Help (Ask me anything opens
-//             the help panel with focus inside it; Escape closes it and returns focus to Ask me anything); at 1024 the
+//             the help panel with focus inside it; Escape closes it and returns focus to Ask me anything); 19-31 (moved from
+//             FRAME19): Ask me anything focused by Tab shows a 2px solid ring in the header's focus colour (--ip-h-focus),
+//             offset 2px, with no transition on the outline, and Space opens Help as Enter does; at 1024 the
 //             navigation is reachable and nothing overlaps in the header
 //   photos    'mock': every photo slot the layout's mockup has (layoutlib19.mockSlots; a layout not built yet draws the
 //             default composition: the cover when placed, and the investment rows) is drawn, loaded (naturalWidth > 0) and at
@@ -456,22 +458,53 @@ async function keyboard(fr, A) {
     at++;
   }
   if (at < want.length && !fails.length) fails.push(`keyboard: ${want[at]} was not reached by Tab`);
-  // Help
+  // 19-31 (moved from FRAME19 keys): Ask me anything reached by Tab shows the 2px solid ring in the header's focus colour,
+  // offset 2px, at once (no transition on the outline)
   await fr.evaluate(() => {
-    const b = document.querySelector('.help-entry');
-    if (b) b.focus();
+    const p = document.createElement('span');
+    p.id = 'p19-kb-start';
+    p.tabIndex = -1;
+    const logo = document.querySelector('.ip-logo');
+    if (logo) logo.parentNode.insertBefore(p, logo);
+    p.focus();
   });
-  await A.page.keyboard.press('Enter');
-  await fr.waitForTimeout(500);
-  const opened = await ev(fr, () => {
-    const d = document.querySelector('[role="dialog"]:not([hidden]), dialog[open], .help-panel:not([hidden])');
-    return { open: !!d, inside: !!d && d.contains(document.activeElement) };
+  for (let i = 0; i < 20; i++) {
+    await A.page.keyboard.press('Tab');
+    if (i === 0) await ev(fr, () => document.getElementById('p19-kb-start') && document.getElementById('p19-kb-start').remove());
+    if (await ev(fr, () => !!document.activeElement && document.activeElement.classList.contains('help-entry'))) break;
+  }
+  const ring = await ev(fr, () => {
+    const el = document.activeElement;
+    if (!el || !el.classList.contains('help-entry')) return null;
+    const s = getComputedStyle(el);
+    const p = document.createElement('i');
+    el.parentNode.appendChild(p);
+    p.style.color = 'var(--ip-h-focus)';
+    const focus = getComputedStyle(p).color;
+    p.remove();
+    return { visible: el.matches(':focus-visible'), style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset, color: s.outlineColor, focus, transition: s.transitionProperty };
   });
-  if (!opened.open || !opened.inside) fails.push(`Help: Ask me anything did not open the help panel with focus inside it (${JSON.stringify(opened)})`);
-  await A.page.keyboard.press('Escape');
-  await fr.waitForTimeout(400);
-  const back = await ev(fr, () => !!document.activeElement && document.activeElement.classList.contains('help-entry'));
-  if (!back) fails.push('Help: Escape did not return focus to Ask me anything');
+  if (!ring) fails.push('keyboard: Tab did not reach Ask me anything for the ring');
+  else if (!(ring.visible && ring.style === 'solid' && ring.width === '2px' && ring.offset === '2px' && ring.color === ring.focus && !/outline|\ball\b/.test(ring.transition)))
+    fails.push(`keyboard: Ask me anything's ring is not the 2px solid ring in the header's focus colour offset 2px at once (${JSON.stringify(ring)})`);
+  // Help: Enter and Space (19-31: Space moved from FRAME19)
+  for (const key of ['Enter', 'Space']) {
+    await fr.evaluate(() => {
+      const b = document.querySelector('.help-entry');
+      if (b) b.focus();
+    });
+    await A.page.keyboard.press(key);
+    await fr.waitForTimeout(500);
+    const opened = await ev(fr, () => {
+      const d = document.querySelector('[role="dialog"]:not([hidden]), dialog[open], .help-panel:not([hidden])');
+      return { open: !!d, inside: !!d && d.contains(document.activeElement) };
+    });
+    if (!opened.open || !opened.inside) fails.push(`Help: ${key} on Ask me anything did not open the help panel with focus inside it (${JSON.stringify(opened)})`);
+    await A.page.keyboard.press('Escape');
+    await fr.waitForTimeout(400);
+    const back = await ev(fr, () => !!document.activeElement && document.activeElement.classList.contains('help-entry'));
+    if (!back) fails.push(`Help: opened by ${key}, Escape did not return focus to Ask me anything`);
+  }
   await ev(fr, () => document.querySelectorAll('[data-p19-kb]').forEach((e) => e.removeAttribute('data-p19-kb')));
   return fails;
 }
