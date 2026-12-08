@@ -113,3 +113,15 @@ between the layout's sections on EVERY investor-frame page (Home, Investments, o
 Updates, Messages, Account) and on custom pages, not only on Home. The layout sets the arrangement; each page renders
 through the layout's sections (`section[data-area]`) with a block slot after each pageSchema area (19-29 Home, 19-44 the
 other pages). This widens recorded decision 4 above.
+
+## 2026-12-08 06:09 UTC: Atrium's figures (no owner answer in 15 minutes; default applied)
+
+19-27 measured that neither face of Atrium's pair (Cinzel, Josefin Sans) has tabular figures (fontTools: no tnum;
+tabular-nums at 40px: Cinzel '1111' 59.25 vs '8888' 88.33, Josefin Sans 52.64 vs 83.69). Asked 05:53 UTC (push
+notification): "Set Atrium's numbers in Cormorant Garamond?" No answer by 06:09. Default applied: Atrium sets every
+figure (amounts, percentages, dates in tables, the total and the four figures) in Cormorant Garamond with
+`font-variant-numeric: lining-nums tabular-nums`; headings stay Cinzel and body text stays Josefin Sans. Reason:
+Cormorant Garamond is already self-hosted (19-27, tabular yes), it is a classical serif in the same register as Cinzel,
+and figures that do not line up in columns read as careless in a financial statement. The alternative, proportional
+Cinzel figures, would keep the mockup's look exactly but leave columns ragged. Reversible: one figures face on the atrium
+layout (19-38).
