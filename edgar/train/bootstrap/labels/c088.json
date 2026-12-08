@@ -1,7 +1,7 @@
 {
  "id": "c088",
  "source": "bootstrap",
- "made": "2026-11-15T04:39:07Z",
+ "made": "2026-12-08T06:47:18Z",
  "how_made": "browser-portrait",
  "made_group": "browser portrait",
  "broker_dealer": true,
@@ -65,18 +65,18 @@
   "10": "text",
   "11": "text"
  },
- "run": "out-18/set-c/c088/result.json",
+ "run": "out-29/c088/result.json",
  "candidates": "6c88f06a1e0c4110-f01586d5.json",
  "counts": {
   "fields": 136,
   "counted_candidates": 147,
   "pairs": 135,
-  "auto": 135,
+  "auto": 111,
   "reader_only": 1,
   "measure_only": 12,
-  "kind_clash": 0,
+  "kind_clash": 24,
   "person": 35,
-  "items": 48
+  "items": 72
  },
  "places": [
   {
@@ -190,7 +190,7 @@
    "owner": "investor",
    "label": "State of Sale",
    "printed_label": "State of Sale",
-   "must": true,
+   "must": false,
    "x0": 142.1,
    "y0": 353.1,
    "x1": 217.1,
@@ -202,12 +202,12 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State of Sale"
    },
    "cand": "rule",
-   "what": "address",
+   "what": "text",
    "id": "p01-005",
    "block": "B03"
   },
@@ -521,7 +521,7 @@
     "label": "Uniform Gift to Minors Act: State of"
    },
    "cand": "rule",
-   "what": "address",
+   "what": "text",
    "id": "p01-017",
    "block": "B03"
   },
@@ -574,7 +574,7 @@
     "label": "Uniform Transfer to Minors Act: State of"
    },
    "cand": "rule",
-   "what": "address",
+   "what": "text",
    "id": "p01-019",
    "block": "B03"
   },
@@ -869,7 +869,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Name of Custodian",
    "printed_label": "Name of Custodian",
    "must": false,
@@ -881,9 +881,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Name of Custodian"
@@ -896,7 +896,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Address",
    "printed_label": "Address",
    "must": false,
@@ -908,9 +908,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Address"
@@ -923,7 +923,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "City, State, ZIP",
    "printed_label": "City, State, ZIP",
    "must": false,
@@ -935,9 +935,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "City, State, ZIP"
@@ -950,7 +950,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Phone",
    "printed_label": "Phone",
    "must": false,
@@ -962,9 +962,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Phone"
@@ -977,7 +977,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Custodian Tax ID #",
    "printed_label": "Custodian Tax ID #",
    "must": false,
@@ -989,9 +989,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Custodian Tax ID #"
@@ -1004,7 +1004,7 @@
   {
    "page": 1,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Custodian Account #",
    "printed_label": "Custodian Account #",
    "must": false,
@@ -1016,9 +1016,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Custodian",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Custodian Account #"
@@ -1034,7 +1034,7 @@
    "owner": "investor",
    "label": "Investor Name/Trust/Entity",
    "printed_label": "SSN/Tax ID",
-   "must": true,
+   "must": false,
    "x0": 278.9,
    "y0": 117.6,
    "x1": 427.7,
@@ -1046,7 +1046,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor Name/Trust/Entity"
    },
@@ -1061,7 +1061,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Street Address",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 161.9,
    "x1": 343.5,
@@ -1073,7 +1073,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -1088,7 +1088,7 @@
    "owner": "investor",
    "label": "City",
    "printed_label": "City",
-   "must": true,
+   "must": false,
    "x0": 348.7,
    "y0": 161.9,
    "x1": 415.8,
@@ -1100,7 +1100,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City"
    },
@@ -1115,7 +1115,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 415.8,
    "y0": 161.9,
    "x1": 498.8,
@@ -1127,7 +1127,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1142,7 +1142,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "ZIP",
-   "must": true,
+   "must": false,
    "x0": 498.8,
    "y0": 161.9,
    "x1": 578.2,
@@ -1154,7 +1154,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1169,7 +1169,7 @@
    "owner": "investor",
    "label": "Mailing Address",
    "printed_label": "Enter the information for the",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 202.4,
    "x1": 343.5,
@@ -1181,7 +1181,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Mailing Address"
    },
@@ -1196,7 +1196,7 @@
    "owner": "investor",
    "label": "City",
    "printed_label": "City",
-   "must": true,
+   "must": false,
    "x0": 348.7,
    "y0": 202.4,
    "x1": 415.8,
@@ -1208,7 +1208,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City"
    },
@@ -1223,7 +1223,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 415.8,
    "y0": 202.4,
    "x1": 498.8,
@@ -1235,7 +1235,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1250,7 +1250,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "ZIP",
-   "must": true,
+   "must": false,
    "x0": 498.8,
    "y0": 202.4,
    "x1": 578.2,
@@ -1262,7 +1262,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1277,7 +1277,7 @@
    "owner": "investor",
    "label": "ZIP investment here including",
    "printed_label": "investment here, including",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 230.9,
    "x1": 343.5,
@@ -1289,7 +1289,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "ZIP investment here including"
    },
@@ -1304,7 +1304,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Phone (evening)",
-   "must": true,
+   "must": false,
    "x0": 348.7,
    "y0": 230.9,
    "x1": 409.5,
@@ -1316,7 +1316,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -1331,7 +1331,7 @@
    "owner": "investor",
    "label": "Email",
    "printed_label": "Corporations, or other",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 259.4,
    "x1": 343.5,
@@ -1343,7 +1343,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Email"
    },
@@ -1489,7 +1489,7 @@
    "owner": "investor",
    "label": "paper any documents that",
    "printed_label": "in paper any documents that",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 329.9,
    "x1": 343.5,
@@ -1501,7 +1501,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "paper any documents that"
    },
@@ -1516,7 +1516,7 @@
    "owner": "investor",
    "label": "City",
    "printed_label": "City",
-   "must": true,
+   "must": false,
    "x0": 348.7,
    "y0": 329.9,
    "x1": 415.8,
@@ -1528,7 +1528,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City"
    },
@@ -1543,7 +1543,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 415.8,
    "y0": 329.9,
    "x1": 498.8,
@@ -1555,7 +1555,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -1570,7 +1570,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "ZIP",
-   "must": true,
+   "must": false,
    "x0": 498.8,
    "y0": 329.9,
    "x1": 578.2,
@@ -1582,7 +1582,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -1624,7 +1624,7 @@
    "owner": "investor",
    "label": "City",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 415.8,
    "y0": 358.4,
    "x1": 498.8,
@@ -1636,7 +1636,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City"
    },
@@ -1651,7 +1651,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Phone (day)",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 386.9,
    "x1": 343.5,
@@ -1663,7 +1663,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -1678,7 +1678,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Phone (evening)",
-   "must": true,
+   "must": false,
    "x0": 348.7,
    "y0": 386.9,
    "x1": 409.5,
@@ -1690,7 +1690,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -1705,7 +1705,7 @@
    "owner": "investor",
    "label": "Email",
    "printed_label": "Email",
-   "must": true,
+   "must": false,
    "x0": 126.0,
    "y0": 415.4,
    "x1": 343.5,
@@ -1717,7 +1717,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Email"
    },
@@ -1915,7 +1915,7 @@
    "owner": "investor",
    "label": "Investor name",
    "printed_label": "Name",
-   "must": true,
+   "must": false,
    "x0": 126.4,
    "y0": 702.6,
    "x1": 402.0,
@@ -1927,7 +1927,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Investor name"
    },
@@ -1942,7 +1942,7 @@
    "owner": "investor",
    "label": "Address",
    "printed_label": "Address",
-   "must": true,
+   "must": false,
    "x0": 133.1,
    "y0": 721.4,
    "x1": 401.2,
@@ -1954,7 +1954,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Address"
    },
@@ -1969,7 +1969,7 @@
    "owner": "investor",
    "label": "City",
    "printed_label": "City",
-   "must": true,
+   "must": false,
    "x0": 121.4,
    "y0": 33.6,
    "x1": 237.7,
@@ -1981,7 +1981,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "City"
    },
@@ -1996,7 +1996,7 @@
    "owner": "investor",
    "label": "State",
    "printed_label": "State",
-   "must": true,
+   "must": false,
    "x0": 260.4,
    "y0": 33.6,
    "x1": 326.0,
@@ -2008,7 +2008,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "State"
    },
@@ -2023,7 +2023,7 @@
    "owner": "investor",
    "label": "ZIP code",
    "printed_label": "ZIP Code",
-   "must": true,
+   "must": false,
    "x0": 360.8,
    "y0": 33.6,
    "x1": 400.2,
@@ -2035,7 +2035,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ZIP code"
    },
@@ -2050,7 +2050,7 @@
    "owner": "investor",
    "label": "Account No.",
    "printed_label": "Account No",
-   "must": true,
+   "must": false,
    "x0": 146.8,
    "y0": 52.4,
    "x1": 401.8,
@@ -2062,7 +2062,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Account No."
    },
@@ -2103,7 +2103,7 @@
    "owner": "investor",
    "label": "Total",
    "printed_label": "Total",
-   "must": true,
+   "must": false,
    "x0": 542.6,
    "y0": 98.9,
    "x1": 578.2,
@@ -2115,7 +2115,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Total"
    },
@@ -2130,7 +2130,7 @@
    "owner": "investor",
    "label": "Financial Institution Name",
    "printed_label": "Financial Institution Name",
-   "must": true,
+   "must": false,
    "x0": 188.9,
    "y0": 145.4,
    "x1": 365.1,
@@ -2142,7 +2142,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Financial Institution Name"
    },
@@ -2209,7 +2209,7 @@
    "owner": "investor",
    "label": "ABA/Routing Number",
    "printed_label": "ABA/Routing Number",
-   "must": true,
+   "must": false,
    "x0": 177.0,
    "y0": 164.9,
    "x1": 364.5,
@@ -2221,7 +2221,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "ABA/Routing Number"
    },
@@ -2236,7 +2236,7 @@
    "owner": "investor",
    "label": "Account Number",
    "printed_label": "Account Number",
-   "must": true,
+   "must": false,
    "x0": 160.3,
    "y0": 184.4,
    "x1": 364.7,
@@ -2248,7 +2248,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Account Number"
    },
@@ -2263,7 +2263,7 @@
    "owner": "investor",
    "label": "Signature of Account Owner",
    "printed_label": "Signature of Account Owner",
-   "must": true,
+   "must": false,
    "x0": 194.5,
    "y0": 203.9,
    "x1": 365.1,
@@ -2275,7 +2275,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Signature of Account Owner"
    },
@@ -2308,654 +2308,6 @@
    "cand": "glyphbox",
    "id": "p04-013",
    "block": "B16"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "To be initialed by all investors.",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 215.1,
-   "x1": 138.0,
-   "y1": 230.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "To be initialed by all investors."
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-001",
-   "block": "B17"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "To be initialed by all investors.",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 215.1,
-   "x1": 177.7,
-   "y1": 230.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "To be initialed by all investors."
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-002",
-   "block": "B17"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 248.1,
-   "x1": 138.0,
-   "y1": 263.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-003",
-   "block": "B17"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 248.1,
-   "x1": 177.7,
-   "y1": 263.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-004",
-   "block": "B17"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 308.1,
-   "x1": 138.0,
-   "y1": 323.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-005",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 308.1,
-   "x1": 177.7,
-   "y1": 323.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-006",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 341.1,
-   "x1": 138.0,
-   "y1": 356.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-007",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 341.1,
-   "x1": 177.7,
-   "y1": 356.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-008",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 362.1,
-   "x1": 138.0,
-   "y1": 377.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-009",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 362.1,
-   "x1": 177.7,
-   "y1": 377.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-010",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 395.1,
-   "x1": 138.0,
-   "y1": 410.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-011",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 395.1,
-   "x1": 177.7,
-   "y1": 410.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-012",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 428.1,
-   "x1": 138.0,
-   "y1": 443.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-013",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 428.1,
-   "x1": 177.7,
-   "y1": 443.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-014",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 461.1,
-   "x1": 138.0,
-   "y1": 476.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-015",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 461.1,
-   "x1": 177.7,
-   "y1": 476.6,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-016",
-   "block": "B18"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 561.6,
-   "x1": 138.0,
-   "y1": 577.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-017",
-   "block": "B19"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 561.6,
-   "x1": 177.7,
-   "y1": 577.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-018",
-   "block": "B19"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 621.6,
-   "x1": 138.0,
-   "y1": 637.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-019",
-   "block": "B20"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 621.6,
-   "x1": 177.7,
-   "y1": 637.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-020",
-   "block": "B20"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 654.6,
-   "x1": 138.0,
-   "y1": 670.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-021",
-   "block": "B20"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 654.6,
-   "x1": 177.7,
-   "y1": 670.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-022",
-   "block": "B20"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 104.2,
-   "y0": 687.6,
-   "x1": 138.0,
-   "y1": 703.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-023",
-   "block": "B20"
-  },
-  {
-   "page": 5,
-   "kind": "blank",
-   "owner": "investor",
-   "label": "Text",
-   "printed_label": "",
-   "must": false,
-   "x0": 143.2,
-   "y0": 687.6,
-   "x1": 177.7,
-   "y1": 703.1,
-   "printed_as": "measure candidate: rule",
-   "auto": true,
-   "field": {
-    "kind": "text",
-    "owner": "investor",
-    "forType": "",
-    "other": "",
-    "required": false,
-    "review": true,
-    "label": "Text"
-   },
-   "cand": "rule",
-   "what": "text",
-   "id": "p05-024",
-   "block": "B20"
   },
   {
    "page": 6,
@@ -3061,7 +2413,7 @@
     "label": "11/15/26, 9:40 AM"
    },
    "cand": "rule",
-   "what": "text",
+   "what": "amount",
    "id": "p07-002",
    "block": "B22"
   },
@@ -3084,7 +2436,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3111,7 +2463,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3138,7 +2490,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3165,7 +2517,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3192,7 +2544,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3219,7 +2571,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3246,7 +2598,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3273,7 +2625,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3300,7 +2652,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3327,7 +2679,7 @@
     "forType": "",
     "other": "",
     "required": false,
-    "review": true,
+    "review": false,
     "label": "Text"
    },
    "cand": "rule",
@@ -3341,7 +2693,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date",
-   "must": true,
+   "must": false,
    "x0": 410.2,
    "y0": 509.9,
    "x1": 489.0,
@@ -3353,7 +2705,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -3367,7 +2719,7 @@
    "owner": "investor",
    "label": "Date signed",
    "printed_label": "Date",
-   "must": true,
+   "must": false,
    "x0": 410.2,
    "y0": 544.4,
    "x1": 489.0,
@@ -3379,7 +2731,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "Date signed"
    },
@@ -3501,7 +2853,7 @@
    "owner": "investor",
    "label": "Phone",
    "printed_label": "Phone Number",
-   "must": true,
+   "must": false,
    "x0": 184.5,
    "y0": 519.6,
    "x1": 387.7,
@@ -3513,7 +2865,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Phone"
    },
@@ -3528,7 +2880,7 @@
    "owner": "investor",
    "label": "Facsimile Number",
    "printed_label": "Facsimile Number",
-   "must": true,
+   "must": false,
    "x0": 483.7,
    "y0": 519.6,
    "x1": 578.2,
@@ -3540,7 +2892,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Facsimile Number"
    },
@@ -3555,7 +2907,7 @@
    "owner": "investor",
    "label": "Email",
    "printed_label": "Email Address",
-   "must": true,
+   "must": false,
    "x0": 184.5,
    "y0": 546.6,
    "x1": 578.2,
@@ -3567,7 +2919,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": false,
     "label": "Email"
    },
@@ -3579,7 +2931,7 @@
   {
    "page": 8,
    "kind": "blank",
-   "owner": "third-party",
+   "owner": "investor",
    "label": "Name of Broker-Dealer/RIA",
    "printed_label": "Name of Broker-Dealer/RIA",
    "must": false,
@@ -3591,9 +2943,9 @@
    "auto": true,
    "field": {
     "kind": "text",
-    "owner": "someone else",
+    "owner": "investor",
     "forType": "",
-    "other": "Broker-dealer",
+    "other": "",
     "required": false,
     "review": false,
     "label": "Name of Broker-Dealer/RIA"
@@ -3766,7 +3118,7 @@
     "owner": "investor",
     "forType": "",
     "other": "",
-    "required": true,
+    "required": false,
     "review": true,
     "label": "would like to go"
    },
@@ -3918,6 +3270,774 @@
    "block": "B12"
   },
   {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    215.1,
+    138.0,
+    230.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "To be initialed by all investors."
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i011",
+   "block": "B17"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    215.1,
+    177.7,
+    230.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": true,
+    "label": "To be initialed by all investors."
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i012",
+   "block": "B17"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    248.1,
+    138.0,
+    263.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i013",
+   "block": "B17"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    248.1,
+    177.7,
+    263.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i014",
+   "block": "B17"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    308.1,
+    138.0,
+    323.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i015",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    308.1,
+    177.7,
+    323.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i016",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    341.1,
+    138.0,
+    356.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i017",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    341.1,
+    177.7,
+    356.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i018",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    362.1,
+    138.0,
+    377.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i019",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    362.1,
+    177.7,
+    377.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i020",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    395.1,
+    138.0,
+    410.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i021",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    395.1,
+    177.7,
+    410.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i022",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    428.1,
+    138.0,
+    443.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i023",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    428.1,
+    177.7,
+    443.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i024",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    461.1,
+    138.0,
+    476.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i025",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    461.1,
+    177.7,
+    476.6
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i026",
+   "block": "B18"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    561.6,
+    138.0,
+    577.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i027",
+   "block": "B19"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    561.6,
+    177.7,
+    577.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i028",
+   "block": "B19"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    621.6,
+    138.0,
+    637.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i029",
+   "block": "B20"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    621.6,
+    177.7,
+    637.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i030",
+   "block": "B20"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    654.6,
+    138.0,
+    670.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i031",
+   "block": "B20"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    654.6,
+    177.7,
+    670.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i032",
+   "block": "B20"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    104.2,
+    687.6,
+    138.0,
+    703.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i033",
+   "block": "B20"
+  },
+  {
+   "type": "kind-clash",
+   "page": 5,
+   "box": [
+    143.2,
+    687.6,
+    177.7,
+    703.1
+   ],
+   "field": {
+    "kind": "initials",
+    "owner": "investor",
+    "forType": "",
+    "other": "",
+    "required": false,
+    "review": false,
+    "label": "Text"
+   },
+   "caption": "",
+   "cand": {
+    "kind": "rule",
+    "family": "line"
+   },
+   "proposed": {
+    "kind": "initials",
+    "owner": "investor",
+    "what": "text"
+   },
+   "question": "reader initials (sign) on a rule candidate the measure reads as line",
+   "item": "i034",
+   "block": "B20"
+  },
+  {
    "type": "measure-only",
    "page": 7,
    "box": [
@@ -3937,7 +4057,7 @@
     "owner": "investor",
     "what": null
    },
-   "item": "i011",
+   "item": "i035",
    "block": "B25"
   },
   {
@@ -3960,7 +4080,7 @@
     "owner": "investor",
     "what": null
    },
-   "item": "i012",
+   "item": "i036",
    "block": "B27"
   },
   {
@@ -3983,11 +4103,11 @@
     "owner": "investor",
     "what": null
    },
-   "item": "i013",
+   "item": "i037",
    "block": "B30"
   },
   {
-   "item": "i014",
+   "item": "i038",
    "type": "person",
    "page": 1,
    "box": [
@@ -4003,7 +4123,7 @@
    "heading": "FORM OF SUBSCRIPTION AGREEMENT"
   },
   {
-   "item": "i015",
+   "item": "i039",
    "type": "person",
    "page": 1,
    "box": [
@@ -4019,7 +4139,7 @@
    "heading": ""
   },
   {
-   "item": "i016",
+   "item": "i040",
    "type": "person",
    "page": 1,
    "box": [
@@ -4035,7 +4155,7 @@
    "heading": ""
   },
   {
-   "item": "i017",
+   "item": "i041",
    "type": "person",
    "page": 1,
    "box": [
@@ -4046,12 +4166,12 @@
    ],
    "block": "B04",
    "proposed": {
-    "owner": "third-party"
+    "owner": "investor"
    },
    "heading": "Custodian Information (To be completed by Custodian)"
   },
   {
-   "item": "i018",
+   "item": "i042",
    "type": "person",
    "page": 3,
    "box": [
@@ -4067,7 +4187,7 @@
    "heading": ""
   },
   {
-   "item": "i019",
+   "item": "i043",
    "type": "person",
    "page": 3,
    "box": [
@@ -4083,7 +4203,7 @@
    "heading": "INFORMATION"
   },
   {
-   "item": "i020",
+   "item": "i044",
    "type": "person",
    "page": 3,
    "box": [
@@ -4099,7 +4219,7 @@
    "heading": "INFORMATION"
   },
   {
-   "item": "i021",
+   "item": "i045",
    "type": "person",
    "page": 3,
    "box": [
@@ -4115,7 +4235,7 @@
    "heading": "INFORMATION"
   },
   {
-   "item": "i022",
+   "item": "i046",
    "type": "person",
    "page": 3,
    "box": [
@@ -4131,7 +4251,7 @@
    "heading": "INFORMATION"
   },
   {
-   "item": "i023",
+   "item": "i047",
    "type": "person",
    "page": 3,
    "box": [
@@ -4147,7 +4267,7 @@
    "heading": "INFORMATION"
   },
   {
-   "item": "i024",
+   "item": "i048",
    "type": "person",
    "page": 4,
    "box": [
@@ -4163,7 +4283,7 @@
    "heading": ""
   },
   {
-   "item": "i025",
+   "item": "i049",
    "type": "person",
    "page": 4,
    "box": [
@@ -4179,7 +4299,7 @@
    "heading": ""
   },
   {
-   "item": "i026",
+   "item": "i050",
    "type": "person",
    "page": 4,
    "box": [
@@ -4195,7 +4315,7 @@
    "heading": ""
   },
   {
-   "item": "i027",
+   "item": "i051",
    "type": "person",
    "page": 4,
    "box": [
@@ -4211,7 +4331,7 @@
    "heading": ""
   },
   {
-   "item": "i028",
+   "item": "i052",
    "type": "person",
    "page": 4,
    "box": [
@@ -4227,7 +4347,7 @@
    "heading": ""
   },
   {
-   "item": "i029",
+   "item": "i053",
    "type": "person",
    "page": 4,
    "box": [
@@ -4243,7 +4363,7 @@
    "heading": "Signature of Account Owner:"
   },
   {
-   "item": "i030",
+   "item": "i054",
    "type": "person",
    "page": 5,
    "box": [
@@ -4259,7 +4379,7 @@
    "heading": ""
   },
   {
-   "item": "i031",
+   "item": "i055",
    "type": "person",
    "page": 5,
    "box": [
@@ -4275,7 +4395,7 @@
    "heading": ""
   },
   {
-   "item": "i032",
+   "item": "i056",
    "type": "person",
    "page": 5,
    "box": [
@@ -4291,7 +4411,7 @@
    "heading": ""
   },
   {
-   "item": "i033",
+   "item": "i057",
    "type": "person",
    "page": 5,
    "box": [
@@ -4307,7 +4427,7 @@
    "heading": ""
   },
   {
-   "item": "i034",
+   "item": "i058",
    "type": "person",
    "page": 6,
    "box": [
@@ -4323,7 +4443,7 @@
    "heading": ""
   },
   {
-   "item": "i035",
+   "item": "i059",
    "type": "person",
    "page": 7,
    "box": [
@@ -4339,7 +4459,7 @@
    "heading": ""
   },
   {
-   "item": "i036",
+   "item": "i060",
    "type": "person",
    "page": 7,
    "box": [
@@ -4355,7 +4475,7 @@
    "heading": ""
   },
   {
-   "item": "i037",
+   "item": "i061",
    "type": "person",
    "page": 7,
    "box": [
@@ -4371,7 +4491,7 @@
    "heading": ""
   },
   {
-   "item": "i038",
+   "item": "i062",
    "type": "person",
    "page": 7,
    "box": [
@@ -4387,7 +4507,7 @@
    "heading": "REQUIRED TO AVOID BACKUP WITHHOLDING."
   },
   {
-   "item": "i039",
+   "item": "i063",
    "type": "person",
    "page": 7,
    "box": [
@@ -4403,7 +4523,7 @@
    "heading": "REQUIRED TO AVOID BACKUP WITHHOLDING."
   },
   {
-   "item": "i040",
+   "item": "i064",
    "type": "person",
    "page": 7,
    "box": [
@@ -4419,7 +4539,7 @@
    "heading": "Signature of Investor Date"
   },
   {
-   "item": "i041",
+   "item": "i065",
    "type": "person",
    "page": 7,
    "box": [
@@ -4435,7 +4555,7 @@
    "heading": "Signature of Investor Date"
   },
   {
-   "item": "i042",
+   "item": "i066",
    "type": "person",
    "page": 8,
    "box": [
@@ -4451,7 +4571,7 @@
    "heading": ""
   },
   {
-   "item": "i043",
+   "item": "i067",
    "type": "person",
    "page": 8,
    "box": [
@@ -4467,7 +4587,7 @@
    "heading": ""
   },
   {
-   "item": "i044",
+   "item": "i068",
    "type": "person",
    "page": 8,
    "box": [
@@ -4483,7 +4603,7 @@
    "heading": "Signature of Registered Representative/Authorized Representative Branch ID"
   },
   {
-   "item": "i045",
+   "item": "i069",
    "type": "person",
    "page": 8,
    "box": [
@@ -4499,7 +4619,7 @@
    "heading": "Signature of Registered Representative/Authorized Representative Branch ID"
   },
   {
-   "item": "i046",
+   "item": "i070",
    "type": "person",
    "page": 8,
    "box": [
@@ -4515,7 +4635,7 @@
    "heading": ""
   },
   {
-   "item": "i047",
+   "item": "i071",
    "type": "person",
    "page": 8,
    "box": [
@@ -4531,7 +4651,7 @@
    "heading": ""
   },
   {
-   "item": "i048",
+   "item": "i072",
    "type": "person",
    "page": 8,
    "box": [
@@ -4975,13 +5095,13 @@
     "To be initialed Owner Co-owner",
     "by all investors."
    ],
-   "places": [
-    "p05-001",
-    "p05-002",
-    "p05-003",
-    "p05-004"
-   ],
-   "items": []
+   "places": [],
+   "items": [
+    "i011",
+    "i012",
+    "i013",
+    "i014"
+   ]
   },
   {
    "page": 5,
@@ -4999,21 +5119,21 @@
     "the higher net worth and gross income requirements imposed by my state of primary",
     "residence as set forth in the final prospectus under \u201cSuitability Standards.\u201d"
    ],
-   "places": [
-    "p05-005",
-    "p05-006",
-    "p05-007",
-    "p05-008",
-    "p05-009",
-    "p05-010",
-    "p05-011",
-    "p05-012",
-    "p05-013",
-    "p05-014",
-    "p05-015",
-    "p05-016"
-   ],
-   "items": []
+   "places": [],
+   "items": [
+    "i015",
+    "i016",
+    "i017",
+    "i018",
+    "i019",
+    "i020",
+    "i021",
+    "i022",
+    "i023",
+    "i024",
+    "i025",
+    "i026"
+   ]
   },
   {
    "page": 5,
@@ -5031,11 +5151,11 @@
     "\u201cLiquid net worth\u201d for purposes of this investment shall consist of cash, cash equivalents and",
     "readily marketable securities."
    ],
-   "places": [
-    "p05-017",
-    "p05-018"
-   ],
-   "items": []
+   "places": [],
+   "items": [
+    "i027",
+    "i028"
+   ]
   },
   {
    "page": 5,
@@ -5053,15 +5173,15 @@
     "Maine investors, respectively, not invest, in the aggregate, more than 10% of their liquid net",
     "worth in this and similar direct participation investments."
    ],
-   "places": [
-    "p05-019",
-    "p05-020",
-    "p05-021",
-    "p05-022",
-    "p05-023",
-    "p05-024"
-   ],
-   "items": []
+   "places": [],
+   "items": [
+    "i029",
+    "i030",
+    "i031",
+    "i032",
+    "i033",
+    "i034"
+   ]
   },
   {
    "page": 6,
@@ -5169,7 +5289,7 @@
    ],
    "places": [],
    "items": [
-    "i011"
+    "i035"
    ]
   },
   {
@@ -5211,7 +5331,7 @@
    ],
    "places": [],
    "items": [
-    "i012"
+    "i036"
    ]
   },
   {
@@ -5277,7 +5397,7 @@
     "p08-003"
    ],
    "items": [
-    "i013"
+    "i037"
    ]
   },
   {
