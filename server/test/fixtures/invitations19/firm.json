@@ -1,0 +1,17 @@
+{
+  "name": "Harbor Ridge Capital",
+  "shortName": "Harbor Ridge",
+  "legalName": "Harbor Ridge Capital Management LLC",
+  "supportTeam": "Investor Relations",
+  "supportEmail": "ir@harborridge.example",
+  "supportPhone": "+1 212 555 0100",
+  "colors": { "primary": "#123456", "accent": "#1F7A8C" },
+  "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+  "mark": { "type": "monogram", "letters": "HR", "plate": false },
+  "portalName": "Harbor Ridge Investor Portal",
+  "disclaimer": "Not an offer to sell securities.",
+  "postalAddress": "1 Harbor Way\nSuite 100\nExample City, NY 10001",
+  "onboarding": { "accreditation": true },
+  "header": { "id": "pic-0123456789abcdef", "alt": "The harbor at dawn" },
+  "accentRule": "#1F7A8C"
+}
