@@ -14,7 +14,8 @@
  * its segment's colour in the stylesheet); Latest updates (P.updates) and open offerings (P.offerings). The rail: the
  * notices (P.notices), the cover photo (P.cover; nothing when there is none), Recent documents (P.docs) and the firm
  * (P.firm). The ring: a conic gradient of m.allocation's shares, one segment per investment with a value, a gap in the
- * panel's ground centred on each boundary; its label is m.allocation.label (§14 "Current value by investment: {list}"), its
+ * panel's ground centred on each boundary, with its key under it (each investment's colour, name and value, as Private
+ * Office keys its allocation bar); its label is m.allocation.label (§14 "Current value by investment: {list}"), its
  * disc "Current value" and the model's current value figure.
  * A new subscriber (m.empty): the heading, the notices, P.newSubscriber, the open offerings when P.newSubscriber does not
  * already list them, and the firm in the rail.
@@ -52,7 +53,10 @@
     const items = m.allocation && Array.isArray(m.allocation.items) ? m.allocation.items : [];
     if (!items.length) return '';
     const value = m.figures.find((f) => f.key === 'value');
-    return `<div class="nd-ring" role="img" aria-label="${m.allocation.label}" style="background: ${gradient(items)}"><div class="nd-ring-in"><span>Current value</span>${value ? `<strong class="ip-num">${value.value}</strong>` : ''}</div></div>`;
+    const ringHTML = `<div class="nd-ring" role="img" aria-label="${m.allocation.label}" style="background: ${gradient(items)}"><div class="nd-ring-in"><span>Current value</span>${value ? `<strong class="ip-num">${value.value}</strong>` : ''}</div></div>`;
+    // the ring's key: each investment's colour, name and current value (as Private Office keys its allocation bar)
+    const key = `<ul class="nd-key">${items.map((x, n) => `<li><span class="nd-sw nd-sw-${(n % SEGS) + 1}" aria-hidden="true"></span><span class="nd-kn">${x.name}</span><span class="nd-kv ip-num">${x.value}</span></li>`).join('')}</ul>`;
+    return `<div class="nd-dial">${ringHTML}${key}</div>`;
   }
 
   function home(m, P) {

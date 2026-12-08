@@ -152,6 +152,17 @@ body.edition-diy.lay-nightdesk .ip .nd-main > .nd-portfolio-head { margin-bottom
 /* the top panel: the ring beside the account and the total */
 body.edition-diy.lay-nightdesk .ip .nd-top { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-10); align-items: center; padding: calc(var(--ip-plate-pad) + var(--space-2)); }
 body.edition-diy.lay-nightdesk .ip .nd-top-noring, body.edition-diy.lay-nightdesk .ip .nd-top-new { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-nightdesk .ip .nd-dial { display: grid; gap: var(--space-5); justify-items: center; min-width: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-key { display: grid; gap: var(--space-2); width: 100%; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+body.edition-diy.lay-nightdesk .ip .nd-key li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--space-2); align-items: baseline; }
+body.edition-diy.lay-nightdesk .ip .nd-kn { color: var(--lay-muted); min-width: 0; }
+body.edition-diy.lay-nightdesk .ip .nd-kv { color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+body.edition-diy.lay-nightdesk .ip .nd-sw { width: 10px; height: 10px; background: var(--nd-seg-1); }
+body.edition-diy.lay-nightdesk .ip .nd-sw-2 { background: var(--nd-seg-2); }
+body.edition-diy.lay-nightdesk .ip .nd-sw-3 { background: var(--nd-seg-3); }
+body.edition-diy.lay-nightdesk .ip .nd-sw-4 { background: var(--nd-seg-4); }
+body.edition-diy.lay-nightdesk .ip .nd-sw-5 { background: var(--nd-seg-5); }
+body.edition-diy.lay-nightdesk .ip .nd-sw-6 { background: var(--nd-seg-6); }
 body.edition-diy.lay-nightdesk .ip .nd-ring { position: relative; width: 15rem; aspect-ratio: 1; border-radius: 50%; }
 body.edition-diy.lay-nightdesk .ip .nd-ring-in { position: absolute; inset: 22px; border-radius: 50%; background: var(--lay-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); text-align: center; }
 body.edition-diy.lay-nightdesk .ip .nd-ring-in span { font-size: 0.8125rem; color: var(--lay-muted); }
