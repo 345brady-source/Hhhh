@@ -24,7 +24,7 @@
  * Model m = NS.layout.model(v, inv): empty, hello, title, account, asOf, cover { id, html }, total { label, value, multiple,
  * sentence } | null, figures [{ key, label, value, note }], ladder, atCostNote, notices, investments [{ n, id, name, type,
  * href, invested, distributions, value, atCost, exit { text, html }, update { title, date, href } | null, pic { id, html } |
- * null, share }], allocation { label, items [{ name, value, share }] }, posts [{ date, topic, title, href, about, pic }],
+ * null, share }], allocation { label, items [{ name, value, share }] }, posts [{ date, topic, title, href, about, pic, own }],
  * updates, offerings, firm { name, about, metrics [{ v, l }], contact, html }, docs, docList [{ id, title, date, cat,
  * offering }], activity [{ date, iso, kind, text, action }], newSubscriber { resume, requests, open, emptyLine, hooks } | null.
  */
@@ -206,7 +206,9 @@
     };
     m.posts = posts.map((y) => {
       const about = y.link || (y.off && y.off !== 'all' ? y.off : '');
-      return { date: y.date ? date(y.date) : '', iso: esc(y.date || ''), topic: esc(y.topic), title: esc(y.title), href: '#updates', about: esc(about), pic: about ? picFor(about) : '' };
+      // plan 19-47: the post's own picture (portal.js's figure, its img only) comes before its investment's photo
+      const own = y.pic && k.postPic ? (/<img [^>]*>/.exec(k.postPic(y, 'up-pic', { sizes: '(max-width: 900px) 100vw, 640px' })) || [''])[0] : '';
+      return { date: y.date ? date(y.date) : '', iso: esc(y.date || ''), topic: esc(y.topic), title: esc(y.title), href: '#updates', about: esc(about), pic: own || (about ? picFor(about) : ''), own: !!own };
     });
     m.updates = k.updates(inv, v);
     m.docs = k.recentDocs(v);
@@ -505,6 +507,11 @@
       const main = slot.closest('main');
       slot.remove();
       if (main && !main.querySelector('[data-slot="home-cover"]')) main.classList.remove('pt-main-banner');
+      return;
+    }
+    // plan 19-47: a post's own picture that is missing or fails is taken away; the post draws as one without a picture
+    if (kind === 'update') {
+      slot.remove();
       return;
     }
     const holder = slot.closest('.ip-inv, .ip-post, tr');

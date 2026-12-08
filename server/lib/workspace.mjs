@@ -129,7 +129,7 @@ export const SECTIONS = Object.freeze({
   runs: Object.freeze({ write: 'operate' }),
   calls: Object.freeze({ write: 'operate' }),
   requests: Object.freeze({ write: 'operate' }),
-  notices: Object.freeze({ write: 'operate' }),
+  notices: Object.freeze({ write: 'operate', each: Object.freeze({ picture: 'configure', pictureAlt: 'configure' }) }), // plan 19-47: an update's picture (post-picture)
   docs: Object.freeze({ write: 'operate', read: Object.freeze({ personalItems: identityDoc }) }),
   envelopes: Object.freeze({ write: 'operate' }),
   taxdocs: Object.freeze({ write: 'operate' }),
