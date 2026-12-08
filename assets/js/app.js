@@ -372,7 +372,10 @@
     ['reset-', 'reset'],
     ['accept-', 'accept'],
     ['confirm-', 'confirm'],
-    ['room-', 'room'] // plan 14-12: a prospect's personal link (#room-<token>); the preview's room page stays at #room
+    ['room-', 'room'], // plan 14-12: a prospect's personal link (#room-<token>); the preview's room page stays at #room
+    // plan 19-05 (19-UI-SPEC §17, ROLES TABLE row): a sponsor's custom investor page (#p-<slug>) and the page creator (#console-page-<page>)
+    ['p-', 'custom-page'],
+    ['console-page-', 'console-page']
   ];
   // Plan 14-12: the data room's page loads after the page (inbox.js PARTS). Until it has, a prospect's link waits on this
   // line instead of falling back to another page, which would lose the link's token.
@@ -450,7 +453,8 @@
     return what === 'portal' || what === 'console' || what === 'operate';
   }
   /** Pages only the owner role opens (Carrow & Vale staff, or a DIY admin). */
-  const OWNER_ONLY = ['console-brand', 'console-intake', 'console-integrations', 'console-team'];
+  // plan 19-05 (19-UI-SPEC §17, ROLES TABLE row): console-page, the page creator
+  const OWNER_ONLY = ['console-brand', 'console-intake', 'console-integrations', 'console-team', 'console-page'];
   function allowed(key) {
     const v = NS.views[key];
     if (v && v.edition && v.edition !== E.id) return false;
@@ -486,6 +490,8 @@
     // changes
     'client', 'demo-sponsor', 'demo-role', 'viewer', 'dist-year', 'dist-off', 'doc-off', 'doc-cat', 'bk-fund', 'txw-fund', 'txw-year',
     't99-fund', 't99-year', 'eml-who', 'msg-q', 'fe-zoom', 'fe-page', 'appearance-pref',
+    // plan 19-05 (19-UI-SPEC §17, ROLES TABLE row): Brand Studio and page creator navigation, preview and the investor gallery
+    'studio-tab', 'pc-width', 'pc-select', 'pc-page', 'preview-as', 'preview-open', 'preview-close', 'gallery-prev', 'gallery-next', 'gallery-thumb',
     // bound controls that only choose what a report shows
     'bind:rep', 'bind:con', 'bind:aud', 'bind:ye',
     // forms
@@ -505,6 +511,12 @@
         'logo-file', 'hero-file', 'diy-logo', 'ms-setup', 'ms-from', 'aml-add', 'aml-remove', 'aml-save', 'wh-reporting',
         'es-save-tpl', 'es-tpl-del', 'es-tpl-del-yes', 'es-agreement', 'es-agreement-new', 'es-agreement-edit', 'es-agreement-save', 'es-agreement-remove', 'es-agreement-remove-yes',
         'bind:off', 'bind:tenant', 'bind:ach', 'bind:ik', 'bind:ikt', 'bind:ika'].map((k) => ({ [k]: 'configure' })),
+      // plan 19-05 (19-UI-SPEC §17, ROLES TABLE row): configure: the Brand Studio draft, logos, pictures, footer and navigation,
+      // the page creator, custom pages, the team, offering pictures, the email header, the sign-in picture and update pictures
+      ...['studio-set', 'studio-publish', 'studio-discard', 'studio-discard-yes', 'logo-mark-file', 'logo-dark-file', 'logo-icon-file',
+        'logo-suggest', 'pic-upload', 'pic-alt', 'pic-decorative', 'pic-focal', 'pic-remove', 'pic-remove-yes', 'footer-link-add', 'footer-link-del', 'nav-set',
+        'pc-add', 'pc-move-up', 'pc-move-down', 'pc-duplicate', 'pc-delete', 'pc-undo', 'pc-redo', 'pc-set', 'pc-save', 'pc-publish', 'pc-revert', 'pc-revert-yes',
+        'pc-template', 'page-add', 'page-del', 'page-del-yes', 'tm-add', 'tm-del', 'off-pic-add', 'off-pic-del', 'off-pic-move', 'email-header', 'signin-picture', 'post-picture'].map((k) => ({ [k]: 'configure' })),
       // team: invite, remove, change a role
       ...['team-invite', 'team-resend', 'team-remove', 'team-role', 'join-link', 'join-copy', 'bind:team'].map((k) => ({ [k]: 'team' })),
       // account: billing's card

@@ -67,6 +67,7 @@
     'console-offering': row('act', 'read', 'read', 'read'), // one offering, opened from Offerings
     'console-intake': row('act', 'hidden', 'hidden', 'hidden'),
     'console-brand': row('act', 'hidden', 'hidden', 'hidden'),
+    'console-page': row('act', 'hidden', 'hidden', 'hidden'), // the page creator (19-05; app.js OWNER_ONLY): Owner and Admin only
     'console-integrations': row('act', 'hidden', 'hidden', 'hidden'),
     'console-ach': row('act', 'hidden', 'hidden', 'hidden'),
     'console-team': row('act', 'hidden', 'hidden', 'hidden'),
