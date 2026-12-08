@@ -624,7 +624,11 @@ function pagePart(page, size) {
           await A.page.screenshot({ path: shot });
         }
       }
-      await layoutPass(check, fr, net, label);
+      // The managed edition (index.html) has no layouts: 19-26 keeps its pair (apply() uses fontOf only in the self-serve
+      // edition, BR-01) and 19-29 links the layout stylesheets on diy.html and portal.html only; no phase 19 plan edits
+      // index.html. Its layout pass is a NOTE, never a pass.
+      if (page === 'index.html') console.log(`NOTE ${label} layout pairs not offered by the managed edition (19-26 BR-01, 19-29)`);
+      else await layoutPass(check, fr, net, label);
       for (const k of keys.filter((x) => CHOICES[x])) {
         await choose(k);
         await scriptsPass(check, fr, net, k, label);
