@@ -64,13 +64,14 @@ const PHONE = {
 };
 const MARKUP = '<img src=x onerror=alert(1)>';
 
-/** The firm's workspace: one raising offering, one investor (never-issued phone) invited to it. */
+/** The firm's workspace: one raising offering, one investor (never-issued phone) invited to it, as the console makes one. */
 function wsOf(workspace, name) {
   return {
     v: 2,
     tenant: { id: workspace, name: FIRM, shortName: 'Harbor Ridge' },
     offerings: [{ id: 'HRC-F1', name: 'Harbor Ridge Fund I', type: 'Fund', status: 'Raising', structure: { exemption: 'Rule 506(b)' } }],
-    investors: [{ id: 'HRC-1001', title: name || 'Quentin Example', contact: name || 'Quentin Example', type: 'individual', email: 'quentin@investor.example', phone: L.NEVER.phone(1) }],
+    // the fields the console's own invite form gives a new investor (console.js addInvestor)
+    investors: [{ id: 'HRC-1001', title: name || 'Quentin Example', contact: name || 'Quentin Example', type: 'individual', email: 'quentin@investor.example', phone: L.NEVER.phone(1), address: '', tinLast4: '', accreditation: { basis: '', date: '' }, taxForm: '', edelivery: false, onboarding: { status: 'invited', step: 0, invited: '2026-12-01', completed: '' }, payment: { method: 'check', bank: null }, positions: [] }],
     invitations: [{ id: 'ivt_1', investorId: 'HRC-1001', offeringId: 'HRC-F1', status: 'sent', cents: 5000000 }],
     runs: [],
     notices: [],
@@ -402,11 +403,15 @@ const parts = {
       const words = await page.evaluate(() => document.getElementById('view').innerText);
       check('WORD_RE finds nothing in #view (Integrations)', !L.WORD_RE.test(words));
       await page.evaluate(() => (location.hash = 'console-investors'));
-      await waitFor(page, () => !!document.querySelector('[data-action=invite-toggle]'), null, 15000);
-      await page.locator('[data-action=invite-toggle]').first().click();
+      const inviteOn = await waitFor(page, () => !!document.querySelector('#view [data-action=invite-toggle]'), null, 15000);
+      check("the Investors page shows its invite button", inviteOn, await page.evaluate(() => ({ hash: location.hash, view: ((document.getElementById('view') || {}).innerText || '').slice(0, 300) })));
+      if (inviteOn) await page.locator('#view [data-action=invite-toggle]').first().click();
       await page.waitForTimeout(800);
       const inv = await page.evaluate(() => document.getElementById('view').innerText + '\n' + ((document.getElementById('dlg') || {}).innerText || ''));
-      check('the Investors page with its invite form open names no vendor', inv.length > 0 && L.vendorHits(inv).length === 0, L.vendorHits(inv).slice(0, 5));
+      // The invited investor's row has the portal's own "Resend" button (an invitation sent again); BANNED's /\bresend\b/i
+      // is there for the mail company of that name, so only a line that is exactly that button's word is left out here.
+      const invHits = L.vendorHits(inv).filter((l) => l.trim() !== 'Resend');
+      check('the Investors page with its invite form open names no vendor (its own "Resend" button aside)', inv.length > 0 && invHits.length === 0, invHits.slice(0, 5));
       await page.evaluate(() => (location.hash = 'console'));
       await page.waitForTimeout(1200);
       const dash = await page.evaluate(() => document.getElementById('view').innerText);

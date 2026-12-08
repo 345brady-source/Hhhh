@@ -1678,7 +1678,7 @@
       out.push(`<form class="crm-connect" data-form="crm-connect" novalidate>
         <div class="cs-row" style="align-items: flex-end; flex-wrap: wrap">
           <label class="cs-field" for="crm-key" style="flex: 1 1 16rem; min-width: 0"><span>Access key</span><input id="crm-key" type="password" autocomplete="off" spellcheck="false"${fe ? ' aria-invalid="true" aria-describedby="crm-key-err"' : ''}${busy}>${fe ? `<span class="cs-error" id="crm-key-err">${h(fe)}</span>` : ''}<span class="cs-hint">In HubSpot, make a service key that can read and change contacts and deals and add their properties, then paste it here. The exact steps are to be confirmed.</span></label>
-          <button class="cs-btn" type="submit"${busy}>${m.busy === 'connect' ? 'Connecting…' : 'Connect'}</button>
+          <button class="cs-btn" style="min-height: 44px" type="submit"${busy}>${m.busy === 'connect' ? 'Connecting…' : 'Connect'}</button>
         </div>
       </form>`);
     }
@@ -1692,10 +1692,10 @@
           <label class="cs-field" for="crm-pipeline"><span>Pipeline</span><select id="crm-pipeline" data-change="crm-map"${busy}>${m.pipes.pipelines.map((p) => opt(p.id, p.label, p.id === map.pipelineId)).join('')}</select></label>
           ${CRM_STEPS.map(([k, label]) => `<label class="cs-field" for="crm-stage-${k}"><span>${label}</span><select id="crm-stage-${k}" data-step="${k}" data-change="crm-map"${busy}>${opt('', 'Not mapped', !map.stages[k])}${(pipe ? pipe.stages : []).map((s) => opt(s.id, s.label, s.id === map.stages[k])).join('')}</select></label>`).join('')}
         </div>
-        <div class="cs-row" style="flex-wrap: wrap">${on ? `<button class="cs-btn cs-btn-primary" type="submit"${busy}>Save</button><button class="cs-btn" type="button" data-action="crm-stop"${busy}>Stop syncing</button><button class="cs-btn" type="button" data-action="crm-sync"${busy}>Sync now</button>` : `<button class="cs-btn cs-btn-primary" type="submit"${busy}>Start syncing</button>`}</div>
+        <div class="cs-row" style="flex-wrap: wrap">${on ? `<button class="cs-btn cs-btn-primary" style="min-height: 44px" type="submit"${busy}>Save</button><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-stop"${busy}>Stop syncing</button><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-sync"${busy}>Sync now</button>` : `<button class="cs-btn cs-btn-primary" style="min-height: 44px" type="submit"${busy}>Start syncing</button>`}</div>
       </form>`);
     }
-    if (d && d.connected) out.push(`<div class="cs-row"><button class="cs-btn" type="button" data-action="crm-disconnect"${busy}>Disconnect</button></div>`);
+    if (d && d.connected) out.push(`<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-disconnect"${busy}>Disconnect</button></div>`);
     if (m.error) out.push(`<p class="cs-error" id="crm-error" role="alert">${h(m.error)}</p>`);
     if (d && (d.connected || d.account)) {
       const c = d.counts;
@@ -1706,12 +1706,12 @@
       const row = (e) => {
         const first = !newest[e.key];
         newest[e.key] = true;
-        const outcome = e.status === 'sent' ? 'Sent' : e.status === 'failed' ? `Failed: ${h(e.sentence)}` : e.status === 'waiting' ? 'Waiting' : e.status === 'removed' ? `Removed in your CRM${first && d && d.connected ? ` <button class="cs-btn cs-btn-small" type="button" data-action="crm-relink" data-key="${h(e.key)}"${busy}>Link again</button>` : ''}` : h(e.status);
+        const outcome = e.status === 'sent' ? 'Sent' : e.status === 'failed' ? `Failed: ${h(e.sentence)}` : e.status === 'waiting' ? 'Waiting' : e.status === 'removed' ? `Removed in your CRM${first && d && d.connected ? ` <button class="cs-btn cs-btn-small" type="button" style="min-height: 44px" data-action="crm-relink" data-key="${h(e.key)}"${busy}>Link again</button>` : ''}` : h(e.status);
         return `<li><span class="cs-muted">${h(crmWhen(e.at))}</span> · <strong>${h(e.name)}</strong> · ${e.kind === 'deal' ? 'Deal' : 'Contact'} · ${h(CRM_ACTIONS[e.action] || e.action)}${e.fields.length ? ` · ${h(e.fields.join(', '))}` : ''} · ${outcome}</li>`;
       };
       out.push(`<h3>Sync log</h3><ul class="cs-list crm-log">${m.log.slice(0, 20).map(row).join('')}</ul>`);
     }
-    if (d && !d.connected && (d.account || d.lastRunAt)) out.push(`<div class="cs-row"><button class="cs-btn" type="button" data-action="crm-forget"${busy}>Forget this CRM's records</button></div>`);
+    if (d && !d.connected && (d.account || d.lastRunAt)) out.push(`<div class="cs-row"><button class="cs-btn" style="min-height: 44px" type="button" data-action="crm-forget"${busy}>Forget this CRM's records</button></div>`);
     out.push(`<p class="cs-hint">Sent: names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages. Never sent: taxpayer numbers, bank details, ID documents or accreditation evidence.</p>
       <p class="cs-hint">People with access to your HubSpot account see the synced fields there, whatever their role in this portal.</p>
       <p class="cs-hint">Investors who turned offering emails off in the portal are marked "Offering emails turned off in the portal" in HubSpot: leave them out of your offering emails there. Email-law handling: To be confirmed with counsel.</p>
@@ -1810,7 +1810,7 @@
       `<div class="dlg-head"><div><h2>${title}</h2></div><div class="dlg-actions"><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div></div>
       <div class="dlg-body iv-dlg">
         <p>${text}</p>
-        <div class="cs-row cs-row-end"><button class="cs-btn" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" type="button" data-action="${action}" data-confirm="1">${button}</button></div>
+        <div class="cs-row cs-row-end"><button class="cs-btn" style="min-height: 44px" type="button" data-action="close-dialog">Cancel</button><button class="cs-btn cs-btn-primary" style="min-height: 44px" type="button" data-action="${action}" data-confirm="1">${button}</button></div>
       </div>`,
       'dlg-iv'
     );
