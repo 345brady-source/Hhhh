@@ -278,6 +278,8 @@ body.edition-diy.lay-nightdesk .ip .nd-rail .ov-contact strong { color: var(--la
 /* phones: every ledger in two-line rows: the row's name, then its figures side by side, each under its column's name */
 @media (max-width: 56.25rem) {
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-scroll:has(.tbl-stack) { border: 1px solid var(--lay-line); }
+  /* the column heads stay in the page, visually hidden: each figure shows its column's name above it (data-label) */
+  body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack thead { display: block; position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--lay-line); }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody tr:first-child { padding-top: var(--space-4); }
   body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(th[scope="row"]), body.edition-diy.lay-nightdesk .ip .ip-main .tbl-stack tbody :is(.td-lead) { flex: 1 1 100%; }
