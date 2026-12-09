@@ -315,6 +315,13 @@ body.edition-diy.lay-timeline .pt-auth .ivf-consent { border-radius: 0; box-shad
   body.edition-diy.lay-timeline .ip *, body.edition-diy.lay-timeline .pt-auth * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+/* ---------- Team grid (plan 19-46): a rule at the left of each person, as the activity's line, the names in the serif ---------- */
+body.edition-diy.lay-timeline .ip .ipb-team .ipb-person { padding-left: var(--space-4); border-left: 1px solid var(--lay-rule); }
+body.edition-diy.lay-timeline .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-timeline .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 600; color: var(--lay-ink); }
+body.edition-diy.lay-timeline .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-timeline .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }
+
 /* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
  * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
  * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */

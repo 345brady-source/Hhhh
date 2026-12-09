@@ -275,6 +275,13 @@ body.edition-diy.lay-monolith .pt-auth .ob-steps .current { color: var(--lay-ink
   body.edition-diy.lay-monolith .pt *, body.edition-diy.lay-monolith .pt *::before, body.edition-diy.lay-monolith .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
+/* ---------- Team grid (plan 19-46): flat 4:5 portraits, the names large and heavy, a black rule over each person ---------- */
+body.edition-diy.lay-monolith .ip .ipb-team .ipb-person { padding-top: var(--space-3); border-top: 2px solid var(--lay-ink); }
+body.edition-diy.lay-monolith .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+body.edition-diy.lay-monolith .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 800; font-size: var(--lay-m-acct); line-height: 1.1; letter-spacing: -0.01em; color: var(--lay-ink); }
+body.edition-diy.lay-monolith .ip .ipb-team .ipb-role { font-size: var(--lay-m-small); color: var(--lay-muted); }
+body.edition-diy.lay-monolith .ip .ipb-team .ipb-bio { font-size: var(--lay-m-body); color: var(--lay-ink-2); }
+
 /* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
  * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
  * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */

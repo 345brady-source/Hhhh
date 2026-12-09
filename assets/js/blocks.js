@@ -323,7 +323,9 @@
       const li = people
         .map((p) => {
           const pic = filled(p.photo) ? picsOf([p.photo], c, { sizes: '(max-width: 900px) 50vw, 320px' })[0] : null;
-          return `<li class="ipb-person">${pic ? `<div class="ipb-person-pic">${pic.html}</div>` : ''}<h3 class="ipb-name">${plain(p.name)}</h3>${para(p.title, 'ipb-role')}${para(p.bio, 'ipb-bio')}</li>`;
+          // the portrait's text is the person: "Name, title" (19-21 / 19-46; O28)
+          const alt = [p.name, p.title].filter(filled).map((x) => x.trim()).join(', ');
+          return `<li class="ipb-person">${pic ? `<div class="ipb-person-pic">${withAlt(pic.html, alt)}</div>` : ''}<h3 class="ipb-name">${plain(p.name)}</h3>${para(p.title, 'ipb-role')}${para(p.bio, 'ipb-bio')}</li>`;
         })
         .join('');
       return { html: `${head}${li ? `<ul class="ipb-team-grid ipb-cols-${esc(v)}">${li}</ul>` : ''}`, labelled: true };

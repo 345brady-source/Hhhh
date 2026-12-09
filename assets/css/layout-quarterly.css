@@ -311,6 +311,20 @@ body.edition-diy.lay-quarterly .pt .ip-foot a:hover { color: var(--lay-accent); 
   body.edition-diy.lay-quarterly .pt *, body.edition-diy.lay-quarterly .pt *::before, body.edition-diy.lay-quarterly .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
 
+/* ---------- Team grid (plan 19-46): column rules between the people, framed portraits, the role in the body face ---------- */
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic { padding: var(--space-1); border: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+@media (min-width: 56.3125rem) {
+  /* the rule sits in the middle of the gap, so every column (and portrait) keeps the same width */
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: var(--space-10); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person { position: relative; }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-5)); border-left: 1px solid var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-2 > .ipb-person:nth-child(2n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-3 > .ipb-person:nth-child(3n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-4 > .ipb-person:nth-child(4n + 1)::before { content: none; }
+}
+
 /* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
  * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
  * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
