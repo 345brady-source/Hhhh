@@ -29,7 +29,7 @@
 .sg-investor .pt-head-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
 
 /* The person bar of a served console: the person's name, their sign-in page and Sign out. */
-.sg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-xs) var(--space-md); min-height: 44px; padding: var(--space-2xs) max(20px, env(safe-area-inset-right, 0px)) var(--space-2xs) max(20px, env(safe-area-inset-left, 0px)); background: var(--surface); color: var(--fg-2); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+#opbar > .sg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-xs) var(--space-md); min-height: 44px; padding: var(--space-2xs) max(20px, env(safe-area-inset-right, 0px)) var(--space-2xs) max(20px, env(safe-area-inset-left, 0px)); background: var(--surface); color: var(--fg-2); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
 .sg-bar-name { font-weight: 600; color: var(--fg); margin-right: auto; }
 .sg-bar-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; cursor: pointer; }
 .sg-bar-link:hover { color: var(--brand-text); }

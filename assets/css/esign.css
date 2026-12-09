@@ -625,7 +625,7 @@
   /* Drawing and uploading need the width: the two cells stack, and the pads take all the height the sheet has. */
   .sg-sheet-stack { grid-template-columns: minmax(0, 1fr); }
   .sg-pane-draw { flex: 1 1 auto; }
-  .sg-pane-draw .sg-sheet { flex: 1 1 auto; grid-template-rows: minmax(196px, 1.7fr) minmax(132px, 1fr); }
+  .sg-pane-draw .sg-sheet { flex: 1 1 auto; grid-template-rows: minmax(196px, 1.6fr) minmax(132px, 1fr); }
   .sg-pane-draw .sg-stage { height: auto; }
   .sg-pane-upload .sg-stage { height: 132px; }
   .sg-pane-upload .sg-cell-initials .sg-stage { height: 96px; }
