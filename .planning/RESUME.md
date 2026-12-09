@@ -17,7 +17,7 @@ container is reclaimed, so every check run that was in progress must be run agai
 | `wip/fix-closing-name` | `d8b2ca05` | CLOSING FLOW fix, merged into wip/final-merge. |
 | `wip/19-25` | (see `19-25-PAUSED.md` there) | Final gate19 run, stopped part way; walk19 + walkthrough files. |
 | `wip/final-checks17` | `dda87b65` | gate17 on 7b1cecdc finished: GATE_EXIT=1, 82 ok / 8 FAIL. Of the 8: CLOSING FLOW and sigpad (both fixed since, in deaf145f/ee691038); FORM MAPS, ROLES FLOW, WALK17 setup-only in that container (not re-judged); AGREEMENT NAME NOT RUN; TWO PERSONS, MEASURE, CSP PAGES ruled. Details in `FINAL-CHECKS-PAUSED.md`. |
-| `wip/sigpad-delta-checks` | (see `SIGPAD-DELTA-CHECKS.md` there) | Checks that see the two CSS lines of ee691038. |
+| `wip/sigpad-delta-checks` | `fa7928a7` | 22 checks on ee691038 PASS (SAME SCREENS 11, SIGNIN19, LAYOUTS19 6, FLOWS19 8, ESIGN LOOK, NDA ESIGN, ...). Report: `SIGPAD-DELTA-CHECKS.md`. |
 | `wip/19-45-shots-final` | `c3f3e6de` | 26 gallery screenshots + `OWNER-SHOTS.md` (index of 9 screenshot branches for the owner). |
 | `wip/19-42` | `c2fa286f` | `19-LAYOUTS-OWNER.md` (ten-layout owner document) and owner-pack19.js. |
 | `wip/17-07-shots` | `f4164adf` | CRM screenshots. |
@@ -44,6 +44,15 @@ browser), font subsets cyrillic/greek/vietnamese/math/symbols left out (404 file
 4. Ruled, not new: TWO PERSONS and MEASURE (reader side, held by the owner); CSP PAGES console-webkit/portal-webkit
    (WebKit not installed: NOT RUN); AGREEMENT NAME and TWO PERSONS are NOT RUN in a container without the confidential
    agreement (it is never fetched there).
+
+5. **PHONE LAYOUT editor-desktop** (new, not ruled; on 7b1cecdc too, base bd6a7ed0 passes): in "field editor, a marked
+   field's properties", line #51 is base "Filled in from onboarding" against plan "Letter boxes (0 for none)". Most likely
+   main's 01.4-19 letter-box work (fieldeditor.js) entering phase 18/19's screen records through the merge, the way
+   phase 17's CRM block did; not yet investigated. Next: find the commit, then add it to the records with the plan named
+   (or fix the product if it is a side effect), RED/GREEN as for fix-p17-records.
+6. FLOWS LOOK fails only when P18_BASE_COMMIT is unset (it then reports that as a failed check); with
+   P18_BASE_COMMIT=bd6a7ed0 it passes 6/6. Run it with that env.
+7. Not run on the final tree: help-screens.js (phase 7) and screen-edges.js (phase 6) (no gate marker).
 
 ## Passed on the final tree (measured)
 
