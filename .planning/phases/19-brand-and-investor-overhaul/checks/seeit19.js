@@ -34,7 +34,11 @@
 //               Invitation email tile draws the header picture from a data: URL and the accent rule; the published firm has
 //               neither; the tile makes no request
 //   floors      lib19.floors on the Preview section and on the preview bar at 390 and 1280
-//   NODE_PATH=$(npm root -g) node seeit19.js [--only grid,open,preview-as,readonly,live,email,floors]
+//   NODE_PATH=$(npm root -g) node seeit19.js [--only grid,open,preview-as,readonly,live,email,alltiles,floors]
+//   alltiles    the Preview section in a window tall enough to show every tile at once, at 1280 and 390, in the browser
+//               preview and served: every tile frame finishes drawing; no request failed, no response at 400 or above, no
+//               page error in the page or in any tile frame (Chromium refuses requests past its limit with
+//               net::ERR_INSUFFICIENT_RESOURCES when every frame loads at once); prints the time to the last tile drawn
 // The last line is "PREVIEW19: PASS (parts run: N)" or "PREVIEW19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1';
 const path = require('path');
@@ -67,8 +71,8 @@ async function openAs(fr, role) {
   await fr.waitForSelector('#view .st-tabs', { timeout: 8000 });
 }
 /** The studio with the published look PUBLISHED and the draft (Graphite, Square). */
-async function studio(S, size) {
-  const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+async function studio(S, size, A0) {
+  const A = A0 || (await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' })).A;
   await lib19.look(A.context, { tenant: PUBLISHED });
   let fr = await A.reload();
   await fr.evaluate(() => localStorage.clear());
@@ -169,6 +173,76 @@ const expected = (fr) =>
     const esign = NS.esign && NS.esign.pendingFor ? ws.investors.some((i) => NS.esign.pendingFor(ws, i.id).length) : false;
     return { chosen, held, custom, pending: ws.investors.some((i) => i.onboarding.status !== 'complete'), room: !!(NS.views.room && NS.views.room.render && NS.views.room.after), esign };
   });
+
+/* ---------- every tile in view at once (fix-pv19-tiles) ---------- */
+// Errors inside a tile frame are caught by this init script in every frame (window.__pv19e), next to the page's own pageerror.
+const ERR_INIT = () => {
+  window.__pv19e = [];
+  window.addEventListener('error', (e) => window.__pv19e.push(String((e.error && e.error.message) || e.message)));
+  window.addEventListener('unhandledrejection', (e) => window.__pv19e.push('rejection: ' + String(e.reason && e.reason.message ? e.reason.message : e.reason)));
+};
+// The two answers at 400 or above the served preview gets by design, whatever the loading: the firm has no sign-in picture
+// (server/lib/workspace.mjs brandPicture answers 404), and the Messages tile asks GET /v1/my-inbox, an investor-only call
+// (server/lib/roles.mjs), with the Owner's session (403). Any other answer at 400 or above fails.
+const DESIGNED = [/^404 \/v1\/workspace\/brand\/picture\?workspace=[a-z0-9-]+$/, /^403 \/v1\/my-inbox$/];
+/** Watches a context: every request that failed, every response >= 400 (DESIGNED aside), every page error. */
+function watchAll(context, page) {
+  const bad = { failed: [], status: [], errors: [] };
+  context.on('requestfailed', (r) => bad.failed.push(`${r.failure() ? r.failure().errorText : 'failed'} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`));
+  context.on('response', (r) => {
+    const u = `${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`;
+    if (r.status() >= 400 && !DESIGNED.some((re) => re.test(u))) bad.status.push(u);
+  });
+  page.on('pageerror', (e) => bad.errors.push(String(e && e.message ? e.message : e)));
+  return bad;
+}
+/**
+ * Opens Preview > See it across the portal in `fr` (the viewport already tall enough for every tile), waits until every
+ * tile frame has drawn (an investor page: CVPortal.state.ws and #view main; the email: its body), and checks every tile
+ * was in view, nothing failed and no frame threw. Returns the time from opening the section to the last tile drawn.
+ */
+async function allTiles(check, page, fr, bad, label) {
+  const t0 = Date.now();
+  await tab(fr, 'preview');
+  const geo = await fr.evaluate(() => Array.from(document.querySelectorAll('#view .pv19-tile')).map((t) => ({ k: t.getAttribute('data-surface'), mail: !!t.querySelector('iframe[data-pv19-mail]'), b: Math.round(t.getBoundingClientRect().bottom), vh: innerHeight })));
+  check(`${label}: every tile (${geo.length}) is in view at once`, geo.length >= 10 && geo.every((g) => g.b <= g.vh), geo.filter((g) => g.b > g.vh));
+  const n = geo.length;
+  const state = {};
+  let ms = -1;
+  const until = Date.now() + 90000;
+  while (Date.now() < until) {
+    const hs = await fr.$$('#view .pv19-tile iframe');
+    for (let i = 0; i < hs.length && i < n; i++) {
+      const key = geo[i].k;
+      if (state[key] === true) continue;
+      const inner = await hs[i].contentFrame();
+      state[key] =
+        !!inner &&
+        (await inner
+          .evaluate((mail) => (mail ? !!(document.body && document.body.children.length) : !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.ws && document.querySelector('#view main'))), geo[i].mail)
+          .catch(() => false));
+    }
+    if (hs.length === n && Object.keys(state).length === n && Object.values(state).every(Boolean)) {
+      ms = Date.now() - t0;
+      break;
+    }
+    await fr.waitForTimeout(100);
+  }
+  check(`${label}: every tile frame finished drawing`, ms >= 0, Object.keys(state).filter((k) => !state[k]));
+  await fr.waitForTimeout(500);
+  const inside = [];
+  for (const h of await fr.$$('#view .pv19-tile iframe')) {
+    const inner = await h.contentFrame();
+    const e = inner ? await inner.evaluate(() => (window.__pv19e || []).slice()).catch(() => []) : [];
+    e.forEach((x) => inside.push(x));
+  }
+  check(`${label}: no request failed`, bad.failed.length === 0, bad.failed.slice(0, 15));
+  check(`${label}: no response at 400 or above`, bad.status.length === 0, bad.status.slice(0, 15));
+  check(`${label}: no page error in the page or its tile frames`, bad.errors.length === 0 && inside.length === 0, bad.errors.concat(inside).slice(0, 15));
+  console.log(`MEASURED ${label}: last tile drawn ${ms} ms after the section opened (${n} tiles; failed ${bad.failed.length}, errors ${bad.errors.length + inside.length})`);
+  return ms;
+}
+const TALL = { desktop: { width: 1280, height: 4000 }, phone: { width: 390, height: 6000 } };
 
 const parts = {
   async grid({ check, S }) {
@@ -496,6 +570,66 @@ const parts = {
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();
+    }
+  },
+
+  // every tile in view at once, browser preview and served, at 1280 and 390: nothing refused, every tile drawn
+  async alltiles({ check, S }) {
+    for (const size of ['desktop', 'phone']) {
+      const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+      try {
+        await A.context.addInitScript(ERR_INIT);
+        await A.page.setViewportSize(TALL[size]);
+        const { fr } = await studio(S, size, A);
+        const bad = watchAll(A.context, A.page);
+        await allTiles(check, A.page, fr, bad, `browser preview ${size}`);
+      } finally {
+        await A.context.close();
+      }
+    }
+    const { servedPortal, letters } = require(path.join(X.ROOT, '.planning/phases/15-security/checks/lib15.js'));
+    const srv = await servedPortal();
+    try {
+      const up = await srv.signUp('Harbor Ridge Capital', 'pat@harborridge.example', letters(16));
+      const cookie = await srv.fullSession(up.cookie);
+      for (const size of ['desktop', 'phone']) {
+        const B = await srv.open(S, cookie, size === 'phone' ? { context: X.PHONE } : {});
+        try {
+          await B.context.addInitScript(ERR_INIT);
+          const page = B.page;
+          await page.setViewportSize(TALL[size]);
+          const ready = () => page.waitForFunction((id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('#view h1, #view h2')), up.workspace, { timeout: 20000 });
+          await page.goto(srv.base + '/#console');
+          await ready();
+          const seeded = await page.evaluate(() => {
+            const NS = window.CVPortal;
+            const ws = NS.state.ws;
+            if (ws.offerings.length) return false;
+            const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
+            ws.offerings = JSON.parse(JSON.stringify(seed.offerings));
+            ws.investors.push(JSON.parse(JSON.stringify(seed.investors.find((i) => i.onboarding.status === 'complete'))));
+            NS.app.save(true);
+            return true;
+          });
+          if (seeded) {
+            await page.waitForTimeout(1500);
+            await page.reload();
+            await ready();
+          }
+          await page.evaluate(() => (location.hash = 'console-brand'));
+          await page.waitForSelector('#view .st-tabs', { timeout: 15000 });
+          await page.evaluate(() => {
+            window.CVPortal.studio.draft.set('theme.nav', 'graphite');
+            window.CVPortal.app.render();
+          });
+          const bad = watchAll(B.context, page);
+          await allTiles(check, page, page.mainFrame(), bad, `served ${size}`);
+        } finally {
+          await B.context.close();
+        }
+      }
+    } finally {
+      await srv.close();
     }
   },
 
