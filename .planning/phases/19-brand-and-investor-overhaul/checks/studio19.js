@@ -50,7 +50,10 @@
 //            named "Photo for {name}"; desktop: lib19's wide picture through a row's control puts the new picture first in
 //            the draft's offerings.<id>.pictures with a thumbnail; Remove takes it out; uploaded again and Publish: the
 //            offering's pictures[0] is that id; small.jpg shows the pipeline's §14 too-small sentence in the row
-//   NODE_PATH=$(npm root -g) node studio19.js [--only page,layout,photos,draft,theme,footer,showson,guard,pages] [--plant discard-word]
+//   samples  (fix-sample-look) browser-storage mode, every built-in sample firm: Corners Square and Appearance Follow device,
+//            Publish, reload: the tenant keeps both and the investor page's --radius-panel is Square's; a sample firm stored
+//            without a look by an earlier build keeps Square; a portal older than the look versions still opens Rounded
+//   NODE_PATH=$(npm root -g) node studio19.js [--only page,layout,photos,draft,theme,footer,showson,guard,pages,samples] [--plant discard-word]
 // The last line is "STUDIO19: PASS (parts run: N)" or "STUDIO19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1'; // every part runs each time
 const fs = require('fs');
@@ -75,9 +78,10 @@ const bar = (n) => `${n} ${n === 1 ? 'change' : 'changes'} not yet published. In
 const sq = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
 /* ---------- opening the studio ---------- */
-async function openAs(fr, role) {
-  await fr.evaluate((id) => window.CVPortal.app.setClient(id, 'console'), FIRM);
-  await fr.waitForFunction((id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), FIRM);
+async function openAs(fr, role, firm) {
+  firm = firm || FIRM;
+  await fr.evaluate((id) => window.CVPortal.app.setClient(id, 'console'), firm);
+  await fr.waitForFunction((id) => !!(window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id), firm);
   await fr.waitForSelector('#demo-role', { state: 'attached' });
   await fr.evaluate((role) => {
     const el = document.getElementById('demo-role');
@@ -830,5 +834,76 @@ const parts = {
   }
 };
 
+// part samples (fix-sample-look): in the browser-storage mode (diy.html in the frame, no server), for EVERY built-in sample
+// firm (NS.TENANTS but the template 'new-client'), as its Owner: Theme › Corners Square and Appearance Follow device (the two
+// look fields normalize remaps for a firm older than its look versions), Publish, reload the page; as the sample investor
+// the tenant still holds radius 'sharp' and appearance 'system', and the investor page's computed --radius-panel is the
+// Square panel radius (RADII.sharp.panel, 4px), not Rounded's.
+async function samplesPart({ check, S }) {
+  const { A } = await studio(S, 'desktop');
+  let fr = A.page.frames().find((f) => f.url().indexOf('diy.html') >= 0);
+  try {
+    const firms = await fr.evaluate(() => window.CVPortal.TENANTS.map((t) => t.id).filter((id) => id !== 'new-client'));
+    check(`built-in sample firms found (${firms.length})`, firms.length >= 2, firms);
+    for (const id of firms) {
+      await openAs(fr, 'owner', id);
+      await fr.waitForSelector('#view .st-tabs', { timeout: 8000 }).catch(() => {});
+      await tab(fr, 'theme');
+      const sq = '#view input[data-bind="tenant:radius"][value="sharp"]';
+      const sys = '#view input[data-bind="tenant:appearance"][value="system"]';
+      const drawn = { sq: await has(fr, sq), sys: await has(fr, sys) };
+      check(`${id}: Corners Square and Appearance Follow device are drawn`, drawn.sq && drawn.sys, drawn);
+      if (!drawn.sq || !drawn.sys) continue;
+      await T.press(fr, sq);
+      await fr.waitForTimeout(120);
+      await T.press(fr, sys);
+      await fr.waitForTimeout(120);
+      await publish(fr);
+      const pub = await fr.evaluate(() => ({ radius: window.CVPortal.state.ws.tenant.radius, appearance: window.CVPortal.state.ws.tenant.appearance }));
+      check(`${id}: after Publish the tenant holds radius sharp and appearance system`, pub.radius === 'sharp' && pub.appearance === 'system', pub);
+      await fr.waitForTimeout(500); // the store writes 300 ms after a save
+      fr = await A.reload();
+      await openAs(fr, 'investor', id);
+      await fr.waitForTimeout(400);
+      const got = await fr.evaluate(() => ({
+        radius: window.CVPortal.state.ws.tenant.radius,
+        appearance: window.CVPortal.state.ws.tenant.appearance,
+        panel: getComputedStyle(document.documentElement).getPropertyValue('--radius-panel').trim(),
+        want: window.CVPortal.brand.RADII ? window.CVPortal.brand.RADII.sharp.panel + 'px' : '4px',
+        route: window.CVPortal.state.route
+      }));
+      check(`${id}: after a reload the investor page keeps Square (--radius-panel ${got.want}) and Follow device`, got.radius === 'sharp' && got.appearance === 'system' && got.panel === got.want, got);
+    }
+    // A sample firm stored by an earlier build (seeded, never reloaded: no tenant.look) with Square set after seeding keeps
+    // it; a portal from before the look versions (no look, no home) still opens Rounded once.
+    const id = firms[0];
+    const cases = [['stored without a look by an earlier build', false, 'sharp'], ['older than the look versions (no home)', true, 'soft']];
+    for (const [name, old, want] of cases) {
+      await fr.evaluate(
+        ([id, old]) => {
+          const NS = window.CVPortal;
+          const ws = JSON.parse(JSON.stringify(NS.seedWorkspace(NS.TENANTS.find((t) => t.id === id))));
+          delete ws.tenant.look;
+          if (old) {
+            delete ws.tenant.home;
+            delete ws.tenant.postalAddress;
+          }
+          ws.tenant.radius = 'sharp';
+          NS.store.set('ws:' + id, ws);
+        },
+        [id, old]
+      );
+      fr = await A.reload();
+      await openAs(fr, 'investor', id);
+      await fr.waitForTimeout(400);
+      const got = await fr.evaluate(() => ({ radius: window.CVPortal.state.ws.tenant.radius, look: window.CVPortal.state.ws.tenant.look, panel: getComputedStyle(document.documentElement).getPropertyValue('--radius-panel').trim() }));
+      check(`${id} ${name}: opens with radius ${want}`, got.radius === want && got.look === 5, got);
+    }
+    await quiet(check, A, fr);
+  } finally {
+    await A.context.close();
+  }
+}
+
 X.notePhone();
-L.runParts({ page: parts.page, layout: layoutPart, photos: photosPart, draft: draftPart, theme: parts.theme, footer: parts.footer, showson: parts.showson, guard: parts.guard, pages: parts.pages }, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });
+L.runParts({ page: parts.page, layout: layoutPart, photos: photosPart, draft: draftPart, theme: parts.theme, footer: parts.footer, showson: parts.showson, guard: parts.guard, pages: parts.pages, samples: samplesPart }, { name: 'STUDIO19', unit: 'parts', flag: '--only', browser: true });

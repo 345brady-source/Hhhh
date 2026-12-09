@@ -70,7 +70,10 @@
 
   function normalize(ws) {
     // A portal saved before the rounded layout opens rounded once; "Square" can be chosen again under Portal and brand.
-    const look = (ws.tenant && ws.tenant.look) || 1;
+    // A sample firm seeded before seedWorkspace stamped the look was stored without one. Its fields date it: 'home' came
+    // with look 2 and 'postalAddress' after look 5, so such a firm is not taken for a portal older than they are.
+    const t0 = ws.tenant || {};
+    const look = t0.look || ('postalAddress' in t0 ? NS.LOOK : t0.home ? 2 : 1);
     const before = look < 2;
     ws.tenant = merge(NS.TENANT_TEMPLATE, ws.tenant || {});
     // A firm that signed itself up before sign-up left them empty still holds the template's sample phone, hours and
@@ -113,7 +116,7 @@
     // Light is the standard look. A portal still on "Follow device", the previous standard, opens in light once;
     // Follow device and Dark can be chosen again under Portal and brand, and each investor keeps their own choice.
     if (look < 5 && (!ws.tenant.appearance || ws.tenant.appearance === 'system')) ws.tenant.appearance = 'light';
-    ws.tenant.look = 5;
+    ws.tenant.look = NS.LOOK;
     delete ws.tenant.offerings;
     delete ws.tenant.roster;
     ws.offerings = ws.offerings || [];
