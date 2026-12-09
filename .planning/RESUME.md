@@ -11,10 +11,10 @@ container is reclaimed, so every check run that was in progress must be run agai
 | Branch | Commit | What it is |
 |---|---|---|
 | `claude/trusting-lovelace-14uut5` (main) | this file's commit | Main. Does NOT yet hold phase 17 or phase 19. Last product merge: 01.4 reader work. |
-| `wip/final-merge` | `ee691038` | **The final tree.** Main + `wip/19-integ-w12-cand` (e86fc8dd) merged as `7b1cecdc`, + the phone signature pad fix `ee691038`. Server tests 756/0 on 7b1cecdc (measured). |
+| `wip/final-merge` | `deaf145f` | **The final tree.** Main + `wip/19-integ-w12-cand` (e86fc8dd) merged as `7b1cecdc`, + the phone signature pad fix `ee691038`, + the CLOSING FLOW check fix (merge `deaf145f`, check file only). Server tests 756/0 on 7b1cecdc (measured). |
 | `wip/19-integ-w12-cand` | `e86fc8dd` | Phase 19 + phase 17 + every fix of Dec 8-9, before the main merge. |
 | `wip/19-integ-w12` | `f62a16be` | Older phase 19 integration (superseded by cand). |
-| `wip/fix-closing-name` | (see `.planning/debug/closing-name-PAUSED.md` there) | Open fix: CLOSING FLOW download name. |
+| `wip/fix-closing-name` | `d8b2ca05` | CLOSING FLOW fix, merged into wip/final-merge. |
 | `wip/19-25` | (see `19-25-PAUSED.md` there) | Final gate19 run, stopped part way; walk19 + walkthrough files. |
 | `wip/final-checks17` | (see `FINAL-CHECKS-PAUSED.md` there) | gate17 + reader/signing checks on 7b1cecdc. |
 | `wip/sigpad-delta-checks` | (see `SIGPAD-DELTA-CHECKS.md` there) | Checks that see the two CSS lines of ee691038. |
@@ -30,15 +30,14 @@ before writing it and its run must simply be repeated.
 https://claude.ai/artifact/6cRRq4nYpEQMKu23q3tbP6, version `1796797560-ef41`, built from `ee691038` with
 `python3 .planning/tools/preview/build.py <out>`, reset key bumped to `b19-ee691038` (opens as a fresh sign-up once per
 browser), font subsets cyrillic/greek/vietnamese/math/symbols left out (404 files). Loaded locally at 1280 and 390:
-0 errors, 0 failed requests. It does NOT have the CLOSING FLOW fix (not finished).
+0 errors, 0 failed requests. The CLOSING FLOW fix changed only a check, so the preview's product files match deaf145f.
 
 ## Still failing or not run on the final tree (failures first)
 
-1. **CLOSING FLOW** (new, not ruled): a download is named "Harbor Ridge Capital data ..." where the check expects
-   "Harbor Ridge data ...". Passes on main fa816a2a, fails on e86fc8dd and 7b1cecdc: it came in with phase 17 or 19.
-   Fix session started; state in `wip/fix-closing-name`.
-2. **Full gate19 on the final tree**: not finished (stopped ~1 h 40 m in). Must be re-run on the final tree after the
-   CLOSING FLOW fix. Restarts kill long runs: run it without GATE_FRESH after the first start (passed steps are reused on
+1. **CLOSING FLOW**: FIXED in the check (merged, deaf145f). The name "Harbor Ridge Capital data <date>.json" is on
+   purpose since 1c6b1d32 (a served firm's short name is built as sign-up builds it; NEW FIRM RELOAD requires it); the
+   file-name rule of 15-20-PLAN line 79 is unchanged. RED/GREEN: CLOSING FLOW 3 parts PASS, NEW FIRM RELOAD 2, server 756/0.
+2. **Full gate19 on the final tree**: not finished (stopped ~1 h 40 m in). Must be re-run on the final tree now (deaf145f). Restarts kill long runs: run it without GATE_FRESH after the first start (passed steps are reused on
    the same tree), launched with nohup + setsid, with a send_later relaunch every 40 minutes.
 3. **Full gate17 on the final tree**: see `wip/final-checks17`. FORM MAPS failed only for a missing DejaVu font in
    that container (PASS standalone with it).
@@ -56,8 +55,8 @@ browser), font subsets cyrillic/greek/vietnamese/math/symbols left out (404 file
 
 ## Next steps on resume, in order
 
-1. Finish the CLOSING FLOW fix (`wip/fix-closing-name`): cause commit, fix or check update with the plan line, RED/GREEN.
-2. Merge it onto `wip/final-merge`.
+1. (Done: the CLOSING FLOW fix is merged onto `wip/final-merge`.)
+2. (Preview: the CLOSING FLOW change is check-only, so the published preview already matches the product of deaf145f.)
 3. Re-run, in parallel sessions: gate19 (base bd6a7ed0) and gate17 (GATE17_PHASES="13 15", base 3bad814f) on the
    final tree; LAYOUTS19; the post-gate list of 19-25 (preview build, walk19 with WALK19_PREVIEW, studio-preview idle
    rerun, walkthrough, JPEG shots on wip/19-25-shots). Each session needs VENDOR_DIR with pdfjs-dist 3.11.174, pdf-lib
