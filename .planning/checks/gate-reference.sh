@@ -74,6 +74,10 @@ gate_run achflow $O/achflow.txt 'ACH FLOW (11)' "grep -qx 'ACH FLOW: PASS (parts
 gate_run retflow $O/retflow.txt 'RETURNS FLOW (7)' "grep -qx 'RETURNS FLOW: PASS (parts run: 7)' $O/retflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/returns-flow.js
 gate_run invflow $O/invflow.txt 'INVESTOR FLOW (6)' "grep -qx 'INVESTOR FLOW: PASS (parts run: 6)' $O/invflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/investor-flow.js
 gate_run payflow $O/payflow.txt 'PAYOUTS FLOW (7)' "grep -qx 'PAYOUTS FLOW: PASS (parts run: 7)' $O/payflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/payouts-flow.js
+BASE=$(cat $O/base-commit.txt)
+# The base tree is extracted before MESSAGES FLOW and HONEST 14 read it (P14_BASE), and again only when its stamp does not
+# name this base commit.
+gate_base_tree $O/base-tree $BASE
 # Phase 14 (plan 14-11): the Messages and Data room phone flows, the server flows and the honesty check.
 gate_run msg14 $O/msg14.txt 'MESSAGES FLOW (7)' "grep -qx 'MESSAGES FLOW: PASS (parts run: 7)' $O/msg14.txt" -- env P14_BASE=$O/base-tree NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/messages-flow.js
 gate_run room14 $O/room14.txt 'DATAROOM FLOW (8)' "grep -qx 'DATAROOM FLOW: PASS (parts run: 8)' $O/room14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/dataroom-flow.js
@@ -96,11 +100,8 @@ gate_run p17console $O/p17console.txt 'CRM CONSOLE (8)' "grep -qx 'CRM CONSOLE: 
 gate_run p17leads $O/p17leads.txt 'CRM LEADS (6)' "grep -qx 'CRM LEADS: PASS (parts run: 6)' $O/p17leads.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/crm-leads.js
 gate_run p17export $O/p17export.txt 'CRM EXPORT (4)' "grep -qx 'CRM EXPORT: PASS (parts run: 4)' $O/p17export.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/crm-export.js
 gate_run p17walk $O/p17walk.txt 'WALK17 (4)' "grep -qx 'WALK17: PASS (parts run: 4)' $O/p17walk.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/walk17.js
-BASE=$(cat $O/base-commit.txt)
 HEADC=$(git rev-parse HEAD)
 ok 'base is an ancestor of HEAD and HEAD moved' "git merge-base --is-ancestor $BASE HEAD && test '$BASE' != '$HEADC'"
-# The base tree is extracted again only when its stamp does not name this base commit.
-gate_base_tree $O/base-tree $BASE
 # One phase-4 signing or phase-5 record run in a tree (the base tree or this one), on its own local server.
 one() { # tree, signing|record
   local PT=$((20000 + RANDOM % 20000)) A
