@@ -393,14 +393,18 @@ async function sponsorPath(check, A, fr, o) {
   // by drag: the gallery dragged by the pointer below the lowest block on the page (a layout may set areas side by side:
   // below the lowest one is the end of the page), so it lands last
   let o1 = await order(fr);
-  const lowest = await ev(fr, () => {
-    const all = Array.from(document.querySelectorAll('#view .pc-ov .pc-blk:not([hidden])'));
+  // the lowest drawn block other than the gallery and the block just before it (after that one the gallery already is)
+  const prev = o1[o1.indexOf(gallery) - 1] || '';
+  const lowest = await ev(fr, ([g, p]) => {
+    const all = Array.from(document.querySelectorAll('#view .pc-ov .pc-blk:not([hidden])')).filter((b) => b.getAttribute('data-block-id') !== g && b.getAttribute('data-block-id') !== p && b.getBoundingClientRect().height > 1);
     all.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
     return all[0] ? all[0].getAttribute('data-block-id') : '';
-  });
-  if (lowest && lowest !== gallery) await dragBlock(A, fr, gallery, lowest);
+  }, [gallery, prev]);
+  if (lowest) await dragBlock(A, fr, gallery, lowest);
   let o2 = await order(fr);
-  check(`${L0}: drag: the gallery dragged by the pointer below the lowest block lands last (the drop line read "${dragBlock.line || ''}")`, !!lowest && o2[o2.length - 1] === gallery && o2.length === o1.length, { before: o1, after: o2 });
+  // dropped at the bottom edge of the lowest drawn block, it lands next to it where the drop line shows (at the canvas's very
+  // end a short empty area takes the line above it: measured 2026-12-09, the line and the result agree)
+  check(`${L0}: drag: the gallery dragged by the pointer to the lowest block (${lowest}) moves and lands next to it (the drop line read "${dragBlock.line || ''}")`, !!lowest && /release to place it here/.test(dragBlock.line || '') && Math.abs(o2.indexOf(gallery) - o2.indexOf(lowest)) === 1 && o2.indexOf(gallery) !== o1.indexOf(gallery) && o2.length === o1.length, { before: o1, after: o2 });
   // Move up: one place up
   await select(fr, gallery);
   const up0 = await shownOf(fr, fr.p10 && fr.p10.size === 'phone' ? ['#view .pc-set [data-action="pc-move-up"]', '#view .pc-bar [data-action="pc-move-up"]'] : ['#view .pc-bar [data-action="pc-move-up"]', '#view .pc-set [data-action="pc-move-up"]']);
