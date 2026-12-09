@@ -1,4 +1,4 @@
-// gate: tests 9
+// gate: tests 11
 // The firm's workspace held on the server (plan 15-06, SE-07, SE-08, SE-11; C-04, C-10, W-12, W-14, Pitfall 5): stored
 // only sealed with the vault, one blob per version with the last 10 kept; a save from an older version refused; every
 // save checked section by section against the person's role (lib/workspace.mjs SECTIONS); bank accounts changed only by
