@@ -1,0 +1,315 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: palette "Real Estate/Property" (deep teal, background changed to ivory), type "Real Estate Luxury" Cinzel over Josefin Sans · signature: a centred, symmetrical page where every photograph stands inside an arch, like windows along a gallery · copy: verbatim from the portal
+ * critique: an atrium, not a dashboard: symmetry, arched frames, inscriptional heads, the numbers set quietly beneath each window.
+ * waive 3: none */
+/*
+ * Atrium (atrium): the investor layout drawn from mockup n.html (plan 19-38; slot from 19-29).
+ * Every colour literal sits once in the :root palette (--atr-l-* light, --atr-d-* dark; orchestrator ruling, LAYOUTS19 cssLint
+ * 498b480e); the L6 token blocks set the --lay-* tokens from it:
+ *   (a) body.edition-diy.lay-atrium:not(.mode-console): the mockup's own ivory scheme (n.css :root);
+ *   (b) the dark variant from the layout's own palette (LAYOUTS alt ground: the mockup's deep teal #134E4A as the page, ivory
+ *       ink), written twice with the same declarations: under :root[data-theme="dark"] and inside
+ *       @media (prefers-color-scheme: dark) under :root:not([data-theme="light"]).
+ * L5: the mockup's teal accents (link underline and hover, focus ring, rules' marker, the multiple) read --lay-accent, the
+ * sponsor's primary stepped to 4.5:1 on each variant's ground by brand.js; the body ink stays the layout's.
+ * Figures (19-CONTEXT.md 2026-12-08 06:09 UTC): every figure in --font-figures (Cormorant Garamond, set by brand.js with the
+ * layout's own pair; the sponsor's pair draws figures in its display face), lining and tabular.
+ * Every other selector begins body.edition-diy.lay-atrium and aims inside .ip, .pt or .pt-auth; no @import, @font-face or url().
+ * Header color is not honoured (no header surface; LAYOUTS mastSurface false): --lay-mast-bg is the page ground.
+ */
+:root {
+  /* the palette (Hallmark: literals only in a :root token rule); the L6 blocks below read it */
+  --atr-l-bg: #F7F4EC; --atr-l-surface: #FBF9F3; --atr-l-surface-2: #EDE7DA; --atr-l-ink: #134E4A; --atr-l-ink-2: #2F3B39; --atr-l-muted: #56625F; --atr-l-line: #D6CFBF; --atr-l-rule: #7D776A; --atr-l-dark: #134E4A; --atr-l-on-dark: #F7F4EC; --atr-l-on-dark-2: #D3E3DF;
+  --atr-d-bg: #134E4A; --atr-d-surface: #175954; --atr-d-surface-2: #1E655F; --atr-d-ink: #F7F4EC; --atr-d-ink-2: #E4DED0; --atr-d-muted: #BCD0CB; --atr-d-line: #2E6B65; --atr-d-rule: #8FB2AC; --atr-d-dark: #0C3633; --atr-d-on-dark: #F7F4EC; --atr-d-on-dark-2: #D3E3DF;
+}
+body.edition-diy.lay-atrium:not(.mode-console) {
+  --lay-key: atrium;
+  --lay-bg: var(--atr-l-bg); --lay-surface: var(--atr-l-surface); --lay-surface-2: var(--atr-l-surface-2);
+  --lay-ink: var(--atr-l-ink); --lay-ink-2: var(--atr-l-ink-2); --lay-muted: var(--atr-l-muted);
+  --lay-line: var(--atr-l-line); --lay-rule: var(--atr-l-rule);
+  --lay-dark: var(--atr-l-dark); --lay-on-dark: var(--atr-l-on-dark); --lay-on-dark-2: var(--atr-l-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+  /* the accents and the ring read the sponsor's colour (L5) */
+  --brand-text: var(--lay-accent); --focus: var(--lay-accent); --pt-link: var(--lay-ink);
+  /* the mockup's sizes */
+  --at-display: 2.75rem; --at-display-phone: 2rem; --at-total: 4.25rem; --at-total-phone: 3rem;
+  --at-fig: 1.875rem; --at-fig-phone: 1.5rem; --at-h2: 1.75rem; --at-h2-phone: 1.5rem; --at-inv-val: 1.75rem; --at-inv-name: 1.25rem;
+  --at-lockup: 1.5rem; --at-lockup-phone: 1.25rem; --at-tab: 0.9375rem; --at-s: 0.875rem; --at-xs: 0.8125rem; --at-body: 1.0625rem;
+  --at-cover: 24rem; --at-cover-phone: 18rem; --at-text: 28rem; --at-read: 44rem; --at-hold: 8rem; --at-pic: 999px;
+  --ip-display: 2.75rem; --ip-display-phone: 2rem;
+  --at-figures: var(--font-figures, var(--font-display));
+}
+:root[data-theme="dark"] body.edition-diy.lay-atrium:not(.mode-console) {
+  --lay-key: atrium;
+  --lay-bg: var(--atr-d-bg); --lay-surface: var(--atr-d-surface); --lay-surface-2: var(--atr-d-surface-2);
+  --lay-ink: var(--atr-d-ink); --lay-ink-2: var(--atr-d-ink-2); --lay-muted: var(--atr-d-muted);
+  --lay-line: var(--atr-d-line); --lay-rule: var(--atr-d-rule);
+  --lay-dark: var(--atr-d-dark); --lay-on-dark: var(--atr-d-on-dark); --lay-on-dark-2: var(--atr-d-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay-atrium:not(.mode-console) {
+    --lay-key: atrium;
+    --lay-bg: var(--atr-d-bg); --lay-surface: var(--atr-d-surface); --lay-surface-2: var(--atr-d-surface-2);
+    --lay-ink: var(--atr-d-ink); --lay-ink-2: var(--atr-d-ink-2); --lay-muted: var(--atr-d-muted);
+    --lay-line: var(--atr-d-line); --lay-rule: var(--atr-d-rule);
+    --lay-dark: var(--atr-d-dark); --lay-on-dark: var(--atr-d-on-dark); --lay-on-dark-2: var(--atr-d-on-dark-2);
+    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+  }
+}
+
+/* ---------- the page: body type, links, focus ---------- */
+body.edition-diy.lay-atrium .ip .ip-main { font-size: var(--at-body); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .ip .ip-main a:not(.btn) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+body.edition-diy.lay-atrium .ip .ip-main a:not(.btn):hover { color: var(--lay-accent); }
+/* pressed: the mockup's quiet press (opacity), no movement */
+body.edition-diy.lay-atrium .pt a:active, body.edition-diy.lay-atrium .pt button:active { opacity: 0.8; }
+body.edition-diy.lay-atrium .pt :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-atrium .ip .ip-num, body.edition-diy.lay-atrium .pt td.num, body.edition-diy.lay-atrium .pt .num { font-family: var(--at-figures); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- the mast: the lockup centred, Ask me anything and the investor either side, the tabs centred under it ---------- */
+body.edition-diy.lay-atrium .ip .ip-logo .wm-name { font-family: var(--font-display); font-size: var(--at-lockup); font-weight: 600; }
+body.edition-diy.lay-atrium .ip .ip-head { border-bottom: 1px solid var(--lay-line); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-atrium .ip .ip-head { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "ask logo who" "tabs tabs tabs"; border-bottom-color: var(--lay-line); }
+  body.edition-diy.lay-atrium .ip .ip-logo { justify-self: center; }
+  body.edition-diy.lay-atrium .ip .help-entry { justify-self: start; width: 15rem; max-width: 100%; border-color: var(--lay-line); }
+  body.edition-diy.lay-atrium .ip .ip-who { justify-self: end; }
+  body.edition-diy.lay-atrium .ip .ip-tabs { border-top: 1px solid var(--lay-line); }
+  body.edition-diy.lay-atrium .ip .ip-nav { justify-content: center; gap: var(--space-8); }
+  body.edition-diy.lay-atrium .ip .ip-nav a { font-size: var(--at-tab); color: var(--lay-muted); }
+  body.edition-diy.lay-atrium .ip .ip-nav a:hover { color: var(--lay-ink); }
+  body.edition-diy.lay-atrium .ip .ip-nav a[aria-current="page"] { color: var(--lay-ink); font-weight: 500; border-bottom-color: var(--lay-accent); }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-atrium .ip .ip-logo .wm-name { font-size: var(--at-lockup-phone); }
+  body.edition-diy.lay-atrium .ip .ip-head { border-bottom-color: var(--lay-line); }
+}
+
+/* ---------- Home: the hero (the cover in a large arch beside the centred account and total) ---------- */
+body.edition-diy.lay-atrium .ip .ip-home { display: flex; flex-direction: column; }
+body.edition-diy.lay-atrium .ip .ip-home > * { margin-top: 0; margin-bottom: 0; }
+body.edition-diy.lay-atrium .ip .ip-at-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: center; padding: var(--space-14) 0; }
+body.edition-diy.lay-atrium .ip .ip-at-hero-text-only { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+body.edition-diy.lay-atrium .ip .ip-at-hero .hm-banner { width: min(100%, var(--at-cover)); height: auto; aspect-ratio: 4 / 5; justify-self: end; margin: 0; border-radius: var(--at-pic) var(--at-pic) 0 0; overflow: clip; background: var(--lay-surface-2); }
+body.edition-diy.lay-atrium .ip .ip-at-hero .hm-banner img { width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-atrium .ip .ip-at-hero-text { justify-self: start; width: 100%; max-width: var(--at-text); text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-at-hero-text-only .ip-at-hero-text { justify-self: center; }
+body.edition-diy.lay-atrium .ip .ip-at-hero [data-part="heading"], body.edition-diy.lay-atrium .ip .ip-at-hero [data-part="total"] { text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home .hm-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); margin: 0; }
+body.edition-diy.lay-atrium .ip .ip-home .hm-head > div { align-items: center; }
+body.edition-diy.lay-atrium .ip .ip-home .hm-head h1 { text-wrap: balance; font-size: var(--at-display); font-weight: 500; line-height: 1.1; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home .hm-head p { color: var(--lay-muted); font-size: var(--at-s); }
+body.edition-diy.lay-atrium .ip .ip-at-total-label { margin: var(--space-8) 0 0; font-size: var(--at-s); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-at-total { margin: 0; padding-block: var(--ip-row-pad); font-size: var(--at-total); font-weight: 500; line-height: 1; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-at-hero .pf-foot { margin: 0; font: 400 var(--at-s)/1.5 var(--font-body); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .ip .ip-home .pf-foot strong { font-family: var(--at-figures); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home .pf-foot strong + strong { color: var(--lay-accent); }
+
+/* ---------- headings with rules either side (Portfolio, Investments, the side sections) ---------- */
+body.edition-diy.lay-atrium .ip .ip-home .sec-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-height: 0; margin: 0 0 var(--space-8); padding: 0; border: 0; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home .sec-head h2 { text-wrap: balance; display: flex; align-items: center; gap: var(--space-6); width: 100%; font: 500 var(--at-h2)/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home .sec-head h2::before, body.edition-diy.lay-atrium .ip .ip-home .sec-head h2::after { content: ""; flex: 1; height: 1px; background: var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-home .sec-head .sec-link { font-size: var(--at-tab); }
+/* no plates on Home: the sections stand on the page ground */
+body.edition-diy.lay-atrium .ip .ip-home .sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+
+/* ---------- the portfolio: the four figures centred between rules, the ladder under them ---------- */
+body.edition-diy.lay-atrium .ip .ip-at-port { padding: var(--space-6) 0 0; }
+body.edition-diy.lay-atrium .ip .ip-home .kpis { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-home .kpis > div { align-items: center; text-align: center; padding-left: var(--space-4); padding-right: var(--space-4); }
+body.edition-diy.lay-atrium .ip .ip-home .kpis > div + div { border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-home .kpis dt { order: 0; margin: 0; font: 400 var(--at-xs)/1.3 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-home .kpis dd { order: 1; font: 500 var(--at-fig)/1.2 var(--at-figures); font-variant-numeric: lining-nums tabular-nums; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home .kpis .kpi-note { order: 2; font-size: var(--at-xs); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-home .pf-bars { max-width: var(--at-read); margin: var(--space-8) auto 0; }
+
+/* ---------- the notices, centred ---------- */
+body.edition-diy.lay-atrium .ip .ip-home .notices { margin: var(--space-6) 0 0; background: none; border: 0; border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .ip .ip-home .notice { flex-direction: column; justify-content: center; gap: var(--space-3); padding: var(--space-6) 0; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home .notice-text { align-items: center; }
+body.edition-diy.lay-atrium .ip .ip-home .notice-text strong { font: 400 var(--at-body)/1.4 var(--font-body); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home .notice-actions { justify-content: center; gap: var(--space-6); }
+body.edition-diy.lay-atrium .ip .ip-home .notice + .notice { border-top: 1px solid var(--lay-line); }
+
+/* ---------- the investments: three across, each its photo in an arch ---------- */
+body.edition-diy.lay-atrium .ip .ip-at-invs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10); align-items: start; padding: var(--space-14) 0; }
+body.edition-diy.lay-atrium .ip .ip-at-invs > .sec-head { grid-column: 1 / -1; margin-bottom: 0; }
+body.edition-diy.lay-atrium .ip .ip-at-invs > .ip-inv { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-pic { width: 100%; aspect-ratio: 3 / 4; margin: 0 0 var(--space-4); border-radius: var(--at-pic) var(--at-pic) 0 0; overflow: clip; background: var(--lay-surface-2); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-atrium .ip .ip-inv.ip-nopic { padding-top: var(--space-6); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name { text-wrap: balance; margin: 0; font: 500 var(--at-inv-name)/1.3 var(--font-display); overflow-wrap: break-word; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name a { color: var(--lay-ink); text-decoration: none; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-type { margin: 0; font-size: var(--at-s); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-4); margin: var(--space-2) 0 0; font-size: var(--at-s); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs > div { display: inline-flex; align-items: baseline; gap: var(--space-1); min-width: 0; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs dt { color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs dd { margin: 0; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs > div:first-child { order: -1; flex-basis: 100%; justify-content: center; margin: var(--space-1) 0 var(--space-1); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs > div:first-child dt { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs > div:first-child dd { font: 500 var(--at-inv-val)/1.2 var(--at-figures); font-variant-numeric: lining-nums tabular-nums; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs > div:last-child { flex-basis: 100%; flex-direction: column; align-items: center; margin-top: var(--space-1); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs .hold { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-figs .hold-bar { width: var(--at-hold); }
+body.edition-diy.lay-atrium .ip .ip-inv .sub { font-size: var(--at-xs); color: var(--lay-muted); }
+
+/* ---------- the latest updates and open offerings, centred ---------- */
+body.edition-diy.lay-atrium .ip .ip-home > [data-part="updates"], body.edition-diy.lay-atrium .ip .ip-home > [data-part="offerings"] { padding: 0 0 var(--space-14); }
+body.edition-diy.lay-atrium .ip .ip-home > [data-part="updates"] .list, body.edition-diy.lay-atrium .ip .ip-home > [data-part="offerings"] .list { max-width: var(--at-read); margin-inline: auto; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home > [data-part="updates"] .list > *, body.edition-diy.lay-atrium .ip .ip-home > [data-part="offerings"] .list > * { align-items: center; border-top-color: var(--lay-line); }
+
+/* ---------- Recent documents beside the centred firm ---------- */
+body.edition-diy.lay-atrium .ip .ip-at-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: start; padding: var(--space-6) 0 var(--space-16); }
+body.edition-diy.lay-atrium .ip .ip-at-pair-one { grid-template-columns: minmax(0, 1fr); max-width: var(--at-read); margin-inline: auto; width: 100%; }
+body.edition-diy.lay-atrium .ip .ip-at-pair .list > * { border-top: 0; border-bottom: 1px solid var(--lay-line); padding: var(--space-4) 0; }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] { text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-text { margin: 0 0 var(--space-6); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics { margin: 0 0 var(--space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); border-color: var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics > div { align-items: center; }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics dd { font: 500 var(--at-inv-val)/1.2 var(--at-figures); font-variant-numeric: lining-nums tabular-nums; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-contact { align-items: center; }
+
+/* ---------- a new subscriber's Home: the pieces centred in the reading column ---------- */
+body.edition-diy.lay-atrium .ip .ip-home > [data-part="newSubscriber"] { max-width: var(--at-read); width: 100%; margin-inline: auto; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-home > [data-part="notices"] + [data-part="newSubscriber"], body.edition-diy.lay-atrium .ip .ip-at-hero + [data-part="newSubscriber"] { margin-top: 0; }
+
+/* ---------- every other investor page: centred under the same top bar, titles between rules, no plates ---------- */
+body.edition-diy.lay-atrium .ip .pt-title { align-items: center; gap: var(--space-2); margin-bottom: var(--space-10); text-align: center; }
+body.edition-diy.lay-atrium .ip .pt-title h1 { text-wrap: balance; display: flex; align-items: center; gap: var(--space-6); width: 100%; justify-content: center; font-size: var(--at-display); font-weight: 500; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .pt-title h1::before, body.edition-diy.lay-atrium .ip .pt-title h1::after { content: ""; flex: 1; min-width: var(--space-6); height: 1px; background: var(--lay-line); }
+body.edition-diy.lay-atrium .ip .pt-title p { font: 400 var(--at-s)/1.5 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ip-main .sec { background: none; border: 0; border-top: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--space-8) 0 0; }
+body.edition-diy.lay-atrium .ip .ip-main .sec .sec { border-top: 0; padding: 0; }
+body.edition-diy.lay-atrium .ip .ip-main .ip-sec + .ip-sec, body.edition-diy.lay-atrium .ip .ip-main .sec + .sec { margin-top: var(--space-10); }
+body.edition-diy.lay-atrium .ip .ip-main .sec-head { justify-content: center; flex-direction: column; align-items: center; gap: var(--space-1); padding: 0; border: 0; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-main .sec-head h2 { text-wrap: balance; font: 500 var(--at-h2)/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ip-main .notices { background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .ip .ip-main .notice { justify-content: center; text-align: center; }
+body.edition-diy.lay-atrium .pt .pt-main .empty, body.edition-diy.lay-atrium .pt .pt-main .done-box { background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; text-align: center; }
+/* the figures rows of the other pages: centred, figures in the figures face */
+body.edition-diy.lay-atrium .ip .ip-main .kpis { border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .ip .ip-main .kpis > div { align-items: center; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-main .kpis dd, body.edition-diy.lay-atrium .ip .ip-main .figs dd { font-family: var(--at-figures); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-atrium .ip .ip-main .figs { background: none; border: 0; border-top: 1px solid var(--lay-line); border-bottom: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; text-align: center; }
+body.edition-diy.lay-atrium .ip .ip-main .figs .fig { align-items: center; text-align: center; }
+/* tables full width with 1px rules */
+body.edition-diy.lay-atrium .pt .tbl { width: 100%; }
+body.edition-diy.lay-atrium .pt .tbl th, body.edition-diy.lay-atrium .pt .tbl td { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .pt .tbl thead th { color: var(--lay-muted); border-bottom: 1px solid var(--lay-ink); }
+body.edition-diy.lay-atrium .pt .tbl tbody th { font-family: var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .pt .tbl td.num, body.edition-diy.lay-atrium .pt .tbl th.num { font-family: var(--at-figures); }
+body.edition-diy.lay-atrium .pt .list > * { border-top-color: var(--lay-line); }
+
+/* ---------- sign-in: the picture in a large arch beside the centred form; on phones the arch above it ---------- */
+body.edition-diy.lay-atrium .pt.ip-si .auth-art { border-radius: var(--at-pic) var(--at-pic) 0 0; overflow: clip; background: var(--lay-surface-2); }
+body.edition-diy.lay-atrium .pt.ip-si .auth-card, body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-card { background: none; color: var(--lay-ink-2); border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-form { background: none; color: var(--lay-ink-2); padding: 0; border-radius: 0; }
+body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-help { border-top-color: var(--lay-line); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-help h2 { color: var(--lay-ink); }
+body.edition-diy.lay-atrium .pt.ip-si .auth-form h1 { text-wrap: balance; font-size: var(--at-display); font-weight: 500; text-align: center; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .pt.ip-si .auth-form .lede, body.edition-diy.lay-atrium .pt.ip-si .auth-form .meta { text-align: center; }
+body.edition-diy.lay-atrium .pt.ip-si .auth-links, body.edition-diy.lay-atrium .pt.ip-si .auth-help { text-align: center; justify-content: center; align-items: center; }
+body.edition-diy.lay-atrium .pt.ip-si .sg-card { background: none; border: 0; border-top: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; text-align: center; }
+body.edition-diy.lay-atrium .pt.ip-si .auth:not(.has-art) { margin-inline: auto; }
+/* without a picture the centred form alone (no empty arch) */
+body.edition-diy.lay-atrium .pt.ip-si .auth-art:not(:has(img)) { display: none; }
+body.edition-diy.lay-atrium .pt.ip-si .auth.has-art:not(:has(.auth-art img)) { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+body.edition-diy.lay-atrium .pt.ip-si .auth.has-art:not(:has(.auth-art img)) .auth-card { justify-self: center; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-atrium .pt.ip-si .auth.has-art, body.edition-diy.lay-atrium .pt.ip-si.si-right .auth.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: center; padding-block: var(--space-14); }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-art { width: min(100%, var(--at-cover)); aspect-ratio: 4 / 5; justify-self: end; position: relative; top: auto; min-height: 0; }
+  body.edition-diy.lay-atrium .pt.ip-si.si-right .auth-art { justify-self: start; }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-card { justify-self: start; width: 100%; max-width: var(--at-text); align-self: center; }
+  body.edition-diy.lay-atrium .pt.ip-si.si-right .auth-card { justify-self: end; }
+  body.edition-diy.lay-atrium .pt.ip-si.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  body.edition-diy.lay-atrium .pt.ip-si.si-above .auth-art { justify-self: center; aspect-ratio: 4 / 5; }
+  body.edition-diy.lay-atrium .pt.ip-si.si-above .auth-card { justify-self: center; }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-atrium .pt.ip-si .auth.has-art { justify-items: center; padding-top: var(--space-8); }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-art { width: min(calc(100% - var(--space-8)), var(--at-cover-phone)); min-height: 0; aspect-ratio: 4 / 5; border-radius: 0; }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-card, body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-card { width: calc(100% - var(--space-8)); margin-inline: var(--space-4); padding: 0; }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-form h1 { font-size: var(--at-display-phone); }
+}
+
+/* ---------- the flows: the layout's head, panels on rules, the step list in the figures face ---------- */
+body.edition-diy.lay-atrium .pt-auth > .pt-head { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-atrium .pt-auth .wm-name { font-family: var(--font-display); font-weight: 600; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-atrium .pt-auth > .pt-head .pt-head-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+  body.edition-diy.lay-atrium .pt-auth > .pt-head .pt-head-in > * { grid-row: 1; }
+  body.edition-diy.lay-atrium .pt-auth > .pt-head .pt-logo { grid-column: 2; justify-self: center; }
+  body.edition-diy.lay-atrium .pt-auth > .pt-head .ob-note { grid-column: 1; justify-self: start; margin: 0; }
+  body.edition-diy.lay-atrium .pt-auth > .pt-head .help-entry, body.edition-diy.lay-atrium .pt-auth > .pt-head .sd-signin { grid-column: 3; justify-self: end; margin: 0; }
+}
+body.edition-diy.lay-atrium .pt-auth .ob-form, body.edition-diy.lay-atrium .pt-auth .ivf-form, body.edition-diy.lay-atrium .pt-auth.dr-rv .sec, body.edition-diy.lay-atrium .pt-auth.txl .sec { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: var(--lay-panel-radius); box-shadow: none; }
+body.edition-diy.lay-atrium .pt-auth .ob-form h1, body.edition-diy.lay-atrium .pt-auth .ob-form h2, body.edition-diy.lay-atrium .pt-auth .pt-title h1 { font-family: var(--font-display); font-weight: 500; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .pt-auth .ob-num { font-family: var(--at-figures); font-variant-numeric: lining-nums tabular-nums; background: var(--lay-bg); border-color: var(--lay-line); color: var(--lay-ink-2); }
+body.edition-diy.lay-atrium .pt-auth .current .ob-num, body.edition-diy.lay-atrium .pt-auth [aria-current] .ob-num { border-color: var(--lay-accent); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .pt-auth .fl-cover { border-radius: var(--at-pic) var(--at-pic) 0 0; overflow: clip; }
+body.edition-diy.lay-atrium .pt-auth .ob-form .ob-actions { border-top-color: var(--lay-line); }
+
+body.edition-diy.lay-atrium .pt-auth .pt-main a:not(.btn) { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-atrium .pt-auth .pt-main a:not(.btn):hover { color: var(--lay-accent); }
+body.edition-diy.lay-atrium .pt-auth .dr-tbc { background: var(--lay-surface-2); color: var(--lay-ink); }
+
+/* ---------- the footer, centred ---------- */
+body.edition-diy.lay-atrium .pt .ip-foot { border-top-color: var(--lay-line); text-align: center; }
+body.edition-diy.lay-atrium .pt .ip-foot-in { justify-items: center; }
+body.edition-diy.lay-atrium .pt .ip-foot-row { justify-content: center; }
+body.edition-diy.lay-atrium .pt .ip-foot-disc { margin-inline: auto; }
+
+@media (max-width: 64rem) {
+  body.edition-diy.lay-atrium .ip .ip-at-invs { gap: var(--space-6); }
+  body.edition-diy.lay-atrium .ip .ip-at-pair { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); }
+}
+@media (max-width: 47.9375rem) {
+  body.edition-diy.lay-atrium .ip .ip-at-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-8) 0; }
+  body.edition-diy.lay-atrium .ip .ip-at-hero .hm-banner { justify-self: center; width: min(100%, var(--at-cover-phone)); }
+  body.edition-diy.lay-atrium .ip .ip-at-hero-text { justify-self: center; }
+  body.edition-diy.lay-atrium .ip .ip-home .hm-head h1 { font-size: var(--at-display-phone); }
+  body.edition-diy.lay-atrium .ip .ip-at-total { font-size: var(--at-total-phone); }
+  body.edition-diy.lay-atrium .ip .ip-home .sec-head h2 { font-size: var(--at-h2-phone); gap: var(--space-4); }
+  body.edition-diy.lay-atrium .ip .ip-home .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy.lay-atrium .ip .ip-home .kpis > div:nth-child(3) { border-left: 0; }
+  body.edition-diy.lay-atrium .ip .ip-home .kpis > div:nth-child(n+3) { border-top: 1px solid var(--lay-line); }
+  body.edition-diy.lay-atrium .ip .ip-home .kpis dd { font-size: var(--at-fig-phone); }
+  body.edition-diy.lay-atrium .ip .ip-at-invs { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding: var(--space-10) 0; }
+  body.edition-diy.lay-atrium .ip .ip-home [data-part="firm"] .ov-metrics dd { font-size: var(--at-h2-phone); }
+  body.edition-diy.lay-atrium .ip .ip-main .notice { align-items: center; }
+  /* a footer link keeps a 44px target on phones, however short its word (Security) */
+  body.edition-diy.lay-atrium .pt .ip-foot a { min-width: calc(var(--space-10) + var(--space-1)); justify-content: center; }
+  body.edition-diy.lay-atrium .ip .ip-inv .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
+  body.edition-diy.lay-atrium .ip .pt-title h1 { font-size: var(--at-display-phone); gap: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy.lay-atrium .pt *, body.edition-diy.lay-atrium .pt *::before, body.edition-diy.lay-atrium .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- Team grid (plan 19-46): centred and symmetrical, the role in the body face, centred names ---------- */
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-h { text-align: center; font: 500 var(--at-h2)/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person { justify-items: center; text-align: center; }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-4); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--at-inv-name); line-height: 1.25; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-role { font-family: var(--font-body); font-size: var(--at-s); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: 960px; margin-inline: auto; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
+}

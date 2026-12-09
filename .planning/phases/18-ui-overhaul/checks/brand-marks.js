@@ -25,14 +25,21 @@
 //   pair      FONTS' first key is brygada (C6 label and note, the three stylesheets), apply()'s fallback is brygada;
 //             TENANT_TEMPLATE and the samples that stored 'funnel' store 'brygada', the others the start tree's font;
 //             Kestrel Bay's investor Home at 1280 and on the phone computes Ysabeau Office and Brygada 1918, loaded
-//             from <origin>/assets/fonts/files/ (PC-18-02-1)
+//             from <origin>/assets/fonts/files/ (PC-18-02-1); on index.html since plan 19-03 (the self-serve edition
+//             shows the standard direction's pair, OQ-5)
 //   report    for the nine example primaries and the four samples, derive's report rows and every token the tree before
 //             plan 18-03 derives (its start commit e6e89912, always, whatever P18_BASE names) are equal; only brand-fill
 //             and brand-fill-ink are new. Pinned so a later plan's gate, whose base already holds 18-03's brand.js, still
-//             proves the same thing: a later tree that adds or changes any other token fails here
+//             proves the same thing: a later tree that adds or changes any other token fails here. Plan 19-03 (19-UI-SPEC
+//             §5.4, §17, Q15): the same firms in the self-serve edition (derive(t, { diy: true })) add exactly brand-fill,
+//             brand-fill-ink and brand-on-band, band, band-2, band-rule, on-band, on-band-2, band-photo, brand-tint, every
+//             other token unchanged; white ink at least 4.5:1 on the self-serve --brand-fill for the nine console presets,
+//             the nine FILLS examples and 2,000 seeded random primaries (SEED below, the generator brand19.js uses), the
+//             worst ratio and its primary printed; the managed --brand-fill is phase 18's rule for all of them
 //   picker    Portal and brand (diy.html, 1280 and the phone): 24 mark buttons with the §8 labels in order; Kestrel Bay
 //             (stored 'wing') has exactly one pressed, Chevrons, and its console lockup draws Chevrons; the stored key
-//             stays 'wing'; pressing Crest stores 'crest'
+//             stays 'wing'; pressing Crest puts 'crest' in the Brand Studio draft (stored key still 'wing'), and Publish
+//             changes then stores 'crest' (re-based 2026-12-08 for 19-14; see the case)
 //   NODE_PATH=$(npm root -g) node brand-marks.js [--case marks,letters,old,new,contrast,fill,radii,pair,report,picker]
 // The last line is "BRAND MARKS: PASS (cases run: N)" or "BRAND MARKS: FAIL (cases run: N) - <failed cases>".
 const fs = require('fs');
@@ -72,6 +79,32 @@ const NIGHT = '#0D1B2A';
 const C3 = { p: '#123456', a: '#ABCDEF', ink: '#FEDCBA' };
 const FACE = "'Brygada 1918', Georgia, serif";
 
+// Plan 19-03: the seeded random primaries of case report (the same seed constant and generator as brand19.js)
+const SEED = 1903;
+function mulberry32(a) {
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function randomPrimaries(n, seed) {
+  const r = mulberry32(seed);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push('#' + Math.floor(r() * 0x1000000).toString(16).padStart(6, '0').toUpperCase());
+  return out;
+}
+/** The console's nine colour presets (console.js PRESETS: [primary, accent, label]). */
+function consolePresets() {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/js/console.js'), 'utf8');
+  const m = src.match(/const PRESETS = \[([\s\S]*?)\n\s*\];/);
+  return m ? Array.from(m[1].matchAll(/\[\s*'(#[0-9A-Fa-f]{6})'\s*,\s*'(#[0-9A-Fa-f]{6})'\s*,\s*'([^']*)'/g)).map((x) => ({ p: x[1], a: x[2], label: x[3] })) : [];
+}
+// Plan 19-03: the tokens the self-serve edition adds (19-UI-SPEC §5.4)
+const DIY_TOKENS = ['brand-on-band', 'band', 'band-2', 'band-rule', 'on-band', 'on-band-2', 'band-photo', 'brand-tint'];
+
 /* ---------- the trees ---------- */
 let startNote = '';
 function startSrc(file) {
@@ -99,15 +132,16 @@ const gitShow = (commit, file) => cp.execFileSync('git', ['-C', ROOT, 'show', `$
 const treeSrc = (file) => fs.readFileSync(path.join(ROOT, 'assets/js', file), 'utf8');
 
 /** Runs the sources in a fresh context as mobile-sync.js does; returns CVPortal. */
-function core(srcs) {
+function core(srcs, diy) {
   const sb = { console, setTimeout, clearTimeout, TextEncoder, TextDecoder };
   sb.window = sb;
-  sb.CVPortal = {};
+  sb.CVPortal = diy ? { EDITION: Object.freeze({ id: 'diy', diy: true, managed: false }) } : {};
   vm.createContext(sb);
   srcs.forEach(([name, src]) => vm.runInContext(src, sb, { filename: name }));
   return sb.CVPortal;
 }
 const planB = () => core([['brand.js', treeSrc('brand.js')]]).brand;
+const diyB = () => core([['brand.js', treeSrc('brand.js')]], true).brand;
 const planNS = () => core([['brand.js', treeSrc('brand.js')], ['tenants.js', treeSrc('tenants.js')]]);
 const startNS = () => core([['brand.js', startSrc('brand.js')], ['tenants.js', startSrc('tenants.js')]]);
 function noteStart() {
@@ -162,8 +196,8 @@ async function consoleBrand(S, size) {
   await fr.waitForTimeout(300);
   return { A, fr, origin };
 }
-async function investorHome(S, size) {
-  const { A, fr, origin } = await X.framedAt(S, size, { page: 'diy.html' });
+async function investorHome(S, size, page) {
+  const { A, fr, origin } = await X.framedAt(S, size, { page: page || 'diy.html' });
   await T.sample(fr, { role: 'investor' });
   await fr.waitForSelector('.pt', { timeout: 15000 });
   await fr.waitForTimeout(300);
@@ -356,7 +390,9 @@ const cases = {
     const off = now.filter((x) => (x.was === 'funnel' ? x.now !== 'brygada' : x.now !== x.was));
     check("the samples that stored 'funnel' store 'brygada'; every other sample keeps the start tree's font", now.length === samples(SN).length && now.length > 0 && off.length === 0, off);
     for (const size of ['desktop', 'phone']) {
-      const { A, fr, origin } = await investorHome(S, size);
+      // Plan 19-03 (OQ-5): the self-serve edition shows the standard direction's pair (Bona Nova & Hanken) for the samples
+      // that stored 'brygada'; phase 18's pair is proven on the managed edition, where Kestrel Bay keeps it.
+      const { A, fr, origin } = await investorHome(S, size, 'index.html');
       try {
         const got = await fr.evaluate(async (origin) => {
           await document.fonts.ready;
@@ -414,6 +450,52 @@ const cases = {
       check(`${t.name}: every token the tree before 18-03 derives keeps its value; report rows (key, label, ratio, target, adjusted, original) equal`, changed.length === 0 && rows && a.primary === b.primary && a.accent === b.accent, changed.slice(0, 4).concat(rows ? [] : ['report rows differ']));
       check(`${t.name}: only brand-fill and brand-fill-ink are new (${added.join('; ')})`, JSON.stringify(added) === JSON.stringify(['light: brand-fill brand-fill-ink', 'dark: brand-fill brand-fill-ink', 'paper: ']), added);
     }
+    // Plan 19-03: the self-serve edition
+    const DB = diyB();
+    const newSet = ['brand-fill', 'brand-fill-ink'].concat(DIY_TOKENS).sort().join(' ');
+    for (const t of firms) {
+      const a = DB.derive(t, { diy: true });
+      const b = SB.derive(t);
+      const changed = [];
+      for (const side of ['light', 'dark', 'paper']) for (const k of Object.keys(b[side])) if (a[side][k] !== b[side][k]) changed.push(`${side} ${k}: ${b[side][k]} -> ${a[side][k]}`);
+      // Re-based 2026-12-08 (orchestrator fix task, tree 8c207297): plan 19-26 (L5) adds the self-serve layout accents
+      // lay-accent, lay-accent-2, lay-accent-on-dark and lay-accent-2-on-dark; their values are BRAND19 case layouts'
+      // (>= 4.5:1, managed derive carries none). Here they are set aside by name, as brand19.js's 19-03 case does, and
+      // the check below proves the lay-* set is exactly those four, so any other new token still fails this case.
+      const LAY = ['lay-accent', 'lay-accent-2', 'lay-accent-2-on-dark', 'lay-accent-on-dark'];
+      const added = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => !(k in b[side]) && !/^lay-/.test(k)).sort().join(' ')}`);
+      const lay = ['light', 'dark', 'paper'].map((side) => `${side}: ${Object.keys(a[side]).filter((k) => /^lay-/.test(k)).sort().join(' ')}`);
+      const rows = JSON.stringify(a.report) === JSON.stringify(b.report);
+      check(`${t.name} (self-serve): every token the tree before 18-03 derives keeps its value; report rows equal`, changed.length === 0 && rows && a.primary === b.primary && a.accent === b.accent, changed.slice(0, 4).concat(rows ? [] : ['report rows differ']));
+      check(`${t.name} (self-serve): only brand-fill, brand-fill-ink and ${DIY_TOKENS.join(', ')} are new`, JSON.stringify(added) === JSON.stringify([`light: ${newSet}`, `dark: ${newSet}`, 'paper: ']), added);
+      check(`${t.name} (self-serve): the lay-* tokens are exactly 19-26's four (${LAY.join(', ')}), light and dark`, JSON.stringify(lay) === JSON.stringify([`light: ${LAY.join(' ')}`, `dark: ${LAY.join(' ')}`, 'paper: ']), lay);
+    }
+    const PR = consolePresets();
+    check(`the console's nine colour presets read from console.js (${PR.length})`, PR.length === 9, PR);
+    const groups = [
+      ['the nine presets', PR.map((x) => ({ p: x.p, a: x.a }))],
+      ['the nine FILLS examples', FILLS.map(([h]) => ({ p: h, a: '#77B6CA' }))],
+      [`2,000 seeded random primaries (seed ${SEED})`, randomPrimaries(2000, SEED).map((h) => ({ p: h, a: '#77B6CA' }))]
+    ];
+    for (const [name, list] of groups) {
+      let worst = { r: 99, p: '' };
+      const low = [];
+      const managed = [];
+      for (const x of list) {
+        const t = { colors: { primary: x.p, accent: x.a } };
+        const f = DB.derive(t, { diy: true }).light;
+        const r = DB.contrast('#FFFFFF', f['brand-fill']);
+        if (r < worst.r) worst = { r, p: x.p, fill: f['brand-fill'] };
+        if (r < 4.5 || f['brand-fill-ink'] !== '#FFFFFF') low.push(`${x.p} -> ${f['brand-fill']} ${r.toFixed(3)} ink ${f['brand-fill-ink']}`);
+        const o = B.toOklch(x.p);
+        const rule = o.c > 0.15 || o.l > 0.6 ? B.oklch(Math.min(0.52, o.l), Math.min(o.c, 0.13), o.h) : B.normHex(x.p);
+        const m = B.derive(t).light;
+        if (m['brand-fill'] !== rule || m['brand-fill-ink'] !== B.onColor(rule)) managed.push(`${x.p}: ${m['brand-fill']} (rule ${rule})`);
+      }
+      console.log(`MEASURE ${name}, self-serve: worst white on --brand-fill ${worst.r.toFixed(3)}:1 (${worst.p} -> ${worst.fill})`);
+      check(`${name} (self-serve, Q15): white ink at least 4.5:1 on --brand-fill for every one, worst ${worst.r.toFixed(3)}:1 (${worst.p})`, list.length > 0 && low.length === 0, low.slice(0, 4));
+      check(`${name} (managed): --brand-fill and --brand-fill-ink are phase 18's rule, unchanged`, list.length > 0 && managed.length === 0, managed.slice(0, 4));
+    }
   },
 
   async picker({ check, S }) {
@@ -446,13 +528,26 @@ const cases = {
         await fr.locator('.cs-marks').first().scrollIntoViewIfNeeded();
         await fr.waitForTimeout(200);
         await A.page.screenshot({ path: path.join(L.OUT, `picker-${sizeName(size)}.png`) });
+        // Re-based 2026-12-08 (orchestrator fix task, tree 8c207297): since plan 19-14 the self-serve Logo picker writes
+        // the Brand Studio draft (NS.studio.draft, 19-11) and the tenant changes only on Publish changes (19-UI-SPEC §8,
+        // O34). So pressing Crest must put 'crest' in the draft and leave the stored key 'wing' (investors see nothing
+        // yet); pressing Publish changes must then store 'crest'. Same marks, one more step, and the draft leak is caught.
         await T.press(fr, '.cs-mark[data-mark="crest"]');
-        await fr.waitForFunction(() => window.CVPortal.state.ws.tenant.logo.type === 'crest', null, { timeout: 5000 }).catch(() => {});
-        const after = await fr.evaluate(() => ({
+        await fr.waitForFunction(() => window.CVPortal.studio.draft.get('logo.type') === 'crest', null, { timeout: 5000 }).catch(() => {});
+        const drafted = await fr.evaluate(() => ({
+          draft: window.CVPortal.studio.draft.get('logo.type'),
           stored: window.CVPortal.state.ws.tenant.logo.type,
           pressed: Array.from(document.querySelectorAll('.cs-mark[aria-pressed="true"]')).map((b) => b.getAttribute('data-mark'))
         }));
-        check(`${tag}: pressing Crest stores 'crest' and presses Crest only`, after.stored === 'crest' && JSON.stringify(after.pressed) === '["crest"]', after);
+        check(`${tag}: pressing Crest puts 'crest' in the Brand Studio draft, presses Crest only, and leaves the stored key 'wing' until Publish`, drafted.draft === 'crest' && drafted.stored === 'wing' && JSON.stringify(drafted.pressed) === '["crest"]', drafted);
+        await T.press(fr, '[data-action="studio-publish"]');
+        await fr.waitForFunction(() => window.CVPortal.state.ws.tenant.logo.type === 'crest', null, { timeout: 5000 }).catch(() => {});
+        const after = await fr.evaluate(() => ({
+          stored: window.CVPortal.state.ws.tenant.logo.type,
+          draft: window.CVPortal.state.ws.tenant.draft ? Object.keys(window.CVPortal.state.ws.tenant.draft.fields || {}) : [],
+          pressed: Array.from(document.querySelectorAll('.cs-mark[aria-pressed="true"]')).map((b) => b.getAttribute('data-mark'))
+        }));
+        check(`${tag}: Publish changes stores 'crest', empties the draft and presses Crest only`, after.stored === 'crest' && after.draft.length === 0 && JSON.stringify(after.pressed) === '["crest"]', after);
         await T.quiet(check, A, fr);
       } finally {
         await A.context.close();

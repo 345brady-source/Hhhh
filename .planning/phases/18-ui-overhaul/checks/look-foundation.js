@@ -5,6 +5,16 @@
 // profile (Chromium stands in for WebKit: the NOTE line says so). Until 18-03 the sample firms store 'funnel' and brand.js
 // writes Funnel over --font-display / --font-body, so the investor side's computed face is not asserted here (PC-18-02-1):
 // the console's fixed --cv-font tokens and the tokens.css defaults (read from the stylesheet) are.
+// Phase 19 (19-09) re-base (BR-27; only the self-serve investor surfaces, by name; console and index.html unchanged):
+//   panel  'investor Home <size> light: every outer panel ... the steel-tinted underlay' -> on diy.html in direction B
+//          (body.look-b, the self-serve standard) the plates of 19-UI-SPEC §5.3: 1px --color-rule on four sides,
+//          --radius-panel, no shadow. The dark case (no shadow) and every console case are unchanged.
+// Phase 19 (19-31) re-base (looks A and B retired; the investor Home wears its layout, body.lay lay-<key>, the default office):
+//   panel  'investor Home <size> light|dark: ... --radius-panel ... (B's plates, keyed on body.look-b)' -> on diy.html under
+//          body.lay the layout's own panels, read from the layout's tokens on body as LAYOUTS19 reads them: 1px --color-rule
+//          on four sides (unchanged), the radius of --lay-panel-radius and the shadow of --lay-shadow (office: 0px, none), in
+//          light and dark. Covered further by LAYOUTS19 honours (corners) and each layout's own check. Every console case and
+//          the nested-panel assertion are unchanged.
 // Parts:
 //   fonts     on diy.html and index.html at 1280 and on the phone: the console's page title computes a font-family that
 //             starts "Brygada 1918" and that face is loaded from <origin>/assets/fonts/files/; Ysabeau Office 400 and 600,
@@ -276,6 +286,12 @@ const parts = {
               probe.style.boxShadow = '';
               probe.style.borderRadius = 'var(--radius-panel)';
               const radius = getComputedStyle(probe).borderTopLeftRadius;
+              // 19-31: the layout's panel tokens (set on body.lay; empty off the layouts)
+              probe.style.borderRadius = 'var(--lay-panel-radius)';
+              const layRadius = getComputedStyle(probe).borderTopLeftRadius;
+              probe.style.boxShadow = 'var(--lay-shadow)';
+              const layShadow = getComputedStyle(probe).boxShadow;
+              const lay = document.body.classList.contains('lay') && !!getComputedStyle(document.body).getPropertyValue('--lay-panel-radius').trim();
               probe.remove();
               const vis = (el) => el.getClientRects().length > 0;
               const all = Array.from(document.querySelectorAll(SEL)).filter(vis);
@@ -302,11 +318,16 @@ const parts = {
                   shadow: s.boxShadow
                 };
               };
-              return { shadow, radius, outer: outer.map(look), inner: inner.map(look) };
+              return { shadow, radius, lay, layRadius, layShadow, outer: outer.map(look), inner: inner.map(look) };
             });
             const rule = want['--color-rule'];
-            const badOuter = r.outer.filter((p) => !(p.widths.every((w) => w === '1px') && p.styles.every((x) => x === 'solid') && p.colors.every((c) => near(c, rule)) && p.radius === r.radius && (theme === 'light' ? p.shadow === r.shadow && p.shadow !== 'none' : p.shadow === 'none')));
-            check(`${name} ${size} ${theme}: every outer panel (${r.outer.length}) is a complete box: 1px --color-rule on four sides, --radius-panel (${r.radius}), ${theme === 'light' ? 'the steel-tinted underlay' : 'no shadow'}`, r.outer.length > 0 && badOuter.length === 0, { want: { radius: r.radius, shadow: r.shadow, rule }, bad: badOuter.slice(0, 3) });
+            // Phase 19 (19-31) re-base: diy.html's investor Home wears its layout (body.lay): its panels take the layout's
+            // --lay-panel-radius and --lay-shadow (19-09's B plates, keyed on body.look-b, are retired)
+            const lay19 = name === 'investor Home' && r.lay;
+            const wantRadius = lay19 ? r.layRadius : r.radius;
+            const wantShadow = lay19 ? r.layShadow : theme === 'light' ? r.shadow : 'none';
+            const badOuter = r.outer.filter((p) => !(p.widths.every((w) => w === '1px') && p.styles.every((x) => x === 'solid') && p.colors.every((c) => near(c, rule)) && p.radius === wantRadius && p.shadow === wantShadow && (lay19 || theme !== 'light' || p.shadow !== 'none')));
+            check(`${name} ${size} ${theme}: every outer panel (${r.outer.length}) is a complete box: 1px --color-rule on four sides, ${lay19 ? `the layout's --lay-panel-radius (${wantRadius}), its --lay-shadow (${wantShadow})` : `--radius-panel (${r.radius}), ${theme === 'light' ? 'the steel-tinted underlay' : 'no shadow'}`}`, r.outer.length > 0 && badOuter.length === 0 && (name !== 'investor Home' || lay19), { want: { radius: wantRadius, shadow: wantShadow, rule, lay: r.lay }, bad: badOuter.slice(0, 3) });
             const badInner = r.inner.filter((p) => p.widths.slice(1).some((w) => w !== '0px') || p.shadow !== 'none');
             check(`${name} ${size} ${theme}: no panel inside a panel draws a box or a shadow (${r.inner.length} nested)`, badInner.length === 0, badInner.slice(0, 3));
           }

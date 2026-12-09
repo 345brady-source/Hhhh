@@ -1,0 +1,85 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: palette "Real Estate/Property" (deep teal, background changed to ivory), type "Real Estate Luxury" Cinzel over Josefin Sans · signature: a centred, symmetrical page where every photograph stands inside an arch, like windows along a gallery · copy: verbatim from the portal
+ * critique: an atrium, not a dashboard: symmetry, arched frames, inscriptional heads, the numbers set quietly beneath each window.
+ * waive 3: none */
+@import url(common.css);
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/cinzel-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/cinzel-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/cinzel-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Josefin Sans"; font-style: normal; font-weight: 100 700; font-display: swap; src: url(fonts/josefin-sans-latin-wght-normal.woff2) format("woff2"); }
+:root {
+  --bg: #F7F4EC; --fg: #134E4A; --fg-2: #2F3B39; --muted: #56625F; --line: #D6CFBF; --teal: #0F766E;
+  --link-line: #0F766E; --link-hover: #0F766E; --focus: #0F766E; --accent-line: #134E4A;
+  --font-display: "Cinzel", Georgia, serif; --font-body: "Josefin Sans", system-ui, sans-serif;
+}
+body { font-size: 1.0625rem; }
+.mp { fill: var(--fg); } .ma { fill: var(--teal); }
+.n-top { max-width: 76rem; margin-inline: auto; padding: 20px 32px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.n-top .lockup { grid-column: 2; }
+.n-top .mast-r { grid-column: 3; justify-self: end; }
+.lockup-name { font-weight: 600; font-size: 1.5rem; }
+.mast .tabs { justify-content: center; gap: 36px; padding: 16px 32px; border-block: 1px solid var(--line); }
+.tabs a { font-size: 0.9375rem; }
+main { max-width: 76rem; margin-inline: auto; padding: 0 32px; }
+.arch { border-radius: 999px 999px 0 0; overflow: hidden; }
+.arch img { width: 100%; height: 100%; object-fit: cover; }
+.n-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding: 56px 0; }
+.arch.big { width: min(100%, 24rem); aspect-ratio: 4 / 5; justify-self: end; }
+.n-hero-text { text-align: center; justify-self: start; max-width: 28rem; }
+.n-hero h1 { font: 500 2.75rem/1.1 var(--font-display); }
+.n-acct { margin: 8px 0 32px; color: var(--muted); }
+.n-hero .total { font: 500 4.25rem/1 var(--font-display); }
+.n-hero .total-note strong { color: var(--teal); }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; border-block: 1px solid var(--line); }
+.figs > div { padding: 24px 16px; }
+.figs > div + div { border-left: 1px solid var(--line); }
+.figs dd:not(.fig-note) { font: 500 1.875rem/1.2 var(--font-display); }
+.notice { justify-content: center; gap: 40px; padding: 24px 0; text-align: center; }
+.n-invs h2, .n-pair h2 { display: flex; align-items: center; gap: 24px; font: 500 1.75rem/1.2 var(--font-display); margin-bottom: 32px; }
+.n-invs h2::before, .n-invs h2::after, .n-pair h2::before, .n-pair h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.n-invs { padding: 56px 0; }
+.n-invs ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.n-invs a { display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; gap: 4px; }
+.n-invs .arch { width: 100%; aspect-ratio: 3 / 4; margin-bottom: 16px; }
+.n-name { font: 500 1.25rem/1.3 var(--font-display); color: var(--fg); }
+.n-invs a:hover .n-name { text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: 0.2em; }
+.n-kind { font-size: 0.875rem; color: var(--muted); }
+.n-val { font: 500 1.75rem/1.2 var(--font-display); color: var(--fg); margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+.n-meta { font-size: 0.875rem; color: var(--fg-2); }
+.n-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; padding: 24px 0 72px; }
+.n-all { display: inline-block; margin-top: 16px; font-size: 0.9375rem; }
+.n-firm { text-align: center; }
+.n-firm p { margin: 0 0 24px; }
+.n-firm .firm-facts { margin-bottom: 24px; }
+.n-firm .firm-facts div { align-items: center; }
+.n-firm .firm-facts dd { font: 500 1.75rem/1.2 var(--font-display); }
+.n-firm address { align-items: center; }
+.foot { border-top: 1px solid var(--line); text-align: center; }
+.foot p { margin-inline: auto; }
+.foot-row { justify-content: center; }
+@media (max-width: 64rem) {
+  .n-top { grid-template-columns: minmax(0, 1fr) auto; }
+  .n-top .lockup { grid-column: 1; }
+  .n-top .mast-r { grid-column: 2; }
+  .mast .tabs { display: none; }
+  .menu { border-color: var(--line); color: var(--fg); }
+  .n-invs ul { gap: 24px; }
+  .n-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 47.9375rem) {
+  .n-top { padding: 12px 16px; }
+  .lockup-name { font-size: 1.25rem; }
+  main { padding: 0 16px; }
+  .n-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 32px 0; }
+  .arch.big { justify-self: center; width: min(100%, 18rem); }
+  .n-hero-text { justify-self: center; }
+  .n-hero h1 { font-size: 2rem; }
+  .n-hero .total { font-size: 3rem; }
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figs > div:nth-child(3) { border-left: 0; }
+  .figs > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .figs dd:not(.fig-note) { font-size: 1.5rem; }
+  .notice { align-items: center; }
+  .n-invs ul { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .n-invs .arch { width: min(100%, 18rem); }
+  .n-firm .firm-facts dd { font-size: 1.375rem; }
+}

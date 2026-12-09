@@ -386,6 +386,9 @@ const parts = {
       check('an invitation to an offering with no commitment and no postal address: the postal sentence, nothing made', said === POSTAL && !m0.investorId, { said, made: m0 });
       // Portal and brand: the field, typed as a person types
       await fr.evaluate(() => (location.hash = '#console-brand'));
+      // 19-11 re-base (BR-14): Support and disclosures is in the Brand Studio's Pages section; a change is a draft until Publish
+      await fr.waitForSelector('#view [data-action="studio-tab"][data-section="pages"]', { timeout: 15000 }).catch(() => {});
+      await fr.locator('#view [data-action="studio-tab"][data-section="pages"]').click().catch(() => {});
       await fr.waitForSelector('#tb-postalAddress', { timeout: 15000 }).catch(() => {});
       const field = await fr.evaluate(() => {
         const el = document.getElementById('tb-postalAddress');
@@ -394,6 +397,13 @@ const parts = {
       });
       check(`Portal and brand has "Postal address" in "Support and disclosures" with the hint "${W.hint}"`, !!field && field.label === 'Postal address' && field.hint === W.hint && field.panel === 'Support and disclosures', field);
       await fr.fill('#tb-postalAddress', ADDRESS);
+      await fr.waitForTimeout(400);
+      const drafted = await fr.evaluate(() => {
+        const t = window.CVPortal.state.ws.tenant;
+        return { live: t.postalAddress || '', draft: ((t.draft && t.draft.fields) || {}).postalAddress };
+      });
+      check('before Publish the live firm record is unchanged and the draft holds the address (19-11, BR-14)', drafted.live !== ADDRESS && drafted.draft === ADDRESS, drafted);
+      await fr.locator('#view [data-action="studio-publish"]').click();
       await fr.waitForTimeout(400);
       fr = await reload(A, S);
       const kept = await fr.evaluate(() => window.CVPortal.state.ws.tenant.postalAddress);

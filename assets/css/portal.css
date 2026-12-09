@@ -109,12 +109,33 @@ body.mode-portal { background: var(--page); }
 .sec .sec, .sheet .sec { box-shadow: none; padding: 0; border-radius: 0; background: none; margin-bottom: 0; }
 .sec-note { font-size: var(--text-sm); color: var(--fg-3); font-weight: 400; }
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-lg); align-items: start; }
+/* 19-44: a sponsor block placed between one investment's Key terms and Latest update takes the full row */
+.cols > .ip-block { grid-column: 1 / -1; }
 .lede { font-size: var(--text-md); color: var(--fg-2); line-height: 1.6; max-width: 72ch; }
 .meta { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-sm); }
 .empty { color: var(--fg-3); font-size: var(--text-sm); padding: var(--space-2xs) 0; }
 .empty-cell { color: var(--fg-3); }
-.pt-wrap > .empty, .pt-wrap > .done-box, .hm-main > .empty, .hm-main > .done-box { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: var(--panel-edge), var(--shadow-panel); padding: var(--space-6); margin-bottom: var(--space-8); }
-.pt-wrap > .empty, .hm-main > .empty { font-size: var(--type-m); color: var(--color-ink-2); }
+.pt-wrap > .empty, .pt-wrap > .done-box, .ip-sec > .empty, .ip-sec > .done-box, .hm-main > .empty, .hm-main > .done-box { background: var(--color-panel); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: var(--panel-edge), var(--shadow-panel); padding: var(--space-6); margin-bottom: var(--space-8); }
+.pt-wrap > .empty, .ip-sec > .empty, .hm-main > .empty { font-size: var(--type-m); color: var(--color-ink-2); }
+/* Plan 19-50: Documents grouped by year (each year the page's own section heading over Table's rows) and Distributions
+   with the chart beside the figures (from 900px; below, today's stack). The layouts' own rules style the figures, the
+   headings and the tables. */
+body.edition-diy .ip .ip-sec .doc-years { display: grid; gap: var(--space-6); }
+@media (min-width: 56.3125rem) {
+  /* every year's table on the same columns, so Date, Document, Investment, Type and View line up from year to year */
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs { table-layout: fixed; width: 100%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(1) { width: 14%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(2) { width: 30%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(3) { width: 30%; }
+  body.edition-diy .ip .ip-sec .doc-years .tbl-docs thead th:nth-child(4) { width: 13%; }
+}
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: var(--space-8); align-items: start; }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > * { grid-column: 1 / -1; min-width: 0; }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs .fig + .fig { box-shadow: 0 -1px 0 var(--color-rule); }
+  body.edition-diy.lay .ip .ip-main .ip-sec[data-area="content"][data-variant="chart-beside"] > .figs + .sec { grid-column: 2; grid-row: 2; margin-top: 0; }
+}
 .hm-main > .empty, .hm-main > .done-box { margin-bottom: 0; }
 
 /* Page title (18-UI-SPEC §7.1): the title in the serif at 40px, the sub-line in italic serif; 40px to the first panel */
@@ -653,7 +674,7 @@ body.mode-console .dlg { border-radius: 22px; }
   .auth-art { display: none; }
   .auth-card, .ob-form.sub-form, .pt-auth .ivf-msg { padding: var(--space-4); }
   .pt-auth .ivf-msg { width: calc(100% - 2 * var(--space-4)); }
-  .pt-wrap > .empty, .pt-wrap > .done-box, .hm-main > .empty, .hm-main > .done-box { padding: var(--space-4); }
+  .pt-wrap > .empty, .pt-wrap > .done-box, .ip-sec > .empty, .ip-sec > .done-box, .hm-main > .empty, .hm-main > .done-box { padding: var(--space-4); }
 }
 @media (max-width: 640px) {
   .pt-wrap, .pt-head-in, .pt-mast { padding-left: max(var(--space-md), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-md), env(safe-area-inset-right, 0px)); }
@@ -700,4 +721,36 @@ body.mode-console .dlg { border-radius: 22px; }
 @media (max-width: 359px) {
   /* On the narrowest phones a headline figure takes the whole row, so no amount breaks in the middle. */
   .figs, .sec .figs, .sheet .figs { grid-template-columns: minmax(0, 1fr); }
+}
+/* Phones: every control's own box is at least 44px (19-UI-SPEC §15 floors) on the self-serve investor pages (the managed
+   edition and the console draw as before). Where the design is small (a back link, a link in a line, a tick box) the box
+   grows around it and negative margins give the room back, so it looks and sits as before; wider screens are unchanged. */
+@media (max-width: 900px) {
+  body.edition-diy:not(.mode-console) .back { min-height: 44px; margin-top: -6px; margin-bottom: calc(var(--space-xs) - 6px); }
+  body.edition-diy:not(.mode-console) .post-foot a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -11.5px; margin-block: calc((1lh - 44px) / 2); }
+  body.edition-diy:not(.mode-console) .post-foot .link-btn { min-height: 44px; margin-block: -6px; }
+  body.edition-diy:not(.mode-console) .pt-auth .ivf-msg .btn { min-height: 44px; }
+  body.edition-diy:not(.mode-console) .txl-way .txl-out { display: inline-flex; align-items: center; min-height: 44px; margin-block: calc(-1 * var(--space-3)); margin-block: calc((1lh - 44px) / 2); }
+  /* Tick boxes and radios: a 44px box with the 20px box drawn in its middle; the margins are the old ones less 12px a side */
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input:is([type="checkbox"], [type="radio"]) {
+    position: relative; box-sizing: border-box; width: 44px; height: 44px; margin: calc(-1 * var(--space-2)) -9px -9px calc(-1 * var(--space-2)); padding: 0;
+    appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; background: transparent;
+  }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input[type="radio"]:checked { border: 0; background: transparent; }
+  body.edition-diy:not(.mode-console) .choice-row input[type="radio"] { margin: calc(-1 * var(--space-2)) -9px calc(-1 * var(--space-3)) -7px; }
+  body.edition-diy:not(.mode-console) .msg-email input[type="checkbox"] { margin: -9px -9px -9px calc(-1 * var(--space-2)); }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input:is([type="checkbox"], [type="radio"])::before {
+    content: ""; position: absolute; inset: 12px; box-sizing: border-box; border: 1px solid var(--color-edge); border-radius: 3px; background: var(--color-panel);
+  }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input[type="radio"]::before { border-radius: 50%; }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input[type="checkbox"]:checked::before { border-color: var(--brand-fill); background: var(--brand-fill); }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input[type="radio"]:checked::before { border-color: var(--brand-fill); background: radial-gradient(circle, var(--brand-fill) 0 5px, var(--color-panel) 5.5px); }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input[type="checkbox"]:checked::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 12px; border: solid var(--brand-fill-ink); border-width: 0 3px 3px 0; transform: translate(-50%, -62%) rotate(45deg);
+  }
+  body.edition-diy:not(.mode-console) :is(.check, .msg-email) input:is([type="checkbox"], [type="radio"]):focus-visible { outline-offset: -10px; }
+}
+@media (max-width: 900px) and (forced-colors: active) {
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input:is([type="checkbox"], [type="radio"]) { appearance: auto; -webkit-appearance: auto; }
+  body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input:is([type="checkbox"], [type="radio"])::before, body.edition-diy:not(.mode-console) :is(.choice-row, .check, .msg-email) input:is([type="checkbox"], [type="radio"])::after { content: none; }
 }

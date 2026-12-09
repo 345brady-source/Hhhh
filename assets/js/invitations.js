@@ -283,6 +283,8 @@
     // is connected and offers the package for this invitation. The server is sent the choice and this invitation's id
     // (snapshot); it decides what is charged.
     if (o.package === true && (invitation.reverify ? reverifyPackage(ws) : packageBox(ws, { email, offeringId: off ? off.id : '' })).enabled) invitation.package = true;
+    // Plan 17-06 (PD-26): the CRM lead chosen in the invite dialog (its id, digits only), sent to the server with the invitation.
+    if (/^\d{1,20}$/.test(String(o.crmContactId || ''))) invitation.crmContactId = String(o.crmContactId);
     if (token) invitation.link = linkFor(ws, invitation);
     if (!have) ws.investors.push(investor);
     list(ws).push(invitation);
@@ -540,7 +542,38 @@
     // firm's name, not letters alone. A separate field: an older server drops it, and the image logo travels as before.
     const l = t.logo || {};
     const mark = !logo && l.type !== 'image' && /^[a-z]{1,20}$/.test(String(l.type || '')) && /^[A-Za-z0-9]{1,3}$/.test(String(l.letters || '')) ? { mark: { type: l.type, letters: l.letters, plate: !!l.plate } } : {};
-    return Object.assign({ name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo }, mark, { portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) });
+    return Object.assign({ name: t.name, shortName: t.shortName, legalName: t.legalName, supportTeam: t.support.team, supportEmail: isEmail(t.support.email) ? t.support.email : '', supportPhone: t.support.phone || '', colors: { primary: t.colors.primary, accent: t.colors.accent }, logo }, mark, { portalName: t.portalName, disclaimer: t.disclaimer || '', postalAddress: String(t.postalAddress || ''), onboarding: clone(t.onboarding || {}) }, brandOf(t));
+  }
+  /**
+   * Plan 19-12 (BR-19), self-serve only: the rest of the brand already in memory (type pair, corners, header colour,
+   * appearance, tagline, theme, the dark and mark-only logos). The server keeps each only in its known shape (cleanFirm).
+   */
+  function brandOf(t) {
+    if (!E.diy) return {};
+    const out = {};
+    ['font', 'radius', 'nav', 'appearance', 'tagline'].forEach((k) => {
+      if (typeof t[k] === 'string' && t[k]) out[k] = t[k];
+    });
+    if (t.theme && typeof t.theme === 'object' && !Array.isArray(t.theme)) out.theme = clone(t.theme);
+    const l = t.logo || {};
+    const img = (v) => (typeof v === 'string' && /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,/i.test(v) && v.length <= 600 * 1024 ? v : '');
+    if (img(l.darkImage)) out.logoDark = l.darkImage;
+    if (img(l.markImage)) out.logoMark = l.markImage;
+    return out;
+  }
+  /** The first picture id of a list of picture references (an id, or { id }). */
+  const firstPic = (list) => {
+    const p = Array.isArray(list) ? list.find((x) => (typeof x === 'string' ? x : x && x.id)) : null;
+    return p ? (typeof p === 'string' ? p : p.id) : '';
+  };
+  /** Plan 19-12: a picture of the firm's library as a JPEG data URL of its 800 px rendition (<= 600 KB), else ''. */
+  async function pictureData(t, id) {
+    const rec = id && Array.isArray(t.pictures) ? t.pictures.find((p) => p && p.id === id) : null;
+    if (!rec) return '';
+    const blob = await getFile(rec.small || rec.id);
+    if (!blob || blob.type !== 'image/jpeg') return '';
+    const url = 'data:image/jpeg;base64,' + (await blobB64(blob));
+    return url.length <= 600 * 1024 ? url : '';
   }
   /** Everything the investor's browser needs, from this workspace (no secrets: verification settings are names and rules). */
   async function snapshot(ws, it) {
@@ -572,6 +605,9 @@
         currency: curOf(off),
         documents: docs
       };
+      // Plan 19-12 (BR-19), self-serve: the offering's cover (its first picture) for the invitation page's header.
+      const cover = E.diy ? await pictureData(t, firstPic(off.pictures)) : '';
+      if (cover) offering.cover = cover;
       const tpl = NS.esign && NS.esign.subscriptionTemplate ? NS.esign.subscriptionTemplate(ws, off.id) : null;
       const ready = tpl && (!NS.esign.templateReady || NS.esign.templateReady(ws, off.id));
       const pdf = ready ? await getFile(tpl.docId) : null;
@@ -583,18 +619,28 @@
     // only the invited offering, so its own reading of the firm's rules ("no offering names an exemption") can misfire.
     // Read only (probe): nothing is written on the investor.
     const needsVerified = accreditationRequired(ws, inv, off);
+    const firm = firmOf(ws);
+    // Plan 19-12 (BR-19), self-serve: the published invitation page's first Hero picture heads the investor's page.
+    if (E.diy) {
+      const page = t.pages && t.pages.published && t.pages.published.invitation;
+      const hero = page && Array.isArray(page.blocks) ? page.blocks.find((b) => b && b.type === 'hero') : null;
+      const headerPicture = hero ? await pictureData(t, firstPic(hero.pictures)) : '';
+      if (headerPicture) firm.headerPicture = headerPicture;
+    }
     return {
       workspace: t.id,
       sendEmail: true,
       portalUrl: portalPage(),
       consoleUrl: `${portalPage()}#console-investors`,
       notifyEmail: senderEmail(ws),
-      firm: firmOf(ws),
+      firm,
       investor: Object.assign(investorData(ws, it, inv), it.existing ? { existing: onFileSummary(ws, inv, it) } : {}, it.taxRequest || it.includeTax ? { taxPrefill: taxPrefill(inv) } : {}),
       offering,
       invitation: invitationData(it),
       verification: Object.assign({ connections: clone(c.connections), use: clone(c.use), rules: clone(c.rules), accreditationRequired: needsVerified }, it.existing && priorOf(ws, inv) ? { prior: priorOf(ws, inv) } : {}),
-      esign
+      esign,
+      // Plan 17-06 (PD-26): the chosen CRM lead's id; the server keeps it outside what the investor is shown.
+      ...(/^\d{1,20}$/.test(String(it.crmContactId || '')) ? { crmContactId: String(it.crmContactId) } : {})
     };
   }
 
@@ -1933,6 +1979,8 @@
   function invitePanel() {
     const w = W();
     const d = draft();
+    // Plan 17-06: a new opening of the dialog (its tabs are not on the page yet) reads the CRM connection once.
+    if (!document.querySelector('#view [data-action="invite-tab"]')) crmOpening();
     const tab = S().ui.inviteTab || 'single';
     const offs = raising(w);
     const off = offOf(w, d.offeringId);
@@ -2006,10 +2054,140 @@
           : 'Enter their name and email. The investor gets one link that walks them through everything: their login, investor information, identity and sanctions checks, accreditation, tax certification, bank details and the subscription documents. They are added to the portal as they go.'
       }</p>
       <div class="cs-tabs cs-tabs-inline" role="group" aria-label="Invite method">${tabs.map(([k, l]) => `<button type="button" class="cs-tab" data-action="invite-tab" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join('')}</div>
-      ${tab === 'manual' ? manualForm() : tab === 'single' ? single : bulk}
+      ${tab === 'manual' ? manualForm() : tab === 'single' ? crmSlot(d) + single : bulk}
       <p class="cs-hint">${how}</p>`
     );
   }
+
+  /* ---------- Console: a lead from the firm's CRM (plan 17-06; CRM-12; PD-24..PD-27) ----------
+   * Only on a console the server serves (a person's session: SERVED), for a role with 'personal', and only when GET /v1/crm
+   * (read once per opening of the dialog) says connected with status 'ok'. A token console and the preview never show it
+   * and make no request. The list asks GET /v1/crm/leads when opened, when the search changes (debounced) and for 'More';
+   * nothing polls. Every value is drawn as text; a chosen lead fills the first name, last name and email and its id goes
+   * with the invitation (crmContactId). The CRM's name is never shown here (D-02: investors' side and this dialog). */
+  const CRM_NOTE = 'Not listed? Leads added in the last minute can take a moment to appear.';
+  let crm = null; // { conn: '' | 'ok' | 'no', open, q, leads, after, busy, error, note, loaded, seq }
+  let crmTimer = 0;
+  const crmAllowed = () => !!(E.diy && NS.session && NS.session.on && NS.roles && NS.roles.allows(S().role, 'personal'));
+  function crmOpening() {
+    clearTimeout(crmTimer);
+    crm = { conn: '', open: false, q: '', leads: [], after: '', busy: false, error: '', note: CRM_NOTE, loaded: false, seq: 0 };
+    if (!crmAllowed()) return;
+    const mine = crm;
+    NS.session
+      .api('GET', '/v1/crm')
+      .then((v) => (mine.conn = v && v.connected === true && v.status === 'ok' ? 'ok' : 'no'))
+      .catch(() => (mine.conn = 'no'))
+      .then(() => mine === crm && syncCrm());
+  }
+  const crmOn = () => !!(crm && crm.conn === 'ok' && crmAllowed());
+  function crmRows() {
+    if (crm.error) return `<li class="cs-error" role="alert">${h(crm.error)}</li>`;
+    if (!crm.leads.length) return `<li class="cs-hint">${crm.busy ? 'Loading leads…' : 'No leads found.'}</li>`;
+    return crm.leads
+      .map(
+        (x) =>
+          `<li><button class="cs-btn inv8-crm-row" type="button" data-action="iv-crm-pick" data-id="${h(x.id)}" style="display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:0 0 4px"><span class="inv8-crm-name">${h(x.name)}</span><span class="cs-hint inv8-crm-email">${h(x.email)}</span></button></li>`
+      )
+      .join('');
+  }
+  const crmFoot = (d) => `${crm.after ? `<button class="cs-btn" type="button" data-action="iv-crm-more"${crm.busy ? ' disabled aria-busy="true"' : ''}>More</button>` : ''}${d.crmContactId ? '<button class="cs-btn" type="button" data-action="iv-crm-clear">Clear</button>' : ''}`;
+  /** The button (and the list when open), above the single invite form; '' when PD-24 does not hold. */
+  function crmSlot(d) {
+    if (!crmOn()) return '<div class="inv8-crm" id="iv-crm-slot"></div>';
+    const list = crm.open
+      ? `<div class="inv8-crm-list" id="iv-crm-list" style="margin-top:12px">
+        <label class="cs-field" for="iv-crm-q"><span>Search leads</span><input id="iv-crm-q" type="search" maxlength="100" autocomplete="off" data-input="iv-crm-q" value="${h(crm.q)}"></label>
+        <ul class="inv8-crm-rows" id="iv-crm-rows" aria-label="Leads" style="list-style:none;margin:8px 0;padding:0;max-height:min(50vh,320px);overflow-y:auto;overscroll-behavior:contain">${crmRows()}</ul>
+        <div class="cs-row" id="iv-crm-foot">${crmFoot(d)}</div>
+        <p class="cs-hint">${h(crm.note)}</p>
+      </div>`
+      : '';
+    return `<div class="inv8-crm" id="iv-crm-slot"><div class="cs-row"><button class="cs-btn" type="button" data-action="iv-crm-leads" aria-expanded="${crm.open}">Choose from your CRM</button></div>${list}</div>`;
+  }
+  /** The slot drawn again in place (the connection or the leads arrived): no re-render of the form being typed in. */
+  function syncCrm() {
+    const slot = document.getElementById('iv-crm-slot');
+    if (!slot || !crm) return;
+    const q = document.getElementById('iv-crm-q');
+    const typing = q && document.activeElement === q;
+    if (typing) {
+      const rows = document.getElementById('iv-crm-rows');
+      const foot = document.getElementById('iv-crm-foot');
+      if (rows) rows.innerHTML = crmRows();
+      if (foot) foot.innerHTML = crmFoot(draft());
+      return;
+    }
+    slot.outerHTML = crmSlot(draft());
+  }
+  function crmLoad(more) {
+    if (!crmOn()) return;
+    const mine = crm;
+    const seq = ++mine.seq;
+    mine.busy = true;
+    mine.error = '';
+    if (!more) {
+      mine.leads = [];
+      mine.after = '';
+    }
+    syncCrm();
+    const qs = `?q=${encodeURIComponent(mine.q.trim())}${more && mine.after ? `&after=${encodeURIComponent(mine.after)}` : ''}`;
+    NS.session
+      .api('GET', '/v1/crm/leads' + qs)
+      .then((r) => {
+        if (mine !== crm || seq !== mine.seq) return;
+        const got = r && Array.isArray(r.leads) ? r.leads.map((x) => ({ id: String(x.id || ''), name: String(x.name || ''), email: String(x.email || '') })).filter((x) => /^\d{1,20}$/.test(x.id)) : [];
+        mine.leads = more ? mine.leads.concat(got) : got;
+        mine.after = r && typeof r.after === 'string' ? r.after : '';
+        if (r && typeof r.note === 'string' && r.note) mine.note = r.note;
+      })
+      .catch((e) => {
+        if (mine === crm && seq === mine.seq) mine.error = (e && e.message) || 'Your CRM could not be reached. Try again in a few minutes.';
+      })
+      .then(() => {
+        if (mine !== crm || seq !== mine.seq) return;
+        mine.busy = false;
+        syncCrm();
+      });
+  }
+  NS.actions['iv-crm-leads'] = () => {
+    if (!crmOn()) return;
+    crm.open = !crm.open;
+    if (crm.open && !crm.loaded) {
+      crm.loaded = true;
+      crmLoad(false);
+    } else syncCrm();
+    if (crm.open) {
+      const q = document.getElementById('iv-crm-q');
+      if (q) q.focus();
+    }
+  };
+  NS.changes['iv-crm-q'] = (el) => {
+    if (!crmOn()) return;
+    crm.q = String(el.value || '').slice(0, 100);
+    clearTimeout(crmTimer);
+    crmTimer = setTimeout(() => crmLoad(false), 300);
+  };
+  NS.actions['iv-crm-more'] = () => crmLoad(true);
+  NS.actions['iv-crm-clear'] = () => {
+    delete draft().crmContactId;
+    syncCrm();
+  };
+  NS.actions['iv-crm-pick'] = (el) => {
+    if (!crmOn()) return;
+    const x = crm.leads.find((l) => l.id === el.getAttribute('data-id'));
+    if (!x) return;
+    const d = draft();
+    // PD-25: the dialog has first name, last name and email; the name is split at its last space.
+    const name = x.name.trim();
+    const i = name.lastIndexOf(' ');
+    Object.assign(d, { first: i > 0 ? name.slice(0, i) : name, last: i > 0 ? name.slice(i + 1) : '', email: x.email, crmContactId: x.id });
+    d.name = [d.first, d.last].filter(Boolean).join(' ');
+    delete d.errors.name;
+    delete d.errors.email;
+    crm.open = false;
+    NS.app.render();
+  };
 
   /* ---------- Console: adding an investor manually (onboarded offline) ---------- */
   function manualDraft() {
@@ -2207,7 +2385,7 @@
       if (first) first.focus();
       return;
     }
-    const r = create(w, { name: x.name, email: x.email, type: x.type, account: x.account, offeringId: x.offeringId, cents: cents || 0, cls: x.cls, note: x.note, includeTax: x.includeTax, package: x.package });
+    const r = create(w, { name: x.name, email: x.email, type: x.type, account: x.account, offeringId: x.offeringId, cents: cents || 0, cls: x.cls, note: x.note, includeTax: x.includeTax, package: x.package, crmContactId: d.crmContactId });
     NS.app.save(true);
     d.busy = true;
     S().ui.inv8Filter = 'open';

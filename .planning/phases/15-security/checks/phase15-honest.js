@@ -311,7 +311,8 @@ async function investorPath(W) {
     return true;
   });
   if (step(W, "the footer links the investors' Security page", foot) && step(W, 'the Security page opens', await until(fr, () => location.hash === '#security', null, 8000))) await capture(W, "investors' Security page", { investor: true });
-  await fr.evaluate(() => document.querySelector('.pt-signout').click());
+  // 19-09's self-serve frame (frame.js) draws the top row's Sign out as .ip-out; the managed frame keeps .pt-signout
+  await fr.evaluate(() => document.querySelector('.pt-signout, .ip-out').click());
   if (!step(W, 'Sign out leads to the sign-in page', await until(fr, () => !!document.querySelector('#si-pass'), null, 10000))) return;
   await capture(W, 'investor sign-in (two-step on)', { investor: true, demo: true });
   await typeSignIn(fr, pending.email, pw);
@@ -479,7 +480,7 @@ async function whiteLabel({ check, S }) {
   // Every investor email kind of 15-14, rendered by the portal's own email module.
   delete require.cache[require.resolve(path.join(ROOT, 'assets/js/emails.js'))];
   const E = require(path.join(ROOT, 'assets/js/emails.js'));
-  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm']; // server/test/emails-security.test.mjs: notices only a console person gets
+  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm', 'crmConnected']; // server/test/emails-security.test.mjs: notices only a console person gets
   const mails = [];
   for (const variant of E.KINDS.security_notice.variants.filter((v) => TEAM_ONLY.indexOf(v) < 0)) mails.push({ tag: `security_notice ${variant}`, m: E.render('security_notice', Object.assign(E.KINDS.security_notice.sample(variant), { audience: 'investor' })) });
   mails.push({ tag: 'portal_access access', m: E.render('portal_access', E.KINDS.portal_access.sample('access')) });

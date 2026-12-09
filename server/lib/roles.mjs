@@ -39,6 +39,7 @@ const other = (method, at, who, reason) => Object.freeze(Object.assign({ method,
 const INVITATION = S`^\/v1\/invitations\/([^/]+)(?:\/(submission|resend|cancel))?$`;
 const ROOM_ACTION = S`^\/v1\/rooms\/[^/]+\/(nda|documents|prospects|open-link|activity|record)$`;
 export const WORKSPACE_FILE = S`^\/v1\/workspace\/files\/([A-Za-z0-9._-]{1,120})$`;
+export const WORKSPACE_PICTURE = S`^\/v1\/workspace\/pictures\/([A-Za-z0-9._-]{1,120})$`; // plan 19-04: a picture, inline
 
 export const ROUTES = Object.freeze([
   /* --- before the sponsor gate: each has its own check --- */
@@ -140,6 +141,11 @@ export const ROUTES = Object.freeze([
   investor('GET', { path: '/v1/workspace' }),
   investor('PUT', { path: '/v1/workspace' }),
   investor('GET', { source: WORKSPACE_FILE }),
+  /* --- the sponsor's pictures (lib/workspace.mjs, plan 19-04, BR-07): uploaded through the file line above ('configure'
+         checked inside for pic- ids), read inline; an investor reads only the pictures the tenant lists --- */
+  team('GET', { source: WORKSPACE_PICTURE }, 'view', false),
+  investor('GET', { source: WORKSPACE_PICTURE }),
+  other('GET', { path: '/v1/workspace/brand/picture' }, 'public', 'the sign-in picture only, shown before anyone signs in (owner Q8)'),
   other('GET', { path: '/v1/workspace/brand' }, 'public', 'the sign-in page shows the firm before anyone signs in'),
   /* --- the Owner's way out (lib/closing.mjs, plan 15-20): all of the firm's data, closing and reopening the portal --- */
   team('GET', { path: '/v1/workspace/export' }, 'account', false),
@@ -160,7 +166,19 @@ export const ROUTES = Object.freeze([
   investor('POST', { path: '/v1/my-inbox/messages' }),
   investor('POST', { path: '/v1/my-inbox/read' }),
   investor('POST', { path: '/v1/my-inbox/prefs' }),
-  investor('GET', { source: S`^\/v1\/my-inbox\/attachments\/[^/]+$` })
+  investor('GET', { source: S`^\/v1\/my-inbox\/attachments\/[^/]+$` }),
+
+  /* --- the firm's CRM (lib/crm.mjs, phase 17): people only; nothing of it is in the workspace --- */
+  team('GET', { path: '/v1/crm' }, 'view', false),
+  team('PUT', { path: '/v1/crm/connection' }, 'configure', false),
+  team('DELETE', { path: '/v1/crm/connection' }, 'configure', false),
+  team('GET', { path: '/v1/crm/pipelines' }, 'configure', false),
+  team('PUT', { path: '/v1/crm/settings' }, 'configure', false),
+  team('POST', { path: '/v1/crm/sync' }, 'configure', false),
+  team('POST', { path: '/v1/crm/forget' }, 'configure', false),
+  team('GET', { path: '/v1/crm/log' }, 'personal', false),
+  team('GET', { path: '/v1/crm/leads' }, 'personal', false),
+  team('GET', { path: '/v1/crm/export' }, 'personal', false) // D-04, CRM-18 (plan 17-04)
 ]);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

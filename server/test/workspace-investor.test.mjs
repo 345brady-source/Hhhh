@@ -587,8 +587,9 @@ test('brand', async () => {
     const brand = (id) => call(base, 'GET', `/v1/workspace/brand?workspace=${encodeURIComponent(id)}`, { origin: '' });
     const r = await brand(o.ws);
     assert.equal(r.status, 200, r.text);
-    assert.deepEqual(Object.keys(r.body).sort(), ['colors', 'logo', 'name', 'portalName', 'shortName', 'signin', 'support']);
-    assert.deepEqual(r.body.signin, { headline: 'Welcome back', sub: 'Sign in to see your investments.' });
+    // plan 19-04 (BR-19) adds the sign-in page's look: tagline, legalName, disclaimer, font, radius, nav, appearance, theme, pages
+    assert.deepEqual(Object.keys(r.body).sort(), ['appearance', 'colors', 'disclaimer', 'font', 'legalName', 'logo', 'name', 'nav', 'pages', 'portalName', 'radius', 'shortName', 'signin', 'support', 'tagline', 'theme']);
+    assert.deepEqual(r.body.signin, { headline: 'Welcome back', sub: 'Sign in to see your investments.', hasPicture: false, pictureAlt: '' });
     assert.deepEqual(Object.keys(r.body.support).sort(), ['email', 'hours', 'phone', 'team']);
     for (const k of ['investors', 'offerings', 'ach', 'integrations']) assert.ok(!keysDeep(r.body).includes(k), `no ${k}`);
     assert.equal((await brand('ws-nobody')).status, 404);

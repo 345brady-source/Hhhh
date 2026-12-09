@@ -38,9 +38,11 @@
   /** First name and last name inputs bound to f.first and f.last (cls: the form's field class). */
   const nameInputs = (cls, idp, bind, f, extra, errHtml) =>
     `<label class="${cls}" for="${idp}-name"><span>First name</span><input id="${idp}-name" type="text" autocomplete="given-name" maxlength="60" data-bind="${bind}:first" value="${h(f.first || '')}"${extra || ''}></label><label class="${cls}" for="${idp}-last"><span>Last name</span><input id="${idp}-last" type="text" autocomplete="family-name" maxlength="60" data-bind="${bind}:last" value="${h(f.last || '')}"${extra || ''}>${errHtml || ''}</label>`;
+  /** The sign-up form as it opens (its choices before the visitor changes any). */
+  const SIGNUP = () => ({ firm: '', name: '', email: '', password: '', focus: 'realestate', color: '#006C95', logo: '', logoName: '', errors: {} });
   function signupState() {
     const u = S().ui;
-    if (!u.signup) u.signup = { firm: '', name: '', email: '', password: '', focus: 'realestate', color: '#006C95', logo: '', logoName: '', errors: {} };
+    if (!u.signup) u.signup = SIGNUP();
     return u.signup;
   }
   const wordmark = () => `<span class="sd-brand">${NS.CV_MARK}<span class="sd-word">Carrow &amp; Vale</span></span>`;
@@ -129,6 +131,14 @@
     if (NS.audit) NS.audit.log(ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
     return ws;
   }
+  /**
+   * The firm's first workspace for a served page that has none stored and no sign-up of its own in memory (a reload, or a
+   * sign-in on another device, before two-step set-up was finished): built as the sign-up builds it, from the firm's name
+   * and the Owner's name and email the server holds; the form's choices are its opening ones (session.js read).
+   */
+  NS.diy = Object.assign(NS.diy || {}, {
+    firstWorkspace: (ws, owner) => firstWorkspace(ws, Object.assign(SIGNUP(), { firm: owner.firm, name: owner.name, email: owner.email }), owner.id)
+  });
   /** A refusal of the sign-up shown in the field it concerns: a password sentence under Password, the rest under Work email. */
   function signupRefused(f, msg) {
     f.errors = /password|characters/i.test(msg) ? { password: msg } : { email: msg };
@@ -241,7 +251,9 @@
       const ws = W();
       const t = ws.tenant;
       const o = ws.offerings.find((x) => x.id === oid);
-      const headWith = (ask) => `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span>${ask}</div></header>`;
+      // Plan 19-19: the header row in the theme's header colour and the sponsor's picture above the form (onboarding.js NS.flowKit).
+      const FK = NS.flowKit;
+      const headWith = (ask) => (FK ? FK.head(t, 'Investor sign-up', ask) : `<header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand.lockup(t)}</span><span class="ob-note">Investor sign-up</span>${ask}</div></header>`);
       const head = headWith('');
       if (!o || o.status !== 'Raising') return `<div class="pt pt-auth">${head}<main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap"><p class="empty">This offering is not accepting new investors. Contact ${h(t.support.team)} at ${h(t.support.email)}.</p></div></main></div>`;
       const f = joinState(oid);
@@ -250,7 +262,7 @@
       const terms = (o.terms || []).filter((r) => r.show && r.label).slice(0, 6);
       const needAcc = NS.integrations && NS.integrations.needsAccreditation(ws, null, o);
       return `<div class="pt pt-auth">${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}
-        <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap ob">
+        <main class="pt-main" id="main" tabindex="-1">${(FK ? FK.blocks : (x, html) => html)(t, `<div class="pt-wrap ob">
           <div class="ob-form">
             <h1>${h(o.name)}</h1>
             <p class="lede">${h(o.type)}${o.summary ? ` · ${h(o.summary)}` : ''}</p>
@@ -264,7 +276,7 @@
               <div class="ob-actions field-wide"><button class="btn btn-primary" type="submit">Create my account</button></div>
             </form>
           </div>
-        </div></main>${NS.portalFooter ? NS.portalFooter() : ''}</div>`;
+        </div>`, o)}</main>${NS.portalFooter ? NS.portalFooter() : ''}</div>`;
     }
   };
   NS.binders.join = (path, v) => {

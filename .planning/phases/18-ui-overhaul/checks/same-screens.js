@@ -28,6 +28,9 @@
 //   dialogs-desktop   every DIALOGS row (screens18.js) on every edition it names: set up, opened, recorded, closed by its
 //                     X; the table is compared with `grep -o "U.dialog(" assets/js/*.js` at run time
 //   dialogs-phone     the same on the phone
+// Plan 19-28: P19_LAYOUT=<key> opens this tree's self-serve investor walks (diy.html) with tenant.theme.layout = key (the
+// base tree is opened as it is); key must be one of this tree's NS.brand.LAYOUTS (assets/js/brand.js read in a vm), else
+// the run stops with "P19_LAYOUT must be one of ...". Unset, the walks are unchanged.
 // Every part also checks, on each screen of this tree, no vendor, model or library name and no forbidden word that the
 // base tree's screen does not have, and no request outside the page's origin.
 //   P18_BASE=<dir> | P18_BASE_COMMIT=<commit> NODE_PATH=$(npm root -g) node same-screens.js [--only selftest,...]
@@ -43,6 +46,39 @@ const T = X.T;
 
 const DAY = '2026-11-27';
 const SELFTEST_COMMIT = process.env.P18_SELFTEST_COMMIT || 'd36521bc4a0a9bf259dc67324c8802985d78bd5c';
+// plan 19-02's stand-ins are built from its own start commit (the P19 rules read the phase 19 markup injected into today's Home)
+const SELFTEST_COMMIT_19 = process.env.P19_SELFTEST_COMMIT || 'a47c2ba34e6ba5cb818e589281041cfaf483ec65';
+// plan 19-28: the layout this tree's self-serve investor walks open under (P19_LAYOUT), checked against this tree's LAYOUTS
+const P19_LAYOUT = process.env.P19_LAYOUT || '';
+if (P19_LAYOUT) {
+  const lays = S18.layouts19();
+  const keys = lays ? Object.keys(lays) : [];
+  if (keys.indexOf(P19_LAYOUT) < 0) {
+    console.log(`P19_LAYOUT must be one of ${keys.length ? keys.join(', ') : "this tree's NS.brand.LAYOUTS keys (assets/js/brand.js has no LAYOUTS)"}, not ${P19_LAYOUT}`);
+    process.exit(1);
+  }
+}
+/** Runs in the page before its own scripts: every seeded workspace's tenant.theme.layout = key (lib19.look's mechanism). */
+function layoutScript(key) {
+  const NS = (window.CVPortal = window.CVPortal || {});
+  let fn;
+  Object.defineProperty(NS, 'seedWorkspace', {
+    configurable: true,
+    enumerable: true,
+    get: () => fn,
+    set: (orig) => {
+      fn = function () {
+        const ws = orig.apply(this, arguments);
+        if (ws && ws.tenant) {
+          const th = ws.tenant.theme;
+          ws.tenant.theme = th && typeof th === 'object' && !Array.isArray(th) ? th : {};
+          ws.tenant.theme.layout = key;
+        }
+        return ws;
+      };
+    }
+  });
+}
 const made = [];
 process.on('exit', () => made.forEach((t) => X.removeTree(t)));
 let p4 = null;
@@ -99,10 +135,27 @@ async function rec(W, key, o) {
     // a page still drawing (reports' preview, a reading in progress) is read once it has settled
     await W.fr.waitForFunction(() => !document.querySelector('#view .rb-wait, #view [aria-busy="true"]'), null, { timeout: 15000 }).catch(() => {});
     const r = await X.record(W.fr, Object.assign({ key, size: W.size }, o || {}));
+    if (!r.dialog && !r.meta.console && r.meta.edition === 'diy' && S18.P19_PAGES.indexOf(r.meta.page) >= 0) {
+      r.p19 = await readP19(W);
+      // plan 19-28 (P19-LAYOUT): the layout the page is drawn under (body class lay-<key>), when it carries one
+      if (r.p19.layout) r.meta.layout = r.p19.layout;
+    }
     W.records[key] = r;
   } catch (e) {
     W.errors[key] = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 200);
   }
+}
+/**
+ * Plan 19-02: what the P19 rules (screens18.js) read on a self-serve investor screen, kept beside the record as r.p19 (the
+ * comparison of lines, actions, heads and charts is unchanged). Each top-level [data-area] and [data-block] section of #view
+ * (19-05 markup contract) is read as its own record (lib18.readScreen with that section as root, normalized the same way);
+ * then tenant.theme.phoneNav, the last link of the nav holding the investor's tabs (stripEnd), the published custom pages,
+ * on a screen with blocks the sponsor-entered strings (every string of the tenant JSON, and the names, picture captions,
+ * terms and summaries of ws.offerings), and on #sign-in the alt of every visible picture outside the frame.
+ */
+async function readP19(W) {
+  // fix-gate19a: moved to lib18.readP19 unchanged, so PHONE LAYOUT reads the same (phone-layout.js)
+  return X.readP19(W.fr);
 }
 const miss = (W, key, why) => (W.errors[key] = why);
 const ev = (W, fn, arg) => W.fr.evaluate(fn, arg === undefined ? null : arg);
@@ -143,12 +196,14 @@ async function sameWalk(check, S, part, size, walks, o) {
       got[side].pageErrors.push(...W.pageErrors);
     }
   }
+  if (o.pre) o.pre(got);
   return judge(o.quiet ? null : check, part, got, o);
 }
 const vendorNotes = {};
 /** Compare the records of the two sides; resolves to the list of { key, res, line }. */
 function judge(check, part, got, o) {
   o = o || {};
+  S18.joinStudio(got.base.records, got.plan.records);
   const keys = Object.keys(got.base.records).concat(Object.keys(got.plan.records).filter((k) => !got.base.records[k]));
   const errKeys = Object.keys(got.base.errors).concat(Object.keys(got.plan.errors)).filter((k, i, a) => a.indexOf(k) === i);
   const out = [];
@@ -302,9 +357,44 @@ async function consolePages(W, role) {
   if (!pages.length) miss(W, `${role} console menu`, 'the console menu lists no page');
   for (const h of pages) {
     await route(W, h);
-    await rec(W, `${role} ${h}`);
+    if (h === 'console-brand' && W.page === 'diy.html') await studioRec(W, `${role} ${h}`);
+    else await rec(W, `${role} ${h}`);
   }
   return pages;
+}
+/**
+ * Plan 19-02 (P19-STUDIO): Portal and brand on diy.html. When the page shows the Brand Studio's four section tabs (19-11,
+ * 19-UI-SPEC §8: [data-action="studio-tab"] named Brand assets, Theme, Pages, Preview), each section is opened by its tab
+ * and recorded as `<key> › <section>`; judge() joins them into one record for P19-STUDIO. Otherwise recorded as today.
+ */
+async function studioRec(W, key) {
+  const tabs = await ev(W, (names) => Array.from(document.querySelectorAll('#view [data-action="studio-tab"]')).map((b) => b.textContent.replace(/\s+/g, ' ').trim()).map((t) => names.find((n) => t === n || t.indexOf(n + ' ') === 0) || ''), S18.STUDIO_SECTIONS);
+  if (tabs.length !== 4 || S18.STUDIO_SECTIONS.some((n) => tabs.indexOf(n) < 0)) return rec(W, key);
+  for (const n of S18.STUDIO_SECTIONS) {
+    await press(W, W.fr.locator('#view [data-action="studio-tab"]').nth(tabs.indexOf(n)));
+    await rec(W, `${key} › ${n}`);
+  }
+  // 19-11 (orchestrator ruling 2026-12-08): the Header color line is read through lookOf; P19-STUDIO's legacy-nav mapping
+  // reads the stored header colour, theme.nav, the direction and lookOf's colour from the page
+  const first = W.records[`${key} › ${S18.STUDIO_SECTIONS[0]}`];
+  // plan 19-28 (P19-STUDIO): the layout the studio is set to (brand.js layoutOf once 19-26 lands, else the stored key)
+  if (first) {
+    const lay = await ev(W, () => {
+      const NS = window.CVPortal;
+      const t = NS.state.ws.tenant;
+      if (NS.brand && typeof NS.brand.layoutOf === 'function') return NS.brand.layoutOf(t).layout || '';
+      return t.theme && typeof t.theme.layout === 'string' ? t.theme.layout : '';
+    });
+    if (lay) first.meta.layout = lay;
+  }
+  // plan 19-30 (P19-STUDIO): the offerings' names, sponsor data that Brand assets › Investment photos shows, one row each
+  if (first) first.p19offers = await ev(W, () => ((window.CVPortal.state.ws || {}).offerings || []).map((o) => String(o.name || '').replace(/\s+/g, ' ').trim()).filter(Boolean));
+  if (first)
+    first.p19nav = await ev(W, () => {
+      const t = window.CVPortal.state.ws.tenant;
+      const look = window.CVPortal.brand.lookOf(t);
+      return { legacy: t.nav === undefined ? null : t.nav, themeNav: t.theme && t.theme.nav !== undefined ? t.theme.nav : null, direction: look.direction, look: look.nav };
+    });
 }
 const CONSOLE = {
   page: 'diy.html',
@@ -352,6 +442,11 @@ function investorWalk(page) {
   return {
     page,
     walk: async (W) => {
+      // plan 19-28: P19_LAYOUT opens this tree's self-serve walk under the layout (the base tree as it is)
+      if (P19_LAYOUT && page === 'diy.html' && W.tree.name === 'this tree') {
+        await W.A.context.addInitScript(`(${layoutScript.toString()})(${JSON.stringify(P19_LAYOUT)});`);
+        W.fr = await W.A.reload();
+      }
       await T.sample(W.fr, { role: 'investor' });
       await route(W, 'overview');
       const tabs = await ev(W, () => Array.from(document.querySelectorAll('.pt-nav a[href^="#"]')).map((a) => a.getAttribute('href').slice(1)).filter((h, i, a) => h && !/^(sign-in|sign-out)$/.test(h) && a.indexOf(h) === i));
@@ -376,6 +471,9 @@ function investorWalk(page) {
       if (W.size === 'phone') {
         await route(W, 'overview');
         if (await press(W, '[data-action="nav-toggle"]')) await rec(W, `${ed} investor menu open`);
+        // plan 19-02 (P19-OQ4): a phone tab strip (lookOf's phoneNav 'strip') has no Menu; its links are on screen, so the
+        // screen is recorded as it stands and compared with the base tree's open menu
+        else if (await ev(W, () => { const NS = window.CVPortal; const t = NS.state.ws.tenant; return !!(NS.brand && NS.brand.lookOf && NS.brand.lookOf(t).phoneNav === 'strip'); })) await rec(W, `${ed} investor menu open`);
         else miss(W, `${ed} investor menu open`, 'the Menu button could not be pressed');
         await press(W, '[data-action="nav-toggle"]');
       }
@@ -563,12 +661,22 @@ function servedRowCheck(r) {
   const table = src.slice(at, src.indexOf('}', at) + 1);
   const key = String(s.part || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const m = new RegExp(`(?:^|[{,\\s])(?:'${key}'|"${key}"|${key})\\s*(?::\\s*([A-Za-z_$][\\w$]*)|(?=[,}\\s]))`).exec(table);
-  if (!s.part || !m) return { ok: false, why: `${s.check} defines no part ${s.part}` };
-  const fn = m[1] || s.part;
-  const start = src.search(new RegExp(`(?:async\\s+)?function\\s+${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+  // 19-14: runParts(parts, ...) with the table an object of methods: the part is a method `  async <part>(` of that object
+  const tableVar = /^runParts\(\s*(?:[\w$]+\.)*?([A-Za-z_$][\w$]*)\s*,/.exec(table.replace(/^L\./, ''));
+  const asMethod = !m && tableVar && new RegExp(`const\\s+${tableVar[1]}\\s*=\\s*\\{`).test(src) && new RegExp(`\\n  (?:async\\s+)?${key}\\s*\\(`).test(src);
+  if (!s.part || (!m && !asMethod)) return { ok: false, why: `${s.check} defines no part ${s.part}` };
+  const fn = (m && m[1]) || s.part;
+  let start = src.search(new RegExp(`(?:async\\s+)?function\\s+${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+  let close = '\n}\n';
+  if (start < 0) {
+    // 19-14: a part written as a method of the parts object (`  async pictures({ check, S }) {`); its body ends at its own
+    // two-space closing brace, never the whole table's
+    start = src.search(new RegExp(`\\n  (?:async\\s+)?${fn.replace(/\$/g, '\\$')}\\s*\\(`));
+    close = '\n  }';
+  }
   if (start < 0) return { ok: false, why: `${s.check} has no function ${fn} for part ${s.part}` };
-  const end = src.indexOf('\n}\n', start);
-  const body = src.slice(start, end < 0 ? src.length : end + 2);
+  const end = src.indexOf(close, start + 1);
+  const body = src.slice(start, end < 0 ? src.length : end + close.length);
   const missing = words.filter((w) => body.indexOf(w) < 0);
   if (missing.length) return { ok: false, why: `part ${s.part} (${fn}) does not mention ${JSON.stringify(missing)}` };
   return { ok: true };
@@ -716,8 +824,118 @@ const approvedRedemption = (W, id, cents, pick) =>
     { id, cents, fund: 'pb-long-short', n: (pick && pick.n) || 0, investorId: (pick && pick.investorId) || '' }
   );
 /** The named state steps of the DIALOGS rows (screens18.js); c holds the ids they leave for the rows' steps. */
+/** fix-gate19a: a fresh row's page must exist (NS[name]); on the base tree it does not, and the row records nothing there. */
+async function need19(W, name) {
+  if (!(await ev(W, (n) => !!(window.CVPortal && window.CVPortal[n]), name))) throw new Error(`not on this tree (NS.${name}, new in phase 19)`);
+}
 const SETUP = {
   none: async () => {},
+  // fix-gate19a: the fresh rows' state (screens18 DIALOGS, fresh). Each first requires the phase 19 page (so the base tree,
+  // which has none, records nothing for the row). pcUnsaved: the page creator on Home with its draft store refusing one
+  // change (the state the leave dialog asks about: the last change could not be saved), the store restored after the add.
+  pcUnsaved: async (W) => {
+    await need19(W, 'pageCreator');
+    await route(W, 'console-page-home');
+    await ev(W, () => {
+      const d = window.CVPortal.studio.draft;
+      window.__p19set = d.set;
+      d.set = function () {
+        d.set = window.__p19set;
+        throw new Error('refused (fix-gate19a stand-in)');
+      };
+    });
+    // the library's own add (pc-add calls NS.pageCreator.add; on a phone the library is a closed sheet)
+    const added = await ev(W, () => {
+      try {
+        window.CVPortal.pageCreator.add('divider');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        window.CVPortal.studio.draft.set = window.__p19set;
+      }
+    });
+    await W.fr.waitForTimeout(300);
+    if (!added) throw new Error('could not add a Divider');
+  },
+  // pcDraft: the page creator on Home with one block added by the library's own add (the draft of Home; nothing published)
+  pcDraft: async (W) => {
+    await need19(W, 'pageCreator');
+    await route(W, 'console-page-home');
+    const added = await ev(W, () => {
+      try {
+        window.CVPortal.pageCreator.add('divider');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    });
+    await W.fr.waitForTimeout(300);
+    if (!added) throw new Error('could not add a Divider');
+    // on a phone, Revert sits in the library sheet that "Add a block" in the bottom bar opens (editor19.css: .pc-lib is a
+    // sheet shown with .pc.lib-open); on a desktop the library is a column and the bar is not shown
+    const sheet = await ev(W, () => {
+      const bar = document.querySelector('#view .pc-bot');
+      return !!bar && getComputedStyle(bar).display !== 'none' && bar.getClientRects().length > 0;
+    });
+    if (sheet && !(await press(W, '#view .pc-bot [data-action="pc-library"]'))) throw new Error('could not open the library sheet');
+  },
+  // studioDraft: the Studio's draft holds exactly one change (Density, Compact), any earlier draft discarded first
+  studioDraft: async (W) => {
+    await need19(W, 'studio');
+    await ev(W, () => {
+      const d = window.CVPortal.studio.draft;
+      d.discard();
+      d.set('theme.density', 'compact');
+    });
+  },
+  // customPage: the draft holds one custom page, About us (as Add a page leaves it, PAGESADMIN19 custom-add)
+  customPage: async (W) => {
+    await need19(W, 'pagesAdmin');
+    await ev(W, () => window.CVPortal.studio.draft.set('pages.custom', [{ slug: 'about-us', name: 'About us' }]));
+  },
+  // fix-p17-records: crmConnected, 17-05's CRM panel as a served page with a CRM connected draws it (Connected to ...,
+  // Disconnect). Needs 17-05's action (the base tree has none, so it records nothing there). The page's session becomes a
+  // stand-in: on, a full admin session holding the open workspace (nothing saved), and its api answers the three reads crmLoad makes (GET /v1/crm connected and ok, /v1/crm/pipelines with
+  // none, /v1/crm/log empty); any other call is refused, and the page's direct reads of its server answered 404. Nothing is sent, saved or deleted. Then the Integrations page,
+  // drawn again and waited on until Disconnect is drawn.
+  crmConnected: async (W) => {
+    if (!(await ev(W, () => !!(window.CVPortal.actions && window.CVPortal.actions['crm-disconnect'])))) throw new Error('not on this tree (the crm-disconnect action, new in 17-05)');
+    await ev(W, () => {
+      const NS = window.CVPortal;
+      const crm = { connected: true, status: 'ok', label: 'HubSpot', account: { id: '1234567', domain: 'kestrelbay.example' }, settings: { pipelineId: '', stages: {}, on: false }, counts: { contacts: 0, deals: 0, removed: 0, failed: 0 }, lastRunAt: '' };
+      const answers = { 'GET /v1/crm': crm, 'GET /v1/crm/pipelines': { pipelines: [], suggested: {} }, 'GET /v1/crm/log': { entries: [] } };
+      const ws = NS.app.ws();
+      NS.session = Object.assign({}, NS.session, {
+        on: true,
+        // the served sign-in gate (signin.js gate) lets a full session holding its workspace through: this admin, this firm
+        me: () => ({ stage: 'full', idleMinutes: 60 }),
+        role: () => 'admin',
+        person: () => ({ id: 'p17-standin', kind: 'team', role: 'admin', name: 'Stand-in' }),
+        workspaceId: () => ws.tenant.id,
+        load: () => ws,
+        unsaved: () => false,
+        save: () => Promise.resolve(),
+        lastCall: () => Date.now(),
+        confirmPassword: async () => false,
+        api: async (method, path) => {
+          const k = `${method} ${path}`;
+          if (answers[k]) return JSON.parse(JSON.stringify(answers[k]));
+          const e = new Error('refused (fix-p17-records stand-in)');
+          e.status = 403;
+          throw e;
+        }
+      });
+      // the page's own reads of the server for its other panels (package.js /v1/billing, the Email sending panel's
+      // /v1/mail/sender, both on location.origin once the page is served): answered 404 here, so no request leaves the page
+      const real = window.fetch;
+      window.fetch = (u, o) => (String((u && u.url) || u).indexOf(`${location.origin}/v1/`) === 0 ? Promise.resolve(new Response(JSON.stringify({ error: 'Not on this stand-in.' }), { status: 404, headers: { 'Content-Type': 'application/json' } })) : real(u, o));
+    });
+    await route(W, 'console-integrations');
+    // drawn again with the stand-in (the page may already be on Integrations, where a route to it draws nothing new)
+    await ev(W, () => window.CVPortal.app.render());
+    await W.fr.waitForSelector('#iv-crm [data-action="crm-disconnect"]', { timeout: 10000 }).catch(() => {});
+  },
   helpPreview: (W) => ev(W, () => (window.CVPortalConfig = Object.assign(window.CVPortalConfig || {}, { helpAsk: () => new Promise(() => {}) }))),
   coSignIn: (W, c) =>
     T.ws(
@@ -1179,12 +1397,32 @@ async function dialogsPart(check, S, size, only) {
   });
   if (!S18.DIALOGS.length) return;
   const out = [];
+  // fix-gate19a: a fresh row (screens18 DIALOGS, new in phase 19) has no base-tree counterpart: it must be recorded on this
+  // tree with its words exactly (each of fresh.words a line or a control name of the dialog) and nothing on the base tree;
+  // it is then left out of the base comparison
+  const fresh = [];
+  const pre = (got) =>
+    S18.DIALOGS.filter((r) => r.fresh && !r.served).forEach((r) =>
+      r.editions.forEach((ed) => {
+        const k = `${r.file}#${r.nth} ${ed}`;
+        if (!(k in got.plan.records) && !(k in got.plan.errors) && !(k in got.base.records) && !(k in got.base.errors)) return;
+        const p = got.plan.records[k];
+        const have = p ? p.frame.lines.concat(p.content.lines, p.content.actions.map((a) => a.name || '')) : [];
+        const lost = p ? r.fresh.words.filter((w) => have.indexOf(w) < 0) : r.fresh.words;
+        fresh.push({ k, r, ok: !!p && !lost.length && !got.base.records[k], why: p ? (lost.length ? `words missing: ${JSON.stringify(lost)}` : got.base.records[k] ? 'recorded on the base tree too' : '') : `not recorded on this tree: ${got.plan.errors[k] || '?'}` });
+        [got.plan.records, got.plan.errors, got.base.records, got.base.errors].forEach((m) => delete m[k]);
+      })
+    );
   for (const ed of ['diy', 'managed']) {
     if (!S18.DIALOGS.some((r) => !r.served && r.editions.indexOf(ed) >= 0)) continue;
-    out.push(...(await sameWalk(check, S, part, size, [dialogsWalk(ed, only)], { min: 1 })));
+    out.push(...(await sameWalk(check, S, part, size, [dialogsWalk(ed, only)], { min: 1, pre })));
   }
+  fresh.forEach((x) => check(`fresh row ${x.k} (${x.r.what}, new in ${x.r.fresh.since}): recorded on this tree only, with its words ${JSON.stringify(x.r.fresh.words)}${x.why ? `: ${x.why}` : ''}`, x.ok));
+  const freshWant = S18.DIALOGS.filter((r) => r.fresh && !r.served && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
+  const freshOk = freshWant.filter((k) => fresh.some((x) => x.k === k && x.ok));
+  check(`every fresh DIALOGS row was recorded on this tree with its words (${freshOk.length} of ${freshWant.length} at ${size})`, freshOk.length === freshWant.length, freshWant.filter((k) => freshOk.indexOf(k) < 0));
   // every row on every edition it names was opened and recorded on both trees
-  const want = S18.DIALOGS.filter((r) => !r.served && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
+  const want = S18.DIALOGS.filter((r) => !r.served && !r.fresh && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0)).flatMap((r) => r.editions.map((ed) => `${r.file}#${r.nth} ${ed}`));
   const seen = out.filter((x) => x.res.ok).map((x) => x.key);
   const missing = want.filter((k) => seen.indexOf(k) < 0);
   check(`every DIALOGS row was recorded and is the same on every edition it names (${want.length - missing.length} of ${want.length} row x edition at ${size})`, !missing.length, missing.slice(0, 12));
@@ -1247,18 +1485,147 @@ const STANDINS = [
   { name: 'c2', kind: 'control', rule: 'C2', edits: [E1('assets/js/portal.js', 'data-action="help-open" aria-haspopup="dialog">Help</button>', 'data-action="help-open" aria-haspopup="dialog">Ask me anything</button>')], part: 'investor-desktop', size: 'desktop', walks: [at('investor', 'overview')] },
   { name: 'c6-q4', kind: 'control', rule: 'C6', edits: [E1('assets/js/brand.js', '  const FONTS = {\n', "  const FONTS = {\n    brygada: { label: 'Brygada & Ysabeau', note: 'Classic, institutional', display: \"'Brygada 1918', Georgia, serif\", body: \"'Ysabeau Office', system-ui, sans-serif\", href: '' },\n"), E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'funnel',", "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',")], part: 'console-desktop', size: 'desktop', walks: [at('admin', 'console-brand')] }
 ];
+/*
+ * Plan 19-02's stand-ins (P19 rules, 19-05's markup contract injected into today's Home, which draws the same words):
+ * HOME_19 wraps each fixed area of the overview's render output in <section class="ip-area" data-area="<area>">, in the
+ * order given, and puts the sponsor blocks given before the Portfolio area as <section class="ip-block" ...>. Each runs
+ * only Home (one screen) on the size its rule needs; built from SELFTEST_COMMIT_19.
+ */
+const HOME_TODAY =
+  "            ${offerHTML(inv)}${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}\n            ${portfolioHTML(v, x)}\n            ${investmentsHTML(v, x)}\n            ${updatesHTML(inv, v)}\n          </div>\n          <aside class=\"hm-side\">\n            ${openOfferingsHTML(inv, 'Latest offerings')}\n            ${overviewHTML()}\n            ${recentDocsHTML(v)}\n          </aside>";
+const AREA_HTML = {
+  'account-notices': "${offerHTML(inv)}${callsDueHTML(inv)}${noticesHTML(inv)}${NS.runHooks('investmentsTop', inv)}",
+  portfolio: '${portfolioHTML(v, x)}',
+  investments: '${investmentsHTML(v, x)}',
+  'latest-updates': '${updatesHTML(inv, v)}',
+  'latest-offerings': "${openOfferingsHTML(inv, 'Latest offerings')}",
+  'company-overview': '${overviewHTML()}',
+  'recent-documents': '${recentDocsHTML(v)}'
+};
+const area19 = (a) => `<section class="ip-area" data-area="${a}">${AREA_HTML[a]}</section>`;
+const block19 = (type, id, inner) => `<section class="ip-block" data-block="${type}" data-id="${id}">${inner}</section>`;
+const HOME_19 = (o) => {
+  o = o || {};
+  const main = o.main || ['account-notices', 'portfolio', 'investments', 'latest-updates'];
+  const side = o.side || ['latest-offerings', 'company-overview', 'recent-documents'];
+  const blocks = (o.blocks || []).join('');
+  return E1('assets/js/portal.js', HOME_TODAY, `            ${main.map((a) => (a === 'portfolio' ? blocks : '') + area19(a)).join('\n            ')}\n          </div>\n          <aside class="hm-side">\n            ${side.map(area19).join('\n            ')}\n          </aside>`);
+};
+const MENU_BUTTON = '\n          <button class="pt-menu" type="button" data-action="nav-toggle" aria-controls="pt-nav" aria-expanded="${S().navOpen}">${icon(\'menu\')}<span>Menu</span></button>';
+const PHONE_NAV = (v) => E1('assets/js/portal.js', "    const banner = (opts && opts.banner) || '';\n", `    t.theme = Object.assign({}, t.theme, { phoneNav: '${v}' });\n    const banner = (opts && opts.banner) || '';\n`);
+// an offering picture's caption stored in ws.offerings (19-05 data contract: offering.pictures [{ id, caption }]) while Home draws
+const CAPTION = "${h((W().offerings[0].pictures = [{ id: 'pic-0123456789abcdef', caption: 'North elevation at dusk' }])[0].caption)}";
+const HOME = at('investor', 'overview');
+/** The strip on the selftest tree: phoneNav 'strip' stored, no Menu, the menu's nav always open, the compact lockup (o.lock replaces it), o.nav one more edit. */
+const STRIP_19 = (o) => {
+  o = o || {};
+  const edits = [
+    HOME_19(),
+    E1('assets/js/portal.js', MENU_BUTTON, ''),
+    PHONE_NAV('strip'),
+    E1('assets/js/portal.js', "    return `<div class=\"pt${S().navOpen ? ' nav-open' : ''}\">", '    return `<div class="pt nav-open">'),
+    E1('assets/js/portal.js', 'aria-label="${h(t.name)} ${h(t.portalName)}">${B.lockup(t)}</a>', `aria-label="\${h(t.name)} \${h(t.portalName)}">${o.lock || '${B.lockup(t, { compact: true })}'}</a>`)
+  ];
+  return o.nav ? edits.concat([o.nav]) : edits;
+};
+/** The Kestrel Bay sample's stored type pair (brygada at the selftest commit) changed to key. */
+const KESTREL_FONT = (key) => E1('assets/js/tenants.js', "      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: 'brygada',", `      colors: { primary: '#006C95', accent: '#77B6CA' },\n      font: '${key}',`);
+/** A type pair added to brand.js FONTS after the last one, on the self-serve edition only (as 19-03 adds bonanova). */
+const FONT_19 = (key, label) =>
+  E1('assets/js/brand.js', "  // panel and control: the panel system's --radius-panel and --radius-inner", `  if (NS.EDITION && NS.EDITION.diy) FONTS.${key} = { label: '${label}', note: 'Stand-in', display: 'Georgia, serif', body: 'system-ui, sans-serif', css: [] };\n  // panel and control: the panel system's --radius-panel and --radius-inner`);
+const ST19 = (name, kind, edits, o) => Object.assign({ name, kind, edits, part: 'investor-desktop', size: 'desktop', walks: [HOME], commit: SELFTEST_COMMIT_19 }, o || {});
+const STANDINS_19 = [
+  ST19('fault-area-figure', 'fault', [HOME_19(), E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
+  ST19('fault-area-removed', 'fault', [HOME_19({ side: ['latest-offerings', 'company-overview'] })]),
+  ST19('fault-block-invented', 'fault', [HOME_19({ blocks: [block19('text', 'b-text', '<p>Award-winning sponsor</p>')] })]),
+  ST19('fault-block-vendor', 'fault', [HOME_19({ blocks: [block19('text', 'b-text', '<p>Signed with DocuSign</p>')] })]),
+  ST19('fault-copy', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">See all 9 photos</button>`)] })]),
+  ST19('fault-menu-tabs', 'fault', [HOME_19(), E1('assets/js/portal.js', MENU_BUTTON, ''), PHONE_NAV('tabs')], { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-managed', 'fault', [HOME_19({ blocks: [block19('gallery', 'b-gal', '<button type="button" class="link-btn">View all 9 photos</button>')] })], { walks: [at('investor', 'overview', 'index.html')] }),
+  ST19('pass-reorder', 'control', [HOME_19({ main: ['account-notices', 'latest-updates', 'portfolio', 'investments'], side: ['company-overview', 'recent-documents', 'latest-offerings'] })], { rule: 'P19-AREA' }),
+  ST19('pass-block', 'control', [HOME_19({ blocks: [block19('text', 'b-about', '<h2>Team</h2><p>${h(t.home.about)}</p>'), block19('gallery', 'b-gal', `<figure><figcaption>${CAPTION}</figcaption></figure><button type="button" class="link-btn">View all 9 photos</button><p>1 of 9</p>`)] })], { rule: 'P19-BLOCK' }),
+  // B's phone tab strip (19-09 draws it from lookOf's default; here stored): no Menu, the menu's links on screen, Sign out
+  // last, the compact lockup (name kept, tagline dropped). Faults: a link added, a link missing, the links reordered, a
+  // lockup without the firm name.
+  ST19('pass-oq4', 'control', STRIP_19(), { part: 'investor-phone', size: 'phone', rule: 'P19-OQ4' }),
+  ST19('fault-strip-extra', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '${links}<a class="pt-nav-out" href="#sign-in">Sign out</a></nav>', '${links}<a href="#documents">Tax documents</a><a class="pt-nav-out" href="#sign-in">Sign out</a></nav>') }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-strip-missing', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '    const links = NAV.filter(([k]) => NS.views[k]).map(', "    const links = NAV.filter(([k]) => NS.views[k] && k !== 'updates').map(") }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-strip-order', 'fault', STRIP_19({ nav: E1('assets/js/portal.js', '    const links = NAV.filter(([k]) => NS.views[k]).map(', '    const links = NAV.filter(([k]) => NS.views[k]).reverse().map(') }), { part: 'investor-phone', size: 'phone' }),
+  ST19('fault-lockup-name', 'fault', STRIP_19({ lock: '<span class="lockup"><span class="wm"><span class="wm-tag">${h(t.tagline)}</span></span></span>' }), { part: 'investor-phone', size: 'phone' }),
+  // P19-FONT (19-03's one added type pair): the pair added after the last, self-serve only, PASSes; any other pair FAILs
+  ST19('pass-font', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
+  ST19('fault-font-other', 'fault', [FONT_19('lora', 'Lora & Inter')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] }),
+  // 19-03 also moves a firm that stored brygada to bonanova (self-serve): PASSes; moved to any other pair it FAILs
+  ST19('pass-font-switch', 'control', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('bonanova')], { part: 'console-desktop', walks: [at('admin', 'console-brand')], rule: 'P19-FONT' }),
+  ST19('fault-font-switch-other', 'fault', [FONT_19('bonanova', 'Bona Nova & Hanken'), KESTREL_FONT('manrope')], { part: 'console-desktop', walks: [at('admin', 'console-brand')] })
+];
+/*
+ * Plan 19-28's stand-ins (P19-LAYOUT). No layout exists at SELFTEST_COMMIT_19, so the control draws Home as a layout would:
+ * body classes 'lay lay-cinematic', Home's sections reordered (main: Portfolio, Investments, the account notices, updates;
+ * side: Recent documents, the company overview, Latest offerings), so the account heading (header.hm-head, part of the
+ * frame record) stands apart from its notices, and a counter "01 of 03" beside the first investment; every figure and
+ * action kept. Each fault is that control plus one more edit. layout-rows draws the Home investments table as labelled rows
+ * (ruling B5): each investment under the label "Investment", then "Invested" and "Distributions" each on one line with its
+ * figure, "Value" and "Time to exit" each beside its cell; the same figures and links.
+ */
+const LAY_HOME = E1(
+  'assets/js/portal.js',
+  HOME_TODAY,
+  `            \${(document.body.classList.add('lay', 'lay-cinematic'), '')}${['portfolio', 'investments', 'account-notices', 'latest-updates'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </div>\n          <aside class="hm-side">\n            ${['recent-documents', 'company-overview', 'latest-offerings'].map((a) => AREA_HTML[a]).join('\n            ')}\n          </aside>`
+);
+const HOME_ROW = '                (p) => `<tr>\n                <th scope="row"><a href';
+const LAY_COUNTER = E1('assets/js/portal.js', HOME_ROW, '                (p, i) => `<tr>\n                <th scope="row">${i === 0 ? \'<p class="ip-count">01 of 03</p>\' : \'\'}<a href');
+const LAY_CONTROL = [LAY_HOME, LAY_COUNTER];
+const HOME_TABLE =
+  "          ? `<div class=\"tbl-scroll\"><table class=\"tbl tbl-stack\">\n" +
+  '            <thead><tr><th scope="col">Investment</th><th scope="col" class="num">Invested</th><th scope="col" class="num">Distributions</th><th scope="col" class="num">Value</th><th scope="col">Time to exit</th></tr></thead>\n' +
+  '            <tbody>${v.active\n' +
+  '              .map(\n' +
+  '                (p) => `<tr>\n' +
+  '                <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>\n' +
+  '                <td class="num" data-label="Invested">${money(p.invested, p.offering)}</td>\n' +
+  '                <td class="num" data-label="Distributions">${moneyc(p.received, p.offering)}</td>\n' +
+  '                <td class="num" data-label="Value">${valueCell(p)}</td>\n' +
+  '                <td class="col-hold" data-label="Time to exit">${holdBar(p.exit)}</td>\n' +
+  '              </tr>`\n' +
+  '              )\n' +
+  "              .join('')}</tbody></table></div>`\n";
+const HOME_ROWS =
+  '          ? `<div class="ip-rows">${v.active\n' +
+  '              .map(\n' +
+  '                (p) => `<div class="ip-row">\n' +
+  '                <p class="ip-lab">Investment</p><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span>\n' +
+  '                <p>Invested <b>${money(p.invested, p.offering)}</b></p>\n' +
+  '                <p>Distributions <b>${moneyc(p.received, p.offering)}</b></p>\n' +
+  '                <p class="ip-lab">Value</p><div>${valueCell(p)}</div>\n' +
+  '                <p class="ip-lab">Time to exit</p><div>${holdBar(p.exit)}</div>\n' +
+  '              </div>`\n' +
+  '              )\n' +
+  "              .join('')}</div>`\n";
+const LAY = (name, kind, more, o) => ST19(name, kind, LAY_CONTROL.concat(more || []), o);
+const STANDINS_28 = [
+  LAY('layout-control', 'control', [], { rule: 'P19-LAYOUT' }),
+  ST19('layout-rows', 'control', [LAY_HOME, E1('assets/js/portal.js', HOME_TABLE, HOME_ROWS)], { rule: 'P19-LAYOUT' }),
+  LAY('layout-figure', 'fault', [E1('assets/js/portal.js', 'Contributed <b>${amt(x.paid)}</b>', 'Contributed <b>${amt(x.paid + 100)}</b>')]),
+  LAY('layout-action', 'fault', [E1('assets/js/portal.js', '<button class="link-btn notice-dismiss" type="button" data-action="notice-dismiss" data-id="${h(n.id)}">Dismiss</button>', '')]),
+  LAY('layout-dropfig', 'fault', [E1('assets/js/portal.js', 'Distributed <b>${amt(x.dist)}</b>', 'Distributed')]),
+  // the word on a line of its own inside the Portfolio heading, so only condition (3) catches it
+  LAY('layout-word', 'fault', [E1('assets/js/portal.js', "${sec('Portfolio', '<a class=\"sec-link\" href=\"#investments\">View investments</a>')}", "${sec('Portfolio<br>Wealth', '<a class=\"sec-link\" href=\"#investments\">View investments</a>')}")]),
+  LAY('layout-dropword', 'fault', [E1('assets/js/portal.js', "${sec('Recent documents', '<a class=\"sec-link\" href=\"#documents\">All documents</a>')}", '<a class="sec-link" href="#documents">All documents</a>')])
+];
 const stCache = {};
-async function selftestTree() {
-  if (!stCache.tree) {
-    const t = X.archiveTree(SELFTEST_COMMIT, 'p18-selftest-');
+async function selftestTree(commit) {
+  commit = commit || SELFTEST_COMMIT;
+  if (!stCache[commit]) {
+    const t = X.archiveTree(commit, 'p18-selftest-');
     made.push(t);
     const srv = await X.serveDir(t.dir);
-    stCache.tree = { name: 'selftest tree', dir: t.dir, origin: srv.origin, srv };
+    stCache[commit] = { name: 'selftest tree', dir: t.dir, origin: srv.origin, srv };
   }
-  return stCache.tree;
+  return stCache[commit];
 }
 async function standIn(st) {
-  const src = await selftestTree();
+  const src = await selftestTree(st.commit);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `p18-standin-${st.name}-`));
   const t = { dir, made: true };
   made.push(t);
@@ -1280,10 +1647,16 @@ async function standIn(st) {
   };
 }
 async function selftest({ check, S }) {
-  const src = await selftestTree();
-  for (const st of STANDINS) {
+  S18.navLegacySelftest19(check);
+  // fix-gate19a: P19-NOTICE-PIC (19-47) and P14-11-DOT (14-11) stand-ins
+  S18.noticeDotSelftest19(check);
+  // fix-p17-records: P17-CRM (17-05, 17-04) stand-ins
+  S18.crmSelftest17(check);
+  S18.studioHonourSelftest19(check);
+  for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;
     try {
+      const src = await selftestTree(st.commit);
       si = await standIn(st);
       const walks = st.dialogs ? [dialogsWalk('diy', st.dialogs)] : st.walks;
       const res = await sameWalk(check, S, st.part, st.size, walks, { base: src, plan: si.tree, quiet: true, noVendorCheck: true });

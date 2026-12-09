@@ -474,6 +474,23 @@
   document.addEventListener('input', clearNudge, true);
   document.addEventListener('change', clearNudge, true);
   document.addEventListener('click', clearNudge, true);
+  // Focus that the Tab key moves (wip/19-floors): on a phone a field reached by Tab keeps focus, so Tab walks on through the
+  // page's fields and controls instead of being sent to the tray (which looped Tab between the bar and the first field).
+  let tabAt = 0;
+  const byTab = () => Date.now() - tabAt < 500;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') tabAt = Date.now();
+  }, true);
+  /** The tabbable element after el in the page's order (positive tabindex is not used by these pages). */
+  const after = (el) => {
+    const all = Array.from(document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]')).filter((x) => {
+      if (x.disabled || x.tabIndex < 0 || x.closest('[hidden], [inert]')) return false;
+      const r = x.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden';
+    });
+    const i = all.indexOf(el);
+    return i >= 0 ? all[i + 1] || null : null;
+  };
   // The field that takes focus is the one the signer is on (esign.js records it just before this runs).
   document.addEventListener('focusin', (e) => {
     const t = e.target;
@@ -483,13 +500,39 @@
     c.st.started = true;
     sync();
     const tin = c.bar.querySelector('.sf-tray:not([hidden]) .sf-tray-in');
-    if (tin && t.matches('.es-f-input') && t.getAttribute('data-fid') === c.st.cursor) tin.focus({ preventScroll: true });
+    if (tin && !byTab() && t.matches('.es-f-input') && t.getAttribute('data-fid') === c.st.cursor) tin.focus({ preventScroll: true });
     // Focus that arrives without a click (after a signature is placed, or with Tab) may land off screen: bring it in.
     const r = (t.closest('.es-f') || t).getBoundingClientRect();
     const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--es-bar-top')) || 0) + (phone.matches ? 8 : 88);
     const bottom = window.innerHeight - (phone.matches ? c.bar.getBoundingClientRect().height + 24 : 16);
     if (r.top < top || r.bottom > bottom) (t.closest('.es-f') || t).scrollIntoView({ block: phone.matches ? 'start' : 'center', inline: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
   });
+  // A blank reached by Tab on a phone (read-only, typed in the tray): Enter, or starting to type, moves to the tray for that
+  // blank, and the key typed lands there; Tab out of the tray goes on to the field after that blank, not back to the first.
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (!t || !t.matches || e.isComposing) return;
+    const c = ctxOf();
+    const tin = c && c.bar.querySelector('.sf-tray:not([hidden]) .sf-tray-in');
+    if (!tin) return;
+    const fid = tin.closest('.sf-tray').getAttribute('data-fid');
+    if (t.matches('.es-doc-sign .es-f-input') && t.readOnly && t.getAttribute('data-fid') === fid) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        tin.focus({ preventScroll: true });
+      } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) tin.focus({ preventScroll: true });
+      return;
+    }
+    if (t === tin && e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      const ctl = controlOf(fid);
+      const to = ctl && after(ctl);
+      if (!to) return;
+      e.preventDefault();
+      tabAt = Date.now();
+      to.focus();
+    }
+  }, true);
   // Enter in a blank moves on, like Next.
   document.addEventListener('keydown', (e) => {
     const t = e.target;

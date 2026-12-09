@@ -23,7 +23,9 @@
  *   SIMULATED, redactLink(text, link), log(ws, entry)
  *
  * firm: { name, shortName, legalName, supportTeam, supportEmail, supportPhone, colors: { primary, accent }, logo,
- * portalName, disclaimer, postalAddress }. Message data never has a field for a taxpayer, bank or account number.
+ * portalName, disclaimer, postalAddress, header?: { id, alt, src? }, accentRule? } (19-10: an investor email's header
+ * picture row and header rule colour; neither given, every message is as before). Message data never has a field for a
+ * taxpayer, bank or account number.
  */
 (function (NS) {
   'use strict';
@@ -66,6 +68,67 @@
   const INK = '#1B1F24';
   /** The button's text colour: white or the ink, whichever stands out more against the firm's colour. */
   const contrastText = (bg) => (contrast('#FFFFFF', bg) >= contrast(INK, bg) ? '#FFFFFF' : INK);
+
+  /*
+   * brand.js's guard (ensureContrast and the OKLCH steps it uses), copied here exactly because this file loads in Node
+   * without brand.js (plan 19-10): the email's header rule in the sponsor's accent is stepped darker until it reads at
+   * 3:1 on white. server/test/emails-header.test.mjs checks the copy against brand.js itself.
+   */
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const toGam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+  const normHex = (h) => (hex(h) ? hex(h).toUpperCase() : null);
+  const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt((normHex(h) || '#000000').slice(i, i + 2), 16) / 255);
+  const rgbToHex = (rgb) => '#' + rgb.map((v) => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+  function rgbToOklab(rgb) {
+    const [r, g, b] = rgb.map(toLin);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  }
+  function oklabToRgb(lab) {
+    const [L, a, b] = lab;
+    const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    return [toGam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), toGam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), toGam(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+  }
+  function toOklch(h) {
+    const [L, a, b] = rgbToOklab(hexToRgb(h));
+    return { l: L, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+  }
+  const inGamut = (rgb) => rgb.every((v) => v >= -0.0005 && v <= 1.0005);
+  function oklch(l, c, h) {
+    l = clamp(l, 0, 1);
+    const hr = (h * Math.PI) / 180;
+    const at = (cc) => oklabToRgb([l, cc * Math.cos(hr), cc * Math.sin(hr)]);
+    let rgb = at(c);
+    if (!inGamut(rgb)) {
+      let lo = 0;
+      let hi = c;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (inGamut(at(mid))) lo = mid;
+        else hi = mid;
+      }
+      rgb = at(lo);
+    }
+    return rgbToHex(rgb);
+  }
+  function ensureContrast(h, bg, target) {
+    if (contrast(h, bg) >= target) return normHex(h);
+    const { l, c, h: hue } = toOklch(h);
+    const darken = luminance(bg) > 0.18;
+    for (let i = 1; i <= 100; i++) {
+      const nl = darken ? l - i * 0.01 : l + i * 0.01;
+      if (nl < 0 || nl > 1) break;
+      const out = oklch(nl, c, hue);
+      if (contrast(out, bg) >= target) return out;
+    }
+    return darken ? '#000000' : '#FFFFFF';
+  }
+  /** The header rule in the sponsor's accent: at least 3:1 on white; '' when the value is not a colour. */
+  const accentRuleOf = (c) => (hex(c) ? ensureContrast(hex(c), '#FFFFFF', 3) : '');
 
   /* ---------- The shared sentences (EM-02) ---------- */
   /** "Anita Shah" or "Shah, Anita": the given name, without stray punctuation ('' when there is none). */
@@ -113,7 +176,7 @@
    * No message names the platform, a vendor or a library (white label). The model maker's names are banned as well, but
    * no shipped file may spell them, so the server's tests hold those two (server/test/emails-guard.test.mjs MODEL_NAMES).
    */
-  const BANNED = [/carrow/i, /\bvale\b/i, /powered by/i, /DIY Portal/i, /amazon/i, /\baws\b/i, /\bses\b/i, /postmark/i, /sendgrid/i, /mailgun/i, /zepto/i, /zoho/i, /\bresend\b/i, /brevo/i, /smtp2go/i, /refract/i, /\bbasic\b/i];
+  const BANNED = [/carrow/i, /\bvale\b/i, /powered by/i, /DIY Portal/i, /amazon/i, /\baws\b/i, /\bses\b/i, /postmark/i, /sendgrid/i, /mailgun/i, /zepto/i, /zoho/i, /\bresend\b/i, /brevo/i, /smtp2go/i, /refract/i, /\bbasic\b/i, /hubspot/i];
   const SIMULATED = '(simulated in this demo)';
 
   /* ---------- The sent log ---------- */
@@ -147,6 +210,19 @@
   /* ---------- The shared layout (EM-03, EM-05) ---------- */
   const RASTER = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=\s]+)$/;
   const ANY_IMAGE = /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/;
+  // The sponsor's header picture (plan 19-10, BR-20): a 3:1 row above the header, 600 wide. In a message for the server it is
+  // cid:header (the mailer adds the firm's own picture as that part, or takes the row out); in a preview only a data or
+  // blob URL the caller put in firm.header.src is drawn, so a preview never asks for a picture.
+  const HEADER_SRC = /^(?:data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]+|blob:[A-Za-z0-9.:/_-]+)$/;
+  const HEADER_ROW = /<tr><td style="padding:0;font-size:0;line-height:0"><img src="[^"]*" alt="[^"]*" width="600" height="200" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:6px 6px 0 0"><\/td><\/tr>\n/;
+  function headerRow(firm, o) {
+    const h = firm.header;
+    if (!h || typeof h !== 'object' || !str(h.id)) return '';
+    const src = o.preview === true ? (HEADER_SRC.test(str(h.src)) ? str(h.src) : '') : 'cid:header';
+    return src ? `<tr><td style="padding:0;font-size:0;line-height:0"><img src="${esc(src)}" alt="${esc(oneLine(h.alt))}" width="600" height="200" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:6px 6px 0 0"></td></tr>\n` : '';
+  }
+  /** The message's HTML without its header picture row (the mailer, when the firm's picture cannot be read). */
+  const withoutHeader = (html) => str(html).replace(HEADER_ROW, '');
   function footerParts(firm) {
     return [firm.legalName || firm.name, oneLine(firm.postalAddress), firm.disclaimer].filter(Boolean);
   }
@@ -161,6 +237,7 @@
     const primary = hex(firm.colors && firm.colors.primary) || '#0F2742';
     const onPrimary = contrastText(primary);
     const brandInk = contrast(primary, '#FFFFFF') >= 4.5 ? primary : INK;
+    const rule = accentRuleOf(firm.accentRule) || primary;
     const logoUrl = str(firm.logo);
     const raster = RASTER.exec(logoUrl);
     const inline = [];
@@ -202,7 +279,7 @@
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#f4f5f7">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f7"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e5e9;border-radius:6px">
-<tr><td style="padding:20px 28px;border-bottom:3px solid ${primary}">${logoHtml}</td></tr>
+${headerRow(firm, o)}<tr><td style="padding:20px 28px;border-bottom:3px solid ${rule}">${logoHtml}</td></tr>
 <tr><td style="padding:28px">
 ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).join('')}${
       parts.note ? `<p style="margin:0 0 6px;color:#5b6470;font-size:14px">${esc(parts.note.from)}:</p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid ${primary};background:#f7f8fa">${esc(parts.note.text).replace(/\n/g, '<br>')}</blockquote>` : ''
@@ -243,7 +320,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       return investorMessage(firm, d, again, off ? `${firm.name}: your invitation to invest in ${off.name}` : `${firm.name}: set up your investor account`, {
         paras: [
           again
-            ? `Here is a new link to complete your investor onboarding with ${firm.name}${off ? ` for ${off.name}` : ''}. Any earlier link we sent no longer works.`
+            ? `Here is a new link to complete your investor onboarding with ${firm.name}${off ? ` for ${off.name}` : ''}${endDot(off ? off.name : firm.name)} Any earlier link we sent no longer works.`
             : off
               ? `${senderLine(firm, inv)} has invited you to invest in ${off.name} and to open your investor account.`
               : `${senderLine(firm, inv)} has invited you to set up your investor account.`
@@ -265,7 +342,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       const rows = again ? [] : [['Offering', off.name]];
       if (inv.cents) rows.push(['Commitment', money(inv.cents, off.currency)]);
       return investorMessage(firm, d, again, `${firm.name}: your subscription to ${off.name}`, {
-        paras: [again ? `Here is a new link to your subscription to ${off.name} with ${firm.name}. Any earlier link we sent no longer works.` : `${senderLine(firm, inv)} has invited you to subscribe to ${off.name}.`],
+        paras: [again ? `Here is a new link to your subscription to ${off.name} with ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.` : `${senderLine(firm, inv)} has invited you to subscribe to ${off.name}${endDot(off.name)}`],
         rows,
         before: [
           again
@@ -281,7 +358,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     access(firm, d, again) {
       return investorMessage(firm, d, again, `${firm.name}: your investor portal`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} has set up your investor portal.`, `Here is a new link to your investor portal with ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} has set up your investor portal.`, `Here is a new link to your investor portal with ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           'Your account is already set up from the documents you completed with us, so there is nothing to fill in. The link below lets you create your login and opens your portal, where you will find your investments, statements and documents.'
@@ -294,7 +371,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       const form = `Form ${taxFormOf(d.investor)}`;
       return investorMessage(firm, d, again, `${firm.name}: your ${form}`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} asks you to complete your ${form}.`, `Here is a new link to complete your ${form} for ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} asks you to complete your ${form}.`, `Here is a new link to complete your ${form} for ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           `The link below opens your ${form}, filled in from the details we hold. You check it and sign it online, or upload a completed form instead. Nothing else is asked.`
@@ -306,7 +383,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     reverify(firm, d, again) {
       return investorMessage(firm, d, again, `${firm.name}: verify your accredited investor status`, {
         paras: [
-          again1(again, `${senderLine(firm, d.invitation)} asks you to verify your accredited investor status again.`, `Here is a new link to verify your accredited investor status for ${firm.name}. Any earlier link we sent no longer works.`)
+          again1(again, `${senderLine(firm, d.invitation)} asks you to verify your accredited investor status again.`, `Here is a new link to verify your accredited investor status for ${firm.name}${endDot(firm.name)} Any earlier link we sent no longer works.`)
         ],
         before: [
           'The link below opens the accreditation step only: you verify your status online. Nothing else is asked.'
@@ -596,11 +673,12 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     locked: 'your account is locked for 15 minutes',
     confirmEmail: 'confirm your email address',
     bankChanged: 'your bank account was changed',
-    bankChangedFirm: "an investor's bank account was changed, confirm it before paying"
+    bankChangedFirm: "an investor's bank account was changed, confirm it before paying",
+    crmConnected: 'a CRM account was connected to your console' // plan 17-03 (C-04): to the firm's Owner
   };
   const SECURITY_VARIANTS = Object.keys(SECURITY_SUBJECTS);
   /** The notices only the firm's own console people receive. */
-  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm'];
+  const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm', 'crmConnected'];
   const DEVICE_WORDS = { Computer: 'computer', Phone: 'phone', Tablet: 'tablet' };
   const TWO_STEP_CHANGE = { on: 'was turned on', off: 'was turned off', reset: 'was reset by your firm; you set it up again at your next sign-in' };
   /** "November 10, 2026 at 12:00 UTC", or '' for a time that is not one. */
@@ -643,6 +721,10 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     } else if (variant === 'bankChanged') {
       paras = [`The bank account for your payments from ${firm.name} was changed${on}.${four ? ` The new account ends in ${four}.` : ''}`, `No payment goes to it until ${firm.name} has confirmed the change.`];
       after = ['If you did not make this change, contact us at once and reset your password from the sign-in page.'];
+    } else if (variant === 'crmConnected') {
+      // Plan 17-03 (C-04, PD-16): names no CRM, no account id and no key (white label).
+      paras = [`A CRM account was connected to the ${where}${on}.`, 'Once syncing is started, investors’ names, email addresses, phone numbers, offerings, commitment amounts and onboarding stages are copied to it.'];
+      after = ['If you did not expect this, disconnect it on the Integrations page.'];
     } else {
       const who = oneLine(d.investor && (d.investor.contact || d.investor.title || d.investor.name)) || 'An investor';
       paras = [`${who}’s bank account for payments was changed${on}.${four ? ` The new account ends in ${four}.` : ''}`, 'No payment goes to it until someone who can release payments confirms the change in the console. Confirm it with the investor first, by a phone number you already hold, never one given in an email.'];
@@ -732,7 +814,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
         paras,
         before: ['To open it on any device, use the link below.'],
         button: { label: 'Open your tax document', href: d.link },
-        after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}. Once the document is open, use Save to keep a copy, and print the saved file.`, until ? `It stays available until ${until}.` : '', questionsLine(firm, d.contact)].filter(Boolean)
+        after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}${endDot(firm.name)} Once the document is open, use Save to keep a copy, and print the saved file.`, until ? `It stays available until ${until}.` : '', questionsLine(firm, d.contact)].filter(Boolean)
       }, d.opts);
     }
     const paras = [`A tax document is available for you in the investor portal: ${oneLine(doc.label)} for ${oneLine(doc.year)}${doc.replaces ? ', which replaces the one posted earlier' : ''}.`, 'To open it, sign in, go to Documents and tap it. Use Download to save or print it.'];
@@ -753,7 +835,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       paras: [first],
       before: ['To read how electronic delivery works and give your consent, use the link below on any device.'],
       button: { label: 'Review and give your consent', href: d.link },
-      after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}. Once you consent, the document opens there; use Save to keep a copy, and print the saved file.`, 'If you do not consent, the document will be sent to you on paper.', questionsLine(firm, d.contact)]
+      after: [`You will be asked for the last four digits of the tax number you gave ${firm.name}${endDot(firm.name)} Once you consent, the document opens there; use Save to keep a copy, and print the saved file.`, 'If you do not consent, the document will be sent to you on paper.', questionsLine(firm, d.contact)]
     }, d.opts);
   }
 
@@ -890,7 +972,8 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     locked: ['team', {}],
     confirmEmail: ['team', { link: SAMPLE_CONFIRM, expiresAt: '2026-11-17T12:00:00.000Z' }],
     bankChanged: ['investor', { last4: '4321' }],
-    bankChangedFirm: ['team', { last4: '4321', investor: { name: 'Anita Shah' } }]
+    bankChangedFirm: ['team', { last4: '4321', investor: { name: 'Anita Shah' } }],
+    crmConnected: ['team', {}]
   };
   function securitySample(variant) {
     const [audience, extra] = SECURITY_SAMPLE[variant];
@@ -960,6 +1043,13 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
   }
   function render(kind, data, opts) {
     const d = Object.assign({}, data || {}, { opts: Object.assign({}, opts || {}) });
+    // The header picture and the accent rule are the investor's emails' (19-10, BR-20); the sponsor's, team and staff
+    // messages keep today's look.
+    if (d.firm && (d.firm.header || d.firm.accentRule) && !(KINDS[kind] && KINDS[kind].audience === 'investor')) {
+      d.firm = Object.assign({}, d.firm);
+      delete d.firm.header;
+      delete d.firm.accentRule;
+    }
     const firm = d.firm || {};
     let variant;
     if (kind === 'invitation' || kind === 'invitation_resent') variant = invitationVariant(d, kind === 'invitation_resent');
@@ -1003,7 +1093,13 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     const s = t.support || {};
     const c = t.colors || {};
     const image = t.logo && t.logo.type === 'image' ? str(t.logo.image) : '';
-    return {
+    // Plan 19-10 (BR-20): tenant.email.header names one of the tenant's own pictures; tenant.email.accent draws the header
+    // rule in the accent, guarded to 3:1 on white. Neither set: the firm exactly as before.
+    const em = t.email && typeof t.email === 'object' ? t.email : {};
+    const pic = str(em.header) && Array.isArray(t.pictures) ? t.pictures.filter((p) => p && p.id === em.header)[0] : null;
+    const rule = em.accent === true ? accentRuleOf(c.accent) : '';
+    const extra = Object.assign(pic ? { header: { id: str(pic.id), alt: str(pic.alt) } } : {}, rule ? { accentRule: rule } : {});
+    return Object.assign({
       name: str(t.name),
       shortName: str(t.shortName),
       legalName: str(t.legalName),
@@ -1015,7 +1111,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
       portalName: str(t.portalName),
       disclaimer: str(t.disclaimer),
       postalAddress: str(t.postalAddress)
-    };
+    }, extra);
   }
   /**
    * May this investor be emailed this message? false only for an optional notice they turned off (new documents,
@@ -1128,7 +1224,7 @@ ${parts.greeting ? para(parts.greeting) : ''}${(parts.paras || []).map(para).joi
     return { results, counts };
   }
 
-  const API = { KINDS, render, givenName, greeting, expirySentence, supportSentence, senderLine, screen, PATTERNS, contrastText, contrast, SIMULATED, BANNED, STATUSES, redactLink, log, money, longDate, esc, firmFromTenant, prefsAllow, applyPrefs, dispatch, summary, TAX_SUBJECT };
+  const API = { KINDS, render, givenName, greeting, expirySentence, supportSentence, senderLine, screen, PATTERNS, contrastText, contrast, SIMULATED, BANNED, STATUSES, redactLink, log, money, longDate, esc, firmFromTenant, withoutHeader, prefsAllow, applyPrefs, dispatch, summary, TAX_SUBJECT };
   if (NS) NS.emails = API;
   if (typeof module !== 'undefined' && module && module.exports) module.exports = API;
 })(typeof window !== 'undefined' && window.CVPortal ? window.CVPortal : typeof globalThis !== 'undefined' && globalThis.CVPortal ? globalThis.CVPortal : null);

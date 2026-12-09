@@ -114,9 +114,10 @@
 .es-f-cue { font-weight: 500; color: color-mix(in srgb, var(--sc) 75%, var(--es-paper-ink)); }
 /* The date (MM/DD/YYYY) also scales with the box's width, so it is never cut off in a narrow blank. */
 .es-f-auto span:not(.sr-only) { font-size: min(calc(72cqh + var(--rule-hair) * 1.44), 17cqw, 15px); font-variant-numeric: tabular-nums; }
-/* Text and name: the box is the size container, so the typed text scales with the field. */
+/* Text and name: the box is the size container, so the typed text scales with the field, up to 16px (the input font floor,
+   19-UI-SPEC §15: a field with the room types at 16px, so a browser does not zoom in). */
 .es-f-text { padding: 0; cursor: text; }
-.es-f-input { display: block; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0 3px; border: 0; border-radius: 0; background: transparent; font-family: inherit; font-size: 12px; font-size: min(calc(72cqh + var(--rule-hair) * 1.44), 15px); line-height: 1; color: var(--es-paper-ink); appearance: none; -webkit-appearance: none; }
+.es-f-input { display: block; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0 3px; border: 0; border-radius: 0; background: transparent; font-family: inherit; font-size: 12px; font-size: min(calc(72cqh + var(--rule-hair) * 1.44), 16px); line-height: 1; color: var(--es-paper-ink); appearance: none; -webkit-appearance: none; }
 /* The box around the input carries the ring, so the input inside it does not draw a second one. */
 .es-f-input:focus, .es-f-input:focus-visible { outline: none; }
 .es-f-input:disabled { cursor: not-allowed; opacity: 0.55; }
@@ -987,4 +988,16 @@ input.fe-well { width: 44px; padding: 0 var(--space-2xs); text-align: center; }
 @media (max-width: 1279px) {
   .fe-rail > .fe-sec-read { display: none; }
   .es-read-again { display: inline; }
+}
+/* Phones: the signing page's own controls have a 44px box (19-UI-SPEC §15 floors), and the guide keeps its height to the pixel,
+   so it covers no more of the page on a small phone (SIGN-05 at 320px). The back link and Decline (no edge, no fill) give the
+   room back with negative margins; each zoom button's box reaches 44x44 past its well's edge, its fill clipped to the well's
+   32x30 as before; Start and Finish are 44px tall and give the 4px back. */
+@media (max-width: 900px) {
+  body.edition-diy:not(.mode-console) .es-back-link { min-height: 44px; margin-block: -10px; }
+  body.edition-diy:not(.mode-console) .es-decline { min-height: 44px; margin-block: -6px; }
+  body.edition-diy:not(.mode-console) .sf-zoom-btn { box-sizing: border-box; min-width: 44px; height: 44px; margin: -7px -6px; padding: 7px 6px; background-clip: content-box; }
+  body.edition-diy:not(.mode-console) .sf-zoom-btn:focus-visible { outline-offset: -5px; }
+  body.edition-diy:not(.mode-console) .sf-zoom-fit { min-width: 64px; }
+  body.edition-diy:not(.mode-console) .sf-bar .sf-acts .btn { min-height: 44px; margin-block: calc(-1 * var(--space-3xs)); }
 }

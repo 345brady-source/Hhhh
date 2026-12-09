@@ -1,0 +1,350 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: style "Editorial Grid / Magazine", colour "Academic Journal / Scholarly Publishing" (navy and citation gold), type "Editorial Classic" Cormorant Garamond over Libre Baskerville · signature: Home set as the front page of a private quarterly: a centred nameplate, the total as the lead story beside the sponsor's photograph, the investments as a numbered contents list · copy: verbatim
+ * critique: a statement that reads like a well-made journal: nameplate and double rule, columns of unequal width, numbered contents, one drop cap, navy ink and one gold.
+ * waive 3: none */
+/*
+ * Quarterly (quarterly): the investor layout drawn from mockup k.html (plan 19-35).
+ * L6 contract (19-26-PLAN.md Layout rules; ruling (a), 498b480e): the :root palette holds every colour literal, the token
+ * blocks reference it; every other rule is scoped to
+ * body.edition-diy.lay-quarterly and aims inside .ip (the investor frame) or .pt (sign-in and the flows). The mockup's citation
+ * gold is the sponsor's primary through --lay-accent (L5). Type: brand.js applies the layout's pair (Cormorant Garamond over
+ * Libre Baskerville) or the sponsor's own as --font-display / --font-body. Corners: controls keep --radius-inner; the
+ * layout's own panels and photos are square (--lay-panel-radius 0).
+ * The dark variant sits on the layout's own darkest colour (19-26 LAYOUTS alt: the mockup's navy ink as the ground).
+ */
+
+/* ---------- the palette, declared once (the only colour literals): light (l) and the dark variant (d) ---------- */
+:root {
+  --qy-l-bg: #F8F6F1; --qy-l-surface: #FFFDF9; --qy-l-surface-2: #EFECE4; --qy-l-ink: #1E3A5F; --qy-l-ink-2: #334155; --qy-l-muted: #5B6472; --qy-l-line: #D9D4C7; --qy-l-rule: #1E3A5F; --qy-l-dark: #1E3A5F; --qy-l-on-dark: #F8F6F1; --qy-l-on-dark-2: #D9D4C7; --qy-l-mast-bg: #F8F6F1;
+  --qy-d-bg: #1E3A5F; --qy-d-surface: #24446C; --qy-d-surface-2: #2A4B75; --qy-d-ink: #F8F6F1; --qy-d-ink-2: #DCE3EC; --qy-d-muted: #B7C3D3; --qy-d-line: #4A6890; --qy-d-rule: #C9D3E0; --qy-d-dark: #152B47; --qy-d-on-dark: #F8F6F1; --qy-d-on-dark-2: #C9D3E0; --qy-d-mast-bg: #1E3A5F;
+}
+/* ---------- (a) the mockup's own scheme ---------- */
+body.edition-diy.lay-quarterly:not(.mode-console) {
+  --lay-key: quarterly;
+  --lay-bg: var(--qy-l-bg); --lay-surface: var(--qy-l-surface); --lay-surface-2: var(--qy-l-surface-2); --lay-ink: var(--qy-l-ink); --lay-ink-2: var(--qy-l-ink-2); --lay-muted: var(--qy-l-muted); --lay-line: var(--qy-l-line); --lay-rule: var(--qy-l-rule); --lay-dark: var(--qy-l-dark); --lay-on-dark: var(--qy-l-on-dark); --lay-on-dark-2: var(--qy-l-on-dark-2); --lay-mast-bg: var(--qy-l-mast-bg);
+  --lay-panel-radius: 0; --lay-shadow: none;
+  /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent);
+}
+/* ---------- (b) the dark variant: the navy ground, cream ink ---------- */
+:root[data-theme="dark"] body.edition-diy.lay-quarterly:not(.mode-console) {
+  --lay-key: quarterly;
+  --lay-bg: var(--qy-d-bg); --lay-surface: var(--qy-d-surface); --lay-surface-2: var(--qy-d-surface-2); --lay-ink: var(--qy-d-ink); --lay-ink-2: var(--qy-d-ink-2); --lay-muted: var(--qy-d-muted); --lay-line: var(--qy-d-line); --lay-rule: var(--qy-d-rule); --lay-dark: var(--qy-d-dark); --lay-on-dark: var(--qy-d-on-dark); --lay-on-dark-2: var(--qy-d-on-dark-2); --lay-mast-bg: var(--qy-d-mast-bg);
+  --lay-panel-radius: 0; --lay-shadow: none;
+  /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent-on-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay-quarterly:not(.mode-console) {
+    --lay-key: quarterly;
+    --lay-bg: var(--qy-d-bg); --lay-surface: var(--qy-d-surface); --lay-surface-2: var(--qy-d-surface-2); --lay-ink: var(--qy-d-ink); --lay-ink-2: var(--qy-d-ink-2); --lay-muted: var(--qy-d-muted); --lay-line: var(--qy-d-line); --lay-rule: var(--qy-d-rule); --lay-dark: var(--qy-d-dark); --lay-on-dark: var(--qy-d-on-dark); --lay-on-dark-2: var(--qy-d-on-dark-2); --lay-mast-bg: var(--qy-d-mast-bg);
+    --lay-panel-radius: 0; --lay-shadow: none;
+    /* the header's focus ring in the ring colour the mockup approved (19-31 ruling) */ --ip-h-focus: var(--lay-accent-on-dark);
+  }
+}
+
+/* ---------- Shared: focus, links, figures ---------- */
+body.edition-diy.lay-quarterly .pt :focus-visible { outline: 2px solid var(--lay-accent); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-quarterly .ip .ip-head :focus-visible { outline-color: var(--ip-h-focus); }
+body.edition-diy.lay-quarterly .pt main a { text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+body.edition-diy.lay-quarterly .pt main a:hover { color: var(--lay-accent); }
+/* links and link buttons in the ink with the accent underline (the mockup's citation gold), in both appearances */
+body.edition-diy.lay-quarterly .pt main a:not(.btn),
+body.edition-diy.lay-quarterly .pt main .link-btn,
+body.edition-diy.lay-quarterly .pt main .sec-link { color: var(--lay-ink); text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .pt main .notice-dismiss { color: var(--lay-ink-2); }
+/* pressed: links, link buttons, tabs and the lockup dim while held (the mockup's a:active), without moving */
+body.edition-diy.lay-quarterly .pt a:active,
+body.edition-diy.lay-quarterly .pt .link-btn:active,
+body.edition-diy.lay-quarterly .pt .help-entry:active { opacity: 0.8; }
+body.edition-diy.lay-quarterly .pt .ip-num,
+body.edition-diy.lay-quarterly .pt td.num,
+body.edition-diy.lay-quarterly .pt .figs dd,
+body.edition-diy.lay-quarterly .pt .kpis dd,
+body.edition-diy.lay-quarterly .pt .ov-metrics dd { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- The nameplate (investor frame) ---------- */
+body.edition-diy.lay-quarterly .ip .ip-head { background: var(--lay-mast-bg); border-bottom: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ip-logo .lockup { gap: var(--space-3); }
+body.edition-diy.lay-quarterly .ip .ip-logo .wm { display: flex; flex-direction: row; align-items: baseline; gap: 0.28em; }
+body.edition-diy.lay-quarterly .ip .ip-logo .wm-name { font: var(--display-weight) 2.25rem/1 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-logo .wm-tag { font: 500 2.25rem/1 var(--font-display); color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-who { font-size: var(--type-s); }
+body.edition-diy.lay-quarterly .ip .ip-who-name { font-weight: 400; color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .ip .ip-out { text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .help-entry { border-color: var(--lay-line); background: transparent; }
+body.edition-diy.lay-quarterly .ip .help-entry span { font-family: var(--font-display); font-style: italic; font-size: var(--type-m); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-quarterly .ip .ip-head {
+    top: -88px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 88px auto;
+    grid-template-areas: "ask logo who" "tabs tabs tabs"; column-gap: var(--space-6);
+  }
+  body.edition-diy.lay-quarterly .ip .ip-head { border-bottom: 0; }
+  body.edition-diy.lay-quarterly .ip .ip-bar { grid-row: 1; grid-column: 1 / -1; border-bottom: 3px double var(--lay-rule); }
+  body.edition-diy.lay-quarterly .ip .ip-tabs { border-bottom: 1px solid var(--lay-rule); }
+  body.edition-diy.lay-quarterly .ip .ip-logo { justify-self: center; }
+  body.edition-diy.lay-quarterly .ip .help-entry { justify-self: start; width: 240px; max-width: 100%; }
+  body.edition-diy.lay-quarterly .ip .ip-who { justify-self: end; }
+  body.edition-diy.lay-quarterly .ip .ip-nav { justify-content: center; gap: var(--space-8); }
+  body.edition-diy.lay-quarterly .ip .ip-nav a { min-height: 48px; font-size: var(--type-s); color: var(--lay-ink-2); border-bottom: 0; }
+  body.edition-diy.lay-quarterly .ip .ip-nav a[aria-current="page"] { color: var(--lay-ink); font-weight: 400; }
+  body.edition-diy.lay-quarterly .ip .ip-nav a[aria-current="page"] .ip-tab-label { text-decoration: underline; text-decoration-color: var(--lay-accent); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
+  body.edition-diy.lay-quarterly .ip .ip-nav a:hover .ip-tab-label { text-decoration: underline; text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-quarterly .ip .ip-head { border-bottom: 0; }
+  body.edition-diy.lay-quarterly .ip .ip-bar { grid-row: 1; grid-column: 1 / -1; border-bottom: 3px double var(--lay-rule); }
+  body.edition-diy.lay-quarterly .ip .ip-logo .wm-name { font-size: 1.625rem; white-space: nowrap; overflow: clip; text-overflow: ellipsis; }
+  body.edition-diy.lay-quarterly .ip .ip-menu { border-color: var(--lay-line); border-radius: var(--radius-inner); }
+  body.edition-diy.lay-quarterly .ip .help-entry { border-color: var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ip-tabs { border-bottom: 1px solid var(--lay-rule); }
+}
+
+/* ---------- Every investor page: titles, sections, figures and tables set like the journal's columns ---------- */
+body.edition-diy.lay-quarterly .ip .ip-main .pt-title { padding-bottom: var(--space-4); border-bottom: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ip-main .pt-title h1 { font: var(--display-weight) 3.25rem/1.02 var(--font-display); letter-spacing: -0.01em; color: var(--lay-ink); text-wrap: balance; }
+body.edition-diy.lay-quarterly .ip .ip-main .pt-title p { font: 400 var(--type-s)/1.5 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-main .sec { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy.lay-quarterly .ip .ip-main .sec-head { border-bottom: 1px solid var(--lay-rule); padding-bottom: var(--space-2); }
+body.edition-diy.lay-quarterly .ip .ip-main .sec-head h2 { font: var(--display-weight) 2rem/1.1 var(--font-display); color: var(--lay-ink); text-wrap: balance; }
+body.edition-diy.lay-quarterly .ip .ip-main .sec-link { font-size: var(--type-s); }
+body.edition-diy.lay-quarterly .ip .ip-main .figs { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-bottom: 1px solid var(--lay-rule); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .ip .ip-main .figs .fig + .fig { border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-main .figs dd { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.875rem; line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-main .tbl thead th { color: var(--lay-muted); border-bottom: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ip-main .tbl tbody td,
+body.edition-diy.lay-quarterly .ip .ip-main .tbl tbody th { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-main .tbl td.num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.125rem; color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-main .list > * { border-top-color: var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-main .list-title { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; line-height: 1.2; }
+body.edition-diy.lay-quarterly .ip .ip-main .notices { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-bottom: 1px solid var(--lay-rule); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .ip .ip-main .notice { padding-inline: 0; }
+body.edition-diy.lay-quarterly .ip .es-banner, body.edition-diy.lay-quarterly .ip .iv-banner { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-bottom: 1px solid var(--lay-rule); border-radius: 0; padding-inline: 0; }
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-quarterly .ip .ip-main .pt-title h1 { font-size: 2.5rem; }
+  body.edition-diy.lay-quarterly .ip .ip-main .sec-head h2 { font-size: 1.75rem; }
+  body.edition-diy.lay-quarterly .ip .ip-main .figs .fig + .fig { border-left: 0; border-top: 1px solid var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ip-main .tbl-stack tbody tr { border-bottom: 1px solid var(--lay-line); }
+}
+
+/* ---------- Home: the lead spread ---------- */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-spread { display: grid; gap: var(--space-10); padding-block: var(--space-10); border-bottom: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-spread:first-child { padding-top: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-spread:last-child { border-bottom: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); align-items: start; }
+body.edition-diy.lay-quarterly .ip .ip-home.ip-nocover .qy-lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead.qy-new { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+body.edition-diy.lay-quarterly .ip .ip-home.ip-nocover .qy-lead.qy-new { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-main { min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+body.edition-diy.lay-quarterly .ip .ip-home .hm-head { display: block; margin: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .hm-head > div { display: flex; flex-direction: column; gap: var(--space-3); }
+body.edition-diy.lay-quarterly .ip .ip-home .hm-head h1 { font: var(--display-weight) 3.75rem/0.98 var(--font-display); letter-spacing: -0.01em; color: var(--lay-ink); text-wrap: balance; }
+body.edition-diy.lay-quarterly .ip .ip-home .hm-head > div > p { order: -1; margin: 0; font-size: var(--type-s); color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-home .hm-asof { margin: var(--space-3) 0 0; font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total { padding-top: var(--space-4); border-top: 1px solid var(--lay-rule); }
+/* the total as the lead figure, its sentence as the caption under it: "Total value, 1.40x the amount contributed." (the
+ * sentence's own words and order; the figure is placed first in the grid) */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); align-items: baseline; margin: 0; font: 400 var(--type-s)/1.6 var(--font-body); font-style: normal; color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong:first-of-type { grid-row: 1; grid-column: 1 / -1; margin-bottom: var(--space-2); font: var(--display-weight) 4.75rem/1 var(--font-display); letter-spacing: -0.02em; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong + strong { margin-inline: 0.3em; color: var(--lay-accent); font-weight: 700; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-bars { margin-top: var(--space-6); }
+/* the cover: the sponsor's photograph at 4:5, square */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner { height: auto; margin: 0; background: none; overflow: clip; border-radius: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+/* the column: the Portfolio heading, the four figures down the column, notices and offerings */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column { min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); padding-left: var(--space-6); border-left: 1px solid var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-col-head .sec-head { margin-bottom: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-col-head .sec-head h2 { font-size: 1.5rem; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis { display: block; margin: 0; border-top: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis > div { padding: 0 0 var(--ip-row-pad); margin-bottom: var(--ip-row-pad); border-left: 0; border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis > div:last-child { margin-bottom: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis dt { order: 0; margin: 0; font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis dd { order: 1; font: var(--display-weight) 1.875rem/1.15 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis .kpi-note { order: 2; font-size: var(--type-s); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notices { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notice { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; font-size: var(--type-s); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notice-text { display: flex; flex-direction: column; gap: var(--space-1); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notice + .notice { padding-top: var(--space-4); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notice-text strong { font: 400 var(--type-s)/1.5 var(--font-body); color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .notice-actions { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .es-banner,
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .iv-banner,
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .done-box { margin: 0; padding: var(--space-4) 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-column .offer { flex-direction: column; align-items: flex-start; }
+
+/* ---------- Home: the contents, "In this account" ---------- */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-head { flex-wrap: wrap; margin-bottom: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-kicker { flex-basis: 100%; margin: 0; font-size: var(--type-s); color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-toc { grid-template-columns: minmax(0, 1fr); gap: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-invs { list-style: none; margin: 0; padding: 0; counter-reset: qy-inv; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-invs > li { border-bottom: 1px solid var(--lay-line); counter-increment: qy-inv; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv {
+  display: grid; grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr)) auto; column-gap: var(--space-4); row-gap: var(--space-1);
+  align-items: baseline; padding-block: calc(var(--ip-row-pad) + var(--space-1));
+}
+/* the contents' numbers 01, 02 ... in the display face and the accent: a counter, so the page's text is today's */
+body.edition-diy.lay-quarterly .ip .ip-home .ip-invs .ip-inv::before { content: counter(qy-inv, decimal-leading-zero); grid-column: 1; grid-row: 1 / span 3; align-self: start; font: 500 3rem/1 var(--font-display); color: var(--lay-accent); font-variant-numeric: lining-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name { grid-column: 2 / 5; grid-row: 1; margin: 0; font: var(--display-weight) 1.5rem/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name a { color: inherit; text-decoration: none; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-type { grid-column: 2 / 5; grid-row: 2; margin: 0; font-size: var(--type-s); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs { display: contents; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div { grid-row: 3; display: flex; flex-direction: column; gap: var(--space-3xs); min-width: 0; margin-top: var(--space-3); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(1) { grid-column: 2; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(2) { grid-column: 3; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(3) { grid-column: 5; grid-row: 1 / span 3; align-self: start; margin-top: 0; text-align: right; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(4) { grid-column: 4; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs dt { font-size: var(--type-xs); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs dd { margin: 0; font: var(--display-weight) 1.125rem/1.25 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(3) dd { font-size: 1.625rem; line-height: 1.1; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(4) dd { font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs .sub { display: block; font: 400 var(--type-xs)/1.3 var(--font-body); color: var(--lay-muted); }
+
+/* ---------- Home: the story spread (the firm with its drop cap, beside Recent documents) ---------- */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-story { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+body.edition-diy.lay-quarterly .ip .ip-home .qy-story.qy-story-solo { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-text { margin: var(--space-5) 0; font-size: var(--type-m); line-height: 1.7; color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-text::first-letter { float: left; font: var(--display-weight) 4.25rem/0.8 var(--font-display); color: var(--lay-accent); padding: var(--space-2) var(--space-3) 0 0; }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); border-color: var(--lay-line); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-metrics dd { font: var(--display-weight) 1.75rem/1.1 var(--font-display); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-contact strong { font-weight: 700; }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="docs"] .list > * { padding-block: var(--ip-row-pad); }
+
+/* ---------- Home: Latest updates, three columns of stories ---------- */
+body.edition-diy.lay-quarterly .ip .ip-home .qy-stories { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8) var(--space-6); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list > a { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 0; border-top: 0; color: var(--lay-ink); text-decoration: none; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-post-pic { margin: 0 0 var(--space-2); overflow: clip; border-radius: 0; }
+body.edition-diy.lay-quarterly .ip .ip-home .ip-post-pic img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list > a:hover .list-title { text-decoration: underline; text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list-title { text-decoration: none; font: var(--display-weight) 1.25rem/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list-meta { font-size: var(--type-xs); color: var(--lay-muted); }
+
+/* ---------- Home at 1024: the column under the lead, its figures in a row ---------- */
+@media (max-width: 64rem) {
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-column { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-4); }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis > div { margin-bottom: 0; }
+}
+
+/* ---------- Phones: one column, the cover first at 4:3 ---------- */
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-spread,
+  body.edition-diy.lay-quarterly .ip .ip-home.ip-nocover .qy-lead,
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead.qy-new,
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-story { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-block: var(--space-8); }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner { order: -1; }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead .hm-banner img { aspect-ratio: 4 / 3; }
+  body.edition-diy.lay-quarterly .ip .ip-home .hm-head h1 { font-size: 2.75rem; }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-lead-total .pf-foot strong:first-of-type { font-size: 3.5rem; }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
+  body.edition-diy.lay-quarterly .ip .ip-home .qy-column .kpis > div { margin-bottom: 0; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv { grid-template-columns: 44px repeat(2, minmax(0, 1fr)); column-gap: var(--space-3); }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-invs .ip-inv::before { grid-row: 1 / span 5; font-size: 2rem; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name,
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-type { grid-column: 2 / 4; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name { font-size: 1.375rem; }
+  /* the investment's name is its link: a 44px target on phones */
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(1) { grid-column: 2; grid-row: 4; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(2) { grid-column: 3; grid-row: 4; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(3) { grid-column: 2 / 4; grid-row: 3; margin-top: var(--space-2); text-align: left; }
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-inv-figs > div:nth-child(4) { grid-column: 2 / 4; grid-row: 5; }
+  body.edition-diy.lay-quarterly .ip .ip-home [data-part="firm"] .ov-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.edition-diy.lay-quarterly .ip .ip-home [data-part="updates"] .list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Sign-in and the flows: the nameplate, then the page on paper ---------- */
+body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head { background: var(--lay-bg); color: var(--lay-ink); border-bottom: 0; }
+body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head .pt-head-in { border-bottom: 3px double var(--lay-rule); }
+body.edition-diy.lay-quarterly .pt.pt-auth .pt-logo .wm { display: flex; flex-direction: row; align-items: baseline; gap: 0.28em; }
+body.edition-diy.lay-quarterly .pt.pt-auth .pt-logo .wm-name { font: var(--display-weight) 1.75rem/1 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .pt.pt-auth .pt-logo .wm-tag { font: 500 1.75rem/1 var(--font-display); color: var(--lay-accent); }
+body.edition-diy.lay-quarterly .pt.pt-auth .help-entry { border-color: var(--lay-line); background: transparent; }
+body.edition-diy.lay-quarterly .pt.pt-auth main h1 { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--lay-ink); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head .pt-head-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--space-6); min-height: 88px; }
+  body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head .pt-head-in > * { grid-row: 1; grid-column: 3; justify-self: end; margin: 0; }
+  body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head .pt-head-in > .pt-logo { grid-column: 2; justify-self: center; }
+  body.edition-diy.lay-quarterly .pt.pt-auth > .pt-head .pt-head-in > .ob-note { grid-column: 1; justify-self: start; }
+}
+/* sign-in: the picture 4:5 beside the form on paper; phones: the picture 4:3 above; no picture: the form alone, centred */
+body.edition-diy.lay-quarterly .pt.ip-si.ip-si .auth-card { background: none; color: var(--lay-ink); border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+body.edition-diy.lay-quarterly .pt.ip-si.ip-si .auth-form { padding: 0; background: none; color: var(--lay-ink); border-radius: 0; }
+body.edition-diy.lay-quarterly .pt.ip-si.ip-si .auth-help { border-top: 1px solid var(--lay-rule); color: var(--lay-ink-2); }
+body.edition-diy.lay-quarterly .pt.ip-si.ip-si .auth-help h2 { color: var(--lay-ink); font-family: var(--font-display); font-weight: var(--display-weight); }
+body.edition-diy.lay-quarterly .pt.ip-si .auth-form h1 { font-size: 2.75rem; line-height: 1.05; padding-bottom: var(--space-3); border-bottom: 1px solid var(--lay-rule); text-wrap: balance; }
+body.edition-diy.lay-quarterly .pt.ip-si .auth-art { border-radius: 0; background: none; }
+body.edition-diy.lay-quarterly .pt.ip-si .sg-card { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-radius: 0; box-shadow: none; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-quarterly .pt.ip-si .auth.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); padding-block: var(--space-10); }
+  body.edition-diy.lay-quarterly .pt.ip-si.si-right .auth.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.edition-diy.lay-quarterly .pt.ip-si .auth-art { aspect-ratio: 4 / 5; top: var(--space-6); }
+  body.edition-diy.lay-quarterly .pt.ip-si.si-above .auth-art { aspect-ratio: 5 / 2; }
+  body.edition-diy.lay-quarterly .pt.ip-si .auth:not(.has-art) { max-width: 480px; margin-inline: auto; padding-block: var(--space-10); }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-quarterly .pt.pt-auth .pt-logo .wm-name, body.edition-diy.lay-quarterly .pt.pt-auth .pt-logo .wm-tag { font-size: 1.5rem; }
+  body.edition-diy.lay-quarterly .pt.ip-si .auth-art { aspect-ratio: 4 / 3; }
+  body.edition-diy.lay-quarterly .pt.ip-si.ip-si .auth-card { margin-inline: max(var(--space-4), env(safe-area-inset-left, 0px)) max(var(--space-4), env(safe-area-inset-right, 0px)); padding: 0 0 var(--space-8); }
+  body.edition-diy.lay-quarterly .pt.ip-si .auth-form h1 { font-size: 2.25rem; }
+}
+/* the flows' panels on paper under a rule; their steps numbered in the display face */
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-form,
+body.edition-diy.lay-quarterly .pt.pt-auth .ivf-form,
+body.edition-diy.lay-quarterly .pt.pt-auth .auth-card,
+body.edition-diy.lay-quarterly .pt.pt-auth .dr-rv-wrap,
+body.edition-diy.lay-quarterly .pt.pt-auth .ivf-msg { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-form,
+body.edition-diy.lay-quarterly .pt.pt-auth .ivf-form,
+body.edition-diy.lay-quarterly .pt.pt-auth .dr-rv-wrap,
+body.edition-diy.lay-quarterly .pt.pt-auth .ivf-msg { padding: var(--space-6) 0 var(--space-4); }
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-form .ob-actions { border-top-color: var(--lay-line); }
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-steps li { font-family: var(--font-display); font-size: var(--type-m); }
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-num { background: var(--lay-bg); border-color: var(--lay-line); color: var(--lay-ink); font-family: var(--font-display); font-weight: var(--display-weight); border-radius: 0; }
+body.edition-diy.lay-quarterly .pt.pt-auth .ob-steps li.current .ob-num { border-color: var(--lay-accent); color: var(--lay-ink); }
+
+/* ---------- The footer under the double rule ---------- */
+body.edition-diy.lay-quarterly .pt .ip-foot { border-top: 3px double var(--lay-rule); background: var(--lay-bg); }
+body.edition-diy.lay-quarterly .pt .ip-foot a:hover { color: var(--lay-accent); }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy.lay-quarterly .pt *, body.edition-diy.lay-quarterly .pt *::before, body.edition-diy.lay-quarterly .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- Team grid (plan 19-46): column rules between the people, framed portraits, the role in the body face ---------- */
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic { padding: var(--space-1); border: 1px solid var(--lay-rule); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--type-l); line-height: 1.15; color: var(--lay-ink); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-role { font: 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-quarterly .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+@media (min-width: 56.3125rem) {
+  /* the rule sits in the middle of the gap, so every column (and portrait) keeps the same width */
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-team-grid { column-gap: var(--space-10); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person { position: relative; }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-person::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(-1 * var(--space-5)); border-left: 1px solid var(--lay-line); }
+  body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-2 > .ipb-person:nth-child(2n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-3 > .ipb-person:nth-child(3n + 1)::before, body.edition-diy.lay-quarterly .ip .ipb-team .ipb-cols-4 > .ipb-person:nth-child(4n + 1)::before { content: none; }
+}
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: 960px; margin-inline: auto; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-quarterly .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
+}
+/* ---------- 19-48: the fixed areas' variants (variants19.css draws them) ---------- */
+/* Latest updates in a half-width column: two columns of stories */
+body.edition-diy.lay-quarterly .ip .ip-home .ip-vcol [data-part="updates"] .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 45rem) {
+  body.edition-diy.lay-quarterly .ip .ip-home .ip-vcol [data-part="updates"] .list { grid-template-columns: minmax(0, 1fr); }
+}

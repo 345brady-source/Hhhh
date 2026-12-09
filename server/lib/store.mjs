@@ -89,6 +89,9 @@ export function openStore(file) {
   data.taxdocs = data.taxdocs || {}; // tax documents delivered to the investor's own device (lib/taxdocs.mjs, plan 10-12)
   data.senders = data.senders || {}; data.maillog = data.maillog || {}; data.mailsuppress = data.mailsuppress || {}; data.mailprefs = data.mailprefs || {}; // sponsors' senders, the sealed sent log, bounce and complaint lists, mail preferences (plans 13-02, 13-03, 13-04)
   data.inbox = data.inbox || {}; data.rooms = data.rooms || {}; // portal messages and the data room, sealed and append-only (lib/inbox.mjs, lib/dataroom.mjs; mounted by plan 14-08)
+  data.crm = data.crm || {}; // the firm's CRM connection, one record per workspace, its access key sealed (lib/crm.mjs, plan 17-01)
+  data.crmlinks = data.crmlinks || {}; // which CRM record each portal record is, and the last fields it accepted, sealed (lib/crm.mjs, plan 17-02)
+  data.crmlog = data.crmlog || {}; // the CRM sync log, one entry per write attempt, the person part sealed (lib/crm.mjs, plan 17-03)
   let timer = null;
   const flush = () => {
     clearTimeout(timer);

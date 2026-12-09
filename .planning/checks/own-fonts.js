@@ -1,5 +1,10 @@
 // gate: browser
 // last "OWN FONTS: PASS (parts run: 9)"
+// Phase 19 (19-27): the table gains the ten layout families (Cormorant Garamond, Inter, Playfair Display, Libre
+// Baskerville, Cormorant, Montserrat, Cinzel, Josefin Sans, Bodoni Moda, Geist); source-serif-4-400.css (Source Serif 4
+// at 400 over source-serif-4.css's files) is pinned as the one extra stylesheet; the page parts add a pass per layout
+// pair (tenant.font 'layout', theme.layout <key>, applied as app.js applies a tenant setting) when NS.brand.LAYOUTS
+// exists (19-26), else print "NOTE layout pairs not on this tree".
 // Quick 2026-11-27 own-fonts (W5; DECISIONS 1-4, PC-F1..PC-F6): every face the portal uses comes from its own origin.
 // It holds its own table of the families (stem, family, weights, styles, subsets, package), never the build tool's list.
 // Parts:
@@ -62,8 +67,23 @@ const TABLE = [
   // plan 18-02 (18-UI-SPEC "Fonts", D-14): the three default families, every subset the packages have (no greek-ext in any)
   { stem: 'brygada-1918', family: 'Brygada 1918', weights: [400, 500, 700], declared: '400 700', styles: ['normal', 'italic'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource-variable/brygada-1918@5.3.0', integrity: 'sha512-BbsFcgXc6HkA8JJs0YMdHe9JxF2aUjOQuSSJIpuz+yv749Kv5KxPkP3L7X6sJZQsFvYZ8WW+m5d12xhqu46SiA==' },
   { stem: 'ysabeau-office', family: 'Ysabeau Office', weights: [400, 600], declared: '1 1000', styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource-variable/ysabeau-office@5.3.0', integrity: 'sha512-bsfzFCRVg7IP77t5rDLsHYaiCJW7HEn3JgAsh0FEnewsoOXo51+ZMJHxZ8+WVM3M1H3jwtalm1IPNfD7QjCFvg==' },
-  { stem: 'ysabeau-sc', family: 'Ysabeau SC', weights: [500], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource/ysabeau-sc@5.3.0', integrity: 'sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==' }
+  { stem: 'ysabeau-sc', family: 'Ysabeau SC', weights: [500], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek'], pkg: '@fontsource/ysabeau-sc@5.3.0', integrity: 'sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==' },
+  // plan 19-03 (19-UI-SPEC §3, §20): Bona Nova 400 and 400 italic, every subset of the package
+  { stem: 'bona-nova', family: 'Bona Nova', weights: [400], styles: ['normal', 'italic'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek', 'hebrew'], pkg: '@fontsource/bona-nova@5.3.1', integrity: 'sha512-S49NXHbESYg4SCNJUm7OOhcVtG6R3V7Y9MbV1NYX8SdcYM4WjE5C63fWlVJp6vuVBsfpbN4gRTcj1CUtkSzujA==' },
+  // plan 19-27 (19-26 L2): the ten layouts' families, the static per-weight files, every subset the packages ship for them
+  { stem: 'cormorant-garamond', family: 'Cormorant Garamond', weights: [300, 400, 500, 600, 700], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext'], pkg: '@fontsource/cormorant-garamond@5.3.1', integrity: 'sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==' },
+  { stem: 'inter', family: 'Inter', weights: [400, 500, 600, 700, 800, 900], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext', 'greek', 'greek-ext'], pkg: '@fontsource/inter@5.3.1', integrity: 'sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==' },
+  { stem: 'playfair-display', family: 'Playfair Display', weights: [400, 500, 600, 700], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic'], pkg: '@fontsource/playfair-display@5.3.1', integrity: 'sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==' },
+  { stem: 'libre-baskerville', family: 'Libre Baskerville', weights: [400, 500, 600, 700], styles: ['normal', 'italic'], keys: ['400|normal', '500|normal', '600|normal', '700|normal', '400|italic'], subsets: ['latin', 'latin-ext'], pkg: '@fontsource/libre-baskerville@5.3.1', integrity: 'sha512-U+fZ5mF52rvVFLKxrijvwPV6PBgZ2h5eD1ULvzc16RXnv0d6zX935qkTx0b684VuF04dN/t20WQXGHdr4F4Onw==' },
+  { stem: 'cormorant', family: 'Cormorant', weights: [400, 500, 600, 700], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext'], pkg: '@fontsource/cormorant@5.3.1', integrity: 'sha512-/HMHhJ30aHzIKfpcvfQNDxc3GLaFvtmVHSCGYGy5ySEw0dfJ4WJWMZdZDyXZDhkm/JOPPv/gxsE7JHdIaf0oZw==' },
+  { stem: 'montserrat', family: 'Montserrat', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext'], pkg: '@fontsource/montserrat@5.3.1', integrity: 'sha512-VdIu3cnNYsyqT7MNt6IV9vLdSjFnoI+ZoZwSoY6Rs28fWKsd9kZ76JcwE2i9ONC98Tkadvrhjy838WMnGa+NwQ==' },
+  { stem: 'cinzel', family: 'Cinzel', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext'], pkg: '@fontsource/cinzel@5.3.1', integrity: 'sha512-ufbWVewK5gDCQ2PFu4JX2jQ6IQxXyyLfcLBTHew8DXnF20/sXwewVK/mE1awA4/c03zKSJk5L/YxwEwcBRXmzg==' },
+  { stem: 'josefin-sans', family: 'Josefin Sans', weights: [300, 400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese'], pkg: '@fontsource/josefin-sans@5.3.1', integrity: 'sha512-wjzZhlR2KVpMXxNiWjF89TpAKiPbz6IRcpJE/7cb9qTb+t8l0dQdLodaLiuTcH5+z/TvqOIHbFIqu5CbuCNXRA==' },
+  { stem: 'bodoni-moda', family: 'Bodoni Moda', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'math', 'symbols'], pkg: '@fontsource/bodoni-moda@5.3.1', integrity: 'sha512-SeCxAaiOJ9/tiuM1RikmadXwyIoVyGP4oy8g9gWVCnbKn7ZPySLa9m1V7WPClFedTllxQcKPo4ZXG/8XOZnj3A==' },
+  { stem: 'geist', family: 'Geist', weights: [400, 500, 600], styles: ['normal'], subsets: ['latin', 'latin-ext', 'vietnamese', 'cyrillic', 'cyrillic-ext'], pkg: '@fontsource/geist@5.3.1', integrity: 'sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==' }
 ];
+// plan 19-27: the one stylesheet that is not a family of the table: Source Serif 4 at 400 over source-serif-4.css's files.
+const EXTRA_SHEETS = { 'source-serif-4-400': { base: 'source-serif-4', weight: '400' } };
 // The families every page links by default (plan 18-02): their stylesheets, and the styles and weights that must load.
 const DEFAULTS = [
   { stem: 'brygada-1918', family: 'Brygada 1918', loads: ['400', 'italic 400', '500', '700'] },
@@ -80,8 +100,11 @@ const CHOICES = {
   serif: { css: ['source-serif-4', 'source-sans-3'], display: 'Source Serif 4', body: 'Source Sans 3' },
   plex: { css: ['ibm-plex-sans'], display: 'IBM Plex Sans', body: 'IBM Plex Sans' },
   franklin: { css: ['public-sans'], display: 'Public Sans', body: 'Public Sans' },
-  manrope: { css: ['manrope'], display: 'Manrope', body: 'Manrope' }
+  manrope: { css: ['manrope'], display: 'Manrope', body: 'Manrope' },
+  bonanova: { css: ['bona-nova', 'hanken-grotesk'], display: 'Bona Nova', body: 'Hanken Grotesk', selfServe: true } // plan 19-03 (OQ-5): self-serve pages only
 };
+// The Typeface choices a page offers: the managed edition (index.html) keeps the seven; the self-serve pages add Bona Nova.
+const choicesOf = (page) => Object.keys(CHOICES).filter((k) => !CHOICES[k].selfServe || page !== 'index.html');
 // The handwriting styles of signature.js and the face each is drawn in (esign.css --es-hand-<id>, first family).
 const HANDS = { formal: 'Pinyon Script', flowing: 'Mrs Saint Delafield', casual: 'Caveat', quick: 'Nothing You Could Do', neat: 'Bad Script', bold: 'Mr Dafoe' };
 const WEIGHT_OF_HAND = { casual: 500 };
@@ -171,7 +194,7 @@ async function pins({ check }) {
   check('every SHA256SUMS line names a file that is there', ghost.length === 0, ghost);
 
   const sheets = fs.readdirSync(FONTS_DIR).filter((f) => f.endsWith('.css')).sort();
-  const want = TABLE.map((r) => `${r.stem}.css`).sort();
+  const want = TABLE.map((r) => `${r.stem}.css`).concat(Object.keys(EXTRA_SHEETS).map((x) => `${x}.css`)).sort();
   check(`exactly the ${want.length} stylesheets of the table`, JSON.stringify(sheets) === JSON.stringify(want), { sheets, want });
   const usedBy = {};
   for (const r of TABLE) {
@@ -213,7 +236,8 @@ async function pins({ check }) {
     }
     // PC-F2: for each weight (or the declared range) and style, exactly one rule per subset of the table.
     const keys = [];
-    for (const st of r.styles) for (const w of r.declared ? [r.declared] : r.weights.map(String)) keys.push(`${w}|${st}`);
+    if (r.keys) keys.push(...r.keys);
+    else for (const st of r.styles) for (const w of r.declared ? [r.declared] : r.weights.map(String)) keys.push(`${w}|${st}`);
     for (const k of keys) {
       const got = (seen[k] || []).slice().sort();
       if (JSON.stringify(got) !== JSON.stringify(r.subsets.slice().sort())) faults.push(`${k}: subsets ${got.join(' ') || 'none'}, the table has ${r.subsets.join(' ')}`);
@@ -225,6 +249,15 @@ async function pins({ check }) {
     const lic = path.join(FONTS_DIR, 'licenses', `${r.stem}.txt`);
     const lt = fs.existsSync(lic) ? fs.readFileSync(lic, 'utf8') : '';
     check(`licenses/${r.stem}.txt: SIL Open Font License, first line a copyright line`, lt.includes('SIL Open Font License') && /^(Copyright|©)/.test(lt.split('\n')[0]), lt ? lt.split('\n')[0] : 'missing');
+  }
+  for (const [x, e] of Object.entries(EXTRA_SHEETS)) {
+    const p4 = path.join(FONTS_DIR, `${x}.css`);
+    const b4 = path.join(FONTS_DIR, `${e.base}.css`);
+    const a = fs.existsSync(p4) ? parseFaces(fs.readFileSync(p4, 'utf8')) : { rules: [], outside: 'missing' };
+    const b = fs.existsSync(b4) ? parseFaces(fs.readFileSync(b4, 'utf8')) : { rules: [], outside: 'missing' };
+    const same = (r) => JSON.stringify(Object.assign({}, r.decl, { 'font-weight': e.weight }));
+    const ok = !a.outside && a.rules.length === b.rules.length && a.rules.length > 0 && a.rules.every((r, i) => r.decl['font-weight'] === e.weight && same(r) === same(b.rules[i])) && !fs.readFileSync(p4, 'utf8').includes('/*');
+    check(`${x}.css: the rules of ${e.base}.css (same files, same unicode-range) at font-weight ${e.weight}, nothing else`, ok, { rules: a.rules.length, base: b.rules.length, outside: String(a.outside).slice(0, 60) });
   }
   const twice = Object.entries(usedBy).filter(([, s]) => s.length !== 1).map(([f]) => f);
   const unnamed = files.filter((f) => !usedBy[f]);
@@ -361,6 +394,38 @@ async function latinPass(check, fr, net, k, label) {
   const nonLatin = net.fontFiles.filter((f) => NON_LATIN_FILE.test(f));
   console.log(`NOTE ${label} ${k}: ${net.fontFiles.length} files received under /assets/fonts/ so far, ${nonLatin.length} of them vietnamese, cyrillic or greek`);
   check(`${k}: on this Latin-only page no vietnamese, cyrillic or greek file was received (unicode-range works)`, nonLatin.length === 0, nonLatin.slice(0, 5));
+}
+
+/** Plan 19-27: one pass per layout pair (19-26 L2) when NS.brand.LAYOUTS exists: tenant.font 'layout' and theme.layout
+ * <key> applied as app.js applies a tenant setting; the layout's stylesheets are linked from <origin>/assets/fonts and
+ * loaded, and its families load at every weight and style of the table for 'Aa'; no non-Latin file on this Latin page. */
+async function layoutPass(check, fr, net, label) {
+  const keys = await fr.evaluate(() => (window.CVPortal.brand.LAYOUTS ? Object.keys(window.CVPortal.brand.LAYOUTS) : null));
+  if (!keys) {
+    console.log(`NOTE layout pairs not on this tree (${label})`);
+    return;
+  }
+  for (const k of keys) {
+    const css = await fr.evaluate((k) => {
+      const NS = window.CVPortal;
+      const t = NS.state && NS.state.ws && NS.state.ws.tenant ? NS.state.ws.tenant : { name: 'Own Fonts' };
+      t.font = 'layout';
+      t.theme = Object.assign({}, t.theme || {}, { layout: k });
+      NS.brand.apply(t);
+      return (NS.brand.LAYOUTS[k] || {}).css || [];
+    }, k);
+    const sheets = await sheetsIn(fr, css);
+    check(`layout ${k}: its stylesheets (${css.join(', ')}) are linked from <origin>/assets/fonts and loaded`, css.length > 0 && sheets.every((x) => x.present && x.loaded), sheets);
+    const rows = css.filter((st) => ROW[st]).map((st) => ROW[st]);
+    const specs = [];
+    for (const r of rows) for (const st of r.styles) for (const w of r.weights) if (!r.keys || r.keys.includes(`${w}|${st}`)) specs.push([`${st === 'italic' ? 'italic ' : ''}${w} 20px "${r.family}"`, 'Aa']);
+    const got = await loadFaces(fr, specs);
+    const bad = got.filter((g) => !g.faces || !g.faces.length || g.faces.some((f) => f.status !== 'loaded'));
+    check(`layout ${k}: ${rows.map((r) => r.family).join(' and ')} load at every weight for 'Aa'`, rows.length > 0 && bad.length === 0 && got.length === specs.length, bad.slice(0, 4));
+    await Promise.all(net.pending);
+    const nonLatin = net.fontFiles.filter((f) => NON_LATIN_FILE.test(f));
+    check(`layout ${k}: on this Latin-only page no vietnamese, cyrillic or greek file was received`, nonLatin.length === 0, nonLatin.slice(0, 5));
+  }
 }
 
 /** The second pass of a choice: each family's non-Latin subsets load from that subset's file for a sample in its letters. */
@@ -526,7 +591,7 @@ function pagePart(page, size) {
       await T.sample(fr, { role: page === 'index.html' ? 'staff' : 'admin' });
       await defaultFaces(check, fr);
       const keys = await fr.evaluate(() => Object.keys(window.CVPortal.brand.FONTS));
-      check(`the Typeface choices are the table's`, JSON.stringify(keys) === JSON.stringify(Object.keys(CHOICES)), keys);
+      check(`the Typeface choices are the table's for ${page}`, JSON.stringify(keys) === JSON.stringify(choicesOf(page)), keys);
       const choose = async (k) => {
         if (page === 'index.html') {
           await fr.evaluate((k) => {
@@ -542,7 +607,12 @@ function pagePart(page, size) {
         await fr.waitForTimeout(150);
       };
       if (page !== 'index.html') {
-        await fr.evaluate(() => window.CVPortal.app.go('console-brand'));
+        // 19-11/19-15: the Brand Studio replaced the console brand page; the Typeface choice is in its Theme section.
+        await fr.evaluate(() => {
+          const NS = window.CVPortal;
+          NS.app.go('console-brand');
+          if (NS.studio && NS.studio.open) NS.studio.open('theme');
+        });
         await fr.waitForSelector('input[name="tb-font"]', { state: 'attached', timeout: 15000 });
       }
       for (const k of keys.filter((x) => CHOICES[x])) {
@@ -554,6 +624,11 @@ function pagePart(page, size) {
           await A.page.screenshot({ path: shot });
         }
       }
+      // The managed edition (index.html) has no layouts: 19-26 keeps its pair (apply() uses fontOf only in the self-serve
+      // edition, BR-01) and 19-29 links the layout stylesheets on diy.html and portal.html only; no phase 19 plan edits
+      // index.html. Its layout pass is a NOTE, never a pass.
+      if (page === 'index.html') console.log(`NOTE ${label} layout pairs not offered by the managed edition (19-26 BR-01, 19-29)`);
+      else await layoutPass(check, fr, net, label);
       for (const k of keys.filter((x) => CHOICES[x])) {
         await choose(k);
         await scriptsPass(check, fr, net, k, label);
@@ -621,6 +696,7 @@ function servedPart(size) {
         await fr.evaluate((k) => window.CVPortal.brand.apply(Object.assign({ name: 'Own Fonts' }, { font: k })), k);
         await latinPass(check, fr, net, k, label);
       }
+      await layoutPass(check, fr, net, label);
       for (const k of keys.filter((x) => CHOICES[x])) {
         await fr.evaluate((k) => window.CVPortal.brand.apply(Object.assign({ name: 'Own Fonts' }, { font: k })), k);
         await scriptsPass(check, fr, net, k, label);

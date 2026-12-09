@@ -1,0 +1,66 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · copy: verbatim
+ * idea: "the Pages section's own panels: the investor menu, custom pages, the sign-in picture, the email header and the e-sign signer view's theme" · vibe: "a private bank's back office, exact, calm"
+ * paper: the console's phase 18 page · accent: navy frame, the console's own tokens · display: the console's display face · body: the console's body face
+ * nav: the Brand Studio's four section tabs (19-11, unchanged) · signature: the menu list read in the investor's order · states: default, hover, focus, active, disabled, error
+ * axes: light/old-style-serif/cool · posture: restrained · surface: absolute · data: sample · contrast: pass · v2.0.0 */
+/* Scope: every rule under body.edition-diy (BR-01: the managed edition, index.html, never loads this file). Plan 19-18.
+ * Console tokens only (tokens.css, console.css); no colour literal. Text keeps its own ground's ink pair in light and dark. */
+
+/* Every investor page: the menu, one row per item */
+body.edition-diy .pa-nav { display: grid; margin: 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .pa-nav-row { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) auto auto; align-items: end; gap: var(--space-xs) var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--cv-line); }
+body.edition-diy .pa-nav-row:first-child { border-top: 0; }
+body.edition-diy .pa-nav-name { align-self: center; margin: 0; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+body.edition-diy .pa-nav-label { margin: 0; }
+body.edition-diy .pa-nav-shown { align-self: center; min-height: 44px; }
+body.edition-diy .pa-nav-move { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* Custom pages */
+body.edition-diy .pa-empty { max-width: 60ch; margin: 0; color: var(--cv-ink-2); font: 400 var(--text-sm)/1.5 var(--cv-font); }
+body.edition-diy .pa-pages { display: grid; margin: 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .pa-page { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); min-height: 48px; border-top: 1px solid var(--cv-line); }
+body.edition-diy .pa-page:first-child { border-top: 0; }
+body.edition-diy .pa-page-name { margin: 0; color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; overflow-wrap: anywhere; }
+body.edition-diy .pa-page-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
+body.edition-diy .pa-add { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm) var(--space-md); }
+body.edition-diy .pa-add-name { flex: 1 1 16rem; max-width: 28rem; margin: 0; }
+
+/* the links of these panels (Arrange this page, the section a setting lives in) */
+body.edition-diy .pa-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--cv-link); font: 600 var(--text-sm) var(--cv-font); text-decoration: underline; text-underline-offset: 3px; }
+body.edition-diy .pa-link:hover { text-decoration-thickness: 2px; }
+body.edition-diy .pa-link:active { color: var(--color-ink); }
+body.edition-diy .pa-link:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: 2px; }
+
+/* the sign-in picture and the email header */
+body.edition-diy .pa-pic { display: grid; gap: var(--space-xs); }
+body.edition-diy .pa-pic-label { color: var(--color-ink); font: 600 var(--text-sm) var(--cv-font); }
+body.edition-diy .pa-pic-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-md); }
+body.edition-diy .pa-thumb { flex: 0 0 auto; width: 10rem; aspect-ratio: 3 / 2; overflow: clip; border: 1px solid var(--cv-line); border-radius: var(--cv-r-inner); background: var(--cv-panel-2); }
+body.edition-diy .pa-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy .pa-pic-main { display: grid; flex: 1 1 14rem; gap: var(--space-xs); }
+body.edition-diy .pa-pic-state { margin: 0; color: var(--cv-ink-2); font: 600 var(--text-sm) var(--cv-font); }
+body.edition-diy .pa-pic-main .cs-hint { margin: 0; }
+/* the sign-in page and the invitation, each with Arrange this page (inside this panel; not the section's page list) */
+body.edition-diy .pa-arrange { display: grid; margin: var(--space-xs) 0 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .pa-arrange li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 48px; border-top: 1px solid var(--cv-line); }
+body.edition-diy .pa-arrange li:first-child { border-top: 0; }
+body.edition-diy .pa-arrange-name { color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); }
+
+/* the invitation email thumbnail */
+body.edition-diy .pa-mail-box { max-width: 37.5rem; overflow: clip; border: 1px solid var(--cv-line); border-radius: var(--cv-r-inner); background: var(--cv-panel-2); }
+body.edition-diy .pa-mail { display: block; width: 100%; height: 30rem; border: 0; background: var(--cv-panel); }
+
+/* E-sign signer view: the theme settings that reach it */
+body.edition-diy .pa-esign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin: 0; padding: 0; list-style: none; font-family: var(--cv-font); }
+body.edition-diy .pa-esign > li { display: grid; align-content: start; gap: var(--space-xs); }
+body.edition-diy .pa-esign h3 { margin: 0; color: var(--color-ink); font: 600 var(--text-md)/1.3 var(--cv-font); text-wrap: balance; }
+body.edition-diy .pa-esign-in { margin: 0; }
+
+@media (max-width: 56.25rem) {
+  body.edition-diy .pa-nav-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  body.edition-diy .pa-nav-name { grid-column: 1 / -1; }
+  body.edition-diy .pa-nav-move { grid-column: 1 / -1; }
+  body.edition-diy .pa-esign { grid-template-columns: minmax(0, 1fr); }
+  body.edition-diy .pa-mail { height: 24rem; }
+  body.edition-diy .pa-thumb { width: 8rem; }
+}

@@ -14,6 +14,8 @@
  */
 (function (NS) {
   'use strict';
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '').trim()) ? '' : '.');
   const U = NS.ui;
   const { h, date, icon } = U;
   const S = () => NS.state;
@@ -2666,7 +2668,7 @@
   function replaceNote(w, sub, offeringId) {
     const cur = sub && offeringId ? subscriptionTemplate(w, offeringId) : null;
     const o = cur ? w.offerings.find((x) => x.id === offeringId) : null;
-    return cur ? `This replaces “${cur.title}” as the subscription agreement for ${o ? o.name : 'this offering'}.` : '';
+    return cur ? `This replaces “${cur.title}” as the subscription agreement for ${o ? o.name : 'this offering'}${o ? endDot(o.name) : '.'}` : '';
   }
   NS.changes['es-tpl-sub'] = (el) => {
     const form = el.form;
@@ -2877,7 +2879,7 @@
       if (con)
         return wrap(`<section class="es-card es-consent" aria-labelledby="es-consent-h">
         <h2 id="es-consent-h">Countersign electronically</h2>
-        <p>You are signing for ${h(t.legalName || t.name)}. Your electronic signature has the same legal effect as a handwritten one, and the signed agreement records that you agreed to sign this way.</p>
+        <p>You are signing for ${h(t.legalName || t.name)}${endDot(t.legalName || t.name)} Your electronic signature has the same legal effect as a handwritten one, and the signed agreement records that you agreed to sign this way.</p>
         <label class="cs-check" for="es-consent-box"><input id="es-consent-box" type="checkbox"><span>I agree to use electronic records and signatures.</span></label>
         <div class="es-row"><button class="${btn(true)}" type="button" data-action="es-consent" data-id="${h(env.id)}" data-sid="${h(s.id)}">Continue</button><button class="${btn()}" type="button" data-action="es-decline" data-id="${h(env.id)}" data-sid="${h(s.id)}">Decline</button></div>
       </section>`);
@@ -4390,7 +4392,7 @@
     const guess = choice ? choice.doc : null;
     const known = pdfs.every((d) => d.recognised && d.recognised.v === IKN.REC_VERSION);
     U.dialog(
-      `<form class="es-dlg-form" data-form="es-agreement" data-offering="${h(oid)}"><div class="dlg-head"><div><h2>Subscription agreement</h2><p>${o ? `For ${h(o.name)}. ` : ''}Investors sign it during onboarding; you place the fields once.</p></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div>
+      `<form class="es-dlg-form" data-form="es-agreement" data-offering="${h(oid)}"><div class="dlg-head"><div><h2>Subscription agreement</h2><p>${o ? `For ${h(o.name)}${endDot(o.name)} ` : ''}Investors sign it during onboarding; you place the fields once.</p></div><button class="icon-btn" type="button" data-action="close-dialog" aria-label="Close">${icon('close')}</button></div>
       <div class="dlg-body"><div class="cs-grid">
         ${o ? '' : `<label class="cs-field cs-wide" for="es-agr-off"><span>Offering</span><select id="es-agr-off" name="offeringId" required><option value="">Choose an offering</option>${w.offerings.filter((x) => x.status === 'Raising').concat(w.offerings.filter((x) => x.status !== 'Raising')).map((x) => `<option value="${h(x.id)}">${h(x.name)}</option>`).join('')}</select></label>`}
         <label class="cs-field cs-wide" for="es-agr-file"><span>Subscription agreement (PDF)</span><input id="es-agr-file" name="file" type="file" accept="application/pdf,.pdf" data-change="es-agr-file"><span class="cs-hint">One PDF, up to 25 MB. A word-processing document has to be saved as a PDF first.</span></label>

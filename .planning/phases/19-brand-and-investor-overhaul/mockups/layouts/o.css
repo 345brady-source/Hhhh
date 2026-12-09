@@ -1,0 +1,63 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: colour "Museum/Gallery" (gallery black on white space), type Bodoni Moda over Geist · signature: the investments hang as a row of large photographs the investor swipes through sideways, each with its numbers on the label beneath · copy: verbatim from the portal
+ * critique: a gallery wall, not a table: one investment per frame, set large, the label card doing the accounting.
+ * waive 3: none */
+@import url(common.css);
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/bodoni-moda-latin-opsz-normal.woff2) format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/geist-latin-wght-normal.woff2) format("woff2"); }
+:root {
+  --bg: #FAFAFA; --fg: #09090B; --fg-2: #27272A; --muted: #52525B; --line: #E4E4E7; --card: #FFFFFF; --rule: #18181B;
+  --link-line: #A1A1AA; --link-hover: #18181B; --focus: #18181B; --accent-line: #18181B;
+  --font-display: "Bodoni Moda", Didot, serif; --font-body: "Geist", system-ui, sans-serif;
+}
+.mp { fill: var(--fg); } .ma { fill: var(--muted); }
+.mast { border-bottom: 1px solid var(--line); }
+.lockup-name { font-weight: 500; }
+main { max-width: 76rem; margin-inline: auto; padding: 0 32px; }
+.o-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 64px 0 32px; }
+.o-head h1 { font: 500 clamp(2.5rem, 5vw, 4.5rem)/1 var(--font-display); letter-spacing: -0.02em; }
+.o-acct { margin: 12px 0 0; color: var(--muted); }
+.o-total { text-align: right; }
+.o-total .total { font: 500 clamp(2.5rem, 5vw, 4.5rem)/1 var(--font-display); }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 24px 0 40px; border-top: 1px solid var(--rule); }
+.figs dd:not(.fig-note) { font: 500 1.75rem/1.2 var(--font-body); letter-spacing: -0.01em; }
+h2 { font: 500 1.75rem/1.2 var(--font-display); }
+.o-gallery { padding: 32px 0 48px; }
+.o-gallery .sec-head { margin-bottom: 24px; }
+.o-track { list-style: none; margin: 0; padding: 0 0 16px; display: grid; grid-auto-flow: column; grid-auto-columns: min(72%, 40rem); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-color: var(--muted) var(--line); }
+.o-card { scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.o-card img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.o-body { padding: 24px 28px 28px; display: grid; gap: 4px; }
+.o-n { font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.o-card h3 { margin: 4px 0 0; font: 500 1.75rem/1.15 var(--font-display); }
+.o-card h3 a { text-decoration: none; }
+.o-card h3 a:hover { text-decoration: underline; }
+.o-kind { margin: 0 0 16px; color: var(--muted); font-size: 0.875rem; }
+.o-card dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.o-card dt { font-size: 0.75rem; color: var(--muted); }
+.o-card dd { margin: 0; font-size: 1.125rem; font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.o-card dl div:first-child dd { font: 500 1.5rem/1.1 var(--font-display); }
+.notice { padding: 20px 0; border-block: 1px solid var(--line); }
+.o-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; padding: 48px 0 72px; }
+.o-firm p { margin: 16px 0 24px; }
+.o-firm .firm-facts { margin-bottom: 24px; }
+.o-firm .firm-facts dd { font: 500 1.75rem/1.1 var(--font-display); }
+.foot { border-top: 1px solid var(--rule); }
+@media (max-width: 64rem) {
+  .menu { border-color: var(--line); color: var(--fg); }
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 47.9375rem) {
+  main { padding: 0 16px; }
+  .o-head { flex-direction: column; align-items: flex-start; padding: 32px 0 24px; gap: 20px; }
+  .o-total { text-align: left; }
+  .figs { gap: 20px 16px; }
+  .figs dd:not(.fig-note) { font-size: 1.375rem; }
+  .o-track { grid-auto-columns: 86%; gap: 12px; }
+  .o-body { padding: 20px; }
+  .o-card h3 { font-size: 1.375rem; }
+  .o-card dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .o-card dl div:first-child { grid-column: 1 / -1; }
+  .o-card dd { font-size: 1rem; }
+  .o-pair { padding: 32px 0 48px; gap: 40px; }
+}
