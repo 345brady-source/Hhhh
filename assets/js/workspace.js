@@ -80,6 +80,15 @@
       if (ws.tenant.support.phone === T0.support.phone) ws.tenant.support.phone = '';
       if (ws.tenant.support.hours === T0.support.hours) ws.tenant.support.hours = '';
       if (ws.tenant.disclaimer === T0.disclaimer) ws.tenant.disclaimer = '';
+      // A firm saved after a reload during its sign-up holds the template's support email and domain: they become the ones
+      // sign-up derives from the Owner's email (the Owner on the team, else the signed-in Owner of a served page).
+      const owner = (ws.team || []).find((m) => m && m.owner);
+      const me = !owner && NS.session && NS.session.on && NS.session.person();
+      const at = String((owner && owner.email) || (me && me.kind === 'team' && me.role === 'owner' && me.email) || '').trim().split('@')[1];
+      if (at) {
+        if (ws.tenant.support.email === T0.support.email) ws.tenant.support.email = `investors@${at.toLowerCase()}`;
+        if (ws.tenant.domain === T0.domain) ws.tenant.domain = `investors.${at.toLowerCase()}`;
+      }
     }
     if (before && ws.tenant.radius === 'sharp') ws.tenant.radius = 'soft';
     const seed = before && NS.TENANTS.find((t) => t.id === ws.tenant.id);
