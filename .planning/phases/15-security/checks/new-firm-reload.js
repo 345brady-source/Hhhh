@@ -171,10 +171,12 @@ async function reloadPart({ check, S }) {
     check('reload: the offering’s agreement is ready', off.ready, off);
     const inv = await Lib.inviteFromConsole(cp, { first: 'Robin', last: 'Hale', email: 'robin.hale@investor.example', offeringId: off.offeringId });
     check('reload: the invitation went to the server', /^ivt_/.test(inv.serverId) && !!inv.link, { serverId: inv.serverId, status: inv.emailStatus, error: inv.emailError });
-    const mail = (await srv.call('GET', '/v1/outbox')).body;
-    const list = (Array.isArray(mail) ? mail : (mail && (mail.messages || mail.outbox)) || []).filter((m) => m.kind === 'invitation' || /invited you/.test(m.text || ''));
+    const owner = (await r.A.context.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
+    const out = await srv.call('GET', `/v1/outbox?invitation=${encodeURIComponent(inv.serverId)}`, { cookie: owner });
+    const list = (out.body && out.body.messages) || [];
     const m = list[list.length - 1] || {};
-    check('reload: the invitation email’s Reply-To is the firm’s derived address', m.replyTo === EMAIL || (m.replyTo && m.replyTo.indexOf(EMAIL) >= 0), m.replyTo);
+    check('reload: the outbox holds the invitation', list.length >= 1, { status: out.status, n: list.length });
+    check('reload: the invitation email’s Reply-To is the firm’s derived address', String(m.replyTo || '').includes(EMAIL) && !/newclient/i.test(String(m.replyTo || '')), m.replyTo);
     check('reload: the invitation email says "Questions? … ' + EMAIL + '" and holds no "newclient"', String(m.text || '').includes(EMAIL) && !/newclient/i.test(JSON.stringify(m)), String(m.text || '').split('\n').filter((l) => /Questions|newclient/.test(l)));
     if (!inv.link) return;
     B = await srv.open(S, '', {});
