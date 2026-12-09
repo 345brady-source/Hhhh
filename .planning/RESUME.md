@@ -16,7 +16,7 @@ container is reclaimed, so every check run that was in progress must be run agai
 | `wip/19-integ-w12` | `f62a16be` | Older phase 19 integration (superseded by cand). |
 | `wip/fix-closing-name` | `d8b2ca05` | CLOSING FLOW fix, merged into wip/final-merge. |
 | `wip/19-25` | (see `19-25-PAUSED.md` there) | Final gate19 run, stopped part way; walk19 + walkthrough files. |
-| `wip/final-checks17` | (see `FINAL-CHECKS-PAUSED.md` there) | gate17 + reader/signing checks on 7b1cecdc. |
+| `wip/final-checks17` | `dda87b65` | gate17 on 7b1cecdc finished: GATE_EXIT=1, 82 ok / 8 FAIL. Of the 8: CLOSING FLOW and sigpad (both fixed since, in deaf145f/ee691038); FORM MAPS, ROLES FLOW, WALK17 setup-only in that container (not re-judged); AGREEMENT NAME NOT RUN; TWO PERSONS, MEASURE, CSP PAGES ruled. Details in `FINAL-CHECKS-PAUSED.md`. |
 | `wip/sigpad-delta-checks` | (see `SIGPAD-DELTA-CHECKS.md` there) | Checks that see the two CSS lines of ee691038. |
 | `wip/19-45-shots-final` | `c3f3e6de` | 26 gallery screenshots + `OWNER-SHOTS.md` (index of 9 screenshot branches for the owner). |
 | `wip/19-42` | `c2fa286f` | `19-LAYOUTS-OWNER.md` (ten-layout owner document) and owner-pack19.js. |
