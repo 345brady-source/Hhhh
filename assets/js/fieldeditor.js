@@ -52,6 +52,19 @@
     alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.2v.3"/>'
   };
   const glyph = (type) => svg(GLYPH[type] || GLYPH.text);
+  /**
+   * Plan 01.4-19 (D-20): a date's parts as thin outlines inside the field, and a row of letter boxes as dividers between
+   * its boxes, in the field's own colour (currentColor). Placed in fractions of the field's box, so moving or resizing
+   * the field carries them. parts: [{ x, y, w, h, role }] (fractions of the field); comb: how many boxes (0: none).
+   */
+  function shapeHTML(parts, comb) {
+    const pct = (v) => (v * 100).toFixed(3) + '%';
+    const line = 'position:absolute;pointer-events:none;box-sizing:border-box;';
+    let out = '';
+    (parts || []).forEach((p) => (out += `<span class="fe-part" data-role="${h(p.role)}" aria-hidden="true" style="${line}left:${pct(p.x)};top:${pct(p.y)};width:${pct(p.w)};height:${pct(p.h)};border:1px dashed var(--bx-edge, currentColor);opacity:.75"></span>`));
+    for (let i = 1; comb >= 2 && i < comb; i++) out += `<span class="fe-cell" aria-hidden="true" style="${line}left:${pct(i / comb)};top:0;bottom:0;width:0;border-left:1px solid var(--bx-edge, currentColor);opacity:.6"></span>`;
+    return out;
+  }
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pc = (v) => (v * 100).toFixed(4) + '%';
@@ -1404,5 +1417,5 @@
     el.focus({ preventScroll: true });
   }
 
-  NS.fieldEditor = { html, mount, glyph, add, addHere, remove, duplicate, setProp, setMany, setTool, setSigner, undo, redo, setZoom, goPage, show, active: live };
+  NS.fieldEditor = { html, mount, glyph, shapeHTML, add, addHere, remove, duplicate, setProp, setMany, setTool, setSigner, undo, redo, setZoom, goPage, show, active: live };
 })(window.CVPortal);

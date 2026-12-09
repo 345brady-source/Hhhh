@@ -894,6 +894,48 @@ const SETUP = {
     await need19(W, 'pagesAdmin');
     await ev(W, () => window.CVPortal.studio.draft.set('pages.custom', [{ slug: 'about-us', name: 'About us' }]));
   },
+  // fix-p17-records: crmConnected, 17-05's CRM panel as a served page with a CRM connected draws it (Connected to ...,
+  // Disconnect). Needs 17-05's action (the base tree has none, so it records nothing there). The page's session becomes a
+  // stand-in: on, a full admin session holding the open workspace (nothing saved), and its api answers the three reads crmLoad makes (GET /v1/crm connected and ok, /v1/crm/pipelines with
+  // none, /v1/crm/log empty); any other call is refused, and the page's direct reads of its server answered 404. Nothing is sent, saved or deleted. Then the Integrations page,
+  // drawn again and waited on until Disconnect is drawn.
+  crmConnected: async (W) => {
+    if (!(await ev(W, () => !!(window.CVPortal.actions && window.CVPortal.actions['crm-disconnect'])))) throw new Error('not on this tree (the crm-disconnect action, new in 17-05)');
+    await ev(W, () => {
+      const NS = window.CVPortal;
+      const crm = { connected: true, status: 'ok', label: 'HubSpot', account: { id: '1234567', domain: 'kestrelbay.example' }, settings: { pipelineId: '', stages: {}, on: false }, counts: { contacts: 0, deals: 0, removed: 0, failed: 0 }, lastRunAt: '' };
+      const answers = { 'GET /v1/crm': crm, 'GET /v1/crm/pipelines': { pipelines: [], suggested: {} }, 'GET /v1/crm/log': { entries: [] } };
+      const ws = NS.app.ws();
+      NS.session = Object.assign({}, NS.session, {
+        on: true,
+        // the served sign-in gate (signin.js gate) lets a full session holding its workspace through: this admin, this firm
+        me: () => ({ stage: 'full', idleMinutes: 60 }),
+        role: () => 'admin',
+        person: () => ({ id: 'p17-standin', kind: 'team', role: 'admin', name: 'Stand-in' }),
+        workspaceId: () => ws.tenant.id,
+        load: () => ws,
+        unsaved: () => false,
+        save: () => Promise.resolve(),
+        lastCall: () => Date.now(),
+        confirmPassword: async () => false,
+        api: async (method, path) => {
+          const k = `${method} ${path}`;
+          if (answers[k]) return JSON.parse(JSON.stringify(answers[k]));
+          const e = new Error('refused (fix-p17-records stand-in)');
+          e.status = 403;
+          throw e;
+        }
+      });
+      // the page's own reads of the server for its other panels (package.js /v1/billing, the Email sending panel's
+      // /v1/mail/sender, both on location.origin once the page is served): answered 404 here, so no request leaves the page
+      const real = window.fetch;
+      window.fetch = (u, o) => (String((u && u.url) || u).indexOf(`${location.origin}/v1/`) === 0 ? Promise.resolve(new Response(JSON.stringify({ error: 'Not on this stand-in.' }), { status: 404, headers: { 'Content-Type': 'application/json' } })) : real(u, o));
+    });
+    await route(W, 'console-integrations');
+    // drawn again with the stand-in (the page may already be on Integrations, where a route to it draws nothing new)
+    await ev(W, () => window.CVPortal.app.render());
+    await W.fr.waitForSelector('#iv-crm [data-action="crm-disconnect"]', { timeout: 10000 }).catch(() => {});
+  },
   helpPreview: (W) => ev(W, () => (window.CVPortalConfig = Object.assign(window.CVPortalConfig || {}, { helpAsk: () => new Promise(() => {}) }))),
   coSignIn: (W, c) =>
     T.ws(
@@ -1608,6 +1650,8 @@ async function selftest({ check, S }) {
   S18.navLegacySelftest19(check);
   // fix-gate19a: P19-NOTICE-PIC (19-47) and P14-11-DOT (14-11) stand-ins
   S18.noticeDotSelftest19(check);
+  // fix-p17-records: P17-CRM (17-05, 17-04) stand-ins
+  S18.crmSelftest17(check);
   S18.studioHonourSelftest19(check);
   for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;

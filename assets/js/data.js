@@ -362,9 +362,12 @@
     return (ws.notices || []).filter((n) => n.recipients.indexOf(inv.id) >= 0 && read.indexOf(n.id) < 0).sort((a, b) => (a.date < b.date ? 1 : -1));
   };
 
+  /** The portal's look version: workspace.js normalize brings an older tenant up to it once; a fresh seed starts on it. */
+  NS.LOOK = 5;
   /** Build a fresh workspace for a client from its seed config. */
   NS.seedWorkspace = function (seed) {
     const tenant = merge(NS.TENANT_TEMPLATE, seed);
+    tenant.look = NS.LOOK; // already the current look: a reload must not migrate a choice made after seeding
     const offerings = clone(tenant.offerings || []);
     const investors = genRoster(tenant, offerings);
     const runs = genRuns(tenant, offerings, investors);

@@ -270,6 +270,9 @@ async function upload(page, bytes, opts) {
           label: f.label || '',
           required: !!f.required,
           auto: !!f.auto,
+          // Plan 01.4-19: a date printed in parts (how many parts) and a row of letter boxes (how many boxes); 0 for none.
+          parts: Array.isArray(f.parts) ? f.parts.length : 0,
+          comb: f.comb || 0,
           // What every field the reading placed carries besides: the kind of answer, and the reading's own record of it.
           kindOk: typeof f.kind === 'string' && f.kind.length > 0,
           placedOk: !!f.placed && ['page', 'x', 'y', 'w', 'h'].every((k) => f.placed[k] === f[k]) && f.placed.type === f.type && f.placed.signerId === f.signerId && (f.placed.role === 'firm') === (role(f.signerId) === 'firm'),

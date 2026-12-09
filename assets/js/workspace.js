@@ -70,7 +70,10 @@
 
   function normalize(ws) {
     // A portal saved before the rounded layout opens rounded once; "Square" can be chosen again under Portal and brand.
-    const look = (ws.tenant && ws.tenant.look) || 1;
+    // A sample firm seeded before seedWorkspace stamped the look was stored without one. Its fields date it: 'home' came
+    // with look 2 and 'postalAddress' after look 5, so such a firm is not taken for a portal older than they are.
+    const t0 = ws.tenant || {};
+    const look = t0.look || ('postalAddress' in t0 ? NS.LOOK : t0.home ? 2 : 1);
     const before = look < 2;
     ws.tenant = merge(NS.TENANT_TEMPLATE, ws.tenant || {});
     // A firm that signed itself up before sign-up left them empty still holds the template's sample phone, hours and
@@ -80,6 +83,15 @@
       if (ws.tenant.support.phone === T0.support.phone) ws.tenant.support.phone = '';
       if (ws.tenant.support.hours === T0.support.hours) ws.tenant.support.hours = '';
       if (ws.tenant.disclaimer === T0.disclaimer) ws.tenant.disclaimer = '';
+      // A firm saved after a reload during its sign-up holds the template's support email and domain: they become the ones
+      // sign-up derives from the Owner's email (the Owner on the team, else the signed-in Owner of a served page).
+      const owner = (ws.team || []).find((m) => m && m.owner);
+      const me = !owner && NS.session && NS.session.on && NS.session.person();
+      const at = String((owner && owner.email) || (me && me.kind === 'team' && me.role === 'owner' && me.email) || '').trim().split('@')[1];
+      if (at) {
+        if (ws.tenant.support.email === T0.support.email) ws.tenant.support.email = `investors@${at.toLowerCase()}`;
+        if (ws.tenant.domain === T0.domain) ws.tenant.domain = `investors.${at.toLowerCase()}`;
+      }
     }
     if (before && ws.tenant.radius === 'sharp') ws.tenant.radius = 'soft';
     const seed = before && NS.TENANTS.find((t) => t.id === ws.tenant.id);
@@ -104,7 +116,7 @@
     // Light is the standard look. A portal still on "Follow device", the previous standard, opens in light once;
     // Follow device and Dark can be chosen again under Portal and brand, and each investor keeps their own choice.
     if (look < 5 && (!ws.tenant.appearance || ws.tenant.appearance === 'system')) ws.tenant.appearance = 'light';
-    ws.tenant.look = 5;
+    ws.tenant.look = NS.LOOK;
     delete ws.tenant.offerings;
     delete ws.tenant.roster;
     ws.offerings = ws.offerings || [];

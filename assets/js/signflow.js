@@ -56,6 +56,26 @@
     return f && (!k.filled(f, st.vals[f.id]) || k.tooLong(env, f, st.vals[f.id])) ? f : null;
   }
 
+  /**
+   * A row of letter boxes (plan 01.4-19, D-20) is one input: its letters are spread so that each stands in its own box
+   * (monospace, spaced by the box's width less the letter's), however wide the page is drawn.
+   */
+  function spreadComb(input) {
+    const n = input ? Number(input.getAttribute('data-comb')) : 0;
+    if (!(n >= 2)) return;
+    const w = input.clientWidth;
+    if (!w) return;
+    const cs = getComputedStyle(input);
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontSize} ${cs.fontFamily}`;
+    const ch = c.measureText('0').width;
+    const cell = w / n;
+    const gap = Math.max(0, cell - ch);
+    input.style.letterSpacing = gap.toFixed(2) + 'px';
+    input.style.paddingLeft = (gap / 2).toFixed(2) + 'px';
+    input.style.paddingRight = '0px';
+  }
+
   /* ---------- The guide bar ---------- */
   function countHTML(env, s, st, m) {
     if (st.nudge) return `<strong>${m.left ? `${m.left} of ${m.total} left` : 'One thing to fix'}</strong><span class="sf-hint is-nudge">${h(st.nudge)}</span>`;
@@ -265,7 +285,8 @@
         box.classList.toggle('is-opt', !given && !req);
         box.classList.toggle('is-current', current);
         // A value too long for its line is not done: it carries the warning mark, never the done tick.
-        markField(box, given ? 'lock' : f && k.tooLong(env, f, st.vals[f.id]) ? 'over' : done ? 'done' : req ? 'req' : '');
+        // A date in parts (plan 01.4-19) shows its parts in their own blanks: no mark is drawn over the last of them.
+        markField(box, box.classList.contains('es-f-parts') ? '' : given ? 'lock' : f && k.tooLong(env, f, st.vals[f.id]) ? 'over' : done ? 'done' : req ? 'req' : '');
         box.title = given ? 'Filled in for you' : `${k.label(f)}, ${req ? 'required' : 'optional'}`;
         if (!f) return;
         if (current) at = { box, f, done };
@@ -275,6 +296,7 @@
           if (small) ctl.setAttribute('inputmode', 'none');
           else ctl.removeAttribute('inputmode');
         }
+        if (f.comb) spreadComb(ctl);
         touchArea(box, f, !given);
       });
     if (doc) pointAt(doc, at && !at.done ? at : null);
@@ -316,6 +338,8 @@
         tray.setAttribute('data-fid', cf.id);
         tray.querySelector('.sf-tray-label').innerHTML = `${h(k.label(cf))}${req ? '<b aria-hidden="true">*</b>' : ' (optional)'}`;
         const input = tray.querySelector('.sf-tray-in');
+        // A row of letter boxes takes one character a box (plan 01.4-19); any other blank as before.
+        input.maxLength = cf.comb >= 2 ? cf.comb : 200;
         input.value = st.vals[cf.id] == null ? '' : st.vals[cf.id];
         if (req) input.setAttribute('aria-required', 'true');
         else input.removeAttribute('aria-required');

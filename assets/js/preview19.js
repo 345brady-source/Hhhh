@@ -288,44 +288,86 @@
    * A preview frame's address. The browser preview frames the page by its address (frame-src 'self'). A served page may
    * not be framed (frame-ancestors 'none', phase 15 SE-09): there the frame is an empty same-origin document into which the
    * page's own HTML is written (mount), so it runs under this page's own policy and the policy stays as it is.
+   * The tiles of "See it across the portal" load a few at a time (TILE_LIMIT), served or not: each tile is a whole page
+   * (about 100 scripts and 25 stylesheets), and a dozen loading at once pass the browser's limit on requests in flight
+   * (Chromium refuses the rest with net::ERR_INSUFFICIENT_RESOURCES and those pages break). A tile starts once it is in
+   * view, in the order the tiles are shown; the next starts when one has loaded or failed (or after TILE_WAIT, so one
+   * frame that never answers cannot hold the rest). The full-size preview's frame loads at once.
    */
   const served = () => !!(NS.session && NS.session.on);
-  const frameSrc = (url, lazy) => (served() ? ` data-pv19-src="${esc(url)}"` : `${lazy ? ' loading="lazy"' : ''} src="${esc(url)}"`);
+  const frameSrc = (url, tile) => (served() || tile ? ` data-pv19-src="${esc(url)}"` : ` src="${esc(url)}"`);
   let pageHTML = null;
   const htmlOf = () => pageHTML || (pageHTML = fetch(page(), { credentials: 'same-origin' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))).catch((e) => ((pageHTML = null), Promise.reject(e))));
-  function mount(f) {
-    if (!f || f.__pv19 || !f.isConnected) return;
+  /** Loads frame f (served: the page's HTML written into it; else its address set); done() once it has loaded or failed. */
+  function mount(f, done) {
+    done = done || (() => {});
+    if (!f || f.__pv19 || !f.isConnected) return done();
     f.__pv19 = true;
     const url = f.getAttribute('data-pv19-src');
+    let over = false;
+    let wait = 0;
+    const end = () => {
+      if (over) return;
+      over = true;
+      clearTimeout(wait);
+      f.removeEventListener('load', end);
+      f.removeEventListener('error', end);
+      done();
+    };
+    wait = setTimeout(end, TILE_WAIT);
+    f.addEventListener('load', end);
+    f.addEventListener('error', end);
+    if (!served()) return f.setAttribute('src', url);
     htmlOf().then(
       (html) => {
         const w = f.contentWindow;
-        if (!w || !f.isConnected) return;
+        if (!w || !f.isConnected) return end();
         const d = w.document;
         d.open();
         w.history.replaceState(null, '', url);
         d.write(html);
         d.close();
       },
-      () => (f.__pv19 = false)
+      () => ((f.__pv19 = false), end())
     );
   }
+  const TILE_LIMIT = 2;
+  const TILE_WAIT = 20000;
+  const loading = new Set(); // tile frames loading now
+  const waiting = new Set(); // tile frames in view, waiting for their turn
   let io = null;
-  /** Served: each preview frame is written once it comes into view (the layer's at once). */
+  /** Starts the waiting tiles, first shown first, while fewer than TILE_LIMIT are loading. */
+  function pump() {
+    loading.forEach((f) => !f.isConnected && loading.delete(f));
+    waiting.forEach((f) => (!f.isConnected || f.__pv19) && waiting.delete(f));
+    while (loading.size < TILE_LIMIT && waiting.size) {
+      const f = Array.from(waiting).reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a));
+      waiting.delete(f);
+      if (io) io.unobserve(f);
+      loading.add(f);
+      mount(f, () => {
+        loading.delete(f);
+        pump();
+      });
+    }
+  }
+  /** Each tile frame starts loading once it is in view, a few at a time (pump); the layer's frame at once. */
   function mountAll() {
-    if (!served()) return;
     const list = Array.from(document.querySelectorAll('iframe[data-pv19-src]')).filter((f) => !f.__pv19);
     if (!list.length) return;
-    if (typeof IntersectionObserver !== 'function') return list.forEach(mount);
+    list.filter((f) => f.closest('.pv19-layer')).forEach((f) => mount(f));
+    const tiles = list.filter((f) => !f.closest('.pv19-layer'));
+    if (!tiles.length) return;
+    if (typeof IntersectionObserver !== 'function') {
+      tiles.forEach((f) => waiting.add(f));
+      return pump();
+    }
     if (!io)
-      io = new IntersectionObserver((es) =>
-        es.forEach((e) => {
-          if (!e.isIntersecting) return;
-          io.unobserve(e.target);
-          mount(e.target);
-        })
-      );
-    list.forEach((f) => (f.closest('.pv19-layer') ? mount(f) : io.observe(f)));
+      io = new IntersectionObserver((es) => {
+        es.forEach((e) => (e.isIntersecting ? waiting.add(e.target) : waiting.delete(e.target)));
+        pump();
+      });
+    tiles.forEach((f) => io.observe(f));
   }
 
   function tile(x) {

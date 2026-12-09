@@ -38,9 +38,11 @@
   /** First name and last name inputs bound to f.first and f.last (cls: the form's field class). */
   const nameInputs = (cls, idp, bind, f, extra, errHtml) =>
     `<label class="${cls}" for="${idp}-name"><span>First name</span><input id="${idp}-name" type="text" autocomplete="given-name" maxlength="60" data-bind="${bind}:first" value="${h(f.first || '')}"${extra || ''}></label><label class="${cls}" for="${idp}-last"><span>Last name</span><input id="${idp}-last" type="text" autocomplete="family-name" maxlength="60" data-bind="${bind}:last" value="${h(f.last || '')}"${extra || ''}>${errHtml || ''}</label>`;
+  /** The sign-up form as it opens (its choices before the visitor changes any). */
+  const SIGNUP = () => ({ firm: '', name: '', email: '', password: '', focus: 'realestate', color: '#006C95', logo: '', logoName: '', errors: {} });
   function signupState() {
     const u = S().ui;
-    if (!u.signup) u.signup = { firm: '', name: '', email: '', password: '', focus: 'realestate', color: '#006C95', logo: '', logoName: '', errors: {} };
+    if (!u.signup) u.signup = SIGNUP();
     return u.signup;
   }
   const wordmark = () => `<span class="sd-brand">${NS.CV_MARK}<span class="sd-word">Carrow &amp; Vale</span></span>`;
@@ -129,6 +131,14 @@
     if (NS.audit) NS.audit.log(ws, { action: 'Portal created', record: t.id, detail: `${firm} signed up for Carrow & Vale; first admin ${f.name.trim()} (${f.email.trim()})` });
     return ws;
   }
+  /**
+   * The firm's first workspace for a served page that has none stored and no sign-up of its own in memory (a reload, or a
+   * sign-in on another device, before two-step set-up was finished): built as the sign-up builds it, from the firm's name
+   * and the Owner's name and email the server holds; the form's choices are its opening ones (session.js read).
+   */
+  NS.diy = Object.assign(NS.diy || {}, {
+    firstWorkspace: (ws, owner) => firstWorkspace(ws, Object.assign(SIGNUP(), { firm: owner.firm, name: owner.name, email: owner.email }), owner.id)
+  });
   /** A refusal of the sign-up shown in the field it concerns: a password sentence under Password, the rest under Work email. */
   function signupRefused(f, msg) {
     f.errors = /password|characters/i.test(msg) ? { password: msg } : { email: msg };

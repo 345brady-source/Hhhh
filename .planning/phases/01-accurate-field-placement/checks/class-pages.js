@@ -810,6 +810,80 @@ Subscriber will hold the units until the Fund lets it transfer them, and knows t
     summary: [/The investor’s signature line was found on page 2\./],
     notSaid: [/signature page[^.]*\b(not|no)\b[^.]*(contain|includ|print|in (this|the) PDF)/i, /(does not|doesn't) (contain|include|print)[^.]*signature page/i],
     html: `${pg(SIG_PAGE_PROSE[0])}${pg(`${SIG_PAGE_PROSE[1]}${investorBlock({ review: false, other: false })}`)}`
+  },
+
+  /* ---------- dates in parts and letter-box rows (Phase 01.4 plan 19, D-20, D-22: classes 6 and 16) ---------- */
+  // A date written in words in a sentence: the day's blank before "day of", the month's blank, and a two-figure year
+  // after a printed 20. Each blank stays a typed blank of its own, with no parts: the answer sheets call them typed
+  // blanks (orchestrator ruling, 2026-12-08, the default while the owner has not answered). Never joined into a date
+  // field filled with the signing date.
+  dateInParts: {
+    html: pg(`<h3 style="text-align:center">EXECUTION</h3><p>The Subscriber has signed this Agreement at the place named below.</p>
+<p>Signed this ${blank(inv('text', { other: false }), U(6))} day of ${blank(inv('text', { other: false }), U(16))}, 20${blank(inv('text', { other: false }), U(3))}.</p>
+<p>Signature: ${blank(inv('signature', { other: false }), U30)}</p>`)
+  },
+  // A date caption and three blanks parted by slashes: one date field with three parts (month, day, year).
+  dateInPartsYear: {
+    html: pg(`<h3>SECTION 2. THE SUBSCRIBER</h3><p>Give the date the Subscriber was formed or born.</p>
+<p>Date: ${blank(inv('date', { other: false, parts: 3 }), `${U(5)} / ${U(5)} / ${U(8)}`)}</p>
+<p>Signature: ${blank(inv('signature', { other: false }), U30)}</p>`)
+  },
+  // Nine drawn cells touching edge to edge after a caption for a tax number: one text field over the row with nine
+  // letter boxes, never one field per cell.
+  combDrawn: {
+    html: pg(`<h3>SECTION 3. TAX DETAILS</h3><p>Write one figure in each box.</p>
+${at(72, 172, 10, 'Taxpayer number')}<div data-k="bracket" data-x='${attr(capText('Taxpayer number', { comb: 9, fill: 2.5 }))}' style="position:absolute;left:170pt;top:166pt;width:${9 * 16}pt;height:18pt">${Array.from({ length: 9 }, (_, i) => cellAt(i * 16, 0, 16, 18, null)).join('')}</div>`)
+  },
+  // A row of letter boxes typed as bars and underscores after a caption: one text field with five letter boxes.
+  combTyped: {
+    html: pg(`<h3>SECTION 4. ACCOUNT CODE</h3><p>Copy the code printed on the account statement.</p>
+<p style="font-family:'Courier New',monospace">Account code: <span data-k="bracket" data-x='${attr(capText('Account code', { comb: 5 }))}'>|_|_|_|_|_|</span></p>`)
+  },
+  /* ---------- fill-in table cells and signature blocks (Phase 01.4 plan 19, D-01, D-03: classes 11 and 7) ---------- */
+  // A table the investor is asked to complete: a caption row of three columns and two empty rows. Six text fields,
+  // each named by its column's caption.
+  cellFillTable: {
+    html: pg(`<h3>SECTION 5. BENEFICIAL OWNERS</h3><p>List below each person who owns a quarter or more of the Subscriber.</p>
+<table class="t"><tr><td>Beneficial owner</td><td>Share held</td><td>Country of residence</td></tr>
+<tr>${gcell(capText('Beneficial owner'))}${gcell(capText('Share held'))}${gcell(capText('Country of residence'))}</tr>
+<tr>${gcell(capText('Beneficial owner'))}${gcell(capText('Share held'))}${gcell(capText('Country of residence'))}</tr></table>`)
+  },
+  // Guard: a schedule of figures whose empty cells stand beside filled figures. No field, and no page left.
+  cellTableGuard: {
+    guard: true,
+    read: { left: [] },
+    html: pg(`<h3>SCHEDULE C. CAPITAL CALLS</h3><p>The schedule below shows the calls made to date.</p>
+<table class="t"><tr><td>Call</td><td>Amount</td><td>Paid</td></tr><tr><td>First call</td><td>$25,000</td><td></td></tr><tr><td>Second call</td><td>$40,000</td><td>$40,000</td></tr><tr><td>Third call</td><td></td><td>$15,000</td></tr></table>`)
+  },
+  // A signature block opening with "By": the signature, then Name, Title and Date lines.
+  sigBlockBy: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}<p><b>SUBSCRIBER:</b></p>
+<p>By: ${blank(inv('signature', { other: false }), U30)}</p>
+<p>Name: ${blank(inv('name', { other: false }), U28)}</p>
+<p>Title: ${blank(inv('text', { label: 'Title', other: false }), U28)}</p>
+<p>Date: ${blank(inv('date', { other: false }), U28)}</p>`)
+  },
+  // A drawn line with the subscriber's signature caption printed under it: a signature field on the line.
+  sigBlockCaptionUnder: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}${under(inv('signature', { other: false }), 'Signature of Subscriber')}`)
+  },
+  // A signature caption printed with no line to sign on (nothing printed over it, no sign-here mark): no field is
+  // invented, and the read summary names the page.
+  sigCaptionNoLine: {
+    read: { investorPages: [] },
+    summary: [/A signature caption on page 1 has no line printed to sign on/],
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}<p class="gap" style="margin-top:60pt"><span class="cap">Signature of Subscriber</span></p>`)
+  },
+  // An entity's block: a line for the entity's name, then "By" and "Its": an entity-name text field, a signature and a
+  // title field.
+  sigBlockNameTitleDate: {
+    read: { investorPages: [1], firmPages: [] },
+    html: pg(`<h3 style="text-align:center">SIGNATURE PAGE</h3>${WITNESS}<p><b>IF THE SUBSCRIBER IS AN ENTITY:</b></p>
+${under(inv('text', { other: false, forType: 'entity' }), '(Name of Entity)')}
+<p>By: ${blank(inv('signature', { other: false, forType: 'entity' }), U30)}</p>
+<p>Its: ${blank(inv('text', { other: false, forType: 'entity' }), U28)}</p>`)
   }
 };
 

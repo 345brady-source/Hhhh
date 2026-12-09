@@ -34,7 +34,11 @@
 //               Invitation email tile draws the header picture from a data: URL and the accent rule; the published firm has
 //               neither; the tile makes no request
 //   floors      lib19.floors on the Preview section and on the preview bar at 390 and 1280
-//   NODE_PATH=$(npm root -g) node seeit19.js [--only grid,open,preview-as,readonly,live,email,floors]
+//   NODE_PATH=$(npm root -g) node seeit19.js [--only grid,open,preview-as,readonly,live,email,alltiles,floors]
+//   alltiles    the Preview section in a window tall enough to show every tile at once, at 1280 and 390, in the browser
+//               preview and served: every tile frame finishes drawing; no request failed, no response at 400 or above, no
+//               page error in the page or in any tile frame (Chromium refuses requests past its limit with
+//               net::ERR_INSUFFICIENT_RESOURCES when every frame loads at once); prints the time to the last tile drawn
 // The last line is "PREVIEW19: PASS (parts run: N)" or "PREVIEW19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1';
 const path = require('path');
@@ -67,8 +71,8 @@ async function openAs(fr, role) {
   await fr.waitForSelector('#view .st-tabs', { timeout: 8000 });
 }
 /** The studio with the published look PUBLISHED and the draft (Graphite, Square). */
-async function studio(S, size) {
-  const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+async function studio(S, size, A0) {
+  const A = A0 || (await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' })).A;
   await lib19.look(A.context, { tenant: PUBLISHED });
   let fr = await A.reload();
   await fr.evaluate(() => localStorage.clear());
@@ -121,7 +125,8 @@ const seen = (inner) =>
   inner.evaluate(() => {
     const NS = window.CVPortal;
     const ip = document.querySelector('.ip') || document.querySelector('.pt-auth');
-    const hc = ip ? Array.from(ip.classList).find((c) => /^ip-hc-/.test(c)) || '' : '';
+    // the Header color: plans 19-31 and 19-43 moved it from the frame's ip-hc-<nav> to the body's lay-hc-<nav> (frame.js applyBody)
+    const hc = Array.from(document.body.classList).find((c) => /^lay-hc-/.test(c)) || '';
     return { role: NS.state.role, viewer: NS.state.viewer, route: NS.state.route, hc, framed: !!document.querySelector('.ip'), radius: ip ? getComputedStyle(ip).getPropertyValue('--radius-panel').trim() : '', text: document.body.innerText };
   });
 async function back(fr) {
@@ -170,6 +175,77 @@ const expected = (fr) =>
     return { chosen, held, custom, pending: ws.investors.some((i) => i.onboarding.status !== 'complete'), room: !!(NS.views.room && NS.views.room.render && NS.views.room.after), esign };
   });
 
+/* ---------- every tile in view at once (fix-pv19-tiles) ---------- */
+// Errors inside a tile frame are caught by this init script in every frame (window.__pv19e), next to the page's own pageerror.
+const ERR_INIT = () => {
+  window.__pv19e = [];
+  window.addEventListener('error', (e) => window.__pv19e.push(String((e.error && e.error.message) || e.message)));
+  window.addEventListener('unhandledrejection', (e) => window.__pv19e.push('rejection: ' + String(e.reason && e.reason.message ? e.reason.message : e.reason)));
+};
+// The one answer at 400 or above the served preview gets by design, whatever the loading: the firm has no sign-in picture
+// (server/lib/workspace.mjs brandPicture answers 404). The Messages tile no longer asks GET /v1/my-inbox (investor-only,
+// server/lib/roles.mjs) with the Owner's session: a preview reads the workspace copy (inbox-ui.js mineOn). Any other
+// answer at 400 or above fails.
+const DESIGNED = [/^404 \/v1\/workspace\/brand\/picture\?workspace=[a-z0-9-]+$/];
+/** Watches a context: every request that failed, every response >= 400 (DESIGNED aside), every page error. */
+function watchAll(context, page) {
+  const bad = { failed: [], status: [], errors: [] };
+  context.on('requestfailed', (r) => bad.failed.push(`${r.failure() ? r.failure().errorText : 'failed'} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`));
+  context.on('response', (r) => {
+    const u = `${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, '')}`;
+    if (r.status() >= 400 && !DESIGNED.some((re) => re.test(u))) bad.status.push(u);
+  });
+  page.on('pageerror', (e) => bad.errors.push(String(e && e.message ? e.message : e)));
+  return bad;
+}
+/**
+ * Opens Preview > See it across the portal in `fr` (the viewport already tall enough for every tile), waits until every
+ * tile frame has drawn (an investor page: CVPortal.state.ws and #view main; the email: its body), and checks every tile
+ * was in view, nothing failed and no frame threw. Returns the time from opening the section to the last tile drawn.
+ */
+async function allTiles(check, page, fr, bad, label) {
+  const t0 = Date.now();
+  await tab(fr, 'preview');
+  const geo = await fr.evaluate(() => Array.from(document.querySelectorAll('#view .pv19-tile')).map((t) => ({ k: t.getAttribute('data-surface'), mail: !!t.querySelector('iframe[data-pv19-mail]'), b: Math.round(t.getBoundingClientRect().bottom), vh: innerHeight })));
+  check(`${label}: every tile (${geo.length}) is in view at once`, geo.length >= 10 && geo.every((g) => g.b <= g.vh), geo.filter((g) => g.b > g.vh));
+  const n = geo.length;
+  const state = {};
+  let ms = -1;
+  const until = Date.now() + 90000;
+  while (Date.now() < until) {
+    const hs = await fr.$$('#view .pv19-tile iframe');
+    for (let i = 0; i < hs.length && i < n; i++) {
+      const key = geo[i].k;
+      if (state[key] === true) continue;
+      const inner = await hs[i].contentFrame();
+      state[key] =
+        !!inner &&
+        (await inner
+          .evaluate((mail) => (mail ? !!(document.body && document.body.children.length) : !!(window.CVPortal && window.CVPortal.state && window.CVPortal.state.ws && document.querySelector('#view main'))), geo[i].mail)
+          .catch(() => false));
+    }
+    if (hs.length === n && Object.keys(state).length === n && Object.values(state).every(Boolean)) {
+      ms = Date.now() - t0;
+      break;
+    }
+    await fr.waitForTimeout(100);
+  }
+  check(`${label}: every tile frame finished drawing`, ms >= 0, Object.keys(state).filter((k) => !state[k]));
+  await fr.waitForTimeout(500);
+  const inside = [];
+  for (const h of await fr.$$('#view .pv19-tile iframe')) {
+    const inner = await h.contentFrame();
+    const e = inner ? await inner.evaluate(() => (window.__pv19e || []).slice()).catch(() => []) : [];
+    e.forEach((x) => inside.push(x));
+  }
+  check(`${label}: no request failed`, bad.failed.length === 0, bad.failed.slice(0, 15));
+  check(`${label}: no response at 400 or above`, bad.status.length === 0, bad.status.slice(0, 15));
+  check(`${label}: no page error in the page or its tile frames`, bad.errors.length === 0 && inside.length === 0, bad.errors.concat(inside).slice(0, 15));
+  console.log(`MEASURED ${label}: last tile drawn ${ms} ms after the section opened (${n} tiles; failed ${bad.failed.length}, errors ${bad.errors.length + inside.length})`);
+  return ms;
+}
+const TALL = { desktop: { width: 1280, height: 4000 }, phone: { width: 390, height: 6000 } };
+
 const parts = {
   async grid({ check, S }) {
     for (const size of ['desktop', 'phone']) {
@@ -197,8 +273,8 @@ const parts = {
           const tpl = TEMPLATE_NAMES.filter((n) => s.text.indexOf(n) >= 0);
           const v = X.noVendor(s.text);
           check(`${size} ${name}: no template name and no vendor name in the investor surface`, tpl.length === 0 && v.ok, { tpl, vendor: v.hits.slice(0, 3) });
-          if (FRAMED.indexOf(name) >= 0 || e.held.indexOf(name) >= 0) check(`${size} ${name}: the investor frame with the draft's graphite header and square corners`, s.framed && s.hc === 'ip-hc-graphite' && s.radius === '4px', { hc: s.hc, radius: s.radius, route: s.route });
-          if (name === 'Sign-in') check(`${size} Sign-in: the sign-in page with the draft's graphite header`, s.route === 'sign-in' && s.hc === 'ip-hc-graphite', { route: s.route, hc: s.hc });
+          if (FRAMED.indexOf(name) >= 0 || e.held.indexOf(name) >= 0) check(`${size} ${name}: the investor frame with the draft's graphite header and square corners`, s.framed && s.hc === 'lay-hc-graphite' && s.radius === '4px', { hc: s.hc, radius: s.radius, route: s.route });
+          if (name === 'Sign-in') check(`${size} Sign-in: the sign-in page with the draft's graphite header`, s.route === 'sign-in' && s.hc === 'lay-hc-graphite', { route: s.route, hc: s.hc });
         }
         await T.quiet(check, A, fr);
       } finally {
@@ -217,7 +293,7 @@ const parts = {
       const li = await layerInfo(fr);
       check('Open on Home: a layer the size of the window', !!li && Math.abs(li.w - li.vw) <= 1 && li.h >= li.vh - 120, li);
       const s = await seen(inner);
-      check(`Home as the investor chosen in Preview as (${e.chosen}), with the draft's graphite header and square corners`, s.role === 'investor' && s.viewer === e.chosen && s.route === 'overview' && s.hc === 'ip-hc-graphite' && s.radius === '4px', { role: s.role, viewer: s.viewer, route: s.route, hc: s.hc, radius: s.radius });
+      check(`Home as the investor chosen in Preview as (${e.chosen}), with the draft's graphite header and square corners`, s.role === 'investor' && s.viewer === e.chosen && s.route === 'overview' && s.hc === 'lay-hc-graphite' && s.radius === '4px', { role: s.role, viewer: s.viewer, route: s.route, hc: s.hc, radius: s.radius });
       await back(fr);
       const after = await fr.evaluate(() => ({ layer: !!document.querySelector('.pv19-layer'), route: window.CVPortal.state.route, studio: !!document.querySelector('#view .st-tabs') }));
       check('Back closes the layer; the studio is there', !after.layer && after.route === 'console-brand' && after.studio, after);
@@ -241,14 +317,14 @@ const parts = {
       check(`the bar reads "${copy.previewBar}" with "${copy.backToStudio}"`, !!li && li.bar === copy.previewBar && li.back === copy.backToStudio, li);
       check('NS.preview19.active() is true while it is open', !!li && li.active === true, li && li.active);
       const s = await seen(inner);
-      check(`${who.title}'s Home with the draft's graphite header`, s.role === 'investor' && s.viewer === who.id && s.route === 'overview' && s.hc === 'ip-hc-graphite', { role: s.role, viewer: s.viewer, route: s.route, hc: s.hc });
+      check(`${who.title}'s Home with the draft's graphite header`, s.role === 'investor' && s.viewer === who.id && s.route === 'overview' && s.hc === 'lay-hc-graphite', { role: s.role, viewer: s.viewer, route: s.route, hc: s.hc });
       await back(fr);
       const st = await fr.evaluate(() => ({ layer: !!document.querySelector('.pv19-layer'), route: window.CVPortal.state.route, studio: !!document.querySelector('#view .st-tabs'), active: window.CVPortal.preview19.active() }));
       check('Back returns to the studio', !st.layer && st.route === 'console-brand' && st.studio && st.active === false, st);
       await fr.selectOption('#view #st-preview-as', 'new');
       const inner2 = await layer(fr);
       const s2 = await seen(inner2);
-      check('"a new investor, before sign-in": the sign-in page, no investor chosen, the draft header colour', s2.route === 'sign-in' && !s2.viewer && s2.hc === 'ip-hc-graphite', { route: s2.route, viewer: s2.viewer, hc: s2.hc });
+      check('"a new investor, before sign-in": the sign-in page, no investor chosen, the draft header colour', s2.route === 'sign-in' && !s2.viewer && s2.hc === 'lay-hc-graphite', { route: s2.route, viewer: s2.viewer, hc: s2.hc });
       await back(fr);
       await fr.evaluate((id) => window.CVPortal.preview19.open({ investorId: id, route: 'documents', from: 'editor' }), who.id);
       const inner3 = await layer(fr);
@@ -382,7 +458,7 @@ const parts = {
       await page.selectOption('#view #st-preview-as', inv);
       const inner = await layer(page.mainFrame());
       const s = await seen(inner);
-      check('served: Preview as opens the investor with the draft header', s.viewer === inv && s.hc === 'ip-hc-graphite', { viewer: s.viewer, hc: s.hc });
+      check('served: Preview as opens the investor with the draft header', s.viewer === inv && s.hc === 'lay-hc-graphite', { viewer: s.viewer, hc: s.hc });
       await inner.evaluate(() => {
         const NS = window.CVPortal;
         NS.state.ws.tenant.name = 'Changed in a served preview';
@@ -394,7 +470,7 @@ const parts = {
       await page.selectOption('#view #st-preview-as', 'new');
       const inner2 = await layer(page.mainFrame());
       const s2 = await seen(inner2);
-      check('served: a new investor before sign-in sees the sign-in page with the draft header (the owner stays signed in)', s2.route === 'sign-in' && s2.hc === 'ip-hc-graphite', { route: s2.route, hc: s2.hc });
+      check('served: a new investor before sign-in sees the sign-in page with the draft header (the owner stays signed in)', s2.route === 'sign-in' && s2.hc === 'lay-hc-graphite', { route: s2.route, hc: s2.hc });
       await inner2.waitForTimeout(800);
       await back(page.mainFrame());
       await tab(page.mainFrame(), 'preview');
@@ -422,27 +498,27 @@ const parts = {
       await openAs(fr2, 'investor');
       await fr2.evaluate(() => (location.hash = 'overview'));
       await fr2.waitForSelector('.ip');
-      const look = () => fr2.evaluate(() => ({ hc: Array.from(document.querySelector('.ip').classList).find((c) => /^ip-hc-/.test(c)), radius: getComputedStyle(document.querySelector('.ip')).getPropertyValue('--radius-panel').trim() }));
+      const look = () => fr2.evaluate(() => ({ hc: Array.from(document.body.classList).find((c) => /^lay-hc-/.test(c)), radius: getComputedStyle(document.querySelector('.ip')).getPropertyValue('--radius-panel').trim() }));
       const l0 = await look();
-      check('the investor tab, before: the published look (White header, rounded corners)', l0.hc === 'ip-hc-light' && l0.radius !== '4px', l0);
+      check('the investor tab, before: the published look (White header, rounded corners)', l0.hc === 'lay-hc-light' && l0.radius !== '4px', l0);
       await fr.selectOption('#view #st-preview-as', await fr.evaluate(() => window.CVPortal.state.ws.investors[0].id));
       await layer(fr);
       const l1 = await look();
-      check('the investor tab while Preview as is open: the published look', l1.hc === 'ip-hc-light' && l1.radius === l0.radius, l1);
+      check('the investor tab while Preview as is open: the published look', l1.hc === 'lay-hc-light' && l1.radius === l0.radius, l1);
       await back(fr);
       await tab(fr, 'preview');
       await tileSeen(fr, 1);
       await fr2.evaluate(() => window.CVPortal.app.render());
       const l2 = await look();
-      check('the investor tab while the Preview section is open: the published look', l2.hc === 'ip-hc-light' && l2.radius === l0.radius, l2);
+      check('the investor tab while the Preview section is open: the published look', l2.hc === 'lay-hc-light' && l2.radius === l0.radius, l2);
       await inv.reload();
       const fr3 = await (await inv.waitForSelector('#art')).contentFrame();
       await fr3.waitForFunction(() => !!(window.CVPortal && window.CVPortal.app && window.CVPortal.state));
       await openAs(fr3, 'investor');
       await fr3.evaluate(() => (location.hash = 'overview'));
       await fr3.waitForSelector('.ip');
-      const l3 = await fr3.evaluate(() => ({ hc: Array.from(document.querySelector('.ip').classList).find((c) => /^ip-hc-/.test(c)), radius: getComputedStyle(document.querySelector('.ip')).getPropertyValue('--radius-panel').trim(), draft: !!window.CVPortal.state.ws.tenant.draft }));
-      check('the investor tab opened again after the previews: the published look', l3.hc === 'ip-hc-light' && l3.radius === l0.radius, l3);
+      const l3 = await fr3.evaluate(() => ({ hc: Array.from(document.body.classList).find((c) => /^lay-hc-/.test(c)), radius: getComputedStyle(document.querySelector('.ip')).getPropertyValue('--radius-panel').trim(), draft: !!window.CVPortal.state.ws.tenant.draft }));
+      check('the investor tab opened again after the previews: the published look', l3.hc === 'lay-hc-light' && l3.radius === l0.radius, l3);
       await inv.close();
       await T.quiet(check, A, fr);
     } finally {
@@ -496,6 +572,66 @@ const parts = {
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();
+    }
+  },
+
+  // every tile in view at once, browser preview and served, at 1280 and 390: nothing refused, every tile drawn
+  async alltiles({ check, S }) {
+    for (const size of ['desktop', 'phone']) {
+      const { A } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
+      try {
+        await A.context.addInitScript(ERR_INIT);
+        await A.page.setViewportSize(TALL[size]);
+        const { fr } = await studio(S, size, A);
+        const bad = watchAll(A.context, A.page);
+        await allTiles(check, A.page, fr, bad, `browser preview ${size}`);
+      } finally {
+        await A.context.close();
+      }
+    }
+    const { servedPortal, letters } = require(path.join(X.ROOT, '.planning/phases/15-security/checks/lib15.js'));
+    const srv = await servedPortal();
+    try {
+      const up = await srv.signUp('Harbor Ridge Capital', 'pat@harborridge.example', letters(16));
+      const cookie = await srv.fullSession(up.cookie);
+      for (const size of ['desktop', 'phone']) {
+        const B = await srv.open(S, cookie, size === 'phone' ? { context: X.PHONE } : {});
+        try {
+          await B.context.addInitScript(ERR_INIT);
+          const page = B.page;
+          await page.setViewportSize(TALL[size]);
+          const ready = () => page.waitForFunction((id) => !!(window.CVPortal && window.CVPortal.state.ws && window.CVPortal.state.ws.tenant.id === id && document.querySelector('#view h1, #view h2')), up.workspace, { timeout: 20000 });
+          await page.goto(srv.base + '/#console');
+          await ready();
+          const seeded = await page.evaluate(() => {
+            const NS = window.CVPortal;
+            const ws = NS.state.ws;
+            if (ws.offerings.length) return false;
+            const seed = NS.seedWorkspace(NS.TENANTS.find((t) => t.id === 'kestrel-bay'));
+            ws.offerings = JSON.parse(JSON.stringify(seed.offerings));
+            ws.investors.push(JSON.parse(JSON.stringify(seed.investors.find((i) => i.onboarding.status === 'complete'))));
+            NS.app.save(true);
+            return true;
+          });
+          if (seeded) {
+            await page.waitForTimeout(1500);
+            await page.reload();
+            await ready();
+          }
+          await page.evaluate(() => (location.hash = 'console-brand'));
+          await page.waitForSelector('#view .st-tabs', { timeout: 15000 });
+          await page.evaluate(() => {
+            window.CVPortal.studio.draft.set('theme.nav', 'graphite');
+            window.CVPortal.app.render();
+          });
+          const bad = watchAll(B.context, page);
+          await allTiles(check, page, page.mainFrame(), bad, `served ${size}`);
+        } finally {
+          await B.context.close();
+        }
+      }
+    } finally {
+      await srv.close();
     }
   },
 
