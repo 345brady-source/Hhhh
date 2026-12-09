@@ -51,8 +51,9 @@
   const MISMATCH = 'This file does not match its record.';
   /** A page the server serves with a person signed in (phase 15's session). */
   const served = () => !!(NS.session && NS.session.on && typeof NS.session.workspaceId === 'function' && NS.session.workspaceId());
-  /** The investor signed in to the portal on their own device. */
-  const mineOn = () => served() && S().role === 'investor';
+  /** The investor signed in to the portal on their own device. A preview (preview19.js) is the sponsor's session shown as
+   * an investor: it reads the workspace copy, as the browser preview does, and never asks the investor-only /v1/my-inbox. */
+  const mineOn = () => served() && S().role === 'investor' && !(NS.preview19 && NS.preview19.active && NS.preview19.active());
   /** The console connected: a team person signed in on a served page. */
   const firmOn = (ws) => served() && S().role !== 'investor' && serverOn(ws);
   const api = (method, path, body, opts) => NS.session.api(method, path, body, opts);
