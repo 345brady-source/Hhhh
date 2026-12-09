@@ -33,6 +33,26 @@ now prints `NOTE roles: Staff's console save of the new investor reached the ser
 6. Not run here (standing ruling): WebKit is not installed on this machine, so the CSP PAGES WebKit parts are NOT RUN. The
    owner's iPhone check covers Safari.
 
+## The full phase gate (Task 2 step 1) on d7cd1f55: GATE_EXIT=1, failures first
+
+`GATE_OUT=<scratch>/exec-17-07 GATE17_PHASES="13 15" bash .planning/phases/17-crm-connection/checks/gate17.sh`, third run
+(resumed). 83 "GATE ok" lines, 5 "GATE FAIL" lines. None of the five comes from phase 17:
+1. `GATE FAIL TWO PERSONS`: `persons first: 47 fields (wanted 47); places e81580efec2ed6f8 (wanted 64d41c889c478037)`. It is
+   identical on the base tree ffd9e9f8 (run separately), so it was there before phase 17.
+2. `GATE FAIL MEASURE` and `GATE FAIL owner's folder: index.txt and four signed PDFs`:
+   `hashes: pins.json (pinned values, without the explained list) differs from its recorded hash (now 8eae05dacb15)`.
+   origin/reader-data's own owner-set/pins.json does not match its own hashes.json (the extracted files are byte-identical
+   to git), so it fails on any tree. MEASURE stops there, so the owner's folder is not written.
+3. `GATE FAIL server tests 756 = base 755 + 0 declared`: the second Staff fix (c3cf55df) added one test to
+   server/test/workspace.test.mjs and kept its marker at `// gate: tests 9`. 756 pass, 0 fail.
+4. `GATE FAIL CSP PAGES`: `CSP PAGES: FAIL (parts run: 4) - console-webkit, portal-webkit`. WebKit is not installed (the
+   standing ruling: NOT RUN).
+ROLES FLOW first failed on a mistyped base commit in this session's set-up file (exec-15-08/base-commit.txt). Once it was
+written from git, it passed (`GATE ok   ROLES FLOW (7)`). Passing: every phase 17 check (CRM ADAPTER, CRM CONSOLE, CRM
+EXPORT, CRM LEADS, CRM MAP, WALK17), phases 13 and 15 (PHASE15 HONEST and ROLES FLOW among them), REAL FIRM, and signing and
+record (base 75/0 and 40/0, plan the same). Because the gate did not end GATE_EXIT=0, the six phase 17 lines are NOT yet
+in .planning/checks/gate-reference.sh (Task 2 step 2 waits for that, per the plan and the orchestrator's ruling).
+
 ## Every screen walked (screenshots on branch wip/17-07-shots, JPEG, from 1b138ca8)
 
 flow (1280x800) and phone (390x844, every press a tap). There are 19 screens in each. The phone part had no horizontal
