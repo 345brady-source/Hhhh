@@ -377,6 +377,35 @@ function noticeDotSelftest19(check) {
     check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
   });
 }
+/** fix-p17-records: the stand-ins of P17-CRM (no browser): a control that passes, faults that fail. */
+function crmSelftest17(check) {
+  const rec = (lines, actions, heads) => ({ dialog: false, meta: { console: true, edition: 'diy', hash: '#console-integrations', page: 'diy.html' }, frame: { lines: ['Integrations'], actions: [] }, content: { lines, actions }, heads: heads.map((text) => ({ level: 2, text })), charts: [] });
+  const chk = { tag: 'button', type: 'button', action: 'iv-check', name: 'Check connection' };
+  const before = ['Email sending', 'Sending from your own domain needs your integration server.'];
+  const after = [CRM_NEXT_17, 'Nothing yet. Activity appears as investors onboard.'];
+  const heads = ['Integration server', 'Email sending', CRM_NEXT_17];
+  const base = rec(before.concat(after), [chk], heads);
+  const block = (mode) => ['CRM', mode || CRM_LINE_17[0], CRM_ACT_17.name, CRM_HINT_17];
+  const plan = (lines, acts, hs) => rec(lines || before.concat(block(), after), acts || [chk, clone(CRM_ACT_17)], hs || ['Integration server', 'Email sending', 'CRM', CRM_NEXT_17]);
+  const res = (b, p) => compare(b, p, { rules: ['P17-CRM'] });
+  const ok = res(base, plan());
+  check(`control crm-17 passes (P17-CRM): ${ok.ok ? ok.applied.join(', ') : line('', '', ok)}`, ok.ok && ok.applied.indexOf('P17-CRM') >= 0);
+  const ok2 = res(base, plan(before.concat(block(CRM_LINE_17[1]), after)));
+  check(`control crm-17-token passes (P17-CRM): the shared-token sentence ${ok2.ok ? ok2.applied.join(', ') : line('', '', ok2)}`, ok2.ok && ok2.applied.indexOf('P17-CRM') >= 0);
+  [
+    ['fault crm-17-other-change', plan(before.concat(block(), [CRM_NEXT_17, 'Nothing yet.']))],
+    ['fault crm-17-other-sentence', plan(before.concat(block('Connect your CRM.'), after))],
+    ['fault crm-17-both-sentences', plan(before.concat(['CRM', CRM_LINE_17[0], CRM_LINE_17[1], CRM_ACT_17.name, CRM_HINT_17], after))],
+    ['fault crm-17-moved', plan(block().concat(before, after))],
+    ['fault crm-17-vendor', plan(before.concat(block(), ['Connected to HubSpot account 1234567.'], after))],
+    ['fault crm-17-extra-control', plan(undefined, [chk, clone(CRM_ACT_17), { tag: 'button', type: 'button', action: 'crm-disconnect', name: 'Disconnect' }])],
+    ['fault crm-17-control-gone', plan(undefined, [clone(CRM_ACT_17)])],
+    ['fault crm-17-no-heading', plan(undefined, undefined, heads)]
+  ].forEach(([name, p]) => {
+    const r = res(base, p);
+    check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
+  });
+}
 /*
  * Plan 19-28's stand-ins of the layout amendment (no browser): the Header shape control (19-11, theme.header; set by every
  * layout, 19-26 L4) absent from Theme with the line "Bento sets this." under layout bento must pass; absent without the line
@@ -638,6 +667,27 @@ function noticePic19(b) {
 const DOT2_RE_14 = /([A-Za-z]\.)\.(?!\.)/g;
 const undot14 = (t) => (typeof t === 'string' ? t.replace(DOT2_RE_14, '$1') : t);
 const hasDot2_14 = (r) => r.frame.lines.concat(r.content.lines).some((t) => DOT2_RE_14.test(t) && !(DOT2_RE_14.lastIndex = 0));
+// fix-p17-records, plans 17-05 (9667b4bb, crmPanel) and 17-04 (a7c26977, Download CRM file), merged after PRE19 bd6a7ed0: the
+// self-serve Integrations page gains the CRM panel, unserved (no server, or a shared token: PD-20): its heading, exactly one
+// of its two mode sentences, the Download CRM file button and its hint, right before "Recent verification activity" (the
+// panel after it, which has no control), the button after every control of the page
+const CRM_LINE_17 = ['Connecting your CRM needs your integration server.', 'Connecting your CRM needs the portal opened from your integration server, with your own sign-in.'];
+const CRM_ACT_17 = { tag: 'button', type: 'button', action: 'crm-export', name: 'Download CRM file' };
+const CRM_HINT_17 = 'A spreadsheet file of the same fields, for any CRM.';
+const CRM_NEXT_17 = 'Recent verification activity';
+const isCrm17 = (a) => a.action === 'crm-export';
+/** The base Integrations record with 17-05's unserved CRM panel added where it is drawn (the mode sentence the plan shows); null when it cannot be placed. */
+function crm17(b, plan) {
+  const mode = CRM_LINE_17.filter((t) => plan.content.lines.indexOf(t) >= 0);
+  const li = b.content.lines.lastIndexOf(CRM_NEXT_17);
+  const hi = b.heads.map((x) => x.text).lastIndexOf(CRM_NEXT_17);
+  if (mode.length !== 1 || li < 0 || hi < 0) return null;
+  const e = clone(b);
+  e.content.lines.splice(li, 0, 'CRM', mode[0], CRM_ACT_17.name, CRM_HINT_17);
+  e.content.actions.push(clone(CRM_ACT_17));
+  e.heads.splice(hi, 0, { level: b.heads[hi].level, text: 'CRM' });
+  return e;
+}
 const RULES = [
   {
     id: 'C1',
@@ -881,6 +931,13 @@ const RULES = [
     why: '19-47 (19-22 BR-18, O29; owner: more pictures from the sponsor): self-serve Notices, the composer gains the optional picture field, unset: "Picture Optional", "Not set", "Choose from your pictures" (post-picture, op choose) and its hint, right after the Message field; nothing else',
     when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-notices' && !b.content.actions.some((a) => a.action === 'post-picture') && !!(ctx && ctx.plan) && ctx.plan.content.actions.some((a) => a.action === 'post-picture') && !!noticePic19(b),
     apply: (b) => noticePic19(b)
+  },
+  {
+    // fix-p17-records: phase 17's CRM panel on the self-serve Integrations page (plans 17-05 and 17-04), merged after PRE19
+    id: 'P17-CRM',
+    why: '17-05 (CRM-01, PD-20; 9667b4bb) with 17-04 (D-04, PD-29; a7c26977): self-serve Integrations gains the CRM panel as drawn with no server or a shared token: heading "CRM", one mode sentence, the "Download CRM file" button (crm-export) and its hint, right before "Recent verification activity"; nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-integrations' && !b.content.actions.some(isCrm17) && !!(ctx && ctx.plan) && ctx.plan.content.actions.some(isCrm17) && !!crm17(b, ctx.plan),
+    apply: (b, ctx) => crm17(b, ctx.plan)
   },
   {
     id: 'P14-11-DOT',
@@ -1162,8 +1219,9 @@ const DIALOGS = [
   D('esign.js', 11, 4484, 'Remove the subscription agreement?', ['diy', 'managed'], 'none', [{ route: 'console-offering-{raising}' }, { press: '[data-action="es-agreement-remove"]' }]),
   D('esign.js', 10, 4170, 'Subscription agreement (an offering without one)', ['diy', 'managed'], 'none', [{ route: 'console-offering-{plain}' }, { press: '[data-action="es-agreement-new"]' }]),
   D('invitations.js', 3, 2669, 'Ask to re-verify', ['diy'], 'none', [{ route: 'console-investors' }, { press: '[data-action="reverify-request"]' }]),
-  D('integrations.js', 2, 1627, 'Add a connection', ['diy'], 'none', [{ route: 'console-integrations' }, { press: '[data-action="iv-conn-add"]' }]),
-  D('integrations.js', 3, 1734, 'Remove a connection?', ['diy'], 'connection', [{ route: 'console-integrations' }, { press: '[data-action="iv-conn-remove"][data-id="{conn}"]' }]),
+  // fix-p17-records: 17-05's CRM confirm (crmAsk, now integrations.js#2 in file order) moved these two to #3 and #4
+  D('integrations.js', 3, 1627, 'Add a connection', ['diy'], 'none', [{ route: 'console-integrations' }, { press: '[data-action="iv-conn-add"]' }]),
+  D('integrations.js', 4, 1734, 'Remove a connection?', ['diy'], 'connection', [{ route: 'console-integrations' }, { press: '[data-action="iv-conn-remove"][data-id="{conn}"]' }]),
   D('invitations.js', 2, 2591, 'Invitation email (an open invitation)', ['diy'], 'invitation', [{ route: 'console-investors' }, { press: '[data-action="invite-preview"][data-id="{newInv}"]' }]),
   D('invitations.js', 4, 2780, 'Cancel this invitation?', ['diy'], 'none', [{ route: 'console-investors' }, { press: '[data-action="inv8-cancel"][data-id="{it}"]' }]),
   D('invitations.js', 1, 2575, 'Invitation cancelled (a closed invitation)', ['diy'], 'invitationClosed', [{ route: 'console-investors' }, { press: '[data-action="invite-preview"][data-id="{newInv}"]' }]),
@@ -1210,6 +1268,11 @@ const DIALOGS = [
   // fix-gate19a (orchestrator, round 3): the Brand Studio's Discard dialog, a served-style row until now, measured as a fresh
   // row (its draft set to exactly one change so the title is fixed)
   Object.assign(D('studio.js', 1, 758, 'Discard 1 change? (the Brand Studio with one unpublished change)', ['diy'], 'studioDraft', [{ route: 'console-brand' }, { press: '#view [data-action="studio-discard"]' }]), { fresh: { since: '19-11', words: ['Discard 1 change?', 'Your published portal stays as it is.', 'Discard changes', 'Keep editing'], widthLike: 'coinvestor.js#6' } }),
+  // fix-p17-records: plan 17-05's CRM confirm (integrations.js crmAsk: Disconnect, and Forget with the same call), merged
+  // after PRE19 bd6a7ed0 (9667b4bb), so no base-tree counterpart: a fresh row. Its opener exists only on a served page with
+  // a CRM connected; setup crmConnected stands in for the server inside the page (same-screens.js SETUP). Last of the
+  // walked rows, so the stand-in session never reaches another row. Width like Remove a connection? (the same dlg-iv).
+  Object.assign(D('integrations.js', 2, 1812, 'Disconnect your CRM? (Integrations, CRM, a connected CRM; the server stood in for)', ['diy'], 'crmConnected', [{ route: 'console-integrations' }, { press: '#iv-crm [data-action="crm-disconnect"]' }]), { fresh: { since: '17-05', words: ['Disconnect your CRM?', 'The access key is deleted now; what was synced stays in HubSpot.', 'Cancel', 'Disconnect'], widthLike: 'integrations.js#4' } }),
   // served rows: dialogs whose openers exist only with a server; not recorded by the static walk, they name the
   // server-backed check part that opens them and the dialog's words (title or button text) that part's source must hold
   { file: 'diy.js', nth: 2, what: 'The Team page\'s confirm step (Make Owner, Reset two-step; served only)', served: { check: '.planning/phases/15-security/checks/security-flow.js', part: 'team-server', words: ['Make Owner', 'Reset two-step'] } },
@@ -1249,4 +1312,4 @@ function layouts19(dir) {
   return out;
 }
 
-module.exports = { noticeDotSelftest19, studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { crmSelftest17, noticeDotSelftest19, studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
