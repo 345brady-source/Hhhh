@@ -19,8 +19,11 @@
 //   add             block 3 selected, Text section chosen: inserted at 4 and "Text section added after <block 3>."; Hero
 //                   dragged from the library onto position 1 is placed there; the draft holds pages.home
 //   move            the toolbar's Move down / Move up move the block one place and announce it; a block dragged by its
-//                   handle below the last block lands last; a fixed area's toolbar and settings have no Duplicate or
+//                   handle below the lowest block lands right after it, at the page's foot; a fixed area's toolbar and settings have no Duplicate or
 //                   Delete, it shows "<name> (required)", and Move down moves it
+//   drop-columns    office, quarterly and monolith (one column): a Picture gallery dragged with the pointer below
+//                   Investments (office: the first area with another beside it) shows the drop marker at its foot over
+//                   its column and lands right after it; office: drawn there (19-25 walk)
 //   keyboard        Tab reaches a block; Enter selects it; Space, ArrowDown, ArrowDown, Space moves it two places and
 //                   announces "<block> moved to position <i+2> of <n>."; Space, ArrowDown, Escape leaves it where it was
 //   undo            Delete applies at once, "<block> removed." with Undo, which restores it in place; Ctrl+Z and
@@ -34,7 +37,7 @@
 //                   returns to the page creator
 //   floors          390 and 1280: §15 floors on the page creator, focus never hidden by the top or bottom bar while
 //                   tabbing, reduced motion
-//   NODE_PATH=$(npm root -g) node editor19.js [--only layout-desktop,layout-phone,add,move,keyboard,undo,save-publish,preview,floors]
+//   NODE_PATH=$(npm root -g) node editor19.js [--only layout-desktop,layout-phone,add,move,drop-columns,keyboard,undo,save-publish,preview,floors]
 // The last line is "EDITOR19: PASS (parts run: N)" or "EDITOR19: FAIL (parts run: N) - <failed parts>".
 process.env.GATE_FRESH = '1';
 const lib19 = require('./lib19.js');
@@ -71,6 +74,17 @@ async function ready(fr) {
   await fr.waitForSelector('#view .pc', { timeout: 8000 });
   await fr.waitForFunction(() => document.querySelectorAll('#view .pc-ov .pc-blk').length > 0, null, { timeout: 15000 });
   await fr.waitForTimeout(400);
+}
+/** The page creator with the tenant's theme.layout set to layout before the page's scripts (lib19.look). */
+async function editorIn(S, layout) {
+  const { A } = await X.framedAt(S, 'desktop', { page: 'diy.html', freeze: '2026-12-07' });
+  await lib19.look(A.context, { layout });
+  const fr = await A.reload();
+  fr.p10 = { size: 'desktop' };
+  await openAs(fr, 'owner');
+  await fr.evaluate(() => (location.hash = 'console-page-home'));
+  await ready(fr);
+  return { A, fr };
 }
 async function editor(S, size, page) {
   const { A, fr } = await X.framedAt(S, size, { page: 'diy.html', freeze: '2026-12-07' });
@@ -373,7 +387,14 @@ const parts = {
       await fr.waitForTimeout(300);
       s2 = await st(fr);
       check('the drop line reads "Divider: release to place it here"', line === 'Divider: release to place it here', line);
-      check('dragged by its handle below the lowest block, it lands last', s2.ids[s2.ids.length - 1] === id, s2.ids);
+      // the lowest block is not always the last in the page's order (office draws Recent documents, the last area, at
+      // the top of its side column): dropped below the lowest block, the block lands right after it, at the page's foot
+      const foot = await fr.evaluate((id) => {
+        const all = Array.from(document.querySelectorAll('#view .pc-ov .pc-blk:not([hidden])')).map((b) => ({ id: b.getAttribute('data-block-id'), bottom: b.getBoundingClientRect().bottom }));
+        const me = all.find((b) => b.id === id);
+        return { me: me && me.bottom, lowest: Math.max(...all.filter((b) => b.id !== id).map((b) => b.bottom)) };
+      }, id);
+      check('dragged by its handle below the lowest block, it lands right after it, at the foot of the page', s2.ids.indexOf(id) === s2.ids.indexOf(lastId) + 1 && foot.me >= foot.lowest, { ids: s2.ids, lastId, foot });
       // a fixed area
       const fi = s2.types.findIndex((t) => t === 'fixed');
       const fid = s2.ids[fi];
@@ -406,6 +427,98 @@ const parts = {
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();
+    }
+  },
+
+  // 19-25 walk: in a layout that sets page areas side by side (office), a block dragged with the pointer below one area
+  // must land exactly where the drop marker shows (just below that area, in its column), not after the area beside it;
+  // run on quarterly (Company overview and Recent documents side by side) and on a single-column layout (monolith), so
+  // drops there land where they show too
+  'drop-columns': async ({ check, S }) => {
+    for (const layout of ['office', 'quarterly', 'monolith']) {
+      const { A, fr } = await editorIn(S, layout);
+      try {
+        const lay = await fr.evaluate(() => Array.from(document.querySelector('#view iframe.pc-canvas').contentDocument.body.classList).filter((c) => /^lay-[a-z]+$/.test(c)));
+        check(`${layout}: the canvas is drawn under lay-${layout}`, lay.indexOf('lay-' + layout) >= 0, lay);
+        const geo = () =>
+          fr.evaluate(() =>
+            Array.from(document.querySelectorAll('#view .pc-ov .pc-blk:not([hidden])')).map((b) => {
+              const r = b.getBoundingClientRect();
+              return { id: b.getAttribute('data-block-id'), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+            })
+          );
+        // every area of the page drawn on the canvas before it is measured
+        await fr.waitForFunction(() => window.CVPortal.pageCreator.state().doc.blocks.every((b) => { const e = document.querySelector(`#view .pc-ov .pc-blk[data-block-id="${b.id}"]`); return e && !e.hidden; }), null, { timeout: 15000 }).catch(() => {});
+        await fr.waitForTimeout(300);
+        const g0 = await geo();
+        const s0 = await st(fr);
+        // the target: in office the first area with another beside it (Investments on the sample firm); elsewhere the
+        // area Investments
+        const beside = (a, b) => a.id !== b.id && a.top < b.bottom - 4 && b.top < a.bottom - 4 && (a.right <= b.left + 1 || b.right <= a.left + 1);
+        let target = null;
+        if (layout === 'office') {
+          const pairs = s0.ids.map((id) => g0.find((a) => a.id === id)).filter((a) => a && g0.some((b) => beside(a, b)));
+          const names = await Promise.all(pairs.map((a) => nameOf(fr, a.id)));
+          const k = names.indexOf('Investments');
+          target = pairs[k >= 0 ? k : 0] || null;
+        } else {
+          for (const a of g0) if ((await nameOf(fr, a.id)) === 'Investments') target = a;
+          if (layout === 'monolith') check(`${layout}: one column, no two areas side by side`, !g0.some((a) => g0.some((b) => beside(a, b))), g0);
+        }
+        check(`${layout}: the target area is on the canvas${layout === 'office' ? ' with another beside it' : ''}`, !!target, { g0, ids: s0.ids });
+        if (!target) continue;
+        const tName = await nameOf(fr, target.id);
+        // a picture gallery added at the top (block 1 selected), then dragged below the target
+        await selectAt(fr, 0);
+        await T.press(fr, '#view .pc-lib .pc-lb[data-type="gallery"]');
+        await fr.waitForTimeout(400);
+        const s1 = await st(fr);
+        const gid = s1.selected;
+        check(`${layout}: a Picture gallery added`, s1.types[s1.ids.indexOf(gid)] === 'gallery', s1.types);
+        const off = await A.page.locator('#art').boundingBox();
+        const P = (x, y) => [off.x + x, off.y + y];
+        const gb = await fr.locator(box(fr, gid)).boundingBox();
+        await A.page.mouse.move(...P(gb.x + gb.width / 2, gb.y + Math.min(gb.height / 2, 20)));
+        await A.page.mouse.down();
+        await A.page.mouse.move(...P(gb.x + gb.width / 2 + 30, gb.y + Math.min(gb.height / 2, 20) + 30), { steps: 4 });
+        // held at the canvas's lower edge until the target's foot is in view
+        const cvb = await fr.locator('#view .pc-cv').boundingBox();
+        for (let k = 0; k < 400; k++) {
+          const tb = await fr.locator(box(fr, target.id)).boundingBox();
+          if (tb && tb.y + tb.height < cvb.y + cvb.height - 50) break;
+          await A.page.mouse.move(...P(cvb.x + cvb.width / 2, cvb.y + cvb.height - 10 - (k % 2)));
+        }
+        // the pointer parked mid-canvas (away from the edges that scroll it), then straight to the target's foot
+        await A.page.mouse.move(...P(cvb.x + cvb.width / 2, cvb.y + cvb.height / 2));
+        await fr.waitForTimeout(100);
+        const t0 = await fr.locator(box(fr, target.id)).boundingBox();
+        const at = { x: t0.x + t0.width / 2, y: t0.y + t0.height - 4 };
+        await A.page.mouse.move(...P(at.x, at.y));
+        await fr.waitForTimeout(150);
+        const mark = await fr.evaluate((sel) => {
+          const el = document.querySelector('#view .pc-drop');
+          const t = document.querySelector(sel).getBoundingClientRect();
+          if (!el || !el.getClientRects().length) return null;
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, y: r.top + r.height / 2, text: el.textContent.replace(/\s+/g, ' ').trim(), target: { left: t.left, right: t.right, top: t.top, bottom: t.bottom } };
+        }, box(fr, target.id));
+        const tb = mark ? { x: mark.target.left, y: mark.target.top, width: mark.target.right - mark.target.left, height: mark.target.bottom - mark.target.top } : t0;
+        await A.page.mouse.up();
+        await fr.waitForTimeout(500);
+        const s2 = await st(fr);
+        const gAfter = await fr.locator(box(fr, gid)).boundingBox();
+        const tAfter = await fr.locator(box(fr, target.id)).boundingBox();
+        const info = { layout, target: tName, mark, at, tb, gAfter, tAfter, order: await Promise.all(s2.ids.map((id) => nameOf(fr, id))) };
+        check(`${layout}: while dragging below ${tName}, the drop marker sits at its foot, over its column`, !!mark && Math.abs(mark.y - (tb.y + tb.height)) <= 16 && mark.left <= at.x && mark.right >= at.x, info);
+        check(`${layout}: dropped below ${tName}, the Picture gallery comes right after it`, s2.ids.indexOf(gid) === s2.ids.indexOf(target.id) + 1, info);
+        const drawnThere = !!mark && !!gAfter && !!tAfter && gAfter.y >= tAfter.y + tAfter.height - 4 && gAfter.x < mark.right && gAfter.x + gAfter.width > mark.left && gAfter.x < tAfter.x + tAfter.width && gAfter.x + gAfter.width > tAfter.x;
+        // fix-inv-area: until then quarterly and monolith drew a block that follows Investments inside its last row
+        // (layouts.js blockSlots), and this was a NOTE for every layout but office; now checked on every layout
+        check(`${layout}: the Picture gallery is drawn where the marker showed (below ${tName}, in its column; top ${gAfter && Math.round(gAfter.y)}, ${tName} ${tAfter && Math.round(tAfter.y)}-${tAfter && Math.round(tAfter.y + tAfter.height)})`, drawnThere, info);
+        await T.quiet(check, A, fr);
+      } finally {
+        await A.context.close();
+      }
     }
   },
 
@@ -520,7 +633,7 @@ const parts = {
       await fr.waitForTimeout(250);
       const id = (await st(fr)).selected;
       const s1 = await status(fr);
-      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === `Draft saved. ${await fr.evaluate(() => window.CVPortal.studio.draft.count())} changes not published.`, s1);
+      check('after a change the status reads "Draft saved. {n} changes not published."', copy.has(s1, 'draftSaved') && s1 === await fr.evaluate(() => { const n = window.CVPortal.studio.draft.count(); return `Draft saved. ${n} ${n === 1 ? 'change' : 'changes'} not published.`; }), s1);
       await T.press(fr, '#pc-save');
       await fr.waitForTimeout(200);
       check('Save draft: the status reads Draft saved', copy.has(await status(fr), 'draftSaved'), await status(fr));
@@ -595,7 +708,7 @@ const parts = {
       await T.press(fr, '#pc-publish');
       await fr.waitForTimeout(300);
       const bl = await status(fr);
-      check('Publish blocked: "1 blocks need attention before you can publish."', bl === '1 blocks need attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
+      check('Publish blocked: "1 block needs attention before you can publish."', bl === '1 block needs attention before you can publish.' && copy.has(bl, 'errPublishBlocked'), bl);
       await T.quiet(check, A, fr);
     } finally {
       await A.context.close();

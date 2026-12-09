@@ -481,6 +481,8 @@ const TEMPLATES = {
   editorPublish: 'Publish',
   studioTitle: 'Your Brand Studio: customize every investor-facing page of your portal with your own logo, colors, type and photos.',
   draftBar: '{n} changes not yet published. Investors see the published portal until you publish.',
+  // fix-gate19a: one change is singular (each *1 key is the {n} = 1 form of its key; copy.has(text, key) accepts either)
+  draftBar1: '1 change not yet published. Investors see the published portal until you publish.',
   tabBrandAssets: 'Brand assets',
   tabBrandAssetsSub: 'Logo files, colors, photos',
   tabTheme: 'Theme',
@@ -527,6 +529,7 @@ const TEMPLATES = {
   errStorage: 'Your pictures use {used} of 100 MB. Remove pictures you no longer use to add more.',
   errContrast: 'Text on this background is {r}:1; it needs 4.5:1. Choose a darker tint or another color.',
   errPublishBlocked: '{n} blocks need attention before you can publish.',
+  errPublishBlocked1: '1 block needs attention before you can publish.',
   errBlockLimit: 'This page has 30 blocks, the most a page can hold. Remove one to add another.',
   errSaveFailed: 'Your changes could not be saved. Check your connection and try again.',
   errServerRefused: 'This page could not be saved: {field} is not valid. Undo the last change and try again.',
@@ -558,6 +561,7 @@ const TEMPLATES = {
   previewAsInvestor: 'Preview as an investor',
   saveDraft: 'Save draft',
   draftSaved: 'Draft saved. {n} changes not published.',
+  draftSaved1: 'Draft saved. 1 change not published.',
   releaseHere: '{block}: release to place it here',
   backToStudio: 'Brand Studio',
   liveMoved: '{block} moved to position {i} of {n}.',
@@ -565,6 +569,7 @@ const TEMPLATES = {
   liveRemoved: '{block} removed.',
   undo: 'Undo',
   discardAsk: 'Discard {n} changes? Your published portal stays as it is.',
+  discardAsk1: 'Discard 1 change? Your published portal stays as it is.',
   discardYes: 'Discard changes',
   discardNo: 'Keep editing',
   revertAsk: 'Revert {page} to the published version? Your draft changes to {page} are removed.',
@@ -574,6 +579,7 @@ const TEMPLATES = {
   deletePageYes: 'Delete page',
   deletePageNo: 'Keep page',
   removePictureAsk: 'This picture is used in {n} places. Removing it removes it from those places when you publish.',
+  removePictureAsk1: 'This picture is used in 1 place. Removing it removes it from those places when you publish.',
   removePictureYes: 'Remove picture',
   removePictureNo: 'Keep picture',
   leavingAsk: 'Your last change is not saved yet.',
@@ -674,7 +680,7 @@ const TEMPLATES = {
   layoutOwnType: "The layout's own type",
   layoutPairNote: '{display} over {body}',
   investmentPhotos: 'Investment photos',
-  investmentPhotosHint: "One photo for each investment, shown with it on your investors' home page.",
+  investmentPhotosHint: "Up to 12 photos for each investment. The first one shows with the investment on your investors' home page, in their lists of investments and offerings, and at the top of its invitation page; all of them show as a gallery on the investment's own page and its subscribe page.",
   uploadPhoto: 'Upload photo',
   replacePhoto: 'Replace photo',
   photoFor: 'Photo for {name}',
@@ -725,8 +731,12 @@ Object.defineProperty(copy, 'has', {
   value: (text, key) => {
     if (!(key in TEMPLATES)) throw new Error(`copy: no key ${key}`);
     const t = String(text || '').replace(/\s+/g, ' ');
-    const v = copy[key];
-    return v instanceof RegExp ? v.test(t) : t.indexOf(v) >= 0;
+    const one = (k) => {
+      const v = copy[k];
+      return v instanceof RegExp ? v.test(t) : t.indexOf(v) >= 0;
+    };
+    // fix-gate19a: a count's singular form (key + '1') counts as the key
+    return one(key) || (key + '1' in TEMPLATES && one(key + '1'));
   }
 });
 

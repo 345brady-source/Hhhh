@@ -64,6 +64,12 @@ body.edition-diy .ps .cs-error { margin: 0; }
 body.edition-diy .ps-fact { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--cv-line); }
 body.edition-diy .ps-fact-h { color: var(--cv-ink-2); font: 600 var(--text-xs)/1.3 var(--cv-font); }
 body.edition-diy .ps-fact .cs-btn { justify-self: start; }
+/* the Team grid's people (19-46): a 4:5 portrait beside its two buttons, then name, title and bio */
+body.edition-diy .ps-people { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+body.edition-diy .ps-person { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--cv-line); }
+body.edition-diy .ps-person-pic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
+body.edition-diy .ps-person-pic .ps-thumb { aspect-ratio: 4 / 5; }
+body.edition-diy .ps-person > .ps-row .cs-btn, body.edition-diy .ps-team > .cs-btn { justify-self: start; }
 
 /* the contrast line */
 body.edition-diy .ps-contrast { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); padding-top: var(--space-sm); border-top: 1px solid var(--cv-line); color: var(--cv-ink-2); font-size: var(--text-sm); line-height: 1.4; }

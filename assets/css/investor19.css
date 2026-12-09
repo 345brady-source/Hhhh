@@ -338,6 +338,15 @@ body.edition-diy.lay .ip-main .kpis > div { padding-top: calc(var(--ip-row-pad) 
 body.edition-diy.lay .ip-home .ip-pic { display: block; width: var(--space-14); height: var(--space-14); margin-bottom: var(--space-2); overflow: hidden; border-radius: var(--radius-inner); }
 body.edition-diy.lay .ip-home .ip-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* ---------- Update pictures (plan 19-47; 19-22 BR-18, O29) ---------- */
+/* A post the sponsor sent with a picture: on Updates above its heading (16:9), in Home's Latest updates a 16:9 thumbnail
+ * inside its link before the title. The frame takes the layout's own corner (--lay-panel-radius) and ground; a layout that
+ * draws its own story photo (Quarterly) uses its frame instead (portal.js and layout-quarterly.js). Tokens only. */
+body.edition-diy .ip .post-body > .post-pic { order: -2; width: 100%; margin: 0 0 var(--space-3); aspect-ratio: 16 / 9; overflow: clip; border-radius: var(--lay-panel-radius); background: var(--lay-surface-2); }
+body.edition-diy .ip .post-body > .post-pic, body.edition-diy .ip .list > a > .up-pic { position: relative; min-height: 0; }
+body.edition-diy .ip .post-pic img, body.edition-diy .ip .up-pic img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy .ip .list > a > .up-pic { width: calc(var(--space-20) * 2); max-width: 100%; margin: 0 0 var(--space-2); aspect-ratio: 16 / 9; overflow: clip; border-radius: var(--lay-panel-radius); background: var(--lay-surface-2); }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy .ip *, body.edition-diy .ip *::before, body.edition-diy .ip *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

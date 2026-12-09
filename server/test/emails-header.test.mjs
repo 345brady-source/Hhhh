@@ -96,7 +96,7 @@ test('2 header unset: every message’s HTML equals the start commit’s golden 
     assert.equal(E().render('notice', withFirm(E().KINDS.notice.sample('quarterly'), { logo })).html, golden(`logo-${name}.notice.quarterly.html`), name);
     n++;
   }
-  assert.equal(n, 80);
+  assert.equal(n, 81); // 80 at 19-10's start commit, plus security_notice crmConnected (plan 17-03)
   // A tenant with no email settings gives the firm the server has always been sent: no header, no accent rule.
   const f = E().firmFromTenant({ name: 'Harbor Ridge Capital', colors: { primary: '#123456', accent: '#1F7A8C' }, pictures: [{ id: PIC, alt: ALT }] });
   assert.deepEqual(Object.keys(f), ['name', 'shortName', 'legalName', 'supportTeam', 'supportEmail', 'supportPhone', 'colors', 'logo', 'portalName', 'disclaimer', 'postalAddress']);

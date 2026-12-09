@@ -6,6 +6,8 @@
  */
 (function (NS) {
   'use strict';
+  /** The period that ends a sentence after a name: none when the name already ends with one ("Fund II, L.P."). */
+  const endDot = (s) => (/\.$/.test(String(s || '').trim()) ? '' : '.');
   const B = NS.brand;
   const U = NS.ui;
   const { h, usd, usdc, date, icon } = U;
@@ -78,6 +80,22 @@
    */
   /** Plan 19-44 (ruling B4): true in the self-serve edition, where a page's content is drawn by NS.layout.renderPage. */
   const paged = () => !!(NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderPage);
+  /**
+   * Plan 19-50: the content area's variant on pageKey (pageSchema FIXED_VARIANTS) from the document compose draws
+   * (NS.blocks.doc: the draft in preview and the page creator, else the published one); '' with none, in the managed
+   * edition, or for a value the page does not take.
+   */
+  function contentVariant(pageKey) {
+    if (!paged() || !NS.blocks || !NS.blocks.doc || !NS.pageSchema) return '';
+    try {
+      const d = NS.blocks.doc(pageKey, NS.blocks.ctx ? NS.blocks.ctx(NS.state.ws.tenant) : undefined);
+      const b = d && Array.isArray(d.blocks) ? d.blocks.find((x) => x && x.type === 'fixed' && x.area === 'content') : null;
+      const ok = ((NS.pageSchema.FIXED_VARIANTS[pageKey] || {}).content || []);
+      return b && typeof b.variant === 'string' && ok.indexOf(b.variant) >= 0 ? b.variant : '';
+    } catch (e) {
+      return '';
+    }
+  }
   function shell(inner, active, opts) {
     if (NS.EDITION.diy && NS.frame && NS.frame.shell) return NS.frame.shell(inner, active, opts);
     const t = T();
@@ -245,11 +263,27 @@
     if (!OPS() || (!diy && !(inv.accreditation && inv.accreditation.basis)) || inv.onboarding.status !== 'complete') return [];
     return w.offerings.filter((o) => o.status === 'Raising' && !inv.positions.some((p) => p.offeringId === o.id) && !myRequests(inv, o.id).some((r) => r.status === 'pending' || r.status === 'approved'));
   }
+  /** Plan 19-45: an open offering row's cover (self-serve edition): the offering's first described picture, 3:2; else ''. */
+  function offerCover(o) {
+    if (!(NS.EDITION && NS.EDITION.diy) || !NS.pictures || !NS.pictures.img || !Array.isArray(o.pictures)) return '';
+    const p = o.pictures[0];
+    const id = typeof p === 'string' ? p : p && typeof p.id === 'string' ? p.id : '';
+    const r = id && NS.pictures.get ? NS.pictures.get(id) : null;
+    if (!r || r.decorative || !String(r.alt || '').trim()) return '';
+    const html = NS.pictures.img(id, { sizes: '(max-width: 640px) 100vw, 240px' });
+    return html ? `<figure class="offer-pic" data-slot="offering">${html}</figure>` : '';
+  }
+  /** Plan 19-45: a holding's cover on Investments (self-serve edition), 56px square beside its name; '' without one. */
+  function holdingCover(o) {
+    const c = offerCover(o);
+    if (!c) return '';
+    return c.replace('<figure class="offer-pic" data-slot="offering">', '<span class="ip-pic inv-pic" data-slot="investment">').replace(/<\/figure>$/, '</span>').replace(/ alt="[^"]*"/, ' alt=""').replace(/ sizes="[^"]*"/, ' sizes="56px"');
+  }
   function openOfferingsHTML(inv, label) {
     const list = openOfferings(inv);
     if (!list.length) return '';
     return `<section class="sec">${sec(label || 'Open for investment')}<div class="offers">${list
-      .map((o) => `<div class="offer"><div class="offer-main"><strong>${h(o.name)}</strong><span class="sub">${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}</span><span class="sub">Minimum ${usd(o.minimum)} · first close targeted ${date(o.closeDate)}</span></div>${NS.EDITION && NS.EDITION.diy && NS.inviteFlow ? `<button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">Review and subscribe</button>` : `<a class="btn btn-primary" href="#subscribe-${h(o.id)}">Review and subscribe</a>`}</div>`)
+      .map((o) => `<div class="offer">${offerCover(o)}<div class="offer-main"><strong>${h(o.name)}</strong><span class="sub">${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}</span><span class="sub">Minimum ${usd(o.minimum)} · first close targeted ${date(o.closeDate)}</span></div>${NS.EDITION && NS.EDITION.diy && NS.inviteFlow ? `<button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">Review and subscribe</button>` : `<a class="btn btn-primary" href="#subscribe-${h(o.id)}">Review and subscribe</a>`}</div>`)
       .join('')}</div></section>`;
   }
   function capitalHTML(inv, o) {
@@ -414,25 +448,36 @@
     });
     return a.status === 'verified' && !I.selfCertified(a) && !own ? banner(`<span>${h(T().shortName)} will send you a link to verify again.</span>`) : '';
   }
+  /** Plan 19-45 (self-serve edition): the pictures a page draws get their files; a holding cover that fails is removed. */
+  function picsAfter() {
+    if (!(NS.EDITION && NS.EDITION.diy) || typeof document === 'undefined') return;
+    const main = document.querySelector('main');
+    if (!main || !main.querySelector('img[data-pic]')) return;
+    if (NS.layout && NS.layout.after) NS.layout.after(main);
+    else if (NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(main);
+  }
   NS.views.subscribe = {
     mode: 'portal',
+    after: picsAfter,
     render(id) {
       const inv = viewer();
       const o = W().offerings.find((x) => x.id === id);
       if (!inv || !o || o.status !== 'Raising') return shell(`${title('Not available')}<p class="empty">This offering is not accepting subscriptions. <a href="#investments">Return to your investments</a>.</p>`, 'investments');
       // DIY: an investor still setting up their account subscribes at the end of their invitation flow.
       const setup = NS.inviteFlow ? NS.inviteFlow.openFor(W(), inv) : null;
+      // Plan 19-45: the self-serve subscribe page shows the offering's gallery under its title
+      const gal = NS.EDITION && NS.EDITION.diy && NS.blocks && NS.blocks.offeringGallery ? NS.blocks.offeringGallery(o, NS.blocks.ctx(T())) : '';
       // An invitation to subscribe to another offering does not hold up this one.
-      if (setup && !(setup.existing && setup.offeringId !== o.id)) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}<div class="done-box"><p class="lede">${setup.existing ? `${h(T().shortName)} invited you to subscribe. Your invitation takes you through the documents and the subscription agreement.` : 'Finish setting up your account first. Your subscription is the last step, and your progress so far is saved.'}</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">${setup.existing ? 'Continue your subscription' : 'Continue account setup'}</a></div>`, 'investments');
+      if (setup && !(setup.existing && setup.offeringId !== o.id)) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}<div class="done-box"><p class="lede">${setup.existing ? `${h(T().shortName)} invited you to subscribe. Your invitation takes you through the documents and the subscription agreement.` : 'Finish setting up your account first. Your subscription is the last step, and your progress so far is saved.'}</p><a class="btn btn-primary" href="#invite-${h(setup.token)}">${setup.existing ? 'Continue your subscription' : 'Continue account setup'}</a></div>`, 'investments');
       // Self-serve edition: the investor signs the offering's own subscription agreement, never a typed form in its place.
       const agr = NS.EDITION && NS.EDITION.diy && NS.esign && NS.esign.templateReady ? NS.esign.templateReady(W(), o.id) : null;
-      if (agr === false) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">The subscription agreement for ${h(o.name)} is not available to sign online yet. Contact ${h(T().support.team)}${T().support.email ? ` at ${h(T().support.email)}` : ''}.</p></div>`, 'investments');
+      if (agr === false) return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">The subscription agreement for ${h(o.name)} is not available to sign online yet. Contact ${h(T().support.team)}${T().support.email ? ` at ${h(T().support.email)}` : ''}.</p></div>`, 'investments');
       // Self-serve edition, no invitation for this offering (a typed or bookmarked address): never the typed form with its
       // accredited statement (C-05, D-30). The button starts the same guided subscription as Investments (sub-start); a
       // render never creates records.
       if (NS.EDITION && NS.EDITION.diy && NS.inviteFlow) {
         const onFile = inv.onboarding.status === 'complete';
-        return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">${onFile ? 'Your subscription takes you through the documents and the subscription agreement.' : 'Finish setting up your account first. Your subscription is the last step.'}</p><button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">${onFile ? 'Continue your subscription' : 'Continue account setup'}</button></div>`, 'investments');
+        return shell(`<a class="back" href="#investments">${icon('back')}Investments</a>${title(`Subscribe to ${h(o.name)}`)}${gal}${reverifyOffer(inv, o)}<div class="done-box"><p class="lede">${onFile ? 'Your subscription takes you through the documents and the subscription agreement.' : 'Finish setting up your account first. Your subscription is the last step.'}</p><button class="btn btn-primary" type="button" data-action="sub-start" data-id="${h(o.id)}">${onFile ? 'Continue your subscription' : 'Continue account setup'}</button></div>`, 'investments');
       }
       const f = subForm(o);
       const cfg = NS.audit ? NS.audit.settings(o) : null;
@@ -695,6 +740,18 @@
   /* ---------- Updates ---------- */
   const TOPIC = { call: 'Capital call', documents: 'Documents', quarterly: 'Quarterly report' };
   /** News for one investor, newest first: every notice they were sent, and the latest update on each of their investments. */
+  const postPicOk = (id) => !!(NS.EDITION && NS.EDITION.diy && typeof id === 'string' && id && NS.pictures && NS.pictures.get && NS.pictures.get(id));
+  /**
+   * Plan 19-47: a post's picture as `<figure class="<cls>" data-slot="update">` (NS.pictures.img, 16:9 by the stylesheet),
+   * its alt the notice's own description when the sponsor wrote one, else the library's; '' for a post without one.
+   */
+  function postPic(x, cls, o) {
+    if (!x.pic || !postPicOk(x.pic)) return '';
+    let img = NS.pictures.img(x.pic, o);
+    if (!img) return '';
+    if (x.picAlt) img = img.replace(/ alt="[^"]*"/, ` alt="${h(String(x.picAlt).slice(0, 150))}"`);
+    return `<figure class="${cls}" data-slot="update">${img}</figure>`;
+  }
   function postsFor(inv, v) {
     const w = W();
     const t = T();
@@ -704,7 +761,10 @@
         const o = n.audience === 'all' ? null : w.offerings.find((x) => x.id === n.audience);
         const about = NS.noticeInvestment(w, inv, n);
         const call = /^call/.test(n.kind || '');
-        return { id: n.id, date: n.date, topic: call ? TOPIC.call : TOPIC[n.kind] || (o ? 'Investment update' : 'Firm update'), title: NS.mergeNotice(n.subject, inv, t, n, about), body: NS.mergeNotice(n.body, inv, t, n, about), about: o ? o.name : '', notice: true, call: call && o ? o.id : '', off: o ? o.id : 'all' };
+        const post = { id: n.id, date: n.date, topic: call ? TOPIC.call : TOPIC[n.kind] || (o ? 'Investment update' : 'Firm update'), title: NS.mergeNotice(n.subject, inv, t, n, about), body: NS.mergeNotice(n.body, inv, t, n, about), about: o ? o.name : '', notice: true, call: call && o ? o.id : '', off: o ? o.id : 'all' };
+        // plan 19-47 (O29): the update's picture, self-serve only, when the firm's pictures list it
+        if (postPicOk(n.picture)) Object.assign(post, { pic: n.picture, picAlt: typeof n.pictureAlt === 'string' ? n.pictureAlt : '' });
+        return post;
       });
     (v ? v.positions : []).forEach((p) => {
       if (p.offering.update) out.push({ id: 'u-' + p.offering.id, date: '', topic: 'Investment update', title: p.offering.name, body: p.offering.update, about: '', link: p.offering.id });
@@ -715,7 +775,7 @@
     const posts = postsFor(inv, v).slice(0, 4);
     return `<section class="sec" aria-label="Latest updates">
       ${sec('Latest updates', '<a class="sec-link" href="#updates">All updates</a>')}
-      ${posts.length ? `<div class="list">${posts.map((x) => `<a href="#updates"><span class="list-title">${h(x.title)}</span><span class="list-meta">${[x.date ? date(x.date) : '', h(x.topic)].filter(Boolean).join(' · ')}</span></a>`).join('')}</div>` : `<p class="empty">No updates from ${h(T().shortName)} yet.</p>`}
+      ${posts.length ? `<div class="list">${posts.map((x) => `<a href="#updates">${postPic(x, 'up-pic', { sizes: '(max-width: 900px) 40vw, 240px' })}<span class="list-title">${h(x.title)}</span><span class="list-meta">${[x.date ? date(x.date) : '', h(x.topic)].filter(Boolean).join(' · ')}</span></a>`).join('')}</div>` : `<p class="empty">No updates from ${h(T().shortName)} yet.</p>`}
     </section>`;
   }
   NS.views.updates = {
@@ -730,10 +790,10 @@
           posts.length
             ? `<section class="sec feed" aria-label="Updates">${posts
                 .map(
-                  (x) => `<article class="post">
+                  (x, i) => `<article class="post">
                     ${x.date ? `<time class="post-date" datetime="${h(x.date)}">${date(x.date, 'long')}</time>` : '<span class="post-date">Latest</span>'}
                     <div class="post-body">
-                      <h2>${h(x.title)}</h2>
+                      ${postPic(x, 'post-pic', { sizes: '(max-width: 900px) 100vw, 640px', eager: i === 0 })}<h2>${h(x.title)}</h2>
                       <span class="post-topic">${h(x.topic)}${x.about ? ` · ${h(x.about)}` : ''}</span>
                       ${x.body ? `<p>${h(x.body)}</p>` : ''}
                       <div class="post-foot">${
@@ -750,6 +810,10 @@
             : `<p class="empty">No updates yet. News and notices from ${h(t.shortName)} appear here.</p>`
         }`;
       return shell(paged() ? NS.layout.renderPage('updates', [{ area: 'content', html: body }]) : body, 'updates');
+    },
+    after() {
+      // plan 19-47: the posts' pictures given their source; a missing or failed one removed (self-serve only)
+      if (NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.after && typeof document !== 'undefined' && document.querySelector('main [data-slot="update"]')) NS.layout.after(document.querySelector('main'));
     }
   };
 
@@ -767,6 +831,7 @@
     recentDocs: (v) => recentDocsHTML(v),
     updates: (inv, v) => updatesHTML(inv, v),
     posts: (inv, v) => postsFor(inv, v),
+    postPic: (x, cls, o) => postPic(x, cls, o),
     offer: (inv) => offerHTML(inv),
     callsDue: (inv) => callsDueHTML(inv),
     notices: (inv) => noticesHTML(inv),
@@ -847,6 +912,7 @@
   /* ---------- Investments ---------- */
   NS.views.investments = {
     mode: 'portal',
+    after: picsAfter,
     render() {
       const v = vm();
       if (!v || !v.positions.length) return noAccount();
@@ -855,7 +921,7 @@
       const activeRows = v.active
         .map(
           (p) => `<tr>
-          <th scope="row"><a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>
+          <th scope="row">${holdingCover(p.offering)}<a href="#investment-${h(p.offering.id)}">${h(p.offering.name)}</a><span class="sub">${h(p.offering.type)}</span></th>
           <td class="num" data-label="Invested">${usd(p.invested)}</td>
           <td class="num" data-label="Distributions received">${usdc(p.received)}</td>
           <td class="nowrap" data-label="Date invested">${date(p.date)}</td>
@@ -946,6 +1012,7 @@
   /* ---------- Investment detail ---------- */
   NS.views.investment = {
     mode: 'portal',
+    after: picsAfter,
     render(id) {
       const v = vm();
       const p = v && v.positions.find((x) => x.offering.id === id);
@@ -971,9 +1038,12 @@
       const next = NS.nextDistribution(W(), o);
       // Plan 19-44: today's pieces in today's order, each in its pageSchema area (a piece with no area of its own joins the
       // area before it: the term or time-to-exit section joins your-investment, calls and liquidity join capital-account)
+      // Plan 19-45: the offering's gallery (self-serve edition) in the offering's mode, above or below the figures by the
+      // heading area's variant
+      const gal = paged() && NS.blocks && NS.blocks.offeringGallery ? NS.blocks.offeringGallery(o, NS.blocks.ctx(t)) : '';
       const parts = [
         { area: 'heading', html: `<a class="back" href="#investments">${icon('back')}Investments</a>
-        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}` },
+        ${title(h(o.name), `${h(o.type)}${o.summary ? ' · ' + h(o.summary) : ''}`)}${gal || ''}` },
         { area: 'your-investment', html: `<dl class="figs">
           ${fig('Your investment', money(p.invested, o), `Funded ${date(p.date)}`)}
           ${fig('Distributions received', moneyc(p.received, o), `${pays.filter((q) => q.status === 'paid').length} payments`)}
@@ -1038,16 +1108,20 @@
       const bank = inv.payment && inv.payment.method === 'ach' && inv.payment.bank;
       const wire = NS.achRecord && NS.achRecord.wireDetails(inv) ? NS.achRecord.wireMasked(inv) : null;
       const paidTo = wire ? `Paid by wire to the account ending ${wire.ending}` : bank ? `Paid by ACH to ${bank.type === 'savings' ? 'savings' : 'checking'} account ending ${U.last4(bank.account)}` : 'Paid by check to your mailing address';
-      const body = `${title('Distributions', paidTo)}
-        <dl class="figs">
+      const variant = contentVariant('distributions');
+      const figsHTML = `<dl class="figs">
           ${fig('Total received', usdc(v.totals.received), 'All investments, to date')}
           ${fig(`Received in ${NS.dates.today().slice(0, 4)}`, usdc(v.totals.ytd), 'Year to date')}
           ${fig('Scheduled', usdc(v.totals.scheduled), v.totals.scheduled ? 'Approved, not yet paid' : 'None scheduled')}
-        </dl>
-        <section class="sec">
+        </dl>`;
+      const chartHTML = `<section class="sec">
           ${sec('Received by year')}
           <div class="chart" data-chart="annual"></div>
-        </section>
+        </section>`;
+      // 19-50: 'chart-above' draws the chart's section first; no variant and 'chart-beside' keep today's order (the beside
+      // arrangement is the layout's CSS on section[data-variant])
+      const body = `${title('Distributions', paidTo)}
+        ${variant === 'chart-above' ? chartHTML + figsHTML : figsHTML + chartHTML}
         <section class="sec">
           ${sec('Payment history')}
           <div class="filters">
@@ -1058,7 +1132,7 @@
           ${paymentsTable(shown, true)}
           ${list.length > shown.length ? `<button class="link-btn more" type="button" data-action="dist-all">Show all ${list.length} payments</button>` : ''}
         </section>`;
-      return shell(paged() ? NS.layout.renderPage('distributions', [{ area: 'content', html: body }]) : body, 'distributions');
+      return shell(paged() ? NS.layout.renderPage('distributions', [{ area: 'content', html: body, variant }]) : body, 'distributions');
     },
     after() {
       const host = document.querySelector('[data-chart="annual"]');
@@ -1119,6 +1193,22 @@
         .join('')}</tbody>
     </table></div>`;
   }
+  /**
+   * Plan 19-50, Documents 'Grouped by year': the filtered list split by the year of each document's date, newest year
+   * first, each year's rows in the list's order and drawn by docsTable exactly as Table draws them; a row with no date last
+   * under 'Undated'. No document: docsTable's own empty line.
+   */
+  function docsByYear(docs) {
+    if (!docs.length) return docsTable(docs, true);
+    const groups = {};
+    docs.forEach((d) => {
+      const y = /^\d{4}/.test(String(d.date || '')) ? String(d.date).slice(0, 4) : 'Undated';
+      (groups[y] = groups[y] || []).push(d);
+    });
+    const years = Object.keys(groups).filter((y) => y !== 'Undated').sort().reverse();
+    if (groups.Undated) years.push('Undated');
+    return `<div class="doc-years">${years.map((y) => `<section class="doc-year" aria-label="${h(y)}">${sec(h(y))}${docsTable(groups[y], true)}</section>`).join('')}</div>`;
+  }
   /** Documents for an investor with no investments yet (a new subscriber): what they signed, and the offering documents they were given. */
   function earlyDocuments() {
     const inv = viewer();
@@ -1143,6 +1233,7 @@
       const fc = ui.docCat || 'all';
       const cats = Array.from(new Set(all.map((d) => d.cat)));
       const list = all.filter((d) => (fo === 'all' || d.offeringId === fo) && (fc === 'all' || d.cat === fc));
+      const variant = contentVariant('documents');
       const body = `${title('Documents', 'Reports, tax documents, statements and agreements for your account')}
         ${NS.runHooks('documentsTop', v.investor)}
         <section class="sec" aria-label="Documents">
@@ -1151,9 +1242,9 @@
           <label for="d-cat"><span>Type</span><select id="d-cat" data-change="doc-cat"><option value="all">All types</option>${cats.map((c) => `<option${fc === c ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
           <p class="filters-sum">${list.length} of ${all.length} documents</p>
         </div>
-        ${docsTable(list, true)}
+        ${variant === 'by-year' ? docsByYear(list) : docsTable(list, true)}
         </section>`;
-      return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body }]) : body, 'documents');
+      return shell(paged() ? NS.layout.renderPage('documents', [{ area: 'content', html: body, variant }]) : body, 'documents');
     }
   };
   NS.changes['doc-off'] = (el) => {
@@ -1715,7 +1806,7 @@
         const kept = F.RETENTION.filter((r) => r.investor)
           .map((r) => row(r.record, `${r.kept}. ${r.then.replace(/\.$/, '')}.`))
           .join('');
-        const report = email ? `To report a security problem, contact <a href="mailto:${h(email)}">${h(email)}</a>.` : `To report a security problem, contact ${h(t.name)}.`;
+        const report = email ? `To report a security problem, contact <a href="mailto:${h(email)}">${h(email)}</a>.` : `To report a security problem, contact ${h(t.name)}${endDot(t.name)}`;
         return shell(
           `${title(`How ${h(short)} protects your account`)}
           <div class="sec-page">
@@ -1790,14 +1881,30 @@
    */
   function siLook(t) {
     const k = B.lookOf ? B.lookOf(t || {}) : { direction: 'b', nav: 'graphite' };
-    const pub = t && t.pages && t.pages.published && t.pages.published.signin;
+    // 19-49: the document blocks.js draws (the draft in the page creator's preview and canvas, else the published one)
+    const pub = t && NS.blocks && typeof NS.blocks.doc === 'function' ? NS.blocks.doc('signin', { t }) : t && t.pages && t.pages.published && t.pages.published.signin;
     const area = pub && Array.isArray(pub.blocks) ? pub.blocks.find((b) => b && b.type === 'fixed' && b.area === 'form') : null;
     const v = area && typeof area.variant === 'string' ? area.variant.split('-') : [];
     const place = ['left', 'right', 'above'].indexOf(v[0]) >= 0 ? v[0] : 'left';
     // 19-44: the published sign-in page's form variant, else 'paper' for every layout (no longer the direction's)
     const surface = ['paper', 'plate'].indexOf(v[1]) >= 0 ? v[1] : 'paper';
-    return { k, place, surface };
+    // 19-49: set when the sponsor published one of FIXED_VARIANTS' values (the root then takes si-v, which the ten layouts
+    // draw); none published leaves each layout's own sign-in as it was
+    const list = (NS.pageSchema && NS.pageSchema.FIXED_VARIANTS && NS.pageSchema.FIXED_VARIANTS.signin && NS.pageSchema.FIXED_VARIANTS.signin.form) || [];
+    const set = !!area && list.indexOf(area.variant) >= 0;
+    return { k, place, surface, set };
   }
+  /**
+   * 19-49: the published sign-in form variant for signin.js's investor screens (reset, choose a new password, two-step,
+   * invitation): { cls: the root's classes, art: the sign-in picture's HTML or '' }; null when no variant is published.
+   */
+  NS.signinVariant = function (t) {
+    const L = t ? siLook(t) : null;
+    if (!L || !L.set) return null;
+    const served = SERVED();
+    const none = served && SI.brand && SI.brand.signin && SI.brand.signin.hasPicture === false;
+    return { cls: ` si-v si-${L.place} si-on-${L.surface}`, art: none ? '' : siPicture(t, served) };
+  };
   /** The sign-in picture's id in the workspace in memory (see siLook), '' when none. */
   function siPictureId(t) {
     const si = t.signin || {};
@@ -1884,13 +1991,16 @@
       // Plan 19-12: the firm's look (body classes, header colour, picture place and form surface).
       if (t && NS.frame && NS.frame.applyBody) NS.frame.applyBody(t);
       const L = t ? siLook(t) : null;
-      const root = L ? ` ip-si si-${L.place} si-on-${L.surface}` : '';
+      const root = L ? ` ip-si si-${L.place} si-on-${L.surface}${L.set ? ' si-v' : ''}` : '';
       const logo = t ? B.lockup(t, { dark: !!L && L.k.nav !== 'light' }) : '';
       const foot = W() ? footer() : t ? siFoot(t) : '';
       if (SI.code && !served) {
+        // 19-49: a published variant draws the picture here as on the sign-in page
+        const cpic = L && L.set ? siPicture(t, served) : '';
+        const calt = /\salt="[^"]+"/.test(cpic);
         return `<div class="pt pt-auth${root}">
         <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span></div></header>
-        <main class="pt-main" id="main" tabindex="-1"><div class="auth"><div class="auth-card">
+        <main class="pt-main" id="main" tabindex="-1"><div class="auth${cpic ? ' has-art' : ''}"><div class="auth-card">
           <form class="auth-form" data-form="si-code" novalidate>
             <h1>Two-step sign-in</h1>
             <p class="lede">Enter the 6-digit code from your authenticator app.</p>
@@ -1899,7 +2009,7 @@
             <p class="field-error" id="si-error" role="alert" hidden></p>
             <button class="btn btn-primary btn-block" type="submit">Sign in</button>
             <div class="auth-links"><button class="link-btn" type="button" data-action="si-restart">Back to sign-in</button></div>
-          </form></div></div></main>
+          </form></div>${cpic ? `<div class="auth-art"${calt ? '' : ' aria-hidden="true"'}>${cpic}</div>` : ''}</div></main>
         ${W() ? footer() : ''}
       </div>`;
       }
@@ -1935,17 +2045,7 @@
       const t = siFirm();
       if (c && NS.engrave && t) NS.engrave(c, t.id || t.name);
       // Plan 19-12: the workspace's picture gets its source (pictures.js); a picture that cannot be read leaves the ground.
-      const art = SELF() ? document.querySelector('.pt-auth .auth-art') : null;
-      const img = art ? art.querySelector('img.si-img') : null;
-      if (img) {
-        img.addEventListener('error', () => {
-          art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
-          art.setAttribute('aria-hidden', 'true');
-          const cv = art.querySelector('canvas');
-          if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
-        });
-        if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(art);
-      }
+      if (SELF()) siArt(document.querySelector('.pt-auth .auth-art'), t);
       if (!SERVED()) return;
       // 'Sign out' links here: a session still open ends first, and the workspace leaves memory.
       if (NS.session.person() && !SI.leaving) {
@@ -1967,25 +2067,57 @@
       }
       const id = siTenant();
       if (!W() && SI.brand && SI.brandFor === id) B.apply(siFirm());
-      if (id && !SI.loading && (!SI.brand || SI.brandFor !== id)) {
-        SI.loading = true;
-        NS.session.api('GET', '/v1/workspace/brand?workspace=' + encodeURIComponent(id)).then(
-          (b) => {
-            SI.loading = false;
-            SI.brand = b;
-            SI.brandFor = id;
-            SI.tenant = id;
-            const t = siFirm();
-            if (t && !W()) B.apply(t);
-            if (NS.app.state.route === 'sign-in') NS.app.render();
-          },
-          () => {
-            SI.loading = false;
-            SI.brandFor = id;
-          }
-        );
-      }
+      siBrand('sign-in');
     }
+  };
+  /**
+   * Served, no workspace: the firm's brand (GET /v1/workspace/brand), asked once per firm; the page is drawn again when it
+   * arrives if the route is still `route` (19-49: signin.js's screens ask too, so an emailed link opened fresh, such as
+   * "Choose a new password", takes the firm's look and its published sign-in variant).
+   */
+  function siBrand(route) {
+    const id = siTenant();
+    if (!id || SI.loading || SI.brandFor === id) return; // asked once per firm (an answer or a refusal)
+    SI.loading = true;
+    NS.session.api('GET', '/v1/workspace/brand?workspace=' + encodeURIComponent(id)).then(
+      (b) => {
+        SI.loading = false;
+        SI.brand = b;
+        SI.brandFor = id;
+        SI.tenant = id;
+        const t = siFirm();
+        if (t && !W()) B.apply(t);
+        if (NS.app.state.route === route) NS.app.render();
+      },
+      () => {
+        SI.loading = false;
+        SI.brandFor = id;
+      }
+    );
+  }
+  /**
+   * The sign-in picture in place (art: its .auth-art): the preview's picture gets its source (pictures.js); a picture that
+   * cannot be read leaves the engraved ground. 19-49: also run by signin.js's screens drawing a published variant
+   * (NS.signinArt), where a picture with no source left is the ground too.
+   */
+  function siArt(art, t) {
+    const img = art ? art.querySelector('img.si-img') : null;
+    if (!img) return;
+    const ground = () => {
+      art.innerHTML = '<canvas class="auth-engrave" aria-hidden="true"></canvas>';
+      art.setAttribute('aria-hidden', 'true');
+      const cv = art.querySelector('canvas');
+      if (cv && NS.engrave && t) NS.engrave(cv, t.id || t.name);
+    };
+    img.addEventListener('error', ground);
+    if (img.hasAttribute('data-pic') && !img.getAttribute('src') && NS.pictures && NS.pictures.hydrate)
+      NS.pictures.hydrate(art).then(() => {
+        if (art.isConnected && !img.getAttribute('src') && img.getAttribute('data-pic') !== 'hero') ground();
+      });
+  }
+  NS.signinArt = (art) => siArt(art, siFirm());
+  NS.signinBrand = () => {
+    if (SERVED() && !W()) siBrand(NS.app.state.route);
   };
   /** Served: the server checks the password; then the code, the set-up the firm requires, or the investor's own portal. */
   async function servedSignIn(email, password) {
@@ -2081,7 +2213,7 @@
       NS.app.go('reset');
       return;
     }
-    U.toast(SELF() ? `Password reset email ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}. If you cannot sign in, contact ${T().support.team || T().name}.` : 'A password reset link would be emailed to the address on file.');
+    U.toast(SELF() ? `Password reset email ${NS.emails ? NS.emails.SIMULATED : '(simulated in this demo)'}. If you cannot sign in, contact ${T().support.team || T().name}${endDot(T().support.team || T().name)}` : 'A password reset link would be emailed to the address on file.');
   };
   NS.actions.activate = (el) => NS.startOnboarding(el.getAttribute('data-id'));
 

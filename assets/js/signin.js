@@ -121,12 +121,35 @@
     if (audience === 'investor') {
       const w = NS.app.ws ? NS.app.ws() : null;
       const t = w ? w.tenant : null;
-      const logo = t && NS.brand ? NS.brand.lockup(t) : h((me() && me().workspace && me().workspace.name) || '');
+      const firm = t || (NS.signinFirm ? NS.signinFirm() : null);
+      // 19-49: a screen opened fresh with no name to show (no session yet) takes the firm's lockup from its brand
+      const named = h((me() && me().workspace && me().workspace.name) || '');
+      const logo = t && NS.brand ? NS.brand.lockup(t) : named || (firm && NS.brand ? NS.brand.lockup(firm) : '');
       // Plan 19-12: class tokens only, so investor19.css gives these screens its header row and type (plan 19-31: the header colour
       // comes from the body's lay-hc-<nav>, frame.js applyBody).
-      const look = t || (NS.signinFirm ? NS.signinFirm() : null);
+      const look = firm;
+      // 19-49: a screen opened fresh (an emailed link) asks for the firm's brand; the screen is drawn again when it arrives
+      if (!look && NS.signinBrand) NS.signinBrand();
       if (look && NS.frame && NS.frame.applyBody) NS.frame.applyBody(look);
       const hc = look && NS.brand && NS.brand.lookOf ? ' ip-si' : '';
+      // 19-49: a published sign-in form variant (portal.js NS.signinVariant): the sign-in page's picture and form ground here too
+      const v = hc && NS.signinVariant ? NS.signinVariant(look) : null;
+      if (v) {
+        const alt = /\salt="[^"]+"/.test(v.art);
+        // the picture gets its source (or the engraved ground) once the screen is in place
+        if (v.art && NS.signinArt) {
+          let tries = 0;
+          const place = () => {
+            const a = document.querySelector('.sg-investor .auth-art');
+            if (a && !a.hasAttribute('data-sg-art')) {
+              a.setAttribute('data-sg-art', '');
+              NS.signinArt(a);
+            } else if (!a && ++tries < 20) setTimeout(place, 50);
+          };
+          setTimeout(place, 0);
+        }
+        return `<div class="pt pt-auth sg sg-investor${hc}${v.cls}"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="auth${v.art ? ' has-art' : ''}"><div class="auth-card"><div class="sg-card">${demoLine()}${inner}</div></div>${v.art ? `<div class="auth-art"${alt ? '' : ' aria-hidden="true"'}>${v.art}</div>` : ''}</div></main></div>`;
+      }
       return `<div class="pt pt-auth sg sg-investor${hc}"><header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${logo}</span>${out || ''}</div></header><main class="pt-main" id="main" tabindex="-1"><div class="sg-solo"><div class="sg-card">${demoLine()}${inner}</div></div></main></div>`;
     }
     return `<div class="sd sg"><header class="sd-head"><div class="sd-head-in">${wordmark()}${out || ''}</div></header><main class="sd-main" id="main" tabindex="-1"><div class="sd-solo"><div class="sd-card sg-card">${demoLine()}${inner}</div></div></main></div>`;

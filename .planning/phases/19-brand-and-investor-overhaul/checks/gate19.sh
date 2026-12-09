@@ -10,7 +10,8 @@
 # 1. The reference gate (.planning/checks/gate-reference.sh, whatever it holds on the day), as gate18 step 1: a copy in
 #    which only its folder line and its output line are rewritten (to this checkout and GATE_OUT/gate) is run; each of
 #    its "GATE ok" and "GATE FAIL" lines is passed through except its own server test count (step 2). If either line is
-#    not there exactly once, the gate fails and runs nothing more.
+#    not there exactly once, the gate fails and runs nothing more. The base tree is extracted before it runs and it gets
+#    P15_BASE=GATE_OUT/gate/base-tree (its MESSAGES FLOW and HONEST 14 read P14_BASE=<its O>/base-tree, ROLES FLOW P15_BASE).
 # 2. The server test count: the tests on this tree must equal the tests measured on the base tree in this run plus the
 #    "// gate: tests N" markers added since the base (markers at HEAD minus markers at the base, for the files git lists
 #    as changed under server/test; +36 for phase 19): "GATE ok   server tests N = base B + D declared".
@@ -250,7 +251,10 @@ reference() {
     finish
   fi
   CDL="cd $(quote "$ROOT") || exit 9" OL="O=$(quote "$G")" awk '/^cd .+ \|\| exit [0-9]+$/ { print ENVIRON["CDL"]; next } /^O=/ { print ENVIRON["OL"]; next } { print }' "$REF" > "$G/reference-run.sh"
-  bash "$G/reference-run.sh" > "$G/reference.txt" 2>&1
+  # The base tree first: the reference gate's MESSAGES FLOW and HONEST 14 read P14_BASE=$O/base-tree, which the reference
+  # gate itself extracts only after them, and ROLES FLOW needs P15_BASE; both get the same base tree as steps 3, 5 and 6.
+  base_tree
+  P15_BASE="$G/base-tree" bash "$G/reference-run.sh" > "$G/reference.txt" 2>&1
   # Its GATE lines and its counts, without its own server test count (step 2) and without its GATE_EXIT line.
   grep -E '^(GATE (ok|FAIL)|NEW FAIL|signing: |record: |# (tests|pass|fail) )' "$G/reference.txt" | grep -vE '^GATE (ok|FAIL) +server tests [0-9]+( \(kept from [^)]*\))?$'
   if grep -E '^GATE FAIL' "$G/reference.txt" | grep -qvE '^GATE FAIL +server tests [0-9]+( \(kept from [^)]*\))?$'; then FAIL=1; fi

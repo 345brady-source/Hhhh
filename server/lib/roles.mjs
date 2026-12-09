@@ -166,7 +166,19 @@ export const ROUTES = Object.freeze([
   investor('POST', { path: '/v1/my-inbox/messages' }),
   investor('POST', { path: '/v1/my-inbox/read' }),
   investor('POST', { path: '/v1/my-inbox/prefs' }),
-  investor('GET', { source: S`^\/v1\/my-inbox\/attachments\/[^/]+$` })
+  investor('GET', { source: S`^\/v1\/my-inbox\/attachments\/[^/]+$` }),
+
+  /* --- the firm's CRM (lib/crm.mjs, phase 17): people only; nothing of it is in the workspace --- */
+  team('GET', { path: '/v1/crm' }, 'view', false),
+  team('PUT', { path: '/v1/crm/connection' }, 'configure', false),
+  team('DELETE', { path: '/v1/crm/connection' }, 'configure', false),
+  team('GET', { path: '/v1/crm/pipelines' }, 'configure', false),
+  team('PUT', { path: '/v1/crm/settings' }, 'configure', false),
+  team('POST', { path: '/v1/crm/sync' }, 'configure', false),
+  team('POST', { path: '/v1/crm/forget' }, 'configure', false),
+  team('GET', { path: '/v1/crm/log' }, 'personal', false),
+  team('GET', { path: '/v1/crm/leads' }, 'personal', false),
+  team('GET', { path: '/v1/crm/export' }, 'personal', false) // D-04, CRM-18 (plan 17-04)
 ]);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

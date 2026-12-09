@@ -9,7 +9,8 @@
  * The settings of a sponsor block in the page creator's right column and phone sheet (plan 19-21; BR-10, BR-08, BR-24,
  * BR-25, BR-28; 19-UI-SPEC §11.2, §14, §15). Amended 2026-12-08 (19-26): no offering pictures panel (19-30 owns Investment
  * photos); the Team people editor and the fixed areas' variants are held for the owner's answer to 19-42's question 3, so a
- * fixed area shows only the page creator's own name, position and moves.
+ * fixed area shows only the page creator's own name, position and moves; 19-50 releases Documents' and Distributions'
+ * content variants (RELEASED).
  *
  *   render(block, ctx)   the panel: Layout (BLOCKS[type].variants), the pictures (Choose from your pictures, Focal point and
  *                        description, Remove; a caption per gallery picture, a required company name per logo), the
@@ -70,7 +71,16 @@
     label: 'Label',
     addFigure: 'Add a figure',
     action: 'Action',
-    galleryMin: 'A gallery shows 2 to 12 pictures.'
+    galleryMin: 'A gallery shows 2 to 12 pictures.',
+    // the Team grid's people (19-46; tenant.team through the draft path 'team', 19-UI-SPEC O28)
+    people: 'People',
+    peopleHint: (n) => `Up to ${n} people. Shown in every Team block of your pages.`,
+    personN: (i) => `Person ${i}`,
+    name: 'Name',
+    title: 'Title',
+    bio: 'Short bio',
+    addPerson: 'Add a person',
+    portrait: 'Portrait'
   };
   const FIELD_LABEL = { heading: SAY.heading, text: 'Text', caption: 'Caption', quote: 'Quote', who: 'Who said it', line: 'Line of text' };
   const VARIANT = {
@@ -88,6 +98,45 @@
     logos: { 4: '4 logos', 6: '6 logos', 8: '8 logos' },
     cta: { button: 'Button', 'button-text': 'Button with a line of text' }
   };
+  /*
+   * Plan 19-50: the fixed areas whose layout variants are released (the owner asked for the rest of 19-22), keyed by page
+   * and area; every other fixed area stays held (name, position and moves only). '' is today's arrangement with no variant
+   * stored: Distributions' first choice, so a sponsor can return to it (pageSchema takes only chart-above and chart-beside).
+   */
+  const RELEASED = {
+    documents: { content: { values: ['table', 'by-year'], unset: 'table', words: { table: 'Table', 'by-year': 'Grouped by year' } } },
+    distributions: { content: { values: ['', 'chart-above', 'chart-beside'], unset: '', words: { '': 'Chart below the figures', 'chart-above': 'Chart above the figures', 'chart-beside': 'Chart beside the figures' } } }
+  };
+  const releasedOf = (b, page) => {
+    const base = String(page || '').split(':')[0];
+    return isObj(b) && b.type === 'fixed' && RELEASED[base] && RELEASED[base][b.area] ? RELEASED[base][b.area] : null;
+  };
+  // 19-48: the fixed areas' variants released for Home and one investment (19-UI-SPEC §11.1 words); other pages' stay held
+  const FIXED_PAGES = ['home', 'investment', 'signin'];
+  const FIXED_VARIANT = {
+    'account-notices': { beside: 'Side by side', stacked: 'Stacked' },
+    portfolio: { 'with-ladder': 'With the ladder', 'without-ladder': 'Without the ladder' },
+    investments: { rows: 'Rows', plates: 'Plates', cards: 'Cards' },
+    'latest-updates': { beside: 'Side by side', stacked: 'Stacked' },
+    'recent-documents': { beside: 'Side by side', stacked: 'Stacked' },
+    heading: { 'gallery-above': 'Gallery above the figures', 'gallery-below': 'Gallery below the figures' },
+    // 19-49: the Sign-in page's form area (FIXED_VARIANTS.signin.form)
+    form: {
+      'left-paper': 'Picture left, form on paper',
+      'left-plate': 'Picture left, form on a plate',
+      'right-paper': 'Picture right, form on paper',
+      'right-plate': 'Picture right, form on a plate',
+      'above-paper': 'Picture above, form on paper',
+      'above-plate': 'Picture above, form on a plate'
+    }
+  };
+  /** The variants a fixed block of page may take here ([]: none released). */
+  function fixedValues(b, page) {
+    const base = String(page || '').split(':')[0];
+    if (!PS() || FIXED_PAGES.indexOf(base) < 0 || !FIXED_VARIANT[b.area]) return [];
+    const list = (PS().FIXED_VARIANTS[base] || {})[b.area];
+    return Array.isArray(list) ? list : [];
+  }
   const BG = { none: 'None', color: 'Color', picture: 'Picture', tint: 'Tint' };
   const ROLE = { paper: 'Paper', plate: 'Plate', rail: 'Rail', tint: 'Tint', band: 'Band', brand: 'Brand' };
   const SPACING = { compact: 'Compact', standard: 'Standard', generous: 'Generous' };
@@ -254,9 +303,49 @@
       ? `<div class="ps-contrast" data-ok="true"><span>${SAY.textOn}</span> <span class="ps-num">${r}:1</span> <span class="ps-pass">${icon('check')}${SAY.pass}</span></div>`
       : `<div class="ps-contrast" data-ok="false"><p class="cs-error" role="alert">${SAY.contrastErr(r)}</p></div>`;
   }
+  /* ---------- the Team grid's people (19-46): tenant.team through the draft, shared by every Team block ---------- */
+  const TEAM_MAX = { name: 60, title: 60, bio: 300 };
+  const teamMax = () => (PS() && PS().LIMITS && PS().LIMITS.team) || 24;
+  function peopleNow() {
+    const D = NS.studio && NS.studio.draft;
+    const v = D && D.get ? D.get('team') : NS.state.ws.tenant.team;
+    return Array.isArray(v) ? v.filter(isObj) : [];
+  }
+  function teamHTML(b) {
+    const people = peopleNow();
+    const max = teamMax();
+    const tf = (i, k, label, p) => {
+      const id = uid('tm' + k);
+      const v = typeof p[k] === 'string' ? p[k] : '';
+      const ctl =
+        k === 'bio'
+          ? `<textarea id="${id}" rows="3" maxlength="${TEAM_MAX[k]}" data-change="pc-set" ${attrs(b, `team.${i}.${k}`)}>${esc(v)}</textarea>`
+          : `<input id="${id}" type="text" maxlength="${TEAM_MAX[k]}" value="${esc(v)}" data-change="pc-set" ${attrs(b, `team.${i}.${k}`)}>`;
+      return `<div class="cs-field ps-field"><label for="${id}">${esc(label)}</label>${ctl}</div>`;
+    };
+    const rows = people
+      .map((p, i) => {
+        const who = SAY.personN(i + 1);
+        const pic = typeof p.photo === 'string' && p.photo ? thumb(p.photo) : '';
+        return `<li class="ps-person"><span class="ps-fact-h">${who}</span>
+          <div class="ps-person-pic">${pic || '<span class="ps-thumb ps-thumb-none" aria-hidden="true"></span>'}<div class="ps-row"><button class="cs-btn" type="button" data-action="pc-set" ${attrs(b, 'team.photo')} data-value="${i}" aria-label="${SAY.choose}, ${SAY.portrait}, ${who}">${icon('image')}${SAY.choose}</button>${pic ? `<button class="cs-btn" type="button" data-action="pc-set" ${attrs(b, 'team.photo-remove')} data-value="${i}" aria-label="${SAY.remove}, ${SAY.portrait}, ${who}">${SAY.remove}</button>` : ''}</div></div>
+          ${tf(i, 'name', SAY.name, p)}${tf(i, 'title', SAY.title, p)}${tf(i, 'bio', SAY.bio, p)}
+          <div class="ps-row"><button class="cs-btn" type="button" data-action="tm-del" ${attrs(b, 'team.remove')} data-value="${i}" aria-label="${SAY.remove}, ${who}">${SAY.remove}</button></div></li>`;
+      })
+      .join('');
+    return `<fieldset class="ps-group ps-team"><legend>${SAY.people}</legend><p class="cs-hint">${esc(SAY.peopleHint(max))}</p>${rows ? `<ul class="ps-people">${rows}</ul>` : ''}
+      <button class="cs-btn" type="button" data-action="tm-add" ${attrs(b, 'team.add')} data-value=""${people.length >= max ? ' disabled' : ''}>${icon('plus')}${SAY.addPerson}</button></fieldset>`;
+  }
+
   function render(block, ctx) {
     const b = isObj(block) ? block : null;
-    if (!b || b.type === 'fixed' || !PS() || !PS().BLOCKS[b.type]) return '';
+    if (b && b.type === 'fixed') {
+      const rel = releasedOf(b, ctx && ctx.page);
+      if (rel) return `<div class="ps" data-block="${esc(b.id)}" data-attention="false">${seg(b, 'variant', SAY.layout, rel.words, rel.values, typeof b.variant === 'string' ? b.variant : rel.unset)}</div>`;
+      const vals = fixedValues(b, ctx && ctx.page);
+      return vals.length ? `<div class="ps" data-block="${esc(b.id)}" data-attention="false">${seg(b, 'variant', SAY.layout, FIXED_VARIANT[b.area], vals, b.variant || '')}</div>` : '';
+    }
+    if (!b || !PS() || !PS().BLOCKS[b.type]) return '';
     const spec = PS().BLOCKS[b.type];
     const show = isObj(b.show) ? b.show : { phone: true, desktop: true };
     const p = uid('ph');
@@ -265,6 +354,7 @@
       seg(b, 'variant', SAY.layout, VARIANT[b.type] || {}, spec.variants, b.variant),
       spec.pictures > 0 ? picturesHTML(b, spec) : '',
       contentHTML(b, spec),
+      b.type === 'team' ? teamHTML(b) : '',
       backgroundHTML(b),
       seg(b, 'spacing', SAY.spacing, SPACING, PS().SETTINGS.spacing, b.spacing || 'standard'),
       seg(b, 'width', SAY.width, WIDTH, PS().SETTINGS.width, b.width || 'page'),
@@ -277,8 +367,23 @@
   }
 
   /* ---------- apply: one setting changed, as a copy ---------- */
-  function apply(block, field, value) {
+  function apply(block, field, value, page) {
+    const rel = releasedOf(block, page);
+    if (rel) {
+      const v = String(value == null ? '' : value);
+      if (field !== 'variant' || rel.values.indexOf(v) < 0) return block;
+      const nb = clone(block);
+      if (v === '') delete nb.variant;
+      else nb.variant = v;
+      return nb;
+    }
     const b = clone(block);
+    if (isObj(b) && b.type === 'fixed') {
+      // a fixed area takes only its layout variant, one of the released values
+      if (field !== 'variant' || fixedValues(b, page).indexOf(String(value)) < 0) return block;
+      b.variant = String(value);
+      return b;
+    }
     if (!isObj(b) || !PS() || !PS().BLOCKS[b.type]) return block;
     const spec = PS().BLOCKS[b.type];
     const S = PS().SETTINGS;
@@ -416,6 +521,7 @@
     const ws = w && w.CVPortal.state.ws;
     if (!ws || !ws.tenant) return;
     ws.tenant.pictures = clone(library());
+    ws.tenant.team = clone(peopleNow());
     if (redraw && w.CVPortal.app && w.CVPortal.app.render) {
       try {
         w.CVPortal.app.render();
@@ -435,13 +541,65 @@
     }
     refocus(field);
   }
+  /** The people written to the draft (path 'team'); the canvas takes them and the People fieldset is drawn again. */
+  function writeTeam(people, id, focus) {
+    const D = NS.studio && NS.studio.draft;
+    if (!D || !D.set) return;
+    D.set('team', people);
+    syncCanvas(true);
+    const st = NS.pageCreator.state ? NS.pageCreator.state() : null;
+    const b = st && st.doc.blocks.find((x) => x.id === id);
+    const box = document.querySelector('#view .pc-set .ps-team');
+    if (!b || !box || !focus) return;
+    box.outerHTML = teamHTML(b);
+    const again = document.querySelector(`#view .pc-set .ps-team ${focus}`);
+    const el = again && !again.disabled ? again : document.querySelector('#view .pc-set .ps-team [data-action="tm-add"]');
+    if (el && !el.disabled) el.focus({ preventScroll: true });
+  }
+  const teamText = (v, max) => String(v == null ? '' : v).replace(/\r\n|\r/g, '\n').slice(0, max);
+  function nextTeamId(people) {
+    let n = people.length + 1;
+    while (people.some((p) => p.id === 'tm-' + n)) n++;
+    return 'tm-' + n;
+  }
+  async function teamAction(id, field, value) {
+    const people = peopleNow();
+    const i = Number(value);
+    const ok = Number.isInteger(i) && i >= 0 && i < people.length;
+    if (field === 'team.add') {
+      if (people.length >= teamMax()) return;
+      people.push({ id: nextTeamId(people), name: '', title: '', photo: '', bio: '' });
+      return writeTeam(people, id, `[data-field="team.${people.length - 1}.name"]`);
+    }
+    if (!ok) return;
+    if (field === 'team.remove') {
+      people.splice(i, 1);
+      return writeTeam(people, id, people.length ? `[data-field="team.remove"][data-value="${Math.min(i, people.length - 1)}"]` : '[data-action="tm-add"]');
+    }
+    if (field === 'team.photo-remove') {
+      people[i].photo = '';
+      return writeTeam(people, id, `[data-field="team.photo"][data-value="${i}"]`);
+    }
+    if (field === 'team.photo') {
+      if (!NS.studio || !NS.studio.choosePicture) return;
+      const pic = await NS.studio.choosePicture({ slot: 'team' });
+      if (!pic) return;
+      const now = peopleNow();
+      if (!now[i]) return;
+      now[i].photo = pic;
+      return writeTeam(now, id, `[data-field="team.photo"][data-value="${i}"]`);
+    }
+  }
   NS.actions = NS.actions || {};
   NS.changes = NS.changes || {};
+  NS.actions['tm-add'] = (el) => teamAction(el.getAttribute('data-block'), 'team.add', '');
+  NS.actions['tm-del'] = (el) => teamAction(el.getAttribute('data-block'), 'team.remove', el.getAttribute('data-value'));
   NS.actions['pc-set'] = (el) => {
     const id = el.getAttribute('data-block');
     const field = el.getAttribute('data-field');
     const value = el.getAttribute('data-value');
     if (!id || !field) return;
+    if (/^team\.(photo|photo-remove)$/.test(field)) return teamAction(id, field, value);
     if (field === 'pictures.add' || field === 'background.picture') return choose(id, field);
     if (field === 'background.kind' && value === 'picture') return choose(id, 'background.picture');
     if (field === 'focal') {
@@ -459,6 +617,14 @@
     const id = el.getAttribute('data-block');
     const field = el.getAttribute('data-field');
     if (!id || !field) return;
+    const tm = /^team\.(\d+)\.(name|title|bio)$/.exec(field);
+    if (tm) {
+      const people = peopleNow();
+      const p = people[Number(tm[1])];
+      if (!p) return;
+      p[tm[2]] = teamText(el.value, TEAM_MAX[tm[2]]);
+      return writeTeam(people, id, '');
+    }
     const value = el.type === 'checkbox' ? el.checked : el.value;
     const ok = update(id, field, value);
     if (!ok && el.type !== 'checkbox') {

@@ -364,3 +364,29 @@ body.edition-diy.lay-nightdesk .pt-auth .tbl .num { text-align: right; font-vari
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-nightdesk .ip *, body.edition-diy.lay-nightdesk .pt-auth * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Team grid (plan 19-46): 4:5 portraits on the desk's panels, a line of the sponsor's colour over each ---------- */
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person { justify-items: start; padding: var(--space-5); background: var(--lay-surface); border-top: 2px solid var(--nd-seg-1); border-radius: var(--lay-panel-radius); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-3); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: max(2px, calc(var(--lay-panel-radius) / 2)); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 600; color: var(--lay-ink); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-nightdesk .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: 960px; margin-inline: auto; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-nightdesk .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
+}

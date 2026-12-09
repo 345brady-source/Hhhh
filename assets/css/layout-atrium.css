@@ -228,7 +228,7 @@ body.edition-diy.lay-atrium .pt.ip-si .auth.has-art:not(:has(.auth-art img)) .au
 }
 @media (max-width: 56.25rem) {
   body.edition-diy.lay-atrium .pt.ip-si .auth.has-art { justify-items: center; padding-top: var(--space-8); }
-  body.edition-diy.lay-atrium .pt.ip-si .auth-art { width: min(calc(100% - var(--space-8)), var(--at-cover-phone)); min-height: 0; aspect-ratio: 4 / 5; border-radius: var(--at-pic) var(--at-pic) 0 0; }
+  body.edition-diy.lay-atrium .pt.ip-si .auth-art { width: min(calc(100% - var(--space-8)), var(--at-cover-phone)); min-height: 0; aspect-ratio: 4 / 5; border-radius: 0; }
   body.edition-diy.lay-atrium .pt.ip-si .auth-card, body.edition-diy.lay-atrium .pt.ip-si.si-on-plate .auth-card { width: calc(100% - var(--space-8)); margin-inline: var(--space-4); padding: 0; }
   body.edition-diy.lay-atrium .pt.ip-si .auth-form h1 { font-size: var(--at-display-phone); }
 }
@@ -285,4 +285,31 @@ body.edition-diy.lay-atrium .pt .ip-foot-disc { margin-inline: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.edition-diy.lay-atrium .pt *, body.edition-diy.lay-atrium .pt *::before, body.edition-diy.lay-atrium .pt *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- Team grid (plan 19-46): centred and symmetrical, the role in the body face, centred names ---------- */
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-h { text-align: center; font: 500 var(--at-h2)/1.2 var(--font-display); color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person { justify-items: center; text-align: center; }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic { inline-size: 100%; margin-bottom: var(--space-4); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0; }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-name { font-family: var(--font-display); font-weight: 500; font-size: var(--at-inv-name); line-height: 1.25; color: var(--lay-ink); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-role { font-family: var(--font-body); font-size: var(--at-s); color: var(--lay-muted); }
+body.edition-diy.lay-atrium .ip .ipb-team .ipb-bio { color: var(--lay-ink-2); }
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: 960px; margin-inline: auto; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-atrium .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
 }

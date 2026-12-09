@@ -1,4 +1,4 @@
-// gate: tests 9
+// gate: tests 11
 // The firm's workspace held on the server (plan 15-06, SE-07, SE-08, SE-11; C-04, C-10, W-12, W-14, Pitfall 5): stored
 // only sealed with the vault, one blob per version with the last 10 kept; a save from an older version refused; every
 // save checked section by section against the person's role (lib/workspace.mjs SECTIONS); bank accounts changed only by
@@ -433,5 +433,134 @@ test('minimization', async () => {
     w.investors[1].taxCert = { form: 'W-9', tinLast4: '4567' };
     const ok = await save(base, owner, cur.version, w);
     assert.equal(ok.status, 200, ok.text);
+  });
+});
+
+/** Fix staff-invite: a new investor exactly as assets/js/invitations.js create() builds one (payment: the empty default). */
+const invited = (id, email) => ({
+  id,
+  contact: 'New Investor',
+  title: 'New Investor',
+  type: 'individual',
+  taxType: 'individual',
+  email,
+  phone: '',
+  address: '',
+  tinLast4: '',
+  accreditation: { basis: '', date: '' },
+  taxForm: '',
+  edelivery: false,
+  onboarding: { status: 'invited', step: 0, invited: '2026-12-08', completed: '', source: 'invitation', invitationId: 'inv-staff-1', offeringId: '' },
+  payment: { method: 'check', bank: null },
+  positions: []
+});
+
+test('staff invites a new investor: the empty default payment is allowed, any other payment still needs pay', async () => {
+  await withServer({ env: { DATA_KEY: key(), PUBLIC_URL: ORIGIN } }, async (base, server) => {
+    const owner = await seeded(base, server);
+    const staff = await member(base, server, owner.ws, 'team');
+
+    // Refused: a new investor carrying bank data, or any payment other than the exact empty default.
+    const bad = [
+      { method: 'ach', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_ONE, type: 'checking' } },
+      { method: 'check', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_ONE, type: 'checking' } },
+      { method: 'check', bank: {} },
+      { method: 'wire', bank: null },
+      { method: 'ach', bank: null },
+      { method: 'check', bank: null, extra: 1 },
+      { method: 'check' }
+    ];
+    for (const payment of bad) {
+      const s = await read(base, staff);
+      const w = clone(s.ws);
+      w.investors.push(Object.assign(invited('HRC-2001', 'bad@investor.example'), { payment }));
+      const r = await save(base, staff, s.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.pay, code: 'section' }], JSON.stringify(payment));
+    }
+
+    // Refused: Staff changing an existing investor's payment, even to the empty default.
+    for (const change of [(i) => (i.payment = { method: 'check', bank: null }), (i) => (i.payment.method = 'wire'), (i) => delete i.payment]) {
+      const s = await read(base, staff);
+      const w = clone(s.ws);
+      change(w.investors[0]);
+      const r = await save(base, staff, s.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.pay, code: 'section' }]);
+    }
+    assert.equal((await read(base, owner)).ws.investors.length, 2, 'nothing was saved by the refused attempts');
+
+    // Allowed: the new investor exactly as the console's invitation builds it.
+    const s = await read(base, staff);
+    const w = clone(s.ws);
+    w.investors.push(invited('HRC-2001', 'new.investor@investor.example'));
+    const r = await save(base, staff, s.version, w);
+    assert.equal(r.status, 200, r.text);
+    const o = await read(base, owner);
+    assert.equal(o.ws.investors.length, 3);
+    assert.deepEqual(o.ws.investors[2].payment, { method: 'check', bank: null });
+    assert.deepEqual(o.ws.investors.slice(0, 2).map((i) => i.payment.bank.account), [ACCOUNT_ONE, ACCOUNT_TWO], 'the stored accounts are untouched');
+
+    // Once stored, that investor's payment is an existing one: Staff still cannot change it.
+    const t = await read(base, staff);
+    const x = clone(t.ws);
+    x.investors[2].payment = { method: 'ach', bank: { holder: 'New Investor', routing: ROUTING, account: ACCOUNT_TWO, type: 'checking' } };
+    const no = await save(base, staff, t.version, x);
+    assert.deepEqual([no.status, no.body], [403, { error: REFUSALS.pay, code: 'section' }]);
+  });
+});
+
+/*
+ * Fix staff-invite 2: the exact PUT /v1/workspace body the served console sent when Staff added a new invited investor
+ * (captured from crm-leads.js --part roles). The console's esign.js tpls() writes esignTemplates: [] while only reading it, so
+ * the body carries an empty esignTemplates the stored workspace lacks; the console also sends back the team the server listed.
+ */
+test('staff invites a new investor: the console body with an empty esignTemplates the workspace lacks is saved', async () => {
+  const F = JSON.parse(readFileSync(new URL('./fixtures/staff-invite-save.json', import.meta.url), 'utf8'));
+  await withServer({ env: { DATA_KEY: key(), PUBLIC_URL: ORIGIN } }, async (base, server) => {
+    const owner = await signedUp(base, server);
+    for (const b of F.owner) {
+      const r = await save(base, owner, b.version, b.ws);
+      assert.equal(r.status, 200, r.text);
+    }
+    const staff = await member(base, server, owner.ws, 'team');
+    const before = await read(base, owner);
+    assert.equal(before.version, F.staff.version);
+    assert.equal(before.ws.esignTemplates, undefined, 'the stored workspace has no esignTemplates');
+
+    // Refused, before and after the fix: Staff adding, editing or removing a real e-sign template.
+    const tpl = { id: 'tpl-x', title: 'Subscription agreement', fileName: 'Sub.pdf', docId: 'd-1', pages: 1, roles: ['Investor'], fields: [], subscription: true, offeringId: 'kb-fund-ii' };
+    for (const list of [[tpl], [Object.assign({}, tpl, { title: 'Changed' })]]) {
+      const w = clone(F.staff.ws);
+      w.esignTemplates = list;
+      const r = await save(base, staff, F.staff.version, w);
+      assert.deepEqual([r.status, r.body], [403, { error: REFUSALS.configure, code: 'section' }], JSON.stringify(list));
+    }
+    assert.equal((await read(base, owner)).version, F.staff.version, 'nothing was saved by the refused attempts');
+
+    // The exact captured body.
+    const r = await save(base, staff, F.staff.version, F.staff.ws);
+    assert.equal(r.status, 200, r.text);
+    const after = await read(base, owner);
+    assert.ok(after.ws.investors.some((i) => i.email === 'milo@lead.example'), 'the invited investor is on file');
+    assert.ok(after.ws.invitations.length >= 1, 'the invitation is on file');
+    assert.deepEqual(after.ws.team.map((p) => p.id).sort(), [owner.id, staff.id].sort(), 'the team is the server’s own, not the one sent');
+
+    // Once a template exists (the Owner adds one), Staff still cannot add, edit, remove or empty them.
+    const o = clone(after.ws);
+    o.esignTemplates = [tpl];
+    const ok = await save(base, owner, after.version, o);
+    assert.equal(ok.status, 200, ok.text);
+    const s = await read(base, staff);
+    for (const change of [(w) => w.esignTemplates.push(Object.assign({}, tpl, { id: 'tpl-y' })), (w) => (w.esignTemplates[0].title = 'Changed'), (w) => (w.esignTemplates = []), (w) => delete w.esignTemplates]) {
+      const w = clone(s.ws);
+      change(w);
+      const x = await save(base, staff, s.version, w);
+      assert.deepEqual([x.status, x.body], [403, { error: REFUSALS.configure, code: 'section' }]);
+    }
+    // A team Staff sends is ignored, never stored (team is the server's own).
+    const t = clone(s.ws);
+    t.team = [{ id: 'per_invented', name: 'Invented', email: 'x@harborridge.example', role: 'owner', status: 'active', owner: true }];
+    const y = await save(base, staff, s.version, t);
+    assert.equal(y.status, 200, y.text);
+    assert.ok(!(await read(base, owner)).ws.team.some((p) => p.id === 'per_invented'), 'a saved team is ignored');
   });
 });

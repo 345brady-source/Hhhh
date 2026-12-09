@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Phase 19 (19-50, from 19-22; BR-27, 19-UI-SPEC §17 white-label row): visit() also searches every img alt text and every
+// aria-label on the screen, and on investor screens the template names (Lib.TEMPLATE_NAMES); bar-phone first proves the
+// scan finds a vendor name planted in an alt text and in an aria-label, and also visits a published custom page (#p-about-us)
+// and an investment page whose offerings carry uploaded pictures with typed descriptions. No other assertion changes.
 // Plan 06-35 (the second owner-path walkthrough, 06-WALKTHROUGH-2.md): the screen-edge items. The owner tests on an iPhone
 // inside an app's web view. Every part loads the portal in a sandboxed iframe whose policy refuses every connection
 // (connect-src 'none', as phone-layout.js), proves the refusal, and works at 390x844 with touch and an iPhone's user agent
@@ -97,11 +101,18 @@ async function proveRefused(check, W) {
 // there); every screen a firm's investors or its people see after it carries no such name. Library, model and signing
 // vendor names and the forbidden word are searched on every screen.
 const PLATFORM = /Carrow|\bVale\b/;
+const screenWords = (fr) =>
+  fr
+    .evaluate(() => [document.body.innerText].concat(Array.from(document.querySelectorAll('img[alt]')).map((i) => i.getAttribute('alt')), Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label'))).join('\n'))
+    .catch(() => '');
+const INVESTOR_SCREEN = /investor’s/;
 async function visit(W, label) {
   await W.fr.waitForTimeout(250);
-  let text = await W.fr.evaluate(() => document.body.innerText).catch(() => '');
+  let text = await screenWords(W.fr);
   if (label === 'the sign-up page') text = text.split('\n').map((l) => (Lib.VENDOR_RE.test(l) || Lib.WORD_RE.test(l) || Lib.VENDORS.test(l.replace(new RegExp(PLATFORM.source, 'g'), '')) ? l : '')).join('\n');
   const lk = Lib.leakCheck(text);
+  if (INVESTOR_SCREEN.test(label)) text.split('\n').filter((l) => Lib.TEMPLATE_NAMES.test(l)).forEach((l) => lk.hits.push(l.trim().slice(0, 160)));
+  if (lk.hits.length) lk.ok = false;
   W.screens.push(label);
   if (!lk.ok) W.leaks.push({ at: label, hits: lk.hits.slice(0, 4) });
 }
@@ -452,6 +463,19 @@ async function barPhone({ check, S }) {
   await proveRefused(check, W);
   const { fr } = W;
   await fr.waitForSelector('#sd-firm');
+  // the scan reads alt texts and aria-labels: a vendor name planted in each is found, then removed
+  {
+    await fr.evaluate(() => {
+      const d = document.createElement('div');
+      d.id = 'se-plant';
+      d.innerHTML = '<img alt="Signed with DocuSign" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="1" height="1"><span aria-label="Open in Adobe"></span>';
+      document.body.appendChild(d);
+    });
+    // the same words visit() searches (screenWords), every hit kept
+    const hits = Lib.leakCheck(await screenWords(fr)).hits;
+    await fr.evaluate(() => document.getElementById('se-plant').remove());
+    check('the scan finds a vendor name in an img alt text and in an aria-label', hits.some((h) => /DocuSign/.test(h)) && hits.some((h) => /Adobe/.test(h)), hits);
+  }
   await edges(check, W, 'the sign-up page', true);
   const portal = await Lib.setupPortal(S, { page: fr, context: W.A.context });
   await route(W, 'console', 700);
@@ -481,6 +505,54 @@ async function barPhone({ check, S }) {
   await edges(check, W, 'the investor’s Home', true);
   await route(W, 'documents', 700);
   await edges(check, W, 'the investor’s Documents', true);
+  // 19-50: a published custom page and an investment page with uploaded pictures and their typed descriptions
+  const seeded = await fr.evaluate(async () => {
+    const NS = window.CVPortal;
+    const ids = [];
+    const tones = ['#2f5d50', '#7a2e3a', '#1f3b57'];
+    for (let n = 0; n < tones.length; n++) {
+      const cv = document.createElement('canvas');
+      cv.width = 1600;
+      cv.height = 1067;
+      const x = cv.getContext('2d');
+      x.fillStyle = tones[n];
+      x.fillRect(0, 0, 1600, 1067);
+      const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+      try {
+        const rec = await NS.pictures.accept(new File([blob], `property-${n}.png`, { type: 'image/png' }), 'gallery');
+        ids.push(rec.id);
+      } catch (e) {
+        return { error: String((e && e.message) || e) };
+      }
+    }
+    const t = NS.state.ws.tenant;
+    const alts = ['The lobby at the medical office building', 'The courtyard of the apartment community', 'The street front of the property'];
+    ids.forEach((id, i) => {
+      const r = (t.pictures || []).find((p) => p.id === id);
+      if (r) r.alt = alts[i];
+    });
+    (NS.state.ws.offerings || []).forEach((o) => (o.pictures = ids.slice()));
+    t.pages = t.pages && typeof t.pages === 'object' ? t.pages : {};
+    t.pages.published = Object.assign({}, t.pages.published, {
+      'custom:about-us': { version: 1, page: 'custom:about-us', blocks: [{ id: 'b-text', type: 'text', variant: 'one-column', heading: 'About us', text: 'We buy and run apartment and medical office buildings.' }, { id: 'b-pic', type: 'picture', variant: 'page', caption: 'Our newest property', pictures: [ids[0]] }] }
+    });
+    t.pages.custom = [{ slug: 'about-us', name: 'About us' }];
+    NS.app.save(true);
+    return { ids };
+  });
+  check('the custom page and the offerings’ pictures are stored', !seeded.error && seeded.ids.length === 3, seeded);
+  await route(W, 'p-about-us', 900);
+  const custom = await fr.evaluate(() => ({ route: location.hash, alts: Array.from(document.querySelectorAll('main img[alt]')).map((i) => i.getAttribute('alt')) }));
+  check('the published custom page opens with its picture described', custom.alts.indexOf('The lobby at the medical office building') >= 0, custom);
+  await edges(check, W, 'the investor’s custom page', true);
+  await route(W, 'investments', 700);
+  const invId = await fr.evaluate(() => {
+    const a = document.querySelector('main a[href^="#investment-"]');
+    return a ? a.getAttribute('href').slice(1) : '';
+  });
+  check('an investment to open', !!invId, invId);
+  await route(W, invId || 'investments', 900);
+  await edges(check, W, 'the investor’s investment page', true);
   await fr.selectOption('#demo-role', 'admin');
   await fr.waitForTimeout(600);
   await route(W, `console-offering-${portal.offeringId}`, 700);

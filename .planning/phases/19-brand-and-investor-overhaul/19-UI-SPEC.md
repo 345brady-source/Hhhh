@@ -549,7 +549,7 @@ US English as the app. Sponsor-facing unless marked "investor".
 | Primary CTA (studio) | Publish changes |
 | Primary CTA (page creator) | Publish |
 | Studio title line | Your Brand Studio: customize every investor-facing page of your portal with your own logo, colors, type and photos. |
-| Draft bar | **{n} changes not yet published.** Investors see the published portal until you publish. |
+| Draft bar | **{n} changes not yet published.** Investors see the published portal until you publish. / **1 change not yet published.** Investors see the published portal until you publish. |
 | Section tabs | Brand assets / Logo files, colors, photos; Theme / Type, header, footer, corners; Pages / Arrange every investor page; Preview / See it across the portal |
 | Setting box | Shows on; See it across the portal |
 | Logo | Full logo / SVG, or PNG 480 pixels wide or more; Mark only / Used where the full logo does not fit; Logo for dark backgrounds / Not set. Made from your mark until you upload one.; Browser tab icon / Square, 512 pixels or more; Upload dark logo; Upload icon; No logo file yet? Use a mark |
@@ -565,18 +565,18 @@ US English as the app. Sponsor-facing unless marked "investor".
 | Error, too small | This picture is {w} pixels wide. Choose one at least {min} pixels wide. |
 | Error, storage full | Your pictures use {used} of 100 MB. Remove pictures you no longer use to add more. |
 | Error, contrast | Text on this background is {r}:1; it needs 4.5:1. Choose a darker tint or another color. |
-| Error, publish blocked | {n} blocks need attention before you can publish. |
+| Error, publish blocked | {n} blocks need attention before you can publish. / 1 block needs attention before you can publish. |
 | Error, block limit | This page has 30 blocks, the most a page can hold. Remove one to add another. |
 | Error, save failed | Your changes could not be saved. Check your connection and try again. |
 | Error, server refused | This page could not be saved: {field} is not valid. Undo the last change and try again. |
 | Dark logo hint | This logo is hard to see on a dark background. Upload a logo for dark backgrounds. |
-| Page creator | Add a block; Drag a block onto the page, or choose it to add it after the selected block.; Required on this page; Move them and restyle them; they cannot be removed or changed.; {name} (required); Block {i} of {n}; Choose from your pictures; Focal point and description; Heading (optional); Layout; Background; Spacing; Width; Alignment; Show on; Phones; Desktops; Text on this background; Duplicate; Delete block; Move up; Move down; Add block; Preview; Preview as an investor; Save draft; Draft saved. {n} changes not published.; {block}: release to place it here; Brand Studio (back link) |
+| Page creator | Add a block; Drag a block onto the page, or choose it to add it after the selected block.; Required on this page; Move them and restyle them; they cannot be removed or changed.; {name} (required); Block {i} of {n}; Choose from your pictures; Focal point and description; Heading (optional); Layout; Background; Spacing; Width; Alignment; Show on; Phones; Desktops; Text on this background; Duplicate; Delete block; Move up; Move down; Add block; Preview; Preview as an investor; Save draft; Draft saved. {n} changes not published.; Draft saved. 1 change not published.; {block}: release to place it here; Brand Studio (back link) |
 | Live region | {block} moved to position {i} of {n}.; {block} added after {block}.; {block} removed. Undo |
 | Destructive: delete block | applied at once; status "{block} removed." with **Undo** (10 seconds) |
-| Destructive: Discard changes | Discard {n} changes? Your published portal stays as it is. [Discard changes] [Keep editing] |
+| Destructive: Discard changes | Discard {n} changes? Your published portal stays as it is. / Discard 1 change? Your published portal stays as it is. [Discard changes] [Keep editing] |
 | Destructive: Revert to published | Revert {page} to the published version? Your draft changes to {page} are removed. [Revert {page}] [Keep draft] |
 | Destructive: delete custom page | Delete the page {name}? It is removed from the investor menu when you publish. [Delete page] [Keep page] |
-| Destructive: remove a used picture | This picture is used in {n} places. Removing it removes it from those places when you publish. [Remove picture] [Keep picture] |
+| Destructive: remove a used picture | This picture is used in {n} places. Removing it removes it from those places when you publish. / This picture is used in 1 place. Removing it removes it from those places when you publish. [Remove picture] [Keep picture] |
 | Leaving with an unsaved change | Your last change is not saved yet. [Leave without saving] [Stay] |
 | Preview bar (investor view) | Preview of your unpublished changes; Back to the page creator |
 | Hero hint (Q16, corrected) | A wide photo across the top of each investor's home page and beside the sign-in form. JPG, PNG, WebP or HEIC. |
@@ -592,6 +592,7 @@ US English as the app. Sponsor-facing unless marked "investor".
 | Investor (new) | View all {n} photos; {i} of {n} (slideshow); Previous picture; Next picture; Picture {i}; Pictures, swipe for more; About {short name} (link to a published custom page); Team (default block heading) |
 | Pages panels (19-18, words the plan names that §14 had no row for) | Label; Shown; Page name; Add a page; Not set; Remove; Sign-in picture; Email header picture; Typeface; Enter a label of up to 24 characters.; Home; Investments; Distributions; Documents; Updates; Messages; Account (today's investor menu labels, shown as each row's name) |
 | Layouts (studio) | Layout; Private Office / A navy side rail, every figure aligned; Cinematic / Your photo fills the screen; each investment is its own chapter; Bento / Tiles of different sizes on soft grey; Quarterly / The front page of a private quarterly; Split Screen / Your photo holds the left half while the account scrolls; Monolith / One very large total, the investments in large type; Atrium / Centred and symmetrical, photos in arches; Gallery / Investments as large photos to swipe through; Night Desk / Dark, with a value ring and a ledger; Timeline / A summary beside the account's activity by date; {Layout} sets this.; The layout's own type; {display} over {body}; Investment photos; One photo for each investment, shown with it on your investors' home page.; Upload photo; Replace photo; Photo for {name} |
+| Team people (19-46, the Team grid block's settings) | People; Up to {n} people. Shown in every Team block of your pages.; Person {i}; Name; Title; Short bio; Add a person; Portrait (screen-reader name of the portrait's Choose from your pictures and Remove) |
 | Layouts (investor) | Current value by investment: {list}; In this account; Investments, scroll sideways; Read the update |
 
 Never on investor screens: invented testimonials, metrics, team names or logos. Every sponsor-entered field shows
