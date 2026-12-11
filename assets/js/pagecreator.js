@@ -454,6 +454,7 @@
       const f = had.getAttribute('data-field');
       const v = had.getAttribute('data-value');
       set.innerHTML = setHTML();
+      showPics(set);
       const again = f && (set.querySelector(`[data-field="${CSS.escape(f)}"]${v == null ? '' : `[data-value="${CSS.escape(v)}"]`}`) || set.querySelector(`[data-field="${CSS.escape(f)}"]`));
       if (again) again.focus({ preventScroll: true });
     }
@@ -562,6 +563,10 @@
     </div>`;
   }
   const root = () => document.querySelector('#view .pc');
+  /** The settings column's picture thumbnails: in the preview (no server) an img gets its blob: source only from hydrate. */
+  const showPics = (el) => {
+    if (el && NS.pictures && NS.pictures.hydrate) NS.pictures.hydrate(el);
+  };
   /** Redraws the columns from the state (the canvas and its frame stay). */
   function paint() {
     const r = root();
@@ -573,6 +578,7 @@
     if (set && !typing) {
       const fk = had && set.contains(had) ? had.getAttribute('data-action') : '';
       set.innerHTML = setHTML();
+      showPics(set);
       if (fk) {
         const again = set.querySelector(`[data-action="${fk}"]:not([disabled])`);
         if (again) again.focus({ preventScroll: true });
