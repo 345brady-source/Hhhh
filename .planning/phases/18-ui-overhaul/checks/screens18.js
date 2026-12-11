@@ -406,6 +406,44 @@ function crmSelftest17(check) {
     check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
   });
 }
+/** fix-letterbox-records: the stand-ins of P01.4-19-COMB (no browser): a control that passes, faults that fail. */
+function combSelftest014(check) {
+  const ft = (v) => ({ tag: 'select', change: 'es-fprop', data: { k: 'type' }, id: 'es-ft', name: 'Type', value: v || 'text', options: ['text=Text', 'name=Name', 'date=Date signed'] });
+  const fl = { tag: 'input', type: 'text', data: { input: 'es-fprop', k: 'label' }, id: 'es-fl', name: 'Label (shown to the signer)', value: 'Commitment amount' };
+  const fp = { tag: 'select', change: 'es-fprop', data: { k: 'prefill' }, id: 'es-fp', name: 'Filled in from onboarding', options: ['=No: the investor types it'] };
+  const fw = { tag: 'select', change: 'es-fprop', data: { k: 'forType' }, id: 'es-fw', name: 'Who gets this field', options: ['=All investors'] };
+  const dup = { tag: 'button', type: 'button', action: 'fe-dup', name: 'Duplicate' };
+  const rec = (lines, actions, hash) => ({ dialog: false, meta: { console: true, edition: 'diy', hash: hash || '#console-envelope-<id>', page: 'diy.html' }, frame: { lines: ['Subscription agreement'], actions: [] }, content: { lines, actions }, heads: [{ level: 2, text: 'Text field' }], charts: [] });
+  const opt = 'Optional: investors can finish signing without completing this field.';
+  const L = COMB_ACT_014.name;
+  const C = () => clone(COMB_ACT_014);
+  const head = ['Text field', 'Type', 'Signer', 'Label (shown to the signer)', opt];
+  const tail = ['Filled in from onboarding', 'Who gets this field', 'Duplicate'];
+  const base = rec(head.concat(tail), [ft(), fl, fp, fw, dup]);
+  const plan = (lines, acts, hash) => rec(lines || head.concat([L], tail), acts || [ft(), fl, C(), fp, fw, dup], hash);
+  const res = (b, p) => compare(b, p, { rules: ['P01.4-19-COMB'] });
+  const ok = res(base, plan());
+  check(`control comb-014 passes (P01.4-19-COMB): ${ok.ok ? ok.applied.join(', ') : line('', '', ok)}`, ok.ok && ok.applied.indexOf('P01.4-19-COMB') >= 0);
+  const nb = rec(head.concat(['Who gets this field', 'Duplicate']), [ft('name'), fl, fw, dup]);
+  const ok2 = res(nb, rec(head.concat([L, 'Who gets this field', 'Duplicate']), [ft('name'), fl, C(), fw, dup]));
+  check(`control comb-014-name passes (P01.4-19-COMB): a name field, before "Who gets this field" ${ok2.ok ? ok2.applied.join(', ') : line('', '', ok2)}`, ok2.ok && ok2.applied.indexOf('P01.4-19-COMB') >= 0);
+  [
+    ['fault comb-014-other-change', plan(head.concat([L, 'Filled in from onboarding', 'Who gets this', 'Duplicate']))],
+    ['fault comb-014-other-words', plan(head.concat(['Letter boxes'], tail))],
+    ['fault comb-014-moved', plan(head.concat(tail.slice(0, 1), [L], tail.slice(1)))],
+    ['fault comb-014-moved-control', plan(undefined, [ft(), fl, fp, C(), fw, dup])],
+    ['fault comb-014-value', plan(undefined, [ft(), fl, Object.assign(C(), { value: '9' }), fp, fw, dup])],
+    ['fault comb-014-two-rows', plan(head.concat([L, L], tail), [ft(), fl, C(), C(), fp, fw, dup])],
+    ['fault comb-014-parts-too', plan(head.concat([L, 'Printed in parts'], tail))],
+    ['fault comb-014-control-gone', plan(undefined, [ft(), fl, C(), fp, dup])],
+    ['fault comb-014-date-field', rec(head.concat([L], tail), [ft('date'), fl, C(), fp, fw, dup])],
+    ['fault comb-014-other-screen', plan(undefined, undefined, '#console-integrations')]
+  ].forEach(([name, p]) => {
+    const b = name === 'fault comb-014-date-field' ? rec(head.concat(tail), [ft('date'), fl, fp, fw, dup]) : name === 'fault comb-014-other-screen' ? rec(head.concat(tail), [ft(), fl, fp, fw, dup], '#console-integrations') : base;
+    const r = res(b, p);
+    check(`${name} caught: ${r.ok ? 'nothing failed' : line('', '', r)}`, !r.ok);
+  });
+}
 /*
  * Plan 19-28's stand-ins of the layout amendment (no browser): the Header shape control (19-11, theme.header; set by every
  * layout, 19-26 L4) absent from Theme with the line "Bento sets this." under layout bento must pass; absent without the line
@@ -688,6 +726,26 @@ function crm17(b, plan) {
   e.heads.splice(hi, 0, { level: b.heads[hi].level, text: 'CRM' });
   return e;
 }
+// fix-letterbox-records, plan 01.4-19 (D-20; 34a48ece, "dates in parts and letter boxes through the editor"), merged after
+// PRE19 bd6a7ed0: the field editor's properties of a text or name field gain the "Letter boxes (0 for none)" number input
+// (esign.js shapeControlsHTML, es-fcomb), right after Label and the Required row, before the placement controls ("Filled
+// in from onboarding", then "Who gets this field"). A field with no letter boxes shows 0. Nothing else.
+const COMB_ACT_014 = { tag: 'input', type: 'number', change: 'es-fprop', data: { k: 'comb' }, id: 'es-fcomb', name: 'Letter boxes (0 for none)', value: '0' };
+const isComb014 = (a) => a.id === 'es-fcomb';
+/** The base record of a marked field's properties with 01.4-19's Letter boxes row added where it is drawn; null when it cannot be placed. */
+function comb014(b) {
+  const acts = b.content.actions;
+  const type = acts.filter((a) => a.id === 'es-ft');
+  if (type.length !== 1 || (type[0].value !== 'text' && type[0].value !== 'name') || !acts.some((a) => a.id === 'es-fl')) return null;
+  const ai = acts.findIndex((a) => a.id === 'es-fp' || a.id === 'es-fw');
+  if (ai < 0) return null;
+  const li = b.content.lines.lastIndexOf(acts[ai].name);
+  if (li < 0) return null;
+  const e = clone(b);
+  e.content.lines.splice(li, 0, COMB_ACT_014.name);
+  e.content.actions.splice(ai, 0, clone(COMB_ACT_014));
+  return e;
+}
 const RULES = [
   {
     id: 'C1',
@@ -938,6 +996,13 @@ const RULES = [
     why: '17-05 (CRM-01, PD-20; 9667b4bb) with 17-04 (D-04, PD-29; a7c26977): self-serve Integrations gains the CRM panel as drawn with no server or a shared token: heading "CRM", one mode sentence, the "Download CRM file" button (crm-export) and its hint, right before "Recent verification activity"; nothing else',
     when: (b, ctx) => !b.dialog && b.meta.console && b.meta.edition === 'diy' && b.meta.hash === '#console-integrations' && !b.content.actions.some(isCrm17) && !!(ctx && ctx.plan) && ctx.plan.content.actions.some(isCrm17) && !!crm17(b, ctx.plan),
     apply: (b, ctx) => crm17(b, ctx.plan)
+  },
+  {
+    // fix-letterbox-records: plan 01.4-19's Letter boxes row in the field editor's properties, merged after PRE19
+    id: 'P01.4-19-COMB',
+    why: '01.4-19 (D-20; 34a48ece): the field editor\'s properties of a text or name field gain the "Letter boxes (0 for none)" number input (es-fcomb, 0 for a field without letter boxes), right before "Filled in from onboarding" (or "Who gets this field"); nothing else',
+    when: (b, ctx) => !b.dialog && b.meta.console && /^#console-envelope-/.test(b.meta.hash || '') && !b.content.actions.some(isComb014) && !!(ctx && ctx.plan) && ctx.plan.content.actions.some(isComb014) && !!comb014(b),
+    apply: (b) => comb014(b)
   },
   {
     id: 'P14-11-DOT',
@@ -1312,4 +1377,4 @@ function layouts19(dir) {
   return out;
 }
 
-module.exports = { crmSelftest17, noticeDotSelftest19, studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };
+module.exports = { combSelftest014, crmSelftest17, noticeDotSelftest19, studioHonourSelftest19, layouts19, layoutWhyNot19, FIGURE_RE, RELOCATE_19, studioWhyNot, navLegacySelftest19, P19_PAGES, STUDIO_SECTIONS, STUDIO_PANELS, copy19, copyTable, joinStudio, outsideBlocks, normalize, ID_RE, HASH_TOKEN_RE, ORIGIN_RE, TIME_RE, ISO_TIME_RE, RULES, compare, diff, chartsSame, line, mask, DIALOGS, MARKS24, MARK_MAP, FONT_LABELS, NEW_FONT, c5, empty, path };

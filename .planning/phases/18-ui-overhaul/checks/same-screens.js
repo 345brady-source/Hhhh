@@ -1652,6 +1652,8 @@ async function selftest({ check, S }) {
   S18.noticeDotSelftest19(check);
   // fix-p17-records: P17-CRM (17-05, 17-04) stand-ins
   S18.crmSelftest17(check);
+  // fix-letterbox-records: P01.4-19-COMB (01.4-19) stand-ins
+  S18.combSelftest014(check);
   S18.studioHonourSelftest19(check);
   for (const st of STANDINS.concat(STANDINS_19, STANDINS_28)) {
     let si = null;
