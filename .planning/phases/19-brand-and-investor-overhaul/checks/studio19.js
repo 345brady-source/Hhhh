@@ -1,5 +1,5 @@
 // gate: browser
-// last "STUDIO19: PASS (parts run: 9)"
+// last "STUDIO19: PASS (parts run: 10)"
 // Plan 19-11 (BR-21, BR-04, BR-14, BR-28, BR-24, BR-25, O34): the self-serve Brand Studio, Portal and brand on diy.html, as
 // the Owner of Ashwell Ridge (Kestrel Bay when tenants.js has no Ashwell Ridge), in lib18.framedAt (the sandboxed frame that
 // refuses every connection). Words are read against 19-UI-SPEC §14 through lib19.copy, never against the base tree.
