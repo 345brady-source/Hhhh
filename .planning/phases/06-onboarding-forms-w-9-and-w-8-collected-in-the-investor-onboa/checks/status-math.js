@@ -52,6 +52,15 @@ const HEADER_18_09 = [
   ["      const headWith = (ask) => `<header class=\"pt-head\"><div class=\"pt-head-in\"><span class=\"pt-logo\">${B.lockup(t)}</span><span class=\"ob-note\">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span>${ask}</div></header>`;\n      const head = headWith('');", "      const head = `<header class=\"pt-head\"><div class=\"pt-head-in\"><span class=\"pt-logo\">${B.lockup(t)}</span><span class=\"ob-note\">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span></div></header>`;"],
   ["${headWith(NS.portalKit ? NS.portalKit.askEntry(t) : '')}<main class=\"pt-main\" id=\"main\" tabindex=\"-1\"><div class=\"pt-wrap ob-done\">", "${head}<main class=\"pt-main\" id=\"main\" tabindex=\"-1\"><div class=\"pt-wrap ob-done\">"]
 ];
+// 19-19 (BR-17, BR-01): the activation and bank update page's header row and the sponsor's picture above its steps go
+// through onboarding.js flowHead and flowBlocks, which return today's strings outside the self-serve edition, so the
+// managed edition's page is unchanged. Applied after HEADER_18_09: the header line (which no longer holds 18-09's text)
+// reads back as the base commit's, and the steps' main element as it was. Exactly these three texts; any other change fails.
+const HEADER_19_19 = [
+  ["      const headWith = (ask) => flowHead(t, o.mode === 'bank' ? 'Update bank account' : 'Account activation', ask);\n      const head = headWith('');", "      const head = `<header class=\"pt-head\"><div class=\"pt-head-in\"><span class=\"pt-logo\">${B.lockup(t)}</span><span class=\"ob-note\">${o.mode === 'bank' ? 'Update bank account' : 'Account activation'}</span></div></header>`;"],
+  ["<main class=\"pt-main\" id=\"main\" tabindex=\"-1\">${flowBlocks(t, `<div class=\"pt-wrap ob\">", "<main class=\"pt-main\" id=\"main\" tabindex=\"-1\"><div class=\"pt-wrap ob\">"],
+  ["        </div>`)}</main>\n      </div>`;", "        </div></main>\n      </div>`;"]
+];
 const MANAGED_SLICES = [
   ['assets/js/onboarding.js', '  const LABELS = {', '4fa6f6fc0b8759be', false, '  };'],
   ['assets/js/onboarding.js', '  function stepsFor(mode) {', '0fa03c54b5cc28dd'],
@@ -59,7 +68,7 @@ const MANAGED_SLICES = [
   ['assets/js/onboarding.js', '  function stepReview() {', '3f94f46405a65dfa', false, '  }', 't.onboarding.taxForm'],
   ['assets/js/onboarding.js', '  function validate(step) {', '756467c16d196fc5', false, '  }', 't.onboarding.taxForm'],
   ['assets/js/onboarding.js', '  function applyToInvestor(final) {', '291d584733d767df', false, '  }', 'T().onboarding.taxForm'],
-  ['assets/js/onboarding.js', '  NS.views.onboarding = {', '777c8ec499ced579', false, '  };', null, HEADER_18_09],
+  ['assets/js/onboarding.js', '  NS.views.onboarding = {', '777c8ec499ced579', false, '  };', null, HEADER_18_09.concat(HEADER_19_19)],
   ['assets/js/data.js', '  const ACCRED = ', 'c5ec1b6df6b607c1', true]
 ];
 const MANAGED_DEF = '  const substituteW9 = () => !!(NS.EDITION && NS.EDITION.diy) || !!T().onboarding.taxForm;';
@@ -76,7 +85,7 @@ function managedSlices(onboardingSrc, dataSrc) {
       (undo || []).forEach(([now, was]) => (body = body.split(now).join(was)));
       got = hash(body);
     }
-    return { file: path.basename(file), start: start.trim(), want, got, accept: accept || '', undo: undo ? '18-09 header' : '' };
+    return { file: path.basename(file), start: start.trim(), want, got, accept: accept || '', undo: undo ? (undo.some((x) => HEADER_19_19.indexOf(x) >= 0) ? '18-09 header and the 19-19 flow head' : '18-09 header') : '' };
   });
   out.def = onboardingSrc.split('\n').find((l) => l.startsWith('  const substituteW9 = ')) || 'missing';
   return out;

@@ -137,7 +137,8 @@ export function buildMessage(msg) {
     lines.push(`Content-Type: multipart/related; boundary="${rel}"`, '', `--${rel}`, `Content-Type: multipart/alternative; boundary="${alt}"`, '', ...altBody);
     for (const x of inline) {
       const ext = x.contentType.split('/')[1].replace('jpeg', 'jpg');
-      lines.push(`--${rel}`, `Content-Type: ${x.contentType}; name="logo.${ext}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${x.cid}>`, `Content-Disposition: inline; filename="logo.${ext}"`, '', base64Lines(x.data));
+      const nm = x.cid === HEADER_CID ? 'header' : 'logo'; // the firm's header picture (19-10); every other part is the logo
+      lines.push(`--${rel}`, `Content-Type: ${x.contentType}; name="${nm}.${ext}"`, 'Content-Transfer-Encoding: base64', `Content-ID: <${x.cid}>`, `Content-Disposition: inline; filename="${nm}.${ext}"`, '', base64Lines(x.data));
     }
     lines.push(`--${rel}--`);
   }
@@ -370,7 +371,12 @@ export const MAIL_SAYS = Object.freeze({
 });
 // The record field a released message's new status is written to, for the invitations' own messages.
 const STATUS_FIELD = { invitation: 'emailStatus', invitation_resent: 'emailStatus', sponsor_notification: 'notifyStatus', submission_reminder: 'reminderStatus' };
-const LOGO = (x) => x && x.data && /^image\/(png|jpeg|gif)$/.test(x.contentType);
+const LOGO = (x) => x && x.data && /^image\/(png|jpeg|gif)$/.test(x.contentType) && x.cid === 'logo@firm';
+// Plan 19-10 (BR-20): the firm's header picture, the second inline part. Its bytes come only from the firm's own stored
+// picture (lib/workspace.mjs pictureBytes), never from the caller: a caller's part named 'header' is dropped like any
+// other part that is not the logo.
+const HEADER_CID = 'header';
+const HEADER_IMG = 'src="cid:header"';
 
 /**
  * The server's mailer. createMailer({ env, store, vault, now, tls, senders, log }) → { configured, send, outbox, purge,
@@ -378,7 +384,9 @@ const LOGO = (x) => x && x.data && /^image\/(png|jpeg|gif)$/.test(x.contentType)
  * send({ kind, invitationId, refId, investorId, workspace, fromName, replyTo, to, toName, subject, text, html, inline,
  *        headers, link, optional, commercial, attachments }) →
  *   { emailStatus: 'sent' | 'outbox' | 'held' | 'failed' | 'suppressed', error?, logId? }
- *   - Never an attachment (C-12): a message with any is refused; the only inline part kept is the firm's logo.
+ *   - Never an attachment (C-12): a message with any is refused; the only inline part kept from the caller is the firm's
+ *     logo (cid logo@firm). A message drawing the header picture (src="cid:header", 19-10) gets the firm's own stored
+ *     picture as the part 'header' (usePictures(workspaces)); when it cannot be read, the row is taken out.
  *   - The sender (EM-06, C-11): a workspace's message goes From the firm's name at the workspace's own ready address
  *     (senders, lib/senders.mjs). On a server with sponsor accounts (a signed-up firm has one) a workspace whose domain is
  *     not ready has its message held: kept sealed in the outbox, never sent from another domain. A single-sponsor server
@@ -390,7 +398,8 @@ const LOGO = (x) => x && x.data && /^image\/(png|jpeg|gif)$/.test(x.contentType)
  * release(workspace) → { released, failed, suppressed }: once the workspace's domain is ready, its held messages younger
  *   than OUTBOX_DAYS go out from its address.
  */
-export function createMailer({ env, store, vault, now = () => Date.now(), tls: tlsOpts, senders = null, log = null } = {}) {
+export function createMailer({ env, store, vault, now = () => Date.now(), tls: tlsOpts, senders = null, log = null, workspaces = null } = {}) {
+  let pictures = workspaces;
   const cfg = smtpConfig(env);
   if (cfg && tlsOpts) cfg.tls = tlsOpts;
   const days = Number(env.OUTBOX_DAYS);
@@ -438,10 +447,38 @@ export function createMailer({ env, store, vault, now = () => Date.now(), tls: t
     store.put('invitations', Object.assign({ id: x.invitationId, [field]: status }, field === 'emailStatus' ? { emailError: '' } : {}));
   }
 
+  /**
+   * The firm's header picture for a message that draws one (19-10): the stored tenant's email.header, only when
+   * tenant.pictures lists it and its bytes read as JPEG or PNG; else null.
+   */
+  function headerPart(workspace) {
+    if (!pictures || !workspace) return null;
+    try {
+      const w = pictures.get(workspace);
+      const t = w && w.ws && w.ws.tenant;
+      const id = t && t.email && typeof t.email.header === 'string' ? t.email.header : '';
+      if (!id || !Array.isArray(t.pictures) || !t.pictures.some((p) => p && p.id === id)) return null;
+      const p = pictures.pictureBytes(workspace, id);
+      return p && p.bytes && p.bytes.length && /^image\/(png|jpeg)$/.test(p.type) ? { cid: HEADER_CID, contentType: p.type, data: p.bytes } : null;
+    } catch {
+      return null;
+    }
+  }
+
   return {
     configured: !!cfg,
+    /** The workspaces (lib/workspace.mjs: get, pictureBytes) the header picture is read from; set once the server has them. */
+    usePictures(w) {
+      pictures = w || null;
+    },
     async send(m0) {
       const m = Object.assign({}, m0, { inline: (m0.inline || []).filter(LOGO).slice(0, 1) });
+      // The header picture row: the firm's own picture as the 'header' part, or, when it cannot be read, no row at all.
+      if (typeof m.html === 'string' && m.html.includes(HEADER_IMG)) {
+        const part = headerPart(m.workspace || '');
+        if (part) m.inline = m.inline.concat([part]);
+        else m.html = emails.withoutHeader(m.html);
+      }
       const replyTo = validAddress(m.replyTo) ? m.replyTo : validAddress(env.MAIL_REPLY_TO) ? env.MAIL_REPLY_TO : '';
       if (m0.attachments && !(Array.isArray(m0.attachments) && m0.attachments.length === 0)) return answer('failed', logged(m, 'failed', { error: MAIL_SAYS.attachments }), MAIL_SAYS.attachments);
       if (!validAddress(m.to)) return answer('failed', logged(m, 'failed', { to: '' }), 'The recipient’s email address is not valid');

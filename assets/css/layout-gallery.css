@@ -1,0 +1,293 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: colour "Museum/Gallery" (gallery black on white space), type Bodoni Moda over Geist · signature: the investments hang as a row of large photographs the investor swipes through sideways, each with its numbers on the label beneath · copy: verbatim
+ * critique: a gallery wall, not a table: one investment per frame, set large, the label card doing the accounting.
+ * waive 3: none */
+/*
+ * Gallery (gallery): the investor layout drawn from mockup o.html (plan 19-39).
+ * L6 contract (19-26-PLAN.md Layout rules): the token blocks hold every colour and size literal:
+ *   (a) body.edition-diy.lay-gallery:not(.mode-console) { --lay-key: gallery; ... } the mockup's own scheme (its :root);
+ *   (b) the dark variant, written twice with the same declarations (under :root[data-theme="dark"] and inside
+ *       @media (prefers-color-scheme: dark) under :root:not([data-theme="light"])): the mockup's zinc scale turned over, the
+ *       gallery black as the ground, never a grey inversion.
+ * Every other selector begins body.edition-diy.lay-gallery and aims inside .ip, .pt or .pt-auth.
+ * Colour (L5): the mockup's near-black accent (rules, link hover, focus ring) stays the layout's ink (--lay-ink, --lay-rule);
+ * the sponsor's --lay-accent marks the current tab and the links' underline.
+ * No header surface: the mast lies unfilled on the page ground over a 1px rule (Header color is not honoured; the Studio
+ * shows "Gallery sets this."). Corners reach the controls only (--radius-inner, --r-pill); panels, cards and photos stay square.
+ */
+
+:root {
+  /* the Gallery palette (sloplint: literals live in :root tokens); l = the mockup's own light scheme, d = its dark variant */
+  --gallery-l-bg: #FAFAFA; --gallery-l-surface: #FFFFFF; --gallery-l-surface-2: #F4F4F5; --gallery-l-ink: #09090B; --gallery-l-ink-2: #27272A; --gallery-l-muted: #52525B; --gallery-l-line: #E4E4E7; --gallery-l-rule: #18181B; --gallery-l-dark: #09090B; --gallery-l-on-dark: #FAFAFA; --gallery-l-on-dark-2: #D4D4D8;
+  --gallery-d-bg: #09090B; --gallery-d-surface: #18181B; --gallery-d-surface-2: #27272A; --gallery-d-ink: #FAFAFA; --gallery-d-ink-2: #E4E4E7; --gallery-d-muted: #A1A1AA; --gallery-d-line: #3F3F46; --gallery-d-rule: #E4E4E7; --gallery-d-dark: #27272A; --gallery-d-on-dark: #FAFAFA; --gallery-d-on-dark-2: #D4D4D8;
+}
+/* ---------- (a) the mockup's own scheme ---------- */
+body.edition-diy.lay-gallery:not(.mode-console) {
+  --lay-key: gallery;
+  --lay-bg: var(--gallery-l-bg); --lay-surface: var(--gallery-l-surface); --lay-surface-2: var(--gallery-l-surface-2);
+  --lay-ink: var(--gallery-l-ink); --lay-ink-2: var(--gallery-l-ink-2); --lay-muted: var(--gallery-l-muted);
+  --lay-line: var(--gallery-l-line); --lay-rule: var(--gallery-l-rule);
+  --lay-dark: var(--gallery-l-dark); --lay-on-dark: var(--gallery-l-on-dark); --lay-on-dark-2: var(--gallery-l-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+  /* the mockup's sizes */
+  --lay-g-display: clamp(2.5rem, 5vw, 4.5rem);
+  --lay-g-title: clamp(2.25rem, 4vw, 3.25rem);
+  --lay-g-fig: 1.75rem; --lay-g-fig-phone: 1.375rem;
+  --lay-g-h2: 1.75rem; --lay-g-card-name: 1.75rem; --lay-g-card-name-phone: 1.375rem; --lay-g-card-lead: 1.5rem;
+  --lay-g-card-fig: 1.125rem; --lay-g-card-fig-phone: 1rem;
+  --lay-g-small: 0.8125rem; --lay-g-note: 0.875rem; --lay-g-lockup: 1.5rem;
+  --lay-g-card: min(72%, 40rem); --lay-g-card-phone: 86%;
+  --lay-g-main: 76rem;
+}
+
+/* ---------- (b) the dark variant ---------- */
+:root[data-theme="dark"] body.edition-diy.lay-gallery:not(.mode-console) {
+  --lay-key: gallery;
+  --lay-bg: var(--gallery-d-bg); --lay-surface: var(--gallery-d-surface); --lay-surface-2: var(--gallery-d-surface-2);
+  --lay-ink: var(--gallery-d-ink); --lay-ink-2: var(--gallery-d-ink-2); --lay-muted: var(--gallery-d-muted);
+  --lay-line: var(--gallery-d-line); --lay-rule: var(--gallery-d-rule);
+  --lay-dark: var(--gallery-d-dark); --lay-on-dark: var(--gallery-d-on-dark); --lay-on-dark-2: var(--gallery-d-on-dark-2);
+  --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.edition-diy.lay-gallery:not(.mode-console) {
+    --lay-key: gallery;
+    --lay-bg: var(--gallery-d-bg); --lay-surface: var(--gallery-d-surface); --lay-surface-2: var(--gallery-d-surface-2);
+    --lay-ink: var(--gallery-d-ink); --lay-ink-2: var(--gallery-d-ink-2); --lay-muted: var(--gallery-d-muted);
+    --lay-line: var(--gallery-d-line); --lay-rule: var(--gallery-d-rule);
+    --lay-dark: var(--gallery-d-dark); --lay-on-dark: var(--gallery-d-on-dark); --lay-on-dark-2: var(--gallery-d-on-dark-2);
+    --lay-panel-radius: 0; --lay-shadow: none; --lay-mast-bg: var(--lay-bg);
+  }
+}
+
+/* ---------- the ink: focus rings, link hover, rules (L5) ---------- */
+body.edition-diy.lay-gallery .ip, body.edition-diy.lay-gallery .pt-auth, body.edition-diy.lay-gallery .pt { --focus: var(--lay-ink); --ip-h-focus: var(--lay-ink); --ip-h-marker: var(--lay-accent); }
+body.edition-diy.lay-gallery .ip :focus-visible, body.edition-diy.lay-gallery .pt-auth :focus-visible { outline: 2px solid var(--lay-ink); outline-offset: 2px; transition: none; }
+body.edition-diy.lay-gallery .ip .ip-main a:not(.btn) { text-decoration-color: var(--lay-accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+body.edition-diy.lay-gallery .ip .ip-main a:not(.btn):hover { color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-num, body.edition-diy.lay-gallery .pt-auth .ip-num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* pressed: links and buttons dim while held, as the mockup's (no movement, no layout change) */
+body.edition-diy.lay-gallery .ip a:active, body.edition-diy.lay-gallery .ip button:active, body.edition-diy.lay-gallery .pt-auth a:active, body.edition-diy.lay-gallery .pt-auth button:active { opacity: 0.8; }
+body.edition-diy.lay-gallery .ip .g-track:active { opacity: 1; }
+
+/* ---------- the mast: the frame's header unfilled on the page ground over a 1px rule ---------- */
+body.edition-diy.lay-gallery .ip .ip-head { background: var(--lay-bg); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-logo .wm-name { font-family: var(--font-display); font-size: var(--lay-g-lockup); font-weight: 500; }
+body.edition-diy.lay-gallery .ip .ip-logo .wm-tag { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .help-entry { border-color: var(--lay-line); background: var(--lay-bg); color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .help-entry:hover { border-color: var(--lay-ink); color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-nav a { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-nav a:hover { color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-nav a[aria-current="page"] { color: var(--lay-ink); font-weight: 500; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-gallery .ip .ip-head { border-bottom-color: var(--lay-line); }
+  body.edition-diy.lay-gallery .ip .help-entry { width: 13rem; }
+  body.edition-diy.lay-gallery .ip .ip-nav a { min-height: 48px; font-size: var(--type-m); border-bottom: 2px solid transparent; }
+  body.edition-diy.lay-gallery .ip .ip-nav a[aria-current="page"] { border-bottom-color: var(--lay-accent); }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-gallery .ip .ip-head { border-bottom-color: var(--lay-line); }
+  body.edition-diy.lay-gallery .ip .ip-menu { border-color: var(--lay-ink); color: var(--lay-ink); border-radius: var(--radius-inner); }
+  body.edition-diy.lay-gallery .ip .ip-nav a[aria-current="page"] { border-bottom-color: var(--lay-accent); }
+  body.edition-diy.lay-gallery .ip .ip-tabbar { background: var(--lay-bg); border-top-color: var(--lay-line); }
+  body.edition-diy.lay-gallery .ip .ip-tabbar a, body.edition-diy.lay-gallery .ip .ip-tabbar button { color: var(--lay-muted); }
+  body.edition-diy.lay-gallery .ip .ip-tabbar [aria-current="page"], body.edition-diy.lay-gallery .ip .ip-tabbar [aria-expanded="true"] { color: var(--lay-ink); }
+  body.edition-diy.lay-gallery .ip .ip-tabbar [aria-current="page"] .i { color: var(--lay-accent); }
+}
+
+/* ---------- every page: the gallery white, titles in the display face, sections as label cards ---------- */
+body.edition-diy.lay-gallery .ip .ip-main .pt-title h1 { font-family: var(--font-display); text-wrap: balance; font-size: var(--lay-g-title); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-main .pt-title p { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-main .sec-head { border-bottom: 1px solid var(--lay-line); padding-bottom: var(--space-4); margin-bottom: var(--space-6); }
+body.edition-diy.lay-gallery .ip .ip-main .sec-head h2 { font-family: var(--font-display); text-wrap: balance; font-size: var(--lay-g-h2); font-weight: 500; line-height: 1.2; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-main .sec-link { color: var(--lay-ink); font-size: var(--type-s); }
+/* a section is a label card: white, a 1px line, square, generous inside */
+body.edition-diy.lay-gallery .ip .ip-main .sec { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--space-8); }
+body.edition-diy.lay-gallery .ip .ip-main .sec .sec { background: none; border: 0; padding: 0; }
+body.edition-diy.lay-gallery .ip .ip-main .ip-sec + .ip-sec, body.edition-diy.lay-gallery .ip .ip-main .ip-sec + .ip-block, body.edition-diy.lay-gallery .ip .ip-main .ip-block + .ip-sec { margin-top: var(--space-8); }
+/* figures: label above, the figure in the body face, a 1px rule above the row */
+body.edition-diy.lay-gallery .ip .ip-main .figs { background: none; border: 0; border-top: 1px solid var(--lay-rule); border-radius: 0; box-shadow: none; margin-bottom: var(--space-10); }
+body.edition-diy.lay-gallery .ip .ip-main .sec .figs { border-top-color: var(--lay-line); border-bottom-color: var(--lay-line); }
+/* each figure as Home draws it: the label above, the figure in the body face, no divider between */
+body.edition-diy.lay-gallery .ip .ip-main .fig { box-shadow: none; padding-left: 0; container-type: normal; }
+body.edition-diy.lay-gallery .ip .ip-main .fig dt { order: 0; color: var(--lay-muted); font-size: var(--lay-g-small); font-weight: 400; }
+body.edition-diy.lay-gallery .ip .ip-main .fig dd { order: 1; font-family: var(--font-body); font-size: var(--lay-g-fig); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-main .fig span { order: 2; color: var(--lay-muted); font-size: var(--lay-g-small); }
+/* no italics: subtitles and notes in the body face, muted */
+body.edition-diy.lay-gallery .ip .ip-main .pt-title p, body.edition-diy.lay-gallery .ip .ip-main .tbl .sub, body.edition-diy.lay-gallery .ip .ip-main .hm-asof, body.edition-diy.lay-gallery .ip .ip-main .pf-foot { font-style: normal; font-family: var(--font-body); }
+/* tables: 1px rules, generous rows; the column heads small and muted over the ink rule */
+body.edition-diy.lay-gallery .ip .ip-main .tbl th, body.edition-diy.lay-gallery .ip .ip-main .tbl td { border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-main .tbl thead th { border-bottom: 1px solid var(--lay-rule); color: var(--lay-muted); font-weight: 400; }
+body.edition-diy.lay-gallery .ip .ip-main .tbl tbody th { font-family: var(--font-display); font-weight: 500; }
+body.edition-diy.lay-gallery .ip .ip-main .tbl tbody td, body.edition-diy.lay-gallery .ip .ip-main .tbl tbody th { padding-block: calc(var(--ip-row-pad) + var(--space-2)); }
+body.edition-diy.lay-gallery .ip .ip-main .tbl tfoot th, body.edition-diy.lay-gallery .ip .ip-main .tbl tfoot td { border-top: 1px solid var(--lay-rule); border-bottom: 0; }
+body.edition-diy.lay-gallery .ip .ip-main .tbl .sub { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-main .list > * { border-color: var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-main .list-meta, body.edition-diy.lay-gallery .ip .ip-main .meta, body.edition-diy.lay-gallery .ip .ip-main .hint { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .es-banner, body.edition-diy.lay-gallery .ip .iv-banner { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; }
+@media (max-width: 47.9375rem) {
+  body.edition-diy.lay-gallery .ip .ip-main .sec { padding: var(--space-5); }
+  body.edition-diy.lay-gallery .ip .ip-main .fig dd { font-size: var(--lay-g-fig-phone); }
+  /* a table row in two lines or more: the name, then each figure beside its label on a 1px leader (portal.css's statement block) */
+  body.edition-diy.lay-gallery .ip .ip-main .tbl-stack tbody tr { border-bottom: 1px solid var(--lay-line); }
+  body.edition-diy.lay-gallery .ip .ip-main .tbl-stack td[data-label]::after { border-bottom: 1px solid var(--lay-line); }
+}
+
+/* ---------- Home ---------- */
+body.edition-diy.lay-gallery .ip .ip-home { display: flex; flex-direction: column; }
+body.edition-diy.lay-gallery .ip .ip-home .sec { background: none; border: 0; padding: 0; }
+/* the account title on the left, the total on the right at the same size */
+body.edition-diy.lay-gallery .ip .ip-home .g-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-8); padding: var(--space-12) 0 var(--space-8); }
+body.edition-diy.lay-gallery .ip .ip-home .g-top > section { min-width: 0; }
+body.edition-diy.lay-gallery .ip .ip-home .hm-head { display: block; margin: 0; padding: 0; border: 0; }
+body.edition-diy.lay-gallery .ip .ip-home .hm-head h1 { font-family: var(--font-display); text-wrap: balance; font-size: var(--lay-g-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-home .hm-head p { margin: var(--space-3) 0 0; color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-home .hm-head .hm-asof { margin-top: var(--space-1); font: normal 400 var(--type-s)/1.4 var(--font-body); color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-home .g-total-p { margin: 0; text-align: right; color: var(--lay-ink-2); font: normal 400 var(--type-m)/1.5 var(--font-body); }
+body.edition-diy.lay-gallery .ip .ip-home .g-total-label { display: block; color: var(--lay-muted); font-size: var(--lay-g-note); }
+body.edition-diy.lay-gallery .ip .ip-home .g-total { font-variant-numeric: lining-nums tabular-nums; display: inline-block; white-space: nowrap; font-style: normal; margin: var(--space-1) 0 var(--space-2); font-family: var(--font-display); font-size: var(--lay-g-display); font-weight: 500; line-height: 1; letter-spacing: -0.02em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-home .g-total-note { display: block; }
+body.edition-diy.lay-gallery .ip .ip-home .g-total-note strong { color: var(--lay-ink); font-weight: 600; }
+/* the four figures in four columns under a 1px rule */
+/* today's ladder, quiet: hairline tracks under the label row */
+body.edition-diy.lay-gallery .ip .ip-home [data-part="ladder"] { margin: 0 0 var(--space-6); }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="ladder"] .lad-lab { color: var(--lay-muted); font-size: var(--lay-g-small); }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="ladder"] .lad-lab b { color: var(--lay-ink); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="ladder"] .lad-track { height: var(--space-2); border-radius: 0; }
+/* today's Portfolio heading and its link, kept as a quiet label row over the figures' rule */
+body.edition-diy.lay-gallery .ip .ip-home .g-figs-head > .sec-head { margin: 0; padding: 0 0 var(--space-2); border: 0; min-height: 0; }
+body.edition-diy.lay-gallery .ip .ip-home .g-figs-head > .sec-head h2 { font-family: var(--font-body); font-size: var(--lay-g-note); font-weight: 500; letter-spacing: 0; color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--space-8); margin: 0; padding: var(--space-2) 0 var(--space-6); border: 0; border-top: 1px solid var(--lay-rule); background: none; box-shadow: none; border-radius: 0; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis > div { display: flex; flex-direction: column; gap: var(--space-1); padding-inline: 0; border: 0; background: none; container-type: normal; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis dt { order: 0; margin-top: 0; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis .kpi-note { order: 2; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis dt { color: var(--lay-muted); font-size: var(--lay-g-small); font-weight: 400; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis .key { display: none; }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis dd { order: 1; white-space: nowrap; margin: 0; font-family: var(--font-body); font-size: var(--lay-g-fig); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpi-note { color: var(--lay-muted); font-size: var(--lay-g-small); }
+/* the investments: a row of large cards running off the right edge, scrolled sideways */
+body.edition-diy.lay-gallery .ip .ip-home .g-gallery { padding: var(--space-8) 0 var(--space-12); }
+body.edition-diy.lay-gallery .ip .ip-home .g-gallery > .sec-head { border: 0; padding: 0; margin-bottom: var(--space-6); }
+body.edition-diy.lay-gallery .ip .ip-home .g-track { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: var(--space-4); scrollbar-color: var(--lay-muted) var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-home .g-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: var(--lay-g-card); gap: var(--space-6); }
+body.edition-diy.lay-gallery .ip .ip-home .g-cards > li { display: flex; min-width: 0; scroll-snap-align: start; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv { flex: 1; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0 0 var(--space-6); background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv > :not(figure) { margin-inline: var(--space-6); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-pic { margin: 0; aspect-ratio: 2 / 1; min-height: 0; overflow: clip; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-n { display: block; margin-top: var(--space-6); color: var(--lay-muted); font-size: var(--lay-g-small); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-name { margin-top: var(--space-1); margin-bottom: 0; font-family: var(--font-display); text-wrap: balance; font-size: var(--lay-g-card-name); font-weight: 500; line-height: 1.15; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-name a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lay-ink); text-decoration: none; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-name a:hover { text-decoration: underline; text-decoration-color: var(--lay-accent); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-type { margin-top: var(--space-1); margin-bottom: var(--space-4); color: var(--lay-muted); font-size: var(--lay-g-note); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-top: 0; margin-bottom: 0; padding-top: var(--space-4); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs > div { min-width: 0; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs > div:last-child { grid-column: 1 / -1; padding-top: var(--space-3); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs dt { color: var(--lay-muted); font-size: var(--type-xs); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs dd { margin: 0; color: var(--lay-ink); font-size: var(--lay-g-card-fig); font-weight: 500; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs > div:first-child dd { font-family: var(--font-display); font-size: var(--lay-g-card-lead); line-height: 1.1; }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs > div:last-child dd { font-size: var(--lay-g-note); font-weight: 400; color: var(--lay-ink-2); }
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs .sub { display: block; color: var(--lay-muted); font-size: var(--type-xs); font-weight: 400; font-family: var(--font-body); }
+/* a card without its photo is its label alone: the same width, no frame */
+body.edition-diy.lay-gallery .ip .ip-home .ip-inv.ip-nopic { justify-content: flex-start; }
+/* notices, updates and the open offerings between */
+body.edition-diy.lay-gallery .ip .ip-home > [data-part="notices"], body.edition-diy.lay-gallery .ip .ip-home > [data-area="latest-updates"], body.edition-diy.lay-gallery .ip .ip-home > [data-area="latest-offerings"] { margin-bottom: var(--space-10); }
+body.edition-diy.lay-gallery .ip .ip-home > [data-part="notices"] > .es-banner, body.edition-diy.lay-gallery .ip .ip-home > [data-part="notices"] > .iv-banner, body.edition-diy.lay-gallery .ip .ip-home > [data-part="notices"] > .done-box, body.edition-diy.lay-gallery .ip .ip-home > [data-part="notices"] > .calls-due { border-radius: 0; }
+/* a notice as the mockup draws it: between two 1px rules on the page, no card */
+body.edition-diy.lay-gallery .ip .ip-main .notices { background: none; border: 0; border-block: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-gallery .ip .ip-main .notice { padding-inline: 0; }
+body.edition-diy.lay-gallery .ip .ip-main .notice + .notice { border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-main .notice-text strong { font-family: var(--font-body); font-weight: 500; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ip-main .notice-date { color: var(--lay-muted); }
+/* Recent documents (7fr) beside the firm (5fr) */
+body.edition-diy.lay-gallery .ip .ip-home .g-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-16); padding: var(--space-12) 0 var(--space-16); border-top: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .ip .ip-home .g-pair-one { grid-template-columns: minmax(0, 1fr); }
+body.edition-diy.lay-gallery .ip .ip-home .g-pair .ov-metrics dd { font-family: var(--font-display); font-size: var(--lay-g-h2); font-weight: 500; line-height: 1.1; color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-gallery .ip .ip-home .g-pair .ov-metrics dt { color: var(--lay-muted); font-size: var(--lay-g-small); }
+@media (max-width: 64rem) {
+  body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.edition-diy.lay-gallery .ip .ip-home .g-pair { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+}
+@media (max-width: 47.9375rem) {
+  body.edition-diy.lay-gallery .ip .ip-home .g-top { flex-direction: column; align-items: flex-start; gap: var(--space-5); padding: var(--space-8) 0 var(--space-6); }
+  body.edition-diy.lay-gallery .ip .ip-home .g-total-p { text-align: left; }
+  body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis { gap: 0 var(--space-4); }
+  body.edition-diy.lay-gallery .ip .ip-home [data-part="figures"] .kpis dd { font-size: var(--lay-g-fig-phone); }
+  body.edition-diy.lay-gallery .ip .ip-home .g-cards { grid-auto-columns: var(--lay-g-card-phone); gap: var(--space-3); }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv > :not(figure) { margin-inline: var(--space-5); }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv-n { margin-top: var(--space-5); }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv-name { font-size: var(--lay-g-card-name-phone); }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs > div:first-child { grid-column: 1 / -1; }
+  body.edition-diy.lay-gallery .ip .ip-home .ip-inv-figs dd { font-size: var(--lay-g-card-fig-phone); }
+  body.edition-diy.lay-gallery .ip .ip-home .g-pair { padding: var(--space-8) 0 var(--space-12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy.lay-gallery .ip .ip-home .g-track { scroll-behavior: auto; }
+}
+
+/* ---------- sign-in: the picture one large framed card (2:1) above the form, the form under it on white ---------- */
+body.edition-diy.lay-gallery .pt-auth.ip-si > .pt-head { background: var(--lay-bg); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-form h1, body.edition-diy.lay-gallery .pt-auth.ip-si .sd-h { font-family: var(--font-display); text-wrap: balance; font-weight: 500; letter-spacing: -0.02em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { border-radius: 0; background: var(--lay-surface); border: 1px solid var(--lay-line); padding: var(--space-3); aspect-ratio: 2 / 1; }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { position: relative; min-height: 0; overflow: clip; }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art img { position: absolute; inset: var(--space-3); width: calc(100% - 2 * var(--space-3)); height: calc(100% - 2 * var(--space-3)); object-fit: cover; }
+/* without a picture, the form alone */
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art:not(:has(img)) { display: none; }
+body.edition-diy.lay-gallery .pt-auth.ip-si > .pt-head .help-entry, body.edition-diy.lay-gallery .pt-auth.ip-si > .pt-head .help-entry span { font-style: normal; font-family: var(--font-body); }
+body.edition-diy.lay-gallery .pt-auth.ip-si .auth-card, body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-card, body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-paper .auth-card { background: var(--lay-surface); color: var(--lay-ink); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; padding: var(--space-8); }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-form { padding: 0; background: none; color: var(--lay-ink); border-radius: 0; }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-help { border-top-color: var(--lay-line); color: var(--lay-ink-2); }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-help h2 { color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-help :focus-visible { outline-color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth.ip-si .sg-card { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth.has-art, body.edition-diy.lay-gallery .pt-auth.ip-si.si-right .auth.has-art, body.edition-diy.lay-gallery .pt-auth.ip-si.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); max-width: 960px; gap: var(--space-8); padding-block: var(--space-12); }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art, body.edition-diy.lay-gallery .pt-auth.ip-si.si-right .auth-art, body.edition-diy.lay-gallery .pt-auth.ip-si.si-above .auth-art { order: 1; position: relative; top: auto; aspect-ratio: 2 / 1; min-height: 0; border-radius: 0; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth.has-art .auth-card { order: 2; width: 100%; max-width: 560px; justify-self: center; align-self: start; }
+}
+@media (max-width: 56.25rem) {
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth.has-art { gap: var(--space-6); padding: var(--space-4) 0 var(--space-12); }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art { display: block; aspect-ratio: 2 / 1; padding: var(--space-2); margin-inline: var(--space-4); }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art img { inset: var(--space-2); width: calc(100% - 2 * var(--space-2)); height: calc(100% - 2 * var(--space-2)); }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth-art:not(:has(img)) { display: none; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si .auth-card, body.edition-diy.lay-gallery .pt-auth.ip-si.si-on-plate .auth-card { margin-inline: var(--space-4); padding: var(--space-6) var(--space-5); }
+}
+
+/* ---------- the flows: head and panels in the layout's vocabulary, structure unchanged ---------- */
+body.edition-diy.lay-gallery .pt-auth .ip-fl-head, body.edition-diy.lay-gallery .pt-auth > .pt-head { background: var(--lay-bg); border-bottom: 1px solid var(--lay-line); }
+body.edition-diy.lay-gallery .pt-auth .ob-form, body.edition-diy.lay-gallery .pt-auth .ivf-form, body.edition-diy.lay-gallery .pt-auth .dr-panel, body.edition-diy.lay-gallery .pt-auth .txl-card { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-gallery .pt-auth .fl-page .ob-form { border-radius: 0; }
+body.edition-diy.lay-gallery .pt-auth h1, body.edition-diy.lay-gallery .pt-auth .ob-title { font-family: var(--font-display); text-wrap: balance; font-weight: 500; letter-spacing: -0.02em; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth .ob-num { background: var(--lay-bg); border-color: var(--lay-line); color: var(--lay-ink); font-variant-numeric: lining-nums tabular-nums; }
+body.edition-diy.lay-gallery .pt-auth .ob-steps [aria-current="step"] .ob-num { border-color: var(--lay-ink); }
+body.edition-diy.lay-gallery .pt-auth .ivf-msg, body.edition-diy.lay-gallery .pt-auth .ob-form.sub-form { background: var(--lay-surface); border: 1px solid var(--lay-line); border-radius: 0; box-shadow: none; }
+
+/* every row rule a 1px line, never dotted (the label card's rules) */
+body.edition-diy.lay-gallery .ip .ip-main .terms > div, body.edition-diy.lay-gallery .ip .ip-main .post, body.edition-diy.lay-gallery .ip .ip-main .tbl-docs tbody tr { border-bottom: 1px solid var(--lay-line); }
+
+/* ---------- Team grid (plan 19-46): the portraits square-cornered like the gallery's photos, the name under a rule as a caption ---------- */
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-h { font-family: var(--font-display); font-size: var(--lay-g-h2); font-weight: 500; line-height: 1.2; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-person-pic { margin-bottom: var(--space-3); }
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-person-pic img { aspect-ratio: 4 / 5; object-fit: cover; }
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-name { padding-top: var(--space-2); border-top: 1px solid var(--lay-line); font-family: var(--font-display); font-weight: 500; font-size: var(--type-l); line-height: 1.2; color: var(--lay-ink); }
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-role { color: var(--lay-muted); }
+body.edition-diy.lay-gallery .ip .ipb-team .ipb-bio { font-size: var(--type-s); color: var(--lay-ink-2); }
+
+/* ---------- 19-49: the published sign-in form variant (FIXED_VARIANTS.signin.form; 19-UI-SPEC §11.1 "picture left / right /
+ * above; form on paper or on a plate"), on the sign-in page and on code, reset and choose a password (.si-v: drawn only when
+ * the sponsor published one; none published keeps the arrangement above). Phones: the picture above the form. ---------- */
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-paper .auth-card, body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-paper .auth-form, body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-paper .sg-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-plate .auth-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-plate .auth-form, body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-on-plate .sg-card { background: var(--ip-plate); border: 1px solid var(--ip-rule); border-radius: var(--lay-panel-radius); box-shadow: var(--lay-shadow); padding: var(--ip-plate-pad); }
+@media (min-width: 56.3125rem) {
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v .auth.has-art { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; order: 0; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v .auth.has-art > .auth-card { grid-column: 2; grid-row: 1; order: 0; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-right .auth.has-art { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-art { grid-column: 2; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-right .auth.has-art > .auth-card { grid-column: 1; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-above .auth.has-art { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; max-width: 960px; margin-inline: auto; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-art { grid-column: 1; grid-row: 1; aspect-ratio: 5 / 2; min-height: 0; }
+  body.edition-diy.lay-gallery .pt-auth.ip-si.si-v.si-above .auth.has-art > .auth-card { grid-column: 1; grid-row: 2; width: 100%; max-width: 35rem; justify-self: center; }
+}

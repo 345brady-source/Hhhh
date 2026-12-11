@@ -597,11 +597,26 @@ function txtFiles(dir) {
   walk(dir);
   return out;
 }
-function scanOutputs(files, root) {
+/**
+ * The CRM stand-in's own account id (server/test/hubspot-fake.mjs, phase 17): the HubSpot account the portal shows as
+ * 'Connected to HubSpot account <id>', a CRM id, not a bank account. In the outputs case only, a 'leak' after the word
+ * account whose digits are exactly this id is not counted; every other finding stands.
+ */
+function crmStandinId() {
+  const src = fs.readFileSync(path.join(ROOT, 'server/test/hubspot-fake.mjs'), 'utf8');
+  const m = src.match(/account: Object\.assign\(\{ id: '(\d+)'/);
+  return m ? m[1] : null;
+}
+function outputFindings(line, crmId) {
+  if (!crmId) return findings(line);
+  const t = String(line).replace(new RegExp(`(\\baccount\\b[^0-9\\n]{0,40})(?<!\\d)${crmId}(?!\\d)`, 'gi'), '$1CRM-STANDIN-ID');
+  return findings(t);
+}
+function scanOutputs(files, root, crmId) {
   const hits = [];
   files.forEach((file) => {
     const text = fs.readFileSync(file, 'utf8');
-    text.split('\n').forEach((l, i) => findings(l).forEach((x) => hits.push(`${path.relative(root, file)}:${i + 1} ${x}`)));
+    text.split('\n').forEach((l, i) => outputFindings(l, crmId).forEach((x) => hits.push(`${path.relative(root, file)}:${i + 1} ${x}`)));
   });
   return hits;
 }
@@ -615,10 +630,21 @@ parts.outputs = async function ({ check }) {
     // the planted fault: a stand-in output file holding a fixture account number
     const stand = path.join(T, 'standin.txt');
     fs.writeFileSync(stand, `PASS stand-in paid ${L16().account(3)}\n`);
-    const ph = scanOutputs([stand], T);
+    const crmId = crmStandinId();
+    check(`the CRM stand-in's account id is read from server/test/hubspot-fake.mjs (${crmId})`, !!crmId);
+    console.log(`NOTE not counted in outputs: the CRM stand-in's account id ${crmId} after the word account (phase 17's 'Connected to HubSpot account ${crmId}', a CRM id, not a bank account)`);
+    const ph = scanOutputs([stand], T, crmId);
     check(`a fixture account number planted in a stand-in output file is found (${ph.join(', ')})`, ph.length === 1);
+    const crmLine = path.join(T, 'crm.txt');
+    fs.writeFileSync(crmLine, `PASS 'Connected to HubSpot account ${crmId} (crm-standin.example).'\nPASS GET /v1/crm shows the account ${crmId}\n`);
+    const pc = scanOutputs([crmLine], T, crmId);
+    check(`the CRM stand-in's account id after the word account is not counted (${pc.length} found)`, pc.length === 0);
+    const bankLine = path.join(T, 'bank.txt');
+    fs.writeFileSync(bankLine, `PASS paid account 12345678\nPASS HubSpot account ${crmId}7\nPASS account ${crmId}, account 55512345\n`);
+    const pb = scanOutputs([bankLine], T, crmId);
+    check(`any other number after the word account is still found, the stand-in id with a digit added and beside it included (${pb.length} of 3)`, pb.length === 3);
     const files = txtFiles(g.dir).concat(PLANT ? [stand] : []);
-    const hits = scanOutputs(files, g.dir);
+    const hits = scanOutputs(files, g.dir, crmId);
     hits.forEach((x) => console.log(`  found: ${x}`));
     check(`every .txt output in ${g.dir} (${g.from}; ${files.length} files) holds no fixture account number, not the IBAN, and nothing lib16.leaks finds`, files.length > 0 && !hits.length, hits.length ? `${hits.length} found (listed above)` : undefined);
   } finally {

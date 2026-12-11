@@ -43,13 +43,27 @@
 //                                in the last 10 minutes); GET /v1/workspace/files/:id → a file of a document in the part
 //   brand(req, res, url)         GET /v1/workspace/brand?workspace=<id> → the firm's name, colours, logo, sign-in words and
 //                                support (no sign-in; limited per address like sign-in)
+//
+// Plan 19-04 adds the sponsor's pictures (BR-07, BR-09, BR-19, BR-25; owner Q8): picture files are files of the store
+// above with the id 'pic-' + the first 16 hex of their sha256. A pic- PUT needs 'configure' and JPEG or PNG bytes (magic
+// numbers) with no camera or location data (no APP1 Exif segment; no eXIf, tEXt, iTXt or zTXt chunk), at most 8 MB, while
+// the firm's pic- files total at most 100 MB (413 code 'storage-full' with used, in bytes).
+//   GET /v1/workspace/pictures/:id    inline, image/jpeg or image/png, nosniff, default-src 'none', private immutable
+//                                     cache, ETag the id: a person with 'view' (any pic- file of the firm); an investor of
+//                                     the firm only a picture tenant.pictures lists (as id or small); else 404
+//   brandPicture(req, res, url)       GET /v1/workspace/brand/picture?workspace=<id> (no sign-in, limited as brand): only
+//                                     tenant.signin.picture, else the first picture of the first hero block of the
+//                                     published home page, else (no home page published) tenant.home.hero; the
+//                                     reserved id 'hero' is tenant.home.hero's JPEG or PNG data URL; public for an hour
+//   pictureBytes(id, picId)           → { bytes, type } | null (for the mail server, 19-10)
 //   A team save: an account leaving 'unconfirmed' gets the server's at and by and 'Bank account confirmed'; an import's
 //   new account (the stored investor had none, the same save imports its invitation) needs 'operate' only and is stored
 //   'unconfirmed' by 'import'; a changed bank account is told to the investor at the address stored before the save.
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readRaw, parseJson, send } from './http.mjs';
-import { REFUSALS, SAY as GUARD_SAY, allows, WORKSPACE_FILE } from './roles.mjs';
+import { REFUSALS, SAY as GUARD_SAY, allows, WORKSPACE_FILE, WORKSPACE_PICTURE } from './roles.mjs';
+import { validateTenantPages } from './pages-schema.mjs';
 
 const VIEW = createRequire(import.meta.url)('../../assets/js/investor-view.js'); // the investor's part (plan 15-15)
 
@@ -60,6 +74,12 @@ const FILE_BODY = Math.ceil(FILE_MAX / 3) * 4 + 64 * 1024; // the base64 of 25 M
 const FILE_PATH = new RegExp(WORKSPACE_FILE);
 const B64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const TYPE = /^[\w.+-]{1,60}\/[\w.+-]{1,60}$/;
+const PICTURE_PATH = new RegExp(WORKSPACE_PICTURE);
+const PIC_ID = /^pic-[0-9a-f]{16}$/;
+const PIC_MAX = 8 * 1024 * 1024; // a stored picture (the browser re-encodes far below this; 19-04 planner's choice)
+const PIC_TOTAL = 100 * 1024 * 1024; // a firm's pictures (19-UI-SPEC 10.2)
+const PIC_CACHE = 'private, max-age=31536000, immutable';
+const PIC_PUBLIC = 'public, max-age=3600';
 
 const SAY = Object.freeze({
   version: 'Someone else saved changes. Reload to see them.',
@@ -70,7 +90,10 @@ const SAY = Object.freeze({
   body: 'The request body must be a JSON object',
   fields: 'Fill in every field.',
   investor: 'This change cannot be made from your portal.',
-  state: 'This bank account is not waiting for a confirmation.'
+  state: 'This bank account is not waiting for a confirmation.',
+  picture: 'This file is not a picture the portal can use. Choose a JPG, PNG, WebP or HEIC file.', // 19-UI-SPEC 14
+  page: (field) => `This page could not be saved: ${field} is not valid. Undo the last change and try again.`, // 19-UI-SPEC 14 (plan 19-07)
+  full: (used) => `Your pictures use ${Math.round((used / (1024 * 1024)) * 10) / 10} MB of 100 MB. Remove pictures you no longer use to add more.` // 19-UI-SPEC 14
 });
 
 /* --- the section table --- */
@@ -80,6 +103,8 @@ const identityDoc = (d) => !!d && typeof d === 'object' && /^(identity|verificat
 const PERSONAL_FIELDS = Object.freeze(['email', 'phone', 'address', 'contact']);
 const ACH_NUMBERS = Object.freeze(['ach.odfiRouting', 'ach.destinationRouting', 'ach.immediateOrigin', 'ach.companyId', 'ach.offset.routing', 'ach.offset.account']);
 const BANK_NUMBERS = Object.freeze(['payment.bank.routing', 'payment.bank.account']);
+/** The payment assets/js/invitations.js gives every new investor: no bank account, nothing to release. */
+const EMPTY_PAYMENT = JSON.stringify({ method: 'check', bank: null });
 
 /**
  * One line per top-level key of the workspace; a later plan adds lines only (phase 14's 14-08: inbox and rooms). A line:
@@ -106,7 +131,7 @@ export const SECTIONS = Object.freeze({
   runs: Object.freeze({ write: 'operate' }),
   calls: Object.freeze({ write: 'operate' }),
   requests: Object.freeze({ write: 'operate' }),
-  notices: Object.freeze({ write: 'operate' }),
+  notices: Object.freeze({ write: 'operate', each: Object.freeze({ picture: 'configure', pictureAlt: 'configure' }) }), // plan 19-47: an update's picture (post-picture)
   docs: Object.freeze({ write: 'operate', read: Object.freeze({ personalItems: identityDoc }) }),
   envelopes: Object.freeze({ write: 'operate' }),
   taxdocs: Object.freeze({ write: 'operate' }),
@@ -296,8 +321,11 @@ function changesOf(stored, next) {
   const needs = [];
   for (const key of keys) {
     if (same(stored[key], next[key])) continue;
-    changed.push(key);
     const line = lineOf(key);
+    // a known list the stored workspace lacks, sent back empty: no change (the console's readers fill in [] while only reading,
+    // e.g. esign.js tpls() for esignTemplates). An unknown key, or a list with anything in it, is a change as before.
+    if (stored[key] === undefined && Array.isArray(next[key]) && next[key].length === 0 && line && line.write !== 'never') continue;
+    changed.push(key);
     if (!line || line.write === 'never') {
       needs.push({ key, permission: 'never' });
       continue;
@@ -316,6 +344,9 @@ function changesOf(stored, next) {
         const s = byId.get(idOf(x, n));
         for (const f of subs)
           if (!same(s && isObject(s) ? s[f] : undefined, isObject(x) ? x[f] : undefined)) {
+            // a NEW investor with exactly the empty default the console gives every new investor holds no bank data:
+            // 'operate' (the investor line's write) covers it. Anything else, or any change to a stored investor, needs 'pay'.
+            if (key === 'investors' && f === 'payment' && !s && isObject(x) && JSON.stringify(x.payment) === EMPTY_PAYMENT) continue;
             needs.push({ key, permission: line.each[f], item: isObject(x) && x.id !== undefined ? String(x.id) : '' });
             // logged for an investor already stored; a new investor's account is part of 'Workspace saved' (still needs pay)
             if (key === 'investors' && f === 'payment' && s) banks.push(isObject(x) && x.id !== undefined ? String(x.id) : `#${n}`);
@@ -375,6 +406,68 @@ function personalFile(ws, fid) {
 }
 const asciiName = (s) => String(s || 'file').replace(/[^\w.() -]+/g, '_').slice(0, 120) || 'file';
 
+/* --- pictures (plan 19-04) --- */
+
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+/** 'image/jpeg' or 'image/png' by the bytes' magic numbers, else ''. */
+export function pictureType(b) {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length >= 8 && b.subarray(0, 8).equals(PNG_SIG)) return 'image/png';
+  return '';
+}
+const EXIF_HEAD = Buffer.from('Exif\0\0', 'latin1');
+const PNG_TEXT = new Set(['eXIf', 'tEXt', 'iTXt', 'zTXt']);
+/** True when a JPEG holds an APP1 Exif segment (before the scan) or a PNG an eXIf or text chunk. */
+export function pictureMeta(b, type) {
+  if (type === 'image/jpeg') {
+    let i = 2;
+    while (i + 4 <= b.length) {
+      if (b[i] !== 0xff) return false;
+      const m = b[i + 1];
+      if (m === 0xff) {
+        i += 1;
+        continue;
+      }
+      if (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) {
+        i += 2;
+        continue;
+      }
+      if (m === 0xda || m === 0xd9) return false; // the scan: no more header segments
+      const len = b.readUInt16BE(i + 2);
+      if (m === 0xe1 && b.subarray(i + 4, i + 10).equals(EXIF_HEAD)) return true;
+      i += 2 + len;
+    }
+    return false;
+  }
+  if (type === 'image/png') {
+    let i = 8;
+    while (i + 8 <= b.length) {
+      const len = b.readUInt32BE(i);
+      const t = b.subarray(i + 4, i + 8).toString('latin1');
+      if (PNG_TEXT.has(t)) return true;
+      if (t === 'IEND') return false;
+      i += 12 + len;
+    }
+  }
+  return false;
+}
+const picIdOf = (bytes) => `pic-${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}`;
+/** A picture id as a block or a slot holds it (a string, or a record with an id). */
+const picRef = (x) => (typeof x === 'string' ? x : x && typeof x === 'object' && typeof x.id === 'string' ? x.id : '');
+/** A JPEG or PNG data URL's bytes and type (tenant.home.hero, the reserved id 'hero'), else null. */
+function dataUrlPicture(u) {
+  const m = /^data:(image\/(?:jpeg|jpg|png));base64,([A-Za-z0-9+/]*={0,2})$/.exec(typeof u === 'string' ? u : '');
+  if (!m) return null;
+  const bytes = Buffer.from(m[2], 'base64');
+  const type = pictureType(bytes);
+  return type ? { bytes, type } : null;
+}
+/** Picture response headers (19-UI-SPEC 10.2): inline, nosniff, nothing runs, cached by its content id. */
+function sendPicture(res, bytes, type, etag, cache) {
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': bytes.length, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': cache, ETag: `"${etag}"` });
+  return res.end(bytes);
+}
+
 /* --- storage --- */
 
 /** The workspace id as it appears in a blob key (store.mjs allows letters, digits, '_' and '-'). */
@@ -382,7 +475,7 @@ const blobBase = (id) => (/^[\w-]{1,64}$/.test(id) ? id : `h${sha(id).slice(0, 4
 export const versionKey = (id, n) => `wsv-${blobBase(id)}-${n}`;
 export const fileKey = (id, fid) => `wsf-${blobBase(id)}-${sha(String(fid)).slice(0, 40)}`;
 
-export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(), audit = null, signin } = {}) {
+export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(), audit = null, signin, onSaved = () => {} } = {}) {
   if (!store || !vault || !signin) throw new Error('createWorkspaces needs a store, a vault and the sign-in');
   const BRAND_MAX = Math.max(1, Math.min(10000, Math.floor(Number(env.AUTH_SIGNIN_PER_15MIN)) || 20)); // as sign-in
 
@@ -412,6 +505,11 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     const drop = versions.splice(0, Math.max(0, versions.length - KEEP));
     store.put('workspaces', { id, version: next, versions, savedAt: iso(now()) });
     for (const n of drop) store.removeBlob(versionKey(id, n));
+    try {
+      onSaved(id); // the CRM's touch (plan 17-03, PD-18): a failure never changes the save's answer
+    } catch {
+      /* nothing */
+    }
     return next;
   }
 
@@ -493,6 +591,11 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     }
     const fresh = needs.find((n) => FRESH.has(n.permission));
     if (fresh && !signin.fresh(auth.session)) throw refuse(401, SAY.fresh, 'fresh', `${fresh.key}: fresh`);
+    // plan 19-07 (BR-09, BR-11): the page documents are checked against the shared schema before the version is sealed
+    if (changed.includes('tenant')) {
+      const bad = validateTenantPages(next.tenant, next);
+      if (bad) throw fail(400, SAY.page(bad.path), { path: bad.path, code: bad.code });
+    }
     // D-04 (plan 15-15): the server writes the import's hold, and the at and by of an account leaving 'unconfirmed'
     const at = iso(now());
     const confirmed = [];
@@ -556,6 +659,36 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     return res.end(bytes);
   }
 
+  /** A stored picture file of the workspace, opened: { bytes, type } or null (pic- ids, JPEG or PNG only). */
+  function pictureBytes(id, fid) {
+    if (!PIC_ID.test(String(fid || ''))) return null;
+    const rec = recordOf(id);
+    if (!isObject(rec.files) || !has(rec.files, fid)) return null;
+    const k = fileKey(id, fid);
+    const buf = store.getBlob(k);
+    if (!buf) return null;
+    const bytes = vault.openBytes(buf, k);
+    const type = pictureType(bytes);
+    return type ? { bytes, type } : null;
+  }
+  function servePicture(res, id, fid, cache = PIC_CACHE) {
+    const p = pictureBytes(id, fid);
+    return p ? sendPicture(res, p.bytes, p.type, fid, cache) : send(res, 404, { error: GUARD_SAY.notFound });
+  }
+
+  /** A pic- PUT's rules (plan 19-04, BR-07): 'configure', JPEG or PNG, no camera data, its own content id, the limits. */
+  function pictureRefusal(fid, bytes, all) {
+    if (bytes.length > PIC_MAX) return [413, { error: SAY.picture, code: 'big' }];
+    const type = pictureType(bytes);
+    if (!type) return [400, { error: SAY.picture, code: 'type' }];
+    if (pictureMeta(bytes, type)) return [400, { error: SAY.picture, code: 'exif' }];
+    if (!PIC_ID.test(fid) || picIdOf(bytes) !== fid) return [400, { error: SAY.picture, code: 'id' }];
+    let used = 0;
+    for (const [k, e] of Object.entries(all)) if (k !== fid && k.startsWith('pic-') && isObject(e)) used += Number(e.size) || 0;
+    if (used + bytes.length > PIC_TOTAL) return [413, { error: SAY.full(used), code: 'storage-full', used }];
+    return null;
+  }
+
   async function files(req, res, id, fid, auth) {
     const rec = recordOf(id);
     const all = isObject(rec.files) ? rec.files : {};
@@ -567,6 +700,8 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
       return serveFile(res, id, fid, entry);
     }
     if (req.method === 'PUT') {
+      const pic = fid.startsWith('pic-');
+      if (pic && !allows(auth.role, 'configure')) throw refuse(403, REFUSALS.configure, 'role', 'files: configure');
       let raw;
       try {
         raw = await readRaw(req, FILE_BODY);
@@ -576,11 +711,17 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
       }
       const b = parseJson(raw);
       if (!isObject(b)) throw fail(400, SAY.body);
-      const name = typeof b.name === 'string' ? b.name.trim().slice(0, 300) : '';
-      const type = typeof b.type === 'string' && TYPE.test(b.type) ? b.type : 'application/octet-stream';
-      if (!name || typeof b.base64 !== 'string' || b.base64.length % 4 !== 0 || !B64.test(b.base64)) throw fail(400, SAY.fields);
+      let name = typeof b.name === 'string' ? b.name.trim().slice(0, 300) : '';
+      let type = typeof b.type === 'string' && TYPE.test(b.type) ? b.type : 'application/octet-stream';
+      if ((!name && !pic) || typeof b.base64 !== 'string' || b.base64.length % 4 !== 0 || !B64.test(b.base64)) throw fail(400, SAY.fields);
       const bytes = Buffer.from(b.base64, 'base64');
       if (bytes.length > FILE_MAX) return send(res, 413, { error: SAY.big });
+      if (pic) {
+        const no = pictureRefusal(fid, bytes, all);
+        if (no) return send(res, no[0], no[1]);
+        name = fid; // never the upload's file name (BR-25)
+        type = pictureType(bytes);
+      }
       const k = fileKey(id, fid);
       store.putBlob(k, vault.sealBytes(bytes, k));
       const out = { id: fid, size: bytes.length, sha256: sha(bytes) };
@@ -619,6 +760,8 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     if (path === '/v1/workspace/bank/confirm') return req.method === 'POST' ? confirmBank(req, res, id, auth, person) : send(res, 405, { error: 'Use POST' });
     const m = path.match(FILE_PATH);
     if (m) return files(req, res, id, m[1], auth);
+    const pm = path.match(PICTURE_PATH);
+    if (pm && req.method === 'GET') return servePicture(res, id, pm[1]); // 'view' by its ROUTES line
     return send(res, 404, { error: GUARD_SAY.notFound });
   }
 
@@ -667,6 +810,15 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     return serveFile(res, id, fid, entry);
   }
 
+  /** A picture the firm's tenant lists (as id or small rendition), to an investor of that firm only (plan 19-04). */
+  function investorPicture(res, s, fid) {
+    const cur = get(s.workspace);
+    const t = cur && isObject(cur.ws.tenant) ? cur.ws.tenant : {};
+    const listed = Array.isArray(t.pictures) && t.pictures.some((p) => isObject(p) && (p.id === fid || (p.small && p.small === fid)));
+    if (!listed) return send(res, 404, { error: GUARD_SAY.notFound });
+    return servePicture(res, s.workspace, fid);
+  }
+
   /** The entry index.mjs's investor line calls with g = guards.guardInvestor(req, path). */
   async function investor(req, res, url, g) {
     if (!g || !g.investor) return send(res, (g && g.status) || 401, { error: g && g.error, code: g && g.code });
@@ -680,27 +832,88 @@ export function createWorkspaces({ env = {}, store, vault, now = () => Date.now(
     }
     const m = path.match(FILE_PATH);
     if (m) return investorFile(res, s, m[1]);
+    const pm = path.match(PICTURE_PATH);
+    if (pm && req.method === 'GET') return investorPicture(res, s, pm[1]);
     return send(res, 404, { error: GUARD_SAY.notFound });
   }
 
   /** GET /v1/workspace/brand?workspace=<id>: what the sign-in page shows of the firm, before anyone signs in. */
   const BRAND_KEYS = ['name', 'shortName', 'portalName', 'colors', 'logo'];
-  function brand(req, res, url) {
+  const BRAND_WORDS = ['tagline', 'legalName', 'disclaimer', 'font', 'radius', 'nav', 'appearance']; // plan 19-04, BR-19
+  const THEME_WORDS = ['direction', 'layout', 'template', 'header', 'nav', 'phoneNav', 'density', 'buttons', 'gallery']; // lookOf's stored strings
+  /** The public lines' limit and their firm's tenant (null: refused or unknown; the answer already sent). */
+  function publicTenant(req, res, url) {
     const xff = env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
     const who = sha(`brand:${xff || (req.socket && req.socket.remoteAddress) || 'unknown'}`);
-    if (signin.limits.hit(`brand:${who}`, BRAND_MAX, 15 * 60 * 1000)) return send(res, 429, { error: 'Too many requests' });
+    if (signin.limits.hit(`brand:${who}`, BRAND_MAX, 15 * 60 * 1000)) {
+      send(res, 429, { error: 'Too many requests' });
+      return null;
+    }
     const wid = String(url.searchParams.get('workspace') || '');
     const got = wid && wid.length <= 200 && store.get('workspaces', wid) ? get(wid) : null;
     const t = got && isObject(got.ws.tenant) ? got.ws.tenant : null;
-    if (!t) return send(res, 404, { error: GUARD_SAY.notFound });
+    if (!t) send(res, 404, { error: GUARD_SAY.notFound });
+    return t ? { wid, t } : null;
+  }
+  /** The theme as the sign-in page needs it: lookOf's stored strings and the footer (https links only). */
+  function themeOf(th) {
+    const out = {};
+    if (!isObject(th)) return out;
+    for (const k of THEME_WORDS) if (typeof th[k] === 'string') out[k] = th[k];
+    if (isObject(th.footer)) {
+      const f = {};
+      if (typeof th.footer.layout === 'string') f.layout = th.footer.layout;
+      if (Array.isArray(th.footer.links))
+        f.links = th.footer.links
+          .filter((l) => isObject(l) && typeof l.label === 'string' && typeof l.url === 'string' && /^https:\/\//i.test(l.url))
+          .slice(0, 4)
+          .map((l) => ({ label: l.label.slice(0, 32), url: l.url }));
+      out.footer = f;
+    }
+    return out;
+  }
+  function brand(req, res, url) {
+    const got = publicTenant(req, res, url);
+    if (!got) return undefined;
+    const { t } = got;
     const out = {};
     for (const k of BRAND_KEYS) out[k] = t[k] === undefined ? '' : clone(t[k]);
+    for (const k of BRAND_WORDS) out[k] = typeof t[k] === 'string' ? t[k] : '';
+    out.theme = themeOf(t.theme);
     const si = isObject(t.signin) ? t.signin : {};
     const su = isObject(t.support) ? t.support : {};
-    out.signin = { headline: String(si.headline || ''), sub: String(si.sub || '') };
+    const pid = typeof si.picture === 'string' ? si.picture : '';
+    const rec = pid && Array.isArray(t.pictures) ? t.pictures.find((p) => isObject(p) && p.id === pid) : null;
+    const pictureAlt = rec && !rec.decorative && typeof rec.alt === 'string' ? rec.alt.slice(0, 150) : '';
+    out.signin = { headline: String(si.headline || ''), sub: String(si.sub || ''), hasPicture: !!pid, pictureAlt };
     out.support = { team: String(su.team || ''), email: String(su.email || ''), phone: String(su.phone || ''), hours: String(su.hours || '') };
+    const pub = isObject(t.pages) && isObject(t.pages.published) ? t.pages.published : {};
+    out.pages = { published: isObject(pub.signin) ? { signin: clone(pub.signin) } : {} };
     return send(res, 200, out);
   }
 
-  return { handle, get, put, investor, brand };
+  /** GET /v1/workspace/brand/picture?workspace=<id> (owner Q8): the sign-in picture and nothing else, without a session. */
+  function brandPicture(req, res, url) {
+    const got = publicTenant(req, res, url);
+    if (!got) return undefined;
+    const { wid, t } = got;
+    const si = isObject(t.signin) ? t.signin : {};
+    let pid = typeof si.picture === 'string' ? si.picture : '';
+    const home = isObject(t.home) ? t.home : {};
+    if (!pid) {
+      const pub = isObject(t.pages) && isObject(t.pages.published) ? t.pages.published : {};
+      if (isObject(pub.home)) {
+        const hero = Array.isArray(pub.home.blocks) ? pub.home.blocks.find((b) => isObject(b) && b.type === 'hero') : null;
+        pid = hero && Array.isArray(hero.pictures) && hero.pictures.length ? picRef(hero.pictures[0]) : '';
+      } else if (home.hero) pid = 'hero'; // no home page published yet: today's sign-in art
+    }
+    if (pid === 'hero') {
+      const p = dataUrlPicture(home.hero);
+      if (!p) return send(res, 404, { error: GUARD_SAY.notFound });
+      return sendPicture(res, p.bytes, p.type, `hero-${sha(p.bytes).slice(0, 16)}`, PIC_PUBLIC);
+    }
+    return servePicture(res, wid, pid, PIC_PUBLIC);
+  }
+
+  return { handle, get, put, investor, brand, brandPicture, pictureBytes };
 }

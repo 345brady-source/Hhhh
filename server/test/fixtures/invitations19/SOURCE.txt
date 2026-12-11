@@ -1,0 +1,4 @@
+clean-firm.json is server/lib/invitations.mjs cleanFirm(firm.json) at the start commit 980631aa4e1794bdd20c9b390e362d243d9956a8 (origin/wip/19-integ),
+made with:
+node -e "import('./server/lib/invitations.mjs').then(m=>{const f=JSON.parse(require('fs').readFileSync('server/test/fixtures/invitations19/firm.json','utf8'));require('fs').writeFileSync('server/test/fixtures/invitations19/clean-firm.json',JSON.stringify(m.cleanFirm(f),null,2)+'\\n')})"
+firm.json is sample data (a made-up firm), with only the fields cleanFirm knew at that commit.

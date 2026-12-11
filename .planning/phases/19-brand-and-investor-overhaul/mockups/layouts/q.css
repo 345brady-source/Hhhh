@@ -1,0 +1,56 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: colour "Magazine/Blog" (editorial black on paper; its pink accent swapped for the Hospitality gold), type Source Serif 4 over Public Sans · signature: Home reads as the account's diary: the summary holds still on the left while every notice, update and statement runs down the right in date order · copy: verbatim from the portal
+ * critique: a record kept by date, not a dashboard: one quiet summary column, one long feed with the sponsor's photographs inside the entries.
+ * waive 3: none */
+@import url(common.css);
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(fonts/source-serif-4-latin-opsz-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/public-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/public-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/public-sans-latin-600-normal.woff2) format("woff2"); }
+:root {
+  --bg: #FBFAF7; --fg: #09090B; --fg-2: #3F3F46; --muted: #5E5E66; --line: #E4E2DC; --rule: #18181B;
+  --gold: #A16207; --link-line: #A16207; --link-hover: #A16207; --focus: #A16207; --accent-line: #A16207;
+  --font-display: "Source Serif 4", Georgia, serif; --font-body: "Public Sans", system-ui, sans-serif;
+}
+.mp { fill: var(--fg); } .ma { fill: var(--gold); }
+.mast { border-bottom: 1px solid var(--rule); }
+.lockup-name { font-weight: 600; }
+main { max-width: 76rem; margin-inline: auto; padding: 0 32px; }
+.q-wrap { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 64px; padding: 40px 0 72px; }
+.q-sum { align-self: start; display: grid; gap: 12px; }
+.q-pic img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.q-sum h1 { margin-top: 12px; font: 600 2rem/1.15 var(--font-display); }
+.q-no { margin: 0 0 12px; color: var(--muted); font-size: 0.875rem; }
+.q-sum .total { font: 600 3rem/1 var(--font-display); }
+.q-sum .total-note { font-size: 0.875rem; }
+.q-sum .total-note strong { color: var(--gold); }
+.q-sum .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px 0; margin-top: 12px; border-block: 1px solid var(--line); }
+.q-sum .figs dd:not(.fig-note) { font: 600 1.375rem/1.2 var(--font-display); }
+.q-sub { font: 600 1.125rem/1.3 var(--font-display); margin-top: 8px; }
+.q-invs { list-style: none; margin: 0; padding: 0; }
+.q-invs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.q-invs a { text-decoration: none; font-weight: 500; }
+.q-invs a:hover { text-decoration: underline; }
+.q-invs span { color: var(--fg); font-variant-numeric: tabular-nums; }
+.q-ir { padding-top: 8px; }
+.q-feed h2 { font: 600 2.25rem/1.1 var(--font-display); padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.q-feed ol { list-style: none; margin: 0; padding: 0; }
+.q-feed li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.q-date { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 8px; white-space: nowrap; }
+.q-item { border-left: 2px solid var(--gold); padding-left: 24px; display: grid; gap: 16px; justify-items: start; }
+.q-item p { margin: 0; font: 500 1.375rem/1.35 var(--font-display); color: var(--fg); }
+.q-item figure { width: 100%; max-width: 30rem; }
+.q-item img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.q-item > a { font-size: 0.9375rem; }
+.foot { border-top: 1px solid var(--rule); }
+@media (min-width: 64.0625rem) and (min-height: 56rem) { .q-sum { position: sticky; top: 24px; } }
+@media (max-width: 64rem) {
+  .menu { border-color: var(--line); color: var(--fg); }
+  .q-wrap { grid-template-columns: 17rem minmax(0, 1fr); gap: 40px; }
+  .q-feed li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 47.9375rem) {
+  main { padding: 0 16px; }
+  .q-wrap { grid-template-columns: minmax(0, 1fr); padding: 24px 0 48px; gap: 40px; }
+  .q-item { padding-left: 16px; }
+  .q-item p { font-size: 1.1875rem; }
+}

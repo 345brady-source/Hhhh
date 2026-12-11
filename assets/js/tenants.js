@@ -627,4 +627,27 @@
   ];
 
   NS.DEFAULT_TENANT = 'kestrel-bay';
+
+  // The standard investor layout (19-26 L3): 'office', the recorded standard B mapped through brand.js LEGACY_LAYOUT, so a
+  // firm that never chose a layout keeps its nearest look (orchestrator ruling; recorded decision 1, 19-CONTEXT.md,
+  // 2026-12-08 05:08 UTC). One line to change.
+  NS.DEFAULT_LAYOUT = 'office';
+
+  /*
+   * Self-serve defaults (19-UI-SPEC §11.6, OQ-5), applied once at load in the self-serve edition only; the managed
+   * edition's data is never touched. Plan 19-43 (19-26 L3): new firms, and the samples that stored the old standard pair
+   * ('brygada' or 'bonanova'), show the layout's own type pair ('layout'); a sample that chose another FONTS pair keeps it.
+   * Kestrel Bay and Pellbrook (no property photographs) start from the Statement template.
+   * No theme object is stored: brand.js lookOf resolves every unset theme value (plan 19-31: from its fixed fallbacks and
+   * the layout).
+   */
+  function selfServeDefaults() {
+    if (!NS.brand || !NS.brand.lookOf) return;
+    NS.TENANT_TEMPLATE.font = 'layout';
+    NS.TENANTS.forEach((t) => {
+      if (t.font === 'brygada' || t.font === 'bonanova') t.font = 'layout';
+      if (t.id === 'kestrel-bay' || t.id === 'pellbrook') t.pages = { template: 'statement' };
+    });
+  }
+  if (NS.EDITION && NS.EDITION.diy) selfServeDefaults();
 })(window.CVPortal);

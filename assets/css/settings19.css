@@ -1,0 +1,82 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · copy: verbatim
+ * idea: "every setting of one block in one quiet column, the chosen option plainly pressed, the contrast read out" · vibe: "a private bank's back office, exact, calm"
+ * paper: the console's phase 18 panel · accent: none of its own; the pressed option is the console's ink · display: the console's display face · body: the console's body face
+ * nav: none (the page creator's right column and phone sheet) · signature: "Text on this background {r}:1 Pass" under every block's settings · states: default, hover, focus, active, disabled, pressed, invalid, failing contrast
+ * axes: light/old-style-serif/cool · posture: restrained · surface: absolute · data: sample · contrast: pass · v2.0.0 */
+/* Hallmark · answered F4 · the dark pressed segment marks the chosen option in each settings group; Publish (editor19.css) stays the one primary action */
+/* Hallmark · answered F7 · the shared outline is the console's one control frame from phase 18; segments, picture rows and checkboxes differ by shape and state */
+/* Scope: every rule under body.edition-diy (BR-01: the managed edition, index.html, never loads this file). Plan 19-21. */
+
+body.edition-diy .ps { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; color: var(--cv-ink); font-family: var(--cv-font); }
+
+/* each group: a legend above its options */
+body.edition-diy .ps-group { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; margin: 0; padding: 0; border: 0; }
+body.edition-diy .ps-group > legend { padding: 0 0 var(--space-xs); color: var(--cv-ink-2); font: 600 var(--text-sm)/1.3 var(--cv-font); text-wrap: balance; }
+body.edition-diy .ps-sub > legend { font-weight: 500; }
+
+/* segmented options: the pressed one is ink on the panel (both appearances) */
+body.edition-diy .ps-seg { display: flex; border: 1px solid var(--cv-line-strong); border-radius: var(--radius-inner); overflow: clip; }
+body.edition-diy .ps-seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: var(--space-2xs) var(--space-xs); border: 0; background: var(--cv-panel); color: var(--cv-ink-2); font: 500 var(--text-sm)/1.25 var(--cv-font); text-align: center; overflow-wrap: anywhere; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+body.edition-diy .ps-seg button + button { border-left: 1px solid var(--cv-line-strong); }
+body.edition-diy .ps-seg button:hover { background: var(--cv-panel-2); color: var(--cv-ink); }
+body.edition-diy .ps-seg button:active { background: var(--cv-panel-3); }
+body.edition-diy .ps-seg button[aria-pressed="true"] { background: var(--cv-ink); color: var(--cv-panel); font-weight: 600; }
+body.edition-diy .ps-seg button:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--cv-focus); outline-offset: -2px; }
+/* more than three options: a grid of two, every option a full cell */
+body.edition-diy .ps-seg-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--cv-line-strong); }
+body.edition-diy .ps-seg-wrap button + button { border-left: 0; }
+
+/* text fields (the console's .cs-field) */
+body.edition-diy .ps-field { gap: var(--space-2xs); }
+body.edition-diy .ps-field > label { color: var(--cv-ink-2); font: 600 var(--text-sm)/1.3 var(--cv-font); }
+body.edition-diy .ps-field input, body.edition-diy .ps-field textarea, body.edition-diy .ps-field select { font-size: 1rem; }
+body.edition-diy .ps-field select { cursor: pointer; }
+body.edition-diy .ps-field input:active, body.edition-diy .ps-field textarea:active, body.edition-diy .ps-field select:active { border-color: var(--cv-ink-2); }
+body.edition-diy .ps-field input:focus-visible, body.edition-diy .ps-field textarea:focus-visible, body.edition-diy .ps-field select:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: 2px; }
+body.edition-diy .ps-field input[aria-invalid="true"] { border-color: var(--cv-bad); }
+
+/* checkboxes in 44px rows */
+body.edition-diy .ps-vis { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+body.edition-diy .ps-check { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; color: var(--cv-ink); font: 500 var(--text-sm)/1.3 var(--cv-font); cursor: pointer; }
+body.edition-diy .ps-check input { width: 24px; height: 24px; margin: 0; accent-color: var(--cv-ink); cursor: pointer; }
+body.edition-diy .ps-check:hover { color: var(--cv-ink-2); }
+body.edition-diy .ps-check input:active { transform: scale(0.96); }
+body.edition-diy .ps-check input:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: 2px; }
+
+/* pictures: one row each, its thumbnail, its name, its focal point, removal and caption or company name */
+body.edition-diy .ps-piclist, body.edition-diy .ps-facts { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+body.edition-diy .ps-pic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: var(--space-xs) var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--cv-line); }
+body.edition-diy .ps-pic > .ps-row, body.edition-diy .ps-pic > .ps-field { grid-column: 1 / -1; }
+body.edition-diy .ps-thumb { display: block; width: 64px; aspect-ratio: 3 / 2; border-radius: var(--cv-r-sm); background: var(--cv-panel-2); overflow: clip; }
+body.edition-diy .ps-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.edition-diy .ps-pic-name { min-width: 0; color: var(--cv-ink-2); font-size: var(--text-xs); line-height: 1.4; overflow-wrap: anywhere; }
+body.edition-diy .ps-stand { margin: 0; }
+body.edition-diy .ps-bgpic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: var(--space-sm); }
+body.edition-diy .ps-row { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+body.edition-diy .ps .cs-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-height: 44px; }
+body.edition-diy .ps .cs-btn:hover:not(:disabled) { background: var(--cv-panel-2); }
+body.edition-diy .ps .cs-btn:active:not(:disabled) { background: var(--cv-panel-3); }
+body.edition-diy .ps .cs-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+body.edition-diy .ps .cs-btn:focus-visible { outline: 2px solid var(--cv-focus); outline-offset: 2px; }
+body.edition-diy .ps .cs-error { margin: 0; }
+
+/* key facts: a figure's value and label */
+body.edition-diy .ps-fact { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--cv-line); }
+body.edition-diy .ps-fact-h { color: var(--cv-ink-2); font: 600 var(--text-xs)/1.3 var(--cv-font); }
+body.edition-diy .ps-fact .cs-btn { justify-self: start; }
+/* the Team grid's people (19-46): a 4:5 portrait beside its two buttons, then name, title and bio */
+body.edition-diy .ps-people { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+body.edition-diy .ps-person { display: grid; gap: var(--space-xs); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--cv-line); }
+body.edition-diy .ps-person-pic { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: var(--space-sm); }
+body.edition-diy .ps-person-pic .ps-thumb { aspect-ratio: 4 / 5; }
+body.edition-diy .ps-person > .ps-row .cs-btn, body.edition-diy .ps-team > .cs-btn { justify-self: start; }
+
+/* the contrast line */
+body.edition-diy .ps-contrast { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-xs); padding-top: var(--space-sm); border-top: 1px solid var(--cv-line); color: var(--cv-ink-2); font-size: var(--text-sm); line-height: 1.4; }
+body.edition-diy .ps-num { color: var(--cv-ink); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+body.edition-diy .ps-pass { display: inline-flex; align-items: center; gap: var(--space-3xs); color: var(--cv-ink); font-weight: 600; }
+body.edition-diy .ps-pass .i { width: 16px; height: 16px; color: var(--cv-ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  body.edition-diy .ps *, body.edition-diy .ps *::before, body.edition-diy .ps *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

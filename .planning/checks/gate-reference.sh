@@ -74,6 +74,10 @@ gate_run achflow $O/achflow.txt 'ACH FLOW (11)' "grep -qx 'ACH FLOW: PASS (parts
 gate_run retflow $O/retflow.txt 'RETURNS FLOW (7)' "grep -qx 'RETURNS FLOW: PASS (parts run: 7)' $O/retflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/returns-flow.js
 gate_run invflow $O/invflow.txt 'INVESTOR FLOW (6)' "grep -qx 'INVESTOR FLOW: PASS (parts run: 6)' $O/invflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/investor-flow.js
 gate_run payflow $O/payflow.txt 'PAYOUTS FLOW (7)' "grep -qx 'PAYOUTS FLOW: PASS (parts run: 7)' $O/payflow.txt" -- env NODE_PATH=$GN $H node .planning/phases/16-nacha-ach-and-the-zero-cost-money-path/checks/payouts-flow.js
+BASE=$(cat $O/base-commit.txt)
+# The base tree is extracted before MESSAGES FLOW and HONEST 14 read it (P14_BASE), and again only when its stamp does not
+# name this base commit.
+gate_base_tree $O/base-tree $BASE
 # Phase 14 (plan 14-11): the Messages and Data room phone flows, the server flows and the honesty check.
 gate_run msg14 $O/msg14.txt 'MESSAGES FLOW (7)' "grep -qx 'MESSAGES FLOW: PASS (parts run: 7)' $O/msg14.txt" -- env P14_BASE=$O/base-tree NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/messages-flow.js
 gate_run room14 $O/room14.txt 'DATAROOM FLOW (8)' "grep -qx 'DATAROOM FLOW: PASS (parts run: 8)' $O/room14.txt" -- env NODE_PATH=$GN $H node .planning/phases/14-portal-messaging-and-data-room/checks/dataroom-flow.js
@@ -86,11 +90,18 @@ gate_run p15signin $O/p15signin.txt 'SIGNIN FLOW (6)' "grep -qx 'SIGNIN FLOW: PA
 gate_run p15roles $O/p15roles.txt 'ROLES FLOW (7)' "grep -qx 'ROLES FLOW: PASS (parts run: 7)' $O/p15roles.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/roles-flow.js
 gate_run p15invsignin $O/p15invsignin.txt 'INVESTOR SIGNIN (7)' "grep -qx 'INVESTOR SIGNIN: PASS (parts run: 7)' $O/p15invsignin.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/investor-signin.js
 gate_run p15honest $O/p15honest.txt 'PHASE15 HONEST (6)' "grep -qx 'PHASE15 HONEST: PASS (parts run: 6)' $O/p15honest.txt" -- env NODE_PATH=$GN $H node .planning/phases/15-security/checks/phase15-honest.js
-BASE=$(cat $O/base-commit.txt)
+# Phase 17 (plan 17-07, PD-36): the CRM connection's checks, added after the full gate17 run passed them on the same tree.
+# Known failures of that run, not phase 17's (orchestrator rulings, 2026-12-09): TWO PERSONS and MEASURE / the owner's
+# folder (reader-side fixtures, held by the owner; identical on any tree) and CSP PAGES console-webkit, portal-webkit
+# (WebKit not installed: NOT RUN).
+gate_run p17adapter $O/p17adapter.txt 'CRM ADAPTER (3)' "grep -qx 'CRM ADAPTER: PASS (cases run: 3)' $O/p17adapter.txt" -- node .planning/phases/17-crm-connection/checks/crm-adapter.js
+gate_run p17map $O/p17map.txt 'CRM MAP (6)' "grep -qx 'CRM MAP: PASS (cases run: 6)' $O/p17map.txt" -- node .planning/phases/17-crm-connection/checks/crm-map.js
+gate_run p17console $O/p17console.txt 'CRM CONSOLE (8)' "grep -qx 'CRM CONSOLE: PASS (parts run: 8)' $O/p17console.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/crm-console.js
+gate_run p17leads $O/p17leads.txt 'CRM LEADS (6)' "grep -qx 'CRM LEADS: PASS (parts run: 6)' $O/p17leads.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/crm-leads.js
+gate_run p17export $O/p17export.txt 'CRM EXPORT (4)' "grep -qx 'CRM EXPORT: PASS (parts run: 4)' $O/p17export.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/crm-export.js
+gate_run p17walk $O/p17walk.txt 'WALK17 (4)' "grep -qx 'WALK17: PASS (parts run: 4)' $O/p17walk.txt" -- env NODE_PATH=$GN $H node .planning/phases/17-crm-connection/checks/walk17.js
 HEADC=$(git rev-parse HEAD)
 ok 'base is an ancestor of HEAD and HEAD moved' "git merge-base --is-ancestor $BASE HEAD && test '$BASE' != '$HEADC'"
-# The base tree is extracted again only when its stamp does not name this base commit.
-gate_base_tree $O/base-tree $BASE
 # One phase-4 signing or phase-5 record run in a tree (the base tree or this one), on its own local server.
 one() { # tree, signing|record
   local PT=$((20000 + RANDOM % 20000)) A

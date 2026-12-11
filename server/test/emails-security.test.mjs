@@ -28,15 +28,17 @@ const SUBJECTS = {
   locked: 'your account is locked for 15 minutes',
   confirmEmail: 'confirm your email address',
   bankChanged: 'your bank account was changed',
-  bankChangedFirm: "an investor's bank account was changed, confirm it before paying"
+  bankChangedFirm: "an investor's bank account was changed, confirm it before paying",
+  crmConnected: 'a CRM account was connected to your console'
 };
-const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm'];
+const TEAM_ONLY = ['newDevice', 'confirmEmail', 'bankChangedFirm', 'crmConnected'];
 /** What each notice tells a person to do if it was not them. */
 const IF_NOT = {
   bankChanged: 'If you did not make this change, contact us at once and reset your password from the sign-in page.',
   bankChangedFirm: 'Confirm it with the investor first, by a phone number you already hold, never one given in an email.',
   confirmEmail: 'If you did not sign up, ignore this email.',
-  locked: 'If these tries were not yours, reset your password from the sign-in page (a new password ends the lock)'
+  locked: 'If these tries were not yours, reset your password from the sign-in page (a new password ends the lock)',
+  crmConnected: 'If you did not expect this, disconnect it on the Integrations page.'
 };
 const goldText = (m) => `Subject: ${m.subject}\nPreheader: ${m.preheader}\n\n${m.text}\n`;
 const buttonsOf = (html) => (html.match(/<a data-button [^>]*>[^<]*<\/a>/g) || []).map((a) => ({ href: (/href="([^"]*)"/.exec(a) || [])[1], label: (/>([^<]*)<\/a>$/.exec(a) || [])[1] }));
@@ -76,7 +78,7 @@ test('kinds', () => {
     }
     // An investor is pointed to the firm's team; a console person to the firm's Owner.
     if (audience === 'investor') assert.ok(m.text.includes(E().supportSentence(data.firm)), `${tag}: the firm's support`);
-    else if (variant !== 'confirmEmail' && variant !== 'bankChangedFirm') assert.ok(m.text.includes('tell the Owner of your firm’s console'), tag);
+    else if (variant !== 'confirmEmail' && variant !== 'bankChangedFirm' && variant !== 'crmConnected') assert.ok(m.text.includes('tell the Owner of your firm’s console'), tag);
     assert.equal(m.commercial, false, tag);
     assert.deepEqual([m.headers, m.needs, m.inline], [{}, [], []], tag);
   }

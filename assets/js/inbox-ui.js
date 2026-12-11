@@ -51,8 +51,9 @@
   const MISMATCH = 'This file does not match its record.';
   /** A page the server serves with a person signed in (phase 15's session). */
   const served = () => !!(NS.session && NS.session.on && typeof NS.session.workspaceId === 'function' && NS.session.workspaceId());
-  /** The investor signed in to the portal on their own device. */
-  const mineOn = () => served() && S().role === 'investor';
+  /** The investor signed in to the portal on their own device. A preview (preview19.js) is the sponsor's session shown as
+   * an investor: it reads the workspace copy, as the browser preview does, and never asks the investor-only /v1/my-inbox. */
+  const mineOn = () => served() && S().role === 'investor' && !(NS.preview19 && NS.preview19.active && NS.preview19.active());
   /** The console connected: a team person signed in on a served page. */
   const firmOn = (ws) => served() && S().role !== 'investor' && serverOn(ws);
   const api = (method, path, body, opts) => NS.session.api(method, path, body, opts);
@@ -455,7 +456,9 @@
       const data = DW('party');
       const threads = I.threadsFor(data, { kind: 'investor', id: inv.id });
       const actions = '<div class="msg-actions"><button class="btn" type="button" data-action="msg-new">New message</button></div>';
-      return PK().shell(`${PK().title('Messages')}${actions}${bodyHTML(data, st, 'party', threads)}`, 'messages');
+      const body = `${PK().title('Messages')}${actions}${bodyHTML(data, st, 'party', threads)}`;
+      // Plan 19-44 (ruling B4): the sponsor's Messages blocks between the page's sections, self-serve edition only
+      return PK().shell(NS.EDITION && NS.EDITION.diy && NS.layout && NS.layout.renderPage ? NS.layout.renderPage('messages', [{ area: 'content', html: body }]) : body, 'messages');
     },
     after() {
       if (opened !== 'messages') {

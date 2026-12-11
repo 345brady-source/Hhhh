@@ -199,7 +199,7 @@ export function createClosing({ store, vault, workspaces, signin, audit = null, 
       if (KEPT.includes(kind) || !isObject(coll)) continue;
       for (const [k, r] of Object.entries(coll)) {
         if (!isObject(r)) continue;
-        const mine = r.workspace === id || (kind === 'sessions' && people.has(r.personId)) || (['workspaces', 'auditheads', 'senders'].includes(kind) && k === id);
+        const mine = r.workspace === id || (kind === 'sessions' && people.has(r.personId)) || (['workspaces', 'auditheads', 'senders', 'crm'].includes(kind) && k === id);
         if (!mine) continue;
         for (const b of blobsOf(kind, r)) blobs.add(b);
         store.remove(kind, k);

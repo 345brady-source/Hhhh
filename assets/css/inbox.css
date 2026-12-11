@@ -126,3 +126,9 @@
    to the row under it and a word such as "Memorandum" stays whole (a word wider than the screen still breaks). */
 .dr-dlg .dlg-head, .msg-dlg .dlg-head { flex-wrap: wrap; }
 .dr-dlg .dlg-head > :first-child, .msg-dlg .dlg-head > :first-child { flex: 1 1 14rem; }
+/* Phones: the messages' actions and the room's links have a 44px box (19-UI-SPEC §15 floors); a link in a line gives the room
+   back with negative margins, so it sits as before. */
+@media (max-width: 900px) {
+  body.edition-diy:not(.mode-console) .msg-actions .btn { min-height: 44px; }
+  body.edition-diy:not(.mode-console) .dr-sec > p > .link-btn { min-height: 44px; margin-block: -6px; }
+}

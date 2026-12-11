@@ -84,11 +84,24 @@
     } catch (e) {
       if (!(e.status === 404 && e.code === 'empty')) throw e;
       const built = first && first.tenant && first.tenant.id === workspaceId() ? first : null;
-      held = { version: 0, ws: built || NS.workspace.blank((who.workspace && who.workspace.name) || 'New Client', workspaceId()) };
+      held = { version: 0, ws: built || firstOf() };
       first = null;
       fresh = true;
     }
     return held;
+  }
+
+  /**
+   * The firm's first workspace when this page holds none from its sign-up (a reload or another device before two-step set-up
+   * was finished): for the Owner of a self-serve firm, built as the sign-up builds it (diy.js firstWorkspace, from the Owner's
+   * email and the firm's name); otherwise the template under the firm's name.
+   */
+  function firstOf() {
+    const firm = (who.workspace && who.workspace.name) || 'New Client';
+    const ws = NS.workspace.blank(firm, workspaceId());
+    const p = person();
+    if (!(NS.diy && NS.diy.firstWorkspace && p && p.kind === 'team' && p.role === 'owner' && /@/.test(String(p.email || '')))) return ws;
+    return NS.diy.firstWorkspace(ws, { firm, name: String(p.name || ''), email: String(p.email), id: p.id });
   }
 
   /** The workspace in memory: only the session's own id. */

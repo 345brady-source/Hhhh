@@ -1,0 +1,4 @@
+Rendered by assets/js/emails.js at commit 413b4449c52d870876dd82d4c7ea7ce54a88b372 (the start of plan 19-10, before its changes).
+Command (from the repository root): node .planning/phases/19-brand-and-investor-overhaul/checks/emails19-golden.mjs
+Files: 80 HTML files (every kind and variant of KINDS with its sample data; the quarterly notice with a PNG and a WebP logo) and logos.json.
+Added by plan 17-03: security_notice.crmConnected.html, a variant that did not exist at that commit, rendered by the 17-03 tree's emails.js (E.render('security_notice', sample('crmConnected')).html, no header); 81 HTML files in all.

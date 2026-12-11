@@ -161,7 +161,11 @@ async function served({ check, S }) {
     const data = parse(d.text);
     const today = new Date().toISOString().slice(0, 10);
     const f = data && Array.isArray(data.files) ? data.files[0] : null;
-    check('the download is "Harbor Ridge data <date>.json"', d.name === `Harbor Ridge data ${today}.json`, d.name);
+    // The name is '<firm short name> data <YYYY-MM-DD>.json' (15-20-PLAN.md line 79). Since 1c6b1d32 (fix(diy), debug
+    // new-firm-placeholders) a served firm's first workspace is built as the sign-up builds it (diy.js firstWorkspace: a
+    // name of 24 characters or fewer is its own short name; new-firm-reload.js requires reload == sign-up), so the short
+    // name of 'Harbor Ridge Capital' is the whole name (was 'Harbor Ridge' from the template's first-two-words rule).
+    check(`the download is "${FIRM} data <date>.json"`, d.name === `${FIRM} data ${today}.json`, d.name);
     check('the file opens as JSON holding the investors with their bank numbers', !!data && data.firm === FIRM && Array.isArray(data.ws.investors) && data.ws.investors.length === 2 && data.ws.investors[0].payment.bank.account === '000123456789');
     check('the file holds the stored file’s bytes', !!f && f.name === 'Subscription agreement.pdf' && Buffer.from(f.base64, 'base64').toString('utf8') === FILE_TEXT, f && { name: f.name, size: f.size });
 

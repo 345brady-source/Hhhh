@@ -24,6 +24,7 @@ source-serif-4: @fontsource-variable/source-serif-4@5.3.1
   integrity sha512-4Rtay22SC4lMvw11r/+9kxANB6P3M0X8s1NudBC2v0J1KU2y3DcMoNcT3lBoZ/CqLirzf+StlO6UlJilyrvaUg==
   files (unmodified copies of the package's woff2 files): source-serif-4-cyrillic-ext-opsz-normal.woff2 source-serif-4-cyrillic-opsz-normal.woff2 source-serif-4-greek-opsz-normal.woff2 source-serif-4-vietnamese-opsz-normal.woff2 source-serif-4-latin-ext-opsz-normal.woff2 source-serif-4-latin-opsz-normal.woff2
   licence: licenses/source-serif-4.txt (the package's LICENSE; its first line, a placeholder, replaced by the font's own copyright notice: © 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.)
+  source-serif-4-400.css (plan 19-27): the same six faces at font-weight 400 over the same files (their wght axis runs 200-900, read with fontTools), no new file; linked only with the Timeline pair
 
 source-sans-3: @fontsource/source-sans-3@5.3.1
   integrity sha512-O3YxvbotUOgYI2Zx0bBcEMNjnwitRf9P2+9pd54sMoux1NHrdXnMwZusw2P78lFhEzOPN4glOEQmX0ASaS68uA==
@@ -84,3 +85,58 @@ ysabeau-sc: @fontsource/ysabeau-sc@5.3.0
   integrity sha512-CynXun/fBB/uKFxzpNhQJOVvBa5ymhoLWNQMnaR5ZuammZAA3LmmlzTsT9oZzA07AlnLXsuZ4jN7Um0Ow/fmSg==
   files (unmodified copies of the package's woff2 files): ysabeau-sc-cyrillic-ext-500-normal.woff2 ysabeau-sc-cyrillic-500-normal.woff2 ysabeau-sc-greek-500-normal.woff2 ysabeau-sc-vietnamese-500-normal.woff2 ysabeau-sc-latin-ext-500-normal.woff2 ysabeau-sc-latin-500-normal.woff2
   licence: licenses/ysabeau-sc.txt (the package's LICENSE, unmodified)
+
+bona-nova: @fontsource/bona-nova@5.3.1 (fetched 2026-12-08; integrity equal to 19-UI-SPEC §20)
+  integrity sha512-S49NXHbESYg4SCNJUm7OOhcVtG6R3V7Y9MbV1NYX8SdcYM4WjE5C63fWlVJp6vuVBsfpbN4gRTcj1CUtkSzujA==
+  files (unmodified copies of the package's woff2 files): bona-nova-cyrillic-400-italic.woff2 bona-nova-cyrillic-400-normal.woff2 bona-nova-cyrillic-ext-400-italic.woff2 bona-nova-cyrillic-ext-400-normal.woff2 bona-nova-greek-400-italic.woff2 bona-nova-greek-400-normal.woff2 bona-nova-hebrew-400-italic.woff2 bona-nova-hebrew-400-normal.woff2 bona-nova-latin-400-italic.woff2 bona-nova-latin-400-normal.woff2 bona-nova-latin-ext-400-italic.woff2 bona-nova-latin-ext-400-normal.woff2 bona-nova-vietnamese-400-italic.woff2 bona-nova-vietnamese-400-normal.woff2
+  licence: licenses/bona-nova.txt (the package's LICENSE, unmodified)
+
+cormorant-garamond: @fontsource/cormorant-garamond@5.3.1
+  integrity sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==
+  files (unmodified copies of the package's woff2 files): cormorant-garamond-cyrillic-ext-300-normal.woff2 cormorant-garamond-cyrillic-300-normal.woff2 cormorant-garamond-vietnamese-300-normal.woff2 cormorant-garamond-latin-ext-300-normal.woff2 cormorant-garamond-latin-300-normal.woff2 cormorant-garamond-cyrillic-ext-400-normal.woff2 cormorant-garamond-cyrillic-400-normal.woff2 cormorant-garamond-vietnamese-400-normal.woff2 cormorant-garamond-latin-ext-400-normal.woff2 cormorant-garamond-latin-400-normal.woff2 cormorant-garamond-cyrillic-ext-500-normal.woff2 cormorant-garamond-cyrillic-500-normal.woff2 cormorant-garamond-vietnamese-500-normal.woff2 cormorant-garamond-latin-ext-500-normal.woff2 cormorant-garamond-latin-500-normal.woff2 cormorant-garamond-cyrillic-ext-600-normal.woff2 cormorant-garamond-cyrillic-600-normal.woff2 cormorant-garamond-vietnamese-600-normal.woff2 cormorant-garamond-latin-ext-600-normal.woff2 cormorant-garamond-latin-600-normal.woff2 cormorant-garamond-cyrillic-ext-700-normal.woff2 cormorant-garamond-cyrillic-700-normal.woff2 cormorant-garamond-vietnamese-700-normal.woff2 cormorant-garamond-latin-ext-700-normal.woff2 cormorant-garamond-latin-700-normal.woff2
+  licence: licenses/cormorant-garamond.txt (the package's LICENSE, unmodified)
+
+inter: @fontsource/inter@5.3.1
+  integrity sha512-RaUCOltVCcHt10SO6RK5+93r+TfQkvgqZNetztdxEfEwb/+nLNGrDryDKg3giaDv5w5b9jL3WGFh4PIBUHhRHw==
+  files (unmodified copies of the package's woff2 files): inter-cyrillic-ext-400-normal.woff2 inter-cyrillic-400-normal.woff2 inter-greek-ext-400-normal.woff2 inter-greek-400-normal.woff2 inter-vietnamese-400-normal.woff2 inter-latin-ext-400-normal.woff2 inter-latin-400-normal.woff2 inter-cyrillic-ext-500-normal.woff2 inter-cyrillic-500-normal.woff2 inter-greek-ext-500-normal.woff2 inter-greek-500-normal.woff2 inter-vietnamese-500-normal.woff2 inter-latin-ext-500-normal.woff2 inter-latin-500-normal.woff2 inter-cyrillic-ext-600-normal.woff2 inter-cyrillic-600-normal.woff2 inter-greek-ext-600-normal.woff2 inter-greek-600-normal.woff2 inter-vietnamese-600-normal.woff2 inter-latin-ext-600-normal.woff2 inter-latin-600-normal.woff2 inter-cyrillic-ext-700-normal.woff2 inter-cyrillic-700-normal.woff2 inter-greek-ext-700-normal.woff2 inter-greek-700-normal.woff2 inter-vietnamese-700-normal.woff2 inter-latin-ext-700-normal.woff2 inter-latin-700-normal.woff2 inter-cyrillic-ext-800-normal.woff2 inter-cyrillic-800-normal.woff2 inter-greek-ext-800-normal.woff2 inter-greek-800-normal.woff2 inter-vietnamese-800-normal.woff2 inter-latin-ext-800-normal.woff2 inter-latin-800-normal.woff2 inter-cyrillic-ext-900-normal.woff2 inter-cyrillic-900-normal.woff2 inter-greek-ext-900-normal.woff2 inter-greek-900-normal.woff2 inter-vietnamese-900-normal.woff2 inter-latin-ext-900-normal.woff2 inter-latin-900-normal.woff2
+  licence: licenses/inter.txt (the package's LICENSE, unmodified)
+
+playfair-display: @fontsource/playfair-display@5.3.1
+  integrity sha512-PiMKXAJBm2zIICOFnOMVF/RR4i3ebwyrS/YSMq6w1qLEkQchKAJjHuDG73ikB0VPQ5yZk/h2K6tUxX+oFrubiQ==
+  files (unmodified copies of the package's woff2 files): playfair-display-cyrillic-400-normal.woff2 playfair-display-vietnamese-400-normal.woff2 playfair-display-latin-ext-400-normal.woff2 playfair-display-latin-400-normal.woff2 playfair-display-cyrillic-500-normal.woff2 playfair-display-vietnamese-500-normal.woff2 playfair-display-latin-ext-500-normal.woff2 playfair-display-latin-500-normal.woff2 playfair-display-cyrillic-600-normal.woff2 playfair-display-vietnamese-600-normal.woff2 playfair-display-latin-ext-600-normal.woff2 playfair-display-latin-600-normal.woff2 playfair-display-cyrillic-700-normal.woff2 playfair-display-vietnamese-700-normal.woff2 playfair-display-latin-ext-700-normal.woff2 playfair-display-latin-700-normal.woff2
+  licence: licenses/playfair-display.txt (the package's LICENSE, unmodified)
+
+libre-baskerville: @fontsource/libre-baskerville@5.3.1
+  integrity sha512-U+fZ5mF52rvVFLKxrijvwPV6PBgZ2h5eD1ULvzc16RXnv0d6zX935qkTx0b684VuF04dN/t20WQXGHdr4F4Onw==
+  files (unmodified copies of the package's woff2 files): libre-baskerville-latin-ext-400-normal.woff2 libre-baskerville-latin-400-normal.woff2 libre-baskerville-latin-ext-500-normal.woff2 libre-baskerville-latin-500-normal.woff2 libre-baskerville-latin-ext-600-normal.woff2 libre-baskerville-latin-600-normal.woff2 libre-baskerville-latin-ext-700-normal.woff2 libre-baskerville-latin-700-normal.woff2 libre-baskerville-latin-ext-400-italic.woff2 libre-baskerville-latin-400-italic.woff2
+  licence: licenses/libre-baskerville.txt (the package's LICENSE, unmodified)
+
+cormorant: @fontsource/cormorant@5.3.1
+  integrity sha512-/HMHhJ30aHzIKfpcvfQNDxc3GLaFvtmVHSCGYGy5ySEw0dfJ4WJWMZdZDyXZDhkm/JOPPv/gxsE7JHdIaf0oZw==
+  files (unmodified copies of the package's woff2 files): cormorant-cyrillic-ext-400-normal.woff2 cormorant-cyrillic-400-normal.woff2 cormorant-vietnamese-400-normal.woff2 cormorant-latin-ext-400-normal.woff2 cormorant-latin-400-normal.woff2 cormorant-cyrillic-ext-500-normal.woff2 cormorant-cyrillic-500-normal.woff2 cormorant-vietnamese-500-normal.woff2 cormorant-latin-ext-500-normal.woff2 cormorant-latin-500-normal.woff2 cormorant-cyrillic-ext-600-normal.woff2 cormorant-cyrillic-600-normal.woff2 cormorant-vietnamese-600-normal.woff2 cormorant-latin-ext-600-normal.woff2 cormorant-latin-600-normal.woff2 cormorant-cyrillic-ext-700-normal.woff2 cormorant-cyrillic-700-normal.woff2 cormorant-vietnamese-700-normal.woff2 cormorant-latin-ext-700-normal.woff2 cormorant-latin-700-normal.woff2
+  licence: licenses/cormorant.txt (the package's LICENSE, unmodified)
+
+montserrat: @fontsource/montserrat@5.3.1
+  integrity sha512-VdIu3cnNYsyqT7MNt6IV9vLdSjFnoI+ZoZwSoY6Rs28fWKsd9kZ76JcwE2i9ONC98Tkadvrhjy838WMnGa+NwQ==
+  files (unmodified copies of the package's woff2 files): montserrat-cyrillic-ext-400-normal.woff2 montserrat-cyrillic-400-normal.woff2 montserrat-vietnamese-400-normal.woff2 montserrat-latin-ext-400-normal.woff2 montserrat-latin-400-normal.woff2 montserrat-cyrillic-ext-500-normal.woff2 montserrat-cyrillic-500-normal.woff2 montserrat-vietnamese-500-normal.woff2 montserrat-latin-ext-500-normal.woff2 montserrat-latin-500-normal.woff2 montserrat-cyrillic-ext-600-normal.woff2 montserrat-cyrillic-600-normal.woff2 montserrat-vietnamese-600-normal.woff2 montserrat-latin-ext-600-normal.woff2 montserrat-latin-600-normal.woff2
+  licence: licenses/montserrat.txt (the package's LICENSE, unmodified)
+
+cinzel: @fontsource/cinzel@5.3.1
+  integrity sha512-ufbWVewK5gDCQ2PFu4JX2jQ6IQxXyyLfcLBTHew8DXnF20/sXwewVK/mE1awA4/c03zKSJk5L/YxwEwcBRXmzg==
+  files (unmodified copies of the package's woff2 files): cinzel-latin-ext-400-normal.woff2 cinzel-latin-400-normal.woff2 cinzel-latin-ext-500-normal.woff2 cinzel-latin-500-normal.woff2 cinzel-latin-ext-600-normal.woff2 cinzel-latin-600-normal.woff2
+  licence: licenses/cinzel.txt (the package's LICENSE, unmodified)
+
+josefin-sans: @fontsource/josefin-sans@5.3.1
+  integrity sha512-wjzZhlR2KVpMXxNiWjF89TpAKiPbz6IRcpJE/7cb9qTb+t8l0dQdLodaLiuTcH5+z/TvqOIHbFIqu5CbuCNXRA==
+  files (unmodified copies of the package's woff2 files): josefin-sans-vietnamese-300-normal.woff2 josefin-sans-latin-ext-300-normal.woff2 josefin-sans-latin-300-normal.woff2 josefin-sans-vietnamese-400-normal.woff2 josefin-sans-latin-ext-400-normal.woff2 josefin-sans-latin-400-normal.woff2 josefin-sans-vietnamese-500-normal.woff2 josefin-sans-latin-ext-500-normal.woff2 josefin-sans-latin-500-normal.woff2 josefin-sans-vietnamese-600-normal.woff2 josefin-sans-latin-ext-600-normal.woff2 josefin-sans-latin-600-normal.woff2
+  licence: licenses/josefin-sans.txt (the package's LICENSE, unmodified)
+
+bodoni-moda: @fontsource/bodoni-moda@5.3.1
+  integrity sha512-SeCxAaiOJ9/tiuM1RikmadXwyIoVyGP4oy8g9gWVCnbKn7ZPySLa9m1V7WPClFedTllxQcKPo4ZXG/8XOZnj3A==
+  files (unmodified copies of the package's woff2 files): bodoni-moda-math-400-normal.woff2 bodoni-moda-symbols-400-normal.woff2 bodoni-moda-latin-ext-400-normal.woff2 bodoni-moda-latin-400-normal.woff2 bodoni-moda-math-500-normal.woff2 bodoni-moda-symbols-500-normal.woff2 bodoni-moda-latin-ext-500-normal.woff2 bodoni-moda-latin-500-normal.woff2 bodoni-moda-math-600-normal.woff2 bodoni-moda-symbols-600-normal.woff2 bodoni-moda-latin-ext-600-normal.woff2 bodoni-moda-latin-600-normal.woff2
+  licence: licenses/bodoni-moda.txt (the package's LICENSE, unmodified)
+
+geist: @fontsource/geist@5.3.1
+  integrity sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==
+  files (unmodified copies of the package's woff2 files): geist-cyrillic-ext-400-normal.woff2 geist-cyrillic-400-normal.woff2 geist-vietnamese-400-normal.woff2 geist-latin-ext-400-normal.woff2 geist-latin-400-normal.woff2 geist-cyrillic-ext-500-normal.woff2 geist-cyrillic-500-normal.woff2 geist-vietnamese-500-normal.woff2 geist-latin-ext-500-normal.woff2 geist-latin-500-normal.woff2 geist-cyrillic-ext-600-normal.woff2 geist-cyrillic-600-normal.woff2 geist-vietnamese-600-normal.woff2 geist-latin-ext-600-normal.woff2 geist-latin-600-normal.woff2
+  licence: licenses/geist.txt (the package's LICENSE, unmodified)

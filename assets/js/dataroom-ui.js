@@ -819,10 +819,12 @@
   }
   // In the preview the way back to the console sits in the page's head, which stays on screen.
   const bar = () => '<a class="dr-back" href="#console-dataroom">Back to the data room</a>';
+  // plan 19-20: the header row on the theme's header tokens (.ip-fl-head) and the logo for dark grounds where it is dark
+  const headLogo = (t) => NS.brand.lockup(t, { dark: !!(NS.frame && NS.frame.headDark && NS.frame.headDark(t)) });
   function roomPage(ws, off, inner) {
     const t = ws.tenant;
     return `<div class="pt pt-auth dr-rv">
-      <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand && NS.brand.lockup ? NS.brand.lockup(t) : h(t.name)}</span>${bar()}</div></header>
+      <header class="pt-head ip-fl-head"><div class="pt-head-in"><span class="pt-logo">${NS.brand && NS.brand.lockup ? headLogo(t) : h(t.name)}</span>${bar()}</div></header>
       <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap dr-rv-wrap">${inner}</div></main>
     </div>`;
   }
@@ -937,8 +939,10 @@
     );
   }
   function remotePage(firmName, inner) {
+    // plan 19-20: the firm's logo and look when this device holds that firm's workspace; else its name, as before
+    const t = W() && W().tenant && firmName && W().tenant.name === firmName ? W().tenant : null;
     return `<div class="pt pt-auth dr-rv">
-      <header class="pt-head"><div class="pt-head-in"><span class="pt-logo">${h(firmName || '')}</span></div></header>
+      <header class="pt-head ip-fl-head"><div class="pt-head-in"><span class="pt-logo">${t && NS.brand && NS.brand.lockup ? headLogo(t) : h(firmName || '')}</span></div></header>
       <main class="pt-main" id="main" tabindex="-1"><div class="pt-wrap dr-rv-wrap">${inner}</div></main>
     </div>`;
   }

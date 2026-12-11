@@ -11,7 +11,7 @@
 //   simulated-phone  no server, the console in the sandboxed frame at 390x844 with touch: Send gives exactly 'Notice posted
 //                    to N investor portals. Email to N investors (simulated in this demo).'; N simulated log entries; no
 //                    request; the page and its preview fit at 390 px with a way out on screen
-//   screen-refused   a message holding '021000021' or 'password: x' shows screen()'s sentence beside the message; nothing
+//   screen-refused   a message holding '190000017' or 'password: x' shows screen()'s sentence beside the message; nothing
 //                    is posted, logged or requested
 //   choices          an investor who turned new-document emails off is posted a New documents notice and not emailed (log
 //                    'unsubscribed'); with the server: that investor's offering choice turned off at its one-click address,
@@ -305,7 +305,7 @@ const parts = {
       await watchToasts(fr);
       await openNotices(fr);
       const E = T.emails();
-      for (const body of ['Dear {first_name},\n\nPlease wire to routing 021000021 today.\n\n{firm}', 'Dear {first_name},\n\nYour portal password: x\n\n{firm}']) {
+      for (const body of ['Dear {first_name},\n\nPlease wire to routing 190000017 today.\n\n{firm}', 'Dear {first_name},\n\nYour portal password: x\n\n{firm}']) {
         const before = await fr.evaluate(() => ({ notices: (window.CVPortal.state.ws.notices || []).length, log: (window.CVPortal.state.ws.mailLog || []).length }));
         await draft(fr, { kind: 'custom', subject: 'An update', body });
         await L10.press(fr, '[data-action=notice-send]');

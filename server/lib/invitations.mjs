@@ -99,6 +99,11 @@ export function cleanFirm(x) {
   // three letters or digits, a boolean plate); anything else is dropped, never refused, so older consoles keep working.
   const m = obj(f.mark);
   const mark = m && typeof m.type === 'string' && /^[a-z]{1,20}$/.test(m.type) && typeof m.letters === 'string' && /^[A-Za-z0-9]{1,3}$/.test(m.letters) && typeof m.plate === 'boolean' ? { mark: { type: m.type, letters: m.letters, plate: m.plate } } : {};
+  // Plan 19-10 (BR-20): the investor email's header picture (a picture id and its alt text; the mailer reads the bytes from
+  // the firm's own stored pictures) and its header rule colour; kept only in that shape, else dropped.
+  const h = obj(f.header);
+  const header = h && typeof h.id === 'string' && /^pic-[0-9a-f]{16}$/.test(h.id) ? { header: { id: h.id, alt: clip(typeof h.alt === 'string' ? h.alt : '', 300) } } : {};
+  const accentRule = typeof f.accentRule === 'string' && /^#[0-9a-f]{6}$/i.test(f.accentRule) ? { accentRule: f.accentRule } : {};
   return Object.assign({
     name: clip(f.name, 120).trim(),
     shortName: clip(f.shortName, 60),
@@ -113,7 +118,70 @@ export function cleanFirm(x) {
     disclaimer: clip(f.disclaimer, 4000),
     postalAddress: postal(f.postalAddress),
     onboarding: cleanJson(f.onboarding, 32 * KB, 'firm.onboarding') || {}
-  });
+  }, header, accentRule, brandOf(f));
+}
+// Plan 19-12 (BR-19): the sponsor's whole brand travels with the invitation, each field kept only in its known shape and
+// size. Values off the lists are dropped, never refused (older consoles keep working); the logos and pictures are refused
+// by type and size as the logo is. FIRM_FONTS: the keys of assets/js/brand.js FONTS (the self-serve pair 'bonanova' too).
+// 'layout' (plan 19-26): the layout's own pair (brand.js fontOf).
+const FIRM_FONTS = ['brygada', 'funnel', 'hanken', 'serif', 'plex', 'franklin', 'manrope', 'bonanova', 'layout'];
+const FIRM_WORDS = { font: FIRM_FONTS, radius: ['sharp', 'soft', 'round'], nav: ['light', 'brand', 'graphite'], appearance: ['light', 'dark', 'auto'] };
+// assets/js/brand.js THEME and DIRECTIONS (19-05 as corrected by 19-09: header 'centered'; nav the Header color string).
+const FIRM_THEME = {
+  direction: ['a', 'b'],
+  // plan 19-26: brand.js LAYOUTS keys, in order
+  layout: ['office', 'cinematic', 'bento', 'quarterly', 'split', 'monolith', 'atrium', 'gallery', 'nightdesk', 'timeline'],
+  template: ['prospectus', 'private-bank', 'portfolio-first', 'statement'],
+  header: ['rail', 'band', 'top', 'centered'],
+  nav: ['light', 'brand', 'graphite'],
+  phoneNav: ['tabs', 'strip', 'menu'],
+  density: ['compact', 'standard', 'generous'],
+  buttons: ['filled', 'outlined'],
+  gallery: ['grid', 'slideshow']
+};
+const LOGO_RE = /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/;
+const JPEG_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=\s]+$/;
+/** A data URL field: absent or empty gives nothing; the wrong kind is refused (400), more than 600 KB too (413). */
+function dataField(v, re, what, kinds) {
+  if (!v) return '';
+  if (typeof v !== 'string' || !re.test(v)) throw fail(400, `${what} must be ${kinds}`);
+  if (v.length > INVITE_LIMITS.logo) throw fail(413, `${what} is too large (at most 600 KB)`);
+  return v;
+}
+function themeOf(x) {
+  const th = obj(x);
+  if (!th) return null;
+  const out = {};
+  for (const [k, list] of Object.entries(FIRM_THEME)) if (typeof th[k] === 'string' && list.includes(th[k])) out[k] = th[k];
+  if (Array.isArray(th.navItems))
+    out.navItems = th.navItems
+      .filter((n) => obj(n) && typeof n.route === 'string' && /^[A-Za-z0-9:_-]{1,64}$/.test(n.route) && typeof n.label === 'string' && typeof n.shown === 'boolean')
+      .slice(0, 24)
+      .map((n) => ({ route: n.route, label: n.label.slice(0, 24), shown: n.shown }));
+  const ft = obj(th.footer);
+  if (ft) {
+    const f = {};
+    if (ft.layout === 'columns' || ft.layout === 'single') f.layout = ft.layout;
+    if (Array.isArray(ft.links))
+      f.links = ft.links
+        .filter((l) => obj(l) && typeof l.label === 'string' && typeof l.url === 'string' && l.url.length <= 500 && /^https:\/\/[^\s<>"]+$/i.test(l.url))
+        .slice(0, 4)
+        .map((l) => ({ label: l.label.slice(0, 32), url: l.url }));
+    out.footer = f;
+  }
+  return out;
+}
+function brandOf(f) {
+  const out = {};
+  for (const [k, list] of Object.entries(FIRM_WORDS)) if (typeof f[k] === 'string' && list.includes(f[k])) out[k] = f[k];
+  if (typeof f.tagline === 'string' && f.tagline.length <= 120) out.tagline = f.tagline;
+  const theme = themeOf(f.theme);
+  if (theme) out.theme = theme;
+  const logoKinds = 'an image data URL (PNG, JPEG, GIF, WebP or SVG)';
+  const logoDark = dataField(f.logoDark, LOGO_RE, 'firm.logoDark', logoKinds);
+  const logoMark = dataField(f.logoMark, LOGO_RE, 'firm.logoMark', logoKinds);
+  const headerPicture = dataField(f.headerPicture, JPEG_RE, 'firm.headerPicture', 'a JPEG data URL');
+  return Object.assign(out, logoDark ? { logoDark } : {}, logoMark ? { logoMark } : {}, headerPicture ? { headerPicture } : {});
 }
 /** The firm's postal address (the footer of possibly commercial mail, C-06): at most 4 lines and 300 characters. */
 function postal(x) {
@@ -206,8 +274,10 @@ function cleanOffering(x) {
     return { id: clip(doc.id, 64), title: clip(doc.title, 200) || `Document ${i + 1}`, fileName: fileName(doc.fileName, `document-${i + 1}.pdf`), size: buf.length, sha256: sha256Hex(buf) };
   });
   const currency = /^[A-Z]{3}$/.test(String(o.currency || '')) ? o.currency : 'USD';
+  // Plan 19-12 (BR-19): the offering's cover for the invitation page's header, a JPEG data URL of at most 600 KB.
+  const cover = dataField(o.cover, JPEG_RE, 'offering.cover', 'a JPEG data URL');
   return {
-    offering: {
+    offering: Object.assign({
       id: clip(o.id, 64),
       name: clip(o.name, 200),
       shortName: clip(o.shortName, 80),
@@ -221,7 +291,7 @@ function cleanOffering(x) {
       currency,
       documents
       // Owner (plan 06-15): the C-01 "may be full" flag is no longer sent to the investor (the warning is removed).
-    },
+    }, cover ? { cover } : {}),
     files
   };
 }
@@ -643,7 +713,16 @@ export function summarize(sub, snap, checks) {
  *   stop()
  * }
  */
-export function createInvitations({ env, store, publicUrl, returnTo, limited, now = () => Date.now(), mailTls, mailCtx, firmRecord = () => null }) {
+export function createInvitations({ env, store, publicUrl, returnTo, limited, now = () => Date.now(), mailTls, mailCtx, firmRecord = () => null, onChange = () => {} }) {
+  /** After a status or step change of an invitation: the CRM's touch (plan 17-03, PD-18); a failure changes nothing here. */
+  const changed = (rec) => {
+    try {
+      if (rec && rec.workspace) onChange(rec.workspace);
+    } catch {
+      /* nothing */
+    }
+    return rec;
+  };
   const vault = openVault(env);
   // Each workspace's own sender and the sealed sent log (plan 13-03): the mailer sends as the sponsor and logs every message.
   const senders = createSenders({ store, vault, env, now, ctx: mailCtx || {} });
@@ -868,7 +947,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     const out = { expired: 0, reminders: 0, submissions: 0, invitations: 0, outbox: 0 };
     for (let rec of store.list('invitations')) {
       if (!ENDED.includes(rec.status) && expired(rec, nowMs)) {
-        rec = store.put('invitations', { id: rec.id, status: 'expired' });
+        rec = changed(store.put('invitations', { id: rec.id, status: 'expired' }));
         endPackage(rec);
         rec = addEvent(rec, 'invite_expired');
         out.expired++;
@@ -1083,7 +1162,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     if (rec.status === 'cancelled') throw fail(410, `This invitation was cancelled. Contact ${firmName(rec)} if you think this is a mistake.`);
     if (expired(rec)) {
-      if (!ENDED.includes(rec.status)) endPackage(addEvent(store.put('invitations', { id: rec.id, status: 'expired' }), 'invite_expired'));
+      if (!ENDED.includes(rec.status)) endPackage(addEvent(changed(store.put('invitations', { id: rec.id, status: 'expired' })), 'invite_expired'));
       throw fail(410, `This link has expired. Ask ${firmName(rec)} to send you a new one.`);
     }
     return store.get('invitations', rec.id);
@@ -1137,7 +1216,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
 
     if (req.method === 'GET' && path === '/v1/invite') {
       if (!rec.openedAt) {
-        rec = store.put('invitations', { id: rec.id, openedAt: iso(), status: rec.status === 'sent' ? 'opened' : rec.status });
+        rec = changed(store.put('invitations', { id: rec.id, openedAt: iso(), status: rec.status === 'sent' ? 'opened' : rec.status }));
         rec = addEvent(rec, 'invite_opened');
         store.event({ type: 'invite_opened', id: rec.id });
       }
@@ -1161,7 +1240,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
       if (!Number.isFinite(stepCount) || !Number.isFinite(stepIndex) || stepIndex > stepCount) throw fail(400, 'stepIndex and stepCount must be whole numbers, stepIndex at most stepCount');
       const patch = { id: rec.id, stepKey, stepLabel: clip(body.stepLabel, 80), stepIndex, stepCount, status: 'in_progress', progressAt: iso() };
       if (!rec.openedAt) patch.openedAt = patch.progressAt;
-      rec = store.put('invitations', patch);
+      rec = changed(store.put('invitations', patch));
       const last = (rec.events || [])[rec.events.length - 1];
       if (!last || last.kind !== 'invite_progress' || last.stepKey !== stepKey) rec = addEvent(rec, 'invite_progress', { stepKey, stepLabel: patch.stepLabel, stepIndex, stepCount });
       return send(res, 200, { ok: true, status: rec.status });
@@ -1201,6 +1280,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
         submissionBlobs: blobs,
         hasSubmission: true
       });
+      changed(rec);
       endPackage(rec);
       rec = addEvent(rec, 'onboarding_completed');
       store.event(Object.assign({ type: 'invite_completed', id: rec.id, files: blobs.length }, dropped ? { filesDropped: dropped } : {}));
@@ -1426,10 +1506,13 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     const snap = { firm, investor: inv, offering, invitation, verification, esign, notifyEmail: body.notifyEmail || '', portalUrl, consoleUrl };
     rec.tokenHash = hashToken(token).toString('hex');
+    // Plan 17-06 (PD-26): the CRM lead chosen in the invite dialog, digits only, kept outside the sealed snapshot; read by
+    // forCrm only, never in listView or any reply to the investor. Any other value is ignored.
+    if (typeof body.crmContactId === 'string' && /^\d{1,20}$/.test(body.crmContactId)) rec.crmContactId = body.crmContactId;
     rec.blobs = blobs;
     rec.snapshot = seal(rec, 'snapshot', snap);
     if (paid) rec.package = paid;
-    store.put('invitations', rec);
+    changed(store.put('invitations', rec));
     // N2: the package is tied to the stored invitation before its email; when it cannot be, the invitation and its files go.
     if (paid) {
       try {
@@ -1516,7 +1599,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
       const token = newToken();
       const expiresAt = iso(now() + INVITE_DAYS * DAY);
       snap.invitation.expiresAt = expiresAt;
-      let cur = store.put('invitations', { id: rec.id, tokenHash: hashToken(token).toString('hex'), expiresAt, sentAt: iso(), status: rec.stepKey ? 'in_progress' : rec.openedAt ? 'opened' : 'sent', snapshot: seal(rec, 'snapshot', snap) });
+      let cur = changed(store.put('invitations', { id: rec.id, tokenHash: hashToken(token).toString('hex'), expiresAt, sentAt: iso(), status: rec.stepKey ? 'in_progress' : rec.openedAt ? 'opened' : 'sent', snapshot: seal(rec, 'snapshot', snap) }));
       cur = addEvent(cur, 'invite_resent');
       store.event({ type: 'invitation_resent', id: rec.id });
       let out = { link: link(snap.portalUrl, token), emailStatus: 'not_sent', emailError: '' };
@@ -1526,7 +1609,7 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     }
     if (action === 'cancel' && req.method === 'POST') {
       if (rec.status === 'completed') throw fail(409, 'This onboarding is already complete');
-      const cur = store.put('invitations', { id: rec.id, status: 'cancelled', cancelledAt: rec.cancelledAt || iso() });
+      const cur = changed(store.put('invitations', { id: rec.id, status: 'cancelled', cancelledAt: rec.cancelledAt || iso() }));
       endPackage(cur);
       addEvent(cur, 'invite_cancelled');
       store.event({ type: 'invitation_cancelled', id: rec.id });
@@ -1549,6 +1632,14 @@ export function createInvitations({ env, store, publicUrl, returnTo, limited, no
     firmRecord, // the firm's stored brand, for lib/auth.mjs's messages (plan 15-14)
     vault,
     usePackages,
+    // The CRM sync's view of this workspace's invitations (plan 17-02): the pair and the status as listView reads it
+    // ('expired' included), oldest first; nothing sealed is opened and nothing else is returned.
+    forCrm: (workspace) =>
+      store
+        .list('invitations')
+        .filter((r) => r.workspace === workspace)
+        .sort((a, b) => (a.sentAt < b.sentAt ? -1 : a.sentAt > b.sentAt ? 1 : 0))
+        .map((r) => Object.assign({ investorId: r.investorId, offeringId: r.offeringId || '', status: !ENDED.includes(r.status) && expired(r) ? 'expired' : r.status }, typeof r.crmContactId === 'string' ? { crmContactId: r.crmContactId } : {})),
     stop: () => clearInterval(timer)
   };
 }

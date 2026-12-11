@@ -1,5 +1,23 @@
 // gate: browser
 // last "FLOWS LOOK: PASS (parts run: 6)"
+// Phase 19 (19-19) re-base: expected values changed by name, old -> new (19-UI-SPEC §5, §7 row "Invitation, activation,
+// join, onboarding steps"; structure, role, 44px, focus order, 16px, width and dialog assertions unchanged):
+//   1. the step numbers' face (invitation steps 1 and 2, activation): "Brygada 1918" -> the theme's display face
+//      (the computed font-family of var(--font-display) on the page; Bona Nova in the standard direction B since 19-09)
+//   2. "the form is one panel" (invitation steps 1 and 2, activation, join at 1280 and 390): a panel with a box-shadow ->
+//      the self-serve plate (19-09 / 19-19 direction B: a 1px border on every side and the panel corners, no shadow);
+//      lib18.panelOk's borders and radius results, its shadow result no longer required
+// Phase 19 (19-43): the samples' pair is 'layout', so the expected face is the one brand.js fontOf applies; the Brygada
+// stand-in is kept. The step numbers' face (re-base 1) is now NS.brand.fontOf(tenant).display as the page computes it inside
+// the same root (stepFace), not var(--font-display); the dialog title's line is unchanged.
+// Phase 19 (19-32, orchestrator ruling 2026-12-08: check faults from the layouts in general, old -> new):
+//   3. "the form is one panel": the panel's corners "rounded (radius > 0)" -> "the layout's own --lay-panel-radius" when the
+//      page is drawn under a layout (body.lay and the token set: 0 for a square layout such as Private Office); with no
+//      layout, radius > 0 as before. Negative case (invitation step 1): the same panel with a radius 7px off
+//      --lay-panel-radius is refused.
+//   4. toasts: the colours "--color-night / --color-on-night read on the console page before the role switch" -> "read on
+//      body when the toast is measured" (the toast sits on the investor page, where a layout maps --color-night onto its own
+//      --lay-dark). Negative case: the same toast given another background is refused.
 // Plan 18-11 (UI-01, UI-09, UI-10, UI-11; 18-UI-SPEC §7.5, §7.6, §7.8, §7.9, §7.10, §11 onboarding and dialog rows): the
 // investor's onboarding and invitations, the sponsor sign-up and join pages, every U.dialog call site and the toasts in
 // the regal look, measured in the portal itself in the sandboxed frame that refuses every connection (lib18.framedAt),
@@ -54,6 +72,47 @@ L.describeShots([
   [/^toast-1280\.png$/, 'A toast at the bottom centre (this tree)']
 ]);
 const near = (a, b, d) => Math.abs(a - b) <= (d === undefined ? 0.5 : d);
+// Phase 19 (19-19) re-base 1: the theme's display face, as the page computes var(--font-display) inside `within`.
+const displayFace = (fr, within) =>
+  fr.evaluate((within) => {
+    const p = document.createElement('i');
+    (document.querySelector(within || 'body') || document.body).appendChild(p);
+    p.style.fontFamily = 'var(--font-display)';
+    const f = getComputedStyle(p).fontFamily;
+    p.remove();
+    return f;
+  }, within || '');
+// Phase 19 (19-43): the step numbers' expected face: brand.js fontOf(tenant).display (the pair the portal applies), computed
+// inside `within` so its string compares with the step number's computed font-family.
+const stepFace = (fr, within) =>
+  fr.evaluate((within) => {
+    const NS = window.CVPortal;
+    const t = (NS.state && NS.state.ws && NS.state.ws.tenant) || {};
+    const p = document.createElement('i');
+    (document.querySelector(within || 'body') || document.body).appendChild(p);
+    p.style.fontFamily = NS.brand.fontOf(t).display;
+    const f = getComputedStyle(p).fontFamily;
+    p.remove();
+    return f;
+  }, within || '');
+// Phase 19 (19-19) re-base 2: the self-serve plate (1px border on every side, the panel corners; no shadow required).
+// Phase 19 (19-32) re-base 3: under a layout the corners are the layout's own --lay-panel-radius (old: radius > 0 always).
+const plateOk = async (fr, sel) => {
+  const p = await X.panelOk(fr, sel);
+  const lay = await fr.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    const set = getComputedStyle(document.body).getPropertyValue('--lay-panel-radius').trim();
+    if (!el || !document.body.classList.contains('lay') || !set) return null;
+    const probe = document.createElement('i');
+    probe.style.cssText = 'position:absolute;width:10px;height:10px;border-radius:var(--lay-panel-radius)';
+    el.parentElement.appendChild(probe);
+    const want = getComputedStyle(probe).borderTopLeftRadius;
+    probe.remove();
+    return { want, got: getComputedStyle(el).borderTopLeftRadius };
+  }, sel);
+  const radius = lay ? lay.got === lay.want : !!p.radius;
+  return Object.assign({}, p, { lay, radius, ok: !!p.borders && radius });
+};
 async function go(fr, h, wait) {
   await fr.evaluate((h) => (location.hash = h), h);
   await fr.waitForTimeout(wait || 700);
@@ -156,11 +215,24 @@ async function invitationAt(S, size, check) {
       out.push(s);
       const stepN = (/Step (\d+) of (\d+)/.exec(s.count) || [])[1];
       if (size === 'desktop') {
-        check(`1280 invitation step ${n}: the step list 240px wide, numbers in Brygada 1918, the current one ringed 2px in --brand-fill`, !!s.steps && s.steps.display !== 'none' && near(s.steps.w, 240, 1) && !!s.num && /Brygada 1918/.test(s.num.font) && s.num.border === '2px' && s.num.borderColor === brand['--brand-fill'], { steps: s.steps, num: s.num, brand: brand['--brand-fill'] });
+        const face = await stepFace(fr, '.ivf');
+        check(`1280 invitation step ${n}: the step list 240px wide, numbers in the theme's display face, the current one ringed 2px in --brand-fill`, !!s.steps && s.steps.display !== 'none' && near(s.steps.w, 240, 1) && !!s.num && s.num.font === face && s.num.border === '2px' && s.num.borderColor === brand['--brand-fill'], { steps: s.steps, num: s.num, face, brand: brand['--brand-fill'] });
         if (n === 2) check('1280 invitation step 2: the done step in --color-ink', s.doneColor === brand['--color-ink'], { done: s.doneColor, ink: brand['--color-ink'] });
         check(`1280 invitation step ${n}: "${s.count}" over a 2px progress rule filled in --brand-fill, role=progressbar, aria-valuenow ${stepN}`, !!s.bar && near(s.bar.h, 2) && s.bar.role === 'progressbar' && s.bar.now === stepN && s.bar.fill === brand['--brand-fill'], s.bar);
-        const p = await X.panelOk(fr, '.ivf-form');
+        const p = await plateOk(fr, '.ivf-form');
         check(`1280 invitation step ${n}: the form is one panel with 40px padding`, p.ok && !!s.form && s.form.pad[0] === '40px' && s.form.pad[1] === '40px', { p, pad: s.form && s.form.pad });
+        if (n === 1 && p.lay) {
+          // re-base 3's negative case: a radius 7px off the layout's --lay-panel-radius must still be refused
+          const was = await fr.evaluate((want) => {
+            const el = document.querySelector('.ivf-form');
+            const old = el.style.borderRadius;
+            el.style.borderRadius = `${(parseFloat(want) || 0) + 7}px`;
+            return old;
+          }, p.lay.want);
+          const neg = await plateOk(fr, '.ivf-form');
+          await fr.evaluate((old) => (document.querySelector('.ivf-form').style.borderRadius = old), was);
+          check(`1280 invitation step 1: negative case: a panel radius other than --lay-panel-radius is refused (${neg.lay && neg.lay.got} vs ${neg.lay && neg.lay.want})`, !neg.ok, neg);
+        }
         const prim = s.btns.find((b) => b.primary);
         const back = s.btns.find((b) => b.text === 'Back');
         const order = !back || (back.box.l < prim.box.l && near(prim.box.r, s.acts.box.r, 1) && near(back.box.l, s.acts.box.l, 1));
@@ -191,8 +263,9 @@ async function invitationAt(S, size, check) {
       const s = await stepOf(fr);
       await shot(A, 'activation-1280');
       await saveDom(fr, 'activation', 1280);
-      const p = await X.panelOk(fr, '.ob-form');
-      check('1280 activation page: the step list 240px wide with Brygada numbers, the form one panel with 40px padding, the actions on a 1px hairline', !!s.steps && near(s.steps.w, 240, 1) && !!s.num && /Brygada 1918/.test(s.num.font) && p.ok && s.form.pad[0] === '40px' && !!s.acts && s.acts.borderTop === '1px', { steps: s.steps, num: s.num, p, form: s.form, acts: s.acts });
+      const p = await plateOk(fr, '.ob-form');
+      const face = await stepFace(fr, '.pt-auth');
+      check("1280 activation page: the step list 240px wide with numbers in the theme's display face, the form one panel with 40px padding, the actions on a 1px hairline", !!s.steps && near(s.steps.w, 240, 1) && !!s.num && s.num.font === face && p.ok && s.form.pad[0] === '40px' && !!s.acts && s.acts.borderTop === '1px', { steps: s.steps, num: s.num, p, form: s.form, acts: s.acts });
     }
     check(`${w}: no page error`, A.errors.length === 0, A.errors);
     return out;
@@ -230,7 +303,7 @@ async function signupAt(S, size, check) {
     });
     await go(fr, 'join-' + off);
     await fr.waitForSelector('form[data-form="join"]', { timeout: 15000 });
-    const pj = await X.panelOk(fr, '.ob-form');
+    const pj = await plateOk(fr, '.ob-form');
     const jw = await fr.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: innerWidth }));
     await shot(A, `join-${w}`);
     await saveDom(fr, 'join', w);
@@ -296,11 +369,12 @@ async function dialogsPart(check, S, size) {
   const d = SS.dialogSites();
   const calls = d.calls;
   const results = {};
-  const run = async (tree, measure) => {
+  // fix-gate19a: a fresh row (screens18 DIALOGS, new in phase 19) has no base-tree counterpart and is not walked there
+  const run = async (tree, measure, onBase) => {
     for (const ed of ['diy', 'managed']) {
       // P18_FLOWS_ONLY=<file#nth,...>: some rows only, for debugging (such a run fails its count line)
       const only = process.env.P18_FLOWS_ONLY ? process.env.P18_FLOWS_ONLY.split(',') : null;
-      const rows = S18.DIALOGS.filter((r) => !r.served && r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
+      const rows = S18.DIALOGS.filter((r) => !r.served && !(onBase && r.fresh) && r.editions.indexOf(ed) >= 0 && (!only || only.indexOf(`${r.file}#${r.nth}`) >= 0));
       if (!rows.length) continue;
       await SS.onTree(S, tree, size, ed === 'managed' ? 'index.html' : 'diy.html', async (W) => {
         const c = W.ctx;
@@ -344,7 +418,7 @@ async function dialogsPart(check, S, size) {
       const m = await dlgOf(W.fr);
       const esc = await escape(W, opener);
       results[key] = Object.assign(results[key] || {}, { baseW: m ? m.w : null, baseX: !!(m && m.x), baseEsc: esc });
-    });
+    }, true);
   } else check(`${part}: P18_BASE_COMMIT is set (the base tree's widths)`, false);
   // this tree: the look, then Escape and the focus return
   let n = 0;
@@ -363,6 +437,9 @@ async function dialogsPart(check, S, size) {
         return o;
       })
     );
+    // Phase 19 re-base (orchestrator, after 19-19): the dialog title's face is the theme's display face (19-09 made it the
+    // firm's chosen face; the sample's is Bona Nova), measured inside the dialog as re-base 1 does for the step numbers
+    tk.face = await displayFace(W.fr, '#dlg');
     const m = await dlgOf(W.fr);
     const safe = key.replace(/[^\w]+/g, '-');
     // scale: 'css' (wave esign7-focus): a screenshot at the device's scale on the emulated phone makes Playwright change the
@@ -430,8 +507,15 @@ function JUDGE(check, part, want, results, calls) {
     // a dialog with no close X on the base tree has none here either (adding one is markup, not this plan's CSS): its
     // title is still measured and the row is named
     if (!m.x && x.baseX === false) console.log(`NOTE ${part} ${key} "${m.title}": no close X on the base tree either (closes by its own buttons, Escape and back)`);
-    check(`${part} ${key}: title 24px Brygada 1918${m.x || x.baseX !== false ? ' with the 44x44 close X on its row' : ''}`, !!m.h2 && m.h2.size === '24px' && /Brygada 1918/.test(m.h2.font) && (m.x ? m.x.w === 44 && m.x.h === 44 && m.x.t < m.h2.b : x.baseX === false), { h2: m.h2, x: m.x, baseX: x.baseX });
-    check(`${part} ${key}: width ${m.w}px equals the base tree's (${x.baseW}) within 1px; the dialog inside the viewport`, x.baseW !== undefined && x.baseW !== null && near(m.w, x.baseW, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, base: x.baseW, top: m.top, bottom: m.bottom, vh: m.vh });
+    // owner, 2026-12-08 ("just keep it that way"): on a phone the message and room viewer dialogs (14-11's wrap rule, whole
+    // words) put the 44x44 close X on its own row directly under the title; every other dialog keeps it on the title's row
+    check(`${part} ${key}: title 24px in the theme's display face${m.x || x.baseX !== false ? ' with the 44x44 close X on its row (message and room dialogs on a phone: directly under the title)' : ''}`, !!m.h2 && m.h2.size === '24px' && !!x.tk.face && m.h2.font === x.tk.face && (m.x ? m.x.w === 44 && m.x.h === 44 && (m.x.t < m.h2.b || (/\bphone\b/.test(part) && /\b(msg-dlg|dr-dlg)\b/.test(m.cls || '') && m.x.t >= m.h2.b - 2 && m.x.t <= m.h2.b + 48)) : x.baseX === false), { h2: m.h2, face: x.tk.face, cls: m.cls, x: m.x, baseX: x.baseX });
+    if (r.fresh) {
+      // fix-gate19a: a fresh row's width is this tree's width of the row it is drawn like (fresh.widthLike, same edition)
+      const like = results[`${r.fresh.widthLike} ${key.split(' ').pop()}`];
+      const lw = like && like.m ? like.m.w : null;
+      check(`${part} ${key}: width ${m.w}px equals this tree's ${r.fresh.widthLike} (${lw}) within 1px (new in ${r.fresh.since}, no base-tree counterpart); the dialog inside the viewport`, lw !== null && near(m.w, lw, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, like: lw, top: m.top, bottom: m.bottom, vh: m.vh });
+    } else check(`${part} ${key}: width ${m.w}px equals the base tree's (${x.baseW}) within 1px; the dialog inside the viewport`, x.baseW !== undefined && x.baseW !== null && near(m.w, x.baseW, 1) && m.top >= 0 && m.bottom <= m.vh + 1, { w: m.w, base: x.baseW, top: m.top, bottom: m.bottom, vh: m.vh });
     if (x.destructive) check(`${part} ${key} "${m.title}": the confirm button "${x.confirm ? x.confirm.text : '(none found)'}" filled --color-bad with --color-on-bad text`, !!x.confirm && x.confirm.bg === x.tk['--color-bad'] && x.confirm.fg === x.tk['--color-on-bad'], { confirm: x.confirm, btns: m.btns, tk: x.tk });
     // focus after Escape: on the opener, or where the base tree puts it for the same row (unchanged behaviour: a dialog
     // opened from another dialog returns focus to the page control that opened the first)
@@ -463,14 +547,24 @@ async function toastsPart(check, S) {
     await fr.selectOption('#demo-role', 'investor');
     await fr.waitForSelector('#toasts .toast', { timeout: 5000 });
     await fr.waitForTimeout(400);
-    const m = await fr.evaluate(() => {
-      const t = Array.from(document.querySelectorAll('#toasts .toast')).pop();
-      const cs = getComputedStyle(t);
-      const r = t.getBoundingClientRect();
-      return { bg: cs.backgroundColor, fg: cs.color, size: cs.fontSize, radius: cs.borderTopLeftRadius, mid: (r.left + r.right) / 2, w: innerWidth, bottom: innerHeight - r.bottom, text: t.textContent };
-    });
+    const measure = () =>
+      fr.evaluate(() => {
+        const t = Array.from(document.querySelectorAll('#toasts .toast')).pop();
+        const cs = getComputedStyle(t);
+        const r = t.getBoundingClientRect();
+        return { bg: cs.backgroundColor, fg: cs.color, size: cs.fontSize, radius: cs.borderTopLeftRadius, mid: (r.left + r.right) / 2, w: innerWidth, bottom: innerHeight - r.bottom, text: t.textContent };
+      });
+    const m = await measure();
+    // re-base 4: the colours read on body when the toast is measured (old: on the console page, before the role switch)
+    const tb = await tokens(fr, ['--color-night', '--color-on-night']);
+    const toastOk = (m) => m.bg === tb['--color-night'] && m.fg === tb['--color-on-night'] && m.size === '14px' && m.radius === '10px' && near(m.mid, m.w / 2, 2) && m.bottom >= 0 && m.bottom <= 64;
     await shot(A, 'toast-1280');
-    check('toast: --color-night background, --color-on-night 14px text, 10px radius, centred at the bottom', m.bg === tk['--color-night'] && m.fg === tk['--color-on-night'] && m.size === '14px' && m.radius === '10px' && near(m.mid, m.w / 2, 2) && m.bottom >= 0 && m.bottom <= 64, { m, tk });
+    check('toast: --color-night background, --color-on-night 14px text, 10px radius, centred at the bottom', toastOk(m), { m, tb, before: tk });
+    // re-base 4's negative case: the same toast on another background must still be refused
+    await fr.evaluate(() => (Array.from(document.querySelectorAll('#toasts .toast')).pop().style.background = 'rgb(1, 2, 3)'));
+    const neg = await measure();
+    await fr.evaluate(() => (Array.from(document.querySelectorAll('#toasts .toast')).pop().style.background = ''));
+    check(`toast: negative case: a background other than body's --color-night is refused (${neg.bg})`, !toastOk(neg), neg);
     const at = async (ms) => {
       const wait = t0 + ms - Date.now();
       if (wait > 0) await fr.waitForTimeout(wait);

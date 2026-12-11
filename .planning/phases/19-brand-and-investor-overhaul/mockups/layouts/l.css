@@ -1,0 +1,71 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom, from UI UX Pro Max: colour "Hotel/Hospitality" (luxury navy and gold, background warmed), type "Luxury Serif" Cormorant over Montserrat · signature: the sponsor's photograph holds the whole left half of the screen and stays still while the account scrolls beside it · copy: verbatim from the portal
+ * critique: half photograph, half ledger; the picture never scrolls away, the account reads like a private letter beside it.
+ * waive 3: none */
+@import url(common.css);
+@font-face { font-family: "Cormorant"; font-style: normal; font-weight: 300 700; font-display: swap; src: url(fonts/cormorant-latin-wght-normal.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/montserrat-latin-wght-normal.woff2) format("woff2"); }
+:root {
+  --bg: #FAF8F4; --fg: #172554; --fg-2: #334155; --muted: #5B6472; --line: #DED8CC; --navy: #1E3A8A;
+  --gold: #A16207; --link-line: #A16207; --link-hover: #A16207; --focus: #A16207; --accent-line: #A16207;
+  --font-display: "Cormorant", Georgia, serif; --font-body: "Montserrat", system-ui, sans-serif;
+}
+body { font-size: 0.9375rem; }
+.mp { fill: var(--fg); } .ma { fill: var(--gold); }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100vh; }
+.split-pic { position: sticky; top: 0; height: 100vh; }
+.split-pic img { width: 100%; height: 100%; object-fit: cover; }
+.split-side { min-width: 0; }
+.mast { border-bottom: 1px solid var(--line); }
+.mast-in { max-width: none; padding: 20px 48px 0; flex-wrap: wrap; row-gap: 16px; }
+.mast .lockup-name { font-size: 1.75rem; font-weight: 600; }
+.mast-r .ask { width: 12rem; }
+.tabs { order: 3; width: 100%; gap: 28px; }
+.tabs a { font-size: 0.8125rem; padding: 0 0 12px; }
+main { padding: 0 48px; max-width: 48rem; }
+main > * { padding: 40px 0; border-bottom: 1px solid var(--line); }
+.l-acct h1 { font: 600 3.25rem/1 var(--font-display); }
+.l-acct-no { margin: 8px 0 32px; color: var(--muted); font-size: 0.875rem; }
+.l-acct .total { font: 600 5.5rem/0.9 var(--font-display); letter-spacing: -0.02em; }
+.l-acct .total { margin-bottom: 20px; }
+.l-acct .total-note strong { color: var(--gold); }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
+.figs dd:not(.fig-note) { font: 600 2.25rem/1.1 var(--font-display); }
+.notice { padding: 24px 0; }
+.sec-head { margin-bottom: 8px; }
+h2 { font: 600 2rem/1.1 var(--font-display); }
+.l-invs { list-style: none; margin: 0; padding: 0; }
+.l-invs li { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.l-invs li:last-child { border-bottom: 0; }
+.l-invs li > a { font: 600 1.625rem/1.2 var(--font-display); text-decoration: none; }
+.l-invs li > a:hover { text-decoration: underline; }
+.l-kind { display: block; margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
+.l-invs dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; }
+.l-invs dt { font-size: 0.75rem; color: var(--muted); }
+.l-invs dd { margin: 0; font: 600 1.375rem/1.2 var(--font-display); color: var(--fg); font-variant-numeric: tabular-nums; }
+.l-firm { border-bottom: 0; display: grid; gap: 24px; }
+.l-firm .firm-facts dd { font: 600 1.75rem/1.1 var(--font-display); }
+.foot { border-top: 1px solid var(--line); }
+.foot-in { padding-inline: 48px; max-width: 48rem; margin: 0; }
+@media (max-width: 64rem) {
+  .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .mast-in { padding-bottom: 16px; }
+  .menu { border-color: var(--line); color: var(--fg); }
+}
+@media (max-width: 47.9375rem) {
+  .split { display: flex; flex-direction: column; }
+  .split-side { display: contents; }
+  .mast { order: 0; }
+  .split-pic { order: 1; position: static; height: 44vh; }
+  main { order: 2; padding: 0 16px; }
+  .foot { order: 3; }
+  .foot-in { padding-inline: 16px; }
+  .mast .lockup-name { font-size: 1.5rem; }
+  .l-acct h1 { font-size: 2.5rem; }
+  .l-acct .total { font-size: 3.75rem; }
+  main > * { padding: 28px 0; }
+  .figs { gap: 20px 16px; }
+  .figs dd:not(.fig-note) { font-size: 1.75rem; }
+  .l-invs dl { gap: 8px; }
+  .l-invs dd { font-size: 1.125rem; }
+  .firm-facts dd { font-size: 1.375rem; }
+}
