@@ -1,5 +1,5 @@
 // gate: browser
-// last "EDITOR19: PASS (parts run: 9)"
+// last "EDITOR19: PASS (parts run: 10)"
 // Plan 19-17 (BR-12, BR-13, BR-14, BR-11, BR-24, BR-28, BR-25): the page creator, #console-page-<page>, on diy.html as the
 // Owner of Ashwell Ridge (Kestrel Bay when tenants.js has no Ashwell Ridge), in lib18.framedAt (the sandboxed frame that
 // refuses every connection). Words are read against 19-UI-SPEC §14 through lib19.copy. The canvas is the real investor page
