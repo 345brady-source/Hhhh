@@ -1,5 +1,5 @@
 // gate: browser
-// last "PREVIEW19: PASS (parts run: 7)"
+// last "PREVIEW19: PASS (parts run: 8)"
 // Plan 19-15 (BR-22, BR-14, BR-21, BR-24, BR-25): "See it across the portal" and Preview as an investor, on diy.html as the
 // Owner of Ashwell Ridge (Kestrel Bay when tenants.js has no Ashwell Ridge), in lib18.framedAt (the sandboxed frame that
 // refuses every connection). The published look is set to Header color White and Corners Rounded (lib19.look), then the
